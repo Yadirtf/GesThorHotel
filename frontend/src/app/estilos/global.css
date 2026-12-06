@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens de la identidad de GesThorHotel: verde selva, terracota y arena.
+ * Las combinaciones texto/fondo usadas en la interfaz cumplen contraste WCAG AA
+ * (p. ej. selva-800 sobre arena-50 ≈ 11:1; tinta-suave sobre blanco ≈ 9:1;
+ * terracota-700 sobre blanco ≈ 6,4:1).
+ */
+@theme {
+  --color-selva-50: #eef6f0;
+  --color-selva-100: #d5eadb;
+  --color-selva-600: #2d6a47;
+  --color-selva-700: #1f5135;
+  --color-selva-800: #173d28;
+  --color-selva-900: #10291b;
+
+  --color-terracota-50: #fbf0eb;
+  --color-terracota-100: #f6d9cc;
+  --color-terracota-600: #b5532f;
+  --color-terracota-700: #94431f;
+  --color-terracota-800: #73341a;
+
+  --color-arena-50: #fbf8f2;
+  --color-arena-100: #f4ecdc;
+  --color-arena-200: #e8dcc2;
+  --color-arena-300: #d6c49f;
+
+  --color-tinta: #1c1a17;
+  --color-tinta-suave: #4a453d;
+
+  --color-ambar-50: #fdf3d7;
+  --color-ambar-700: #a16207;
+  --color-ambar-800: #7a4a00;
+
+  --color-peligro-50: #fbe4e1;
+  --color-peligro-700: #b42318;
+  --color-peligro-800: #8f1b13;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/*
+ * Densidad de la interfaz.
+ * - estandar: la de uso diario en recepción.
+ * - guiada: para personal con poca experiencia digital; botones y texto grandes.
+ * Se activa con <html data-densidad="guiada">.
+ */
+:root {
+  --altura-control: 2.75rem; /* 44 px: objetivo táctil mínimo recomendado */
+  --relleno-control: 1rem;
+  --texto-control: 1rem;
+  --escala-texto: 100%;
+}
+
+:root[data-densidad='guiada'] {
+  --altura-control: 3.5rem;
+  --relleno-control: 1.5rem;
+  --texto-control: 1.25rem;
+  --escala-texto: 118.75%; /* 19 px de base */
+}
+
+@layer base {
+  html {
+    font-size: var(--escala-texto);
+    color: var(--color-tinta);
+    background-color: var(--color-arena-50);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Foco siempre visible al navegar con teclado. */
+  :focus-visible {
+    outline: 3px solid var(--color-terracota-600);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  /* Respeta a quien pide menos movimiento. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Enlace para saltar la navegación: oculto hasta recibir foco. */
+  .enlace-saltar {
+    position: absolute;
+    left: 1rem;
+    top: -10rem;
+    z-index: 50;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-selva-800);
+    color: var(--color-arena-50);
+    font-weight: 600;
+  }
+
+  .enlace-saltar:focus {
+    top: 1rem;
+  }
+}

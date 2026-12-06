@@ -1,0 +1,39 @@
+name: Historia de usuario
+description: Valor entregable en un sprint, con criterios de aceptación
+labels: ['tipo:historia']
+body:
+  - type: input
+    id: epica
+    attributes:
+      label: Épica
+      placeholder: '#N EH-xx ...'
+    validations:
+      required: true
+  - type: textarea
+    id: historia
+    attributes:
+      label: Historia
+      value: |
+        **Como** ...
+        **quiero** ...
+        **para** ...
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Verificables. Formato Dado / Cuando / Entonces cuando ayude.
+      value: |
+        - [ ] Dado ... cuando ... entonces ...
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependencias
+      placeholder: 'Depende de #N'
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas técnicas y riesgos

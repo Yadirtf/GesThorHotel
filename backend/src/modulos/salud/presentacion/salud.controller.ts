@@ -1,0 +1,25 @@
+import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
+import type { Response } from 'express';
+import { ConsultarSalud } from '../aplicacion/consultar-salud';
+import { type RespuestaSalud, aRespuestaSalud } from './respuesta-salud';
+
+@SkipThrottle()
+@Controller({ path: 'salud', version: '1' })
+export class SaludController {
+  constructor(private readonly consultarSalud: ConsultarSalud) {}
+
+  /** Vida del proceso: lo usa Render como health check. No toca dependencias. */
+  @Get('vivo')
+  vivo(): { estado: 'ok' } {
+    return { estado: 'ok' };
+  }
+
+  /** Disponibilidad completa: 200 si todo responde, 503 si alguna dependencia está caída. */
+  @Get()
+  async salud(@Res({ passthrough: true }) respuesta: Response): Promise<RespuestaSalud> {
+    const informe = await this.consultarSalud.ejecutar();
+    if (informe.estado === 'degradado') respuesta.status(HttpStatus.SERVICE_UNAVAILABLE);
+    return aRespuestaSalud(informe);
+  }
+}

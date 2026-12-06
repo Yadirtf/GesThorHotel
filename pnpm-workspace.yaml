@@ -7,3 +7,8 @@ packages:
 onlyBuiltDependencies:
   - '@swc/core'
   - esbuild
+
+# Parches de seguridad en dependencias transitivas (revisar al actualizar drizzle-kit y @nestjs/cli).
+overrides:
+  'esbuild@<=0.24.2': '^0.25.0'
+  'minimatch@>=11.0.6 <11.0.10': '^11.0.10'

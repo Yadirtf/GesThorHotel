@@ -12,7 +12,7 @@
     "typecheck": "pnpm -r --parallel run typecheck",
     "test": "pnpm -r run test",
     "build": "pnpm -r run build",
-    "verificar": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "verificar": "pnpm formato:revisar && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "formato": "prettier --write .",
     "formato:revisar": "prettier --check ."
   },

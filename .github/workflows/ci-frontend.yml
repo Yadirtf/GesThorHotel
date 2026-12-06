@@ -1,0 +1,35 @@
+name: CI frontend
+
+# Flujo reutilizable: lo llama ci.yml. Lint, tipos, pruebas con cobertura y build.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Lint, pruebas y build (frontend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar-entorno
+      - name: Lint y reglas de arquitectura
+        run: pnpm --filter @gesthor/frontend lint
+      - name: Tipos
+        run: pnpm --filter @gesthor/frontend typecheck
+      - name: Pruebas con cobertura
+        run: pnpm --filter @gesthor/frontend test
+      - name: Build
+        run: pnpm --filter @gesthor/frontend build
+      - name: Guardar cobertura (se borra a las 24 h)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cobertura-frontend
+          path: frontend/coverage
+          retention-days: 1
+          if-no-files-found: ignore

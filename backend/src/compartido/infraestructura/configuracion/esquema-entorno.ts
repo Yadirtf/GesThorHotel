@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+const listaSeparadaPorComas = z
+  .string()
+  .default('')
+  .transform((texto) =>
+    texto
+      .split(',')
+      .map((origen) => origen.trim())
+      .filter((origen) => origen.length > 0),
+  )
+  .pipe(z.array(z.url({ protocol: /^https?$/ })));
+
+const urlPostgres = z
+  .url({ protocol: /^postgres(ql)?$/ })
+  .optional()
+  .or(z.literal('').transform(() => undefined));
+
+/** Variables de entorno que acepta la API. Todo lo que no esté aquí se ignora. */
+export const esquemaEntorno = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    NIVEL_REGISTRO: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+    ORIGENES_CORS: listaSeparadaPorComas,
+    DATABASE_URL: urlPostgres,
+    RENDER_GIT_COMMIT: z.string().optional(),
+  })
+  .superRefine((entorno, contexto) => {
+    if (entorno.NODE_ENV !== 'production') return;
+    if (!entorno.DATABASE_URL) {
+      contexto.addIssue({
+        code: 'custom',
+        path: ['DATABASE_URL'],
+        message: 'Es obligatoria en producción',
+      });
+    }
+    if (entorno.ORIGENES_CORS.some((origen) => origen.startsWith('http://'))) {
+      contexto.addIssue({
+        code: 'custom',
+        path: ['ORIGENES_CORS'],
+        message: 'En producción los orígenes deben usar https',
+      });
+    }
+  });
+
+export type Entorno = z.infer<typeof esquemaEntorno>;

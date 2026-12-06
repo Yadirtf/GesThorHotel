@@ -1,0 +1,15 @@
+import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
+import { BaseDatosModule } from './compartido/infraestructura/base-datos/base-datos.module';
+import { ConfiguracionModule } from './compartido/infraestructura/configuracion/configuracion.module';
+import { RegistroModule } from './compartido/infraestructura/registro/registro.module';
+import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
+import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
+import { SaludModule } from './modulos/salud';
+
+/** Raíz de la aplicación: solo reúne módulos. Cada módulo de negocio nuevo se agrega aquí. */
+@Module({
+  imports: [ConfiguracionModule, RegistroModule, BaseDatosModule, LimitadorModule, SaludModule],
+  providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
+})
+export class AppModule {}
