@@ -91,6 +91,7 @@ jobs:
     env:
       HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.API_URL != '' }}
       VITE_API_URL: ${{ vars.API_URL }}
+      URL_FRONTEND: https://gesthor.creathor.workers.dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,10 +119,23 @@ jobs:
           grep -qF "$origen" frontend/dist/_headers
       - name: Publicar en Cloudflare Workers
         if: steps.config.outputs.listo == 'true'
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4.171.0'
-          workingDirectory: frontend
-          command: deploy
+        working-directory: frontend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        # wrangler está fijado en frontend/package.json y en el lockfile: no se instala nada en este paso.
+        run: pnpm exec wrangler deploy
+      - name: Verificar cabeceras de seguridad publicadas
+        if: steps.config.outputs.listo == 'true'
+        run: |
+          origen="${VITE_API_URL%/}"
+          for intento in $(seq 1 10); do
+            cabeceras=$(curl --silent --head --max-time 15 "$URL_FRONTEND/ruta-que-no-existe" || true)
+            if grep -qi "^content-security-policy:.*${origen}" <<<"$cabeceras" &&
+               grep -qi '^strict-transport-security:' <<<"$cabeceras"; then
+              echo "Cabeceras correctas en $URL_FRONTEND"; exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::El frontend publicado no tiene la CSP o HSTS esperadas"; echo "$cabeceras"; exit 1
