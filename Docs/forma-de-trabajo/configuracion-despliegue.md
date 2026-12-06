@@ -40,7 +40,11 @@ Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
 ## 5. Rol de la aplicación en Neon (antes de tener hoteles reales)
 
 La migración `0001_roles_y_contexto` crea `gesthor_app` sin poder iniciar sesión. Mientras la API use el rol
-dueño de Neon, RLS no la protege (ese rol es dueño de las tablas y pertenece a `neon_superuser`). Para activarlo:
+dueño de Neon, RLS no la protege (ese rol es dueño de las tablas y pertenece a `neon_superuser`).
+
+El flujo Despliegue lo hace solo (`.github/scripts/activar-rol-app.sh`): si `DATABASE_URL` de Render no usa
+`gesthor_app`, genera una clave aleatoria, habilita el rol, prueba la conexión y cambia la variable. Para
+poner una clave propia más adelante, hazlo a mano:
 
 1. En el editor SQL de Neon, con el rol dueño: `ALTER ROLE gesthor_app LOGIN PASSWORD '<clave larga y aleatoria>';`
    (Neon exige claves de al menos 60 bits de entropía; usa un generador). No crees el rol desde la consola:
