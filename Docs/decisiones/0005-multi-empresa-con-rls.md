@@ -127,4 +127,11 @@ en su migración. El esquema de negocio es `public`.
 - Cada migración que crea una tabla de negocio debe traer su política y su prueba; la prueba de catálogo
   impide olvidarlo.
 - Antes de pasar a producción con hoteles reales, Inge debe habilitar `gesthor_app` en Neon y cambiar
-  `DATABASE_URL` en Render a ese rol.
+  `DATABASE_URL` en Render a ese rol. La API lo verifica al arrancar: en producción, si ya hay tablas con RLS
+  y el rol se salta RLS, no arranca.
+- Límite conocido: RLS protege contra el código que olvida filtrar, no contra una inyección SQL. Quien ejecute
+  SQL arbitrario como `gesthor_app` puede llamar `set_config` con otra empresa. Por eso el control principal
+  sigue siendo no tener SQL crudo: ESLint prohíbe `sql.raw` y los textos `set_config`/`SET ROLE` fuera de
+  `base-datos/`, y dependency-cruiser impide usar el driver fuera de ahí.
+- Los roles no tienen `TEMPORARY` y buscan en `public` antes que en `pg_temp`: con el pooler en modo
+  transacción, una tabla temporal podría tapar a la de `public` en la misma conexión del servidor.

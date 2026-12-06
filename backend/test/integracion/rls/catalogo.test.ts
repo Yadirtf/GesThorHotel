@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { conectarBasePrueba } from '../base-datos-prueba';
+import { TABLAS_AISLADAS } from './tablas-aisladas';
 
 /**
  * ADR-0005, sección 6: recorre el catálogo y falla si una tabla de negocio nueva olvidó su aislamiento.
@@ -16,7 +17,7 @@ describe('catálogo de la base', () => {
     const { rows } = await admin.pool.query<{ tabla: string }>(`
       SELECT n.nspname || '.' || c.relname AS tabla
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-       WHERE c.relkind IN ('r', 'p') AND ${DE_NEGOCIO}
+       WHERE c.relkind IN ('r', 'p', 'f') AND ${DE_NEGOCIO}
          AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity
            OR NOT EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'empresa_id'
                             AND a.attnotnull AND a.atttypid = 'uuid'::regtype AND NOT a.attisdropped)
@@ -24,7 +25,30 @@ describe('catálogo de la base', () => {
     expect(rows.map((r) => r.tabla)).toEqual([]);
   });
 
-  it('las vistas de negocio usan security_invoker', async () => {
+  it('la política aísla de verdad: FOR ALL, sin PUBLIC y usando el contexto de empresa y sede', async () => {
+    const { rows } = await admin.pool.query<{ tabla: string }>(`
+      SELECT c.relname AS tabla
+        FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE ${DE_NEGOCIO} AND (
+             p.polcmd <> '*' OR 0 = ANY (p.polroles)
+          OR coalesce(pg_get_expr(p.polqual, p.polrelid), '') NOT LIKE '%empresa_id = app_empresa_id()%'
+          OR coalesce(pg_get_expr(p.polwithcheck, p.polrelid), '') NOT LIKE '%empresa_id = app_empresa_id()%'
+          OR (EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'sede_id' AND NOT a.attisdropped)
+              AND (coalesce(pg_get_expr(p.polqual, p.polrelid), '') NOT LIKE '%sede_id = ANY (app_sedes())%'
+                OR coalesce(pg_get_expr(p.polwithcheck, p.polrelid), '') NOT LIKE '%sede_id = app_sede_id()%')))`);
+    expect(rows.map((r) => r.tabla)).toEqual([]);
+  });
+
+  it('cada tabla de negocio está registrada en TABLAS_AISLADAS y tiene su prueba de aislamiento', async () => {
+    const { rows } = await admin.pool.query<{ tabla: string }>(`
+      SELECT c.relname AS tabla FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE c.relkind IN ('r', 'p', 'f') AND ${DE_NEGOCIO}`);
+    const registradas = new Set(TABLAS_AISLADAS.map((t) => t.tabla));
+    expect(rows.map((r) => r.tabla).filter((t) => !registradas.has(t))).toEqual([]);
+  });
+
+  it('las vistas usan security_invoker (las materializadas no aplican RLS: prohibidas)', async () => {
     const { rows } = await admin.pool.query<{ vista: string }>(`
       SELECT n.nspname || '.' || c.relname AS vista
         FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace

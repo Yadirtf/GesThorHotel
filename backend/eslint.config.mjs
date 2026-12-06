@@ -25,7 +25,7 @@ const REGLAS_DINERO = [
 
 /** El contexto de empresa (RLS) solo lo fija ejecutarEnEmpresa (ADR-0005). */
 const CONTEXTO_SQL =
-  '/set_config|set\\s+(local\\s+)?(role|session)|app\\.(empresa_id|sede_id|sedes)/i';
+  '/set_config|(set|reset)\\s+(local\\s+)?(role|session)|app\\.(empresa_id|sede_id|sedes)/i';
 const REGLAS_CONTEXTO = [
   `Literal[value=${CONTEXTO_SQL}]`,
   `TemplateElement[value.raw=${CONTEXTO_SQL}]`,
@@ -33,6 +33,11 @@ const REGLAS_CONTEXTO = [
   selector,
   message: 'El contexto de empresa solo se fija en base-datos/ejecutar-en-empresa.ts.',
 }));
+REGLAS_CONTEXTO.push({
+  selector: 'MemberExpression[object.name="sql"][property.name="raw"]',
+  message:
+    'sql.raw permite inyección SQL y con ella saltarse RLS; usa la plantilla sql`...` con parámetros.',
+});
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'migraciones'] },

@@ -5,6 +5,7 @@ import { comprobarConexion } from './comprobar-conexion';
 import { CONEXION_BASE_DATOS, type ConexionBaseDatos } from './conexion-base-datos';
 import { crearConexion } from './crear-conexion';
 import { ejecutarEnEmpresa } from './ejecutar-en-empresa';
+import { VerificacionRol } from './verificacion-rol';
 import {
   COMPROBAR_BASE_DATOS,
   type ComprobarBaseDatos,
@@ -46,6 +47,7 @@ const registrarErrorInactivo = (error: Error): void =>
         conexion && (() => comprobarConexion(conexion)),
     },
     CierreBaseDatos,
+    VerificacionRol,
   ],
   exports: [EJECUTOR_EMPRESA, COMPROBAR_BASE_DATOS],
 })

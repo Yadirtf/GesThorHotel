@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { consultarEstadoRol } from '../../../src/compartido/infraestructura/base-datos/verificacion-rol';
 import { conectarBasePrueba } from '../base-datos-prueba';
 import { conectarComoApp } from './conexion-como-app';
 
@@ -53,10 +54,48 @@ describe('roles de la aplicación', () => {
     expect(rows).toEqual([]);
   });
 
+  it('no pueden crear tablas temporales que tapen a las de public', async () => {
+    const { rows } = await admin.pool.query(
+      `SELECT rolname FROM pg_roles
+        WHERE rolname = ANY($1) AND has_database_privilege(oid, current_database(), 'TEMPORARY')`,
+      [ROLES],
+    );
+    expect(rows).toEqual([]);
+    await expect(app.pool.query('CREATE TEMP TABLE intrusa (id int)')).rejects.toMatchObject({
+      code: '42501',
+    });
+  });
+
+  it('buscan primero en public y al final en pg_temp', async () => {
+    const { rows } = await admin.pool.query<{ rolname: string; ajustes: string[] }>(
+      `SELECT r.rolname, s.setconfig AS ajustes FROM pg_roles r
+         LEFT JOIN pg_db_role_setting s ON s.setrole = r.oid AND s.setdatabase = 0
+        WHERE r.rolname = ANY($1) ORDER BY 1`,
+      [ROLES],
+    );
+    for (const fila of rows) expect(fila.ajustes).toContain('search_path=public, pg_temp');
+  });
+
+  it('las funciones de public no se pueden ejecutar por PUBLIC', async () => {
+    const { rows } = await admin.pool.query(
+      `SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+         LEFT JOIN pg_depend d ON d.objid = p.oid AND d.deptype = 'e'
+        WHERE n.nspname = 'public' AND d.objid IS NULL AND has_function_privilege('public', p.oid, 'EXECUTE')`,
+    );
+    expect(rows).toEqual([]);
+  });
+
   it('no tienen permisos en el esquema plataforma (cada uno se agrega aquí con su migración)', async () => {
     const { rows } = await admin.pool.query(
-      `SELECT grantee, table_name, privilege_type FROM information_schema.role_table_grants
-        WHERE table_schema = 'plataforma' AND grantee = ANY($1) ORDER BY 1, 2, 3`,
+      `SELECT grantee, table_name AS objeto, privilege_type FROM information_schema.role_table_grants
+        WHERE table_schema = 'plataforma' AND grantee = ANY($1)
+       UNION ALL
+       SELECT grantee, table_name || '.' || column_name, privilege_type FROM information_schema.column_privileges
+        WHERE table_schema = 'plataforma' AND grantee = ANY($1)
+       UNION ALL
+       SELECT grantee, object_name, privilege_type FROM information_schema.usage_privileges
+        WHERE object_schema = 'plataforma' AND grantee = ANY($1)
+       ORDER BY 1, 2, 3`,
       [ROLES],
     );
     expect(rows).toEqual([]);
@@ -71,5 +110,12 @@ describe('roles de la aplicación', () => {
     await expect(app.pool.query('CREATE TABLE public.intrusa (id int)')).rejects.toMatchObject({
       code: '42501',
     });
+  });
+});
+
+describe('verificación del rol al arrancar', () => {
+  it('detecta que el superusuario salta RLS y que gesthor_app no', async () => {
+    expect((await consultarEstadoRol(admin)).saltaRls).toBe(true);
+    expect((await consultarEstadoRol(app)).saltaRls).toBe(false);
   });
 });

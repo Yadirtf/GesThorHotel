@@ -11,11 +11,10 @@ import { urlBasePrueba } from '../url-base-prueba';
  * así la base aplica RLS exactamente como en producción.
  */
 export function conectarComoApp(rol = 'gesthor_app'): ConexionBaseDatos {
-  const conexion = crearConexion(urlBasePrueba(), { maximoConexiones: 2 });
-  conexion.pool.on('connect', (cliente) => {
-    cliente.query(`SET ROLE ${rol}`).catch(() => undefined);
-  });
-  return conexion;
+  // El rol se fija al abrir la conexión: si no se puede, la conexión falla en vez de seguir como superusuario.
+  const url = new URL(urlBasePrueba());
+  url.searchParams.set('options', `-c role=${rol}`);
+  return crearConexion(url.toString(), { maximoConexiones: 2 });
 }
 
 export function contexto(

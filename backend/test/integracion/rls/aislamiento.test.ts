@@ -1,10 +1,11 @@
 import { afterAll, beforeAll } from 'vitest';
 import { conectarBasePrueba } from '../base-datos-prueba';
 import { probarAislamiento } from './probar-aislamiento';
+import { TABLAS_AISLADAS } from './tablas-aisladas';
 
 /**
- * Tablas de ejemplo con la plantilla de ADR-0005, mientras no exista la primera tabla de negocio.
- * Cuando llegue (empresa, sede, habitación...), su prueba usa probarAislamiento igual que aquí.
+ * Cada tabla registrada en TABLAS_AISLADAS, más dos tablas de ejemplo con la plantilla de ADR-0005
+ * (una de empresa y una de sede) que se crean y se borran aquí.
  */
 const admin = conectarBasePrueba();
 
@@ -21,7 +22,8 @@ const crearTabla = (nombre: string, conSede: boolean) => {
     );
     ALTER TABLE public.${nombre} ENABLE ROW LEVEL SECURITY;
     ALTER TABLE public.${nombre} FORCE ROW LEVEL SECURITY;
-    CREATE POLICY aislamiento ON public.${nombre} FOR ALL TO gesthor_app
+    CREATE POLICY aislamiento ON public.${nombre} FOR ALL
+      TO gesthor_app, gesthor_worker, gesthor_lectura
       USING (empresa_id = public.app_empresa_id() ${lectura})
       WITH CHECK (empresa_id = public.app_empresa_id() ${escritura});
     GRANT SELECT, INSERT, UPDATE, DELETE ON public.${nombre} TO gesthor_app;`;
@@ -39,5 +41,6 @@ afterAll(async () => {
   await admin.pool.end();
 });
 
+TABLAS_AISLADAS.forEach(probarAislamiento);
 probarAislamiento({ tabla: 'prueba_empresa', conSede: false, columnas: { nombre: 'Huésped A' } });
 probarAislamiento({ tabla: 'prueba_sede', conSede: true, columnas: { nombre: 'Habitación 101' } });
