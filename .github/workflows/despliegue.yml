@@ -3,6 +3,7 @@ name: Despliegue
 # Cada fusión a main que pasa el CI se despliega sola, con el commit exacto que pasó el CI:
 #   1. aplica migraciones en Neon, 2. despliega ese commit en Render y espera a que quede en línea,
 #   3. publica el frontend como Worker de archivos estáticos en Cloudflare (frontend/wrangler.jsonc).
+# RENDER_SERVICE_ID y API_URL pueden estar como variable o como secreto.
 # Si falta un secreto, el paso se salta con un aviso en vez de fallar (útil mientras se configura).
 # Cada secreto se entrega solo al paso que lo usa, nunca a la instalación de dependencias ni al build.
 on:
@@ -35,7 +36,7 @@ jobs:
       commit: ${{ steps.commit.outputs.sha }}
     env:
       HAY_NEON: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES != '' }}
-      HAY_RENDER: ${{ secrets.RENDER_API_KEY != '' && vars.RENDER_SERVICE_ID != '' }}
+      HAY_RENDER: ${{ secrets.RENDER_API_KEY != '' && (vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID) != '' }}
     steps:
       - name: Commit a desplegar
         id: commit
@@ -59,7 +60,7 @@ jobs:
         if: env.HAY_RENDER == 'true'
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          SERVICIO: ${{ vars.RENDER_SERVICE_ID }}
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID }}
           SHA: ${{ steps.commit.outputs.sha }}
         run: |
           [[ "$SERVICIO" =~ ^srv-[a-z0-9]+$ ]] || { echo "::error::RENDER_SERVICE_ID no tiene el formato srv-..."; exit 1; }
@@ -89,8 +90,8 @@ jobs:
     timeout-minutes: 15
     environment: produccion
     env:
-      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.API_URL != '' }}
-      VITE_API_URL: ${{ vars.API_URL }}
+      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && (vars.API_URL || secrets.API_URL) != '' }}
+      VITE_API_URL: ${{ vars.API_URL || secrets.API_URL }}
       URL_FRONTEND: https://gesthor.creathor.workers.dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
