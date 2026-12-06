@@ -19,7 +19,7 @@ curl http://localhost:3000/api/v1/salud
 | `lint`             | ESLint (tipado estricto, archivos ≤ 200 líneas) y reglas de capas con dependency-cruiser |
 | `typecheck`        | `tsc --noEmit`                                                                           |
 | `test`             | Pruebas unitarias y e2e con cobertura (umbral 80 %)                                      |
-| `test:integracion` | Pruebas contra PostgreSQL real (necesita `DATABASE_URL` con migraciones aplicadas)       |
+| `test:integracion` | Contra un PostgreSQL local en `DATABASE_URL_PRUEBA`; aplica migraciones solo             |
 | `build`            | Compila a `dist/`                                                                        |
 | `db:generar`       | Genera una migración desde el esquema de Drizzle                                         |
 | `db:migrar`        | Aplica migraciones pendientes (usa la URL **directa** de Neon, sin `-pooler`)            |
