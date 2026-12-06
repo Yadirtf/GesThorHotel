@@ -1,0 +1,27 @@
+import { sql } from 'drizzle-orm';
+import type { ContextoEmpresa } from '../../dominio/contexto-empresa';
+import type { ConexionBaseDatos } from './conexion-base-datos';
+import type { Transaccion } from './transaccion';
+
+/**
+ * Única puerta a los datos de negocio (ADR-0005). Abre una transacción, fija el contexto con
+ * set_config(..., true) para que valga solo dentro de ella (seguro con el pooler de Neon) y ejecuta el trabajo.
+ * Con soloLectura, la base misma impide escribir.
+ */
+export async function ejecutarEnEmpresa<T>(
+  conexion: ConexionBaseDatos,
+  contexto: ContextoEmpresa,
+  trabajo: (tx: Transaccion) => Promise<T>,
+): Promise<T> {
+  return conexion.db.transaction(
+    async (tx) => {
+      await tx.execute(sql`
+        SELECT set_config('app.empresa_id', ${contexto.empresaId}, true),
+               set_config('app.sede_id', ${contexto.sedeActivaId}, true),
+               set_config('app.sedes', ${contexto.sedesPermitidas.join(',')}, true),
+               set_config('app.usuario_id', ${contexto.usuarioId}, true)`);
+      return trabajo(tx);
+    },
+    contexto.soloLectura ? { accessMode: 'read only' } : undefined,
+  );
+}

@@ -37,7 +37,18 @@ Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
 | Variable | `RENDER_SERVICE_ID` | `srv-...` |
 | Variable | `API_URL` | URL pública de la API, p. ej. `https://gesthor-api.onrender.com` |
 
-## 5. Protecciones recomendadas
+## 5. Rol de la aplicación en Neon (antes de tener hoteles reales)
+
+La migración `0001_roles_y_contexto` crea `gesthor_app` sin poder iniciar sesión. Mientras la API use el rol
+dueño de Neon, RLS no la protege (ese rol es dueño de las tablas y pertenece a `neon_superuser`). Para activarlo:
+
+1. En el editor SQL de Neon, con el rol dueño: `ALTER ROLE gesthor_app LOGIN PASSWORD '<clave larga y aleatoria>';`
+   (Neon exige claves de al menos 60 bits de entropía; usa un generador). No crees el rol desde la consola:
+   esos roles heredan `neon_superuser`, que se salta RLS.
+2. Arma la URL **con pooler** con ese usuario y clave, y ponla como `DATABASE_URL` en Render.
+3. `NEON_DATABASE_URL_MIGRACIONES` sigue con el rol dueño: las migraciones crean tablas y dan permisos.
+
+## 6. Protecciones recomendadas
 
 - Settings > Environments > `produccion` (se crea en el primer despliegue): Deployment branches = solo `main`.
 - Settings > Branches > regla para `main`: exigir PR y los checks de CI y Seguridad.

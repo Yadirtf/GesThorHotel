@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { RELOJ, type Reloj } from '../../compartido/aplicacion/puertos/reloj';
 import {
-  CONEXION_BASE_DATOS,
-  type ConexionBaseDatos,
-} from '../../compartido/infraestructura/base-datos/conexion-base-datos';
+  COMPROBAR_BASE_DATOS,
+  type ComprobarBaseDatos,
+} from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import {
   CONFIGURACION,
   type Configuracion,
@@ -19,9 +19,9 @@ import { SaludController } from './presentacion/salud.controller';
   providers: [
     {
       provide: SONDAS_DEPENDENCIAS,
-      inject: [CONEXION_BASE_DATOS],
-      useFactory: (conexion: ConexionBaseDatos | null): SondaDependencia[] => [
-        new SondaBaseDatos(conexion),
+      inject: [COMPROBAR_BASE_DATOS],
+      useFactory: (comprobar: ComprobarBaseDatos): SondaDependencia[] => [
+        new SondaBaseDatos(comprobar),
       ],
     },
     {

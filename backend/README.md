@@ -49,6 +49,7 @@ test/
   unitarias/                    # dominio y casos de uso, sin red ni base de datos
   e2e/                          # API completa con supertest
   integracion/                  # PostgreSQL real: migraciones, restricciones, conexión
+    rls/                        # roles, catálogo y aislamiento entre empresas (probarAislamiento)
 ```
 
 ## Reglas que el CI verifica
@@ -60,6 +61,27 @@ test/
 - Un módulo no importa archivos internos de otro, solo su `index.ts`.
 - Sin ciclos. Archivos de máximo 200 líneas y funciones de máximo 60.
 - Dinero siempre con `Dinero` (bigint en centavos), nunca `number` ni `parseFloat`.
+- El pool de PostgreSQL no sale de `compartido/infraestructura/base-datos/`: los adaptadores reciben
+  `EJECUTOR_EMPRESA` y todo acceso a datos de negocio pasa por `ejecutarEnEmpresa`, que fija el contexto de
+  empresa en la transacción. ESLint impide escribir `set_config` o `SET ROLE` en otro lugar.
+
+## Datos multi-empresa (ADR-0005)
+
+```ts
+// En un adaptador de persistencia (infraestructura/persistencia/):
+constructor(@Inject(EJECUTOR_EMPRESA) private readonly ejecutor: EjecutorEmpresa) {}
+
+listar(contexto: ContextoEmpresa) {
+  return this.ejecutor.ejecutar(contexto, (tx) => tx.select().from(huespedes));
+}
+```
+
+- `ContextoEmpresa` solo se crea con `crearContextoEmpresa`, que valida los ids y que la sede activa esté entre
+  las permitidas. Con `soloLectura: true` la base rechaza cualquier escritura.
+- La API se conecta con `gesthor_app`, que no es dueño de las tablas; las tablas usan `FORCE ROW LEVEL SECURITY`
+  con una sola política `FOR ALL` (empresa, y sede cuando aplica). Sin contexto no se ve ninguna fila.
+- Cada tabla nueva: migración con RLS, política y `GRANT` a `gesthor_app`, y una prueba de una línea con
+  `probarAislamiento({ tabla, conSede })`. La prueba de catálogo falla si se olvida.
 
 ## Agregar un módulo nuevo
 
@@ -69,7 +91,7 @@ test/
 4. Implementa los adaptadores en `infraestructura/` y el controlador en `presentacion/`.
 5. Conecta todo en `<nombre>.module.ts`, expón lo público en `index.ts` y agrégalo a `app.module.ts`.
 6. Las tablas van en `infraestructura/persistencia/<nombre>.tabla.ts`, con `empresa_id`, RLS y prueba
-   de aislamiento. drizzle-kit las encuentra por ese patrón; no hay archivo central de esquema.
+   de aislamiento (ver «Datos multi-empresa»). drizzle-kit las encuentra por ese patrón; no hay archivo central de esquema.
 
 ## Endpoints
 
