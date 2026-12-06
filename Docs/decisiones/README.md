@@ -1,0 +1,10 @@
+# Decisiones de arquitectura (ADR)
+
+Cada decisión cara de revertir queda aquí, numerada, con contexto, alternativas y consecuencias.
+Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
+
+| # | Decisión | Estado |
+| --- | --- | --- |
+| [0001](0001-monolito-modular-con-arquitectura-limpia.md) | Monolito modular con arquitectura limpia | Aceptada |
+| [0002](0002-pila-y-despliegue.md) | Pila y despliegue: NestJS en Render, Neon, React en Cloudflare Pages | Aceptada |
+| [0003](0003-drizzle-orm.md) | Drizzle ORM para el acceso a datos | Aceptada |

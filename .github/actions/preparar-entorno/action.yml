@@ -1,0 +1,13 @@
+name: Preparar entorno
+description: Instala pnpm y Node (versión de .nvmrc) y las dependencias con el lockfile congelado.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (versión de packageManager)
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    - name: Instalar dependencias
+      shell: bash
+      run: pnpm install --frozen-lockfile

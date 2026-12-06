@@ -1,0 +1,14 @@
+packages:
+  - backend
+  - frontend
+
+# Solo estos paquetes pueden ejecutar scripts de instalación (postinstall).
+# Cualquier dependencia nueva que lo necesite se agrega aquí de forma explícita.
+onlyBuiltDependencies:
+  - '@swc/core'
+  - esbuild
+
+# Parches de seguridad en dependencias transitivas (revisar al actualizar drizzle-kit y @nestjs/cli).
+overrides:
+  'esbuild@<=0.24.2': '^0.25.0'
+  'minimatch@>=11.0.6 <11.0.10': '^11.0.10'

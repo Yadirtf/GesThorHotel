@@ -1,0 +1,44 @@
+import {
+  type ArgumentsHost,
+  Catch,
+  type ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import type { Response } from 'express';
+import { ExcepcionPublica } from './excepcion-publica';
+import { MENSAJE_ERROR_INTERNO, mensajePorEstado } from './mensajes-por-estado';
+
+interface CuerpoError {
+  readonly estado: number;
+  readonly mensaje: string;
+}
+
+/**
+ * Convierte cualquier excepción en una respuesta JSON uniforme.
+ * Solo los mensajes de ExcepcionPublica llegan al cliente; el resto usa un texto genérico por estado.
+ * Los errores no controlados se registran completos, nunca se envían trazas ni SQL.
+ */
+@Catch()
+export class FiltroErrores implements ExceptionFilter {
+  private readonly registro = new Logger(FiltroErrores.name);
+
+  catch(excepcion: unknown, host: ArgumentsHost): void {
+    const respuesta = host.switchToHttp().getResponse<Response>();
+    const cuerpo = this.construirCuerpo(excepcion);
+    respuesta.status(cuerpo.estado).json(cuerpo);
+  }
+
+  private construirCuerpo(excepcion: unknown): CuerpoError {
+    if (excepcion instanceof ExcepcionPublica) {
+      return { estado: excepcion.getStatus(), mensaje: excepcion.message };
+    }
+    if (excepcion instanceof HttpException) {
+      const estado = excepcion.getStatus();
+      return { estado, mensaje: mensajePorEstado(estado) };
+    }
+    this.registro.error(excepcion instanceof Error ? excepcion.stack : 'Error desconocido');
+    return { estado: HttpStatus.INTERNAL_SERVER_ERROR, mensaje: MENSAJE_ERROR_INTERNO };
+  }
+}

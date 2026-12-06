@@ -1,0 +1,29 @@
+# Blueprint de Render para la API del núcleo PMS.
+# La base de datos NO vive en Render: es Neon (PostgreSQL), y su URL se carga como secreto.
+# El despliegue lo dispara GitHub Actions (flujo "Despliegue") con la API de Render, usando el
+# commit exacto que pasó el CI y después de aplicar migraciones; por eso el auto despliegue queda apagado.
+services:
+  - type: web
+    name: gesthor-api
+    runtime: node
+    plan: free # para hoteles piloto conviene el plan pago más pequeño: el gratuito se duerme
+    region: virginia # la más cercana a Colombia y a Neon us-east
+    branch: main
+    autoDeployTrigger: 'off'
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --prod=false --filter @gesthor/backend... &&
+      pnpm --filter @gesthor/backend build
+    startCommand: node backend/dist/main.js
+    healthCheckPath: /api/v1/salud/vivo
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: NIVEL_REGISTRO
+        value: info
+      - key: DATABASE_URL # URL de Neon con pooler (-pooler) y sslmode=require
+        sync: false
+      - key: ORIGENES_CORS # p. ej. https://gesthor.pages.dev (https obligatorio en producción)
+        sync: false

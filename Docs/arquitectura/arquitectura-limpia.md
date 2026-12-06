@@ -1,0 +1,88 @@
+# Arquitectura limpia de GesThorHotel
+
+Este documento vuelve reglas concretas lo que fija el [documento de diseño](https://claude.ai/artifact/XHP5KDRhkfhs4EHnNLpMxy).
+Cualquier persona o agente lo sigue. Cambiar una regla exige un ADR en `Docs/decisiones/`.
+
+## 1. Piezas y dónde corren
+
+| Pieza | Carpeta | Tecnología | Dónde |
+| --- | --- | --- | --- |
+| API del núcleo PMS | `backend/` | NestJS 12, TypeScript, Drizzle ORM | Render (servicio web) |
+| Base de datos | `backend/migraciones/` | PostgreSQL | Neon |
+| Aplicación del hotel | `frontend/` | React 19, Vite, TanStack Router y Query, Tailwind 4 | Cloudflare Pages |
+| Microservicios de borde (futuro) | `workers/` | Hono en Cloudflare Workers | Cloudflare |
+| Facturación electrónica | otro repositorio (CONTA) | API REST + webhooks | Servicio externo |
+
+Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de CI (`ci-backend.yml`, `ci-frontend.yml`) y `ci.yml` los corre en cada PR.
+
+## 2. Las cuatro capas
+
+| Capa | Contiene | Puede depender de | Nunca depende de |
+| --- | --- | --- | --- |
+| Dominio | Entidades, objetos de valor (`Dinero`, `RangoFechas`), eventos, reglas | Nada | Frameworks, ORM, HTTP, otras capas |
+| Aplicación | Casos de uso (clases puras), puertos (interfaces + `Symbol`) | Dominio | Infraestructura, presentación, NestJS, React |
+| Infraestructura | Repositorios Drizzle, adaptadores (CONTA, Wompi, MinCIT), HTTP del frontend | Aplicación y dominio | Presentación |
+| Presentación | Controladores NestJS, componentes y hooks de React | Aplicación y dominio | Infraestructura (la recibe inyectada) |
+
+La composición (qué adaptador implementa qué puerto) vive solo en `*.module.ts` en el backend y en
+`frontend/src/app/` en el frontend.
+
+```
+   presentacion  ──►  aplicacion  ──►  dominio
+        │                 ▲               ▲
+        └──(inyección)──  infraestructura ┘
+```
+
+## 3. Reglas verificadas en CI
+
+| Regla | Backend | Frontend |
+| --- | --- | --- |
+| Dominio puro | dependency-cruiser `dominio-puro` | boundaries |
+| Aplicación sin detalles | `aplicacion-sin-detalles` | boundaries |
+| Presentación sin infraestructura | `presentacion-sin-infraestructura` | boundaries |
+| Módulos y funcionalidades solo por `index.ts` | `modulos-solo-por-api-publica` | boundaries (`fileInternalPath: index.ts`) |
+| Sin ciclos | `sin-ciclos` | Pendiente (issue de deuda técnica) |
+| Solo capas conocidas dentro de un módulo | `solo-capas-conocidas-en-modulos` | `boundaries/no-unknown-files` |
+| ORM y driver solo en infraestructura | `orm-solo-en-infraestructura` | — |
+| `index.ts` no expone infraestructura | `index-sin-detalles` | `composicion.ts` separado, solo para `app/` |
+| Archivos ≤ 200 líneas, funciones ≤ 60 | ESLint `max-lines` | ESLint |
+| Dinero sin `number` ni `parseFloat` | ESLint `no-restricted-syntax` | `Dinero` en bigint |
+
+## 4. Estructura
+
+Ver `backend/README.md` y `frontend/README.md`. En resumen:
+
+```
+backend/src/
+  compartido/{dominio,aplicacion,infraestructura,presentacion}/
+  modulos/<modulo>/{dominio,aplicacion,infraestructura,presentacion}/ + <modulo>.module.ts + index.ts
+frontend/src/
+  app/                      # composición, rutas, proveedores, estilos
+  compartido/{dominio,infraestructura,ui}/
+  funcionalidades/<funcionalidad>/{dominio,aplicacion,infraestructura,presentacion}/ + index.ts
+```
+
+## 5. Patrones obligatorios
+
+| Situación | Patrón |
+| --- | --- |
+| Caso de uso que cambia estado | Comando → valida → carga agregado → regla de dominio → guarda en una transacción → eventos al outbox |
+| Comunicación entre módulos | Eventos de dominio por outbox transaccional; nunca el repositorio de otro módulo |
+| Multi-empresa | `ContextoEmpresa` en cada caso de uso; la infraestructura fija `app.empresa_id` y `app.sede_id` con `set_config` por transacción para RLS |
+| Sobreventa | Restricción de exclusión con `daterange` y `btree_gist` por habitación |
+| Fecha hotelera | Cambia en el cierre del día, no a medianoche; cada sede guarda su zona horaria |
+| Folio | Inmutable: un cargo se anula con un cargo inverso auditado |
+| Integraciones externas | En cola, idempotentes por llave, con reintentos y registro de intentos |
+| Errores esperables | `Resultado<T, E>`; las excepciones son para fallas técnicas |
+| Errores HTTP | `FiltroErrores`: JSON uniforme, sin trazas ni SQL hacia el cliente |
+
+## 6. Pruebas por capa
+
+| Capa | Tipo | Regla |
+| --- | --- | --- |
+| Dominio | Unitarias | Sin mocks de frameworks; cada regla de negocio |
+| Aplicación | Unitarias con dobles de los puertos | Caso feliz y errores esperables |
+| Infraestructura | Integración contra PostgreSQL real | Incluye prueba de aislamiento entre empresas |
+| Presentación | E2E (supertest) y Testing Library | Autorización por rol y sede |
+
+Cobertura mínima de 80 % en líneas y ramas, verificada en CI.

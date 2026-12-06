@@ -1,0 +1,23 @@
+# Dependencias y salidas
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Entorno y secretos: nunca se suben
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

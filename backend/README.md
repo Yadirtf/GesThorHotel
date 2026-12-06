@@ -1,0 +1,77 @@
+# Backend de GesThorHotel
+
+API del núcleo PMS: NestJS 12 + TypeScript, PostgreSQL en Neon con Drizzle ORM, desplegada en Render.
+Es un **monolito modular con arquitectura limpia**: cada módulo de negocio tiene sus cuatro capas y solo
+se comunica con otros por su `index.ts` o por eventos.
+
+## Correr en local
+
+```bash
+pnpm install                     # desde la raíz del repo
+cp backend/.env.example backend/.env   # y completa DATABASE_URL con tu rama de Neon
+pnpm --filter @gesthor/backend dev
+curl http://localhost:3000/api/v1/salud
+```
+
+| Script       | Qué hace                                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `dev`        | Arranca con recarga                                                                      |
+| `lint`       | ESLint (tipado estricto, archivos ≤ 200 líneas) y reglas de capas con dependency-cruiser |
+| `typecheck`  | `tsc --noEmit`                                                                           |
+| `test`       | Vitest con cobertura (umbral 80 %)                                                       |
+| `build`      | Compila a `dist/`                                                                        |
+| `db:generar` | Genera una migración desde el esquema de Drizzle                                         |
+| `db:migrar`  | Aplica migraciones pendientes (usa la URL **directa** de Neon, sin `-pooler`)            |
+
+## Estructura
+
+```
+src/
+  main.ts                       # solo arranca
+  app.module.ts                 # reúne módulos
+  arranque/                     # crear y configurar la app (helmet, CORS, prefijo /api, versión)
+  compartido/                   # transversal, sin lógica de negocio
+    dominio/                    # Resultado, Dinero (bigint), ErrorDominio, EventoDominio
+    aplicacion/puertos/         # Reloj, ...
+    infraestructura/            # configuración validada con zod, Neon + Drizzle, logs pino, reloj
+    presentacion/               # filtro de errores, limitador de peticiones
+  modulos/
+    salud/                      # módulo de ejemplo con el patrón completo
+      dominio/                  # tipos y reglas puras
+      aplicacion/               # casos de uso y puertos (interfaces + tokens)
+      infraestructura/          # adaptadores que implementan los puertos
+      presentacion/             # controladores HTTP y mapeo de respuestas
+      salud.module.ts           # composición: único archivo que conoce todas las capas
+      index.ts                  # API pública del módulo
+migraciones/                    # SQL versionado de Drizzle; nunca se edita una migración ya aplicada
+test/
+  unitarias/                    # dominio y casos de uso, sin red ni base de datos
+  e2e/                          # API completa con supertest
+```
+
+## Reglas que el CI verifica
+
+- `dominio/` no importa nada externo ni otras capas.
+- `aplicacion/` solo importa dominio y sus puertos: los casos de uso son clases TypeScript puras,
+  se registran en el `*.module.ts` con `useFactory`.
+- `presentacion/` nunca importa `infraestructura/`.
+- Un módulo no importa archivos internos de otro, solo su `index.ts`.
+- Sin ciclos. Archivos de máximo 200 líneas y funciones de máximo 60.
+- Dinero siempre con `Dinero` (bigint en centavos), nunca `number` ni `parseFloat`.
+
+## Agregar un módulo nuevo
+
+1. Crea `src/modulos/<nombre>/` con `dominio/`, `aplicacion/`, `infraestructura/`, `presentacion/`.
+2. Escribe primero el dominio y sus pruebas en `test/unitarias/<nombre>/`.
+3. Declara los puertos en `aplicacion/puertos/` (interfaz + `Symbol`) y el caso de uso como clase pura.
+4. Implementa los adaptadores en `infraestructura/` y el controlador en `presentacion/`.
+5. Conecta todo en `<nombre>.module.ts`, expón lo público en `index.ts` y agrégalo a `app.module.ts`.
+6. Las tablas van en `infraestructura/persistencia/<nombre>.tabla.ts`, con `empresa_id`, RLS y prueba
+   de aislamiento. drizzle-kit las encuentra por ese patrón; no hay archivo central de esquema.
+
+## Endpoints
+
+| Ruta                     | Uso                                                                  |
+| ------------------------ | -------------------------------------------------------------------- |
+| `GET /api/v1/salud/vivo` | Health check de Render (no toca dependencias)                        |
+| `GET /api/v1/salud`      | Estado de dependencias: 200 si todo responde, 503 si algo está caído |

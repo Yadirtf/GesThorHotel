@@ -1,0 +1,22 @@
+{
+  "name": "gesthorhotel",
+  "private": true,
+  "description": "GesThorHotel: PMS hotelero SaaS multi-empresa y multi-sede",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12 <23",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "lint": "pnpm -r --parallel run lint",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "test": "pnpm -r run test",
+    "build": "pnpm -r run build",
+    "verificar": "pnpm formato:revisar && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "formato": "prettier --write .",
+    "formato:revisar": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  }
+}

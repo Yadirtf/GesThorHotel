@@ -1,0 +1,43 @@
+name: Limpieza de artefactos y cachés
+
+# Borra artefactos y cachés de Actions con más de 24 horas para no acumular fragmentos.
+# Además, cada upload-artifact del repo ya usa retention-days: 1.
+on:
+  schedule:
+    - cron: '23 */6 * * *' # cada 6 horas
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: limpieza
+  cancel-in-progress: false
+
+jobs:
+  limpiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Borrar artefactos con más de 24 h
+        run: |
+          limite=$(date -u -d '24 hours ago' +%s)
+          pagina=1
+          while :; do
+            ids=$(gh api "repos/$REPO/actions/artifacts?per_page=100&page=$pagina" \
+              --jq ".artifacts[] | select((.created_at | fromdateiso8601) < $limite) | .id")
+            total=$(gh api "repos/$REPO/actions/artifacts?per_page=100&page=$pagina" --jq '.artifacts | length')
+            for id in $ids; do gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "Artefacto $id borrado"; done
+            [ "$total" -lt 100 ] && break
+            pagina=$((pagina + 1))
+          done
+      - name: Borrar cachés sin uso en 24 h
+        run: |
+          limite=$(date -u -d '24 hours ago' +%s)
+          ids=$(gh api "repos/$REPO/actions/caches?per_page=100" \
+            --jq ".actions_caches[] | select((.last_accessed_at | fromdateiso8601) < $limite) | .id")
+          for id in $ids; do gh api -X DELETE "repos/$REPO/actions/caches/$id" && echo "Caché $id borrada"; done

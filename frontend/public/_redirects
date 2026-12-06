@@ -1,0 +1,2 @@
+# Cloudflare Pages: toda ruta desconocida sirve la SPA y el enrutador del cliente decide.
+/* /index.html 200

@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { cargarConfiguracion } from '../../../src/compartido/infraestructura/configuracion/cargar-configuracion';
+
+const URL_BD = 'postgresql://u:clave-secreta@host/bd?sslmode=require';
+
+describe('cargarConfiguracion', () => {
+  it('usa valores por defecto en desarrollo', () => {
+    const configuracion = cargarConfiguracion({});
+    expect(configuracion).toMatchObject({ entorno: 'development', puerto: 3000, version: 'local' });
+    expect(configuracion.urlBaseDatos).toBeUndefined();
+  });
+
+  it('lee orígenes CORS separados por coma y la versión del commit', () => {
+    const configuracion = cargarConfiguracion({
+      ORIGENES_CORS: 'http://localhost:5173, https://app.gesthor.co',
+      RENDER_GIT_COMMIT: 'abcdef1234567',
+      DATABASE_URL: URL_BD,
+    });
+    expect(configuracion.origenesCors).toEqual(['http://localhost:5173', 'https://app.gesthor.co']);
+    expect(configuracion.version).toBe('abcdef1');
+  });
+
+  it('exige DATABASE_URL y CORS con https en producción', () => {
+    expect(() => cargarConfiguracion({ NODE_ENV: 'production' })).toThrow(/DATABASE_URL/);
+    expect(() =>
+      cargarConfiguracion({
+        NODE_ENV: 'production',
+        DATABASE_URL: URL_BD,
+        ORIGENES_CORS: 'http://x.co',
+      }),
+    ).toThrow(/https/);
+  });
+
+  it('exige al menos un origen CORS en producción', () => {
+    expect(() => cargarConfiguracion({ NODE_ENV: 'production', DATABASE_URL: URL_BD })).toThrow(
+      /al menos un origen/,
+    );
+    const valida = cargarConfiguracion({
+      NODE_ENV: 'production',
+      DATABASE_URL: URL_BD,
+      ORIGENES_CORS: 'https://app.gesthor.co',
+    });
+    expect(valida.entorno).toBe('production');
+  });
+
+  it('rechaza URLs que no son de PostgreSQL sin mostrar su valor', () => {
+    try {
+      cargarConfiguracion({ DATABASE_URL: 'mysql://u:clave-secreta@host/bd' });
+      expect.unreachable();
+    } catch (error) {
+      expect(String(error)).toMatch(/DATABASE_URL/);
+      expect(String(error)).not.toMatch(/clave-secreta/);
+    }
+  });
+
+  it('trata DATABASE_URL vacía como no configurada', () => {
+    expect(cargarConfiguracion({ DATABASE_URL: '' }).urlBaseDatos).toBeUndefined();
+  });
+});

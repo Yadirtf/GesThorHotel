@@ -1,0 +1,30 @@
+import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
+
+import { SelectorDensidad } from '../../componentes/selector-densidad';
+import { PaginaNoEncontrada } from './no-encontrada';
+
+function DisposicionRaiz() {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a href="#contenido" className="enlace-saltar">
+        Saltar al contenido
+      </a>
+      <header className="border-b border-arena-200 bg-arena-50">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <Link to="/" className="text-lg font-bold text-selva-800">
+            GesThorHotel
+          </Link>
+          <SelectorDensidad />
+        </div>
+      </header>
+      <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+export const rutaRaiz = createRootRoute({
+  component: DisposicionRaiz,
+  notFoundComponent: PaginaNoEncontrada,
+});
