@@ -1,7 +1,7 @@
 # Configuración del despliegue automático
 
 Se hace una sola vez. Después, cada fusión a `main` con CI verde aplica migraciones en Neon, despliega
-la API en Render con el commit exacto y publica el frontend en Cloudflare Pages (flujo `Despliegue`).
+la API en Render con el commit exacto y publica el frontend en Cloudflare Workers (archivos estáticos) (flujo `Despliegue`).
 Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
 
 ## 1. Neon
@@ -15,14 +15,15 @@ Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
 
 1. New > Blueprint > elige este repositorio. Render lee `render.yaml` y crea `gesthor-api`.
 2. En el servicio, Environment: `DATABASE_URL` = URL **con pooler** de Neon y `ORIGENES_CORS` = la URL de
-   Cloudflare Pages (p. ej. `https://gesthor-app.pages.dev`).
+   del frontend: `https://gesthor.creathor.workers.dev`.
 3. Account Settings > API Keys > crea una llave.
 4. Copia el id del servicio (`srv-...`, está en la URL del servicio) y su URL pública.
 
-## 3. Cloudflare Pages
+## 3. Cloudflare Workers
 
-1. Workers & Pages > Create > Pages > Direct Upload, con un nombre como `gesthor-app`.
-2. My Profile > API Tokens > token con permiso **Cloudflare Pages: Edit**.
+1. El frontend se publica como el Worker `gesthor` (definido en `frontend/wrangler.jsonc`), servido en
+   `https://gesthor.creathor.workers.dev`. El primer despliegue lo crea si no existe.
+2. My Profile > API Tokens > token con la plantilla **Edit Cloudflare Workers** (Workers Scripts: Edit).
 3. Copia el Account ID (panel derecho del inicio de la cuenta).
 
 ## 4. GitHub (Settings > Secrets and variables > Actions)
@@ -31,11 +32,10 @@ Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
 | --- | --- | --- |
 | Secreto | `NEON_DATABASE_URL_MIGRACIONES` | URL **directa** de Neon |
 | Secreto | `RENDER_API_KEY` | Llave de API de Render |
-| Secreto | `CLOUDFLARE_API_TOKEN` | Token de Cloudflare con Pages: Edit |
+| Secreto | `CLOUDFLARE_API_TOKEN` | Token de Cloudflare con Workers Scripts: Edit |
 | Secreto | `CLOUDFLARE_ACCOUNT_ID` | Account ID de Cloudflare |
 | Variable | `RENDER_SERVICE_ID` | `srv-...` |
 | Variable | `API_URL` | URL pública de la API, p. ej. `https://gesthor-api.onrender.com` |
-| Variable | `CLOUDFLARE_PAGES_PROYECTO` | Nombre del proyecto de Pages, p. ej. `gesthor-app` |
 
 ## 5. Protecciones recomendadas
 

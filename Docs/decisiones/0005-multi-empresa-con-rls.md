@@ -1,6 +1,6 @@
 # ADR-0005: Multi-empresa y multi-sede con Row Level Security
 
-- Estado: propuesta (2026-12-06). Pasa a aceptada cuando Inge apruebe el PR.
+- Estado: aceptada (2026-12-06, Inge pidió fusionar el PR).
 - Revisado por el agente de seguridad: sus 3 hallazgos altos y 5 medios quedaron incorporados.
 - Historia: #38. La implementa #47.
 

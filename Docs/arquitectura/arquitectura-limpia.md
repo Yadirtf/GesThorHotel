@@ -9,7 +9,7 @@ Cualquier persona o agente lo sigue. Cambiar una regla exige un ADR en `Docs/dec
 | --- | --- | --- | --- |
 | API del núcleo PMS | `backend/` | NestJS 12, TypeScript, Drizzle ORM | Render (servicio web) |
 | Base de datos | `backend/migraciones/` | PostgreSQL | Neon |
-| Aplicación del hotel | `frontend/` | React 19, Vite, TanStack Router y Query, Tailwind 4 | Cloudflare Pages |
+| Aplicación del hotel | `frontend/` | React 19, Vite, TanStack Router y Query, Tailwind 4 | Cloudflare Workers (archivos estáticos) |
 | Microservicios de borde (futuro) | `workers/` | Hono en Cloudflare Workers | Cloudflare |
 | Facturación electrónica | otro repositorio (CONTA) | API REST + webhooks | Servicio externo |
 
