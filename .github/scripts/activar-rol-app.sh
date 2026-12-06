@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Pasa la API al rol gesthor_app (ADR-0005), una sola vez y sin que la clave salga del runner:
 #   1. si DATABASE_URL de Render ya usa gesthor_app, no hace nada;
-#   2. genera una clave aleatoria, habilita LOGIN en Neon con el rol dueño (enviando solo el verificador
-#      SCRAM, nunca la clave) y prueba por el pooler que el rol conecta y no se salta RLS;
+#   2. genera una clave aleatoria, habilita LOGIN en Neon con el rol dueño y prueba por el pooler que el rol
+#      conecta y no se salta RLS. Neon solo acepta la clave en claro (la pasa a su plano de control, que la
+#      guarda como SCRAM); un verificador precalculado lo rechaza;
 #   3. solo si la prueba pasa, cambia DATABASE_URL en Render (el paso siguiente redespliega con ella).
 # Ante cualquier falla deja Render como estaba y avisa: nunca tumba la API.
 # Las URLs y claves viajan por variables de entorno, nunca como argumentos de proceso.
@@ -50,20 +51,11 @@ print(u.urlunsplit(p._replace(netloc=f"gesthor_app:{clave}@{host}")))')
 echo "::add-mask::$NUEVA"
 export NUEVA
 
-# Verificador SCRAM-SHA-256 (RFC 7677): Neon guarda el mismo formato y nunca recibe la clave en claro.
-VERIFICADOR=$(py '
-import base64, hashlib, hmac
-sal = os.urandom(16); it = 4096
-sal_clave = hashlib.pbkdf2_hmac("sha256", os.environ["CLAVE"].encode(), sal, it)
-cliente = hmac.new(sal_clave, b"Client Key", "sha256").digest()
-servidor = hmac.new(sal_clave, b"Server Key", "sha256").digest()
-b = lambda x: base64.b64encode(x).decode()
-print(f"SCRAM-SHA-256${it}:{b(sal)}${b(hashlib.sha256(cliente).digest())}:{b(servidor)}")')
-
 # Sin NOSUPERUSER/NOBYPASSRLS: en Neon cambiarlos exige superusuario; la guarda de la migración 0001
 # y la prueba de abajo ya garantizan que el rol no salta RLS.
-psql_con NEON_URL -q -v verificador="$VERIFICADOR" <<'SQL' || aviso 'No se pudo habilitar gesthor_app en Neon; Render sigue con el rol anterior.'
-ALTER ROLE gesthor_app LOGIN PASSWORD :'verificador';
+psql_con NEON_URL -q <<'SQL' || aviso 'No se pudo habilitar gesthor_app en Neon; Render sigue con el rol anterior.'
+\getenv clave CLAVE
+ALTER ROLE gesthor_app LOGIN PASSWORD :'clave';
 SQL
 
 COMPROBAR="SELECT current_user = 'gesthor_app' AND NOT (r.rolsuper OR r.rolbypassrls OR EXISTS (
