@@ -1,0 +1,15 @@
+// Despliegue del frontend como Worker con archivos estáticos en Cloudflare.
+// URL: https://gesthor.creathor.workers.dev (nombre del Worker + subdominio de la cuenta).
+// No hay código de servidor: Cloudflare sirve dist/ y aplica dist/_headers.
+{
+  "name": "gesthor",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    // Rutas de la SPA (TanStack Router): cualquier ruta desconocida devuelve index.html.
+    "not_found_handling": "single-page-application",
+  },
+  "observability": { "enabled": true },
+}

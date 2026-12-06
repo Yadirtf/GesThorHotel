@@ -2,7 +2,7 @@ name: Despliegue
 
 # Cada fusión a main que pasa el CI se despliega sola, con el commit exacto que pasó el CI:
 #   1. aplica migraciones en Neon, 2. despliega ese commit en Render y espera a que quede en línea,
-#   3. publica el frontend en Cloudflare Pages.
+#   3. publica el frontend como Worker de archivos estáticos en Cloudflare (frontend/wrangler.jsonc).
 # Si falta un secreto, el paso se salta con un aviso en vez de fallar (útil mientras se configura).
 # Cada secreto se entrega solo al paso que lo usa, nunca a la instalación de dependencias ni al build.
 on:
@@ -83,14 +83,13 @@ jobs:
         run: echo "::warning::Faltan RENDER_API_KEY o RENDER_SERVICE_ID; la API no se redesplegó."
 
   frontend:
-    name: Frontend (Cloudflare Pages)
+    name: Frontend (Cloudflare Workers)
     needs: backend
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: produccion
     env:
-      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.CLOUDFLARE_PAGES_PROYECTO != '' && vars.API_URL != '' }}
-      PROYECTO_PAGES: ${{ vars.CLOUDFLARE_PAGES_PROYECTO }}
+      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.API_URL != '' }}
       VITE_API_URL: ${{ vars.API_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -101,10 +100,9 @@ jobs:
         id: config
         run: |
           if [ "$HAY_CLOUDFLARE" != 'true' ]; then
-            echo "::warning::Faltan CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_PAGES_PROYECTO o API_URL; el frontend no se publicó."
+            echo "::warning::Faltan CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID o API_URL; el frontend no se publicó."
             echo "listo=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          [[ "$PROYECTO_PAGES" =~ ^[a-z0-9-]+$ ]] || { echo "::error::CLOUDFLARE_PAGES_PROYECTO inválido"; exit 1; }
           [[ "$VITE_API_URL" =~ ^https://[a-z0-9.-]+(:[0-9]+)?/?$ ]] || { echo "::error::API_URL debe ser https://dominio"; exit 1; }
           echo "listo=true" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/preparar-entorno
@@ -118,10 +116,12 @@ jobs:
           origen="${VITE_API_URL%/}"
           sed -i "s#https://api.gesthor.invalid#${origen}#" frontend/dist/_headers
           grep -qF "$origen" frontend/dist/_headers
-      - name: Publicar en Cloudflare Pages
+      - name: Publicar en Cloudflare Workers
         if: steps.config.outputs.listo == 'true'
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy frontend/dist --project-name=${{ env.PROYECTO_PAGES }} --branch=main --commit-dirty=true
+          wranglerVersion: '4.171.0'
+          workingDirectory: frontend
+          command: deploy

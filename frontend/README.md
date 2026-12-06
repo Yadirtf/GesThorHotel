@@ -1,7 +1,7 @@
 # Frontend de GesThorHotel
 
 Aplicación web del PMS (React 19 + TypeScript + Vite), organizada con arquitectura
-limpia por funcionalidades. Se despliega como sitio estático en Cloudflare Pages.
+limpia por funcionalidades. Se despliega como Worker de archivos estáticos en Cloudflare (`https://gesthor.creathor.workers.dev`).
 
 ## Cómo correr
 
@@ -77,9 +77,9 @@ Las impone `eslint-plugin-boundaries` en `eslint.config.js`; romperlas hace fall
 8. Si tiene página, crea su ruta en `app/enrutador/rutas/<ruta>.tsx` y regístrala en
    `app/enrutador/enrutador.tsx`.
 
-## Despliegue (Cloudflare Pages)
+## Despliegue (Cloudflare Workers con archivos estáticos)
 
-- `public/_redirects`: fallback de SPA (`/* /index.html 200`).
+- `wrangler.jsonc`: nombre del Worker y fallback de SPA (`not_found_handling: single-page-application`).
 - `public/_headers`: CSP estricta y demás cabeceras de seguridad. **Por ambiente** hay que
   reemplazar el marcador `https://api.gesthor.invalid` de `connect-src` por el dominio real
   de la API (el mismo de `VITE_API_URL`).

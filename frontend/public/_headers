@@ -1,4 +1,4 @@
-# Cabeceras de seguridad para Cloudflare Pages.
+# Cabeceras de seguridad que Cloudflare aplica a los archivos estáticos del Worker.
 #
 # MARCADOR POR AMBIENTE: en connect-src, "https://api.gesthor.invalid" es un marcador.
 # Antes de desplegar, reemplázalo por el dominio real de la API de cada ambiente
