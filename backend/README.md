@@ -13,15 +13,16 @@ pnpm --filter @gesthor/backend dev
 curl http://localhost:3000/api/v1/salud
 ```
 
-| Script       | Qué hace                                                                                 |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `dev`        | Arranca con recarga                                                                      |
-| `lint`       | ESLint (tipado estricto, archivos ≤ 200 líneas) y reglas de capas con dependency-cruiser |
-| `typecheck`  | `tsc --noEmit`                                                                           |
-| `test`       | Vitest con cobertura (umbral 80 %)                                                       |
-| `build`      | Compila a `dist/`                                                                        |
-| `db:generar` | Genera una migración desde el esquema de Drizzle                                         |
-| `db:migrar`  | Aplica migraciones pendientes (usa la URL **directa** de Neon, sin `-pooler`)            |
+| Script             | Qué hace                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `dev`              | Arranca con recarga                                                                      |
+| `lint`             | ESLint (tipado estricto, archivos ≤ 200 líneas) y reglas de capas con dependency-cruiser |
+| `typecheck`        | `tsc --noEmit`                                                                           |
+| `test`             | Pruebas unitarias y e2e con cobertura (umbral 80 %)                                      |
+| `test:integracion` | Pruebas contra PostgreSQL real (necesita `DATABASE_URL` con migraciones aplicadas)       |
+| `build`            | Compila a `dist/`                                                                        |
+| `db:generar`       | Genera una migración desde el esquema de Drizzle                                         |
+| `db:migrar`        | Aplica migraciones pendientes (usa la URL **directa** de Neon, sin `-pooler`)            |
 
 ## Estructura
 
@@ -47,6 +48,7 @@ migraciones/                    # SQL versionado de Drizzle; nunca se edita una 
 test/
   unitarias/                    # dominio y casos de uso, sin red ni base de datos
   e2e/                          # API completa con supertest
+  integracion/                  # PostgreSQL real: migraciones, restricciones, conexión
 ```
 
 ## Reglas que el CI verifica

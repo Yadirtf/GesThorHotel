@@ -13,7 +13,8 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "db:generar": "node --env-file-if-exists=.env node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrar": "tsx --env-file-if-exists=.env src/compartido/infraestructura/base-datos/migrar.ts"
+    "db:migrar": "tsx --env-file-if-exists=.env src/compartido/infraestructura/base-datos/migrar.ts",
+    "test:integracion": "vitest run --config vitest.integracion.config.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

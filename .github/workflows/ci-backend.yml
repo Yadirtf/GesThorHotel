@@ -33,3 +33,33 @@ jobs:
           path: backend/coverage
           retention-days: 1
           if-no-files-found: ignore
+
+  integracion:
+    name: Integración (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          # Credenciales desechables solo para este contenedor efímero del CI.
+          POSTGRES_USER: gesthor
+          POSTGRES_PASSWORD: solo-ci
+          POSTGRES_DB: gesthor_prueba
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U gesthor -d gesthor_prueba"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://gesthor:solo-ci@localhost:5432/gesthor_prueba
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar-entorno
+      - name: Aplicar migraciones
+        run: pnpm --filter @gesthor/backend db:migrar
+      - name: Aplicar migraciones otra vez (deben ser idempotentes)
+        run: pnpm --filter @gesthor/backend db:migrar
+      - name: Pruebas de integración
+        run: pnpm --filter @gesthor/backend test:integracion
