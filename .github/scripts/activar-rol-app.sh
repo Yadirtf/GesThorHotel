@@ -60,8 +60,10 @@ servidor = hmac.new(sal_clave, b"Server Key", "sha256").digest()
 b = lambda x: base64.b64encode(x).decode()
 print(f"SCRAM-SHA-256${it}:{b(sal)}${b(hashlib.sha256(cliente).digest())}:{b(servidor)}")')
 
+# Sin NOSUPERUSER/NOBYPASSRLS: en Neon cambiarlos exige superusuario; la guarda de la migración 0001
+# y la prueba de abajo ya garantizan que el rol no salta RLS.
 psql_con NEON_URL -q -v verificador="$VERIFICADOR" <<'SQL' || aviso 'No se pudo habilitar gesthor_app en Neon; Render sigue con el rol anterior.'
-ALTER ROLE gesthor_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'verificador';
+ALTER ROLE gesthor_app LOGIN PASSWORD :'verificador';
 SQL
 
 COMPROBAR="SELECT current_user = 'gesthor_app' AND NOT (r.rolsuper OR r.rolbypassrls OR EXISTS (
