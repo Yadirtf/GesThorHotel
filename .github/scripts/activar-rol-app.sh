@@ -53,7 +53,8 @@ export NUEVA
 
 # Sin NOSUPERUSER/NOBYPASSRLS: en Neon cambiarlos exige superusuario; la guarda de la migración 0001
 # y la prueba de abajo ya garantizan que el rol no salta RLS.
-psql_con NEON_URL -q -v clave="$CLAVE" <<'SQL' || aviso 'No se pudo habilitar gesthor_app en Neon; Render sigue con el rol anterior.'
+psql_con NEON_URL -q <<'SQL' || aviso 'No se pudo habilitar gesthor_app en Neon; Render sigue con el rol anterior.'
+\getenv clave CLAVE
 ALTER ROLE gesthor_app LOGIN PASSWORD :'clave';
 SQL
 
