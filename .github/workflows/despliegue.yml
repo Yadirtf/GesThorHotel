@@ -36,7 +36,7 @@ jobs:
       commit: ${{ steps.commit.outputs.sha }}
     env:
       HAY_NEON: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES != '' }}
-      HAY_RENDER: ${{ secrets.RENDER_API_KEY != '' && (vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID) != '' }}
+      HAY_RENDER: ${{ secrets.RENDER_API_KEY != '' }}
     steps:
       - name: Diagnóstico de configuración (solo dice qué existe, nunca muestra valores)
         env:
@@ -81,7 +81,8 @@ jobs:
         if: env.HAY_RENDER == 'true'
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID }}
+          # El id del servicio no es secreto: queda aquí por defecto y se puede cambiar con la variable.
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
           SHA: ${{ steps.commit.outputs.sha }}
         run: |
           [[ "$SERVICIO" =~ ^srv-[a-z0-9]+$ ]] || { echo "::error::RENDER_SERVICE_ID no tiene el formato srv-..."; exit 1; }
@@ -102,7 +103,7 @@ jobs:
           echo "::error::Render no terminó en 20 minutos"; exit 1
       - name: Aviso de Render sin configurar
         if: env.HAY_RENDER != 'true'
-        run: echo "::warning::Faltan RENDER_API_KEY o RENDER_SERVICE_ID; la API no se redesplegó."
+        run: echo "::warning::Falta RENDER_API_KEY; la API no se redesplegó."
 
   frontend:
     name: Frontend (Cloudflare Workers)
