@@ -38,6 +38,27 @@ jobs:
       HAY_NEON: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES != '' }}
       HAY_RENDER: ${{ secrets.RENDER_API_KEY != '' && (vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID) != '' }}
     steps:
+      - name: Diagnóstico de configuración (solo dice qué existe, nunca muestra valores)
+        env:
+          S_NEON: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES != '' }}
+          S_RENDER_KEY: ${{ secrets.RENDER_API_KEY != '' }}
+          S_RENDER_ID: ${{ secrets.RENDER_SERVICE_ID != '' }}
+          V_RENDER_ID: ${{ vars.RENDER_SERVICE_ID != '' }}
+          S_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          S_CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          S_API_URL: ${{ secrets.API_URL != '' }}
+          V_API_URL: ${{ vars.API_URL != '' }}
+        run: |
+          {
+            echo '| Nombre | Secreto | Variable |'
+            echo '| --- | --- | --- |'
+            echo "| NEON_DATABASE_URL_MIGRACIONES | $S_NEON | — |"
+            echo "| RENDER_API_KEY | $S_RENDER_KEY | — |"
+            echo "| RENDER_SERVICE_ID | $S_RENDER_ID | $V_RENDER_ID |"
+            echo "| CLOUDFLARE_API_TOKEN | $S_CF_TOKEN | — |"
+            echo "| CLOUDFLARE_ACCOUNT_ID | $S_CF_CUENTA | — |"
+            echo "| API_URL | $S_API_URL | $V_API_URL |"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Commit a desplegar
         id: commit
         env:
