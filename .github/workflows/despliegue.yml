@@ -1,7 +1,7 @@
 name: Despliegue
 
 # Cada fusión a main que pasa el CI se despliega sola, con el commit exacto que pasó el CI:
-#   1. aplica migraciones en Neon, 2. despliega ese commit en Render y espera a que quede en línea,
+#   1. aplica migraciones en Neon (y la primera vez pasa la API al rol gesthor_app), 2. despliega ese commit en Render y espera a que quede en línea,
 #   3. publica el frontend como Worker de archivos estáticos en Cloudflare (frontend/wrangler.jsonc).
 # RENDER_SERVICE_ID y API_URL pueden estar como variable o como secreto.
 # Si falta un secreto, el paso se salta con un aviso en vez de fallar (útil mientras se configura).
@@ -74,6 +74,13 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES }}
         run: pnpm --filter @gesthor/backend db:migrar
+      - name: Activar gesthor_app como rol de la API (solo la primera vez)
+        if: env.HAY_NEON == 'true' && env.HAY_RENDER == 'true'
+        env:
+          NEON_URL: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
+        run: bash .github/scripts/activar-rol-app.sh
       - name: Aviso de migraciones sin configurar
         if: env.HAY_NEON != 'true'
         run: echo "::warning::Falta el secreto NEON_DATABASE_URL_MIGRACIONES; no se aplicaron migraciones."
