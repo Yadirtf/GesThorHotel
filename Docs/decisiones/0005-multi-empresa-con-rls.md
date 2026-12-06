@@ -1,6 +1,7 @@
 # ADR-0005: Multi-empresa y multi-sede con Row Level Security
 
 - Estado: propuesta (2026-12-06). Pasa a aceptada cuando Inge apruebe el PR.
+- Revisado por el agente de seguridad: sus 3 hallazgos altos y 5 medios quedaron incorporados.
 - Historia: #38. La implementa #47.
 
 ## Contexto
@@ -26,7 +27,9 @@ modo transacción, así que cualquier ajuste de sesión puede pasar de una petic
 | Rol | Lo usa | Permisos |
 | --- | --- | --- |
 | Dueño (el rol por defecto de Neon) | Solo las migraciones (`NEON_DATABASE_URL_MIGRACIONES`) | Crea y altera tablas; es dueño de todo |
-| `gesthor_app` | La API (`DATABASE_URL` en Render) y, en lectura, los Workers vía Hyperdrive | `SELECT, INSERT, UPDATE, DELETE` sobre tablas de negocio. No es dueño, no tiene `BYPASSRLS` |
+| `gesthor_app` | La API (`DATABASE_URL` en Render) | `SELECT, INSERT, UPDATE, DELETE` sobre tablas de negocio; solo `INSERT` en la outbox. No es dueño, no tiene `BYPASSRLS` ni `CREATE` en ningún esquema |
+| `gesthor_worker` | El despachador de la outbox | Lee la outbox y procesa cada evento dentro de `ejecutarEnEmpresa` con el `empresa_id` de la fila |
+| `gesthor_lectura` | Workers de Cloudflare vía Hyperdrive | Solo `SELECT`, con el mismo contexto por transacción; caché de Hyperdrive desactivada |
 
 - Una migración crea `gesthor_app` con `NOLOGIN` si no existe y le da los permisos. Inge lo habilita una sola
   vez en el editor SQL de Neon con `ALTER ROLE gesthor_app LOGIN PASSWORD '...'` y pone esa URL en Render.
@@ -34,14 +37,23 @@ modo transacción, así que cualquier ajuste de sesión puede pasar de una petic
   de `neon_superuser` (que tiene `BYPASSRLS`, `pg_read_all_data` y `pg_write_all_data`), y los creados por SQL
   no ([documentación de roles de Neon](https://neon.com/docs/manage/roles/)). Una prueba de integración verifica que `gesthor_app` no
   tenga `BYPASSRLS` ni sea miembro de `neon_superuser`.
-- Toda tabla de negocio usa `ENABLE` y `FORCE ROW LEVEL SECURITY`, así la política aplica incluso al dueño.
+- Toda tabla de negocio usa `ENABLE` y `FORCE ROW LEVEL SECURITY`. Ojo: el dueño por defecto de Neon es
+  miembro de `neon_superuser` y tiene `BYPASSRLS`, así que FORCE no lo frena. Por eso nada que cree una
+  migración puede ejecutarse con los permisos del dueño:
+  - Vistas siempre con `security_invoker = true`.
+  - Funciones y disparadores siempre `SECURITY INVOKER`. `SECURITY DEFINER` solo con excepción escrita en
+    un ADR, `SET search_path` fijo y filtro explícito por empresa.
+  - Se revoca a `PUBLIC` el `EXECUTE` sobre funciones del esquema de negocio.
 
 ### 2. Contexto por transacción: `ejecutarEnEmpresa`
 
 ```ts
 ejecutarEnEmpresa(contexto: ContextoEmpresa, trabajo: (tx) => Promise<T>): Promise<T>
-// ContextoEmpresa = { empresaId, sedeActivaId, sedesPermitidas[], usuarioId }
+// ContextoEmpresa = { empresaId, sedeActivaId, sedesPermitidas[], usuarioId, soloLectura? }
 ```
+
+`empresaId` y `sedesPermitidas` salen solo del token validado contra la tabla de membresías, nunca de
+cabeceras ni del cuerpo de la petición. `sedeActivaId` debe estar en `sedesPermitidas` o la petición se rechaza.
 
 1. Abre una transacción.
 2. Ejecuta `set_config('app.empresa_id', ..., true)`, `app.sede_id` y `app.sedes` (lista separada por comas),
@@ -52,10 +64,14 @@ ejecutarEnEmpresa(contexto: ContextoEmpresa, trabajo: (tx) => Promise<T>): Promi
 Es la única forma de tocar datos de negocio. El pool y el cliente Drizzle crudos solo se usan dentro de
 `compartido/infraestructura/base-datos/`, y una regla de dependency-cruiser lo hace cumplir. La sonda de salud
 usa una función propia de esa carpeta. Los repositorios reciben la transacción `tx` como parámetro.
+Una regla de lint prohíbe `SET`, `set_config` y SQL crudo interpolado fuera de `base-datos/`. Con
+`soloLectura` la transacción abre con `SET TRANSACTION READ ONLY`, así que la base garantiza que no escribe.
 
 ### 3. Políticas
 
-Cada tabla de negocio tiene `empresa_id uuid not null` y una política con `USING` y `WITH CHECK`:
+Cada tabla de negocio tiene `empresa_id uuid not null` y **una sola** política `FOR ALL` con `USING` y
+`WITH CHECK`. Si hubiera varias políticas permisivas, PostgreSQL las uniría con OR y una relajaría a la otra;
+por eso la condición de sede va en la misma política con AND (o como política `AS RESTRICTIVE`).
 
 ```sql
 empresa_id = nullif(current_setting('app.empresa_id', true), '')::uuid
@@ -63,7 +79,16 @@ empresa_id = nullif(current_setting('app.empresa_id', true), '')::uuid
 
 Sin contexto, `current_setting` devuelve vacío o nulo y la tabla no muestra ni acepta filas: falla cerrada.
 
+Además, porque las claves foráneas y los índices únicos se comprueban sin RLS:
+- Claves foráneas compuestas `(empresa_id, id)`, y `(empresa_id, sede_id, id)` en datos de sede. Así una
+  empresa no puede apuntar a filas de otra ni averiguar por el error si existen.
+- Todo índice único empieza por `empresa_id` (p. ej. documento del huésped único por empresa, no global).
+- Claves primarias `uuid`. Los consecutivos visibles (folio, recibo) salen de una tabla de contadores por
+  empresa y sede bajo RLS, nunca de secuencias globales que revelan cuánto vende cada hotel.
+
 ### 4. Datos de sede y datos compartidos entre sedes
+
+Condición de sede: `sede_id = ANY(string_to_array(nullif(current_setting('app.sedes', true), ''), ',')::uuid[])`.
 
 | Tipo de dato | Columna `sede_id` | Política adicional |
 | --- | --- | --- |
@@ -76,22 +101,29 @@ ve el consolidado, y un huésped es uno solo para toda la cadena.
 ### 5. Tablas sin empresa
 
 Las tablas de la plataforma (catálogo de módulos, planes, eventos crudos de Wompi, outbox) viven en el esquema
-`plataforma`, sin RLS y sin permisos para `gesthor_app` salvo los que se listen en su migración. El esquema de
-negocio es `public`.
+`plataforma`, sin RLS. Ahí `gesthor_app` no tiene `SELECT`: solo `INSERT` en la outbox y lectura del
+catálogo público. Nada de `ALTER DEFAULT PRIVILEGES` sobre `plataforma`: cada permiso se da tabla por tabla
+en su migración. El esquema de negocio es `public`.
 
 ### 6. Pruebas obligatorias
 
 - **Por tabla**: una prueba de integración con dos empresas (y dos sedes cuando aplica) demuestra que la otra
   empresa no puede leer, insertar, actualizar ni borrar sus filas, y que sin contexto no se ve nada. Se escribe
   con una utilidad común para que cada tabla nueva cueste pocas líneas.
-- **De catálogo**: una prueba recorre `pg_class` y falla si alguna tabla de `public` no tiene `empresa_id`,
-  RLS habilitada y forzada, y al menos una política.
-- **De rol**: `gesthor_app` no tiene `BYPASSRLS` ni pertenece a `neon_superuser`, y no es dueño de ninguna tabla.
+- **De catálogo**: una prueba recorre todos los esquemas que no son del sistema y falla si:
+  - una tabla de negocio no tiene `empresa_id`, RLS habilitada y forzada, y exactamente una política permisiva;
+  - una vista no tiene `security_invoker = true` o una función es `SECURITY DEFINER` sin excepción registrada;
+  - un índice único de negocio no empieza por `empresa_id`.
+- **De roles**: `gesthor_app`, `gesthor_worker` y `gesthor_lectura` no tienen `BYPASSRLS`, no pertenecen a
+  `neon_superuser`, no son dueños de ninguna tabla ni tienen `CREATE` en ningún esquema. Otra prueba lista sus
+  permisos exactos en `plataforma` y falla si aparece uno nuevo.
 
 ## Consecuencias
 
 - Las consultas consolidadas de una cadena funcionan sin código especial: dependen de `app.sedes`.
-- «Entrar como el hotel» desde la consola fija el contexto de esa empresa, queda auditado y es solo lectura.
+- «Entrar como el hotel» desde la consola usa un token de plataforma distinto al de usuario, con vencimiento
+  corto y motivo obligatorio; fija el contexto de esa empresa con `soloLectura` y deja auditoría de inicio y
+  fin que el operador no puede borrar.
 - Cada migración que crea una tabla de negocio debe traer su política y su prueba; la prueba de catálogo
   impide olvidarlo.
 - Antes de pasar a producción con hoteles reales, Inge debe habilitar `gesthor_app` en Neon y cambiar
