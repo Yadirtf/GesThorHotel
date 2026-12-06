@@ -66,8 +66,8 @@ test/
 3. Declara los puertos en `aplicacion/puertos/` (interfaz + `Symbol`) y el caso de uso como clase pura.
 4. Implementa los adaptadores en `infraestructura/` y el controlador en `presentacion/`.
 5. Conecta todo en `<nombre>.module.ts`, expón lo público en `index.ts` y agrégalo a `app.module.ts`.
-6. Las tablas van en `infraestructura/persistencia/`, con `empresa_id`, RLS y prueba de aislamiento,
-   y se exportan desde `compartido/infraestructura/base-datos/esquema/index.ts`.
+6. Las tablas van en `infraestructura/persistencia/<nombre>.tabla.ts`, con `empresa_id`, RLS y prueba
+   de aislamiento. drizzle-kit las encuentra por ese patrón; no hay archivo central de esquema.
 
 ## Endpoints
 

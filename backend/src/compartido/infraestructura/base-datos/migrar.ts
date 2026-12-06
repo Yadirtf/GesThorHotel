@@ -8,7 +8,7 @@ import { crearConexion } from './crear-conexion';
 async function migrar(): Promise<void> {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('Falta DATABASE_URL para aplicar migraciones');
-  const conexion = crearConexion(url);
+  const conexion = crearConexion(url, { limiteConsultaMs: 0, maximoConexiones: 1 });
   try {
     await migrate(conexion.db, { migrationsFolder: 'migraciones' });
     process.stdout.write('Migraciones aplicadas\n');

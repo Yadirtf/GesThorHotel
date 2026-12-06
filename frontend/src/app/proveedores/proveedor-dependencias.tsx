@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { ProveedorEstadoServicio } from '@/funcionalidades/estado-servicio';
+import { ProveedorEstadoServicio } from '@/funcionalidades/estado-servicio/composicion';
 
 import type { Dependencias } from '../dependencias';
 

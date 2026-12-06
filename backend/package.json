@@ -6,14 +6,14 @@
   "scripts": {
     "build": "nest build -p tsconfig.build.json",
     "start": "node dist/main.js",
-    "dev": "nest start --watch",
+    "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
     "lint": "eslint . --max-warnings=0 && pnpm run lint:capas",
     "lint:capas": "depcruise src --config .dependency-cruiser.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "db:generar": "drizzle-kit generate",
-    "db:migrar": "tsx src/compartido/infraestructura/base-datos/migrar.ts"
+    "db:generar": "node --env-file-if-exists=.env node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrar": "tsx --env-file-if-exists=.env src/compartido/infraestructura/base-datos/migrar.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

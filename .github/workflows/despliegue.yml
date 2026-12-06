@@ -1,8 +1,10 @@
 name: Despliegue
 
-# Cada fusión a main que pasa el CI se despliega sola:
-#   1. aplica migraciones en Neon, 2. redespliega la API en Render, 3. publica el frontend en Cloudflare Pages.
+# Cada fusión a main que pasa el CI se despliega sola, con el commit exacto que pasó el CI:
+#   1. aplica migraciones en Neon, 2. despliega ese commit en Render y espera a que quede en línea,
+#   3. publica el frontend en Cloudflare Pages.
 # Si falta un secreto, el paso se salta con un aviso en vez de fallar (útil mientras se configura).
+# Cada secreto se entrega solo al paso que lo usa, nunca a la instalación de dependencias ni al build.
 on:
   workflow_run:
     workflows: [CI]
@@ -20,48 +22,65 @@ concurrency:
 jobs:
   backend:
     name: Migraciones y API (Neon + Render)
-    # Solo push a main de este mismo repo con CI verde; nunca ramas de forks llamadas "main".
+    # Solo main de este mismo repo con CI verde; nunca ramas de forks llamadas "main" ni otras ramas a mano.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     environment: produccion
+    outputs:
+      commit: ${{ steps.commit.outputs.sha }}
     env:
-      DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES }}
-      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-      API_URL: ${{ vars.API_URL }}
+      HAY_NEON: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES != '' }}
+      HAY_RENDER: ${{ secrets.RENDER_API_KEY != '' && vars.RENDER_SERVICE_ID != '' }}
     steps:
+      - name: Commit a desplegar
+        id: commit
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: echo "sha=$SHA" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ steps.commit.outputs.sha }}
           persist-credentials: false
       - uses: ./.github/actions/preparar-entorno
       - name: Aplicar migraciones en Neon
-        if: env.DATABASE_URL != ''
+        if: env.HAY_NEON == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_MIGRACIONES }}
         run: pnpm --filter @gesthor/backend db:migrar
       - name: Aviso de migraciones sin configurar
-        if: env.DATABASE_URL == ''
+        if: env.HAY_NEON != 'true'
         run: echo "::warning::Falta el secreto NEON_DATABASE_URL_MIGRACIONES; no se aplicaron migraciones."
-      - name: Disparar despliegue en Render
-        if: env.RENDER_DEPLOY_HOOK_URL != ''
-        run: curl --fail --silent --show-error --max-time 30 -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
-      - name: Aviso de Render sin configurar
-        if: env.RENDER_DEPLOY_HOOK_URL == ''
-        run: echo "::warning::Falta el secreto RENDER_DEPLOY_HOOK_URL; la API no se redesplegó."
-      - name: Esperar a que la API responda
-        if: env.RENDER_DEPLOY_HOOK_URL != '' && env.API_URL != ''
+      - name: Desplegar el commit en Render y esperar
+        if: env.HAY_RENDER == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID }}
+          SHA: ${{ steps.commit.outputs.sha }}
         run: |
-          # Render tarda unos minutos en construir; el plan gratuito además arranca en frío.
-          for intento in $(seq 1 40); do
-            if curl --fail --silent --max-time 10 "$API_URL/api/v1/salud/vivo" > /dev/null; then
-              echo "API en línea (intento $intento)"; exit 0
-            fi
+          [[ "$SERVICIO" =~ ^srv-[a-z0-9]+$ ]] || { echo "::error::RENDER_SERVICE_ID no tiene el formato srv-..."; exit 1; }
+          api() { curl --fail --silent --show-error --max-time 30 -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' "$@"; }
+          despliegue=$(api -X POST -H 'Content-Type: application/json' \
+            -d "{\"commitId\":\"$SHA\",\"clearCache\":\"do_not_clear\"}" \
+            "https://api.render.com/v1/services/$SERVICIO/deploys" | jq -r .id)
+          echo "Despliegue $despliegue del commit $SHA"
+          for intento in $(seq 1 80); do
+            estado=$(api "https://api.render.com/v1/services/$SERVICIO/deploys/$despliegue" | jq -r .status)
+            case "$estado" in
+              live) echo "API en línea"; exit 0 ;;
+              build_failed|update_failed|canceled|deactivated|pre_deploy_failed)
+                echo "::error::Render terminó en estado $estado"; exit 1 ;;
+            esac
             sleep 15
           done
-          echo "::error::La API no respondió en 10 minutos"; exit 1
+          echo "::error::Render no terminó en 20 minutos"; exit 1
+      - name: Aviso de Render sin configurar
+        if: env.HAY_RENDER != 'true'
+        run: echo "::warning::Faltan RENDER_API_KEY o RENDER_SERVICE_ID; la API no se redesplegó."
 
   frontend:
     name: Frontend (Cloudflare Pages)
@@ -70,38 +89,39 @@ jobs:
     timeout-minutes: 15
     environment: produccion
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && vars.CLOUDFLARE_PAGES_PROYECTO != '' && vars.API_URL != '' }}
       PROYECTO_PAGES: ${{ vars.CLOUDFLARE_PAGES_PROYECTO }}
       VITE_API_URL: ${{ vars.API_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ needs.backend.outputs.commit }}
           persist-credentials: false
-      - uses: ./.github/actions/preparar-entorno
-      - name: Verificar configuración
+      - name: Validar configuración
         id: config
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$PROYECTO_PAGES" ] || [ -z "$VITE_API_URL" ]; then
+          if [ "$HAY_CLOUDFLARE" != 'true' ]; then
             echo "::warning::Faltan CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_PAGES_PROYECTO o API_URL; el frontend no se publicó."
-            echo "listo=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "listo=true" >> "$GITHUB_OUTPUT"
+            echo "listo=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          [[ "$PROYECTO_PAGES" =~ ^[a-z0-9-]+$ ]] || { echo "::error::CLOUDFLARE_PAGES_PROYECTO inválido"; exit 1; }
+          [[ "$VITE_API_URL" =~ ^https://[a-z0-9.-]+(:[0-9]+)?/?$ ]] || { echo "::error::API_URL debe ser https://dominio"; exit 1; }
+          echo "listo=true" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/preparar-entorno
+        if: steps.config.outputs.listo == 'true'
       - name: Build con la URL de la API
         if: steps.config.outputs.listo == 'true'
         run: pnpm --filter @gesthor/frontend build
       - name: Ajustar la CSP al dominio de la API
         if: steps.config.outputs.listo == 'true'
         run: |
-          origen=$(node -e 'const u = new URL(process.env.VITE_API_URL); if (u.protocol !== "https:") process.exit(1); process.stdout.write(u.origin)')
+          origen="${VITE_API_URL%/}"
           sed -i "s#https://api.gesthor.invalid#${origen}#" frontend/dist/_headers
-          grep -q "$origen" frontend/dist/_headers
+          grep -qF "$origen" frontend/dist/_headers
       - name: Publicar en Cloudflare Pages
         if: steps.config.outputs.listo == 'true'
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy frontend/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROYECTO }} --branch=main --commit-dirty=true
+          command: pages deploy frontend/dist --project-name=${{ env.PROYECTO_PAGES }} --branch=main --commit-dirty=true

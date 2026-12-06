@@ -31,6 +31,18 @@ describe('cargarConfiguracion', () => {
     ).toThrow(/https/);
   });
 
+  it('exige al menos un origen CORS en producción', () => {
+    expect(() => cargarConfiguracion({ NODE_ENV: 'production', DATABASE_URL: URL_BD })).toThrow(
+      /al menos un origen/,
+    );
+    const valida = cargarConfiguracion({
+      NODE_ENV: 'production',
+      DATABASE_URL: URL_BD,
+      ORIGENES_CORS: 'https://app.gesthor.co',
+    });
+    expect(valida.entorno).toBe('production');
+  });
+
   it('rechaza URLs que no son de PostgreSQL sin mostrar su valor', () => {
     try {
       cargarConfiguracion({ DATABASE_URL: 'mysql://u:clave-secreta@host/bd' });

@@ -13,12 +13,12 @@ export function configurarAplicacion(
   const express = app as NestExpressApplication;
   express.set('trust proxy', 1); // Render pone un proxy delante: así req.ip es la IP real.
   express.disable('x-powered-by');
+  app.use(helmet()); // antes del parser, para que también los 400 y 413 lleven cabeceras
   express.useBodyParser('json', { limit: LIMITE_CUERPO });
-  app.use(helmet());
+  // Sin credentials hasta que exista la historia de sesión con cookies.
   app.enableCors({
     origin: [...configuracion.origenesCors],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    credentials: true,
     maxAge: 600,
   });
   app.setGlobalPrefix('api');

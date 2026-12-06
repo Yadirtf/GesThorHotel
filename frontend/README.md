@@ -40,7 +40,8 @@ src/
     aplicacion/         puertos (interfaces) y casos de uso
     infraestructura/    adaptadores que implementan los puertos (HTTP + zod)
     presentacion/       hooks de TanStack Query, contexto de inyección y componentes
-    index.ts            API pública de la funcionalidad
+    index.ts            API pública: tipos de dominio y componentes
+    composicion.ts      fábricas de infraestructura y proveedor; solo lo importa app/
 ```
 
 ## Reglas de dependencia
@@ -55,7 +56,8 @@ Las impone `eslint-plugin-boundaries` en `eslint.config.js`; romperlas hace fall
   React, TanStack Query y el `index.ts` de otras funcionalidades. Nunca `infraestructura`:
   recibe los casos de uso inyectados desde `app/` por contexto React.
 - Entre funcionalidades solo se usa el `index.ts`, nunca archivos internos.
-- `app/` es la única capa que conoce todo, y también entra a cada funcionalidad por su `index.ts`.
+- `app/` es la única capa que conoce todo; entra a cada funcionalidad por su `index.ts` o su `composicion.ts`.
+- Archivos de máximo 200 líneas y funciones de máximo 60. Dinero nunca con `number`.
 - Todo archivo de `src` debe pertenecer a una capa conocida.
 - Además: prohibido `dangerouslySetInnerHTML`, `localStorage` y `sessionStorage`.
 
@@ -69,7 +71,7 @@ Las impone `eslint-plugin-boundaries` en `eslint.config.js`; romperlas hace fall
 4. Infraestructura: implementa el puerto con `ClienteHttp` y valida la respuesta con zod;
    prueba con `fetch` simulado (válida, inválida, error de red y tiempo agotado).
 5. Presentación: contexto `Proveedor<Nombre>` + hook de TanStack Query + componentes.
-6. Expón en `index.ts` solo lo que `app/` y otras funcionalidades necesitan.
+6. Expón en `index.ts` solo tipos y componentes públicos, y en `composicion.ts` lo que `app/` necesita para construirla.
 7. En `app/dependencias.ts` crea los adaptadores y el caso de uso; añádelo a `Dependencias`
    y anida el proveedor en `app/proveedores/proveedor-dependencias.tsx`.
 8. Si tiene página, crea su ruta en `app/enrutador/rutas/<ruta>.tsx` y regístrala en

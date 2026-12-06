@@ -1,11 +1,6 @@
-// API pública de la funcionalidad "estado del servicio".
-// Fuera de esta carpeta solo se importa desde aquí (lo impone ESLint).
+// API pública de la funcionalidad "estado del servicio" para otras funcionalidades y rutas.
+// Solo tipos de dominio y componentes: la infraestructura se expone en composicion.ts, solo para app/.
 export type { EstadoServicio, ResumenEstadoServicio } from './dominio/estado-servicio';
 export type { ErrorEstadoServicio } from './dominio/error-estado-servicio';
-export {
-  crearConsultarEstadoServicio,
-  type ConsultarEstadoServicio,
-} from './aplicacion/consultar-estado-servicio';
-export { crearRepositorioEstadoServicioHttp } from './infraestructura/repositorio-estado-servicio-http';
-export { ProveedorEstadoServicio } from './presentacion/contexto-estado-servicio';
+export type { ConsultarEstadoServicio } from './aplicacion/consultar-estado-servicio';
 export { PanelEstadoServicio } from './presentacion/panel-estado-servicio';

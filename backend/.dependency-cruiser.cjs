@@ -63,6 +63,61 @@ module.exports = {
       from: { path: '^src/compartido/(dominio|aplicacion)/' },
       to: { path: `^src/compartido/${CAPAS_EXTERNAS}/` },
     },
+    {
+      name: 'solo-capas-conocidas-en-modulos',
+      comment:
+        'Dentro de un módulo solo existen dominio/, aplicacion/, infraestructura/, presentacion/, *.module.ts e index.ts.',
+      severity: 'error',
+      from: {
+        path: '^src/modulos/[^/]+/(?!(dominio|aplicacion|infraestructura|presentacion)/|[^/]+\\.module\\.ts$|index\\.ts$)',
+      },
+      to: {},
+    },
+    {
+      name: 'solo-capas-conocidas-en-compartido',
+      severity: 'error',
+      from: { path: '^src/compartido/(?!(dominio|aplicacion|infraestructura|presentacion)/)' },
+      to: {},
+    },
+    {
+      name: 'orm-solo-en-infraestructura',
+      comment: 'Drizzle y el driver de PostgreSQL solo se usan en infraestructura (ADR-0003).',
+      severity: 'error',
+      from: { pathNot: ['/infraestructura/'] },
+      to: { path: 'node_modules/(drizzle-orm|drizzle-kit|pg|pg-pool)/' },
+    },
+    {
+      name: 'index-sin-detalles',
+      comment: 'La API pública de un módulo no expone su infraestructura ni su presentación.',
+      severity: 'error',
+      from: { path: '^src/modulos/[^/]+/index\\.ts$' },
+      to: { path: '/(infraestructura|presentacion)/' },
+    },
+    {
+      name: 'compartido-presentacion-sin-infraestructura',
+      severity: 'error',
+      from: { path: '^src/compartido/presentacion/' },
+      to: { path: '^src/compartido/infraestructura/' },
+    },
+    {
+      name: 'sin-dependencias-de-desarrollo',
+      comment: 'El código de producción no importa devDependencies (no existen en Render).',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { dependencyTypes: ['npm-dev'], dependencyTypesNot: ['type-only'] },
+    },
+    {
+      name: 'sin-paquetes-fuera-de-package-json',
+      severity: 'error',
+      from: {},
+      to: { dependencyTypes: ['npm-no-pkg', 'npm-unknown'] },
+    },
+    {
+      name: 'sin-imports-irresolubles',
+      severity: 'error',
+      from: {},
+      to: { couldNotResolve: true },
+    },
     { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
     {
       name: 'sin-huerfanos',

@@ -1,7 +1,7 @@
 # Blueprint de Render para la API del núcleo PMS.
 # La base de datos NO vive en Render: es Neon (PostgreSQL), y su URL se carga como secreto.
-# El despliegue lo dispara GitHub Actions (flujo "Despliegue") después de que el CI pasa
-# y las migraciones se aplican; por eso el auto despliegue de Render queda apagado.
+# El despliegue lo dispara GitHub Actions (flujo "Despliegue") con la API de Render, usando el
+# commit exacto que pasó el CI y después de aplicar migraciones; por eso el auto despliegue queda apagado.
 services:
   - type: web
     name: gesthor-api
@@ -16,11 +16,6 @@ services:
       pnpm --filter @gesthor/backend build
     startCommand: node backend/dist/main.js
     healthCheckPath: /api/v1/salud/vivo
-    buildFilter:
-      paths:
-        - backend/**
-        - pnpm-lock.yaml
-        - package.json
     envVars:
       - key: NODE_VERSION
         value: '22'

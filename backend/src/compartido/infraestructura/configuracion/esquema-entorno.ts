@@ -35,6 +35,13 @@ export const esquemaEntorno = z
         message: 'Es obligatoria en producción',
       });
     }
+    if (entorno.ORIGENES_CORS.length === 0) {
+      contexto.addIssue({
+        code: 'custom',
+        path: ['ORIGENES_CORS'],
+        message: 'Debe tener al menos un origen en producción',
+      });
+    }
     if (entorno.ORIGENES_CORS.some((origen) => origen.startsWith('http://'))) {
       contexto.addIssue({
         code: 'custom',

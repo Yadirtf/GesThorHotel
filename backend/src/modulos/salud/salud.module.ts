@@ -8,7 +8,6 @@ import {
   CONFIGURACION,
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
-import { RelojSistema } from '../../compartido/infraestructura/reloj/reloj-sistema';
 import { ConsultarSalud } from './aplicacion/consultar-salud';
 import { SONDAS_DEPENDENCIAS, type SondaDependencia } from './aplicacion/puertos/sonda-dependencia';
 import { SondaBaseDatos } from './infraestructura/sonda-base-datos';
@@ -18,7 +17,6 @@ import { SaludController } from './presentacion/salud.controller';
 @Module({
   controllers: [SaludController],
   providers: [
-    { provide: RELOJ, useClass: RelojSistema },
     {
       provide: SONDAS_DEPENDENCIAS,
       inject: [CONEXION_BASE_DATOS],

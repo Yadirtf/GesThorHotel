@@ -63,6 +63,11 @@ const apiFuncionalidad = (captured) => ({
   },
 });
 
+/** La composición de una funcionalidad (fábricas de infraestructura y proveedor): solo para app/. */
+const composicionFuncionalidad = () => ({
+  element: { type: 'funcionalidad', fileInternalPath: 'composicion.ts' },
+});
+
 /** Qué puede importar cada capa. Todo lo que no esté aquí queda prohibido. */
 const politicasDependencias = [
   {
@@ -70,19 +75,30 @@ const politicasDependencias = [
     allow: hacia(elemento('app'), paquetes('react', 'react-dom')),
   },
   {
-    // Solo app/ conoce todas las capas, y aun así entra a cada funcionalidad por su index.ts.
+    // Solo app/ conoce todas las capas: entra a cada funcionalidad por index.ts o composicion.ts.
     from: elemento('app'),
     allow: hacia(
       elemento('compartido-dominio'),
       elemento('compartido-infraestructura'),
       elemento('compartido-ui'),
       apiFuncionalidad(),
+      composicionFuncionalidad(),
       { module: { origin: 'external' } },
     ),
   },
   {
-    // El index.ts es la API pública: puede reexportar cualquier capa de SU funcionalidad.
+    // index.ts es la API pública para otras funcionalidades: tipos de dominio y componentes.
+    // Nunca expone infraestructura.
     from: apiFuncionalidad(),
+    allow: hacia(
+      elemento('dominio', mismaFuncionalidad),
+      elemento('aplicacion', mismaFuncionalidad),
+      elemento('presentacion', mismaFuncionalidad),
+    ),
+  },
+  {
+    // composicion.ts reúne lo que app/ necesita para construir e inyectar la funcionalidad.
+    from: composicionFuncionalidad(),
     allow: hacia(
       elemento('dominio', mismaFuncionalidad),
       elemento('aplicacion', mismaFuncionalidad),
@@ -138,6 +154,23 @@ const politicasDependencias = [
   },
 ];
 
+/** Nombres que representan dinero: nunca pueden tiparse como number. */
+const NOMBRES_DINERO =
+  '/^(monto|precio|valor|total|saldo|tarifa|subtotal|impuesto|abono|anticipo)/i';
+const REGLAS_DINERO = [
+  `TSPropertySignature[key.name=${NOMBRES_DINERO}] TSNumberKeyword`,
+  `PropertyDefinition[key.name=${NOMBRES_DINERO}] TSNumberKeyword`,
+  `Identifier[name=${NOMBRES_DINERO}] > TSTypeAnnotation > TSNumberKeyword`,
+  `TSParameterProperty Identifier[name=${NOMBRES_DINERO}] TSNumberKeyword`,
+].map((selector) => ({
+  selector,
+  message: 'El dinero se representa con Dinero (bigint en centavos), nunca con number.',
+}));
+const REGLA_PARSE_FLOAT = {
+  selector: 'CallExpression[callee.name="parseFloat"]',
+  message: 'parseFloat pierde precisión; para dinero usa Dinero.',
+};
+
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'node_modules']),
   {
@@ -180,7 +213,29 @@ export default defineConfig([
         { object: 'window', property: 'sessionStorage', message: 'No uses sessionStorage.' },
       ],
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      // Archivos pequeños y de responsabilidad única (igual que el backend).
+      'max-lines': ['error', { max: 200, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
     },
+  },
+  {
+    // Dinero nunca con number: se usa Dinero (bigint en centavos).
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'Prohibido dangerouslySetInnerHTML: riesgo de XSS.',
+        },
+        ...REGLAS_DINERO,
+        REGLA_PARSE_FLOAT,
+      ],
+    },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    rules: { 'max-lines-per-function': 'off' },
   },
   {
     files: ['src/**/*.{ts,tsx}'],

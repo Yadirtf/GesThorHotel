@@ -1,11 +1,11 @@
 import { mapearResultado, type Resultado } from '@/compartido/dominio/resultado';
 import { leerEntorno } from '@/compartido/infraestructura/configuracion/entorno';
 import { crearClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
+import type { ConsultarEstadoServicio } from '@/funcionalidades/estado-servicio';
 import {
   crearConsultarEstadoServicio,
   crearRepositorioEstadoServicioHttp,
-  type ConsultarEstadoServicio,
-} from '@/funcionalidades/estado-servicio';
+} from '@/funcionalidades/estado-servicio/composicion';
 
 /** Casos de uso disponibles para la presentación. Crece con cada funcionalidad. */
 export interface Dependencias {

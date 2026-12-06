@@ -7,6 +7,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { ExcepcionPublica } from './excepcion-publica';
+import { MENSAJE_ERROR_INTERNO, mensajePorEstado } from './mensajes-por-estado';
 
 interface CuerpoError {
   readonly estado: number;
@@ -15,8 +17,8 @@ interface CuerpoError {
 
 /**
  * Convierte cualquier excepción en una respuesta JSON uniforme.
- * Los errores no controlados se registran completos pero al cliente solo le llega un mensaje genérico:
- * nunca se filtran trazas, consultas SQL ni detalles internos.
+ * Solo los mensajes de ExcepcionPublica llegan al cliente; el resto usa un texto genérico por estado.
+ * Los errores no controlados se registran completos, nunca se envían trazas ni SQL.
  */
 @Catch()
 export class FiltroErrores implements ExceptionFilter {
@@ -29,13 +31,14 @@ export class FiltroErrores implements ExceptionFilter {
   }
 
   private construirCuerpo(excepcion: unknown): CuerpoError {
-    if (excepcion instanceof HttpException) {
+    if (excepcion instanceof ExcepcionPublica) {
       return { estado: excepcion.getStatus(), mensaje: excepcion.message };
     }
+    if (excepcion instanceof HttpException) {
+      const estado = excepcion.getStatus();
+      return { estado, mensaje: mensajePorEstado(estado) };
+    }
     this.registro.error(excepcion instanceof Error ? excepcion.stack : 'Error desconocido');
-    return {
-      estado: HttpStatus.INTERNAL_SERVER_ERROR,
-      mensaje: 'Ocurrió un error inesperado. Ya quedó registrado.',
-    };
+    return { estado: HttpStatus.INTERNAL_SERVER_ERROR, mensaje: MENSAJE_ERROR_INTERNO };
   }
 }

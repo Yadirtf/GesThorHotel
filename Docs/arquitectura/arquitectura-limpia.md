@@ -13,7 +13,7 @@ Cualquier persona o agente lo sigue. Cambiar una regla exige un ADR en `Docs/dec
 | Microservicios de borde (futuro) | `workers/` | Hono en Cloudflare Workers | Cloudflare |
 | Facturación electrónica | otro repositorio (CONTA) | API REST + webhooks | Servicio externo |
 
-Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo de CI.
+Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de CI (`ci-backend.yml`, `ci-frontend.yml`) y `ci.yml` los corre en cada PR.
 
 ## 2. Las cuatro capas
 
@@ -41,7 +41,10 @@ La composición (qué adaptador implementa qué puerto) vive solo en `*.module.t
 | Aplicación sin detalles | `aplicacion-sin-detalles` | boundaries |
 | Presentación sin infraestructura | `presentacion-sin-infraestructura` | boundaries |
 | Módulos y funcionalidades solo por `index.ts` | `modulos-solo-por-api-publica` | boundaries (`fileInternalPath: index.ts`) |
-| Sin ciclos | `sin-ciclos` | — |
+| Sin ciclos | `sin-ciclos` | Pendiente (issue de deuda técnica) |
+| Solo capas conocidas dentro de un módulo | `solo-capas-conocidas-en-modulos` | `boundaries/no-unknown-files` |
+| ORM y driver solo en infraestructura | `orm-solo-en-infraestructura` | — |
+| `index.ts` no expone infraestructura | `index-sin-detalles` | `composicion.ts` separado, solo para `app/` |
 | Archivos ≤ 200 líneas, funciones ≤ 60 | ESLint `max-lines` | ESLint |
 | Dinero sin `number` ni `parseFloat` | ESLint `no-restricted-syntax` | `Dinero` en bigint |
 

@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import { CONFIGURACION, type Configuracion } from '../configuracion/configuracion';
-import { CAMPOS_OCULTOS } from './campos-ocultos';
+import { ignorarEnRegistro, serializarPeticion, serializarRespuesta } from './serializadores';
 
-/** Logs estructurados en JSON. Nunca registra cabeceras de autenticación, cookies ni cuerpos. */
+/** Logs estructurados en JSON con lista blanca de campos (ver serializadores.ts). */
 @Module({
   imports: [
     LoggerModule.forRootAsync({
@@ -11,8 +11,8 @@ import { CAMPOS_OCULTOS } from './campos-ocultos';
       useFactory: (configuracion: Configuracion) => ({
         pinoHttp: {
           level: configuracion.nivelRegistro,
-          redact: { paths: [...CAMPOS_OCULTOS], censor: '[oculto]' },
-          autoLogging: { ignore: (peticion) => peticion.url?.startsWith('/api/v1/salud') ?? false },
+          serializers: { req: serializarPeticion, res: serializarRespuesta },
+          autoLogging: { ignore: ignorarEnRegistro },
           transport:
             configuracion.entorno === 'development' ? { target: 'pino-pretty' } : undefined,
         },

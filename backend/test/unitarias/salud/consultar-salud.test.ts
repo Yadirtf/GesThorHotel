@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { ConsultarSalud } from '../../../src/modulos/salud/aplicacion/consultar-salud';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  ConsultarSalud,
+  VIGENCIA_INFORME_MS,
+} from '../../../src/modulos/salud/aplicacion/consultar-salud';
 import type { SondaDependencia } from '../../../src/modulos/salud/aplicacion/puertos/sonda-dependencia';
 import type { EstadoDependencia } from '../../../src/modulos/salud/dominio/estado-salud';
 
@@ -25,6 +28,19 @@ describe('ConsultarSalud', () => {
         { nombre: 'colas', estado: 'no-configurado' },
       ],
     });
+  });
+
+  it('reutiliza el informe durante su vigencia y lo renueva después', async () => {
+    let ahora = FECHA.getTime();
+    const revisar = vi.fn(() => Promise.resolve({ nombre: 'bd', estado: 'ok' as const }));
+    const caso = new ConsultarSalud([{ revisar }], { ahora: () => new Date(ahora) }, 'v1');
+    await caso.ejecutar();
+    ahora += VIGENCIA_INFORME_MS - 1;
+    await caso.ejecutar();
+    expect(revisar).toHaveBeenCalledTimes(1);
+    ahora += 1;
+    await caso.ejecutar();
+    expect(revisar).toHaveBeenCalledTimes(2);
   });
 
   it('informa degradado si alguna dependencia está caída', async () => {

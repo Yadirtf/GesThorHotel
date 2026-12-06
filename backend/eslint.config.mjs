@@ -2,6 +2,10 @@ import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+/** Nombres que representan dinero: nunca pueden tiparse como number. */
+const NOMBRES_DINERO =
+  '/^(monto|precio|valor|total|saldo|tarifa|subtotal|impuesto|abono|anticipo)/i';
+
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'migraciones'] },
   js.configs.recommended,
@@ -23,11 +27,15 @@ export default tseslint.config(
       // Dinero nunca con number: se usa Dinero (bigint en centavos).
       'no-restricted-syntax': [
         'error',
-        {
-          selector:
-            'TSPropertySignature[key.name=/^(monto|precio|valor|total|saldo|tarifa)/i] TSNumberKeyword',
+        ...[
+          `TSPropertySignature[key.name=${NOMBRES_DINERO}] TSNumberKeyword`,
+          `PropertyDefinition[key.name=${NOMBRES_DINERO}] TSNumberKeyword`,
+          `Identifier[name=${NOMBRES_DINERO}] > TSTypeAnnotation > TSNumberKeyword`,
+          `TSParameterProperty Identifier[name=${NOMBRES_DINERO}] TSNumberKeyword`,
+        ].map((selector) => ({
+          selector,
           message: 'El dinero se representa con Dinero (bigint en centavos), nunca con number.',
-        },
+        })),
         {
           selector: 'CallExpression[callee.name="parseFloat"]',
           message: 'parseFloat pierde precisión; para dinero usa Dinero.deTexto.',
