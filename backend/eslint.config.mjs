@@ -6,6 +6,39 @@ import tseslint from 'typescript-eslint';
 const NOMBRES_DINERO =
   '/^(monto|precio|valor|total|saldo|tarifa|subtotal|impuesto|abono|anticipo)/i';
 
+/** Dinero nunca con number: se usa Dinero (bigint en centavos). */
+const REGLAS_DINERO = [
+  ...[
+    `TSPropertySignature[key.name=${NOMBRES_DINERO}] TSNumberKeyword`,
+    `PropertyDefinition[key.name=${NOMBRES_DINERO}] TSNumberKeyword`,
+    `Identifier[name=${NOMBRES_DINERO}] > TSTypeAnnotation > TSNumberKeyword`,
+    `TSParameterProperty Identifier[name=${NOMBRES_DINERO}] TSNumberKeyword`,
+  ].map((selector) => ({
+    selector,
+    message: 'El dinero se representa con Dinero (bigint en centavos), nunca con number.',
+  })),
+  {
+    selector: 'CallExpression[callee.name="parseFloat"]',
+    message: 'parseFloat pierde precisión; para dinero usa Dinero.deTexto.',
+  },
+];
+
+/** El contexto de empresa (RLS) solo lo fija ejecutarEnEmpresa (ADR-0005). */
+const CONTEXTO_SQL =
+  '/set_config|(set|reset)\\s+(local\\s+)?(role|session)|app\\.(empresa_id|sede_id|sedes)/i';
+const REGLAS_CONTEXTO = [
+  `Literal[value=${CONTEXTO_SQL}]`,
+  `TemplateElement[value.raw=${CONTEXTO_SQL}]`,
+].map((selector) => ({
+  selector,
+  message: 'El contexto de empresa solo se fija en base-datos/ejecutar-en-empresa.ts.',
+}));
+REGLAS_CONTEXTO.push({
+  selector: 'MemberExpression[object.name="sql"][property.name="raw"]',
+  message:
+    'sql.raw permite inyección SQL y con ella saltarse RLS; usa la plantilla sql`...` con parámetros.',
+});
+
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'migraciones'] },
   js.configs.recommended,
@@ -25,23 +58,16 @@ export default tseslint.config(
       'max-lines': ['error', { max: 200, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
       // Dinero nunca con number: se usa Dinero (bigint en centavos).
-      'no-restricted-syntax': [
-        'error',
-        ...[
-          `TSPropertySignature[key.name=${NOMBRES_DINERO}] TSNumberKeyword`,
-          `PropertyDefinition[key.name=${NOMBRES_DINERO}] TSNumberKeyword`,
-          `Identifier[name=${NOMBRES_DINERO}] > TSTypeAnnotation > TSNumberKeyword`,
-          `TSParameterProperty Identifier[name=${NOMBRES_DINERO}] TSNumberKeyword`,
-        ].map((selector) => ({
-          selector,
-          message: 'El dinero se representa con Dinero (bigint en centavos), nunca con number.',
-        })),
-        {
-          selector: 'CallExpression[callee.name="parseFloat"]',
-          message: 'parseFloat pierde precisión; para dinero usa Dinero.deTexto.',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...REGLAS_DINERO, ...REGLAS_CONTEXTO],
     },
+  },
+  {
+    files: [
+      'src/compartido/infraestructura/base-datos/**/*.ts',
+      'test/**/*.ts',
+      'eslint.config.mjs',
+    ],
+    rules: { 'no-restricted-syntax': ['error', ...REGLAS_DINERO] },
   },
   {
     files: ['test/**/*.ts'],

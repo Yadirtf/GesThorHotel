@@ -87,6 +87,27 @@ module.exports = {
       to: { path: 'node_modules/(drizzle-orm|drizzle-kit|pg|pg-pool)/' },
     },
     {
+      name: 'driver-solo-en-base-datos',
+      comment:
+        'El driver de PostgreSQL y el cliente node-postgres de Drizzle solo se usan en base-datos/: nadie crea su propio pool (ADR-0005).',
+      severity: 'error',
+      from: { pathNot: ['^src/compartido/infraestructura/base-datos/'] },
+      to: {
+        path: 'node_modules/(pg|pg-pool|drizzle-orm/node-postgres)/',
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
+      name: 'pool-solo-en-base-datos',
+      comment:
+        'Nadie fuera de base-datos/ toca el pool ni crea conexiones: se usa EJECUTOR_EMPRESA, que fija el contexto de empresa (ADR-0005).',
+      severity: 'error',
+      from: { pathNot: ['^src/compartido/infraestructura/base-datos/'] },
+      to: {
+        path: '^src/compartido/infraestructura/base-datos/(conexion-base-datos|crear-conexion|ejecutar-en-empresa|comprobar-conexion)\\.ts$',
+      },
+    },
+    {
       name: 'index-sin-detalles',
       comment: 'La API pública de un módulo no expone su infraestructura ni su presentación.',
       severity: 'error',

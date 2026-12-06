@@ -1,13 +1,26 @@
 import { Global, Logger, Module } from '@nestjs/common';
 import { CONFIGURACION, type Configuracion } from '../configuracion/configuracion';
 import { CierreBaseDatos } from './cierre-base-datos';
-import { CONEXION_BASE_DATOS } from './conexion-base-datos';
+import { comprobarConexion } from './comprobar-conexion';
+import { CONEXION_BASE_DATOS, type ConexionBaseDatos } from './conexion-base-datos';
 import { crearConexion } from './crear-conexion';
+import { ejecutarEnEmpresa } from './ejecutar-en-empresa';
+import { VerificacionRol } from './verificacion-rol';
+import {
+  COMPROBAR_BASE_DATOS,
+  type ComprobarBaseDatos,
+  EJECUTOR_EMPRESA,
+  type EjecutorEmpresa,
+} from './ejecutor-empresa';
 
 const registro = new Logger('BaseDatos');
 const registrarErrorInactivo = (error: Error): void =>
   registro.warn(`Conexión inactiva cerrada: ${error.message}`);
 
+/**
+ * El pool no sale de aquí: los módulos reciben EJECUTOR_EMPRESA, que siempre fija el contexto de
+ * empresa, y la sonda de salud recibe COMPROBAR_BASE_DATOS. dependency-cruiser lo hace cumplir.
+ */
 @Global()
 @Module({
   providers: [
@@ -19,8 +32,23 @@ const registrarErrorInactivo = (error: Error): void =>
           ? crearConexion(configuracion.urlBaseDatos, { alErrorInactivo: registrarErrorInactivo })
           : null,
     },
+    {
+      provide: EJECUTOR_EMPRESA,
+      inject: [CONEXION_BASE_DATOS],
+      useFactory: (conexion: ConexionBaseDatos | null): EjecutorEmpresa | null =>
+        conexion && {
+          ejecutar: (contexto, trabajo) => ejecutarEnEmpresa(conexion, contexto, trabajo),
+        },
+    },
+    {
+      provide: COMPROBAR_BASE_DATOS,
+      inject: [CONEXION_BASE_DATOS],
+      useFactory: (conexion: ConexionBaseDatos | null): ComprobarBaseDatos =>
+        conexion && (() => comprobarConexion(conexion)),
+    },
     CierreBaseDatos,
+    VerificacionRol,
   ],
-  exports: [CONEXION_BASE_DATOS],
+  exports: [EJECUTOR_EMPRESA, COMPROBAR_BASE_DATOS],
 })
 export class BaseDatosModule {}

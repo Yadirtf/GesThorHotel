@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ConexionBaseDatos } from '../../../src/compartido/infraestructura/base-datos/conexion-base-datos';
 import { SondaBaseDatos } from '../../../src/modulos/salud/infraestructura/sonda-base-datos';
 
-const conexionCon = (query: () => Promise<unknown>): ConexionBaseDatos =>
-  ({ pool: { query: vi.fn(query) } }) as unknown as ConexionBaseDatos;
+const conexionCon = (consulta: () => Promise<unknown>) => {
+  const comprobar = vi.fn(consulta);
+  return async (): Promise<void> => {
+    await comprobar();
+  };
+};
 
 describe('SondaBaseDatos', () => {
   it('reporta no-configurado sin conexión', async () => {
@@ -13,7 +16,7 @@ describe('SondaBaseDatos', () => {
     });
   });
 
-  it('reporta ok si SELECT 1 responde', async () => {
+  it('reporta ok si la base responde', async () => {
     const sonda = new SondaBaseDatos(conexionCon(() => Promise.resolve({ rows: [] })));
     expect((await sonda.revisar()).estado).toBe('ok');
   });
