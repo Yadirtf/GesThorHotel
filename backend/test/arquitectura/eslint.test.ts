@@ -1,37 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { lintearFixtures, type MensajeLint } from './ejecutar-reglas';
-
-const RESERVAS = 'src/modulos/reservas';
-
-/** Reglas de ESLint que protegen la arquitectura, el dinero y el aislamiento por empresa. */
-const CASOS: readonly { regla: string; archivo: string; mensaje: RegExp }[] = [
-  { regla: 'max-lines', archivo: `${RESERVAS}/dominio/viola-tamano.ts`, mensaje: /200/ },
-  {
-    regla: 'max-lines-per-function',
-    archivo: `${RESERVAS}/dominio/viola-tamano.ts`,
-    mensaje: /60/,
-  },
-  {
-    regla: 'no-restricted-syntax',
-    archivo: `${RESERVAS}/dominio/viola-dinero.ts`,
-    mensaje: /nunca con number/,
-  },
-  {
-    regla: 'no-restricted-syntax',
-    archivo: `${RESERVAS}/dominio/viola-dinero.ts`,
-    mensaje: /parseFloat/,
-  },
-  {
-    regla: 'no-restricted-syntax',
-    archivo: `${RESERVAS}/infraestructura/viola-contexto-sql.ts`,
-    mensaje: /contexto de empresa solo se fija/,
-  },
-  {
-    regla: 'no-restricted-syntax',
-    archivo: `${RESERVAS}/infraestructura/viola-contexto-sql.ts`,
-    mensaje: /sql\.raw/,
-  },
-];
+import { CASOS_ESLINT } from './casos-eslint';
+import { coincidencias, lintearFixtures, type MensajeLint } from './lintear-fixtures';
 
 describe('Reglas de ESLint del backend', () => {
   let mensajes: readonly MensajeLint[];
@@ -40,11 +9,8 @@ describe('Reglas de ESLint del backend', () => {
     mensajes = await lintearFixtures();
   }, 60_000);
 
-  it.each(CASOS)('$regla falla en $archivo ($mensaje)', ({ regla, archivo, mensaje }) => {
-    const coincidencias = mensajes.filter(
-      (m) => m.regla === regla && m.archivo === archivo && mensaje.test(m.mensaje),
-    );
-    expect(coincidencias).toHaveLength(1);
+  it.each(CASOS_ESLINT)('$regla falla como error en $archivo ($mensaje)', (caso) => {
+    expect(coincidencias(mensajes, caso)).toHaveLength(1);
   });
 
   it('el contexto de empresa sí se puede fijar dentro de base-datos/', () => {
@@ -54,8 +20,10 @@ describe('Reglas de ESLint del backend', () => {
     expect(enBaseDatos).toEqual([]);
   });
 
-  it('solo los fixtures de violación tienen errores (sin falsos positivos)', () => {
-    const esperados = new Set(CASOS.map((caso) => caso.archivo));
-    expect(mensajes.filter((m) => !esperados.has(m.archivo))).toEqual([]);
+  it('cada mensaje corresponde a un caso esperado (sin falsos positivos)', () => {
+    const sinCaso = mensajes.filter(
+      (m) => !CASOS_ESLINT.some((caso) => coincidencias([m], caso).length === 1),
+    );
+    expect(sinCaso).toEqual([]);
   });
 });

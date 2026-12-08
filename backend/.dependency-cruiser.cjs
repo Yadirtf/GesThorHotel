@@ -139,6 +139,14 @@ module.exports = {
       from: {},
       to: { couldNotResolve: true },
     },
+    {
+      name: 'src-no-importa-test',
+      comment:
+        'El código de producción nunca importa pruebas ni fixtures (que violan reglas a propósito).',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { path: '^test/' },
+    },
     { name: 'sin-ciclos', severity: 'error', from: {}, to: { circular: true } },
     {
       name: 'sin-huerfanos',

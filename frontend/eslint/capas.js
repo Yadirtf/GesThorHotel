@@ -2,26 +2,18 @@
 // debe, el lint falla. test/arquitectura demuestra que cada regla sigue fallando.
 import { resolve } from 'node:path';
 import boundaries from 'eslint-plugin-boundaries';
+import {
+  apiFuncionalidad,
+  composicionFuncionalidad,
+  elemento,
+  hacia,
+  mismaFuncionalidad,
+  otraFuncionalidad,
+  paquetes,
+} from './selectores.js';
 
 /** Raíz del frontend (este archivo vive en frontend/eslint/). */
 const RAIZ = resolve(import.meta.dirname, '..');
-
-/** Captura de la funcionalidad de origen, para exigir que el destino sea la misma. */
-const mismaFuncionalidad = { funcionalidad: '{{ from.element.captured.funcionalidad }}' };
-
-/** Lo contrario: el destino debe ser una funcionalidad distinta a la de origen. */
-const otraFuncionalidad = { funcionalidad: '!{{ from.element.captured.funcionalidad }}' };
-
-/** Atajo: selector de elementos locales por tipo (y opcionalmente por funcionalidad). */
-const elemento = (tipo, captured) => ({
-  element: captured ? { type: tipo, captured } : { type: tipo },
-});
-
-/** Atajo: destinos permitidos (locales o externos) dentro de un `allow`. */
-const hacia = (...destinos) => destinos.map((destino) => ({ to: destino }));
-
-/** Atajo: selector de paquetes externos de npm permitidos. */
-const paquetes = (...fuentes) => ({ module: { origin: 'external', source: fuentes } });
 
 /** Elementos de la arquitectura. El orden importa: gana el primer patrón que coincide. */
 const elementosArquitectura = [
@@ -50,20 +42,6 @@ const archivosArquitectura = [
   { category: 'entrada', pattern: 'src/main.tsx' },
   { category: 'prueba', pattern: '**/*.test.{ts,tsx}' },
 ];
-
-/** La API pública de una funcionalidad: su index.ts. */
-const apiFuncionalidad = (captured) => ({
-  element: {
-    type: 'funcionalidad',
-    fileInternalPath: 'index.ts',
-    ...(captured ? { captured } : {}),
-  },
-});
-
-/** La composición de una funcionalidad (fábricas de infraestructura y proveedor): solo para app/. */
-const composicionFuncionalidad = () => ({
-  element: { type: 'funcionalidad', fileInternalPath: 'composicion.ts' },
-});
 
 /** Qué puede importar cada capa. Todo lo que no esté aquí queda prohibido. */
 const politicasDependencias = [
@@ -177,5 +155,10 @@ export const reglasCapas = {
     // Todo archivo de src debe pertenecer a una capa conocida.
     'boundaries/no-unknown-files': 'error',
     'boundaries/no-unknown-dependencies': 'error',
+    // El código de producción nunca importa pruebas ni fixtures (que violan reglas a propósito).
+    'no-restricted-imports': [
+      'error',
+      { patterns: [{ regex: '(^|/)test/', message: 'src/ no importa pruebas ni fixtures.' }] },
+    ],
   },
 };

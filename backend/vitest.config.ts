@@ -9,7 +9,7 @@ export default defineConfig({
     include: [
       'test/unitarias/**/*.test.ts',
       'test/e2e/**/*.test.ts',
-      'test/arquitectura/**/*.test.ts',
+      'test/arquitectura/*.test.ts',
     ],
     coverage: {
       provider: 'v8',

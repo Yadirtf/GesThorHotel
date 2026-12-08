@@ -33,7 +33,7 @@ export default defineConfig({
         test: {
           name: 'arquitectura',
           environment: 'node',
-          include: ['test/arquitectura/**/*.test.ts'],
+          include: ['test/arquitectura/*.test.ts'],
         },
       },
     ],

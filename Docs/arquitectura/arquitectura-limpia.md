@@ -42,6 +42,7 @@ La composición (qué adaptador implementa qué puerto) vive solo en `*.module.t
 | Presentación sin infraestructura | `presentacion-sin-infraestructura` | boundaries |
 | Módulos y funcionalidades solo por `index.ts` | `modulos-solo-por-api-publica` | boundaries (`fileInternalPath: index.ts`) |
 | Sin ciclos | `sin-ciclos` | `import-x/no-cycle` |
+| Producción no importa pruebas ni fixtures | `src-no-importa-test` | `no-restricted-imports` |
 | Solo capas conocidas dentro de un módulo | `solo-capas-conocidas-en-modulos` | `boundaries/no-unknown-files` |
 | ORM y driver solo en infraestructura | `orm-solo-en-infraestructura` | — |
 | `index.ts` no expone infraestructura | `index-sin-detalles` | `composicion.ts` separado, solo para `app/` |
@@ -50,7 +51,8 @@ La composición (qué adaptador implementa qué puerto) vive solo en `*.module.t
 
 Las reglas también se prueban: `test/arquitectura/` de cada paquete corre dependency-cruiser y ESLint
 con la configuración real sobre fixtures que las violan a propósito, y espera el error con el nombre
-de cada regla. Si alguien borra, apaga o baja a aviso una regla, `pnpm test` falla. En el backend, una
+de cada regla. Si alguien borra, apaga o baja a aviso una regla, `pnpm test` falla; los fixtures no se pueden
+silenciar con `eslint-disable`. En el backend, una
 regla nueva de dependency-cruiser sin fixture también hace fallar la prueba.
 
 ## 4. Estructura
