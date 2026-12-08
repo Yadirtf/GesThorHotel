@@ -6,7 +6,6 @@ import { RelojModule } from './compartido/infraestructura/reloj/reloj.module';
 import { RegistroModule } from './compartido/infraestructura/registro/registro.module';
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
-import { DiagnosticoRedModule } from './modulos/diagnostico-red';
 import { SaludModule } from './modulos/salud';
 
 /** Raíz de la aplicación: solo reúne módulos. Cada módulo de negocio nuevo se agrega aquí. */
@@ -18,7 +17,6 @@ import { SaludModule } from './modulos/salud';
     BaseDatosModule,
     LimitadorModule,
     SaludModule,
-    DiagnosticoRedModule, // TEMPORAL (#51)
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })
