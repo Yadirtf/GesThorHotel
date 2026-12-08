@@ -26,7 +26,8 @@ export const esquemaEntorno = z
     DATABASE_URL: urlPostgres,
     RENDER_GIT_COMMIT: z.string().optional(),
     // Medido en Render (#51): cliente → Cloudflare → balanceador de Render → proxy local → API.
-    SALTOS_PROXY: z.coerce.number().int().min(0).max(5).default(3),
+    // Por defecto: render en producción y ninguno en lo demás (ver cargar-configuracion.ts).
+    PROXY_DELANTE: z.enum(['render', 'ninguno']).optional(),
   })
   .superRefine((entorno, contexto) => {
     if (entorno.NODE_ENV !== 'production') return;

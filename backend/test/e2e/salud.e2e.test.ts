@@ -17,7 +17,7 @@ const configuracion: Configuracion = {
   origenesCors: ['http://localhost:5173'],
   urlBaseDatos: undefined,
   version: 'prueba',
-  saltosProxy: 3,
+  proxyDelante: 'render',
 };
 
 async function crearApp(conexion: unknown): Promise<INestApplication> {

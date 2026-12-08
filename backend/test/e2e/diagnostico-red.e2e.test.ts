@@ -17,7 +17,7 @@ const configuracion: Configuracion = {
   origenesCors: [],
   urlBaseDatos: undefined,
   version: 'prueba',
-  saltosProxy: 3,
+  proxyDelante: 'render',
 };
 
 type Servidor = Parameters<typeof request>[0];

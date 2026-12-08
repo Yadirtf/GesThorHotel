@@ -10,7 +10,7 @@ describe('cargarConfiguracion', () => {
       entorno: 'development',
       puerto: 3000,
       version: 'local',
-      saltosProxy: 3,
+      proxyDelante: 'ninguno',
     });
     expect(configuracion.urlBaseDatos).toBeUndefined();
   });
@@ -62,9 +62,17 @@ describe('cargarConfiguracion', () => {
     expect(cargarConfiguracion({ DATABASE_URL: '' }).urlBaseDatos).toBeUndefined();
   });
 
-  it('permite ajustar los saltos de proxy entre 0 y 5', () => {
-    expect(cargarConfiguracion({ SALTOS_PROXY: '0' }).saltosProxy).toBe(0);
-    expect(() => cargarConfiguracion({ SALTOS_PROXY: '6' })).toThrow(/SALTOS_PROXY/);
-    expect(() => cargarConfiguracion({ SALTOS_PROXY: 'true' })).toThrow(/SALTOS_PROXY/);
+  it('confía en los proxies de Render solo en producción, salvo que se indique', () => {
+    const produccion = {
+      NODE_ENV: 'production',
+      DATABASE_URL: URL_BD,
+      ORIGENES_CORS: 'https://a.co',
+    };
+    expect(cargarConfiguracion(produccion).proxyDelante).toBe('render');
+    expect(cargarConfiguracion({ ...produccion, PROXY_DELANTE: 'ninguno' }).proxyDelante).toBe(
+      'ninguno',
+    );
+    expect(cargarConfiguracion({ PROXY_DELANTE: 'render' }).proxyDelante).toBe('render');
+    expect(() => cargarConfiguracion({ PROXY_DELANTE: '3' })).toThrow(/PROXY_DELANTE/);
   });
 });
