@@ -150,7 +150,9 @@ const politicasDependencias = [
   {
     // Las pruebas pueden usar las herramientas de prueba, además de lo que permita su capa.
     from: { file: { categories: 'prueba' } },
-    allow: hacia(paquetes('vitest', '@testing-library/*')),
+    allow: hacia(paquetes('vitest', '@testing-library/*', 'axe-core'), {
+      module: { origin: 'core', source: ['node:fs', 'node:path'] },
+    }),
   },
 ];
 

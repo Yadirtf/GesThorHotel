@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { fallo } from '@/compartido/dominio/resultado';
 
@@ -47,5 +47,24 @@ describe('enrutador', () => {
     expect(document.documentElement.dataset['densidad']).toBe('guiada');
     await userEvent.click(boton);
     expect(document.documentElement.dataset['densidad']).toBe('estandar');
+  });
+
+  it('arranca con el tema del sistema y alterna el modo oscuro', async () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }));
+    renderizarEn('/');
+
+    const boton = await screen.findByRole('button', { name: 'Modo oscuro' });
+    expect(boton).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.dataset['tema']).toBe('oscuro');
+    await userEvent.click(boton);
+    expect(document.documentElement.dataset['tema']).toBe('claro');
+  });
+
+  it('sin matchMedia arranca en claro', async () => {
+    renderizarEn('/');
+    expect(await screen.findByRole('button', { name: 'Modo oscuro' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 });

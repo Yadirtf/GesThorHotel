@@ -2,15 +2,17 @@ import type { ButtonHTMLAttributes } from 'react';
 
 import { cn } from './cn';
 
-type VarianteBoton = 'primario' | 'secundario';
+export type VarianteBoton = 'primario' | 'secundario' | 'peligro' | 'fantasma';
 
 export interface PropiedadesBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly variante?: VarianteBoton;
 }
 
 const estilosVariante: Record<VarianteBoton, string> = {
-  primario: 'bg-selva-700 text-arena-50 hover:bg-selva-800',
-  secundario: 'border border-selva-700 bg-transparent text-selva-800 hover:bg-selva-50',
+  primario: 'bg-primario text-sobre-primario hover:bg-primario-hover',
+  secundario: 'border border-primario bg-transparent text-texto hover:bg-superficie-alterna',
+  peligro: 'bg-peligro text-sobre-peligro hover:opacity-90',
+  fantasma: 'bg-transparent text-texto underline-offset-4 hover:underline',
 };
 
 /** Botón base. Su altura y texto crecen en la densidad "guiada". */

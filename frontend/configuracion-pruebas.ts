@@ -10,3 +10,18 @@ window.scrollTo = () => undefined;
 afterEach(() => {
   cleanup();
 });
+
+// jsdom no implementa <dialog> modal. Este doble mínimo solo abre y cierra y emite "close";
+// atrapar el foco, Escape y el fondo inerte los da el navegador (verificado en Chromium).
+if (!('showModal' in HTMLDialogElement.prototype)) {
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    },
+    close(this: HTMLDialogElement) {
+      if (!this.hasAttribute('open')) return;
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    },
+  });
+}

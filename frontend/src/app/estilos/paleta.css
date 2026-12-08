@@ -1,0 +1,26 @@
+/*
+ * Paleta de la identidad de GesThorHotel: verde selva, terracota y arena.
+ * Son colores crudos: los componentes usan los tokens semánticos de tema.css,
+ * que cambian con el modo oscuro. Usa la paleta directo solo en ilustraciones.
+ */
+@theme {
+  --color-selva-50: #eef6f0;
+  --color-selva-100: #d5eadb;
+  --color-selva-600: #2d6a47;
+  --color-selva-700: #1f5135;
+  --color-selva-800: #173d28;
+  --color-selva-900: #10291b;
+
+  --color-terracota-50: #fbf0eb;
+  --color-terracota-100: #f6d9cc;
+  --color-terracota-600: #b5532f;
+  --color-terracota-700: #94431f;
+  --color-terracota-800: #73341a;
+
+  --color-arena-50: #fbf8f2;
+  --color-arena-100: #f4ecdc;
+  --color-arena-200: #e8dcc2;
+  --color-arena-300: #d6c49f;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
