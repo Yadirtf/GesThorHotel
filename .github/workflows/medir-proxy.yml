@@ -1,0 +1,70 @@
+name: Medir proxies de Render (temporal)
+
+# TEMPORAL (#51): mide req.ip, req.ips y X-Forwarded-For en la API desplegada y prueba que
+# dos IPs distintas tienen cuotas separadas y que un X-Forwarded-For inventado no cambia la cuota.
+# Se elimina en el PR que fija trust proxy con el valor medido.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  API: https://gesthor-api.onrender.com/api/v1
+
+jobs:
+  primera-ip:
+    name: Primera IP agota su cuota
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ip: ${{ steps.medir.outputs.ip }}
+    steps:
+      - name: Despertar la API (el plan gratuito se duerme)
+        run: curl --silent --max-time 120 "$API/salud/vivo"
+      - name: Medir y agotar la cuota de 5 por minuto
+        id: medir
+        run: |
+          publica=$(curl --silent --max-time 15 https://api.ipify.org)
+          [[ "$publica" =~ ^[0-9a-fA-F:.]{3,45}$ ]] || { echo "::error::ipify no devolvió una IP"; exit 1; }
+          echo "IP pública del runner: $publica"
+          echo "ip=$publica" >> "$GITHUB_OUTPUT"
+          curl --silent --max-time 30 "$API/diagnostico-red" | jq . | tee medida.json
+          echo "Con X-Forwarded-For inventado de una y de dos entradas:"
+          curl --silent --max-time 30 -H 'X-Forwarded-For: 203.0.113.7' "$API/diagnostico-red" | jq . | tee falsa-1.json
+          curl --silent --max-time 30 -H 'X-Forwarded-For: 203.0.113.8, 192.0.2.9' "$API/diagnostico-red" | jq . | tee falsa-2.json
+          codigos=""
+          for i in 1 2 3 4 5; do
+            codigos+="$(curl --silent --output /dev/null --write-out '%{http_code}' -H "X-Forwarded-For: 198.51.100.$i" "$API/diagnostico-red") "
+          done
+          echo "Códigos con X-Forwarded-For distinto en cada petición: $codigos"
+          [[ "$codigos" == *429* ]] || { echo "::error::Un X-Forwarded-For inventado evitó el límite"; exit 1; }
+          {
+            echo '### Medida desde la primera IP'
+            echo "IP pública: \`$publica\`"
+            echo '```json'; head -c 2000 medida.json falsa-1.json falsa-2.json; echo '```'
+            echo "Códigos al seguir pidiendo con X-Forwarded-For falso: \`$codigos\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  segunda-ip:
+    name: Segunda IP conserva su cuota
+    needs: primera-ip
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pedir desde otra IP mientras la primera está limitada
+        env:
+          PRIMERA: ${{ needs.primera-ip.outputs.ip }}
+        run: |
+          publica=$(curl --silent --max-time 15 https://api.ipify.org)
+          [[ "$publica" =~ ^[0-9a-fA-F:.]{3,45}$ ]] || { echo "::error::ipify no devolvió una IP"; exit 1; }
+          echo "IP pública del runner: $publica (la primera fue $PRIMERA)"
+          codigo=$(curl --silent --output crudo.json --write-out '%{http_code}' --max-time 30 "$API/diagnostico-red")
+          jq . crudo.json | head -c 2000 | tee medida.json
+          {
+            echo '### Segunda IP'
+            echo "IP pública: \`$publica\` (primera: \`$PRIMERA\`). Código: \`$codigo\`"
+            echo '```json'; cat medida.json; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$publica" != "$PRIMERA" ] || { echo "::error::Los dos runners salieron por la misma IP; repetir la medida"; exit 1; }
+          [ "$codigo" = 200 ] || { echo "::error::La segunda IP quedó limitada por la cuota de la primera"; exit 1; }
