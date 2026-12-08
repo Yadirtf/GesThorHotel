@@ -1,8 +1,6 @@
-import { createRoute } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 
 import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
-
-import { rutaRaiz } from './raiz';
 
 function PaginaInicio() {
   return (
@@ -21,8 +19,6 @@ function PaginaInicio() {
   );
 }
 
-export const rutaInicio = createRoute({
-  getParentRoute: () => rutaRaiz,
-  path: '/',
+export const Route = createFileRoute('/')({
   component: PaginaInicio,
 });

@@ -1,7 +1,7 @@
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
 
-import { SelectorDensidad } from '../../componentes/selector-densidad';
-import { PaginaNoEncontrada } from './no-encontrada';
+import { PaginaNoEncontrada } from '../componentes/pagina-no-encontrada';
+import { SelectorDensidad } from '../componentes/selector-densidad';
 
 function DisposicionRaiz() {
   return (
@@ -24,7 +24,8 @@ function DisposicionRaiz() {
   );
 }
 
-export const rutaRaiz = createRootRoute({
+/** Disposición común a todas las páginas. Cada archivo de app/rutas/ es una ruta. */
+export const Route = createRootRoute({
   component: DisposicionRaiz,
   notFoundComponent: PaginaNoEncontrada,
 });

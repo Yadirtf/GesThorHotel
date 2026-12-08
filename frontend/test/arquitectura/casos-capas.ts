@@ -51,6 +51,11 @@ export const CASOS_CAPAS: readonly CasoRegla[] = [
     mensaje: /"compartido-infraestructura" no puede depender de "@tanstack\/react-query"/,
   },
   {
+    regla: DEPENDENCIAS,
+    archivo: 'src/compartido/composicion/viola-composicion-conoce-funcionalidades.ts',
+    mensaje: /"compartido-composicion" no puede depender de "funcionalidad"/,
+  },
+  {
     regla: 'boundaries/no-unknown-files',
     archivo: 'src/otra-carpeta/viola-archivo-desconocido.ts',
     mensaje: /does not belong to any known element/,

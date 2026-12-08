@@ -21,6 +21,8 @@ const elementosArquitectura = [
   { type: 'compartido-dominio', pattern: 'src/compartido/dominio' },
   { type: 'compartido-infraestructura', pattern: 'src/compartido/infraestructura' },
   { type: 'compartido-ui', pattern: 'src/compartido/ui' },
+  // Contrato entre cada composicion.ts y app/: descriptor y definirFuncionalidad.
+  { type: 'compartido-composicion', pattern: 'src/compartido/composicion' },
   { type: 'dominio', pattern: 'src/funcionalidades/*/dominio', capture: ['funcionalidad'] },
   { type: 'aplicacion', pattern: 'src/funcionalidades/*/aplicacion', capture: ['funcionalidad'] },
   {
@@ -56,6 +58,7 @@ const politicasDependencias = [
       elemento('compartido-dominio'),
       elemento('compartido-infraestructura'),
       elemento('compartido-ui'),
+      elemento('compartido-composicion'),
       apiFuncionalidad(),
       composicionFuncionalidad(),
       { module: { origin: 'external' } },
@@ -75,6 +78,7 @@ const politicasDependencias = [
     // composicion.ts reúne lo que app/ necesita para construir e inyectar la funcionalidad.
     from: composicionFuncionalidad(),
     allow: hacia(
+      elemento('compartido-composicion'),
       elemento('dominio', mismaFuncionalidad),
       elemento('aplicacion', mismaFuncionalidad),
       elemento('infraestructura', mismaFuncionalidad),
@@ -117,6 +121,15 @@ const politicasDependencias = [
   {
     from: elemento('compartido-infraestructura'),
     allow: hacia(elemento('compartido-dominio'), paquetes('zod')),
+  },
+  {
+    // Solo tipos y el pegamento de React: nunca conoce una funcionalidad concreta ni app/.
+    from: elemento('compartido-composicion'),
+    allow: hacia(
+      elemento('compartido-dominio'),
+      elemento('compartido-infraestructura'),
+      paquetes('react'),
+    ),
   },
   {
     from: elemento('compartido-ui'),

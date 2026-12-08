@@ -1,5 +1,17 @@
-// Composición de la funcionalidad: lo que app/ necesita para construirla e inyectarla.
+// Composición de la funcionalidad: app/ la descubre sola y la inyecta.
 // ESLint impide que cualquier otra parte importe este archivo.
-export { crearConsultarEstadoServicio } from './aplicacion/consultar-estado-servicio';
-export { crearRepositorioEstadoServicioHttp } from './infraestructura/repositorio-estado-servicio-http';
-export { ProveedorEstadoServicio } from './presentacion/contexto-estado-servicio';
+import { definirFuncionalidad } from '@/compartido/composicion';
+
+import { crearConsultarEstadoServicio } from './aplicacion/consultar-estado-servicio';
+import { crearRepositorioEstadoServicioHttp } from './infraestructura/repositorio-estado-servicio-http';
+import { ProveedorEstadoServicio } from './presentacion/contexto-estado-servicio';
+
+export const funcionalidad = definirFuncionalidad({
+  nombre: 'estado-servicio',
+  fabrica: ({ clienteHttp }) => ({
+    consultarEstadoServicio: crearConsultarEstadoServicio(
+      crearRepositorioEstadoServicioHttp(clienteHttp),
+    ),
+  }),
+  Proveedor: ProveedorEstadoServicio,
+});

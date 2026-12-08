@@ -6,22 +6,22 @@ import { describe, expect, it } from 'vitest';
 
 import { fallo } from '@/compartido/dominio/resultado';
 
-import { ProveedorDependencias } from '../proveedores/proveedor-dependencias';
+import { componerProveedores } from '../composicion/componer-proveedores';
+import { funcionalidadesRegistradas } from '../composicion/funcionalidades-registradas';
 import { crearEnrutador, ProveedorEnrutador } from './enrutador';
 
 function renderizarEn(ruta: string) {
   const enrutador = crearEnrutador(createMemoryHistory({ initialEntries: [ruta] }));
-  const dependencias = {
-    consultarEstadoServicio: () =>
-      Promise.resolve(fallo({ codigo: 'servicio-inalcanzable' as const, mensaje: 'Sin conexión' })),
-  };
+  const ProveedorFuncionalidades = componerProveedores(funcionalidadesRegistradas, {
+    clienteHttp: { obtenerJson: () => Promise.resolve(fallo({ tipo: 'red' as const })) },
+  });
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <ProveedorDependencias dependencias={dependencias}>
+      <ProveedorFuncionalidades>
         <ProveedorEnrutador enrutador={enrutador} />
-      </ProveedorDependencias>
+      </ProveedorFuncionalidades>
     </QueryClientProvider>,
   );
 }
@@ -34,7 +34,7 @@ describe('enrutador', () => {
       await screen.findByRole('heading', { name: 'Página no encontrada' }),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Volver al inicio' }));
-    expect(await screen.findByText('Sin conexión')).toBeInTheDocument();
+    expect(await screen.findByText(/No pudimos conectar con el servicio/)).toBeInTheDocument();
   });
 
   it('alterna el modo guiado en el documento', async () => {

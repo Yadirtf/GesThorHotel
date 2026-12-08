@@ -1,11 +1,25 @@
 import { fileURLToPath, URL } from 'node:url';
 
 import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    // Rutas por archivo: cada archivo de src/app/rutas/ es una ruta y el árbol se genera solo.
+    tanstackRouter({
+      target: 'react',
+      routesDirectory: './src/app/rutas',
+      generatedRouteTree: './src/app/enrutador/arbol-rutas.gen.ts',
+      routeFileIgnorePattern: '\\.test\\.',
+      quoteStyle: 'single',
+      semicolons: true,
+      autoCodeSplitting: true,
+    }),
+    react(),
+    tailwindcss(),
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -50,6 +64,8 @@ export default defineConfig({
         // Archivos de solo tipos (puertos e interfaces): no tienen código ejecutable.
         'src/**/aplicacion/puertos/**',
         'src/**/*.d.ts',
+        // Árbol de rutas generado por @tanstack/router-plugin.
+        'src/**/*.gen.ts',
       ],
       reporter: ['text', 'html', 'lcov'],
       thresholds: {

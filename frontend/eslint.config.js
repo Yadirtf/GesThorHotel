@@ -12,7 +12,14 @@ import { REGLA_PARSE_FLOAT, REGLAS_DINERO } from './eslint/dinero.js';
 
 export default defineConfig([
   // Los fixtures de arquitectura violan las reglas a propósito; test/arquitectura los revisa.
-  globalIgnores(['dist', 'coverage', 'node_modules', 'test/arquitectura/fixtures']),
+  globalIgnores([
+    'dist',
+    'coverage',
+    'node_modules',
+    'test/arquitectura/fixtures',
+    // Generado por @tanstack/router-plugin desde src/app/rutas/.
+    'src/**/*.gen.ts',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
