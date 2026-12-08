@@ -6,6 +6,8 @@ export interface Configuracion {
   readonly origenesCors: readonly string[];
   readonly urlBaseDatos: string | undefined;
   readonly version: string;
+  /** Qué proxies hay delante de la API: con ellos Express saca la IP real del cliente (#51). */
+  readonly proxyDelante: 'render' | 'ninguno';
 }
 
 export const CONFIGURACION = Symbol('Configuracion');

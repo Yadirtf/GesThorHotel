@@ -2,6 +2,7 @@ import { type INestApplication, VersioningType } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import type { Configuracion } from '../compartido/infraestructura/configuracion/configuracion';
+import { crearConfianzaProxy } from '../compartido/infraestructura/red/confianza-proxy';
 
 const LIMITE_CUERPO = '100kb';
 
@@ -11,7 +12,9 @@ export function configurarAplicacion(
   configuracion: Configuracion,
 ): INestApplication {
   const express = app as NestExpressApplication;
-  express.set('trust proxy', 1); // Render pone un proxy delante: así req.ip es la IP real.
+  // Solo se confía en los proxies medidos, cada uno en su posición: lo que el cliente ponga en
+  // X-Forwarded-For se ignora, así nadie elige su IP para evadir el límite de peticiones (#51).
+  express.set('trust proxy', crearConfianzaProxy(configuracion.proxyDelante));
   express.disable('x-powered-by');
   app.use(helmet()); // antes del parser, para que también los 400 y 413 lleven cabeceras
   express.useBodyParser('json', { limit: LIMITE_CUERPO });
