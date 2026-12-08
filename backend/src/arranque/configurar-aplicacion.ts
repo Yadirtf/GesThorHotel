@@ -11,7 +11,9 @@ export function configurarAplicacion(
   configuracion: Configuracion,
 ): INestApplication {
   const express = app as NestExpressApplication;
-  express.set('trust proxy', 1); // Render pone un proxy delante: así req.ip es la IP real.
+  // Solo se confía en los últimos N saltos de X-Forwarded-For: lo que el cliente ponga a la
+  // izquierda se ignora, así nadie elige su IP para evadir el límite de peticiones (#51).
+  express.set('trust proxy', configuracion.saltosProxy);
   express.disable('x-powered-by');
   app.use(helmet()); // antes del parser, para que también los 400 y 413 lleven cabeceras
   express.useBodyParser('json', { limit: LIMITE_CUERPO });

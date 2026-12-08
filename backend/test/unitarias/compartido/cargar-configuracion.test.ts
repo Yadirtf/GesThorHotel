@@ -6,7 +6,12 @@ const URL_BD = 'postgresql://u:clave-secreta@host/bd?sslmode=require';
 describe('cargarConfiguracion', () => {
   it('usa valores por defecto en desarrollo', () => {
     const configuracion = cargarConfiguracion({});
-    expect(configuracion).toMatchObject({ entorno: 'development', puerto: 3000, version: 'local' });
+    expect(configuracion).toMatchObject({
+      entorno: 'development',
+      puerto: 3000,
+      version: 'local',
+      saltosProxy: 3,
+    });
     expect(configuracion.urlBaseDatos).toBeUndefined();
   });
 
@@ -55,5 +60,11 @@ describe('cargarConfiguracion', () => {
 
   it('trata DATABASE_URL vacía como no configurada', () => {
     expect(cargarConfiguracion({ DATABASE_URL: '' }).urlBaseDatos).toBeUndefined();
+  });
+
+  it('permite ajustar los saltos de proxy entre 0 y 5', () => {
+    expect(cargarConfiguracion({ SALTOS_PROXY: '0' }).saltosProxy).toBe(0);
+    expect(() => cargarConfiguracion({ SALTOS_PROXY: '6' })).toThrow(/SALTOS_PROXY/);
+    expect(() => cargarConfiguracion({ SALTOS_PROXY: 'true' })).toThrow(/SALTOS_PROXY/);
   });
 });
