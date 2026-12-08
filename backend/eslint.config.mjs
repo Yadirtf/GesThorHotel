@@ -40,7 +40,8 @@ REGLAS_CONTEXTO.push({
 });
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'migraciones'] },
+  // Los fixtures de arquitectura violan las reglas a propósito; test/arquitectura los revisa.
+  { ignores: ['dist', 'coverage', 'migraciones', 'test/arquitectura/fixtures'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

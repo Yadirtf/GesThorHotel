@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [swc.vite({ module: { type: 'es6' } })],
   test: {
     environment: 'node',
-    include: ['test/unitarias/**/*.test.ts', 'test/e2e/**/*.test.ts'],
+    include: [
+      'test/unitarias/**/*.test.ts',
+      'test/e2e/**/*.test.ts',
+      'test/arquitectura/**/*.test.ts',
+    ],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

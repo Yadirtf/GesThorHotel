@@ -64,6 +64,8 @@ test/
 - El pool de PostgreSQL no sale de `compartido/infraestructura/base-datos/`: los adaptadores reciben
   `EJECUTOR_EMPRESA` y todo acceso a datos de negocio pasa por `ejecutarEnEmpresa`, que fija el contexto de
   empresa en la transacción. ESLint impide escribir `set_config` o `SET ROLE` en otro lugar.
+- `test/arquitectura/` prueba que estas reglas siguen fallando: corre dependency-cruiser y ESLint sobre
+  fixtures que las violan a propósito. Una regla nueva necesita su fixture en `test/arquitectura/fixtures/`.
 
 ## Datos multi-empresa (ADR-0005)
 

@@ -17,9 +17,26 @@ export default defineConfig({
     target: 'es2023',
   },
   test: {
-    environment: 'jsdom',
-    setupFiles: ['./configuracion-pruebas.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'aplicacion',
+          environment: 'jsdom',
+          setupFiles: ['./configuracion-pruebas.ts'],
+          include: ['src/**/*.test.{ts,tsx}'],
+        },
+      },
+      {
+        // Corre ESLint sobre fixtures con violaciones a propósito: necesita Node, no el DOM.
+        extends: true,
+        test: {
+          name: 'arquitectura',
+          environment: 'node',
+          include: ['test/arquitectura/**/*.test.ts'],
+        },
+      },
+    ],
     // Valor fijo para las pruebas; nunca se usa en producción.
     env: { VITE_API_URL: 'http://api.prueba.local' },
     restoreMocks: true,

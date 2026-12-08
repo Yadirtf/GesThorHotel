@@ -23,5 +23,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "configuracion-pruebas.ts", "vite.config.ts", "eslint.config.js"]
+  "include": ["src", "test", "configuracion-pruebas.ts", "vite.config.ts", "eslint.config.js"],
+  "exclude": ["test/arquitectura/fixtures"]
 }

@@ -1,0 +1,13 @@
+{
+  "name": "fixtures-arquitectura-backend",
+  "private": true,
+  "description": "Manifiesto de prueba: define qué paquetes son de producción y de desarrollo para dependency-cruiser.",
+  "dependencies": {
+    "@nestjs/common": "*",
+    "drizzle-orm": "*",
+    "pg": "*"
+  },
+  "devDependencies": {
+    "vitest": "*"
+  }
+}

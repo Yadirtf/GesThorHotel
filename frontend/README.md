@@ -46,7 +46,7 @@ src/
 
 ## Reglas de dependencia
 
-Las impone `eslint-plugin-boundaries` en `eslint.config.js`; romperlas hace fallar `lint`.
+Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-import-x` prohíbe ciclos en `eslint/ciclos.js`); romperlas hace fallar `lint`. `test/arquitectura/` demuestra con fixtures que cada regla sigue fallando.
 
 - `dominio`: solo dominio compartido. Sin React, TanStack, HTTP ni zod.
 - `aplicacion`: solo `dominio` propio y dominio compartido.
