@@ -17,10 +17,14 @@ const RAIZ = resolve(import.meta.dirname, '..');
 
 /** Elementos de la arquitectura. El orden importa: gana el primer patrón que coincide. */
 const elementosArquitectura = [
+  // Páginas: componen componentes públicos; nunca entran a la composición de una funcionalidad.
+  { type: 'app-rutas', pattern: 'src/app/rutas' },
   { type: 'app', pattern: 'src/app' },
   { type: 'compartido-dominio', pattern: 'src/compartido/dominio' },
   { type: 'compartido-infraestructura', pattern: 'src/compartido/infraestructura' },
   { type: 'compartido-ui', pattern: 'src/compartido/ui' },
+  // Contrato entre cada composicion.ts y app/: descriptor y definirFuncionalidad.
+  { type: 'compartido-composicion', pattern: 'src/compartido/composicion' },
   { type: 'dominio', pattern: 'src/funcionalidades/*/dominio', capture: ['funcionalidad'] },
   { type: 'aplicacion', pattern: 'src/funcionalidades/*/aplicacion', capture: ['funcionalidad'] },
   {
@@ -50,12 +54,23 @@ const politicasDependencias = [
     allow: hacia(elemento('app'), paquetes('react', 'react-dom')),
   },
   {
+    from: elemento('app-rutas'),
+    allow: hacia(
+      elemento('app'),
+      elemento('compartido-ui'),
+      apiFuncionalidad(),
+      paquetes('react', '@tanstack/react-router'),
+    ),
+  },
+  {
     // Solo app/ conoce todas las capas: entra a cada funcionalidad por index.ts o composicion.ts.
     from: elemento('app'),
     allow: hacia(
       elemento('compartido-dominio'),
       elemento('compartido-infraestructura'),
       elemento('compartido-ui'),
+      elemento('compartido-composicion'),
+      elemento('app-rutas'),
       apiFuncionalidad(),
       composicionFuncionalidad(),
       { module: { origin: 'external' } },
@@ -75,6 +90,7 @@ const politicasDependencias = [
     // composicion.ts reúne lo que app/ necesita para construir e inyectar la funcionalidad.
     from: composicionFuncionalidad(),
     allow: hacia(
+      elemento('compartido-composicion'),
       elemento('dominio', mismaFuncionalidad),
       elemento('aplicacion', mismaFuncionalidad),
       elemento('infraestructura', mismaFuncionalidad),
@@ -117,6 +133,15 @@ const politicasDependencias = [
   {
     from: elemento('compartido-infraestructura'),
     allow: hacia(elemento('compartido-dominio'), paquetes('zod')),
+  },
+  {
+    // Solo tipos y el pegamento de React: nunca conoce una funcionalidad concreta ni app/.
+    from: elemento('compartido-composicion'),
+    allow: hacia(
+      elemento('compartido-dominio'),
+      elemento('compartido-infraestructura'),
+      paquetes('react'),
+    ),
   },
   {
     from: elemento('compartido-ui'),

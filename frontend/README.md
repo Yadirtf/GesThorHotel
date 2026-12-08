@@ -30,8 +30,13 @@ Todo lo `VITE_*` queda incrustado en el JavaScript público: **nunca** pongas se
 ```
 src/
   main.tsx              solo monta <App/>
-  app/                  composición: proveedores, enrutador, estilos, dependencias.ts
+  app/
+    composicion/        descubre las funcionalidades (import.meta.glob) y anida sus proveedores
+    rutas/              una ruta por archivo (TanStack Router por archivos); __root.tsx es la disposición
+    enrutador/          enrutador y arbol-rutas.gen.ts (generado: no se edita ni se revisa con lint)
+    dependencias.ts     lee el entorno, crea el cliente HTTP y compone las funcionalidades
   compartido/
+    composicion/        contrato DescriptorFuncionalidad y definirFuncionalidad()
     dominio/            Resultado, Dinero (bigint en centavos), ErrorDominio
     infraestructura/    cliente HTTP (fetch + timeout), lectura del entorno con zod
     ui/                 componentes base accesibles, uno por archivo
@@ -41,7 +46,7 @@ src/
     infraestructura/    adaptadores que implementan los puertos (HTTP + zod)
     presentacion/       hooks de TanStack Query, contexto de inyección y componentes
     index.ts            API pública: tipos de dominio y componentes
-    composicion.ts      fábricas de infraestructura y proveedor; solo lo importa app/
+    composicion.ts      exporta `funcionalidad = definirFuncionalidad({ nombre, fabrica, Proveedor })`
 ```
 
 ## Reglas de dependencia
@@ -56,6 +61,7 @@ Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-imp
   React, TanStack Query y el `index.ts` de otras funcionalidades. Nunca `infraestructura`:
   recibe los casos de uso inyectados desde `app/` por contexto React.
 - Entre funcionalidades solo se usa el `index.ts`, nunca archivos internos.
+- `compartido/composicion`: solo dominio e infraestructura compartidos y React; nunca una funcionalidad.
 - `app/` es la única capa que conoce todo; entra a cada funcionalidad por su `index.ts` o su `composicion.ts`.
 - Archivos de máximo 200 líneas y funciones de máximo 60. Dinero nunca con `number`.
 - Todo archivo de `src` debe pertenecer a una capa conocida.
@@ -71,11 +77,18 @@ Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-imp
 4. Infraestructura: implementa el puerto con `ClienteHttp` y valida la respuesta con zod;
    prueba con `fetch` simulado (válida, inválida, error de red y tiempo agotado).
 5. Presentación: contexto `Proveedor<Nombre>` + hook de TanStack Query + componentes.
-6. Expón en `index.ts` solo tipos y componentes públicos, y en `composicion.ts` lo que `app/` necesita para construirla.
-7. En `app/dependencias.ts` crea los adaptadores y el caso de uso; añádelo a `Dependencias`
-   y anida el proveedor en `app/proveedores/proveedor-dependencias.tsx`.
-8. Si tiene página, crea su ruta en `app/enrutador/rutas/<ruta>.tsx` y regístrala en
-   `app/enrutador/enrutador.tsx`.
+6. Expón en `index.ts` solo tipos y componentes públicos.
+7. En `composicion.ts` exporta `funcionalidad = definirFuncionalidad({ nombre, fabrica, Proveedor })`:
+   `nombre` es el de la carpeta, `fabrica` recibe `{ clienteHttp }` y construye los casos de uso,
+   y `Proveedor` los recibe en `dependencias`. `app/` la descubre sola: no se edita nada en `app/`.
+8. Si tiene página, crea un archivo en `app/rutas/` (por ejemplo `reservas.tsx` para `/reservas`,
+   con `export const Route = createFileRoute('/reservas')({ component })`). El árbol
+   `arbol-rutas.gen.ts` se regenera solo con `dev`, `build` o `test`; súbelo junto con la ruta
+   (el CI falla si quedó desactualizado). Cada ruta se carga en su propio fragmento (code splitting).
+   Todo archivo de `app/rutas/` es una ruta: los auxiliares van con prefijo `-` (el generador los ignora)
+   o en `app/componentes/`. Las páginas solo usan el `index.ts` de las funcionalidades, nunca su
+   `composicion.ts` (regla `app-rutas`). `Route`, `__root.tsx`, `index.tsx` y `routeTree` quedan en
+   inglés porque los exige TanStack Router.
 
 ## Despliegue (Cloudflare Workers con archivos estáticos)
 

@@ -24,8 +24,9 @@ Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de
 | Infraestructura | Repositorios Drizzle, adaptadores (CONTA, Wompi, MinCIT), HTTP del frontend | Aplicación y dominio | Presentación |
 | Presentación | Controladores NestJS, componentes y hooks de React | Aplicación y dominio | Infraestructura (la recibe inyectada) |
 
-La composición (qué adaptador implementa qué puerto) vive solo en `*.module.ts` en el backend y en
-`frontend/src/app/` en el frontend.
+La composición (qué adaptador implementa qué puerto) vive solo en `*.module.ts` en el backend. En el
+frontend vive en el `composicion.ts` de cada funcionalidad, y `frontend/src/app/` solo aporta los servicios
+transversales, los descubre y anida sus proveedores ([ADR-0006](../decisiones/0006-composicion-del-frontend.md)).
 
 ```
    presentacion  ──►  aplicacion  ──►  dominio
@@ -64,8 +65,8 @@ backend/src/
   compartido/{dominio,aplicacion,infraestructura,presentacion}/
   modulos/<modulo>/{dominio,aplicacion,infraestructura,presentacion}/ + <modulo>.module.ts + index.ts
 frontend/src/
-  app/                      # composición, rutas, proveedores, estilos
-  compartido/{dominio,infraestructura,ui}/
+  app/                      # descubre funcionalidades, rutas/ (una por archivo), proveedores, estilos
+  compartido/{dominio,infraestructura,ui,composicion}/
   funcionalidades/<funcionalidad>/{dominio,aplicacion,infraestructura,presentacion}/ + index.ts
 ```
 

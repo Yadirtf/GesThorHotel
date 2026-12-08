@@ -32,7 +32,7 @@ function renderizarPanel(consultar: ConsultarEstadoServicio) {
   const clienteConsultas = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={clienteConsultas}>
-      <ProveedorEstadoServicio consultarEstadoServicio={consultar}>
+      <ProveedorEstadoServicio dependencias={{ consultarEstadoServicio: consultar }}>
         <PanelEstadoServicio />
       </ProveedorEstadoServicio>
     </QueryClientProvider>,

@@ -3,3 +3,4 @@ dist
 coverage
 Docs
 backend/migraciones/meta
+frontend/src/app/enrutador/arbol-rutas.gen.ts

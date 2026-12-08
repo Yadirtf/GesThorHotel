@@ -1,14 +1,15 @@
 import { createRouter, RouterProvider, type RouterHistory } from '@tanstack/react-router';
 
-import { rutaInicio } from './rutas/inicio';
-import { rutaRaiz } from './rutas/raiz';
+import { routeTree } from './arbol-rutas.gen';
 
-const arbolRutas = rutaRaiz.addChildren([rutaInicio]);
-
-/** Crea el enrutador. Recibir `history` permite usar historial en memoria en pruebas. */
+/**
+ * Crea el enrutador con el árbol que genera @tanstack/router-plugin a partir de app/rutas/:
+ * cada página es un archivo y agregarla no edita este archivo.
+ * Recibir `history` permite usar historial en memoria en pruebas.
+ */
 export function crearEnrutador(history?: RouterHistory) {
   return createRouter({
-    routeTree: arbolRutas,
+    routeTree,
     defaultPreload: 'intent',
     scrollRestoration: true,
     ...(history ? { history } : {}),

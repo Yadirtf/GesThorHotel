@@ -25,6 +25,8 @@ jobs:
         run: pnpm --filter @gesthor/frontend test
       - name: Build
         run: pnpm --filter @gesthor/frontend build
+      - name: El árbol de rutas generado está al día
+        run: git diff --exit-code -- frontend/src/app/enrutador/arbol-rutas.gen.ts
       - name: Guardar cobertura (se borra a las 24 h)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

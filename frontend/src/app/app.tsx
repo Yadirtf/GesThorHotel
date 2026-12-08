@@ -3,25 +3,26 @@ import './estilos/global.css';
 import { useState } from 'react';
 
 import { ErrorConfiguracion } from './componentes/error-configuracion';
+import { funcionalidadesRegistradas } from './composicion/funcionalidades-registradas';
 import { crearDependencias } from './dependencias';
 import { crearEnrutador, ProveedorEnrutador } from './enrutador/enrutador';
 import { ProveedorConsultas } from './proveedores/proveedor-consultas';
-import { ProveedorDependencias } from './proveedores/proveedor-dependencias';
 
-const resultadoDependencias = crearDependencias(import.meta.env);
+const proveedorFuncionalidades = crearDependencias(import.meta.env, funcionalidadesRegistradas);
 
-/** Composición de la aplicación: proveedores, dependencias inyectadas y enrutador. */
+/** Composición de la aplicación: proveedores, funcionalidades inyectadas y enrutador. */
 export function App() {
   const [enrutador] = useState(() => crearEnrutador());
 
-  if (!resultadoDependencias.ok)
-    return <ErrorConfiguracion mensaje={resultadoDependencias.error} />;
+  if (!proveedorFuncionalidades.ok)
+    return <ErrorConfiguracion mensaje={proveedorFuncionalidades.error} />;
 
+  const ProveedorFuncionalidades = proveedorFuncionalidades.valor;
   return (
     <ProveedorConsultas>
-      <ProveedorDependencias dependencias={resultadoDependencias.valor}>
+      <ProveedorFuncionalidades>
         <ProveedorEnrutador enrutador={enrutador} />
-      </ProveedorDependencias>
+      </ProveedorFuncionalidades>
     </ProveedorConsultas>
   );
 }
