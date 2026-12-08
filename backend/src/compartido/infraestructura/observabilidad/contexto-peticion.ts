@@ -3,6 +3,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 /** Lo que identifica una petición en los logs y en los reportes de errores. */
 export interface ContextoPeticion {
   readonly idPeticion: string;
+  /** Id que mandó el frontend, para cruzar sus reportes con los logs. */
+  readonly idCliente?: string;
   empresaId?: string;
   sedeId?: string;
 }
@@ -31,6 +33,7 @@ export function camposDeContexto(contexto: ContextoPeticion | undefined): Record
   if (!contexto) return {};
   return {
     id_peticion: contexto.idPeticion,
+    ...(contexto.idCliente ? { id_cliente: contexto.idCliente } : {}),
     ...(contexto.empresaId ? { empresa_id: contexto.empresaId } : {}),
     ...(contexto.sedeId ? { sede_id: contexto.sedeId } : {}),
   };

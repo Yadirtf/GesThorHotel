@@ -43,14 +43,14 @@ describe('Observabilidad (e2e)', () => {
     return app.getHttpServer() as Servidor;
   }
 
-  it('devuelve el id de petición recibido y lo expone por CORS', async () => {
+  it('genera el id de petición en el servidor y lo expone por CORS', async () => {
     const servidor = await crearApp();
     const respuesta = await request(servidor)
       .get('/api/v1/salud/vivo')
       .set('Origin', 'http://localhost:5173')
       .set('X-Request-Id', 'frontend-12345')
       .expect(200);
-    expect(respuesta.headers['x-request-id']).toBe('frontend-12345');
+    expect(respuesta.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
     expect(respuesta.headers['access-control-expose-headers']).toMatch(/X-Request-Id/i);
   });
 

@@ -1,7 +1,7 @@
 import type { ErrorEvent } from '@sentry/browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { limpiarEvento, sinQuery } from './limpiar-evento';
+import { limpiarEvento, sanearMensaje, sinQuery } from './limpiar-evento';
 import { iniciarMonitoreo } from './monitoreo';
 import { iniciarSentry } from './sentry-navegador';
 
@@ -84,6 +84,25 @@ describe('limpiarEvento', () => {
       message: 'falla',
       request: { url: 'https://gesthor.app/huespedes' },
     });
+  });
+
+  it('sanea los mensajes de las excepciones', () => {
+    const limpio = limpiarEvento({
+      type: undefined,
+      message: 'Falló\ndetalle',
+      exception: {
+        values: [
+          { type: 'Error', value: 'No se guardó ana@hotel.co, doc 1032456789' },
+          { type: 'Error' },
+        ],
+      },
+    } as ErrorEvent);
+    expect(limpio.message).toBe('Falló');
+    expect(limpio.exception?.values).toEqual([
+      { type: 'Error', value: 'No se guardó [correo], doc [número]' },
+      { type: 'Error' },
+    ]);
+    expect(sanearMensaje('x'.repeat(300))).toHaveLength(201);
   });
 
   it('sin petición no agrega una', () => {

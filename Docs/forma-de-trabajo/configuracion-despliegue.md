@@ -49,6 +49,10 @@ Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
    (10 errores y 5 % de las respuestas en 5 minutos, sin repetir antes de 15 minutos).
 5. Settings > Security & Privacy del proyecto: activa «Data Scrubber» y «Prevent Storing of IP Addresses»
    como segunda barrera; la API y el frontend ya quitan cabeceras, cuerpos, query string, IP y usuario.
+6. Activa Spike Protection en la organización y, en Client Keys de cada proyecto, un Rate Limit
+   (por ejemplo 100 eventos por minuto). En `gesthor-web`, Settings > Allowed Domains = solo el dominio
+   del frontend: el DSN del navegador es público y así nadie más puede gastar la cuota. La API además
+   envía como máximo 30 errores por minuto y nunca limita las alertas.
 
 Sin DSN todo funciona igual: los errores y la alerta de 5xx quedan en los logs de Render
 (busca `"alerta":"Tasa de errores 5xx sobre el umbral"`).

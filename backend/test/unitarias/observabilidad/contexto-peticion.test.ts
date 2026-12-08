@@ -5,14 +5,22 @@ import {
   contextoActual,
   ejecutarConContexto,
 } from '../../../src/compartido/infraestructura/observabilidad/contexto-peticion';
-import { obtenerIdPeticion } from '../../../src/compartido/infraestructura/observabilidad/id-peticion';
+import {
+  idCliente,
+  nuevoIdPeticion,
+} from '../../../src/compartido/infraestructura/observabilidad/id-peticion';
 
 const UUID = /^[0-9a-f-]{36}$/;
 
-describe('obtenerIdPeticion', () => {
-  it('reutiliza un id seguro que llega en la cabecera', () => {
-    expect(obtenerIdPeticion('abc-12345-XYZ')).toBe('abc-12345-XYZ');
-    expect(obtenerIdPeticion(['abcdefgh-1', 'otro'])).toBe('abcdefgh-1');
+describe('id de petición', () => {
+  it('el servidor genera uno distinto cada vez', () => {
+    expect(nuevoIdPeticion()).toMatch(UUID);
+    expect(nuevoIdPeticion()).not.toBe(nuevoIdPeticion());
+  });
+
+  it('guarda el id del cliente solo si es seguro', () => {
+    expect(idCliente('abc-12345-XYZ')).toBe('abc-12345-XYZ');
+    expect(idCliente(['abcdefgh-1', 'otro'])).toBe('abcdefgh-1');
   });
 
   it.each([
@@ -22,20 +30,22 @@ describe('obtenerIdPeticion', () => {
     'a'.repeat(65),
     'id con espacios',
     'x"}\n{"empresa_id":"falsa"',
-  ])('crea uno nuevo si la cabecera no es segura (%j)', (cabecera) => {
-    expect(obtenerIdPeticion(cabecera)).toMatch(UUID);
+  ])('descarta el id del cliente si no es seguro (%j)', (cabecera) => {
+    expect(idCliente(cabecera)).toBeUndefined();
   });
 });
 
 describe('contexto de la petición', () => {
   it('lleva id, empresa y sede a los campos de log dentro de la petición', async () => {
-    const campos = await ejecutarConContexto({ idPeticion: 'peticion-1' }, async () => {
+    const contexto = { idPeticion: 'peticion-1', idCliente: 'frontend-1' };
+    const campos = await ejecutarConContexto(contexto, async () => {
       await Promise.resolve();
       anotarEmpresa('empresa-a', 'sede-1');
       return camposDeContexto(contextoActual());
     });
     expect(campos).toEqual({
       id_peticion: 'peticion-1',
+      id_cliente: 'frontend-1',
       empresa_id: 'empresa-a',
       sede_id: 'sede-1',
     });

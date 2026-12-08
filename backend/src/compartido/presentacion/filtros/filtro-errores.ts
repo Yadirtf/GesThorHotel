@@ -8,6 +8,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { resumirError } from '../../aplicacion/observabilidad/sanear-mensaje';
 import {
   REPORTADOR_ERRORES,
   type ReportadorErrores,
@@ -45,7 +46,7 @@ export class FiltroErrores implements ExceptionFilter {
       const estado = excepcion.getStatus();
       return { estado, mensaje: mensajePorEstado(estado) };
     }
-    this.registro.error(excepcion instanceof Error ? excepcion.stack : 'Error desconocido');
+    this.registro.error(resumirError(excepcion));
     this.reportador.reportarError(excepcion);
     return { estado: HttpStatus.INTERNAL_SERVER_ERROR, mensaje: MENSAJE_ERROR_INTERNO };
   }
