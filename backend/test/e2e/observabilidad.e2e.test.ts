@@ -19,6 +19,7 @@ const configuracion: Configuracion = {
   urlBaseDatos: undefined,
   version: 'prueba',
   dsnSentry: undefined,
+  proxyDelante: 'render',
 };
 
 type Servidor = Parameters<typeof request>[0];

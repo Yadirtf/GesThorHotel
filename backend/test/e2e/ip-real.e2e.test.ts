@@ -4,6 +4,7 @@ import type { Request } from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { configurarAplicacion } from '../../src/arranque/configurar-aplicacion';
+import { VigilarTasaErrores } from '../../src/compartido/aplicacion/observabilidad/vigilar-tasa-errores';
 import type { Configuracion } from '../../src/compartido/infraestructura/configuracion/configuracion';
 
 /** Controlador solo de prueba: devuelve la IP que Express calcula con trust proxy. */
@@ -23,6 +24,7 @@ const configuracion: Configuracion = {
   urlBaseDatos: undefined,
   version: 'prueba',
   proxyDelante: 'render',
+  dsnSentry: undefined,
 };
 
 type Servidor = Parameters<typeof request>[0];
@@ -33,7 +35,10 @@ describe('IP real del cliente detrás de Render (e2e, #51)', () => {
   let servidor: Servidor;
 
   beforeAll(async () => {
-    const modulo = await Test.createTestingModule({ controllers: [ControladorIp] }).compile();
+    const modulo = await Test.createTestingModule({
+      controllers: [ControladorIp],
+      providers: [{ provide: VigilarTasaErrores, useValue: { registrar: () => undefined } }],
+    }).compile();
     app = modulo.createNestApplication({ bodyParser: false, logger: false });
     configurarAplicacion(app, configuracion);
     await app.init();
