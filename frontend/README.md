@@ -49,6 +49,20 @@ src/
     composicion.ts      exporta `funcionalidad = definirFuncionalidad({ nombre, fabrica, Proveedor })`
 ```
 
+## Sistema de diseño
+
+- `src/app/estilos/paleta.css`: colores crudos de la marca (verde selva, terracota, arena).
+- `src/app/estilos/tema.css`: tokens semánticos (`bg-superficie`, `text-texto`, `bg-primario`,
+  `text-peligro-texto`...). Los componentes usan solo estos, así funcionan en claro y en oscuro
+  (`<html data-tema="oscuro">`). `contraste.test.ts` lee este archivo y exige 4,5:1 en texto y 3:1
+  en bordes de control y foco, en los dos temas.
+- `src/app/estilos/densidad.css`: densidad estándar y guiada (`<html data-densidad="guiada">`).
+- `src/compartido/ui/`: `Boton`, `Campo`, `Dialogo` (sobre `<dialog>` nativo: foco atrapado, Escape
+  e inercia los da el navegador, sin estilos en línea que rompan la CSP), `Tabla`, `Aviso`,
+  `InsigniaEstado` y `Tarjeta`. `accesibilidad.test.tsx` los pasa por axe-core.
+- El tema arranca con el del sistema operativo y se cambia con «Modo oscuro»; no se guarda en el
+  navegador (la preferencia por usuario llegará con la sesión).
+
 ## Reglas de dependencia
 
 Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-import-x` prohíbe ciclos en `eslint/ciclos.js`); romperlas hace fallar `lint`. `test/arquitectura/` demuestra con fixtures que cada regla sigue fallando.

@@ -17,7 +17,7 @@ export function PanelEstadoServicio() {
 
   return (
     <Tarjeta aria-labelledby={ID_TITULO} aria-busy={isFetching}>
-      <h2 id={ID_TITULO} className="text-xl font-semibold text-selva-800">
+      <h2 id={ID_TITULO} className="text-xl font-semibold text-primario">
         Estado del servicio
       </h2>
       <div role="status" aria-live="polite" className="mt-4 space-y-4">
@@ -40,8 +40,8 @@ function ContenidoEstado({
 }: {
   readonly resultado: Resultado<EstadoServicioConsultado, ErrorEstadoServicio> | undefined;
 }) {
-  if (!resultado) return <p className="text-tinta-suave">Consultando el estado del servicio…</p>;
-  if (!resultado.ok) return <p className="text-peligro-800">{resultado.error.mensaje}</p>;
+  if (!resultado) return <p className="text-texto-suave">Consultando el estado del servicio…</p>;
+  if (!resultado.ok) return <p className="text-peligro-texto">{resultado.error.mensaje}</p>;
   return <DetalleEstado consultado={resultado.valor} />;
 }
 
@@ -52,7 +52,7 @@ function DetalleEstado({ consultado }: { readonly consultado: EstadoServicioCons
     <>
       <p className="flex flex-wrap items-center gap-3">
         <InsigniaEstado tono={nivel.tono}>{nivel.texto}</InsigniaEstado>
-        <span className="text-sm text-tinta-suave">
+        <span className="text-sm text-texto-suave">
           Versión {estado.version} · consultado el{' '}
           <time dateTime={estado.fecha.toISOString()}>{formatearFechaConsulta(estado.fecha)}</time>
         </span>

@@ -1,0 +1,19 @@
+/*
+ * Densidad de la interfaz.
+ * - estandar: la de uso diario en recepción.
+ * - guiada: para personal con poca experiencia digital; botones y texto grandes.
+ * Se activa con <html data-densidad="guiada">.
+ */
+:root {
+  --altura-control: 2.75rem; /* 44 px: objetivo táctil mínimo recomendado */
+  --relleno-control: 1rem;
+  --texto-control: 1rem;
+  --escala-texto: 100%;
+}
+
+:root[data-densidad='guiada'] {
+  --altura-control: 3.5rem;
+  --relleno-control: 1.5rem;
+  --texto-control: 1.25rem;
+  --escala-texto: 118.75%; /* 19 px de base */
+}

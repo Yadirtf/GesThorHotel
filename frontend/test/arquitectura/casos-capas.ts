@@ -71,6 +71,11 @@ export const CASOS_CAPAS: readonly CasoRegla[] = [
     mensaje: /"app-rutas" no puede depender de "funcionalidad"/,
   },
   {
+    regla: DEPENDENCIAS,
+    archivo: 'src/compartido/infraestructura/viola-modulo-de-node.ts',
+    mensaje: /"compartido-infraestructura" no puede depender de "node:fs"/,
+  },
+  {
     regla: 'boundaries/no-unknown-files',
     archivo: 'src/otra-carpeta/viola-archivo-desconocido.ts',
     mensaje: /does not belong to any known element/,

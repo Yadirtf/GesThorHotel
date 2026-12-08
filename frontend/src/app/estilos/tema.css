@@ -1,0 +1,83 @@
+/*
+ * Tokens semánticos: el único color que usan los componentes (bg-superficie, text-texto...).
+ * Claro por defecto; <html data-tema="oscuro"> activa el del turno de noche.
+ * Cada par texto/fondo cumple WCAG AA (4,5:1) y cada borde de control o foco 3:1:
+ * lo comprueba src/app/estilos/contraste.test.ts leyendo este archivo.
+ */
+:root {
+  color-scheme: light;
+  --fondo: #fbf8f2;
+  --superficie: #ffffff;
+  --superficie-alterna: #f4ecdc;
+  --borde: #e8dcc2;
+  --borde-control: #857a66;
+  --texto: #1c1a17;
+  --texto-suave: #4a453d;
+  --primario: #1f5135;
+  --primario-hover: #173d28;
+  --sobre-primario: #fbf8f2;
+  --enlace: #94431f;
+  --enfoque: #b5532f;
+  --exito-fondo: #eef6f0;
+  --exito-texto: #173d28;
+  --info-fondo: #e6f0f7;
+  --info-texto: #1e4a6b;
+  --advertencia-fondo: #fdf3d7;
+  --advertencia-texto: #7a4a00;
+  --peligro-fondo: #fbe4e1;
+  --peligro-texto: #8f1b13;
+  --peligro: #b42318;
+  --sobre-peligro: #ffffff;
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --fondo: #0f1a14;
+  --superficie: #16241c;
+  --superficie-alterna: #1d2f24;
+  --borde: #2c4235;
+  --borde-control: #7d9789;
+  --texto: #f1ece2;
+  --texto-suave: #c4bcae;
+  --primario: #7cc49a;
+  --primario-hover: #9bd6b3;
+  --sobre-primario: #0f1a14;
+  --enlace: #f0a581;
+  --enfoque: #f0a581;
+  --exito-fondo: #17331f;
+  --exito-texto: #9bd6b3;
+  --info-fondo: #132a3b;
+  --info-texto: #9cc8ea;
+  --advertencia-fondo: #3a2a05;
+  --advertencia-texto: #f5c96a;
+  --peligro-fondo: #3d1512;
+  --peligro-texto: #f4a59c;
+  --peligro: #f08a7e;
+  --sobre-peligro: #0f1a14;
+}
+
+/* Clases de Tailwind que leen los tokens en tiempo de ejecución. */
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-alterna: var(--superficie-alterna);
+  --color-borde: var(--borde);
+  --color-borde-control: var(--borde-control);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-primario: var(--primario);
+  --color-primario-hover: var(--primario-hover);
+  --color-sobre-primario: var(--sobre-primario);
+  --color-enlace: var(--enlace);
+  --color-enfoque: var(--enfoque);
+  --color-exito-fondo: var(--exito-fondo);
+  --color-exito-texto: var(--exito-texto);
+  --color-info-fondo: var(--info-fondo);
+  --color-info-texto: var(--info-texto);
+  --color-advertencia-fondo: var(--advertencia-fondo);
+  --color-advertencia-texto: var(--advertencia-texto);
+  --color-peligro-fondo: var(--peligro-fondo);
+  --color-peligro-texto: var(--peligro-texto);
+  --color-peligro: var(--peligro);
+  --color-sobre-peligro: var(--sobre-peligro);
+}
