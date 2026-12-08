@@ -52,6 +52,15 @@ poner una clave propia más adelante, hazlo a mano:
 2. Arma la URL **con pooler** con ese usuario y clave, y ponla como `DATABASE_URL` en Render.
 3. `NEON_DATABASE_URL_MIGRACIONES` sigue con el rol dueño: las migraciones crean tablas y dan permisos.
 
+## 5b. IP real del cliente (límite de peticiones)
+
+Medido en Render el 2026-12-08 (#51): `cliente → Cloudflare (104.16.0.0/13...) → balanceador (10.x) → proxy
+local (127.0.0.1) → API`. `src/compartido/infraestructura/red/confianza-proxy.ts` confía en cada salto solo
+en su posición y rango (`PROXY_DELANTE=render`, por defecto en producción). Si cambian el plan, la región,
+el dominio o se pone un Cloudflare propio con proxy delante, hay que medir de nuevo: el flujo temporal
+`medir-proxy.yml` del PR #132 sirve de modelo. Si la cadena cambia sin medir, la API falla cerrada
+(cuotas compartidas), nunca deja que el cliente elija su IP.
+
 ## 6. Protecciones recomendadas
 
 - Settings > Environments > `produccion` (se crea en el primer despliegue): Deployment branches = solo `main`.
