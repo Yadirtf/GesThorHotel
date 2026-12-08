@@ -13,7 +13,7 @@ export interface RespuestaDiagnosticoRed {
 /**
  * TEMPORAL (#51): mide cuántos proxies hay delante de la API en Render.
  * Se elimina en el mismo sprint, en el PR que fija trust proxy con el valor medido.
- * Límite bajo a propósito: con 5 peticiones por minuto se prueba que las cuotas son por IP real.
+ * Sin datos de otros usuarios. Límite bajo a propósito: con 5 peticiones por minuto se prueba que las cuotas son por IP real.
  */
 @Controller({ path: 'diagnostico-red', version: '1' })
 export class DiagnosticoRedController {
