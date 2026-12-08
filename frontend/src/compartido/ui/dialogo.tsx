@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import { Boton } from './boton';
+import { useDialogoModal } from './use-dialogo-modal';
 
 export interface PropiedadesDialogo {
   readonly abierto: boolean;
@@ -26,37 +27,16 @@ export function Dialogo({
   children,
   acciones,
 }: PropiedadesDialogo) {
-  const referencia = useRef<HTMLDialogElement>(null);
+  const { referencia, alCerrarNativo } = useDialogoModal(abierto, alCerrar);
   const idTitulo = useId();
   const idDescripcion = useId();
-  const cierrePorCodigo = useRef(false);
-
-  useEffect(() => {
-    const dialogo = referencia.current;
-    if (!dialogo || !abierto) return;
-    const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (!dialogo.open) dialogo.showModal();
-    return () => {
-      if (dialogo.open) {
-        cierrePorCodigo.current = true;
-        dialogo.close();
-      }
-      anterior?.focus();
-    };
-  }, [abierto]);
 
   return (
     <dialog
       ref={referencia}
       aria-labelledby={idTitulo}
       aria-describedby={descripcion ? idDescripcion : undefined}
-      onClose={() => {
-        if (cierrePorCodigo.current) {
-          cierrePorCodigo.current = false;
-          return;
-        }
-        alCerrar();
-      }}
+      onClose={alCerrarNativo}
       className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl border border-borde bg-superficie p-6 text-texto shadow-xl"
     >
       <div className="space-y-4">
