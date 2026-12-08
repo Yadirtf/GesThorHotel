@@ -25,5 +25,7 @@ services:
         value: info
       - key: DATABASE_URL # URL de Neon con pooler (-pooler) y sslmode=require
         sync: false
+      - key: SENTRY_DSN # opcional: proyecto de Sentry de la API; sin él los errores quedan solo en logs
+        sync: false
       - key: ORIGENES_CORS # p. ej. https://gesthor.pages.dev (https obligatorio en producción)
         sync: false

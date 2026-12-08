@@ -5,9 +5,12 @@
 # (p. ej. https://api.staging.<dominio> o https://api.<dominio>). Debe coincidir con
 # VITE_API_URL de ese ambiente; si no, el navegador bloqueará las llamadas a la API.
 #
+# "https://sentry.gesthor.invalid" es el marcador del dominio de ingesta de Sentry: el despliegue lo
+# reemplaza por el host del DSN de SENTRY_DSN_FRONTEND o lo quita si no hay DSN.
+#
 # No agregues 'unsafe-inline' ni 'unsafe-eval' a script-src.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.gesthor.invalid; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.gesthor.invalid https://sentry.gesthor.invalid; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

@@ -4,9 +4,15 @@ import {
   type ExceptionFilter,
   HttpException,
   HttpStatus,
+  Inject,
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { resumirError } from '../../aplicacion/observabilidad/sanear-mensaje';
+import {
+  REPORTADOR_ERRORES,
+  type ReportadorErrores,
+} from '../../aplicacion/puertos/reportador-errores';
 import { ExcepcionPublica } from './excepcion-publica';
 import { MENSAJE_ERROR_INTERNO, mensajePorEstado } from './mensajes-por-estado';
 
@@ -18,11 +24,13 @@ interface CuerpoError {
 /**
  * Convierte cualquier excepción en una respuesta JSON uniforme.
  * Solo los mensajes de ExcepcionPublica llegan al cliente; el resto usa un texto genérico por estado.
- * Los errores no controlados se registran completos, nunca se envían trazas ni SQL.
+ * Los errores no controlados se registran completos y se reportan; nunca se envían trazas ni SQL.
  */
 @Catch()
 export class FiltroErrores implements ExceptionFilter {
   private readonly registro = new Logger(FiltroErrores.name);
+
+  constructor(@Inject(REPORTADOR_ERRORES) private readonly reportador: ReportadorErrores) {}
 
   catch(excepcion: unknown, host: ArgumentsHost): void {
     const respuesta = host.switchToHttp().getResponse<Response>();
@@ -38,7 +46,8 @@ export class FiltroErrores implements ExceptionFilter {
       const estado = excepcion.getStatus();
       return { estado, mensaje: mensajePorEstado(estado) };
     }
-    this.registro.error(excepcion instanceof Error ? excepcion.stack : 'Error desconocido');
+    this.registro.error(resumirError(excepcion));
+    this.reportador.reportarError(excepcion);
     return { estado: HttpStatus.INTERNAL_SERVER_ERROR, mensaje: MENSAJE_ERROR_INTERNO };
   }
 }

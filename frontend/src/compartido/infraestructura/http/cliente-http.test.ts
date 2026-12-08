@@ -30,6 +30,20 @@ describe('crearClienteHttp', () => {
     );
   });
 
+  it('manda un id de petición distinto en cada llamada para cruzarlo con los logs', async () => {
+    const fetchSimulado = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() => Promise.resolve(respuestaJson({})));
+    const cliente = crearClienteHttp({ urlBase: URL_BASE, fetch: fetchSimulado });
+    await cliente.obtenerJson('/a');
+    await cliente.obtenerJson('/b');
+    const ids = fetchSimulado.mock.calls.map(
+      ([, opciones]) => (opciones?.headers as Record<string, string>)['X-Request-Id'],
+    );
+    expect(ids[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(ids[1]).not.toBe(ids[0]);
+  });
+
   it('usa el fetch global cuando no se inyecta uno', async () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(respuestaJson([])));
     const cliente = crearClienteHttp({ urlBase: URL_BASE });

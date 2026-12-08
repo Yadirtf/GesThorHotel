@@ -4,6 +4,7 @@
   "description": "Manifiesto de prueba: define qué paquetes son de producción y de desarrollo para dependency-cruiser.",
   "dependencies": {
     "@nestjs/common": "*",
+    "@sentry/node": "*",
     "drizzle-orm": "*",
     "pg": "*"
   },

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../dominio/contexto-empresa';
+import { anotarEmpresa } from '../observabilidad/contexto-peticion';
 import type { ConexionBaseDatos } from './conexion-base-datos';
 import type { Transaccion } from './transaccion';
 
@@ -13,6 +14,7 @@ export async function ejecutarEnEmpresa<T>(
   contexto: ContextoEmpresa,
   trabajo: (tx: Transaccion) => Promise<T>,
 ): Promise<T> {
+  anotarEmpresa(contexto.empresaId, contexto.sedeActivaId);
   return conexion.db.transaction(
     async (tx) => {
       await tx.execute(sql`

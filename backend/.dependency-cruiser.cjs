@@ -108,6 +108,14 @@ module.exports = {
       },
     },
     {
+      name: 'sentry-solo-en-observabilidad',
+      comment:
+        'El SDK de Sentry solo se usa en observabilidad/, detrás del puerto ReportadorErrores, que limpia datos personales antes de enviar.',
+      severity: 'error',
+      from: { pathNot: ['^src/compartido/infraestructura/observabilidad/'] },
+      to: { path: 'node_modules/@sentry/' },
+    },
+    {
       name: 'index-sin-detalles',
       comment: 'La API pública de un módulo no expone su infraestructura ni su presentación.',
       severity: 'error',

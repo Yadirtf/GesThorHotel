@@ -18,6 +18,7 @@ const configuracion: Configuracion = {
   urlBaseDatos: undefined,
   version: 'prueba',
   proxyDelante: 'render',
+  dsnSentry: undefined,
 };
 
 async function crearApp(conexion: unknown): Promise<INestApplication> {

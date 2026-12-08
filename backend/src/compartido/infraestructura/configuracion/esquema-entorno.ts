@@ -28,6 +28,10 @@ export const esquemaEntorno = z
     // Medido en Render (#51): cliente → Cloudflare → balanceador de Render → proxy local → API.
     // Por defecto: render en producción y ninguno en lo demás (ver cargar-configuracion.ts).
     PROXY_DELANTE: z.enum(['render', 'ninguno']).optional(),
+    SENTRY_DSN: z
+      .url({ protocol: /^https$/ })
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
   })
   .superRefine((entorno, contexto) => {
     if (entorno.NODE_ENV !== 'production') return;
