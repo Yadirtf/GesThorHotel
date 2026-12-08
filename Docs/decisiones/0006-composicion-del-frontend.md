@@ -1,0 +1,46 @@
+# ADR-0006: Composición del frontend por descriptor descubierto y rutas por archivo
+
+- Estado: propuesta (2026-12-08, historia #50). Queda aceptada al fusionar su PR.
+- Amplía la regla de composición de `Docs/arquitectura/arquitectura-limpia.md` para el frontend.
+
+## Contexto
+
+Vienen 16 módulos. Con la composición anterior, `app/dependencias.ts`, `app/proveedores/proveedor-dependencias.tsx`
+y `app/enrutador/enrutador.tsx` sumaban líneas con cada funcionalidad: archivos centrales que crecen
+sin límite y donde chocan los PR.
+
+## Alternativas
+
+| | Opción | A favor | En contra |
+| --- | --- | --- | --- |
+| A | Arreglo manual de descriptores en `app/` | Explícito, no depende de Vite | Una línea por funcionalidad en un archivo central; no cumple #50 |
+| **B** | **`import.meta.glob` descubre `funcionalidades/*/composicion.ts`** | **Cero ediciones en `app/`** | **Ata el descubrimiento a Vite; la conexión puerto → adaptador sale de `app/`** |
+| C | Glob sobre un archivo por funcionalidad dentro de `app/` | La composición sigue en `app/` | `app/` gana un archivo por funcionalidad |
+| D | Contenedor de inyección (inversify u otro) | Patrón conocido | Dependencia y complejidad sin ganancia para este tamaño |
+| **R1** | **Rutas por archivo con `@tanstack/router-plugin` (árbol generado)** | **Una ruta = un archivo, tipos estrictos y code splitting por ruta** | **Código generado y un plugin más en el build** |
+| R2 | Rutas en código exportadas por cada funcionalidad | Sin generación | Hay que registrarlas en algún lugar central o perder los tipos |
+
+## Decisión
+
+B y R1.
+
+- Cada funcionalidad exporta en `composicion.ts` `funcionalidad = definirFuncionalidad({ nombre, fabrica, Proveedor })`
+  (`src/compartido/composicion`). `composicion.ts` conecta sus adaptadores con sus casos de uso.
+- `app/` solo aporta los servicios transversales (`ContextoComposicion`: hoy el cliente HTTP), descubre los
+  descriptores, los valida (nombre igual a la carpeta, solo `.ts`) y anida los proveedores por nombre.
+- Las funcionalidades no se pasan casos de uso entre fábricas: colaboran por su `index.ts` (presentación)
+  o por el backend. Los proveedores son independientes entre sí, así que el orden no importa.
+- Las páginas viven en `src/app/rutas/`, una por archivo. El elemento de capas `app-rutas` solo deja
+  importar `app/`, `compartido/ui` y el `index.ts` de las funcionalidades, nunca su `composicion.ts`.
+
+## Consecuencias
+
+- Agregar una funcionalidad o una página no edita ningún archivo existente de `app/`; solo cambia el
+  árbol generado `app/enrutador/arbol-rutas.gen.ts`, que se sube al repositorio y el CI verifica que esté al día.
+- El árbol generado es el único archivo que ignoran lint, Prettier y cobertura (ruta exacta).
+- `@tanstack/router-plugin` queda fijado a una versión exacta; se actualiza con Dependabot como el resto.
+- Todas las funcionalidades entran al paquete inicial (el glob es `eager`); las páginas sí se dividen
+  por ruta. Se mide el tamaño del paquete al llegar a 3 o 4 funcionalidades y, si hace falta, se separa
+  la fábrica (ligera) del proveedor.
+- `Route`, `__root.tsx`, `index.tsx` y `routeTree` quedan en inglés porque los exige TanStack Router.
+- Cambiar de Vite obligaría a reemplazar el descubrimiento por la opción A o C.

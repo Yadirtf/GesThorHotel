@@ -5,7 +5,7 @@ import { validarDescriptores } from './validar-descriptores';
  * Agregar una funcionalidad no edita este archivo ni ningún otro de app/.
  */
 export const funcionalidadesRegistradas = validarDescriptores(
-  import.meta.glob('../../funcionalidades/*/composicion.ts', {
+  import.meta.glob('../../funcionalidades/*/composicion.{ts,tsx}', {
     eager: true,
     import: 'funcionalidad',
   }),

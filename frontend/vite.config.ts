@@ -65,7 +65,7 @@ export default defineConfig({
         'src/**/aplicacion/puertos/**',
         'src/**/*.d.ts',
         // Árbol de rutas generado por @tanstack/router-plugin.
-        'src/**/*.gen.ts',
+        'src/app/enrutador/arbol-rutas.gen.ts',
       ],
       reporter: ['text', 'html', 'lcov'],
       thresholds: {

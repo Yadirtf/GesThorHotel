@@ -30,6 +30,14 @@ describe('validarDescriptores', () => {
     );
   });
 
+  it('falla si la composición está en un .tsx', () => {
+    expect(() =>
+      validarDescriptores({
+        '../../funcionalidades/caja/composicion.tsx': { nombre: 'caja', componer },
+      }),
+    ).toThrow(/va en composicion.ts/);
+  });
+
   it('descubre las funcionalidades reales sin registrarlas a mano', () => {
     expect(funcionalidadesRegistradas.map((d) => d.nombre)).toContain('estado-servicio');
   });

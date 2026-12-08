@@ -22,6 +22,7 @@ export function validarDescriptores(
   modulos: Readonly<Record<string, unknown>>,
 ): readonly DescriptorFuncionalidad[] {
   const descriptores = Object.entries(modulos).map(([ruta, valor]) => {
+    if (!ruta.endsWith('.ts')) throw new Error(`${ruta}: la composición va en composicion.ts.`);
     if (!esDescriptor(valor)) {
       throw new Error(`${ruta} debe exportar "funcionalidad" creada con definirFuncionalidad.`);
     }

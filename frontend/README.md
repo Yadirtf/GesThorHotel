@@ -85,6 +85,10 @@ Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-imp
    con `export const Route = createFileRoute('/reservas')({ component })`). El árbol
    `arbol-rutas.gen.ts` se regenera solo con `dev`, `build` o `test`; súbelo junto con la ruta
    (el CI falla si quedó desactualizado). Cada ruta se carga en su propio fragmento (code splitting).
+   Todo archivo de `app/rutas/` es una ruta: los auxiliares van con prefijo `-` (el generador los ignora)
+   o en `app/componentes/`. Las páginas solo usan el `index.ts` de las funcionalidades, nunca su
+   `composicion.ts` (regla `app-rutas`). `Route`, `__root.tsx`, `index.tsx` y `routeTree` quedan en
+   inglés porque los exige TanStack Router.
 
 ## Despliegue (Cloudflare Workers con archivos estáticos)
 

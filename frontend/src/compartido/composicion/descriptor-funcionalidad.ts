@@ -2,12 +2,18 @@ import type { ComponentType, ReactNode } from 'react';
 
 import type { ClienteHttp } from '../infraestructura/http/cliente-http';
 
-/** Lo que app/ entrega a cada funcionalidad para construir sus adaptadores. */
+/**
+ * Lo que app/ entrega a cada funcionalidad para construir sus adaptadores.
+ * Solo servicios transversales: una funcionalidad nunca recibe casos de uso de otra.
+ */
 export interface ContextoComposicion {
   readonly clienteHttp: ClienteHttp;
 }
 
-/** Proveedor ya armado: inyecta los casos de uso de una funcionalidad en su subárbol. */
+/**
+ * Proveedor ya armado: inyecta los casos de uso de una funcionalidad en su subárbol.
+ * Los proveedores son independientes entre sí: el orden de anidación no puede importar.
+ */
 export type ProveedorFuncionalidad = ComponentType<{ readonly children: ReactNode }>;
 
 /**

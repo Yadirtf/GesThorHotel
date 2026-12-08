@@ -56,6 +56,21 @@ export const CASOS_CAPAS: readonly CasoRegla[] = [
     mensaje: /"compartido-composicion" no puede depender de "funcionalidad"/,
   },
   {
+    regla: DEPENDENCIAS,
+    archivo: 'src/compartido/composicion/viola-composicion-conoce-app.ts',
+    mensaje: /"compartido-composicion" no puede depender de "app"/,
+  },
+  {
+    regla: DEPENDENCIAS,
+    archivo: `${RESERVAS}/presentacion/viola-presentacion-usa-composicion.ts`,
+    mensaje: /"presentacion" no puede depender de "compartido-composicion"/,
+  },
+  {
+    regla: DEPENDENCIAS,
+    archivo: 'src/app/rutas/viola-ruta-entra-a-composicion.ts',
+    mensaje: /"app-rutas" no puede depender de "funcionalidad"/,
+  },
+  {
     regla: 'boundaries/no-unknown-files',
     archivo: 'src/otra-carpeta/viola-archivo-desconocido.ts',
     mensaje: /does not belong to any known element/,

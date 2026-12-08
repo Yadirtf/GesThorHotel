@@ -17,6 +17,8 @@ const RAIZ = resolve(import.meta.dirname, '..');
 
 /** Elementos de la arquitectura. El orden importa: gana el primer patrón que coincide. */
 const elementosArquitectura = [
+  // Páginas: componen componentes públicos; nunca entran a la composición de una funcionalidad.
+  { type: 'app-rutas', pattern: 'src/app/rutas' },
   { type: 'app', pattern: 'src/app' },
   { type: 'compartido-dominio', pattern: 'src/compartido/dominio' },
   { type: 'compartido-infraestructura', pattern: 'src/compartido/infraestructura' },
@@ -52,6 +54,15 @@ const politicasDependencias = [
     allow: hacia(elemento('app'), paquetes('react', 'react-dom')),
   },
   {
+    from: elemento('app-rutas'),
+    allow: hacia(
+      elemento('app'),
+      elemento('compartido-ui'),
+      apiFuncionalidad(),
+      paquetes('react', '@tanstack/react-router'),
+    ),
+  },
+  {
     // Solo app/ conoce todas las capas: entra a cada funcionalidad por index.ts o composicion.ts.
     from: elemento('app'),
     allow: hacia(
@@ -59,6 +70,7 @@ const politicasDependencias = [
       elemento('compartido-infraestructura'),
       elemento('compartido-ui'),
       elemento('compartido-composicion'),
+      elemento('app-rutas'),
       apiFuncionalidad(),
       composicionFuncionalidad(),
       { module: { origin: 'external' } },

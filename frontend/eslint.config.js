@@ -18,7 +18,7 @@ export default defineConfig([
     'node_modules',
     'test/arquitectura/fixtures',
     // Generado por @tanstack/router-plugin desde src/app/rutas/.
-    'src/**/*.gen.ts',
+    'src/app/enrutador/arbol-rutas.gen.ts',
   ]),
   {
     files: ['**/*.{ts,tsx}'],
