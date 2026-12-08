@@ -29,7 +29,7 @@ jobs:
           pagina=1
           while :; do
             ids=$(gh api "repos/$REPO/actions/artifacts?per_page=100&page=$pagina" \
-              --jq ".artifacts[] | select((.created_at | fromdateiso8601) < $limite) | .id")
+              --jq ".artifacts[] | select((.created_at | sub(\"\\\\.[0-9]+\"; \"\") | fromdateiso8601) < $limite) | .id")
             total=$(gh api "repos/$REPO/actions/artifacts?per_page=100&page=$pagina" --jq '.artifacts | length')
             for id in $ids; do gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "Artefacto $id borrado"; done
             [ "$total" -lt 100 ] && break
@@ -39,5 +39,5 @@ jobs:
         run: |
           limite=$(date -u -d '24 hours ago' +%s)
           ids=$(gh api "repos/$REPO/actions/caches?per_page=100" \
-            --jq ".actions_caches[] | select((.last_accessed_at | fromdateiso8601) < $limite) | .id")
+            --jq ".actions_caches[] | select((.last_accessed_at | sub(\"\\\\.[0-9]+\"; \"\") | fromdateiso8601) < $limite) | .id")
           for id in $ids; do gh api -X DELETE "repos/$REPO/actions/caches/$id" && echo "Caché $id borrada"; done
