@@ -159,7 +159,8 @@ jobs:
           else
             sed -i "s# https://sentry.gesthor.invalid##" frontend/dist/_headers
           fi
-          ! grep -q 'gesthor\.invalid' frontend/dist/_headers
+          # Los comentarios de _headers nombran los marcadores; solo importan las líneas de cabeceras.
+          ! grep -v '^#' frontend/dist/_headers | grep -q 'gesthor\.invalid'
       - name: Publicar en Cloudflare Workers
         if: steps.config.outputs.listo == 'true'
         working-directory: frontend
