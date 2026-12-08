@@ -9,7 +9,7 @@ export function sanearMensaje(mensaje: string): string {
   const primeraLinea = mensaje.split('\n')[0] ?? '';
   const sinParametros = primeraLinea.split(/\bparams:/i)[0] ?? '';
   const saneado = sinParametros
-    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[correo]')
+    .replace(/[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+/g, '[correo]')
     .replace(/\d[\d\s.-]{4,}\d/g, '[número]')
     .trim();
   return saneado.length > LARGO_MAXIMO ? `${saneado.slice(0, LARGO_MAXIMO)}…` : saneado;

@@ -8,7 +8,7 @@ export function sinQuery(url: string | undefined): string | undefined {
 /** Primera línea, sin correos ni números largos (documentos, teléfonos) y recortada a 200. */
 export function sanearMensaje(mensaje: string): string {
   const saneado = (mensaje.split('\n')[0] ?? '')
-    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[correo]')
+    .replace(/[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+/g, '[correo]')
     .replace(/\d[\d\s.-]{4,}\d/g, '[número]')
     .trim();
   return saneado.length > 200 ? `${saneado.slice(0, 200)}…` : saneado;

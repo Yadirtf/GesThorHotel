@@ -96,7 +96,7 @@ describe('limpiarEvento', () => {
           { type: 'Error' },
         ],
       },
-    } as ErrorEvent);
+    });
     expect(limpio.message).toBe('Falló');
     expect(limpio.exception?.values).toEqual([
       { type: 'Error', value: 'No se guardó [correo], doc [número]' },
