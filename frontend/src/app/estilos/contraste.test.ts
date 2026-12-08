@@ -8,7 +8,8 @@ import { contraste, leerTokens } from './contraste';
 const tema = readFileSync(resolve(import.meta.dirname, 'tema.css'), 'utf8');
 
 const claro = leerTokens(tema, ':root');
-const oscuro = { ...claro, ...leerTokens(tema, ":root[data-tema='oscuro']") };
+// Sin mezclar con el claro: cada token debe estar definido en el bloque oscuro.
+const oscuro = leerTokens(tema, ":root[data-tema='oscuro']");
 
 /** Pares de texto y fondo que usa la interfaz: WCAG AA pide 4,5:1. */
 const TEXTO: readonly (readonly [string, string])[] = [
@@ -69,6 +70,10 @@ describe('contraste', () => {
   it('calcula la razón WCAG', () => {
     expect(contraste('#000000', '#ffffff')).toBeCloseTo(21, 5);
     expect(contraste('#777777', '#777777')).toBe(1);
+  });
+
+  it('falla si un token no es un color hexadecimal (oklch, var()...)', () => {
+    expect(() => leerTokens(':root {\n  --texto: var(--otro);\n}', ':root')).toThrow(/--texto/);
   });
 
   it('rechaza colores que no son hexadecimales de 6 dígitos', () => {

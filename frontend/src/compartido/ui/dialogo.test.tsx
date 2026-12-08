@@ -59,4 +59,13 @@ describe('Dialogo', () => {
     screen.getByRole<HTMLDialogElement>('dialog').close();
     expect(alCerrar).toHaveBeenCalledOnce();
   });
+
+  it('no avisa alCerrar cuando el padre lo cierra por código', () => {
+    const alCerrar = vi.fn();
+    const { rerender } = render(<Dialogo abierto alCerrar={alCerrar} titulo="Confirmar" />);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    rerender(<Dialogo abierto={false} alCerrar={alCerrar} titulo="Confirmar" />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(alCerrar).not.toHaveBeenCalled();
+  });
 });

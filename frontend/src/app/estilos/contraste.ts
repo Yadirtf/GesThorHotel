@@ -9,8 +9,11 @@ export function leerTokens(css: string, selector: string): Record<string, string
   if (inicio < 0) throw new Error(`No está el bloque ${selector}`);
   const bloque = css.slice(inicio, css.indexOf('}', inicio));
   const tokens: Record<string, string> = {};
-  for (const [, nombre, color] of bloque.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi)) {
-    if (nombre && color) tokens[nombre] = color;
+  for (const [, nombre, valor] of bloque.matchAll(/--([a-z-]+):\s*([^;]+);/gi)) {
+    if (!nombre || !valor) continue;
+    // Solo hexadecimales: otro formato haría que la prueba no pudiera medir el contraste.
+    if (!/^#[0-9a-f]{6}$/i.test(valor.trim())) throw new Error(`--${nombre} no es #rrggbb`);
+    tokens[nombre] = valor.trim();
   }
   return tokens;
 }

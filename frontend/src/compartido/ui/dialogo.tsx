@@ -4,7 +4,7 @@ import { Boton } from './boton';
 
 export interface PropiedadesDialogo {
   readonly abierto: boolean;
-  /** Se llama al cerrar con Escape, con el botón Cerrar o desde el código. */
+  /** Solo cuando la persona lo cierra (Escape o botón Cerrar); no cuando el padre pone `abierto` en false. */
   readonly alCerrar: () => void;
   readonly titulo: string;
   readonly descripcion?: string;
@@ -29,6 +29,7 @@ export function Dialogo({
   const referencia = useRef<HTMLDialogElement>(null);
   const idTitulo = useId();
   const idDescripcion = useId();
+  const cierrePorCodigo = useRef(false);
 
   useEffect(() => {
     const dialogo = referencia.current;
@@ -36,7 +37,10 @@ export function Dialogo({
     const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!dialogo.open) dialogo.showModal();
     return () => {
-      if (dialogo.open) dialogo.close();
+      if (dialogo.open) {
+        cierrePorCodigo.current = true;
+        dialogo.close();
+      }
       anterior?.focus();
     };
   }, [abierto]);
@@ -46,7 +50,13 @@ export function Dialogo({
       ref={referencia}
       aria-labelledby={idTitulo}
       aria-describedby={descripcion ? idDescripcion : undefined}
-      onClose={alCerrar}
+      onClose={() => {
+        if (cierrePorCodigo.current) {
+          cierrePorCodigo.current = false;
+          return;
+        }
+        alCerrar();
+      }}
       className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl border border-borde bg-superficie p-6 text-texto shadow-xl"
     >
       <div className="space-y-4">
