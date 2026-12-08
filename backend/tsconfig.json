@@ -27,5 +27,6 @@
     "drizzle.config.ts",
     "vitest.config.ts",
     "vitest.integracion.config.ts"
-  ]
+  ],
+  "exclude": ["test/arquitectura/fixtures"]
 }

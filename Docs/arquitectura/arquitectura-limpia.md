@@ -41,12 +41,19 @@ La composición (qué adaptador implementa qué puerto) vive solo en `*.module.t
 | Aplicación sin detalles | `aplicacion-sin-detalles` | boundaries |
 | Presentación sin infraestructura | `presentacion-sin-infraestructura` | boundaries |
 | Módulos y funcionalidades solo por `index.ts` | `modulos-solo-por-api-publica` | boundaries (`fileInternalPath: index.ts`) |
-| Sin ciclos | `sin-ciclos` | Pendiente (issue de deuda técnica) |
+| Sin ciclos | `sin-ciclos` | `import-x/no-cycle` |
+| Producción no importa pruebas ni fixtures | `src-no-importa-test` | `no-restricted-imports` |
 | Solo capas conocidas dentro de un módulo | `solo-capas-conocidas-en-modulos` | `boundaries/no-unknown-files` |
 | ORM y driver solo en infraestructura | `orm-solo-en-infraestructura` | — |
 | `index.ts` no expone infraestructura | `index-sin-detalles` | `composicion.ts` separado, solo para `app/` |
 | Archivos ≤ 200 líneas, funciones ≤ 60 | ESLint `max-lines` | ESLint |
 | Dinero sin `number` ni `parseFloat` | ESLint `no-restricted-syntax` | `Dinero` en bigint |
+
+Las reglas también se prueban: `test/arquitectura/` de cada paquete corre dependency-cruiser y ESLint
+con la configuración real sobre fixtures que las violan a propósito, y espera el error con el nombre
+de cada regla. Si alguien borra, apaga o baja a aviso una regla, `pnpm test` falla; los fixtures no se pueden
+silenciar con `eslint-disable`. En el backend, una
+regla nueva de dependency-cruiser sin fixture también hace fallar la prueba.
 
 ## 4. Estructura
 
