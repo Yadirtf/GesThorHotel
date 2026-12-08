@@ -33,7 +33,8 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
       try {
         const respuesta = await hacerFetch(`${opciones.urlBase}${ruta}`, {
           method: 'GET',
-          headers: { Accept: 'application/json' },
+          // Id para cruzar este pedido con los logs de la API (la API lo devuelve igual).
+          headers: { Accept: 'application/json', 'X-Request-Id': crypto.randomUUID() },
           signal: controlador.signal,
         });
         const cuerpo = await leerJson(respuesta);

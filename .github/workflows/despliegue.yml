@@ -47,6 +47,7 @@ jobs:
           S_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
           S_CF_CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
           S_API_URL: ${{ secrets.API_URL != '' }}
+          V_SENTRY_WEB: ${{ vars.SENTRY_DSN_FRONTEND != '' }}
           V_API_URL: ${{ vars.API_URL != '' }}
         run: |
           {
@@ -58,6 +59,7 @@ jobs:
             echo "| CLOUDFLARE_API_TOKEN | $S_CF_TOKEN | — |"
             echo "| CLOUDFLARE_ACCOUNT_ID | $S_CF_CUENTA | — |"
             echo "| API_URL | $S_API_URL | $V_API_URL |"
+            echo "| SENTRY_DSN_FRONTEND | — | $V_SENTRY_WEB |"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Commit a desplegar
         id: commit
@@ -121,6 +123,7 @@ jobs:
     env:
       HAY_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && (vars.API_URL || secrets.API_URL) != '' }}
       VITE_API_URL: ${{ vars.API_URL || secrets.API_URL }}
+      VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN_FRONTEND }}
       URL_FRONTEND: https://gesthor.creathor.workers.dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -135,6 +138,9 @@ jobs:
             echo "listo=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           [[ "$VITE_API_URL" =~ ^https://[a-z0-9.-]+(:[0-9]+)?/?$ ]] || { echo "::error::API_URL debe ser https://dominio"; exit 1; }
+          if [ -n "$VITE_SENTRY_DSN" ]; then
+            [[ "$VITE_SENTRY_DSN" =~ ^https://[0-9a-f]+@[a-z0-9.-]+\.sentry\.io/[0-9]+$ ]] || { echo "::error::SENTRY_DSN_FRONTEND no tiene la forma https://clave@oN.ingest.sentry.io/N"; exit 1; }
+          fi
           echo "listo=true" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/preparar-entorno
         if: steps.config.outputs.listo == 'true'
@@ -147,6 +153,13 @@ jobs:
           origen="${VITE_API_URL%/}"
           sed -i "s#https://api.gesthor.invalid#${origen}#" frontend/dist/_headers
           grep -qF "$origen" frontend/dist/_headers
+          if [ -n "$VITE_SENTRY_DSN" ]; then
+            sentry="https://${VITE_SENTRY_DSN#*@}"; sentry="${sentry%%/[0-9]*}"
+            sed -i "s#https://sentry.gesthor.invalid#${sentry}#" frontend/dist/_headers
+          else
+            sed -i "s# https://sentry.gesthor.invalid##" frontend/dist/_headers
+          fi
+          ! grep -q 'gesthor\.invalid' frontend/dist/_headers
       - name: Publicar en Cloudflare Workers
         if: steps.config.outputs.listo == 'true'
         working-directory: frontend

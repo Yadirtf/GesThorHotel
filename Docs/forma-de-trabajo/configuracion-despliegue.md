@@ -36,6 +36,22 @@ Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
 | Secreto | `CLOUDFLARE_ACCOUNT_ID` | Account ID de Cloudflare |
 | Variable | `RENDER_SERVICE_ID` | `srv-...` |
 | Variable | `API_URL` | URL pública de la API, p. ej. `https://gesthor-api.onrender.com` |
+| Variable | `SENTRY_DSN_FRONTEND` | Opcional. DSN del proyecto de Sentry del frontend (es público por diseño) |
+
+## 4b. Sentry (opcional, recomendado)
+
+1. Crea en sentry.io una organización y dos proyectos: `gesthor-api` (Node.js) y `gesthor-web` (Browser JavaScript).
+2. En Render, variable `SENTRY_DSN` del servicio con el DSN de `gesthor-api`.
+3. En GitHub, variable `SENTRY_DSN_FRONTEND` con el DSN de `gesthor-web`. El despliegue la pone en el
+   build y agrega el dominio de ingesta de Sentry al `connect-src` de la CSP.
+4. En `gesthor-api`, Alerts > Create alert > Issues: «A new issue is created» y «level equals fatal»,
+   acción enviar correo. La API manda un evento `fatal` cuando la tasa de 5xx supera el umbral
+   (10 errores y 5 % de las respuestas en 5 minutos, sin repetir antes de 15 minutos).
+5. Settings > Security & Privacy del proyecto: activa «Data Scrubber» y «Prevent Storing of IP Addresses»
+   como segunda barrera; la API y el frontend ya quitan cabeceras, cuerpos, query string, IP y usuario.
+
+Sin DSN todo funciona igual: los errores y la alerta de 5xx quedan en los logs de Render
+(busca `"alerta":"Tasa de errores 5xx sobre el umbral"`).
 
 ## 5. Rol de la aplicación en Neon (antes de tener hoteles reales)
 

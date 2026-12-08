@@ -23,5 +23,6 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     version: entorno.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'local',
     proxyDelante:
       entorno.PROXY_DELANTE ?? (entorno.NODE_ENV === 'production' ? 'render' : 'ninguno'),
+    dsnSentry: entorno.SENTRY_DSN,
   };
 }

@@ -12,6 +12,8 @@ const crearHost = () => {
   return { host, status, json };
 };
 
+const reportador = { reportarError: vi.fn(), reportarAlerta: vi.fn() };
+
 describe('FiltroErrores', () => {
   beforeAll(() => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
@@ -19,7 +21,10 @@ describe('FiltroErrores', () => {
 
   it('muestra el mensaje de una ExcepcionPublica', () => {
     const { host, status, json } = crearHost();
-    new FiltroErrores().catch(new ExcepcionPublica(409, 'La habitación 204 ya está ocupada'), host);
+    new FiltroErrores(reportador).catch(
+      new ExcepcionPublica(409, 'La habitación 204 ya está ocupada'),
+      host,
+    );
     expect(status).toHaveBeenCalledWith(409);
     expect(json).toHaveBeenCalledWith({
       estado: 409,
@@ -29,28 +34,38 @@ describe('FiltroErrores', () => {
 
   it('usa un mensaje genérico para otras excepciones HTTP (no refleja rutas ni detalles)', () => {
     const { host, status, json } = crearHost();
-    new FiltroErrores().catch(new NotFoundException('Cannot GET /api/v1/<script>'), host);
+    new FiltroErrores(reportador).catch(new NotFoundException('Cannot GET /api/v1/<script>'), host);
     expect(status).toHaveBeenCalledWith(404);
     expect(json).toHaveBeenCalledWith({ estado: 404, mensaje: 'No encontramos lo que buscas.' });
   });
 
   it('usa un mensaje genérico para estados sin texto propio', () => {
     const { host, json } = crearHost();
-    new FiltroErrores().catch(new HttpException('detalle interno', 418), host);
-    new FiltroErrores().catch(new HttpException('detalle interno', 503), host);
+    new FiltroErrores(reportador).catch(new HttpException('detalle interno', 418), host);
+    new FiltroErrores(reportador).catch(new HttpException('detalle interno', 503), host);
     expect(JSON.stringify(json.mock.calls)).not.toMatch(/detalle interno/);
   });
 
   it('oculta los detalles de errores inesperados', () => {
     const { host, status, json } = crearHost();
-    new FiltroErrores().catch(new Error('SELECT * FROM secretos'), host);
+    new FiltroErrores(reportador).catch(new Error('SELECT * FROM secretos'), host);
     expect(status).toHaveBeenCalledWith(500);
     expect(JSON.stringify(json.mock.calls)).not.toMatch(/secretos/);
   });
 
+  it('reporta solo los errores no controlados, no los HTTP esperables', () => {
+    const { host } = crearHost();
+    const propio = { reportarError: vi.fn(), reportarAlerta: vi.fn() };
+    const error = new Error('caída');
+    new FiltroErrores(propio).catch(new NotFoundException(), host);
+    new FiltroErrores(propio).catch(new ExcepcionPublica(409, 'Ocupada'), host);
+    new FiltroErrores(propio).catch(error, host);
+    expect(propio.reportarError).toHaveBeenCalledExactlyOnceWith(error);
+  });
+
   it('también maneja valores que no son Error', () => {
     const { host, status } = crearHost();
-    new FiltroErrores().catch('texto', host);
+    new FiltroErrores(reportador).catch('texto', host);
     expect(status).toHaveBeenCalledWith(500);
   });
 });

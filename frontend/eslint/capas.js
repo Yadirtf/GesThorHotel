@@ -132,7 +132,7 @@ const politicasDependencias = [
   },
   {
     from: elemento('compartido-infraestructura'),
-    allow: hacia(elemento('compartido-dominio'), paquetes('zod')),
+    allow: hacia(elemento('compartido-dominio'), paquetes('zod', '@sentry/browser')),
   },
   {
     // Solo tipos y el pegamento de React: nunca conoce una funcionalidad concreta ni app/.

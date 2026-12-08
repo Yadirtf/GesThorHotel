@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { BaseDatosModule } from './compartido/infraestructura/base-datos/base-datos.module';
 import { ConfiguracionModule } from './compartido/infraestructura/configuracion/configuracion.module';
 import { RelojModule } from './compartido/infraestructura/reloj/reloj.module';
+import { ObservabilidadModule } from './compartido/infraestructura/observabilidad/observabilidad.module';
 import { RegistroModule } from './compartido/infraestructura/registro/registro.module';
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
@@ -14,6 +15,7 @@ import { SaludModule } from './modulos/salud';
     ConfiguracionModule,
     RegistroModule,
     RelojModule,
+    ObservabilidadModule,
     BaseDatosModule,
     LimitadorModule,
     SaludModule,
