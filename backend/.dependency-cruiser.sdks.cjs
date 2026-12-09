@@ -1,0 +1,52 @@
+/**
+ * SDKs y piezas internas confinados a una sola carpeta, detrás de un puerto. Las importa .dependency-cruiser.cjs.
+ * @type {import('dependency-cruiser').IForbiddenRuleType[]}
+ */
+module.exports = [
+  {
+    name: 'sentry-solo-en-observabilidad',
+    comment:
+      'El SDK de Sentry solo se usa en observabilidad/, detrás del puerto ReportadorErrores, que limpia datos personales antes de enviar.',
+    severity: 'error',
+    from: { pathNot: ['^src/compartido/infraestructura/observabilidad/'] },
+    to: { path: 'node_modules/@sentry/' },
+  },
+  {
+    name: 'colas-solo-en-eventos',
+    comment:
+      'BullMQ y Redis solo se usan en infraestructura/eventos/, detrás del puerto ColaEventos (ADR-0009): los módulos publican eventos con registrarEventos, nunca encolan directo.',
+    severity: 'error',
+    from: { pathNot: ['^src/compartido/infraestructura/eventos/'] },
+    to: { path: 'node_modules/(bullmq|ioredis)/' },
+  },
+  {
+    name: 'contrato-solo-en-presentacion',
+    comment:
+      'Los decoradores de OpenAPI describen HTTP: solo en presentacion/ y en arranque/ (generador de openapi.json).',
+    severity: 'error',
+    from: { pathNot: ['/presentacion/', '^src/arranque/'] },
+    to: { path: 'node_modules/@nestjs/swagger/' },
+  },
+  {
+    name: 'ejecutor-plataforma-solo-en-eventos',
+    comment:
+      'El rol gesthor_worker ve los eventos de todas las empresas: solo lo usan base-datos/ y eventos/ (ADR-0009).',
+    severity: 'error',
+    from: { pathNot: ['^src/compartido/infraestructura/(base-datos|eventos)/'] },
+    to: {
+      path: '^src/compartido/infraestructura/base-datos/(ejecutor-plataforma|crear-ejecutor-plataforma)\\.ts$',
+    },
+  },
+  {
+    name: 'eventos-solo-por-api',
+    comment:
+      'Los módulos publican con registrarEventos y suscriben con RegistroManejadores; el resto de eventos/ es interno (ADR-0009).',
+    severity: 'error',
+    from: { path: '^src/modulos/' },
+    to: {
+      path: '^src/compartido/infraestructura/eventos/',
+      pathNot:
+        '^src/compartido/infraestructura/eventos/(registrar-eventos|registro-manejadores)\\.ts$',
+    },
+  },
+];

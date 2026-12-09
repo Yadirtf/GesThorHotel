@@ -62,7 +62,7 @@ Sin DSN todo funciona igual: los errores y la alerta de 5xx quedan en los logs d
 La migración `0001_roles_y_contexto` crea `gesthor_app` sin poder iniciar sesión. Mientras la API use el rol
 dueño de Neon, RLS no la protege (ese rol es dueño de las tablas y pertenece a `neon_superuser`).
 
-El flujo Despliegue lo hace solo (`.github/scripts/activar-rol-app.sh`): si `DATABASE_URL` de Render no usa
+El flujo Despliegue lo hace solo (`.github/scripts/activar-rol.sh`): si `DATABASE_URL` de Render no usa
 `gesthor_app`, genera una clave aleatoria, habilita el rol, prueba la conexión y cambia la variable. Para
 poner una clave propia más adelante, hazlo a mano:
 
@@ -71,6 +71,18 @@ poner una clave propia más adelante, hazlo a mano:
    esos roles heredan `neon_superuser`, que se salta RLS.
 2. Arma la URL **con pooler** con ese usuario y clave, y ponla como `DATABASE_URL` en Render.
 3. `NEON_DATABASE_URL_MIGRACIONES` sigue con el rol dueño: las migraciones crean tablas y dan permisos.
+
+## 5a. Outbox y colas (ADR-0009)
+
+1. En Render, New > Key Value: nombre `gesthor-colas`, región Virginia, **Maxmemory Policy `noeviction`**
+   (con otra política Redis borra trabajos de la cola) y sin IPs externas permitidas (solo red interna).
+2. En el servicio `gesthor-api`, Environment: `REDIS_URL` = la **Internal Key Value URL** de ese Key Value.
+3. `DATABASE_URL_DESPACHADOR` la pone sola el flujo Despliegue con el rol `gesthor_worker` y una clave aleatoria,
+   como `gesthor_app`. Para poner una clave propia: `ALTER ROLE gesthor_worker LOGIN PASSWORD '<clave>';`
+   y la URL con pooler en Render. Nunca el rol dueño: con él las colas no arrancan.
+
+Sin las dos variables la API funciona igual y los eventos esperan en la outbox. El plan gratuito de Key Value
+no guarda en disco: si se reinicia, el reconciliador vuelve a encolar lo perdido en unos 20 minutos.
 
 ## 5b. IP real del cliente (límite de peticiones)
 

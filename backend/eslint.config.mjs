@@ -78,7 +78,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['*.config.ts', '*.config.mjs', '.dependency-cruiser.cjs'],
+    files: ['*.config.ts', '*.config.mjs', '.dependency-cruiser*.cjs'],
     ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    // dependency-cruiser solo lee CommonJS: su configuración se arma con require().
+    files: ['.dependency-cruiser*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
 );

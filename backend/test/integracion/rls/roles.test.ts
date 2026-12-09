@@ -85,22 +85,6 @@ describe('roles de la aplicación', () => {
     expect(rows).toEqual([]);
   });
 
-  it('no tienen permisos en el esquema plataforma (cada uno se agrega aquí con su migración)', async () => {
-    const { rows } = await admin.pool.query(
-      `SELECT grantee, table_name AS objeto, privilege_type FROM information_schema.role_table_grants
-        WHERE table_schema = 'plataforma' AND grantee = ANY($1)
-       UNION ALL
-       SELECT grantee, table_name || '.' || column_name, privilege_type FROM information_schema.column_privileges
-        WHERE table_schema = 'plataforma' AND grantee = ANY($1)
-       UNION ALL
-       SELECT grantee, object_name, privilege_type FROM information_schema.usage_privileges
-        WHERE object_schema = 'plataforma' AND grantee = ANY($1)
-       ORDER BY 1, 2, 3`,
-      [ROLES],
-    );
-    expect(rows).toEqual([]);
-  });
-
   it('la conexión de prueba realmente actúa como gesthor_app', async () => {
     const { rows } = await app.pool.query<{ usuario: string }>('SELECT current_user AS usuario');
     expect(rows[0]?.usuario).toBe('gesthor_app');

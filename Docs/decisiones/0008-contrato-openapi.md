@@ -1,6 +1,6 @@
 # ADR-0008: Contrato OpenAPI desde esquemas zod y cliente tipado generado
 
-- Estado: propuesta (2026-12-09, historia #56). Queda aceptada al fusionar su PR.
+- Estado: aceptada (2026-12-09, historia #56, PR #140).
 
 ## Contexto
 

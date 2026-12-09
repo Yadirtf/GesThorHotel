@@ -20,6 +20,8 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     nivelRegistro: entorno.NIVEL_REGISTRO,
     origenesCors: entorno.ORIGENES_CORS,
     urlBaseDatos: entorno.DATABASE_URL,
+    urlBaseDatosDespachador: entorno.DATABASE_URL_DESPACHADOR,
+    urlRedis: entorno.REDIS_URL,
     version: entorno.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'local',
     proxyDelante:
       entorno.PROXY_DELANTE ?? (entorno.NODE_ENV === 'production' ? 'render' : 'ninguno'),

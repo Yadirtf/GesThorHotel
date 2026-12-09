@@ -17,6 +17,8 @@ const configuracion: Configuracion = {
   nivelRegistro: 'silent',
   origenesCors: ['http://localhost:5173'],
   urlBaseDatos: undefined,
+  urlBaseDatosDespachador: undefined,
+  urlRedis: undefined,
   version: 'prueba',
   dsnSentry: undefined,
   proxyDelante: 'render',

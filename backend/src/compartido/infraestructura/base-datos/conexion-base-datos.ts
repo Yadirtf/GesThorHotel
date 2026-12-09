@@ -9,3 +9,6 @@ export interface ConexionBaseDatos {
 
 /** Token de inyección. Su valor es null cuando DATABASE_URL no está configurada (solo en desarrollo). */
 export const CONEXION_BASE_DATOS = Symbol('ConexionBaseDatos');
+
+/** Conexión con el rol gesthor_worker (DATABASE_URL_DESPACHADOR); null si no está configurada. */
+export const CONEXION_DESPACHADOR = Symbol('ConexionDespachador');

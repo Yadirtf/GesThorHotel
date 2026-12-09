@@ -77,7 +77,7 @@ frontend/src/
 | Situación | Patrón |
 | --- | --- |
 | Caso de uso que cambia estado | Comando → valida → carga agregado → regla de dominio → guarda en una transacción → eventos al outbox |
-| Comunicación entre módulos | Eventos de dominio por outbox transaccional; nunca el repositorio de otro módulo |
+| Comunicación entre módulos | Eventos de dominio por outbox transaccional (`registrarEventos` con la `tx` de `ejecutarEnEmpresa`) y manejadores idempotentes por id de evento ([ADR-0009](../decisiones/0009-outbox-y-colas.md)); nunca el repositorio de otro módulo |
 | Multi-empresa | `ContextoEmpresa` en cada caso de uso; la infraestructura fija `app.empresa_id` y `app.sede_id` con `set_config` por transacción para RLS |
 | Sobreventa | Restricción de exclusión con `daterange` y `btree_gist` por habitación |
 | Fecha hotelera | Cambia en el cierre del día, no a medianoche; cada sede guarda su zona horaria |

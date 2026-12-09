@@ -19,7 +19,7 @@ curl http://localhost:3000/api/v1/salud
 | `lint`             | ESLint (tipado estricto, archivos ≤ 200 líneas) y reglas de capas con dependency-cruiser |
 | `typecheck`        | `tsc --noEmit`                                                                           |
 | `test`             | Pruebas unitarias y e2e con cobertura (umbral 80 %)                                      |
-| `test:integracion` | Contra un PostgreSQL local en `DATABASE_URL_PRUEBA`; aplica migraciones solo             |
+| `test:integracion` | PostgreSQL local (`DATABASE_URL_PRUEBA`) y Redis local (`REDIS_URL_PRUEBA`)              |
 | `build`            | Compila a `dist/` y genera `openapi.json` (contrato con el frontend, ADR-0008)           |
 | `db:generar`       | Genera una migración desde el esquema de Drizzle                                         |
 | `db:migrar`        | Aplica migraciones pendientes (usa la URL **directa** de Neon, sin `-pooler`)            |
@@ -84,6 +84,29 @@ listar(contexto: ContextoEmpresa) {
   con una sola política `FOR ALL` (empresa, y sede cuando aplica). Sin contexto no se ve ninguna fila.
 - Cada tabla nueva: migración con RLS, política y `GRANT` a `gesthor_app`, y una prueba de una línea con
   `probarAislamiento({ tabla, conSede })`. La prueba de catálogo falla si se olvida.
+
+## Eventos y colas (ADR-0009)
+
+```ts
+// En el repositorio, dentro de la misma transacción del cambio:
+await this.ejecutor.ejecutar(contexto, async (tx) => {
+  await tx.insert(reservas).values(fila);
+  await registrarEventos(tx, reserva.eventos()); // o se guardan los dos o ninguno
+});
+
+// En el *.module.ts del módulo que reacciona (en onModuleInit; después lanza):
+this.manejadores.registrar({
+  nombre: 'facturacion.facturar-estadia', // <modulo>.<reaccion>, estable
+  tipos: ['reservas.cerrada'],
+  manejar: (evento) => this.facturar.ejecutar(contextoDeEvento(evento), evento.carga),
+});
+```
+
+- La carga lleva ids, montos y fechas; nunca nombres, documentos ni otros datos personales.
+- Cada manejador recibe cada evento al menos una vez y sin orden garantizado: con terceros usa `evento.id`
+  como llave de idempotencia. Tras unas 15 horas de fallos la entrega se abandona y se alerta.
+- Sin `DATABASE_URL_DESPACHADOR` o `REDIS_URL` las colas no arrancan y los eventos esperan en la outbox.
+- `test:integracion` necesita además `REDIS_URL_PRUEBA` (Redis local; usa la base que indique y la vacía).
 
 ## Agregar un módulo nuevo
 

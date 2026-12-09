@@ -15,6 +15,8 @@ export const configuracionPrueba: Configuracion = {
   nivelRegistro: 'silent',
   origenesCors: ['http://localhost:5173'],
   urlBaseDatos: undefined,
+  urlBaseDatosDespachador: undefined,
+  urlRedis: undefined,
   version: 'prueba',
   proxyDelante: 'render',
   dsnSentry: undefined,

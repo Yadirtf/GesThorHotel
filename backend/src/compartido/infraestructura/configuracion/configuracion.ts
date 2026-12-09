@@ -5,6 +5,9 @@ export interface Configuracion {
   readonly nivelRegistro: string;
   readonly origenesCors: readonly string[];
   readonly urlBaseDatos: string | undefined;
+  /** Conexión con el rol gesthor_worker para la outbox. Sin ella (o sin Redis) las colas no arrancan. */
+  readonly urlBaseDatosDespachador: string | undefined;
+  readonly urlRedis: string | undefined;
   readonly version: string;
   /** Qué proxies hay delante de la API: con ellos Express saca la IP real del cliente (#51). */
   readonly proxyDelante: 'render' | 'ninguno';

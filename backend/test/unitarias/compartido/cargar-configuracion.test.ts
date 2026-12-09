@@ -62,6 +62,24 @@ describe('cargarConfiguracion', () => {
     expect(cargarConfiguracion({ DATABASE_URL: '' }).urlBaseDatos).toBeUndefined();
   });
 
+  it('lee la conexión del despachador y Redis, y rechaza Redis con otro protocolo sin mostrarlo', () => {
+    const configuracion = cargarConfiguracion({
+      DATABASE_URL_DESPACHADOR: URL_BD,
+      REDIS_URL: 'rediss://default:clave-redis@red-abc:6379',
+    });
+    expect(configuracion.urlBaseDatosDespachador).toBe(URL_BD);
+    expect(configuracion.urlRedis).toBe('rediss://default:clave-redis@red-abc:6379');
+    expect(cargarConfiguracion({ REDIS_URL: '' }).urlRedis).toBeUndefined();
+    expect(() => cargarConfiguracion({ REDIS_URL: 'http://u:clave-redis@host' })).toThrow(
+      /REDIS_URL/,
+    );
+    try {
+      cargarConfiguracion({ REDIS_URL: 'http://u:clave-redis@host' });
+    } catch (error) {
+      expect(String(error)).not.toMatch(/clave-redis/);
+    }
+  });
+
   it('confía en los proxies de Render solo en producción, salvo que se indique', () => {
     const produccion = {
       NODE_ENV: 'production',
