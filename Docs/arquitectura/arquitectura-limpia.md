@@ -8,18 +8,19 @@ Cualquier persona o agente lo sigue. Cambiar una regla exige un ADR en `Docs/dec
 | Pieza | Carpeta | Tecnología | Dónde |
 | --- | --- | --- | --- |
 | API del núcleo PMS | `backend/` | NestJS 12, TypeScript, Drizzle ORM | Render (servicio web) |
+| Dominio compartido | `paquetes/dominio/` | TypeScript sin dependencias (`@gesthor/dominio`) | Lo importan backend, frontend y Workers ([ADR-0007](../decisiones/0007-paquete-de-dominio-compartido.md)) |
 | Base de datos | `backend/migraciones/` | PostgreSQL | Neon |
 | Aplicación del hotel | `frontend/` | React 19, Vite, TanStack Router y Query, Tailwind 4 | Cloudflare Workers (archivos estáticos) |
 | Microservicios de borde (futuro) | `workers/` | Hono en Cloudflare Workers | Cloudflare |
 | Facturación electrónica | otro repositorio (CONTA) | API REST + webhooks | Servicio externo |
 
-Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de CI (`ci-backend.yml`, `ci-frontend.yml`) y `ci.yml` los corre en cada PR.
+Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de CI (`ci-paquetes.yml`, `ci-backend.yml`, `ci-frontend.yml`) y `ci.yml` los corre en cada PR.
 
 ## 2. Las cuatro capas
 
 | Capa | Contiene | Puede depender de | Nunca depende de |
 | --- | --- | --- | --- |
-| Dominio | Entidades, objetos de valor (`Dinero`, `RangoFechas`), eventos, reglas | Nada | Frameworks, ORM, HTTP, otras capas |
+| Dominio | Entidades, objetos de valor (`Dinero`, `RangoFechas`), eventos, reglas | Solo `@gesthor/dominio` | Frameworks, ORM, HTTP, otras capas |
 | Aplicación | Casos de uso (clases puras), puertos (interfaces + `Symbol`) | Dominio | Infraestructura, presentación, NestJS, React |
 | Infraestructura | Repositorios Drizzle, adaptadores (CONTA, Wompi, MinCIT), HTTP del frontend | Aplicación y dominio | Presentación |
 | Presentación | Controladores NestJS, componentes y hooks de React | Aplicación y dominio | Infraestructura (la recibe inyectada) |
@@ -61,6 +62,7 @@ regla nueva de dependency-cruiser sin fixture también hace fallar la prueba.
 Ver `backend/README.md` y `frontend/README.md`. En resumen:
 
 ```
+paquetes/dominio/src/        # Dinero, Porcentaje, redondeo, reparto, Resultado, ErrorDominio
 backend/src/
   compartido/{dominio,aplicacion,infraestructura,presentacion}/
   modulos/<modulo>/{dominio,aplicacion,infraestructura,presentacion}/ + <modulo>.module.ts + index.ts

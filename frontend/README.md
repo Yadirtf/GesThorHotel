@@ -37,7 +37,7 @@ src/
     dependencias.ts     lee el entorno, crea el cliente HTTP y compone las funcionalidades
   compartido/
     composicion/        contrato DescriptorFuncionalidad y definirFuncionalidad()
-    dominio/            Resultado, Dinero (bigint en centavos), ErrorDominio
+    dominio/            tipos puros compartidos (Dinero y Resultado vienen de @gesthor/dominio)
     infraestructura/    cliente HTTP (fetch + timeout), lectura del entorno con zod
     ui/                 componentes base accesibles, uno por archivo
   funcionalidades/<nombre>/
@@ -67,7 +67,7 @@ src/
 
 Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-import-x` prohíbe ciclos en `eslint/ciclos.js`); romperlas hace fallar `lint`. `test/arquitectura/` demuestra con fixtures que cada regla sigue fallando.
 
-- `dominio`: solo dominio compartido. Sin React, TanStack, HTTP ni zod.
+- `dominio`: solo dominio compartido (`compartido/dominio` y `@gesthor/dominio`). Sin React, TanStack, HTTP ni zod.
 - `aplicacion`: solo `dominio` propio y dominio compartido.
 - `infraestructura`: `aplicacion` y `dominio` propios, `compartido/dominio`,
   `compartido/infraestructura` y `zod`. Nunca `presentacion`.

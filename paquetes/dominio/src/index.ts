@@ -1,0 +1,20 @@
+// API pública del dominio compartido. Sin dependencias: corre igual en Node, el navegador y Workers.
+export { type ErrorDominio, errorDominio } from './error-dominio.js';
+export {
+  type Exito,
+  type Fallo,
+  type Resultado,
+  exito,
+  fallo,
+  mapearResultado,
+} from './resultado.js';
+export { Dinero, type ErrorDinero, type Moneda } from './dinero/dinero.js';
+export { formatearDinero } from './dinero/formatear-dinero.js';
+export { type ErrorPorcentaje, Porcentaje, porcentajeDePuntos } from './dinero/porcentaje.js';
+export { type ModoRedondeo, REDONDEO_POR_DEFECTO } from './dinero/redondeo.js';
+export {
+  type ErrorReparto,
+  MAX_PARTES,
+  repartirEnPartes,
+  repartirProporcional,
+} from './dinero/reparto.js';

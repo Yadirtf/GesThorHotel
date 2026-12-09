@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { exito, fallo } from '@/compartido/dominio/resultado';
+import { exito, fallo } from '@gesthor/dominio';
 
 import { erroresEstadoServicio } from '../dominio/error-estado-servicio';
 import type { EstadoServicio } from '../dominio/estado-servicio';

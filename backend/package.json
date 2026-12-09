@@ -17,6 +17,7 @@
     "test:integracion": "vitest run --config vitest.integracion.config.ts"
   },
   "dependencies": {
+    "@gesthor/dominio": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",

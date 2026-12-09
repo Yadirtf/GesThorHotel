@@ -3,7 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { definirFuncionalidad } from '@/compartido/composicion';
-import { exito } from '@/compartido/dominio/resultado';
+import { exito } from '@gesthor/dominio';
 
 import { componerProveedores } from './componer-proveedores';
 

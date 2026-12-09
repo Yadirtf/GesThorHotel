@@ -18,3 +18,11 @@ export interface Fallo<E> {
 export const exito = <T>(valor: T): Exito<T> => ({ ok: true, valor });
 
 export const fallo = <E>(error: E): Fallo<E> => ({ ok: false, error });
+
+/** Transforma el valor de un resultado exitoso; deja pasar el error sin tocarlo. */
+export function mapearResultado<T, U, E>(
+  resultado: Resultado<T, E>,
+  transformar: (valor: T) => U,
+): Resultado<U, E> {
+  return resultado.ok ? exito(transformar(resultado.valor)) : resultado;
+}

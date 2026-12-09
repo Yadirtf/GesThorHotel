@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { exito, fallo } from '@/compartido/dominio/resultado';
+import { exito, fallo } from '@gesthor/dominio';
 
 import type { ConsultarEstadoServicio } from '../aplicacion/consultar-estado-servicio';
 import { erroresEstadoServicio } from '../dominio/error-estado-servicio';

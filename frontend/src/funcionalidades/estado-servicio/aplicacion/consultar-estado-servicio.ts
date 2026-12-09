@@ -1,4 +1,4 @@
-import { mapearResultado, type Resultado } from '@/compartido/dominio/resultado';
+import { mapearResultado, type Resultado } from '@gesthor/dominio';
 
 import type { ErrorEstadoServicio } from '../dominio/error-estado-servicio';
 import {

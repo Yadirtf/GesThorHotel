@@ -1,5 +1,4 @@
-import { type ErrorDominio, errorDominio } from './error-dominio';
-import { type Resultado, exito, fallo } from './resultado';
+import { type ErrorDominio, type Resultado, errorDominio, exito, fallo } from '@gesthor/dominio';
 
 declare const marcaContexto: unique symbol;
 

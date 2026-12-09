@@ -7,6 +7,7 @@ colombiano (TRA, exención de IVA a no residentes) y facturación electrónica v
 | --------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------- |
 | [`backend/`](backend/README.md)                     | API NestJS, monolito modular con arquitectura limpia, Drizzle + Neon | Render                                  |
 | [`frontend/`](frontend/README.md)                   | App React + Vite, arquitectura limpia por funcionalidades            | Cloudflare Workers (archivos estáticos) |
+| [`paquetes/dominio/`](paquetes/dominio/README.md)   | Dominio compartido sin dependencias: Dinero, Porcentaje, Resultado   | Lo usan backend y frontend              |
 | [`Docs/`](Docs/arquitectura/arquitectura-limpia.md) | Arquitectura, ADR y forma de trabajo                                 | —                                       |
 
 ## Empezar
@@ -21,7 +22,7 @@ pnpm verificar           # lint, reglas de arquitectura, tipos, pruebas y build 
 
 | Flujo      | Cuándo                              | Qué hace                                                                                  |
 | ---------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| CI         | Cada PR y push a `main`             | Lint, capas, tipos, pruebas con cobertura y build de backend y frontend                   |
+| CI         | Cada PR y push a `main`             | Lint, capas, tipos, pruebas con cobertura y build de paquetes, backend y frontend         |
 | Seguridad  | Cada PR, push a `main` y cada lunes | CodeQL, gitleaks, `pnpm audit`, revisión de dependencias nuevas                           |
 | Despliegue | Al fusionar a `main` con CI verde   | Migraciones en Neon → API en Render → frontend en Cloudflare Workers (archivos estáticos) |
 | Limpieza   | Cada 6 horas                        | Borra artefactos y cachés de Actions con más de 24 h                                      |

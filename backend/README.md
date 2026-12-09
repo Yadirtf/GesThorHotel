@@ -32,7 +32,7 @@ src/
   app.module.ts                 # reúne módulos
   arranque/                     # crear y configurar la app (helmet, CORS, prefijo /api, versión)
   compartido/                   # transversal, sin lógica de negocio
-    dominio/                    # Resultado, Dinero (bigint), ErrorDominio, EventoDominio
+    dominio/                    # ContextoEmpresa, EventoDominio (Dinero y Resultado vienen de @gesthor/dominio)
     aplicacion/puertos/         # Reloj, ...
     infraestructura/            # configuración validada con zod, Neon + Drizzle, logs pino, reloj
     presentacion/               # filtro de errores, limitador de peticiones
@@ -54,7 +54,7 @@ test/
 
 ## Reglas que el CI verifica
 
-- `dominio/` no importa nada externo ni otras capas.
+- `dominio/` no importa nada externo ni otras capas; solo `@gesthor/dominio` (`paquetes/dominio`).
 - `aplicacion/` solo importa dominio y sus puertos: los casos de uso son clases TypeScript puras,
   se registran en el `*.module.ts` con `useFactory`.
 - `presentacion/` nunca importa `infraestructura/`.
