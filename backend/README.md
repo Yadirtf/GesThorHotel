@@ -20,7 +20,7 @@ curl http://localhost:3000/api/v1/salud
 | `typecheck`        | `tsc --noEmit`                                                                           |
 | `test`             | Pruebas unitarias y e2e con cobertura (umbral 80 %)                                      |
 | `test:integracion` | Contra un PostgreSQL local en `DATABASE_URL_PRUEBA`; aplica migraciones solo             |
-| `build`            | Compila a `dist/`                                                                        |
+| `build`            | Compila a `dist/` y genera `openapi.json` (contrato con el frontend, ADR-0008)           |
 | `db:generar`       | Genera una migración desde el esquema de Drizzle                                         |
 | `db:migrar`        | Aplica migraciones pendientes (usa la URL **directa** de Neon, sin `-pooler`)            |
 

@@ -1,10 +1,11 @@
-import { type INestApplication, VersioningType } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { VigilarTasaErrores } from '../compartido/aplicacion/observabilidad/vigilar-tasa-errores';
 import type { Configuracion } from '../compartido/infraestructura/configuracion/configuracion';
 import { crearConfianzaProxy } from '../compartido/infraestructura/red/confianza-proxy';
 import { crearMiddlewareContexto } from '../compartido/infraestructura/observabilidad/middleware-contexto';
+import { configurarRutas } from './configurar-rutas';
 
 const LIMITE_CUERPO = '100kb';
 
@@ -29,8 +30,7 @@ export function configurarAplicacion(
     exposedHeaders: ['X-Request-Id'],
     allowedHeaders: ['Content-Type', 'Accept', 'X-Request-Id'],
   });
-  app.setGlobalPrefix('api');
-  app.enableVersioning({ type: VersioningType.URI });
+  configurarRutas(app);
   app.enableShutdownHooks();
   return app;
 }

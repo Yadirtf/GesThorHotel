@@ -1,6 +1,6 @@
 # ADR-0006: Composición del frontend por descriptor descubierto y rutas por archivo
 
-- Estado: propuesta (2026-12-08, historia #50). Queda aceptada al fusionar su PR.
+- Estado: aceptada (2026-12-08, historia #50, PR 134).
 - Amplía la regla de composición de `Docs/arquitectura/arquitectura-limpia.md` para el frontend.
 
 ## Contexto

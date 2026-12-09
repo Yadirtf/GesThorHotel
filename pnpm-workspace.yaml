@@ -5,6 +5,7 @@ packages:
 
 # Solo estos paquetes pueden ejecutar scripts de instalación (postinstall).
 # Cualquier dependencia nueva que lo necesite se agrega aquí de forma explícita.
+# Nunca autorizar @scarf/scarf (lo trae swagger-ui-dist vía @nestjs/swagger): su postinstall envía telemetría.
 onlyBuiltDependencies:
   - '@swc/core'
   - esbuild

@@ -10,5 +10,6 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0003](0003-drizzle-orm.md) | Drizzle ORM para el acceso a datos | Aceptada |
 | [0004](0004-frontend-en-cloudflare-workers.md) | Frontend como Worker de archivos estáticos (reemplaza esa parte de 0002) | Aceptada |
 | [0005](0005-multi-empresa-con-rls.md) | Multi-empresa y multi-sede con Row Level Security | Aceptada |
-| [0006](0006-composicion-del-frontend.md) | Composición del frontend por descriptor descubierto y rutas por archivo | Propuesta |
-| [0007](0007-paquete-de-dominio-compartido.md) | Paquete de dominio compartido `@gesthor/dominio` (Dinero, Porcentaje, Resultado) | Propuesta |
+| [0006](0006-composicion-del-frontend.md) | Composición del frontend por descriptor descubierto y rutas por archivo | Aceptada |
+| [0007](0007-paquete-de-dominio-compartido.md) | Paquete de dominio compartido `@gesthor/dominio` (Dinero, Porcentaje, Resultado) | Aceptada |
+| [0008](0008-contrato-openapi.md) | Contrato OpenAPI desde esquemas zod y cliente tipado generado | Propuesta |

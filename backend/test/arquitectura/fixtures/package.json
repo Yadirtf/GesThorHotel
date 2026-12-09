@@ -6,7 +6,8 @@
     "@nestjs/common": "*",
     "@sentry/node": "*",
     "drizzle-orm": "*",
-    "pg": "*"
+    "pg": "*",
+    "@nestjs/swagger": "*"
   },
   "devDependencies": {
     "vitest": "*"

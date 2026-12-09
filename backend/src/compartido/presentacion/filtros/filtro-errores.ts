@@ -13,13 +13,12 @@ import {
   REPORTADOR_ERRORES,
   type ReportadorErrores,
 } from '../../aplicacion/puertos/reportador-errores';
+import type { CuerpoErrorApi } from '../contrato/esquema-error-api';
 import { ExcepcionPublica } from './excepcion-publica';
 import { MENSAJE_ERROR_INTERNO, mensajePorEstado } from './mensajes-por-estado';
 
-interface CuerpoError {
-  readonly estado: number;
-  readonly mensaje: string;
-}
+/** El cuerpo sale del esquema documentado en openapi.json: no pueden divergir. */
+type CuerpoError = CuerpoErrorApi;
 
 /**
  * Convierte cualquier excepción en una respuesta JSON uniforme.
