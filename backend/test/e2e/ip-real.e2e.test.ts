@@ -22,6 +22,8 @@ const configuracion: Configuracion = {
   nivelRegistro: 'silent',
   origenesCors: [],
   urlBaseDatos: undefined,
+  urlBaseDatosDespachador: undefined,
+  urlRedis: undefined,
   version: 'prueba',
   proxyDelante: 'render',
   dsnSentry: undefined,

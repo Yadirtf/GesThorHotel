@@ -5,6 +5,7 @@
   "dependencies": {
     "@nestjs/common": "*",
     "@sentry/node": "*",
+    "bullmq": "*",
     "drizzle-orm": "*",
     "pg": "*",
     "@nestjs/swagger": "*"

@@ -19,6 +19,18 @@ export const CASOS_DEPENDENCIAS: readonly CasoDependencia[] = [
     desde: `${RESERVAS}/infraestructura/viola-paquete-por-ruta.ts`,
   },
   {
+    regla: 'colas-solo-en-eventos',
+    desde: `${RESERVAS}/infraestructura/viola-cola-directa.ts`,
+  },
+  {
+    regla: 'ejecutor-plataforma-solo-en-eventos',
+    desde: `${RESERVAS}/infraestructura/viola-ejecutor-plataforma.ts`,
+  },
+  {
+    regla: 'eventos-solo-por-api',
+    desde: `${RESERVAS}/infraestructura/viola-eventos-internos.ts`,
+  },
+  {
     regla: 'sentry-solo-en-observabilidad',
     desde: `${RESERVAS}/infraestructura/viola-sentry.ts`,
   },

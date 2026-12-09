@@ -6,6 +6,8 @@ const CAPAS_EXTERNAS = '(infraestructura|presentacion)';
 /** Dominio compartido del workspace (paquetes/dominio): sin dependencias, permitido en todas las capas. */
 const DOMINIO_COMPARTIDO = '^node_modules/@gesthor/dominio/';
 
+const REGLAS_SDK = require('./.dependency-cruiser.sdks.cjs');
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
@@ -118,22 +120,7 @@ module.exports = {
         path: '^src/compartido/infraestructura/base-datos/(conexion-base-datos|crear-conexion|ejecutar-en-empresa|comprobar-conexion)\\.ts$',
       },
     },
-    {
-      name: 'sentry-solo-en-observabilidad',
-      comment:
-        'El SDK de Sentry solo se usa en observabilidad/, detrás del puerto ReportadorErrores, que limpia datos personales antes de enviar.',
-      severity: 'error',
-      from: { pathNot: ['^src/compartido/infraestructura/observabilidad/'] },
-      to: { path: 'node_modules/@sentry/' },
-    },
-    {
-      name: 'contrato-solo-en-presentacion',
-      comment:
-        'Los decoradores de OpenAPI describen HTTP: solo en presentacion/ y en arranque/ (generador de openapi.json).',
-      severity: 'error',
-      from: { pathNot: ['/presentacion/', '^src/arranque/'] },
-      to: { path: 'node_modules/@nestjs/swagger/' },
-    },
+    ...REGLAS_SDK,
     {
       name: 'index-sin-detalles',
       comment: 'La API pública de un módulo no expone su infraestructura ni su presentación.',

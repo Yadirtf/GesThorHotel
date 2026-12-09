@@ -1,12 +1,19 @@
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
-import { CONEXION_BASE_DATOS, type ConexionBaseDatos } from './conexion-base-datos';
+import {
+  CONEXION_BASE_DATOS,
+  CONEXION_DESPACHADOR,
+  type ConexionBaseDatos,
+} from './conexion-base-datos';
 
-/** Cierra el pool cuando la aplicación se apaga (Render envía SIGTERM al redesplegar). */
+/** Cierra los pools cuando la aplicación se apaga (Render envía SIGTERM al redesplegar). */
 @Injectable()
 export class CierreBaseDatos implements OnApplicationShutdown {
-  constructor(@Inject(CONEXION_BASE_DATOS) private readonly conexion: ConexionBaseDatos | null) {}
+  constructor(
+    @Inject(CONEXION_BASE_DATOS) private readonly conexion: ConexionBaseDatos | null,
+    @Inject(CONEXION_DESPACHADOR) private readonly despachador: ConexionBaseDatos | null,
+  ) {}
 
   async onApplicationShutdown(): Promise<void> {
-    await this.conexion?.pool.end();
+    await Promise.all([this.conexion?.pool.end(), this.despachador?.pool.end()]);
   }
 }

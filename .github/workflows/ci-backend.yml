@@ -54,12 +54,20 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U gesthor -d gesthor_prueba"
           --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        # Misma familia que Render Key Value (Valkey 8, compatible con Redis). Sin credenciales: solo local.
+        image: valkey/valkey:8-alpine
+        ports: ['127.0.0.1:6379:6379']
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL_PRUEBA: postgresql://gesthor:solo-ci@localhost:5432/gesthor_prueba
+      REDIS_URL_PRUEBA: redis://localhost:6379/15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/preparar-entorno
-      - name: Migraciones (dos veces, deben ser idempotentes) y pruebas de integración
+      - name: Migraciones (dos veces, deben ser idempotentes) y pruebas de integración con PostgreSQL y Redis
         run: pnpm --filter @gesthor/backend test:integracion

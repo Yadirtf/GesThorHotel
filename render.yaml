@@ -30,3 +30,21 @@ services:
         sync: false
       - key: ORIGENES_CORS # p. ej. https://gesthor.pages.dev (https obligatorio en producción)
         sync: false
+      # Outbox y colas (ADR-0009). DATABASE_URL_DESPACHADOR (rol gesthor_worker) la pone el flujo Despliegue.
+      # Sin ella o sin REDIS_URL la API funciona igual y los eventos esperan en la outbox.
+      - key: DATABASE_URL_DESPACHADOR
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: gesthor-colas
+          property: connectionString
+  # Cola de eventos (BullMQ). noeviction es obligatorio: con otra política Redis borraría trabajos al llenarse.
+  # Solo acepta conexiones internas de Render (lista de IPs vacía). El plan gratuito no guarda en disco: si se
+  # reinicia, el reconciliador de la outbox vuelve a encolar lo perdido. Para producción, un plan pago.
+  - type: keyvalue
+    name: gesthor-colas
+    plan: free
+    region: virginia
+    maxmemoryPolicy: noeviction
+    ipAllowList: []

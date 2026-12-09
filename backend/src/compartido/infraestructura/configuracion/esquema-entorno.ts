@@ -24,6 +24,13 @@ export const esquemaEntorno = z
     NIVEL_REGISTRO: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
     ORIGENES_CORS: listaSeparadaPorComas,
     DATABASE_URL: urlPostgres,
+    // Rol gesthor_worker: lo usa solo el despachador de la outbox y el consumidor de eventos (ADR-0009).
+    DATABASE_URL_DESPACHADOR: urlPostgres,
+    // Render Key Value (Redis) para BullMQ. Sin ella, los eventos esperan en la outbox sin perderse.
+    REDIS_URL: z
+      .url({ protocol: /^rediss?$/ })
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
     RENDER_GIT_COMMIT: z.string().optional(),
     // Medido en Render (#51): cliente → Cloudflare → balanceador de Render → proxy local → API.
     // Por defecto: render en producción y ninguno en lo demás (ver cargar-configuracion.ts).
