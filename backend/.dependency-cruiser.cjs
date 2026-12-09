@@ -127,6 +127,14 @@ module.exports = {
       to: { path: 'node_modules/@sentry/' },
     },
     {
+      name: 'contrato-solo-en-presentacion',
+      comment:
+        'Los decoradores de OpenAPI describen HTTP: solo en presentacion/ y en arranque/ (generador de openapi.json).',
+      severity: 'error',
+      from: { pathNot: ['/presentacion/', '^src/arranque/'] },
+      to: { path: 'node_modules/@nestjs/swagger/' },
+    },
+    {
       name: 'index-sin-detalles',
       comment: 'La API pública de un módulo no expone su infraestructura ni su presentación.',
       severity: 'error',
@@ -172,7 +180,13 @@ module.exports = {
       severity: 'warn',
       from: {
         orphan: true,
-        pathNot: ['\\.d\\.ts$', '(^|/)index\\.ts$', 'main\\.ts$', 'migrar\\.ts$'],
+        pathNot: [
+          '\\.d\\.ts$',
+          '(^|/)index\\.ts$',
+          'main\\.ts$',
+          'migrar\\.ts$',
+          'generar-openapi\\.ts$',
+        ],
       },
       to: {},
     },

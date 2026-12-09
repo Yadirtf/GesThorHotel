@@ -1,41 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AppModule } from '../../src/app.module';
-import { configurarAplicacion } from '../../src/arranque/configurar-aplicacion';
-import { CONEXION_BASE_DATOS } from '../../src/compartido/infraestructura/base-datos/conexion-base-datos';
-import {
-  CONFIGURACION,
-  type Configuracion,
-} from '../../src/compartido/infraestructura/configuracion/configuracion';
-
-const configuracion: Configuracion = {
-  entorno: 'test',
-  puerto: 0,
-  nivelRegistro: 'silent',
-  origenesCors: ['http://localhost:5173'],
-  urlBaseDatos: undefined,
-  version: 'prueba',
-  proxyDelante: 'render',
-  dsnSentry: undefined,
-};
-
-async function crearApp(conexion: unknown): Promise<INestApplication> {
-  const modulo = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(CONFIGURACION)
-    .useValue(configuracion)
-    .overrideProvider(CONEXION_BASE_DATOS)
-    .useValue(conexion)
-    .compile();
-  const app = modulo.createNestApplication({ bodyParser: false, logger: false });
-  configurarAplicacion(app, configuracion);
-  await app.init();
-  return app;
-}
-
-type Servidor = Parameters<typeof request>[0];
-const servidor = (app: INestApplication): Servidor => app.getHttpServer() as Servidor;
+import { conexionCaida, crearAppPrueba as crearApp, servidor } from './app-de-prueba';
 
 describe('API de salud (e2e)', () => {
   let app: INestApplication;
@@ -60,10 +26,7 @@ describe('API de salud (e2e)', () => {
   });
 
   it('GET /api/v1/salud responde 503 si la base de datos está caída', async () => {
-    const caida = {
-      pool: { query: () => Promise.reject(new Error('caída')), end: () => Promise.resolve() },
-    };
-    app = await crearApp(caida);
+    app = await crearApp(conexionCaida);
     const respuesta = await request(servidor(app)).get('/api/v1/salud').expect(503);
     expect(respuesta.body).toMatchObject({ estado: 'degradado' });
   });

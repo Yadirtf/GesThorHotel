@@ -19,6 +19,8 @@ export default defineConfig([
     'test/arquitectura/fixtures',
     // Generado por @tanstack/router-plugin desde src/app/rutas/.
     'src/app/enrutador/arbol-rutas.gen.ts',
+    // Generado por openapi-typescript desde backend/openapi.json (pnpm contrato:generar).
+    'src/compartido/infraestructura/http/contrato-api.gen.ts',
   ]),
   {
     files: ['**/*.{ts,tsx}'],

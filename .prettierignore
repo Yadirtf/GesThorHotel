@@ -4,3 +4,5 @@ coverage
 Docs
 backend/migraciones/meta
 frontend/src/app/enrutador/arbol-rutas.gen.ts
+backend/openapi.json
+frontend/src/compartido/infraestructura/http/contrato-api.gen.ts

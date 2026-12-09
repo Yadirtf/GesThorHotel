@@ -1,0 +1,173 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/salud/vivo": {
+      "get": {
+        "operationId": "SaludController_vivo_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "El proceso está vivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaVivo"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "salud"
+        ]
+      }
+    },
+    "/api/v1/salud": {
+      "get": {
+        "operationId": "SaludController_salud_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Todo responde",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaSalud"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Alguna dependencia está caída",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaSalud"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "salud"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "API de GesThorHotel",
+    "description": "Contrato del núcleo PMS. Lo consume el frontend con un cliente generado.",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "RespuestaVivo": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "estado"
+        ],
+        "additionalProperties": false
+      },
+      "RespuestaSalud": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degradado"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "dependencias": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string"
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "caido",
+                    "no-configurado"
+                  ]
+                }
+              },
+              "required": [
+                "nombre",
+                "estado"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "estado",
+          "version",
+          "dependencias",
+          "fecha"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorApi": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "mensaje": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "estado",
+          "mensaje"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,10 +1,14 @@
 import { exito, fallo, type Resultado } from '@gesthor/dominio';
 
+import type { RutaGet } from './contrato-api';
 import type { ErrorHttp } from './error-http';
 
 export interface ClienteHttp {
-  /** Hace GET a `ruta` (relativa a la URL base) y devuelve el JSON sin validar. */
-  obtenerJson(ruta: string): Promise<Resultado<unknown, ErrorHttp>>;
+  /**
+   * Hace GET a una ruta del contrato (relativa a la URL base) y devuelve el JSON sin validar:
+   * cada adaptador lo valida con un esquema zod atado al tipo del contrato (`RespuestaGet`).
+   */
+  obtenerJson(ruta: RutaGet): Promise<Resultado<unknown, ErrorHttp>>;
 }
 
 export interface OpcionesClienteHttp {

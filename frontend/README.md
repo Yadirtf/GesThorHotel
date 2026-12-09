@@ -13,15 +13,16 @@ cp frontend/.env.example frontend/.env.local   # ajusta VITE_API_URL
 pnpm --filter @gesthor/frontend dev             # http://localhost:5173
 ```
 
-| Script       | Qué hace                                                          |
-| ------------ | ----------------------------------------------------------------- |
-| `dev`        | Servidor de desarrollo de Vite.                                   |
-| `build`      | Verifica tipos y genera `dist/` (sin sourcemaps).                 |
-| `preview`    | Sirve el `dist/` generado.                                        |
-| `lint`       | ESLint sin advertencias permitidas (incluye reglas de capas).     |
-| `typecheck`  | `tsc --noEmit`.                                                   |
-| `test`       | Vitest con cobertura (mínimo 80 % de líneas y ramas sobre `src`). |
-| `test:watch` | Vitest en modo observación.                                       |
+| Script             | Qué hace                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `dev`              | Servidor de desarrollo de Vite.                                                     |
+| `build`            | Regenera el cliente del contrato, verifica tipos y genera `dist/` (sin sourcemaps). |
+| `contrato:generar` | Tipos del cliente desde `backend/openapi.json` (`contrato-api.gen.ts`, ADR-0008).   |
+| `preview`          | Sirve el `dist/` generado.                                                          |
+| `lint`             | ESLint sin advertencias permitidas (incluye reglas de capas).                       |
+| `typecheck`        | `tsc --noEmit`.                                                                     |
+| `test`             | Vitest con cobertura (mínimo 80 % de líneas y ramas sobre `src`).                   |
+| `test:watch`       | Vitest en modo observación.                                                         |
 
 Todo lo `VITE_*` queda incrustado en el JavaScript público: **nunca** pongas secretos ahí.
 

@@ -5,9 +5,7 @@ import { exito, fallo, type Resultado } from '@gesthor/dominio';
 import type { RepositorioEstadoServicio } from '../aplicacion/puertos/repositorio-estado-servicio';
 import { erroresEstadoServicio, type ErrorEstadoServicio } from '../dominio/error-estado-servicio';
 import type { EstadoServicio } from '../dominio/estado-servicio';
-import { aEstadoServicio, esquemaRespuestaSalud } from './esquema-respuesta-salud';
-
-export const RUTA_SALUD = '/api/v1/salud';
+import { aEstadoServicio, esquemaRespuestaSalud, RUTA_SALUD } from './esquema-respuesta-salud';
 
 /** Adaptador HTTP del puerto: consulta la API y valida la respuesta con zod. */
 export function crearRepositorioEstadoServicioHttp(

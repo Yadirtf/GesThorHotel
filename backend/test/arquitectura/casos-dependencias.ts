@@ -11,6 +11,10 @@ export interface CasoDependencia {
 export const CASOS_DEPENDENCIAS: readonly CasoDependencia[] = [
   { regla: 'dominio-puro', desde: `${RESERVAS}/dominio/viola-dominio-puro.ts` },
   {
+    regla: 'contrato-solo-en-presentacion',
+    desde: `${RESERVAS}/infraestructura/viola-contrato-en-infraestructura.ts`,
+  },
+  {
     regla: 'paquetes-solo-por-nombre',
     desde: `${RESERVAS}/infraestructura/viola-paquete-por-ruta.ts`,
   },

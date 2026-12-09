@@ -35,8 +35,8 @@ describe('crearClienteHttp', () => {
       .fn<typeof fetch>()
       .mockImplementation(() => Promise.resolve(respuestaJson({})));
     const cliente = crearClienteHttp({ urlBase: URL_BASE, fetch: fetchSimulado });
-    await cliente.obtenerJson('/a');
-    await cliente.obtenerJson('/b');
+    await cliente.obtenerJson('/api/v1/salud');
+    await cliente.obtenerJson('/api/v1/salud/vivo');
     const ids = fetchSimulado.mock.calls.map(
       ([, opciones]) => (opciones?.headers as Record<string, string>)['X-Request-Id'],
     );
@@ -48,7 +48,7 @@ describe('crearClienteHttp', () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(respuestaJson([])));
     const cliente = crearClienteHttp({ urlBase: URL_BASE });
 
-    await expect(cliente.obtenerJson('/x')).resolves.toEqual({ ok: true, valor: [] });
+    await expect(cliente.obtenerJson('/api/v1/salud')).resolves.toEqual({ ok: true, valor: [] });
   });
 
   it('convierte un estado HTTP de error en fallo de respuesta con su cuerpo', async () => {
@@ -57,7 +57,7 @@ describe('crearClienteHttp', () => {
       fetch: vi.fn<typeof fetch>().mockResolvedValue(respuestaJson({ estado: 'degradado' }, 503)),
     });
 
-    await expect(cliente.obtenerJson('/x')).resolves.toEqual({
+    await expect(cliente.obtenerJson('/api/v1/salud')).resolves.toEqual({
       ok: false,
       error: { tipo: 'respuesta', estado: 503, cuerpo: { estado: 'degradado' } },
     });
@@ -69,7 +69,7 @@ describe('crearClienteHttp', () => {
       fetch: vi.fn<typeof fetch>().mockResolvedValue(new Response('Bad Gateway', { status: 502 })),
     });
 
-    await expect(cliente.obtenerJson('/x')).resolves.toEqual({
+    await expect(cliente.obtenerJson('/api/v1/salud')).resolves.toEqual({
       ok: false,
       error: { tipo: 'respuesta', estado: 502, cuerpo: undefined },
     });
@@ -81,7 +81,7 @@ describe('crearClienteHttp', () => {
       fetch: vi.fn<typeof fetch>().mockResolvedValue(new Response('<html>')),
     });
 
-    await expect(cliente.obtenerJson('/x')).resolves.toEqual({
+    await expect(cliente.obtenerJson('/api/v1/salud')).resolves.toEqual({
       ok: false,
       error: { tipo: 'formato' },
     });
@@ -93,7 +93,10 @@ describe('crearClienteHttp', () => {
       fetch: vi.fn<typeof fetch>().mockRejectedValue(new TypeError('Failed to fetch')),
     });
 
-    await expect(cliente.obtenerJson('/x')).resolves.toEqual({ ok: false, error: { tipo: 'red' } });
+    await expect(cliente.obtenerJson('/api/v1/salud')).resolves.toEqual({
+      ok: false,
+      error: { tipo: 'red' },
+    });
   });
 
   it('aborta y devuelve tiempo agotado cuando se supera el límite', async () => {
@@ -112,7 +115,7 @@ describe('crearClienteHttp', () => {
       fetch: fetchQueNoResponde,
     });
 
-    const promesa = cliente.obtenerJson('/x');
+    const promesa = cliente.obtenerJson('/api/v1/salud');
     await vi.advanceTimersByTimeAsync(50);
 
     await expect(promesa).resolves.toEqual({

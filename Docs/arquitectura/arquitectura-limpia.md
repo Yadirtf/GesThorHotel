@@ -85,6 +85,7 @@ frontend/src/
 | Integraciones externas | En cola, idempotentes por llave, con reintentos y registro de intentos |
 | Errores esperables | `Resultado<T, E>`; las excepciones son para fallas técnicas |
 | Errores HTTP | `FiltroErrores`: JSON uniforme, sin trazas ni SQL hacia el cliente |
+| Contrato HTTP | Esquema zod en `presentacion/` con `standardSchema` → `backend/openapi.json` → cliente tipado del frontend ([ADR-0008](../decisiones/0008-contrato-openapi.md)) |
 
 ## 6. Pruebas por capa
 

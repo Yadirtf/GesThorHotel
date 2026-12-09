@@ -66,6 +66,8 @@ export default defineConfig({
         'src/**/*.d.ts',
         // Árbol de rutas generado por @tanstack/router-plugin.
         'src/app/enrutador/arbol-rutas.gen.ts',
+        // Tipos del contrato: generados (contrato-api.gen.ts) o solo de tipos (contrato-api.ts).
+        'src/compartido/infraestructura/http/contrato-api*.ts',
       ],
       reporter: ['text', 'html', 'lcov'],
       thresholds: {
