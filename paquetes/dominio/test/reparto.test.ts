@@ -6,7 +6,7 @@ const centavosDe = (partes: readonly Dinero[]): bigint[] => partes.map((parte) =
 const sumar = (partes: readonly Dinero[]): bigint =>
   partes.reduce((suma, parte) => suma + parte.centavos, 0n);
 
-const montos = fc.bigInt({ min: -(10n ** 18n), max: 10n ** 18n });
+const montos = fc.bigInt({ min: -(10n ** 18n - 1n), max: 10n ** 18n - 1n });
 const pesosValidos = fc
   .array(fc.bigInt({ min: 0n, max: 10n ** 12n }), { minLength: 1, maxLength: 50 })
   .filter((pesos) => pesos.some((peso) => peso > 0n));
@@ -62,13 +62,16 @@ describe('repartirProporcional', () => {
     expect(resultado.ok && centavosDe(resultado.valor)).toEqual([0n, 4n, 0n, 3n]);
   });
 
-  it.each([[[]], [[0n, 0n]], [[1n, -1n]], [Array.from({ length: MAX_PARTES + 1 }, () => 1n)]])(
-    'rechaza pesos inválidos',
-    (pesos) => {
-      const resultado = repartirProporcional(Dinero.dePesos(1n), pesos);
-      expect(resultado.ok).toBe(false);
-    },
-  );
+  it.each([
+    [[]],
+    [[0n, 0n]],
+    [[1n, -1n]],
+    [[10n ** 18n + 1n]],
+    [Array.from({ length: MAX_PARTES + 1 }, () => 1n)],
+  ])('rechaza pesos inválidos', (pesos) => {
+    const resultado = repartirProporcional(Dinero.dePesos(1n), pesos);
+    expect(resultado.ok).toBe(false);
+  });
 
   it('propiedad: la suma es el total exacto y ninguna parte se aleja más de 1 centavo de su cuota ideal', () => {
     fc.assert(

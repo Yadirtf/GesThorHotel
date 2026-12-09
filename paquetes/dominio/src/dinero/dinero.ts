@@ -6,23 +6,33 @@ import { type ModoRedondeo, REDONDEO_POR_DEFECTO, dividirRedondeando } from './r
 
 export type Moneda = 'COP';
 
-export type ErrorDinero = ErrorDominio<'dinero.formato_invalido'>;
+export type ErrorDinero = ErrorDominio<'dinero.formato_invalido' | 'dinero.negativo'>;
 
 const DECIMALES = 2;
 const CENTAVOS_POR_UNIDAD = 100n;
 /** Enteros que caben en numeric(18,2): el texto no puede pedir más. */
 const MAX_ENTEROS = 16;
+/** Mayor monto representable en numeric(18,2), en centavos. */
+const MAX_CENTAVOS = 10n ** 18n - 1n;
+const MONEDAS: readonly string[] = ['COP'];
 
 /**
  * Dinero exacto en centavos con bigint. Nunca usa float ni number para montos.
- * Inmutable: cada operación devuelve una instancia nueva. Operar monedas distintas es un
- * error de programación (no de negocio) y lanza TypeError.
+ * Inmutable: cada operación devuelve una instancia nueva. Son errores de programación (no de
+ * negocio) y lanzan excepción: operar monedas distintas, centavos que no son bigint y montos que no
+ * caben en numeric(18,2). Lo que llega del usuario se lee con deTexto o deTextoNoNegativo.
  */
 export class Dinero {
   private constructor(
     readonly centavos: bigint,
     readonly moneda: Moneda,
-  ) {}
+  ) {
+    if (typeof centavos !== 'bigint') throw new TypeError('Los centavos deben ser bigint');
+    if (!MONEDAS.includes(moneda)) throw new TypeError('Moneda no soportada');
+    if (centavos > MAX_CENTAVOS || centavos < -MAX_CENTAVOS) {
+      throw new RangeError('El monto no cabe en numeric(18,2)');
+    }
+  }
 
   static deCentavos(centavos: bigint, moneda: Moneda = 'COP'): Dinero {
     return new Dinero(centavos, moneda);
@@ -39,10 +49,20 @@ export class Dinero {
   /** Lee un texto decimal exacto como "125000.50" o "-80,25" (máximo 2 decimales, sin miles). */
   static deTexto(texto: string, moneda: Moneda = 'COP'): Resultado<Dinero, ErrorDinero> {
     const centavos = leerDecimal(texto, MAX_ENTEROS, DECIMALES);
+    // El mensaje nunca copia la entrada: puede ser enorme o traer datos personales.
     if (centavos === null) {
-      return fallo(errorDominio('dinero.formato_invalido', `«${texto}» no es un monto válido`));
+      return fallo(errorDominio('dinero.formato_invalido', 'El monto no es un número válido'));
     }
     return exito(new Dinero(centavos, moneda));
+  }
+
+  /** Igual que deTexto, pero rechaza negativos: para pagos, abonos y tarifas que manda el cliente. */
+  static deTextoNoNegativo(texto: string, moneda: Moneda = 'COP'): Resultado<Dinero, ErrorDinero> {
+    const resultado = Dinero.deTexto(texto, moneda);
+    if (resultado.ok && resultado.valor.esNegativo()) {
+      return fallo(errorDominio('dinero.negativo', 'El monto no puede ser negativo'));
+    }
+    return resultado;
   }
 
   sumar(otro: Dinero): Dinero {

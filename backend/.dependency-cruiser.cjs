@@ -14,7 +14,7 @@ module.exports = {
       comment:
         'El dominio no depende de frameworks, ORM, HTTP, SDKs ni de otras capas; solo de @gesthor/dominio.',
       severity: 'error',
-      from: { path: '/dominio/' },
+      from: { path: '^src/(compartido|modulos/[^/]+)/dominio/' },
       to: {
         pathNot: ['^src/(compartido|modulos/[^/]+)/dominio/', DOMINIO_COMPARTIDO],
       },
@@ -24,10 +24,18 @@ module.exports = {
       comment:
         'La aplicación solo depende del dominio y de sus propios puertos; nada de frameworks.',
       severity: 'error',
-      from: { path: '/aplicacion/' },
+      from: { path: '^src/(compartido|modulos/[^/]+)/aplicacion/' },
       to: {
         pathNot: ['^src/(compartido|modulos/[^/]+)/(dominio|aplicacion)/', DOMINIO_COMPARTIDO],
       },
+    },
+    {
+      name: 'paquetes-solo-por-nombre',
+      comment:
+        'Los paquetes del workspace se importan por su nombre (@gesthor/...), nunca por ruta (ADR-0007).',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { path: '^(\\.\\./)+paquetes/' },
     },
     {
       name: 'infraestructura-sin-presentacion',

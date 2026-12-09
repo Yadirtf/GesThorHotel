@@ -72,12 +72,27 @@ describe('Dinero', () => {
     expect(JSON.stringify({ total: desde('125000.5') })).toBe('{"total":"125000.50"}');
   });
 
-  it('no opera monedas distintas: es un error de programación', () => {
-    const extranjero = Dinero.deCentavos(100n, 'USD' as never);
-    expect(() => Dinero.cero().sumar(extranjero)).toThrow(TypeError);
-    expect(() => Dinero.cero().restar(extranjero)).toThrow(TypeError);
-    expect(() => Dinero.cero().compararCon(extranjero)).toThrow(TypeError);
-    expect(Dinero.cero().esIgualA(Dinero.cero('USD' as never))).toBe(false);
+  it('rechaza negativos cuando el monto viene del cliente', () => {
+    expect(Dinero.deTextoNoNegativo('80.25').ok).toBe(true);
+    expect(Dinero.deTextoNoNegativo('0').ok).toBe(true);
+    const negativo = Dinero.deTextoNoNegativo('-80.25');
+    expect(!negativo.ok && negativo.error.codigo).toBe('dinero.negativo');
+    const invalido = Dinero.deTextoNoNegativo('abc');
+    expect(!invalido.ok && invalido.error.codigo).toBe('dinero.formato_invalido');
+  });
+
+  it('no copia la entrada del usuario en el mensaje de error', () => {
+    const resultado = Dinero.deTexto(`1234 5678 9012 3456 ${'9'.repeat(1_000)}`);
+    expect(!resultado.ok && resultado.error.mensaje).toBe('El monto no es un número válido');
+  });
+
+  it('protege sus invariantes: bigint, moneda conocida y rango de numeric(18,2)', () => {
+    expect(() => Dinero.deCentavos(1.5 as never)).toThrow(TypeError);
+    expect(() => Dinero.deCentavos(1n, 'USD' as never)).toThrow(TypeError);
+    const maximo = Dinero.deCentavos(10n ** 18n - 1n);
+    expect(maximo.negar().centavos).toBe(-(10n ** 18n - 1n));
+    expect(() => maximo.sumar(Dinero.deCentavos(1n))).toThrow(RangeError);
+    expect(() => maximo.multiplicar(2n)).toThrow(RangeError);
   });
 
   it('formatea en pesos colombianos sin convertir a float', () => {

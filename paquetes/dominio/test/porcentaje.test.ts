@@ -22,15 +22,23 @@ describe('Porcentaje', () => {
     expect(JSON.stringify({ tasa: valor })).toBe(`{"tasa":"${normalizado}"}`);
   });
 
-  it.each(['-1', 'abc', '1.23456', '', '1e2', '1.000.000', '1234567'])('rechaza "%s"', (texto) => {
+  it.each(['abc', '1.23456', '', '1e2', '1.000.000', '1234', '+5'])(
+    'rechaza el formato "%s"',
+    (texto) => {
+      const resultado = Porcentaje.deTexto(texto);
+      expect(!resultado.ok && resultado.error.codigo).toBe('porcentaje.formato_invalido');
+    },
+  );
+
+  it.each(['-1', '100.0001', '150'])('rechaza "%s" por estar fuera de 0 a 100', (texto) => {
     const resultado = Porcentaje.deTexto(texto);
-    expect(resultado.ok).toBe(false);
-    if (!resultado.ok) expect(resultado.error.codigo).toBe('porcentaje.formato_invalido');
+    expect(!resultado.ok && resultado.error.codigo).toBe('porcentaje.fuera_de_rango');
   });
 
   it('crea constantes por puntos y por partes por millón', () => {
     expect(porcentajeDePuntos(19n).esIgualA(porcentaje('19'))).toBe(true);
     expect(Porcentaje.dePartesPorMillon(-1n).ok).toBe(false);
+    expect(Porcentaje.dePartesPorMillon(1_000_001n).ok).toBe(false);
     expect(() => porcentajeDePuntos(-5n)).toThrow(RangeError);
   });
 

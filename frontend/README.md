@@ -37,7 +37,7 @@ src/
     dependencias.ts     lee el entorno, crea el cliente HTTP y compone las funcionalidades
   compartido/
     composicion/        contrato DescriptorFuncionalidad y definirFuncionalidad()
-    dominio/            tipos puros compartidos (Dinero y Resultado vienen de @gesthor/dominio)
+    dominio/            hoy vacía: tipos puros propios del frontend (Dinero y Resultado vienen de @gesthor/dominio)
     infraestructura/    cliente HTTP (fetch + timeout), lectura del entorno con zod
     ui/                 componentes base accesibles, uno por archivo
   funcionalidades/<nombre>/
@@ -69,7 +69,7 @@ Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-imp
 
 - `dominio`: solo dominio compartido (`compartido/dominio` y `@gesthor/dominio`). Sin React, TanStack, HTTP ni zod.
 - `aplicacion`: solo `dominio` propio y dominio compartido.
-- `infraestructura`: `aplicacion` y `dominio` propios, `compartido/dominio`,
+- `infraestructura`: `aplicacion` y `dominio` propios, `compartido/dominio`, `@gesthor/dominio`,
   `compartido/infraestructura` y `zod`. Nunca `presentacion`.
 - `presentacion`: `aplicacion` y `dominio` propios, `compartido/dominio`, `compartido/ui`,
   React, TanStack Query y el `index.ts` de otras funcionalidades. Nunca `infraestructura`:

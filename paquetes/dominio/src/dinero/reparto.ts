@@ -6,6 +6,8 @@ export type ErrorReparto = ErrorDominio<'dinero.reparto_invalido'>;
 
 /** Tope de partes: un reparto viene de datos del usuario y no debe crear listas enormes. */
 export const MAX_PARTES = 10_000;
+/** Tope de cada peso (cabe un monto en centavos): evita operar con enteros gigantes. */
+const MAX_PESO = 10n ** 18n;
 
 /**
  * Reparte un monto en partes proporcionales a los pesos dados, sin perder ni inventar centavos:
@@ -17,15 +19,14 @@ export function repartirProporcional(
   total: Dinero,
   pesos: readonly bigint[],
 ): Resultado<readonly Dinero[], ErrorReparto> {
-  const sumaPesos = pesos.reduce((suma, peso) => suma + peso, 0n);
   if (pesos.length === 0 || pesos.length > MAX_PARTES) {
     return fallo(errorReparto(`Se reparte entre 1 y ${MAX_PARTES} partes`));
   }
-  if (pesos.some((peso) => peso < 0n) || sumaPesos === 0n) {
-    return fallo(
-      errorReparto('Los pesos no pueden ser negativos y al menos uno debe ser mayor que 0'),
-    );
+  if (pesos.some((peso) => peso < 0n || peso > MAX_PESO)) {
+    return fallo(errorReparto('Cada peso debe estar entre 0 y 10^18'));
   }
+  const sumaPesos = pesos.reduce((suma, peso) => suma + peso, 0n);
+  if (sumaPesos === 0n) return fallo(errorReparto('Al menos un peso debe ser mayor que 0'));
   const signo = total.esNegativo() ? -1n : 1n;
   const absoluto = total.centavos * signo;
   const pisos = pesos.map((peso) => (absoluto * peso) / sumaPesos);
