@@ -1,4 +1,4 @@
-import { exito, fallo, type Resultado } from '@/compartido/dominio/resultado';
+import { exito, fallo, type Resultado } from '@gesthor/dominio';
 
 import type { ErrorHttp } from './error-http';
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { exito, fallo, type Resultado } from '@/compartido/dominio/resultado';
+import { exito, fallo, type Resultado } from '@gesthor/dominio';
 
 /** Configuración pública del frontend. Todo lo que viene de VITE_ es visible en el navegador. */
 export interface Entorno {

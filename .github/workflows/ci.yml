@@ -24,6 +24,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/preparar-entorno
       - run: pnpm formato:revisar
+  paquetes:
+    uses: ./.github/workflows/ci-paquetes.yml
   backend:
     uses: ./.github/workflows/ci-backend.yml
   frontend:

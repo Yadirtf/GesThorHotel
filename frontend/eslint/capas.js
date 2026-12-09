@@ -15,6 +15,12 @@ import {
 /** Raíz del frontend (este archivo vive en frontend/eslint/). */
 const RAIZ = resolve(import.meta.dirname, '..');
 
+/**
+ * Dominio compartido del workspace (paquetes/dominio): Dinero, Porcentaje, Resultado. No tiene
+ * dependencias, así que toda capa que puede usar el dominio también puede usarlo.
+ */
+const DOMINIO_COMPARTIDO = paquetes('@gesthor/dominio');
+
 /** Elementos de la arquitectura. El orden importa: gana el primer patrón que coincide. */
 const elementosArquitectura = [
   // Páginas: componen componentes públicos; nunca entran a la composición de una funcionalidad.
@@ -100,11 +106,15 @@ const politicasDependencias = [
   {
     // Dominio puro: sin React, TanStack, HTTP, zod ni otras capas.
     from: elemento('dominio'),
-    allow: hacia(elemento('compartido-dominio')),
+    allow: hacia(elemento('compartido-dominio'), DOMINIO_COMPARTIDO),
   },
   {
     from: elemento('aplicacion'),
-    allow: hacia(elemento('dominio', mismaFuncionalidad), elemento('compartido-dominio')),
+    allow: hacia(
+      elemento('dominio', mismaFuncionalidad),
+      elemento('compartido-dominio'),
+      DOMINIO_COMPARTIDO,
+    ),
   },
   {
     // Implementa los puertos de aplicación; nunca conoce la presentación.
@@ -113,6 +123,7 @@ const politicasDependencias = [
       elemento('aplicacion', mismaFuncionalidad),
       elemento('dominio', mismaFuncionalidad),
       elemento('compartido-dominio'),
+      DOMINIO_COMPARTIDO,
       elemento('compartido-infraestructura'),
       paquetes('zod'),
     ),
@@ -125,6 +136,7 @@ const politicasDependencias = [
       elemento('aplicacion', mismaFuncionalidad),
       elemento('dominio', mismaFuncionalidad),
       elemento('compartido-dominio'),
+      DOMINIO_COMPARTIDO,
       elemento('compartido-ui'),
       apiFuncionalidad(otraFuncionalidad),
       paquetes('react', '@tanstack/react-query'),
@@ -132,20 +144,29 @@ const politicasDependencias = [
   },
   {
     from: elemento('compartido-infraestructura'),
-    allow: hacia(elemento('compartido-dominio'), paquetes('zod', '@sentry/browser')),
+    allow: hacia(
+      elemento('compartido-dominio'),
+      DOMINIO_COMPARTIDO,
+      paquetes('zod', '@sentry/browser'),
+    ),
   },
   {
     // Solo tipos y el pegamento de React: nunca conoce una funcionalidad concreta ni app/.
     from: elemento('compartido-composicion'),
     allow: hacia(
       elemento('compartido-dominio'),
+      DOMINIO_COMPARTIDO,
       elemento('compartido-infraestructura'),
       paquetes('react'),
     ),
   },
   {
     from: elemento('compartido-ui'),
-    allow: hacia(elemento('compartido-dominio'), paquetes('react', 'clsx', 'tailwind-merge')),
+    allow: hacia(
+      elemento('compartido-dominio'),
+      DOMINIO_COMPARTIDO,
+      paquetes('react', 'clsx', 'tailwind-merge'),
+    ),
   },
   {
     // Las pruebas pueden usar las herramientas de prueba, además de lo que permita su capa.
@@ -163,6 +184,8 @@ export const reglasCapas = {
     'boundaries/root-path': RAIZ,
     'boundaries/legacy-templates': false,
     'boundaries/elements': elementosArquitectura,
+    // pnpm enlaza los paquetes del workspace fuera de frontend/: se tratan como paquetes externos.
+    'boundaries/flag-as-external': { customSourcePatterns: ['@gesthor/*'] },
     'boundaries/files': archivosArquitectura,
     'import/resolver': {
       typescript: { project: `${RAIZ}/tsconfig.json` },

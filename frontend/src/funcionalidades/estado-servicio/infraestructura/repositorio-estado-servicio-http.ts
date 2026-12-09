@@ -1,6 +1,6 @@
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
-import { exito, fallo, type Resultado } from '@/compartido/dominio/resultado';
+import { exito, fallo, type Resultado } from '@gesthor/dominio';
 
 import type { RepositorioEstadoServicio } from '../aplicacion/puertos/repositorio-estado-servicio';
 import { erroresEstadoServicio, type ErrorEstadoServicio } from '../dominio/error-estado-servicio';

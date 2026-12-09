@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { fallo } from '@/compartido/dominio/resultado';
+import { fallo } from '@gesthor/dominio';
 
 import { componerProveedores } from '../composicion/componer-proveedores';
 import { funcionalidadesRegistradas } from '../composicion/funcionalidades-registradas';

@@ -1,5 +1,5 @@
 import type { DescriptorFuncionalidad, ProveedorFuncionalidad } from '@/compartido/composicion';
-import { mapearResultado, type Resultado } from '@/compartido/dominio/resultado';
+import { mapearResultado, type Resultado } from '@gesthor/dominio';
 import { leerEntorno } from '@/compartido/infraestructura/configuracion/entorno';
 import { crearClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 

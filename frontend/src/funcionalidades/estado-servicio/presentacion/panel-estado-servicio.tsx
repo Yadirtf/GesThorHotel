@@ -1,4 +1,4 @@
-import type { Resultado } from '@/compartido/dominio/resultado';
+import type { Resultado } from '@gesthor/dominio';
 import { Boton } from '@/compartido/ui/boton';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import { Tarjeta } from '@/compartido/ui/tarjeta';

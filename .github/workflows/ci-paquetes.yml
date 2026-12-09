@@ -1,0 +1,28 @@
+name: CI paquetes
+
+# Flujo reutilizable: lo llama ci.yml. Lint, tipos, pruebas con cobertura y build de cada paquete
+# compartido de paquetes/ (hoy @gesthor/dominio). Backend y frontend los consumen ya compilados.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Lint, pruebas y build (paquetes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar-entorno
+      - name: Lint
+        run: pnpm --filter "./paquetes/**" lint
+      - name: Tipos
+        run: pnpm --filter "./paquetes/**" typecheck
+      - name: Pruebas con cobertura (incluye pruebas de propiedad)
+        run: pnpm --filter "./paquetes/**" test
+      - name: Build
+        run: pnpm --filter "./paquetes/**" build

@@ -10,6 +10,7 @@ services:
     region: virginia # la más cercana a Colombia y a Neon us-east
     branch: main
     autoDeployTrigger: 'off'
+    # pnpm install corre el prepare de paquetes/dominio (@gesthor/dominio), que lo compila a dist/.
     buildCommand: >-
       corepack enable &&
       pnpm install --frozen-lockfile --prod=false --filter @gesthor/backend... &&

@@ -3,17 +3,20 @@
  * Una excepción solo se permite con un ADR y se anota aquí con su número.
  */
 const CAPAS_EXTERNAS = '(infraestructura|presentacion)';
+/** Dominio compartido del workspace (paquetes/dominio): sin dependencias, permitido en todas las capas. */
+const DOMINIO_COMPARTIDO = '^node_modules/@gesthor/dominio/';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
     {
       name: 'dominio-puro',
-      comment: 'El dominio no depende de frameworks, ORM, HTTP, SDKs ni de otras capas.',
+      comment:
+        'El dominio no depende de frameworks, ORM, HTTP, SDKs ni de otras capas; solo de @gesthor/dominio.',
       severity: 'error',
-      from: { path: '/dominio/' },
+      from: { path: '^src/(compartido|modulos/[^/]+)/dominio/' },
       to: {
-        pathNot: ['/dominio/'],
+        pathNot: ['^src/(compartido|modulos/[^/]+)/dominio/', DOMINIO_COMPARTIDO],
       },
     },
     {
@@ -21,10 +24,18 @@ module.exports = {
       comment:
         'La aplicación solo depende del dominio y de sus propios puertos; nada de frameworks.',
       severity: 'error',
-      from: { path: '/aplicacion/' },
+      from: { path: '^src/(compartido|modulos/[^/]+)/aplicacion/' },
       to: {
-        pathNot: ['/dominio/', '/aplicacion/'],
+        pathNot: ['^src/(compartido|modulos/[^/]+)/(dominio|aplicacion)/', DOMINIO_COMPARTIDO],
       },
+    },
+    {
+      name: 'paquetes-solo-por-nombre',
+      comment:
+        'Los paquetes del workspace se importan por su nombre (@gesthor/...), nunca por ruta (ADR-0007).',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { path: '^(\\.\\./)+paquetes/' },
     },
     {
       name: 'infraestructura-sin-presentacion',
@@ -168,6 +179,13 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
+    // Los paquetes del workspace se ven como dependencias npm (node_modules/@gesthor/...), no como
+    // archivos de ../paquetes: así se les aplican las mismas reglas que a cualquier paquete.
+    preserveSymlinks: true,
+    enhancedResolveOptions: {
+      exportsFields: ['exports'],
+      conditionNames: ['require', 'node', 'default'],
+    },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.json' },
     exclude: { path: '\\.test\\.ts$' },
