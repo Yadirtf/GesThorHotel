@@ -40,11 +40,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        RespuestaVivo: {
+        ErrorApi: {
+            estado: number;
+            mensaje: string;
+        };
+        SaludVivo: {
             /** @enum {string} */
             estado: "ok";
         };
-        RespuestaSalud: {
+        SaludInforme: {
             /** @enum {string} */
             estado: "ok" | "degradado";
             version: string;
@@ -55,10 +59,6 @@ export interface components {
             }[];
             /** Format: date-time */
             fecha: string;
-        };
-        ErrorApi: {
-            estado: number;
-            mensaje: string;
         };
     };
     responses: never;
@@ -84,7 +84,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RespuestaVivo"];
+                    "application/json": components["schemas"]["SaludVivo"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
                 };
             };
         };
@@ -104,7 +122,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RespuestaSalud"];
+                    "application/json": components["schemas"]["SaludInforme"];
                 };
             };
             /** @description Demasiadas peticiones */
@@ -131,7 +149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RespuestaSalud"];
+                    "application/json": components["schemas"]["SaludInforme"];
                 };
             };
         };

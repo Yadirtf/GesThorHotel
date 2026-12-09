@@ -11,7 +11,9 @@ const DESTINO = resolve(__dirname, '../../openapi.json');
 
 /**
  * Genera el contrato OpenAPI sin conectarse a nada: el modo preview arma el grafo de módulos sin
- * instanciar proveedores (ni base de datos, ni configuración). Corre en `pnpm build`.
+ * instanciar proveedores (ni base de datos, ni configuración). Corre en el build del CI
+ * (`pnpm contrato:generar` tras `pnpm build`), no en el de Render. Por eso ningún módulo debe tener
+ * efectos al importarse (conexiones, Sentry.init): se harían aquí.
  * La documentación nunca se publica desde la API: no hay /docs en producción.
  */
 export async function generarOpenApi(): Promise<string> {
@@ -28,5 +30,10 @@ export async function generarOpenApi(): Promise<string> {
 }
 
 if (require.main === module) {
-  void generarOpenApi().then((contrato) => writeFile(DESTINO, contrato));
+  generarOpenApi()
+    .then((contrato) => writeFile(DESTINO, contrato))
+    .catch((error: unknown) => {
+      process.stderr.write(`No se pudo generar openapi.json: ${String(error)}\n`);
+      process.exitCode = 1;
+    });
 }

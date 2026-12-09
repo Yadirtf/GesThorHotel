@@ -1,6 +1,6 @@
 # ADR-0007: Paquete de dominio compartido `@gesthor/dominio`
 
-- Estado: propuesta (2026-12-09, historia #55). Queda aceptada al fusionar su PR.
+- Estado: aceptada (2026-12-09, historia #55, PR 139).
 - Amplía `Docs/arquitectura/arquitectura-limpia.md`: aparece la carpeta `paquetes/`.
 
 ## Contexto

@@ -4,7 +4,7 @@
   "private": true,
   "description": "API del núcleo PMS de GesThorHotel (NestJS, monolito modular con arquitectura limpia)",
   "scripts": {
-    "build": "nest build -p tsconfig.build.json && node dist/arranque/generar-openapi.js",
+    "build": "nest build -p tsconfig.build.json",
     "start": "node dist/main.js",
     "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
     "lint": "eslint . --max-warnings=0 && pnpm run lint:capas",
@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "db:generar": "node --env-file-if-exists=.env node_modules/drizzle-kit/bin.cjs generate",
     "db:migrar": "tsx --env-file-if-exists=.env src/compartido/infraestructura/base-datos/migrar.ts",
-    "test:integracion": "vitest run --config vitest.integracion.config.ts"
+    "test:integracion": "vitest run --config vitest.integracion.config.ts",
+    "contrato:generar": "node dist/arranque/generar-openapi.js"
   },
   "dependencies": {
     "@gesthor/dominio": "workspace:*",

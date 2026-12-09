@@ -7,24 +7,17 @@ import { erroresEstadoServicio, type ErrorEstadoServicio } from '../dominio/erro
 import type { EstadoServicio } from '../dominio/estado-servicio';
 import { aEstadoServicio, esquemaRespuestaSalud, RUTA_SALUD } from './esquema-respuesta-salud';
 
-/** Adaptador HTTP del puerto: consulta la API y valida la respuesta con zod. */
+/** Adaptador HTTP del puerto: consulta la API con el esquema atado al contrato. */
 export function crearRepositorioEstadoServicioHttp(
   cliente: ClienteHttp,
 ): RepositorioEstadoServicio {
   return {
     async obtener() {
-      const respuesta = await cliente.obtenerJson(RUTA_SALUD);
-      if (respuesta.ok) return validar(respuesta.valor);
+      const respuesta = await cliente.obtener(RUTA_SALUD, esquemaRespuestaSalud);
+      if (respuesta.ok) return exito(aEstadoServicio(respuesta.valor));
       return traducirError(respuesta.error);
     },
   };
-}
-
-function validar(datos: unknown): Resultado<EstadoServicio, ErrorEstadoServicio> {
-  const analisis = esquemaRespuestaSalud.safeParse(datos);
-  return analisis.success
-    ? exito(aEstadoServicio(analisis.data))
-    : fallo(erroresEstadoServicio.respuestaInvalida());
 }
 
 function traducirError(error: ErrorHttp): Resultado<EstadoServicio, ErrorEstadoServicio> {

@@ -17,7 +17,7 @@ describe('Contrato OpenAPI', () => {
   let app: INestApplication | undefined;
   afterEach(async () => app?.close());
 
-  it('openapi.json está al día con los controladores (si falla: pnpm --filter @gesthor/backend build)', async () => {
+  it('openapi.json está al día con los controladores (si falla: pnpm build && pnpm contrato:generar)', async () => {
     const generado = await generarOpenApi();
     expect(generado).toBe(await readFile(CONTRATO, 'utf8'));
   });
@@ -31,8 +31,12 @@ describe('Contrato OpenAPI', () => {
       expect.arrayContaining(['200', '429', '500', '503']),
     );
     expect(Object.keys(contrato.components.schemas)).toEqual(
-      expect.arrayContaining(['RespuestaSalud', 'RespuestaVivo', 'ErrorApi']),
+      expect.arrayContaining(['SaludInforme', 'SaludVivo', 'ErrorApi']),
     );
+  });
+
+  it('no referencia esquemas externos (el generador del frontend los descargaría)', async () => {
+    expect(await generarOpenApi()).not.toMatch(/"\$ref":\s*"(?!#\/)/);
   });
 
   it('las respuestas reales cumplen el contrato (200, 503, 404)', async () => {

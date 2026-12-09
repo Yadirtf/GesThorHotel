@@ -13,7 +13,7 @@ import { crearEnrutador, ProveedorEnrutador } from './enrutador';
 function renderizarEn(ruta: string) {
   const enrutador = crearEnrutador(createMemoryHistory({ initialEntries: [ruta] }));
   const ProveedorFuncionalidades = componerProveedores(funcionalidadesRegistradas, {
-    clienteHttp: { obtenerJson: () => Promise.resolve(fallo({ tipo: 'red' as const })) },
+    clienteHttp: { obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })) },
   });
   render(
     <QueryClientProvider

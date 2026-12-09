@@ -10,7 +10,8 @@ export type CuerpoSalud = RespuestaGet<typeof RUTA_SALUD>;
 
 /**
  * Validación en tiempo de ejecución de GET /api/v1/salud: cualquier desviación se trata como respuesta
- * inválida. Su tipo debe ser igual al del contrato (lo prueba contrato-salud.test.ts).
+ * inválida. ClienteHttp.obtener exige que su tipo sea igual al del contrato (200); el 503 lo prueba
+ * contrato-salud.test.ts.
  */
 export const esquemaRespuestaSalud = z.object({
   estado: z.enum(['ok', 'degradado']),

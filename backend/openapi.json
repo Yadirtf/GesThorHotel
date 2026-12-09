@@ -11,7 +11,27 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RespuestaVivo"
+                  "$ref": "#/components/schemas/SaludVivo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
                 }
               }
             }
@@ -32,7 +52,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RespuestaSalud"
+                  "$ref": "#/components/schemas/SaludInforme"
                 }
               }
             }
@@ -62,7 +82,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RespuestaSalud"
+                  "$ref": "#/components/schemas/SaludInforme"
                 }
               }
             }
@@ -84,7 +104,25 @@
   "servers": [],
   "components": {
     "schemas": {
-      "RespuestaVivo": {
+      "ErrorApi": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "mensaje": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "estado",
+          "mensaje"
+        ],
+        "additionalProperties": false
+      },
+      "SaludVivo": {
         "type": "object",
         "properties": {
           "estado": {
@@ -99,7 +137,7 @@
         ],
         "additionalProperties": false
       },
-      "RespuestaSalud": {
+      "SaludInforme": {
         "type": "object",
         "properties": {
           "estado": {
@@ -110,7 +148,8 @@
             ]
           },
           "version": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "dependencias": {
             "type": "array",
@@ -147,24 +186,6 @@
           "version",
           "dependencias",
           "fecha"
-        ],
-        "additionalProperties": false
-      },
-      "ErrorApi": {
-        "type": "object",
-        "properties": {
-          "estado": {
-            "type": "integer",
-            "minimum": 400,
-            "maximum": 599
-          },
-          "mensaje": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "estado",
-          "mensaje"
         ],
         "additionalProperties": false
       }

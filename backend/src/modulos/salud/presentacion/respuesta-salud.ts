@@ -5,7 +5,7 @@ import type { InformeSalud } from '../dominio/estado-salud';
 export const esquemaRespuestaSalud = z
   .object({
     estado: z.enum(['ok', 'degradado']),
-    version: z.string(),
+    version: z.string().min(1),
     dependencias: z.array(
       z.object({
         nombre: z.string(),
@@ -14,13 +14,13 @@ export const esquemaRespuestaSalud = z
     ),
     fecha: z.iso.datetime(),
   })
-  .meta({ id: 'RespuestaSalud' });
+  .meta({ id: 'SaludInforme' });
 
 export type RespuestaSalud = z.output<typeof esquemaRespuestaSalud>;
 
-export const esquemaRespuestaVivo = z
-  .object({ estado: z.literal('ok') })
-  .meta({ id: 'RespuestaVivo' });
+export const esquemaRespuestaVivo = z.object({ estado: z.literal('ok') }).meta({ id: 'SaludVivo' });
+
+export type RespuestaVivo = z.output<typeof esquemaRespuestaVivo>;
 
 export const aRespuestaSalud = (informe: InformeSalud): RespuestaSalud => ({
   estado: informe.estado,

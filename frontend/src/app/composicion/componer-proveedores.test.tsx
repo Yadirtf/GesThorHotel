@@ -3,7 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { definirFuncionalidad } from '@/compartido/composicion';
-import { exito } from '@gesthor/dominio';
+import { fallo } from '@gesthor/dominio';
 
 import { componerProveedores } from './componer-proveedores';
 
@@ -30,7 +30,9 @@ function crearFuncionalidadEjemplo(nombre: string, orden: string[]) {
   return { descriptor: definirFuncionalidad({ nombre, fabrica, Proveedor }), fabrica, Consumidor };
 }
 
-const contexto = { clienteHttp: { obtenerJson: () => Promise.resolve(exito(null)) } };
+const contexto = {
+  clienteHttp: { obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })) },
+};
 
 describe('componerProveedores', () => {
   it('construye cada funcionalidad una vez, anida en orden e inyecta sus dependencias', () => {
