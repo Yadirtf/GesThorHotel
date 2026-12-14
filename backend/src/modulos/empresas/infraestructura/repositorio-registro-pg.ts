@@ -3,6 +3,7 @@ import { type Resultado, errorDominio, exito, fallo } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import { crearContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { CuentaDueno } from '../aplicacion/puertos/preparador-cuenta';
 import type {
   ErrorGuardarRegistro,
@@ -45,14 +46,18 @@ export class RepositorioRegistroPg implements RepositorioRegistro {
         await tx.execute(sql`
           SELECT plataforma.crear_cuenta(${ids.cuentaId}::uuid, ${dueno.correo}, ${dueno.nombre}, ${dueno.hash})`);
         await tx.execute(sql`
-          INSERT INTO empresas (empresa_id, nit, digito_verificacion, razon_social)
-          VALUES (${ids.empresaId}, ${empresa.nit.base}, ${empresa.nit.digito}, ${empresa.razonSocial})`);
+          INSERT INTO empresas (empresa_id, id, nit, digito_verificacion, razon_social)
+          VALUES (${ids.empresaId}, ${ids.empresaId}, ${empresa.nit.base}, ${empresa.nit.digito}, ${empresa.razonSocial})`);
         await tx.execute(sql`
           INSERT INTO sedes (empresa_id, id, nombre, ciudad, habitaciones)
           VALUES (${ids.empresaId}, ${ids.sedeId}, ${empresa.nombreSede}, ${empresa.ciudad}, ${empresa.habitaciones})`);
         await tx.execute(sql`
           INSERT INTO miembros (empresa_id, cuenta_id, es_dueno)
           VALUES (${ids.empresaId}, ${ids.cuentaId}, true)`);
+        // Sin datos personales en la carga: los consumidores leen lo que necesiten con su permiso.
+        await registrarEventos(tx, [
+          { tipo: 'empresas.empresa-registrada', ocurridoEn: new Date(), carga: ids },
+        ]);
       });
     } catch (causa) {
       const conflicto = conflictoConocido(causa);
@@ -68,10 +73,10 @@ function conflictoConocido(causa: unknown): ErrorGuardarRegistro | null {
   const origen = (causa as { cause?: { code?: unknown; constraint?: unknown } }).cause;
   if (origen?.code !== '23505') return null;
   if (origen.constraint === RESTRICCION_NIT_UNICO) {
-    return errorDominio('registro.nit_registrado', 'Este NIT ya tiene una cuenta en GesThor');
+    return errorDominio('registro.nit_registrado', 'Este NIT ya está registrado en GesThorHotel. Si la empresa es tuya, escríbenos a soporte y lo revisamos.');
   }
   if (origen.constraint === RESTRICCION_CORREO_UNICO) {
-    return errorDominio('registro.correo_registrado', 'Este correo ya tiene una cuenta en GesThor');
+    return errorDominio('registro.correo_registrado', 'Este correo ya tiene una cuenta en GesThorHotel. Usa otro correo para registrar este hotel.');
   }
   return null;
 }

@@ -13,6 +13,7 @@ afterAll(() => admin.pool.end());
 
 const DEFINER_PERMITIDAS = [
   'plataforma.crear_cuenta:gesthor_identidad',
+  'plataforma.exigir_pertenencia:gesthor_identidad',
   'plataforma.registrar_pertenencia:gesthor_identidad',
   'plataforma.reservar_nit:gesthor_identidad',
 ];

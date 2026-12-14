@@ -16,8 +16,8 @@ export async function sembrarEmpresas(): Promise<void> {
   const admin = conectarBasePrueba();
   try {
     await admin.pool.query(
-      `INSERT INTO public.empresas (empresa_id, nit, digito_verificacion, razon_social)
-       VALUES ($1, $2, 0, 'Hotel A de prueba'), ($3, $4, 0, 'Hotel B de prueba')
+      `INSERT INTO public.empresas (empresa_id, id, nit, digito_verificacion, razon_social)
+       VALUES ($1, $1, $2, 0, 'Hotel A de prueba'), ($3, $3, $4, 0, 'Hotel B de prueba')
        ON CONFLICT (empresa_id) DO NOTHING`,
       [IDS.empresaA, NITS.empresaA, IDS.empresaB, NITS.empresaB],
     );
@@ -26,17 +26,38 @@ export async function sembrarEmpresas(): Promise<void> {
   }
 }
 
-/** Una cuenta nueva con correo único, creada como administrador. Devuelve su id. */
-export async function crearCuentaDePrueba(): Promise<string> {
+/**
+ * Un miembro de la empresa con su cuenta, sembrado como administrador sin disparadores (modo réplica): las
+ * reglas del registro (solo el dueño fundador, ninguna cuenta suelta) no aplican a las semillas. Devuelve
+ * el id de la cuenta.
+ */
+export async function sembrarMiembro(empresaId: string): Promise<string> {
   const admin = conectarBasePrueba();
+  const cliente = await admin.pool.connect();
   try {
-    const { rows } = await admin.pool.query<{ id: string }>(
+    await cliente.query('BEGIN');
+    await cliente.query('SET LOCAL session_replication_role = replica');
+    const { rows } = await cliente.query<{ id: string }>(
       `INSERT INTO plataforma.cuentas (correo, nombre, hash) VALUES ($1, 'Persona de prueba', $2)
        RETURNING id`,
       [`prueba-${randomUUID()}@gesthor.test`, HASH_DE_PRUEBA],
     );
-    return rows[0]!.id;
+    const cuentaId = rows[0]!.id;
+    await cliente.query('INSERT INTO public.miembros (empresa_id, cuenta_id) VALUES ($1, $2)', [
+      empresaId,
+      cuentaId,
+    ]);
+    await cliente.query(
+      'INSERT INTO plataforma.pertenencias (cuenta_id, empresa_id) VALUES ($1, $2)',
+      [cuentaId, empresaId],
+    );
+    await cliente.query('COMMIT');
+    return cuentaId;
+  } catch (error) {
+    await cliente.query('ROLLBACK');
+    throw error;
   } finally {
+    cliente.release();
     await admin.pool.end();
   }
 }

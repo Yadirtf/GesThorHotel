@@ -20,9 +20,9 @@ export function RegistroExitoso({ registro }: { readonly registro: RegistroCread
       </h1>
       <Aviso tono="exito" titulo="Tu cuenta quedó creada">
         <p>
-          Entra con <strong className="break-all">{registro.correo}</strong> y la contraseña que
-          acabas de elegir. Como dueño, al entrar por primera vez te pediremos activar la
-          verificación en dos pasos.
+          Entrarás con <strong className="break-all">{registro.correo}</strong> y la contraseña que
+          acabas de elegir. Como dueño, la primera vez te pediremos activar la verificación en dos
+          pasos.
         </p>
       </Aviso>
     </div>

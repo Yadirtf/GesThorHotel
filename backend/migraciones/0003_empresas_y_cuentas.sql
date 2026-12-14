@@ -1,7 +1,6 @@
--- Registro de la empresa y su primera sede (#58, ADR-0012).
---   plataforma.cuentas, nits_registrados y pertenencias: sin RLS; gesthor_app no las lee ni las escribe.
---   Solo las tocan funciones SECURITY DEFINER cuyo dueño es gesthor_identidad (NOLOGIN, sin miembros).
---   public.empresas, sedes y miembros: datos de negocio con RLS por empresa (ADR-0005).
+-- Registro de la empresa y su primera sede (#58, ADR-0012). plataforma.cuentas, nits_registrados y
+-- pertenencias: sin RLS; solo las tocan funciones SECURITY DEFINER de gesthor_identidad (NOLOGIN).
+-- public.empresas, sedes y miembros: datos de negocio con RLS por empresa (ADR-0005).
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gesthor_identidad') THEN
@@ -16,7 +15,7 @@ CREATE TABLE IF NOT EXISTS plataforma.cuentas (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   correo text NOT NULL CHECK (correo = lower(correo) AND length(correo) <= 254
     AND correo ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
-  nombre text NOT NULL CHECK (length(btrim(nombre)) BETWEEN 1 AND 120),
+  nombre text NOT NULL CHECK (length(btrim(nombre)) BETWEEN 2 AND 120),
   hash text NOT NULL CHECK (hash LIKE '$argon2id$%' AND length(hash) <= 200),
   estado text NOT NULL DEFAULT 'sin-verificar' CHECK (estado IN ('sin-verificar', 'activa', 'suspendida')),
   creada_en timestamptz NOT NULL DEFAULT now(),
@@ -43,6 +42,11 @@ GRANT INSERT (nit, empresa_id) ON plataforma.nits_registrados TO gesthor_identid
 --> statement-breakpoint
 GRANT INSERT ON plataforma.pertenencias TO gesthor_identidad;
 --> statement-breakpoint
+-- Para las comprobaciones de registrar_pertenencia y exigir_pertenencia: nada más que ids y fechas.
+GRANT SELECT (id, creada_en) ON plataforma.cuentas TO gesthor_identidad;
+--> statement-breakpoint
+GRANT SELECT ON plataforma.pertenencias TO gesthor_identidad;
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS public.empresas (
   empresa_id uuid NOT NULL,
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -51,6 +55,8 @@ CREATE TABLE IF NOT EXISTS public.empresas (
   razon_social text NOT NULL CHECK (length(btrim(razon_social)) BETWEEN 2 AND 200),
   creada_en timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (empresa_id, id),
+  -- Una fila por empresa: su id es el mismo empresa_id (se conserva la forma de llave de ADR-0005).
+  CONSTRAINT empresas_id_es_empresa CHECK (id = empresa_id),
   CONSTRAINT empresas_una_por_empresa UNIQUE (empresa_id)
 );
 --> statement-breakpoint
@@ -100,8 +106,7 @@ GRANT SELECT, INSERT, UPDATE (nombre, ciudad, habitaciones, zona_horaria) ON pub
 --> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE (estado) ON public.miembros TO gesthor_app;
 --> statement-breakpoint
--- Crea la cuenta del registro, con el id que genera la API (es también el usuario del contexto).
--- Solo dentro de ejecutarEnEmpresa y solo como el usuario de ese contexto: no crea cuentas sueltas.
+-- Crea la cuenta del registro como el usuario del contexto; exigir_pertenencia impide dejarla suelta.
 CREATE OR REPLACE FUNCTION plataforma.crear_cuenta(p_id uuid, p_correo text, p_nombre text, p_hash text)
   RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
   AS $$
@@ -125,19 +130,37 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- Anota en qué empresa está cada cuenta, para listarlas al iniciar sesión (#59) sin leer miembros ajenos.
+-- Anota en qué empresas está cada cuenta, para el inicio de sesión (#59). Hasta las invitaciones (#61) solo
+-- entra el dueño fundador, con su cuenta de esta misma transacción: nadie se cuelga de una cuenta ajena.
 CREATE OR REPLACE FUNCTION plataforma.registrar_pertenencia() RETURNS trigger
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
   AS $$
 BEGIN
+  IF NOT NEW.es_dueno
+     OR EXISTS (SELECT 1 FROM plataforma.pertenencias WHERE empresa_id = NEW.empresa_id)
+     OR NOT EXISTS (SELECT 1 FROM plataforma.cuentas WHERE id = NEW.cuenta_id AND creada_en = now()) THEN
+    RAISE EXCEPTION 'miembros: solo el dueño fundador, con su cuenta nueva' USING ERRCODE = '42501';
+  END IF;
   INSERT INTO plataforma.pertenencias (cuenta_id, empresa_id) VALUES (NEW.cuenta_id, NEW.empresa_id)
     ON CONFLICT DO NOTHING;
   RETURN NULL;
 END
 $$;
 --> statement-breakpoint
+-- Ninguna cuenta queda suelta: al confirmar la transacción, cada cuenta nueva debe pertenecer a una empresa.
+CREATE OR REPLACE FUNCTION plataforma.exigir_pertenencia() RETURNS trigger
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
+  AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM plataforma.pertenencias WHERE cuenta_id = NEW.id) THEN
+    RAISE EXCEPTION 'cuentas: toda cuenta nueva pertenece a una empresa' USING ERRCODE = '42501';
+  END IF;
+  RETURN NULL;
+END
+$$;
+--> statement-breakpoint
 REVOKE EXECUTE ON FUNCTION plataforma.crear_cuenta(uuid, text, text, text), plataforma.reservar_nit(),
-  plataforma.registrar_pertenencia() FROM PUBLIC;
+  plataforma.registrar_pertenencia(), plataforma.exigir_pertenencia() FROM PUBLIC;
 --> statement-breakpoint
 GRANT EXECUTE ON FUNCTION plataforma.crear_cuenta(uuid, text, text, text) TO gesthor_app;
 --> statement-breakpoint
@@ -153,6 +176,8 @@ ALTER FUNCTION plataforma.reservar_nit() OWNER TO gesthor_identidad;
 --> statement-breakpoint
 ALTER FUNCTION plataforma.registrar_pertenencia() OWNER TO gesthor_identidad;
 --> statement-breakpoint
+ALTER FUNCTION plataforma.exigir_pertenencia() OWNER TO gesthor_identidad;
+--> statement-breakpoint
 -- Los disparadores se crean mientras quien migra aún puede ejecutar las funciones.
 DROP TRIGGER IF EXISTS reservar_nit ON public.empresas;
 --> statement-breakpoint
@@ -163,6 +188,11 @@ DROP TRIGGER IF EXISTS registrar_pertenencia ON public.miembros;
 --> statement-breakpoint
 CREATE TRIGGER registrar_pertenencia AFTER INSERT ON public.miembros
   FOR EACH ROW EXECUTE FUNCTION plataforma.registrar_pertenencia();
+--> statement-breakpoint
+DROP TRIGGER IF EXISTS exigir_pertenencia ON plataforma.cuentas;
+--> statement-breakpoint
+CREATE CONSTRAINT TRIGGER exigir_pertenencia AFTER INSERT ON plataforma.cuentas
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION plataforma.exigir_pertenencia();
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA plataforma FROM gesthor_identidad;
 --> statement-breakpoint

@@ -27,8 +27,8 @@ const verEmpresas = (ctx: typeof enA) =>
 
 const crearEmpresa = (empresaId: string, nit: string, ctx = contexto(empresaId, randomUUID())) =>
   ejecutarEnEmpresa(app, ctx, (tx) =>
-    tx.execute(sql`INSERT INTO empresas (empresa_id, nit, digito_verificacion, razon_social)
-                   VALUES (${empresaId}, ${nit}, 0, 'Hotel nuevo')`),
+    tx.execute(sql`INSERT INTO empresas (empresa_id, id, nit, digito_verificacion, razon_social)
+                   VALUES (${empresaId}, ${empresaId}, ${nit}, 0, 'Hotel nuevo')`),
   );
 
 describe('aislamiento de empresas', () => {
@@ -91,6 +91,17 @@ describe('aislamiento de empresas', () => {
       cause: { code: '23505', constraint: 'nits_registrados_unico' },
     });
     await expect(crearEmpresa(randomUUID(), nitNuevo())).resolves.toBeDefined();
+  });
+
+  it('el id de la fila es el de la empresa', async () => {
+    const empresaId = randomUUID();
+    const otroId = ejecutarEnEmpresa(app, contexto(empresaId, randomUUID()), (tx) =>
+      tx.execute(sql`INSERT INTO empresas (empresa_id, id, nit, digito_verificacion, razon_social)
+                     VALUES (${empresaId}, ${randomUUID()}, ${nitNuevo()}, 0, 'Hotel')`),
+    );
+    await expect(otroId).rejects.toMatchObject({
+      cause: { code: '23514', constraint: 'empresas_id_es_empresa' },
+    });
   });
 
   it('una empresa tiene una sola fila', async () => {

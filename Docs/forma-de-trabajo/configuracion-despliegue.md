@@ -15,7 +15,9 @@ Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
 
 1. New > Blueprint > elige este repositorio. Render lee `render.yaml` y crea `gesthor-api`.
 2. En el servicio, Environment: `DATABASE_URL` = URL **con pooler** de Neon y `ORIGENES_CORS` = la URL de
-   del frontend: `https://gesthor.creathor.workers.dev`.
+   del frontend: `https://gesthor.creathor.workers.dev`. `REGISTRO_ABIERTO` queda en `no` (el valor por
+   defecto en producción) hasta que el registro tenga Turnstile y los demás controles de ADR-0012; con `si`
+   cualquiera puede registrar un hotel en `POST /api/v1/empresas/registro`.
 3. Account Settings > API Keys > crea una llave.
 4. Copia el id del servicio (`srv-...`, está en la URL del servicio) y su URL pública.
 

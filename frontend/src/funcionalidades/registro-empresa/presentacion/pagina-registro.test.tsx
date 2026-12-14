@@ -44,13 +44,19 @@ describe('PaginaRegistro', () => {
     expect(screen.getByText(/NIT 800\.197\.268-4/)).toBeInTheDocument();
   });
 
+  it('pregunta si el último dígito es el de verificación pegado', async () => {
+    const { usuario } = renderizar(vi.fn());
+    await usuario.type(campo(/NIT de la empresa/), '9003739134');
+    expect(screen.getByText(/tu NIT es 900\.373\.913-4/)).toBeInTheDocument();
+  });
+
   it('al enviar vacío no llama a la API, resume los errores y enfoca el primer campo', async () => {
     const registrar = vi.fn<RegistrarEmpresa>();
     const { usuario } = renderizar(registrar);
     await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
 
     expect(registrar).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('Faltan corregir 8 datos');
+    expect(screen.getByRole('alert')).toHaveTextContent('Hay 8 datos por corregir');
     expect(campo(/NIT de la empresa/)).toHaveFocus();
     expect(campo(/NIT de la empresa/)).toHaveAccessibleDescription(/Escribe el NIT de la empresa/);
   });
@@ -101,7 +107,10 @@ describe('PaginaRegistro', () => {
     await llenarTodo(usuario);
     await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('todavía no está abierto');
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('todavía no está abierto');
+    // En el celular el aviso queda lejos del botón: toma el foco para que no parezca que nada pasó.
+    expect(aviso.parentElement).toHaveFocus();
     expect(campo(/Razón social/)).toHaveValue('Hotel Prueba S.A.S.');
   });
 

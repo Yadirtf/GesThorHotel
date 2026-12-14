@@ -101,13 +101,19 @@ describe('POST /api/v1/empresas/registro (e2e)', () => {
     const api = await abierta();
     const respuesta = await api
       .post(RUTA)
-      .send({ empresa: { nit: 7 }, sede: { habitaciones: '<b>x</b>' }, extra: 1 })
+      .send({
+        empresa: { nit: 7 },
+        sede: { habitaciones: '<b>x</b>' },
+        '<img src=x onerror=alert(1)>': 1,
+      })
       .expect(400);
     expect(error(respuesta).codigo).toBe('solicitud.invalida');
     expect(Object.keys(error(respuesta).campos ?? {})).toEqual(
       expect.arrayContaining(['empresa.nit', 'sede.habitaciones', 'dueno']),
     );
     expect(JSON.stringify(respuesta.body)).not.toContain('<b>');
+    expect(JSON.stringify(respuesta.body)).not.toContain('<img');
+    expect(error(respuesta).campos?.['cuerpo']).toBe('Hay datos que no esperábamos');
   });
 
   it('con el registro cerrado responde 403 con su código', async () => {

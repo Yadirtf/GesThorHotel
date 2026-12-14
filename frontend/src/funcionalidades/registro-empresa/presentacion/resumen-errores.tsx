@@ -15,7 +15,7 @@ export interface PropiedadesResumenErrores {
  */
 export function ResumenErrores({ errores, formulario }: PropiedadesResumenErrores) {
   const titulo =
-    errores.length === 1 ? 'Falta corregir 1 dato' : `Faltan corregir ${errores.length} datos`;
+    errores.length === 1 ? 'Hay 1 dato por corregir' : `Hay ${errores.length} datos por corregir`;
   return (
     <Aviso tono="peligro" titulo={titulo}>
       <ul className="list-disc space-y-1 pl-5">
@@ -23,7 +23,7 @@ export function ResumenErrores({ errores, formulario }: PropiedadesResumenErrore
           <li key={campo}>
             <button
               type="button"
-              className="text-left underline underline-offset-4"
+              className="inline text-left underline underline-offset-4"
               onClick={() => {
                 const elemento = formulario.current?.elements.namedItem(campo);
                 if (elemento instanceof HTMLElement) elemento.focus();

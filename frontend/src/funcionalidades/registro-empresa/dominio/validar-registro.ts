@@ -13,7 +13,8 @@ import {
 export const MINIMO_CONTRASENA = 10;
 export const MAXIMO_CONTRASENA = 128;
 export const MAXIMO_HABITACIONES = 5000;
-const CORREO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+// Solo ASCII visible, como la API: sin tildes ni eñes (evita correos que se confunden entre sí).
+const CORREO = /^[!-?A-~]+@[!-?A-~]+\.[!-?A-~]+$/;
 const ENTERO = /^\d{1,4}$/;
 
 const colapsar = (texto: string): string => texto.trim().replace(/\s+/g, ' ');
@@ -40,14 +41,14 @@ const REGLAS: Readonly<Record<CampoRegistro, Regla>> = {
   'sede.habitaciones': (valor) => {
     const habitaciones = leerHabitaciones(valor);
     return habitaciones === undefined
-      ? `Escribe cuántas habitaciones tiene (de 1 a ${MAXIMO_HABITACIONES})`
+      ? `Escribe cuántas habitaciones tiene (de 1 a ${MAXIMO_HABITACIONES.toLocaleString('es-CO')})`
       : undefined;
   },
   'dueno.nombre': (valor) => (enRango(valor, 2, 120) ? undefined : 'Escribe tu nombre completo'),
   'dueno.correo': (valor) =>
     CORREO.test(valor.trim()) && valor.trim().length <= 254
       ? undefined
-      : 'Escribe un correo válido, como nombre@hotel.com',
+      : 'Escribe un correo válido y sin tildes, como nombre@hotel.com',
   'dueno.contrasena': validarContrasena,
 };
 

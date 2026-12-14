@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
+import { AvisoServicio } from './aviso-servicio';
 import { RegistroExitoso } from './registro-exitoso';
 import { ResumenErrores } from './resumen-errores';
 import { SeccionCuenta, SeccionHotel } from './secciones-registro';
-import { avisoServicio } from './textos-registro';
 import { useFormularioRegistro } from './use-formulario-registro';
 
 export interface PropiedadesPaginaRegistro {
@@ -40,9 +39,8 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
         </p>
       </header>
       {errorServicio ? (
-        <Aviso tono="peligro" titulo={avisoServicio[errorServicio.tipo].titulo}>
-          <p>{avisoServicio[errorServicio.tipo].detalle}</p>
-        </Aviso>
+        // Una clave por envío: cada intento fallido vuelve a llevar el foco al aviso.
+        <AvisoServicio key={mutacion.submittedAt} error={errorServicio} />
       ) : null}
       {intentoEnviar && errores.length > 0 && !mutacion.isPending ? (
         <ResumenErrores errores={errores} formulario={formulario} />

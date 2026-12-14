@@ -63,7 +63,7 @@ regla nueva de dependency-cruiser sin fixture también hace fallar la prueba.
 Ver `backend/README.md` y `frontend/README.md`. En resumen:
 
 ```
-paquetes/dominio/src/        # Dinero, Porcentaje, redondeo, reparto, Resultado, ErrorDominio
+paquetes/dominio/src/        # Dinero, Porcentaje, redondeo, reparto, Nit, Resultado, ErrorDominio
 backend/src/
   compartido/{dominio,aplicacion,infraestructura,presentacion}/
   modulos/<modulo>/{dominio,aplicacion,infraestructura,presentacion}/ + <modulo>.module.ts + index.ts

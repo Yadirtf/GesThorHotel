@@ -1,15 +1,11 @@
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
+import { esquemaErrorApi } from '@/compartido/infraestructura/http/error-api';
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 import { exito, fallo } from '@gesthor/dominio';
 
 import type { ServicioRegistro } from '../aplicacion/puertos/servicio-registro';
 import type { ErrorRegistro } from '../dominio/error-registro';
-import {
-  camposConocidos,
-  esquemaErrorApi,
-  esquemaRegistroCreado,
-  RUTA_REGISTRO,
-} from './esquemas-registro';
+import { camposConocidos, esquemaRegistroCreado, RUTA_REGISTRO } from './esquemas-registro';
 
 const DEMASIADOS_INTENTOS = 429;
 

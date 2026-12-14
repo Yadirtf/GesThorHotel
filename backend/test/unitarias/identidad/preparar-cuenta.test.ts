@@ -12,7 +12,7 @@ const codigo = (r: { ok: true } | { ok: false; error: { codigo: string } }) =>
 
 describe('correo de la cuenta', () => {
   it('normaliza mayúsculas y espacios', () => {
-    expect(leerCorreo('  Dueña@Hotel.CO ')).toEqual({ ok: true, valor: 'dueña@hotel.co' });
+    expect(leerCorreo('  Duena@Hotel.CO ')).toEqual({ ok: true, valor: 'duena@hotel.co' });
   });
 
   it.each(['sin-arroba', 'a@b', 'a b@hotel.co', `${'x'.repeat(250)}@hotel.co`, ''])(

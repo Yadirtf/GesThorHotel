@@ -7,9 +7,11 @@ export function ayudaNit(vista: VistaNit): string {
   switch (vista.estado) {
     case 'vacio':
     case 'incompleto':
-      return 'Con o sin dígito de verificación: lo calculamos por ti.';
+      return 'Escribe solo el número, sin el dígito de verificación: lo calculamos por ti.';
     case 'valido':
-      return `NIT ${vista.legible}. Revisa que el dígito de verificación (${vista.digito}) sea el de tu RUT.`;
+      return vista.sinUltimoDigito
+        ? `¿Pegaste el dígito de verificación al final? Si es así, tu NIT es ${vista.sinUltimoDigito}: borra el último dígito.`
+        : `NIT ${vista.legible}. Revisa que el dígito de verificación (${vista.digito}) sea el de tu RUT.`;
     case 'digito-incorrecto':
       return `Para ese número, el dígito de verificación es ${vista.esperado}.`;
   }

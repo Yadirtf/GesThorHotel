@@ -1,5 +1,4 @@
 import type { TablaAislada } from './probar-aislamiento';
-import { crearCuentaDePrueba } from './semillas';
 
 /**
  * Registro de tablas de negocio. Cada tabla nueva se agrega aquí: aislamiento.test.ts le corre
@@ -15,11 +14,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     columnaEditable: 'nombre',
     sinBorrar: true,
   },
-  {
-    tabla: 'miembros',
-    conSede: false,
-    columnas: async () => ({ cuenta_id: await crearCuentaDePrueba() }),
-    columnaEditable: 'estado',
-    sinBorrar: true,
-  },
+  // Solo el dueño fundador entra por INSERT (registrar_pertenencia): la plantilla no puede insertar
+  // miembros a voluntad. La cubre aislamiento-miembros.test.ts.
+  { tabla: 'miembros', conSede: false, pruebaPropia: 'aislamiento-miembros.test.ts' },
 ];

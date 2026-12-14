@@ -65,7 +65,7 @@ export function validarEmpresaYSede(
     return fallo(
       error(
         'sede.habitaciones_invalidas',
-        `Escribe cuántas habitaciones tiene (de 1 a ${MAXIMO_HABITACIONES_SEDE})`,
+        'Escribe cuántas habitaciones tiene (de 1 a 5.000)',
       ),
     );
   }

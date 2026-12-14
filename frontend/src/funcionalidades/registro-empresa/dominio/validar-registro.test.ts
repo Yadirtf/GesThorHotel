@@ -49,9 +49,14 @@ describe('validarCampo', () => {
     ['empresa.razonSocial', 'H', 'Escribe la razón social como aparece en el RUT'],
     ['sede.nombre', ' ', 'Escribe el nombre con el que tus huéspedes conocen el hotel'],
     ['sede.ciudad', 'x'.repeat(81), 'Escribe la ciudad o municipio'],
-    ['sede.habitaciones', '0', 'Escribe cuántas habitaciones tiene (de 1 a 5000)'],
+    ['sede.habitaciones', '0', 'Escribe cuántas habitaciones tiene (de 1 a 5.000)'],
     ['dueno.nombre', 'A', 'Escribe tu nombre completo'],
-    ['dueno.correo', 'ana@hotel', 'Escribe un correo válido, como nombre@hotel.com'],
+    [
+      'dueno.correo',
+      'dueña@hotel.co',
+      'Escribe un correo válido y sin tildes, como nombre@hotel.com',
+    ],
+    ['dueno.correo', 'ana@hotel', 'Escribe un correo válido y sin tildes, como nombre@hotel.com'],
     ['dueno.contrasena', 'corta', 'Usa al menos 10 caracteres'],
     ['dueno.contrasena', 'x'.repeat(129), 'Usa como máximo 128 caracteres'],
   ] as const)('%s = "%s" → %s', (campo, valor, mensaje) => {
@@ -96,6 +101,14 @@ describe('verNit', () => {
 
   it('dice cuál es el dígito correcto si el escrito no corresponde', () => {
     expect(verNit('800.197.268-7')).toEqual({ estado: 'digito-incorrecto', esperado: 4 });
+  });
+
+  it('sospecha del dígito de verificación pegado sin guion', () => {
+    expect(verNit('9003739134')).toMatchObject({
+      estado: 'valido',
+      sinUltimoDigito: '900.373.913-4',
+    });
+    expect(verNit('9003739135')).not.toHaveProperty('sinUltimoDigito');
   });
 
   it('distingue vacío de incompleto', () => {

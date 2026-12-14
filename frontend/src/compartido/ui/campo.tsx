@@ -7,6 +7,8 @@ export interface PropiedadesCampo extends Omit<InputHTMLAttributes<HTMLInputElem
   readonly ayuda?: string;
   /** Mensaje de error ya validado; si existe, el campo queda marcado como inválido. */
   readonly error?: string | undefined;
+  /** Si la ayuda cambia mientras se escribe, el lector de pantalla la anuncia sin interrumpir. */
+  readonly ayudaViva?: boolean;
   /** Control junto al campo (por ejemplo, "Mostrar" en una contraseña). */
   readonly accesorio?: ReactNode;
 }
@@ -18,6 +20,7 @@ export interface PropiedadesCampo extends Omit<InputHTMLAttributes<HTMLInputElem
 export function Campo({
   etiqueta,
   ayuda,
+  ayudaViva = false,
   error,
   accesorio,
   className,
@@ -34,14 +37,14 @@ export function Campo({
         {etiqueta}
         {required ? <span className="text-texto-suave"> (obligatorio)</span> : null}
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <input
           id={id}
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={descritoPor || undefined}
           className={cn(
-            'min-h-(--altura-control) w-full min-w-0 flex-1 rounded-lg border bg-superficie px-3 text-(length:--texto-control) text-texto',
+            'min-h-(--altura-control) w-full min-w-0 flex-1 basis-48 rounded-lg border bg-superficie px-3 text-(length:--texto-control) text-texto',
             error ? 'border-2 border-peligro' : 'border-borde-control',
           )}
           {...resto}
@@ -49,7 +52,11 @@ export function Campo({
         {accesorio}
       </div>
       {ayuda ? (
-        <p id={idAyuda} className="text-sm text-texto-suave">
+        <p
+          id={idAyuda}
+          aria-live={ayudaViva ? 'polite' : undefined}
+          className="text-sm text-texto-suave"
+        >
           {ayuda}
         </p>
       ) : null}

@@ -36,6 +36,7 @@ export function SeccionHotel({ enlazar }: PropiedadesSeccion) {
       <Campo
         etiqueta="NIT de la empresa"
         ayuda={ayudaNit(verNit(nit.value))}
+        ayudaViva
         inputMode="numeric"
         autoComplete="off"
         {...obligatorio}

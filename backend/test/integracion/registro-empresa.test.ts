@@ -54,6 +54,13 @@ describe('registro de empresa en PostgreSQL', () => {
               (SELECT count(*)::int FROM plataforma.pertenencias WHERE cuenta_id = $3 AND empresa_id = $1) AS pertenencias`,
       [empresaId, sedeId, cuentaId, empresa.nit.base],
     );
+    expect(
+      await contar(
+        `SELECT count(*)::int AS n FROM plataforma.outbox
+          WHERE tipo = 'empresas.empresa-registrada' AND carga->>'cuentaId' = $1`,
+        cuentaId,
+      ),
+    ).toBe(1);
     expect(rows[0]).toEqual({
       empresas: 1,
       sedes: 1,
@@ -107,6 +114,22 @@ describe('registro de empresa en PostgreSQL', () => {
     ).rejects.toMatchObject({
       cause: { code: '42501' },
     });
+  });
+
+  it('una cuenta sin empresa no se confirma, aunque sea la del usuario del contexto', async () => {
+    const usuarioId = randomUUID();
+    const ctx = { ...contexto(randomUUID(), randomUUID()), usuarioId };
+    const correo = `suelta-${randomUUID()}@gesthor.test`;
+    await expect(
+      ejecutarEnEmpresa(app, ctx, (tx) =>
+        tx.execute(
+          sql`SELECT plataforma.crear_cuenta(${usuarioId}::uuid, ${correo}, 'Suelta', ${HASH_DE_PRUEBA})`,
+        ),
+      ),
+    ).rejects.toMatchObject({ cause: { code: '42501' } });
+    expect(
+      await contar('SELECT count(*)::int AS n FROM plataforma.cuentas WHERE correo = $1', correo),
+    ).toBe(0);
   });
 
   it('gesthor_app no lee las tablas de identidad', async () => {
