@@ -22,6 +22,7 @@ const configuracion: Configuracion = {
   version: 'prueba',
   secretosBorde: [],
   dsnSentry: undefined,
+  registroAbierto: false,
   proxyDelante: 'render',
 };
 

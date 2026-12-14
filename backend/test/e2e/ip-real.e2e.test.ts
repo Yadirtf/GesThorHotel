@@ -28,6 +28,7 @@ const configuracion: Configuracion = {
   proxyDelante: 'render',
   secretosBorde: [],
   dsnSentry: undefined,
+  registroAbierto: false,
 };
 
 type Servidor = Parameters<typeof request>[0];

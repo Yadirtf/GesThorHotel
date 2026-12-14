@@ -1,6 +1,7 @@
 import { afterAll, beforeAll } from 'vitest';
 import { conectarBasePrueba } from '../base-datos-prueba';
 import { probarAislamiento } from './probar-aislamiento';
+import { sembrarEmpresas } from './semillas';
 import { TABLAS_AISLADAS } from './tablas-aisladas';
 
 /**
@@ -30,6 +31,7 @@ const crearTabla = (nombre: string, conSede: boolean) => {
 };
 
 beforeAll(async () => {
+  await sembrarEmpresas();
   await admin.pool.query(
     `DROP TABLE IF EXISTS public.prueba_empresa, public.prueba_sede;
      ${crearTabla('prueba_empresa', false)} ${crearTabla('prueba_sede', true)}`,
@@ -41,6 +43,6 @@ afterAll(async () => {
   await admin.pool.end();
 });
 
-TABLAS_AISLADAS.forEach(probarAislamiento);
+TABLAS_AISLADAS.filter((t) => t.pruebaPropia === undefined).forEach(probarAislamiento);
 probarAislamiento({ tabla: 'prueba_empresa', conSede: false, columnas: { nombre: 'Huésped A' } });
 probarAislamiento({ tabla: 'prueba_sede', conSede: true, columnas: { nombre: 'Habitación 101' } });

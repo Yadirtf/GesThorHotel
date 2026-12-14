@@ -12,6 +12,14 @@ module.exports = [
     to: { path: 'node_modules/@sentry/' },
   },
   {
+    name: 'argon2-solo-en-identidad',
+    comment:
+      'Argon2 solo se usa en identidad/infraestructura/, detrás del puerto Hasheador (ADR-0012): nadie más calcula hashes de contraseñas.',
+    severity: 'error',
+    from: { pathNot: ['^src/modulos/identidad/infraestructura/'] },
+    to: { path: 'node_modules/@node-rs/argon2' },
+  },
+  {
     name: 'colas-solo-en-eventos',
     comment:
       'BullMQ y Redis solo se usan en infraestructura/eventos/, detrás del puerto ColaEventos (ADR-0009): los módulos publican eventos con registrarEventos, nunca encolan directo.',

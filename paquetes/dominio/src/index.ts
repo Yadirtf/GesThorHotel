@@ -18,3 +18,4 @@ export {
   repartirEnPartes,
   repartirProporcional,
 } from './dinero/reparto.js';
+export { type ErrorNit, Nit, digitoVerificacion } from './nit.js';

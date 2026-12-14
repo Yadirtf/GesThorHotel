@@ -92,6 +92,160 @@
           "salud"
         ]
       }
+    },
+    "/api/v1/empresas/registro": {
+      "post": {
+        "operationId": "RegistroController_registro_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "empresa": {
+                    "type": "object",
+                    "properties": {
+                      "nit": {
+                        "type": "string",
+                        "maxLength": 30
+                      },
+                      "razonSocial": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [
+                      "nit",
+                      "razonSocial"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "sede": {
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "ciudad": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "habitaciones": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5000
+                      }
+                    },
+                    "required": [
+                      "nombre",
+                      "ciudad",
+                      "habitaciones"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "dueno": {
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "correo": {
+                        "type": "string",
+                        "maxLength": 254
+                      },
+                      "contrasena": {
+                        "type": "string",
+                        "maxLength": 512
+                      }
+                    },
+                    "required": [
+                      "nombre",
+                      "correo",
+                      "contrasena"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "empresa",
+                  "sede",
+                  "dueno"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Empresa registrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistroEmpresaCreado"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Registro cerrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El NIT o el correo ya existen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "empresas"
+        ]
+      }
     }
   },
   "info": {
@@ -114,6 +268,15 @@
           },
           "mensaje": {
             "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "campos": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -186,6 +349,26 @@
           "version",
           "dependencias",
           "fecha"
+        ],
+        "additionalProperties": false
+      },
+      "RegistroEmpresaCreado": {
+        "type": "object",
+        "properties": {
+          "empresaId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "sedeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "empresaId",
+          "sedeId"
         ],
         "additionalProperties": false
       }

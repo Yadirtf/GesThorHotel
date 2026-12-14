@@ -39,7 +39,13 @@ export class FiltroErrores implements ExceptionFilter {
 
   private construirCuerpo(excepcion: unknown): CuerpoError {
     if (excepcion instanceof ExcepcionPublica) {
-      return { estado: excepcion.getStatus(), mensaje: excepcion.message };
+      const { codigo, campos } = excepcion.detalle;
+      return {
+        estado: excepcion.getStatus(),
+        mensaje: excepcion.message,
+        ...(codigo === undefined ? {} : { codigo }),
+        ...(campos === undefined ? {} : { campos: { ...campos } }),
+      };
     }
     if (excepcion instanceof HttpException) {
       const estado = excepcion.getStatus();

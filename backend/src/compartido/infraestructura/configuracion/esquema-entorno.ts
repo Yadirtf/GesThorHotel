@@ -45,6 +45,8 @@ export const esquemaEntorno = z
     // Firma HMAC de las peticiones de los Workers de borde. El anterior solo existe durante una rotación.
     SECRETO_BORDE: secretoBorde,
     SECRETO_BORDE_ANTERIOR: secretoBorde,
+    // Registro público de hoteles (#58). Por defecto: cerrado en producción y abierto en lo demás.
+    REGISTRO_ABIERTO: z.enum(['si', 'no']).optional(),
     SENTRY_DSN: z
       .url({ protocol: /^https$/ })
       .optional()

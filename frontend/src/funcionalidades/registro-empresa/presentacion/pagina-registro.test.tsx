@@ -1,0 +1,128 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import axe from 'axe-core';
+import { describe, expect, it, vi } from 'vitest';
+
+import { exito, fallo } from '@gesthor/dominio';
+
+import type { RegistrarEmpresa } from '../aplicacion/registrar-empresa';
+import { ProveedorRegistro } from './contexto-registro';
+import { PaginaRegistro } from './pagina-registro';
+
+function renderizar(registrar: RegistrarEmpresa) {
+  const usuario = userEvent.setup();
+  const vista = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ProveedorRegistro dependencias={{ registrarEmpresa: registrar }}>
+        <main>
+          <PaginaRegistro despuesDeRegistrar={<a href="/">Volver al inicio</a>} />
+        </main>
+      </ProveedorRegistro>
+    </QueryClientProvider>,
+  );
+  return { usuario, ...vista };
+}
+
+const campo = (nombre: RegExp | string) => screen.getByRole('textbox', { name: nombre });
+
+async function llenarTodo(usuario: ReturnType<typeof userEvent.setup>) {
+  await usuario.type(campo(/NIT de la empresa/), '800197268');
+  await usuario.type(campo(/Razón social/), 'Hotel Prueba S.A.S.');
+  await usuario.type(campo(/Nombre del hotel/), 'Hotel Prueba');
+  await usuario.type(campo(/Ciudad o municipio/), 'Medellín');
+  await usuario.type(campo(/Habitaciones/), '12');
+  await usuario.type(campo(/Tu nombre/), 'Ana Gómez');
+  await usuario.type(campo(/Correo/), 'ana@hotel.co');
+  await usuario.type(screen.getByLabelText(/^Contraseña/), 'una frase larga y mía');
+}
+
+describe('PaginaRegistro', () => {
+  it('muestra el dígito de verificación del NIT mientras se escribe', async () => {
+    const { usuario } = renderizar(vi.fn());
+    await usuario.type(campo(/NIT de la empresa/), '800197268');
+    expect(screen.getByText(/NIT 800\.197\.268-4/)).toBeInTheDocument();
+  });
+
+  it('al enviar vacío no llama a la API, resume los errores y enfoca el primer campo', async () => {
+    const registrar = vi.fn<RegistrarEmpresa>();
+    const { usuario } = renderizar(registrar);
+    await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
+
+    expect(registrar).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Faltan corregir 8 datos');
+    expect(campo(/NIT de la empresa/)).toHaveFocus();
+    expect(campo(/NIT de la empresa/)).toHaveAccessibleDescription(/Escribe el NIT de la empresa/);
+  });
+
+  it('desde el resumen lleva al campo con error', async () => {
+    const { usuario } = renderizar(vi.fn());
+    await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
+    await usuario.click(screen.getByRole('button', { name: 'Escribe tu nombre completo' }));
+    expect(campo(/Tu nombre/)).toHaveFocus();
+  });
+
+  it('registra y confirma con el correo para entrar', async () => {
+    const registrar = vi
+      .fn<RegistrarEmpresa>()
+      .mockResolvedValue(exito({ correo: 'ana@hotel.co', hotel: 'Hotel Prueba' }));
+    const { usuario } = renderizar(registrar);
+    await llenarTodo(usuario);
+    await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
+
+    const titulo = await screen.findByRole('heading', { name: /Hotel Prueba ya está/ });
+    expect(titulo).toHaveFocus();
+    expect(screen.getByText('ana@hotel.co')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toBeInTheDocument();
+  });
+
+  it('marca el NIT ya registrado y borra el error en cuanto se corrige', async () => {
+    const registrar = vi
+      .fn<RegistrarEmpresa>()
+      .mockResolvedValue(
+        fallo({ tipo: 'campos', campos: { 'empresa.nit': 'Ese NIT ya tiene una cuenta' } }),
+      );
+    const { usuario } = renderizar(registrar);
+    await llenarTodo(usuario);
+    await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
+
+    const nit = campo(/NIT de la empresa/);
+    expect(await screen.findAllByText('Ese NIT ya tiene una cuenta')).not.toHaveLength(0);
+    expect(nit).toHaveFocus();
+    await usuario.clear(nit);
+    await usuario.type(nit, '890903938');
+    expect(screen.queryByText('Ese NIT ya tiene una cuenta')).not.toBeInTheDocument();
+  });
+
+  it('si el registro está cerrado lo dice y conserva lo escrito', async () => {
+    const { usuario } = renderizar(
+      vi.fn<RegistrarEmpresa>().mockResolvedValue(fallo({ tipo: 'cerrado' })),
+    );
+    await llenarTodo(usuario);
+    await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('todavía no está abierto');
+    expect(campo(/Razón social/)).toHaveValue('Hotel Prueba S.A.S.');
+  });
+
+  it('permite ver la contraseña sin enviar el formulario', async () => {
+    const registrar = vi.fn<RegistrarEmpresa>();
+    const { usuario } = renderizar(registrar);
+    const contrasena = screen.getByLabelText(/^Contraseña/);
+    expect(contrasena).toHaveAttribute('type', 'password');
+    await usuario.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+    expect(contrasena).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Ocultar contraseña' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(registrar).not.toHaveBeenCalled();
+  });
+
+  it('no tiene violaciones de accesibilidad con errores a la vista (axe)', async () => {
+    const { usuario, container } = renderizar(vi.fn());
+    await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
+    const resultado = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
+    expect(resultado.violations.map((v) => v.id)).toEqual([]);
+  });
+});

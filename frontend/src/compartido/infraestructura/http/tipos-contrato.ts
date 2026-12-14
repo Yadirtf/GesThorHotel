@@ -56,6 +56,33 @@ export type RespuestaGetDe<P extends Rutas, R extends RutaGetDe<P>, E extends nu
       : never
     : never;
 
+/** Rutas que aceptan POST. */
+export type RutaPostDe<P extends Rutas> = {
+  [R in keyof P]: P[R] extends { post: object } ? R & string : never;
+}[keyof P];
+
+type OperacionPost<P extends Rutas, R extends RutaPostDe<P>> = P[R] extends { post: infer O }
+  ? O
+  : never;
+
+/** Cuerpo JSON que el contrato pide para una ruta POST. */
+export type CuerpoPostDe<P extends Rutas, R extends RutaPostDe<P>> =
+  OperacionPost<P, R> extends {
+    requestBody: { content: { 'application/json': infer Cuerpo } };
+  }
+    ? Cuerpo
+    : never;
+
+/** Cuerpo JSON que el contrato promete para una ruta POST y un estado HTTP; never si no existe. */
+export type RespuestaPostDe<P extends Rutas, R extends RutaPostDe<P>, E extends number = 201> =
+  OperacionPost<P, R> extends { responses: infer Respuestas }
+    ? E extends keyof Respuestas
+      ? Respuestas[E] extends { content: { 'application/json': infer Cuerpo } }
+        ? Cuerpo
+        : never
+      : never
+    : never;
+
 /**
  * Igualdad exacta de tipos (no solo asignabilidad en un sentido). Compara dos funciones genéricas:
  * TypeScript solo las da por iguales si A y B son idénticos.

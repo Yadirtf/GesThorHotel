@@ -9,15 +9,29 @@ import { conectarBasePrueba } from '../base-datos-prueba';
 const admin = conectarBasePrueba();
 afterAll(() => admin.pool.end());
 
-const ROLES = ['gesthor_app', 'gesthor_worker', 'gesthor_lectura'];
+const ROLES = ['gesthor_app', 'gesthor_worker', 'gesthor_lectura', 'gesthor_identidad'];
 
 const PERMISOS_ESPERADOS = [
+  // gesthor_app solo crea la cuenta del registro, por la función de gesthor_identidad (#58, ADR-0012).
+  ['gesthor_app', 'crear_cuenta', 'EXECUTE'],
   // gesthor_app solo escribe eventos (#54): la empresa y el estado los fija la base.
   ['gesthor_app', 'outbox.carga', 'INSERT'],
   ['gesthor_app', 'outbox.ocurrido_en', 'INSERT'],
   ['gesthor_app', 'outbox.tipo', 'INSERT'],
   ['gesthor_app', 'outbox.version', 'INSERT'],
   ['gesthor_app', 'plataforma', 'USAGE'],
+  // gesthor_identidad: solo lo que necesitan sus funciones definer, de las que es dueño (#58, ADR-0012).
+  ['gesthor_identidad', 'crear_cuenta', 'EXECUTE'],
+  ['gesthor_identidad', 'cuentas.correo', 'INSERT'],
+  ['gesthor_identidad', 'cuentas.hash', 'INSERT'],
+  ['gesthor_identidad', 'cuentas.id', 'INSERT'],
+  ['gesthor_identidad', 'cuentas.nombre', 'INSERT'],
+  ['gesthor_identidad', 'nits_registrados.empresa_id', 'INSERT'],
+  ['gesthor_identidad', 'nits_registrados.nit', 'INSERT'],
+  ['gesthor_identidad', 'pertenencias', 'INSERT'],
+  ['gesthor_identidad', 'plataforma', 'USAGE'],
+  ['gesthor_identidad', 'registrar_pertenencia', 'EXECUTE'],
+  ['gesthor_identidad', 'reservar_nit', 'EXECUTE'],
   // gesthor_worker publica eventos, crea y cierra entregas y registra intentos (#54).
   ['gesthor_worker', 'entregas', 'INSERT'],
   ['gesthor_worker', 'entregas', 'SELECT'],

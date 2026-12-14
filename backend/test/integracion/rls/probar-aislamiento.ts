@@ -9,26 +9,46 @@ export interface TablaAislada {
   readonly tabla: string;
   /** true si la tabla es de sede (tiene sede_id). */
   readonly conSede: boolean;
-  /** Columnas obligatorias además de empresa_id y sede_id, con valores válidos. */
-  readonly columnas?: Readonly<Record<string, unknown>>;
+  /**
+   * Columnas obligatorias además de empresa_id y sede_id, con valores válidos. Una función sirve cuando
+   * cada fila necesita valores propios (p. ej. una cuenta distinta por un índice único).
+   */
+  readonly columnas?: Readonly<Record<string, unknown>> | (() => Promise<Record<string, unknown>>);
+  /** true si gesthor_app no tiene DELETE: la fila se desactiva, nunca se borra. */
+  readonly sinBorrar?: boolean;
+  /** Columna que gesthor_app puede actualizar, para probar que otra empresa no la cambia. */
+  readonly columnaEditable?: string;
+  /**
+   * Archivo con la prueba de aislamiento propia de una tabla que esta plantilla no puede cubrir (p. ej.
+   * una fila por empresa). aislamiento.test.ts la salta; la prueba propia cubre los mismos casos.
+   */
+  readonly pruebaPropia?: string;
 }
 
 /**
  * Prueba obligatoria por tabla de negocio (ADR-0005, sección 6): otra empresa no puede leer, insertar,
  * actualizar ni borrar; sin contexto no se ve nada; y en tablas de sede, una sede no ve las demás.
  */
-export function probarAislamiento({ tabla, conSede, columnas = {} }: TablaAislada): void {
+export function probarAislamiento({
+  tabla,
+  conSede,
+  columnas = {},
+  columnaEditable = 'empresa_id',
+  sinBorrar = false,
+}: TablaAislada): void {
   const app = conectarComoApp();
   afterAll(() => app.pool.end());
 
   const t = sql.identifier(tabla);
+  const editable = sql.identifier(columnaEditable);
   const enA = contexto(IDS.empresaA, IDS.sedeA1);
   const enA2 = contexto(IDS.empresaA, IDS.sedeA2, [IDS.sedeA2]);
   const duenoA = contexto(IDS.empresaA, IDS.sedeA1, [IDS.sedeA1, IDS.sedeA2]);
   const enB = contexto(IDS.empresaB, IDS.sedeB1);
 
-  const insertar = (empresa: string, sede: string): SQL => {
-    const valores: Record<string, unknown> = { empresa_id: empresa, ...columnas };
+  const insertar = async (empresa: string, sede: string): Promise<SQL> => {
+    const propias = typeof columnas === 'function' ? await columnas() : columnas;
+    const valores: Record<string, unknown> = { empresa_id: empresa, ...propias };
     if (conSede) valores.sede_id = sede;
     const nombres = sql.join(
       Object.keys(valores).map((c) => sql.identifier(c)),
@@ -42,7 +62,7 @@ export function probarAislamiento({ tabla, conSede, columnas = {} }: TablaAislad
   };
   const crear = (ctx: typeof enA, sede: string) =>
     ejecutarEnEmpresa(app, ctx, async (tx: Transaccion) => {
-      const { rows } = await tx.execute<{ id: string }>(insertar(ctx.empresaId, sede));
+      const { rows } = await tx.execute<{ id: string }>(await insertar(ctx.empresaId, sede));
       return rows[0]!.id;
     });
   const contar = (ctx: typeof enA, id: string) =>
@@ -65,15 +85,17 @@ export function probarAislamiento({ tabla, conSede, columnas = {} }: TablaAislad
     it('otra empresa no puede actualizar ni borrar filas ajenas', async () => {
       const id = await crear(enA, IDS.sedeA1);
       expect(
-        await afectar(enB, sql`UPDATE ${t} SET empresa_id = empresa_id WHERE id = ${id}`),
+        await afectar(enB, sql`UPDATE ${t} SET ${editable} = ${editable} WHERE id = ${id}`),
       ).toBe(0);
-      expect(await afectar(enB, sql`DELETE FROM ${t} WHERE id = ${id}`)).toBe(0);
+      const borrar = afectar(enB, sql`DELETE FROM ${t} WHERE id = ${id}`);
+      if (sinBorrar) await expect(borrar).rejects.toMatchObject({ cause: { code: '42501' } });
+      else expect(await borrar).toBe(0);
       expect(await contar(enA, id)).toBe(1);
     });
 
     it('nadie inserta ni mueve filas a nombre de otra empresa', async () => {
-      const ajena = ejecutarEnEmpresa(app, enB, (tx) =>
-        tx.execute(insertar(IDS.empresaA, IDS.sedeA1)),
+      const ajena = ejecutarEnEmpresa(app, enB, async (tx) =>
+        tx.execute(await insertar(IDS.empresaA, IDS.sedeA1)),
       );
       await expect(ajena).rejects.toMatchObject({ cause: { code: '42501' } });
       const id = await crear(enA, IDS.sedeA1);
@@ -88,15 +110,16 @@ export function probarAislamiento({ tabla, conSede, columnas = {} }: TablaAislad
         [id],
       );
       expect(rows[0]!.n).toBe(0);
-      await expect(app.db.execute(insertar(IDS.empresaA, IDS.sedeA1))).rejects.toMatchObject({
+      const sinContexto = await insertar(IDS.empresaA, IDS.sedeA1);
+      await expect(app.db.execute(sinContexto)).rejects.toMatchObject({
         cause: { code: '42501' },
       });
     });
 
     it('en solo lectura la base rechaza escribir', async () => {
       const lectura = contexto(IDS.empresaA, IDS.sedeA1, [IDS.sedeA1], true);
-      const intento = ejecutarEnEmpresa(app, lectura, (tx) =>
-        tx.execute(insertar(IDS.empresaA, IDS.sedeA1)),
+      const intento = ejecutarEnEmpresa(app, lectura, async (tx) =>
+        tx.execute(await insertar(IDS.empresaA, IDS.sedeA1)),
       );
       await expect(intento).rejects.toMatchObject({ cause: { code: '25006' } });
     });
@@ -110,8 +133,8 @@ export function probarAislamiento({ tabla, conSede, columnas = {} }: TablaAislad
     });
 
     it('solo se escribe en la sede activa, aunque se vean varias', async () => {
-      const otraSede = ejecutarEnEmpresa(app, duenoA, (tx) =>
-        tx.execute(insertar(IDS.empresaA, IDS.sedeA2)),
+      const otraSede = ejecutarEnEmpresa(app, duenoA, async (tx) =>
+        tx.execute(await insertar(IDS.empresaA, IDS.sedeA2)),
       );
       await expect(otraSede).rejects.toMatchObject({ cause: { code: '42501' } });
     });
