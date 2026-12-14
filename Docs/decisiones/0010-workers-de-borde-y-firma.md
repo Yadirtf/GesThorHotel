@@ -28,40 +28,65 @@ sepa que una petición viene de un Worker nuestro y no de cualquiera en Internet
 | **1** | **`paquetes/firma-borde` (formato y verificación, sin plataforma) + `workers/compartido` (Hono)** | **Núcleo y Workers firman y verifican con el mismo código; el núcleo no carga Hono** | **Dos paquetes** |
 | 2 | Todo en `workers/compartido` | Uno solo | El backend tendría que importar Hono o duplicar la firma |
 
+**Qué llave usa cada Worker**
+
+| | Opción | A favor | En contra |
+| --- | --- | --- | --- |
+| I | Un secreto único compartido por todos | Simple | Si cae un Worker (p. ej. notificaciones) puede firmar como el de cobros; el núcleo no sabe quién llama |
+| **II** | **Llave propia por Worker derivada de un maestro que solo tiene el núcleo, con emisor y destino firmados** | **Un Worker caído solo firma como sí mismo; cada ruta dice qué Workers acepta; sin secretos que crear a mano** | **El nombre del servicio es parte del contrato** |
+
 ## Decisión
 
-A y 1.
+A, 1 y II.
 
-**Formato.** Cabecera `x-gesthor-firma: t=<segundos>,n=<nonce>,v1=<hex>`. `v1` es HMAC-SHA256 del texto
-`v1⏎t⏎nonce⏎MÉTODO⏎ruta?query⏎sha256(cuerpo crudo)`; ningún campo admite saltos de línea, así que dos
-peticiones distintas nunca dan el mismo texto. Se verifica con `crypto.subtle.verify` (tiempo constante),
-dentro de ±5 minutos, y el nonce se registra para rechazar la repetición. Secretos de al menos 32 bytes;
-durante una rotación se aceptan el vigente y el anterior (`SECRETO_BORDE`, `SECRETO_BORDE_ANTERIOR`).
-Al cliente solo se le responde 401; el motivo queda en el registro. Sin secreto configurado se rechaza todo.
+**Formato.** Cabecera `x-gesthor-firma: k=<emisor>,t=<segundos>,n=<nonce>,v1=<hex>`. `v1` es HMAC-SHA256 del
+texto `v1⏎emisor⏎destino⏎t⏎nonce⏎MÉTODO⏎ruta?query⏎sha256(cuerpo crudo)`; ningún campo admite saltos de
+línea, así que dos peticiones distintas nunca dan el mismo texto, y emisor y destino atan la firma a una
+dirección. Las rutas con `//`, `\`, `.`, `..` o `#` se rechazan: `new URL` o un proxy las reescribirían. Se
+verifica con `crypto.subtle.verify` (tiempo constante), dentro de ±5 minutos, y el par emisor-nonce se
+registra para rechazar la repetición. Al cliente solo se le responde 401; el motivo queda en el registro.
 
-**Núcleo.** `FirmaBordeGuard` (`compartido/presentacion/seguridad/`) protege las rutas para el borde con
-`@UseGuards`. La API guarda el cuerpo crudo (`rawBody`) para verificar POST. Los nonces viven en memoria
-(`BordeModule`) porque la API corre en una instancia; al escalar se cambia por Redis detrás del mismo puerto.
-Las rutas del borde quedan fuera del contrato público (`@ApiExcludeEndpoint`).
+**Llaves.** El núcleo guarda el maestro (`SECRETO_BORDE`, 32 bytes o más; `SECRETO_BORDE_ANTERIOR` durante
+una rotación). La llave de un Worker es `HMAC-SHA256(maestro, "gesthor-borde-v1:<servicio>")`
+(`derivarLlaveDeServicio`) y es lo único que el Worker recibe. El nombre del servicio es el de su carpeta en
+`workers/` y la constante `SERVICIO` de su `composicion.ts`.
 
-**Workers.** Cada uno en `workers/<nombre>/` con `dominio/`, `aplicacion/`, `infraestructura/`,
-`presentacion/`, `composicion.ts` e `index.ts`; las reglas están en `workers/compartido/dependency-cruiser.cjs`
-y se prueban con fixtures. `@gesthor/borde` da la app Hono base (cabeceras estrictas, id de petición, límite
-de cuerpo, errores JSON sin detalles), el cliente firmado (sin redirecciones, 5 s) y `exigirFirma` para el
-sentido núcleo → Worker. Los Workers no usan `nodejs_compat`. El de ejemplo, `salud-borde`, expone `/salud`
-sin tocar el núcleo y cada 10 minutos comprueba con una petición firmada `GET /api/v1/salud/borde`; si falla,
-lo registra como error para que Workers Observability alerte.
+**Núcleo.** Una ruta para el borde lleva `@SoloBorde('<servicio>', ...)`: exige la firma con `FirmaBordeGuard`
+(sin emisores declarados o sin maestro rechaza todo) y la saca del contrato público. La API guarda el cuerpo
+crudo (`rawBody`) para verificar POST. Los nonces viven en memoria (`BordeModule`) porque la API corre en
+una instancia; al escalar, o para cubrir el reinicio, se cambia por Redis (`SET NX EX`) detrás del puerto.
 
-**Despliegue.** El CI corre lint, capas, tipos, pruebas y un bundle sin publicar. Render es la fuente de
-verdad del secreto: la primera vez, el flujo Despliegue crea `SECRETO_BORDE` en la API con 32 bytes
-aleatorios. Después de la API, publica cada `workers/*/wrangler.jsonc` con `NUCLEO_URL = API_URL` y le
-copia ese valor como `SECRETO_NUCLEO` por stdin. Nadie tiene que generar ni copiar secretos a mano.
+**Datos de negocio.** Una ruta del borde que lea o escriba datos de una empresa recibe `empresa_id` (y
+`sede_id`) dentro del cuerpo firmado, el núcleo valida que existe y abre la transacción con
+`ejecutarEnEmpresa`, igual que una petición de usuario, con su prueba de aislamiento. Nunca con
+`gesthor_worker`.
+
+**Workers.** Cada uno en `workers/<servicio>/` con `dominio/`, `aplicacion/`, `infraestructura/`,
+`presentacion/`, `composicion.ts` e `index.ts`. Las reglas están en `workers/compartido/dependency-cruiser.cjs`,
+se prueban con fixtures en `workers/compartido/test/arquitectura/` y el CI las corre en cada carpeta que
+tenga `wrangler.jsonc`. `@gesthor/borde` da la app Hono base (cabeceras estrictas, id de petición, límite de
+cuerpo, errores JSON sin detalles) y el cliente firmado, que firma la URL ya normalizada, nunca sale del
+origen del núcleo, no sigue redirecciones y corta a los 5 s. Hono es dependencia par para que haya una sola
+copia. Los Workers no usan `nodejs_compat`. El sentido núcleo → Worker se agregará con su primer uso y con
+un registro de nonces en Durable Objects: la memoria de un isolate no impide repeticiones.
+
+El Worker de ejemplo, `salud-borde`, expone `/salud` sin tocar el núcleo y cada 10 minutos comprueba con una
+petición firmada `GET /api/v1/salud/borde`; si falla, lo registra como error para que Workers Observability
+alerte.
+
+**Despliegue.** El CI corre lint, capas, tipos, pruebas y un bundle sin publicar. La primera vez, el flujo
+Despliegue crea el maestro en Render. Después de la API, deriva la llave de cada `workers/<servicio>/` y lo
+publica con `NUCLEO_URL = API_URL` y `SECRETO_NUCLEO` en el mismo despliegue (`--secrets-file`, archivo 600),
+sin que wrangler vea la llave de Render ni el maestro. Rechaza un `wrangler.jsonc` con `build` propio.
+Nadie tiene que generar ni copiar secretos a mano.
 
 ## Consecuencias
 
-- El job de Workers necesita `RENDER_API_KEY` para leer el secreto: la llave de Render ya da control
-  total del servicio, así que no amplía lo que un atacante con ella podría hacer.
-- Rotar: en Render copiar el actual a `SECRETO_BORDE_ANTERIOR`, poner uno nuevo en `SECRETO_BORDE`,
-  desplegar y luego borrar el anterior.
+- El job de Workers lee el maestro con `RENDER_API_KEY`; la llave de Render ya da control total del
+  servicio, así que no amplía lo que un atacante con ella podría hacer.
+- Rotar: en Render copiar el actual a `SECRETO_BORDE_ANTERIOR`, poner uno nuevo en `SECRETO_BORDE` y
+  desplegar; los Workers reciben su llave nueva y mientras tanto la vieja sigue valiendo. Después borrar el
+  anterior.
+- Renombrar la carpeta de un Worker cambia su llave y su identidad: hay que actualizar sus `@SoloBorde`.
 - Los webhooks de terceros (Wompi, CONTA) no usan esta firma: verifican la del proveedor en su Worker.
 - Un Worker nuevo copia la estructura de `salud-borde` y hereda reglas, CI y despliegue sin tocar flujos.

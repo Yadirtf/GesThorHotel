@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = resolve(AQUI, 'fixtures');
 const CLI = resolve(AQUI, '../../node_modules/dependency-cruiser/bin/dependency-cruiser.mjs');
-const CONFIGURACION = resolve(AQUI, '../../../compartido/dependency-cruiser.cjs');
+const CONFIGURACION = resolve(AQUI, '../../dependency-cruiser.cjs');
 
 interface Violacion {
   readonly regla: string;

@@ -318,9 +318,6 @@ importers:
       '@gesthor/firma-borde':
         specifier: workspace:*
         version: link:../../paquetes/firma-borde
-      hono:
-        specifier: 5.0.2
-        version: 5.0.2
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 5.20261210.1
@@ -331,12 +328,18 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
+      dependency-cruiser:
+        specifier: ^18.9.0
+        version: 18.9.0
       eslint:
         specifier: ^10.16.0
         version: 10.16.0(jiti@2.7.0)
       globals:
         specifier: ^17.15.0
         version: 17.15.0
+      hono:
+        specifier: 5.0.2
+        version: 5.0.2
       typescript:
         specifier: ~6.0.3
         version: 6.0.3

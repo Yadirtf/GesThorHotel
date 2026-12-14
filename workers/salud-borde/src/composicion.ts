@@ -17,7 +17,10 @@ export interface Entorno {
   readonly SECRETO_NUCLEO?: string;
 }
 
-const registro = crearRegistroConsola('salud-borde');
+/** Nombre de este Worker: identifica sus registros y va firmado en cada petición al núcleo. */
+export const SERVICIO = 'salud-borde';
+
+const registro = crearRegistroConsola(SERVICIO);
 
 /** La app HTTP no depende de la configuración: siempre arranca. */
 export const crearApp = (): Hono => registrarRutas(crearAppBase(registro));
@@ -42,6 +45,7 @@ export function crearVigilancia(
   const cliente = crearClienteFirmado({
     origen: origen.valor,
     secreto: secreto.valor,
+    emisor: SERVICIO,
     fetch: fetchNucleo,
   });
   return new VigilarNucleo(new SondaNucleoFirmada(cliente), new AvisosEnRegistro(registro), {

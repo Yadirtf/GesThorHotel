@@ -87,8 +87,9 @@ no guarda en disco: si se reinicia, el reconciliador vuelve a encolar lo perdido
 ## 5c. Workers de borde (ADR-0010)
 
 No hay que configurar nada nuevo. La primera vez, el flujo Despliegue crea en Render la variable
-`SECRETO_BORDE` (32 bytes aleatorios) y despliega la API con ella. Después publica cada
-`workers/*/wrangler.jsonc` con `NUCLEO_URL = API_URL` y le copia ese valor como secreto `SECRETO_NUCLEO`.
+`SECRETO_BORDE` (32 bytes aleatorios), el maestro, y despliega la API con ella. Después publica cada
+`workers/<servicio>/wrangler.jsonc` con `NUCLEO_URL = API_URL` y su llave propia, derivada del maestro, como
+secreto `SECRETO_NUCLEO`. Ningún Worker recibe el maestro.
 Usa el mismo token de Cloudflare del frontend (Workers Scripts: Edit).
 
 El Worker `gesthor-salud-borde` comprueba cada 10 minutos el canal firmado. Si los secretos no coinciden,

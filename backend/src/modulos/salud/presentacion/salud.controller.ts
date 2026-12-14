@@ -1,14 +1,9 @@
-import { Controller, Get, HttpStatus, Res, UseGuards } from '@nestjs/common';
-import {
-  ApiExcludeEndpoint,
-  ApiOkResponse,
-  ApiServiceUnavailableResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
+import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
-import { FirmaBordeGuard } from '../../../compartido/presentacion/seguridad/firma-borde.guard';
+import { SoloBorde } from '../../../compartido/presentacion/seguridad/solo-borde.decorador';
 import { ConsultarSalud } from '../aplicacion/consultar-salud';
 import {
   type RespuestaSalud,
@@ -37,8 +32,7 @@ export class SaludController {
    * El Worker salud-borde la llama cada 10 minutos para detectar secretos desalineados (ADR-0010).
    * Fuera del contrato público: el frontend nunca la usa.
    */
-  @UseGuards(FirmaBordeGuard)
-  @ApiExcludeEndpoint()
+  @SoloBorde('salud-borde')
   @Get('borde')
   borde(): RespuestaVivo {
     return { estado: 'ok' };

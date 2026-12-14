@@ -1,34 +1,27 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { firmarPeticion, verificarPeticion, type PeticionFirmable } from '../src/index.js';
+import { firmarPeticion, type PeticionFirmable, verificarPeticion } from '../src/index.js';
 
-const SECRETO = 'a'.repeat(32) + '-secreto-de-prueba';
-const OTRO = 'b'.repeat(40);
-const AHORA = 1_765_000_000;
-const PETICION: PeticionFirmable = {
-  metodo: 'POST',
-  ruta: '/api/v1/borde/x?y=1',
-  cuerpo: '{"a":1}',
-};
-
-async function firmar(peticion = PETICION, secreto = SECRETO, ahora = AHORA, nonce?: string) {
-  const r = await firmarPeticion(peticion, nonce ? { secreto, ahora, nonce } : { secreto, ahora });
-  if (!r.ok) throw new Error(r.error);
-  return r.valor;
-}
+import { AHORA, firmar, llaves, OTRO, PETICION, SECRETO, SOBRE } from './comun.js';
 
 describe('firmarPeticion y verificarPeticion', () => {
   it('una firma recién hecha se verifica y devuelve nonce y vencimiento', async () => {
     const cabecera = await firmar(PETICION, SECRETO, AHORA, 'nonce-de-prueba-0001');
-    expect(cabecera).toMatch(/^t=1765000000,n=nonce-de-prueba-0001,v1=[0-9a-f]{64}$/);
+    expect(cabecera).toMatch(/^k=salud-borde,t=1765000000,n=nonce-de-prueba-0001,v1=[0-9a-f]{64}$/);
     const r = await verificarPeticion(PETICION, {
-      secretos: [SECRETO],
+      destino: 'nucleo',
+      llavesDe: llaves(SECRETO),
       cabecera,
       ahora: AHORA + 10,
     });
     expect(r).toEqual({
       ok: true,
-      valor: { nonce: 'nonce-de-prueba-0001', marcaTiempo: AHORA, venceEn: AHORA + 300 },
+      valor: {
+        emisor: 'salud-borde',
+        nonce: 'nonce-de-prueba-0001',
+        marcaTiempo: AHORA,
+        venceEn: AHORA + 300,
+      },
     });
   });
 
@@ -36,14 +29,22 @@ describe('firmarPeticion y verificarPeticion', () => {
     const cabecera = await firmar();
     const enBytes = { ...PETICION, cuerpo: new TextEncoder().encode('{"a":1}') };
     expect(
-      (await verificarPeticion(enBytes, { secretos: [SECRETO], cabecera, ahora: AHORA })).ok,
+      (
+        await verificarPeticion(enBytes, {
+          destino: 'nucleo',
+          llavesDe: llaves(SECRETO),
+          cabecera,
+          ahora: AHORA,
+        })
+      ).ok,
     ).toBe(true);
   });
 
   it('acepta el secreto anterior durante una rotación', async () => {
     const cabecera = await firmar(PETICION, OTRO);
     const r = await verificarPeticion(PETICION, {
-      secretos: [SECRETO, OTRO],
+      destino: 'nucleo',
+      llavesDe: llaves(SECRETO, OTRO),
       cabecera,
       ahora: AHORA,
     });
@@ -57,13 +58,23 @@ describe('firmarPeticion y verificarPeticion', () => {
     ['sin cuerpo', { metodo: 'POST', ruta: PETICION.ruta }],
   ])('rechaza la firma si cambia %s', async (_, alterada: PeticionFirmable) => {
     const cabecera = await firmar();
-    const r = await verificarPeticion(alterada, { secretos: [SECRETO], cabecera, ahora: AHORA });
+    const r = await verificarPeticion(alterada, {
+      destino: 'nucleo',
+      llavesDe: llaves(SECRETO),
+      cabecera,
+      ahora: AHORA,
+    });
     expect(r).toEqual({ ok: false, error: 'firma-invalida' });
   });
 
   it('rechaza con otro secreto', async () => {
     const cabecera = await firmar(PETICION, OTRO);
-    const r = await verificarPeticion(PETICION, { secretos: [SECRETO], cabecera, ahora: AHORA });
+    const r = await verificarPeticion(PETICION, {
+      destino: 'nucleo',
+      llavesDe: llaves(SECRETO),
+      cabecera,
+      ahora: AHORA,
+    });
     expect(r).toEqual({ ok: false, error: 'firma-invalida' });
   });
 
@@ -74,7 +85,12 @@ describe('firmarPeticion y verificarPeticion', () => {
     [AHORA - 300, null],
   ])('ventana de 5 minutos: verificar en %i', async (ahora, error) => {
     const cabecera = await firmar();
-    const r = await verificarPeticion(PETICION, { secretos: [SECRETO], cabecera, ahora });
+    const r = await verificarPeticion(PETICION, {
+      destino: 'nucleo',
+      llavesDe: llaves(SECRETO),
+      cabecera,
+      ahora,
+    });
     expect(r.ok ? null : r.error).toBe(error);
   });
 
@@ -82,58 +98,77 @@ describe('firmarPeticion y verificarPeticion', () => {
     [undefined, 'sin-firma'],
     ['', 'sin-firma'],
     ['v1=abc', 'formato-invalido'],
-    ['t=1,n=corto,v1=' + '0'.repeat(64), 'formato-invalido'],
-    [`t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'A'.repeat(64)}`, 'formato-invalido'],
-    [`t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'0'.repeat(64)},extra=1`, 'formato-invalido'],
-    [`t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'0'.repeat(64)}`, 'firma-invalida'],
+    ['k=salud-borde,t=1,n=corto,v1=' + '0'.repeat(64), 'formato-invalido'],
+    [`t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'0'.repeat(64)}`, 'formato-invalido'],
+    [`k=Salud,t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'0'.repeat(64)}`, 'formato-invalido'],
+    [
+      `k=salud-borde,t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'A'.repeat(64)}`,
+      'formato-invalido',
+    ],
+    [
+      `k=salud-borde,t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'0'.repeat(64)},extra=1`,
+      'formato-invalido',
+    ],
+    [
+      `k=salud-borde,t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'0'.repeat(64)}`,
+      'firma-invalida',
+    ],
+    [
+      `k=cobros,t=${String(AHORA)},n=nonce-de-prueba-0001,v1=${'0'.repeat(64)}`,
+      'emisor-no-permitido',
+    ],
   ])('rechaza la cabecera %j', async (cabecera, error) => {
-    const r = await verificarPeticion(PETICION, { secretos: [SECRETO], cabecera, ahora: AHORA });
-    expect(r).toEqual({ ok: false, error });
-  });
-
-  it('sin un secreto fuerte configurado, rechaza todo', async () => {
-    const cabecera = await firmar();
     const r = await verificarPeticion(PETICION, {
-      secretos: ['corto', ''],
+      destino: 'nucleo',
+      llavesDe: llaves(SECRETO),
       cabecera,
       ahora: AHORA,
     });
-    expect(r).toEqual({ ok: false, error: 'sin-secreto' });
+    expect(r).toEqual({ ok: false, error });
   });
 
-  it.each([
-    [{ ...PETICION, metodo: 'post' }, 'metodo-invalido'],
-    [{ ...PETICION, ruta: 'api/v1' }, 'ruta-invalida'],
-    [{ ...PETICION, ruta: '/a\nPOST' }, 'ruta-invalida'],
-    [{ ...PETICION, ruta: '/a b' }, 'ruta-invalida'],
-    [{ ...PETICION, cuerpo: 'x'.repeat(1_048_577) }, 'cuerpo-demasiado-grande'],
-  ])('no firma peticiones mal formadas (%#)', async (peticion: PeticionFirmable, error) => {
-    expect(await firmarPeticion(peticion, { secreto: SECRETO, ahora: AHORA })).toEqual({
-      ok: false,
-      error,
+  it('sin una llave fuerte para el emisor, rechaza todo', async () => {
+    const cabecera = await firmar();
+    const r = await verificarPeticion(PETICION, {
+      destino: 'nucleo',
+      llavesDe: llaves('corto', ''),
+      cabecera,
+      ahora: AHORA,
     });
+    expect(r).toEqual({ ok: false, error: 'emisor-no-permitido' });
   });
 
   it('no verifica peticiones mal formadas aunque la cabecera parezca válida', async () => {
     const cabecera = await firmar();
     const r = await verificarPeticion(
       { ...PETICION, ruta: '/a\nb' },
-      { secretos: [SECRETO], cabecera, ahora: AHORA },
+      { destino: 'nucleo', llavesDe: llaves(SECRETO), cabecera, ahora: AHORA },
     );
     expect(r).toEqual({ ok: false, error: 'peticion-invalida' });
   });
 
   it('no firma con un secreto débil ni con un nonce inválido', async () => {
-    expect(await firmarPeticion(PETICION, { secreto: 'corto', ahora: AHORA })).toEqual({
+    expect(await firmarPeticion(PETICION, { ...SOBRE, secreto: 'corto', ahora: AHORA })).toEqual({
       ok: false,
       error: 'secreto-debil',
     });
     expect(
-      await firmarPeticion(PETICION, { secreto: SECRETO, ahora: AHORA, nonce: 'a,b' }),
+      await firmarPeticion(PETICION, { ...SOBRE, secreto: SECRETO, ahora: AHORA, nonce: 'a,b' }),
     ).toEqual({
       ok: false,
       error: 'nonce-invalido',
     });
+    for (const servicios of [
+      { emisor: 'X', destino: 'nucleo' },
+      { emisor: 'salud-borde', destino: '' },
+    ]) {
+      expect(
+        await firmarPeticion(PETICION, { ...servicios, secreto: SECRETO, ahora: AHORA }),
+      ).toEqual({
+        ok: false,
+        error: 'servicio-invalido',
+      });
+    }
   });
 
   it('cada firma usa un nonce distinto por defecto', async () => {
@@ -150,7 +185,8 @@ describe('firmarPeticion y verificarPeticion', () => {
           const peticion = { metodo: 'POST', ruta: '/w', cuerpo };
           const cabecera = await firmar(peticion);
           const ok = await verificarPeticion(peticion, {
-            secretos: [SECRETO],
+            destino: 'nucleo',
+            llavesDe: llaves(SECRETO),
             cabecera,
             ahora: AHORA,
           });
@@ -159,7 +195,7 @@ describe('firmarPeticion y verificarPeticion', () => {
           alterado[pos] = (alterado[pos] ?? 0) ^ 0xff;
           const mal = await verificarPeticion(
             { ...peticion, cuerpo: alterado },
-            { secretos: [SECRETO], cabecera, ahora: AHORA },
+            { destino: 'nucleo', llavesDe: llaves(SECRETO), cabecera, ahora: AHORA },
           );
           return ok.ok && !mal.ok;
         },

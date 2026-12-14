@@ -16,17 +16,21 @@
   },
   "dependencies": {
     "@gesthor/dominio": "workspace:*",
-    "@gesthor/firma-borde": "workspace:*",
-    "hono": "5.0.2"
+    "@gesthor/firma-borde": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261210.1",
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
+    "hono": "5.0.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "hono": "5.0.2"
   }
 }

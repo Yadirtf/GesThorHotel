@@ -22,6 +22,13 @@ jobs:
       - uses: ./.github/actions/preparar-entorno
       - name: Lint y reglas de arquitectura
         run: pnpm --filter "./workers/**" lint
+      - name: Reglas de capas en cada Worker, aunque olvide su script lint:capas
+        run: |
+          for configuracion in workers/*/wrangler.jsonc; do
+            carpeta=$(dirname "$configuracion")
+            echo "Capas de $carpeta"
+            (cd "$carpeta" && ../compartido/node_modules/.bin/depcruise src --config ../compartido/dependency-cruiser.cjs)
+          done
       - name: Tipos
         run: pnpm --filter "./workers/**" typecheck
       - name: Pruebas con cobertura

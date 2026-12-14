@@ -1,8 +1,8 @@
-import { Body, Controller, type INestApplication, Post, UseGuards } from '@nestjs/common';
-import { firmarPeticion } from '@gesthor/firma-borde';
+import { Body, Controller, type INestApplication, Post } from '@nestjs/common';
+import { derivarLlaveDeServicio, firmarPeticion } from '@gesthor/firma-borde';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
-import { FirmaBordeGuard } from '../../src/compartido/presentacion/seguridad/firma-borde.guard';
+import { SoloBorde } from '../../src/compartido/presentacion/seguridad/solo-borde.decorador';
 import { configuracionPrueba, crearAppPrueba, servidor } from './app-de-prueba';
 
 const SECRETO = 'v'.repeat(40);
@@ -12,21 +12,27 @@ const RUTA = '/api/v1/salud/borde';
 /** Ruta POST solo de prueba: demuestra que la firma cubre el cuerpo crudo exacto. */
 @Controller({ path: 'prueba-borde', version: '1' })
 class EcoFirmadoController {
-  @UseGuards(FirmaBordeGuard)
+  @SoloBorde('salud-borde')
   @Post()
   eco(@Body() cuerpo: unknown): unknown {
     return { recibido: cuerpo };
   }
 }
 
+/** Firma como un Worker: con su llave derivada del maestro (por defecto, salud-borde y el vigente). */
 async function firma(
   metodo: string,
   ruta: string,
   cuerpo = '',
-  secreto = SECRETO,
+  maestro = SECRETO,
   ahora = Date.now() / 1000,
+  emisor = 'salud-borde',
 ) {
-  const r = await firmarPeticion({ metodo, ruta, cuerpo }, { secreto, ahora });
+  const secreto = await derivarLlaveDeServicio(maestro, emisor);
+  const r = await firmarPeticion(
+    { metodo, ruta, cuerpo },
+    { secreto, emisor, destino: 'nucleo', ahora },
+  );
   if (!r.ok) throw new Error(r.error);
   return r.valor;
 }
@@ -74,6 +80,29 @@ describe('Canal firmado con los Workers de borde (e2e)', () => {
     }
   });
 
+  it('rechaza a un Worker no permitido en la ruta y a quien firme con el maestro en vez de su llave', async () => {
+    app = await crear();
+    const otroWorker = await firma('GET', RUTA, '', SECRETO, Date.now() / 1000, 'cobros');
+    await request(servidor(app)).get(RUTA).set('x-gesthor-firma', otroWorker).expect(401);
+    const conMaestro = await firmarPeticion(
+      { metodo: 'GET', ruta: RUTA },
+      { secreto: SECRETO, emisor: 'salud-borde', destino: 'nucleo', ahora: Date.now() / 1000 },
+    );
+    if (!conMaestro.ok) throw new Error(conMaestro.error);
+    await request(servidor(app)).get(RUTA).set('x-gesthor-firma', conMaestro.valor).expect(401);
+  });
+
+  it('una firma dirigida a otro servicio no sirve ante el núcleo', async () => {
+    app = await crear();
+    const secreto = await derivarLlaveDeServicio(SECRETO, 'salud-borde');
+    const r = await firmarPeticion(
+      { metodo: 'GET', ruta: RUTA },
+      { secreto, emisor: 'salud-borde', destino: 'cobros', ahora: Date.now() / 1000 },
+    );
+    if (!r.ok) throw new Error(r.error);
+    await request(servidor(app)).get(RUTA).set('x-gesthor-firma', r.valor).expect(401);
+  });
+
   it('rechaza la repetición exacta de una petición ya aceptada', async () => {
     app = await crear();
     const cabecera = await firma('GET', RUTA);
@@ -112,5 +141,9 @@ describe('Canal firmado con los Workers de borde (e2e)', () => {
   it('la ruta no aparece en el contrato público (openapi.json, verificado contra el código en contrato.e2e)', async () => {
     const { default: contrato } = await import('../../openapi.json');
     expect(Object.keys(contrato.paths)).not.toContain(RUTA);
+  });
+
+  it('SoloBorde no acepta nombres de servicio inválidos', () => {
+    expect(() => SoloBorde('Salud Borde')).toThrow(/Emisores de borde inválidos/);
   });
 });

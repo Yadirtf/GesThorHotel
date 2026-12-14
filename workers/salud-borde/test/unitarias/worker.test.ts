@@ -47,7 +47,9 @@ describe('Worker salud-borde: vigilancia programada', () => {
     );
     expect(await vigilancia?.ejecutar()).toMatchObject({ estado: 'conectado' });
     expect(recibida?.url).toBe('https://nucleo.test/api/v1/salud/borde');
-    expect(recibida?.headers.get('x-gesthor-firma')).toMatch(/^t=\d+,n=[\w-]+,v1=[0-9a-f]{64}$/);
+    expect(recibida?.headers.get('x-gesthor-firma')).toMatch(
+      /^k=salud-borde,t=\d+,n=[\w-]+,v1=[0-9a-f]{64}$/,
+    );
     expect(leer()).toContainEqual(expect.objectContaining({ nivel: 'info', estado: 'conectado' }));
   });
 

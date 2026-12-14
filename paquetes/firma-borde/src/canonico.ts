@@ -4,6 +4,11 @@ const codificador = new TextEncoder();
 const METODO_VALIDO = /^[A-Z]{3,7}$/;
 /** Ruta absoluta con query opcional, sin espacios, saltos de línea ni caracteres de control. */
 const RUTA_VALIDA = /^\/[\x21-\x7e]*$/;
+/**
+ * Formas que `new URL` o un proxy reescriben o que cambian de host: `//otro.host`, barras invertidas y
+ * segmentos `.` o `..`. Se rechazan para que lo firmado sea siempre lo que llega.
+ */
+const RUTA_AMBIGUA = /^\/\/|\\|(^|\/)\.{1,2}(\/|\?|#|$)|#/;
 
 /** Lo que se firma: quién habla con quién y qué dice, sin depender del orden de cabeceras HTTP. */
 export interface PeticionFirmable {
@@ -28,22 +33,38 @@ export function hex(bytes: ArrayBuffer | Uint8Array): string {
 
 export function validarPeticion(peticion: PeticionFirmable): ErrorCanonico | null {
   if (!METODO_VALIDO.test(peticion.metodo)) return 'metodo-invalido';
-  if (!RUTA_VALIDA.test(peticion.ruta)) return 'ruta-invalida';
+  if (!RUTA_VALIDA.test(peticion.ruta) || RUTA_AMBIGUA.test(peticion.ruta)) return 'ruta-invalida';
   if (bytesDe(peticion.cuerpo).byteLength > BYTES_MAXIMOS_CUERPO) return 'cuerpo-demasiado-grande';
   return null;
 }
 
+/** Quién firma, para quién y cuándo: va dentro del texto firmado. */
+export interface Sobre {
+  readonly emisor: string;
+  readonly destino: string;
+  readonly marcaTiempo: number;
+  readonly nonce: string;
+}
+
 /**
  * Texto canónico versionado. Cada campo va en su línea y ninguno puede contener un salto de línea,
- * así que dos peticiones distintas nunca producen el mismo texto.
+ * así que dos peticiones distintas nunca producen el mismo texto. Emisor y destino atan la firma a
+ * una dirección: lo que el núcleo manda a un Worker no sirve ante otro ni de vuelta.
  */
 export async function textoCanonico(
   peticion: PeticionFirmable,
-  marcaTiempo: number,
-  nonce: string,
+  sobre: Sobre,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const resumenCuerpo = hex(await crypto.subtle.digest('SHA-256', bytesDe(peticion.cuerpo)));
-  return codificador.encode(
-    ['v1', String(marcaTiempo), nonce, peticion.metodo, peticion.ruta, resumenCuerpo].join('\n'),
-  );
+  const campos = [
+    'v1',
+    sobre.emisor,
+    sobre.destino,
+    String(sobre.marcaTiempo),
+    sobre.nonce,
+    peticion.metodo,
+    peticion.ruta,
+    resumenCuerpo,
+  ];
+  return codificador.encode(campos.join('\n'));
 }

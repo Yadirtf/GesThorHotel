@@ -10,7 +10,7 @@
     "lint:capas": "depcruise src --config ../compartido/dependency-cruiser.cjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
-    "build": "wrangler deploy --dry-run --outdir dist"
+    "build": "WRANGLER_SEND_METRICS=false wrangler deploy --dry-run --outdir dist"
   },
   "dependencies": {
     "@gesthor/borde": "workspace:*",

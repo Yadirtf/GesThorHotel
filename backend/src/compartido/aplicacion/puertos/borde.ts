@@ -3,7 +3,10 @@
  * infraestructura/borde/ y la verificación en presentacion/seguridad/.
  */
 
-/** Secretos con los que se aceptan firmas: el vigente primero y, durante una rotación, el anterior. */
+/**
+ * Secretos maestros: de cada uno se deriva la llave de cada Worker. El vigente primero y, durante una
+ * rotación, el anterior. Nunca salen del núcleo; los Workers solo reciben su llave derivada.
+ */
 export interface SecretosBorde {
   readonly vigentes: readonly string[];
 }

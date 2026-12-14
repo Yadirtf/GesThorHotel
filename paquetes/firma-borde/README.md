@@ -19,10 +19,12 @@ const r = await verificarPeticion(
 // r.ok → registra r.valor.nonce hasta r.valor.venceEn (RegistroNonces) para rechazar repeticiones
 ```
 
-| Regla         | Valor                                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| Texto firmado | `v1`, marca de tiempo, nonce, método, ruta con query y SHA-256 del cuerpo crudo, uno por línea |
-| Ventana       | ±300 s                                                                                         |
-| Secreto       | al menos 32 bytes; se aceptan varios para rotar                                                |
-| Cuerpo        | hasta 1 MiB                                                                                    |
-| Comparación   | `crypto.subtle.verify`, en tiempo constante                                                    |
+| Regla                | Valor                                                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Texto firmado        | `v1`, emisor, destino, marca de tiempo, nonce, método, ruta con query y SHA-256 del cuerpo crudo, uno por línea |
+| Llave de un servicio | `HMAC-SHA256(maestro, "gesthor-borde-v1:<servicio>")` en hex                                                    |
+| Rutas                | sin `//`, `\`, `.`, `..` ni `#` (se reescribirían en el camino)                                                 |
+| Ventana              | ±300 s                                                                                                          |
+| Secreto              | al menos 32 bytes; se aceptan varios para rotar                                                                 |
+| Cuerpo               | hasta 1 MiB                                                                                                     |
+| Comparación          | `crypto.subtle.verify`, en tiempo constante                                                                     |

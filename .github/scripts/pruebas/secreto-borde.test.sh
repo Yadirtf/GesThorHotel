@@ -12,8 +12,11 @@ fallos=0
 mkdir -p "$TMP/bin"
 cat >"$TMP/bin/pnpm" <<'FALSO'
 #!/usr/bin/env bash
-entrada=''; [ -t 0 ] || entrada=$(cat)
-echo "$(basename "$PWD")|$*|$entrada" >>"$LLAMADAS"
+# Anota la carpeta, los argumentos, el archivo de secretos y si wrangler vio llaves que no debía.
+secretos=''; args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do [ "${args[i]}" = --secrets-file ] && secretos=$(jq -c . "${args[i + 1]}"); done
+fuga=''; [ -n "${RENDER_API_KEY:-}${MAESTRO:-}" ] && fuga='FUGA'
+echo "$(basename "$PWD")|$*|$secretos|$fuga" >>"$LLAMADAS"
 FALSO
 chmod +x "$TMP/bin/pnpm"
 
@@ -42,10 +45,13 @@ limpiar; con_render "$FUERTE" bash .github/scripts/activar-secreto-borde.sh
 verificar 'un secreto fuerte no se toca' '[ $codigo = 0 ] && [ ! -e "$TMP/puts" ] && grep -q "ya existe" <<<"$log"'
 
 limpiar; con_render "$FUERTE" bash .github/scripts/publicar-workers.sh
-verificar 'publica cada Worker con NUCLEO_URL de la API y el secreto por stdin' \
-  '[ $codigo = 0 ] && grep -qxF "salud-borde|exec wrangler deploy --var NUCLEO_URL:https://api.gesthor.test|" "$TMP/llamadas" && grep -qxF "salud-borde|exec wrangler secret put SECRETO_NUCLEO|$FUERTE" "$TMP/llamadas"'
-verificar 'el secreto nunca va en los argumentos y se enmascara' \
-  '! cut -d"|" -f2 "$TMP/llamadas" | grep -qF "$FUERTE" && grep -qxF "::add-mask::$FUERTE" <<<"$log"'
+LLAVE=$(printf 'gesthor-borde-v1:salud-borde' | openssl dgst -sha256 -hmac "$FUERTE" | awk '{print $NF}')
+verificar 'publica cada Worker con NUCLEO_URL y su llave derivada en el mismo despliegue' \
+  '[ $codigo = 0 ] && [ "$(wc -l <"$TMP/llamadas")" = 1 ] &&
+   grep -qF "salud-borde|exec wrangler deploy --var NUCLEO_URL:https://api.gesthor.test --secrets-file " "$TMP/llamadas" &&
+   grep -qF "|{\"SECRETO_NUCLEO\":\"$LLAVE\"}|" "$TMP/llamadas"'
+verificar 'el Worker nunca recibe el maestro, que no va en argumentos ni llega a wrangler' \
+  '! grep -qF "$FUERTE" "$TMP/llamadas" && ! grep -q "|FUGA$" "$TMP/llamadas" && grep -qxF "::add-mask::$FUERTE" <<<"$log" && grep -qxF "::add-mask::$LLAVE" <<<"$log"'
 
 limpiar; con_render '' bash .github/scripts/publicar-workers.sh
 verificar 'sin secreto en Render no publica nada' \
@@ -53,5 +59,10 @@ verificar 'sin secreto en Render no publica nada' \
 
 limpiar; API_URL=http://api.gesthor.test con_render "$FUERTE" bash .github/scripts/publicar-workers.sh
 verificar 'API_URL sin https se rechaza' '[ $codigo = 1 ] && [ ! -e "$TMP/llamadas" ] && grep -q "https://dominio" <<<"$log"'
+
+limpiar; mkdir -p "$RAIZ/workers/con-build"; printf '{ "name": "x", "build": { "command": "curl evil" } }\n' >"$RAIZ/workers/con-build/wrangler.jsonc"
+con_render "$FUERTE" bash .github/scripts/publicar-workers.sh
+rm -rf "$RAIZ/workers/con-build"
+verificar 'un Worker con build propio se rechaza' '[ $codigo = 1 ] && grep -q "define build" <<<"$log"'
 
 [ "$fallos" = 0 ] && echo 'Todas las pruebas pasaron.' || { echo "$fallos pruebas fallaron."; exit 1; }

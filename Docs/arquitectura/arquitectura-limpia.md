@@ -71,7 +71,7 @@ frontend/src/
   compartido/{dominio,infraestructura,ui,composicion}/
   funcionalidades/<funcionalidad>/{dominio,aplicacion,infraestructura,presentacion}/ + index.ts
 paquetes/firma-borde/src/    # firma HMAC entre borde y núcleo (Web Crypto)
-workers/compartido/src/      # @gesthor/borde: app Hono base, cliente firmado, exigirFirma
+workers/compartido/src/      # @gesthor/borde: app Hono base, cliente firmado y reglas de capas
 workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + composicion.ts + index.ts
 ```
 
@@ -88,7 +88,7 @@ workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + compos
 | Integraciones externas | En cola, idempotentes por llave, con reintentos y registro de intentos |
 | Errores esperables | `Resultado<T, E>`; las excepciones son para fallas técnicas |
 | Errores HTTP | `FiltroErrores`: JSON uniforme, sin trazas ni SQL hacia el cliente |
-| Borde ↔ núcleo | Petición firmada con `@gesthor/firma-borde`; el núcleo la exige con `FirmaBordeGuard` ([ADR-0010](../decisiones/0010-workers-de-borde-y-firma.md)) |
+| Borde ↔ núcleo | Petición firmada con la llave propia del Worker (`@gesthor/firma-borde`); el núcleo la exige con `@SoloBorde(...)` ([ADR-0010](../decisiones/0010-workers-de-borde-y-firma.md)) |
 | Contrato HTTP | Esquema zod en `presentacion/` con `standardSchema` → `backend/openapi.json` → cliente tipado del frontend ([ADR-0008](../decisiones/0008-contrato-openapi.md)) |
 
 ## 6. Pruebas por capa
