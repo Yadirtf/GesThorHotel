@@ -95,7 +95,7 @@ jobs:
           # El id del servicio no es secreto: queda aquí por defecto y se puede cambiar con la variable.
           SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
           SHA: ${{ steps.commit.outputs.sha }}
-        run: bash .github/scripts/desplegar-render.sh
+        run: env -u BASH_ENV bash .github/scripts/desplegar-render.sh
       - name: Aviso de Render sin configurar
         if: env.HAY_RENDER != 'true'
         run: echo "::warning::Falta RENDER_API_KEY; la API no se redesplegó."

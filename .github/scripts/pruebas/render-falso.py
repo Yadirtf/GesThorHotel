@@ -1,4 +1,4 @@
-"""Render falso para probar desplegar-render.sh. ESCENARIO: creado | en_cola | fallido | sin_rastro."""
+"""Render falso para probar desplegar-render.sh. ESCENARIO: creado | en_cola | relanzado | fallido | sin_rastro."""
 import json
 import os
 import sys
@@ -24,19 +24,21 @@ class Manejador(BaseHTTPRequestHandler):
             return self._json(401, {"message": "unauthorized"})
         cuerpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         assert cuerpo == {"commitId": SHA, "clearCache": "do_not_clear"}, cuerpo
-        if ESCENARIO in ("en_cola", "sin_rastro"):
+        if ESCENARIO in ("en_cola", "relanzado", "sin_rastro"):
             return self._json(202)
         self._json(201, {"id": DEP, "status": "created"})
 
     def do_GET(self):
+        if self.headers.get("Authorization") != "Bearer llave-falsa":
+            return self._json(401, {"message": "unauthorized"})
         if self.path.endswith("/deploys?limit=20"):
             consultas["lista"] += 1
-            if ESCENARIO == "sin_rastro" or consultas["lista"] < 2:
-                return self._json(200, [{"deploy": {"id": "dep-viejo", "commit": {"id": "0" * 40}, "createdAt": "1"}}])
-            return self._json(200, [
-                {"deploy": {"id": "dep-viejo", "commit": {"id": "0" * 40}, "createdAt": "1"}},
-                {"deploy": {"id": DEP, "commit": {"id": SHA}, "createdAt": "2"}},
-            ])
+            # Render lista del más nuevo al más viejo. En "relanzado" el mismo commit ya tenía un despliegue.
+            viejo = SHA if ESCENARIO == "relanzado" else "0" * 40
+            lista = [{"deploy": {"id": "dep-anterior", "commit": {"id": viejo}}}]
+            if ESCENARIO != "sin_rastro" and consultas["lista"] >= 3:
+                lista.insert(0, {"deploy": {"id": DEP, "commit": {"id": SHA}}})
+            return self._json(200, lista)
         if self.path.endswith(f"/deploys/{DEP}"):
             consultas["estado"] += 1
             if consultas["estado"] < 3:
