@@ -9,7 +9,8 @@ import { EMISORES_BORDE, FirmaBordeGuard } from './firma-borde.guard';
  * empresa en el cuerpo firmado y abre su transacción con el contexto de RLS, nunca con gesthor_worker.
  */
 export function SoloBorde(...emisores: [string, ...string[]]): MethodDecorator {
-  const invalidos = emisores.filter((emisor) => !SERVICIO_VALIDO.test(emisor));
+  // `nucleo` es la API misma: ningún Worker puede llamarse así.
+  const invalidos = emisores.filter((e) => !SERVICIO_VALIDO.test(e) || e === 'nucleo');
   if (invalidos.length > 0) throw new Error(`Emisores de borde inválidos: ${invalidos.join(', ')}`);
   return applyDecorators(
     SetMetadata(EMISORES_BORDE, emisores),

@@ -145,5 +145,6 @@ describe('Canal firmado con los Workers de borde (e2e)', () => {
 
   it('SoloBorde no acepta nombres de servicio inválidos', () => {
     expect(() => SoloBorde('Salud Borde')).toThrow(/Emisores de borde inválidos/);
+    expect(() => SoloBorde('nucleo')).toThrow(/Emisores de borde inválidos: nucleo/);
   });
 });

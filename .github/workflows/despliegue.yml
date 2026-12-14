@@ -202,14 +202,25 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/preparar-entorno
         if: steps.config.outputs.listo == 'true'
-      - name: Publicar los Workers con su secreto
+      - name: Derivar la llave de cada Worker desde el maestro de Render
+        if: steps.config.outputs.listo == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
+          DESTINO: ${{ runner.temp }}/llaves-borde
+        run: env -u BASH_ENV bash .github/scripts/derivar-llaves-borde.sh
+      - name: Publicar los Workers con su llave
         if: steps.config.outputs.listo == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
           API_URL: ${{ vars.API_URL || secrets.API_URL }}
+          LLAVES: ${{ runner.temp }}/llaves-borde
           WRANGLER_SEND_METRICS: 'false'
         # wrangler está fijado en cada workers/*/package.json y en el lockfile: no se instala nada aquí.
         run: env -u BASH_ENV bash .github/scripts/publicar-workers.sh
+      - name: Borrar las llaves del runner
+        if: always()
+        env:
+          LLAVES: ${{ runner.temp }}/llaves-borde
+        run: rm -rf "$LLAVES"

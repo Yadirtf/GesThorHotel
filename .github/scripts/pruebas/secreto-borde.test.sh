@@ -44,25 +44,55 @@ verificar 'un secreto débil se reemplaza' '[ $codigo = 0 ] && grep -qE "^SECRET
 limpiar; con_render "$FUERTE" bash .github/scripts/activar-secreto-borde.sh
 verificar 'un secreto fuerte no se toca' '[ $codigo = 0 ] && [ ! -e "$TMP/puts" ] && grep -q "ya existe" <<<"$log"'
 
-limpiar; con_render "$FUERTE" bash .github/scripts/publicar-workers.sh
+# Publicar: derivar (con Render) y luego publicar (sin Render), como los dos pasos del flujo.
+publicar() { # secreto_en_render [comando de preparación]
+  con_render "$1" env DESTINO="$TMP/llaves" bash .github/scripts/derivar-llaves-borde.sh || true
+  local codigo_derivar=$codigo log_derivar=$log
+  log=$(cd "$RAIZ" && env -u RENDER_API_KEY LLAVES="$TMP/llaves" LLAMADAS="$TMP/llamadas" PATH="$TMP/bin:$PATH" bash .github/scripts/publicar-workers.sh 2>&1); codigo=$?
+  [ "$codigo_derivar" = 0 ] || codigo=$codigo_derivar
+  log="$log_derivar"$'\n'"$log"
+}
+limpiar() { rm -rf "$TMP/puts" "$TMP/llamadas" "$TMP/llaves"; }
+
 LLAVE=$(printf 'gesthor-borde-v1:salud-borde' | openssl dgst -sha256 -hmac "$FUERTE" | awk '{print $NF}')
+limpiar; publicar "$FUERTE"
 verificar 'publica cada Worker con NUCLEO_URL y su llave derivada en el mismo despliegue' \
   '[ $codigo = 0 ] && [ "$(wc -l <"$TMP/llamadas")" = 1 ] &&
-   grep -qF "salud-borde|exec wrangler deploy --var NUCLEO_URL:https://api.gesthor.test --secrets-file " "$TMP/llamadas" &&
+   grep -qF "salud-borde|exec wrangler deploy --config wrangler.jsonc --var NUCLEO_URL:https://api.gesthor.test --secrets-file " "$TMP/llamadas" &&
    grep -qF "|{\"SECRETO_NUCLEO\":\"$LLAVE\"}|" "$TMP/llamadas"'
-verificar 'el Worker nunca recibe el maestro, que no va en argumentos ni llega a wrangler' \
+verificar 'wrangler no ve el maestro ni la llave de Render, y ambos se enmascaran' \
   '! grep -qF "$FUERTE" "$TMP/llamadas" && ! grep -q "|FUGA$" "$TMP/llamadas" && grep -qxF "::add-mask::$FUERTE" <<<"$log" && grep -qxF "::add-mask::$LLAVE" <<<"$log"'
+verificar 'las llaves se borran del runner al terminar' '[ ! -e "$TMP/llaves" ]'
 
-limpiar; con_render '' bash .github/scripts/publicar-workers.sh
+limpiar; publicar ''
 verificar 'sin secreto en Render no publica nada' \
   '[ $codigo = 1 ] && [ ! -e "$TMP/llamadas" ] && grep -q "no tiene un SECRETO_BORDE" <<<"$log"'
 
-limpiar; API_URL=http://api.gesthor.test con_render "$FUERTE" bash .github/scripts/publicar-workers.sh
+limpiar; API_URL=http://api.gesthor.test publicar "$FUERTE"
 verificar 'API_URL sin https se rechaza' '[ $codigo = 1 ] && [ ! -e "$TMP/llamadas" ] && grep -q "https://dominio" <<<"$log"'
 
-limpiar; mkdir -p "$RAIZ/workers/con-build"; printf '{ "name": "x", "build": { "command": "curl evil" } }\n' >"$RAIZ/workers/con-build/wrangler.jsonc"
-con_render "$FUERTE" bash .github/scripts/publicar-workers.sh
-rm -rf "$RAIZ/workers/con-build"
-verificar 'un Worker con build propio se rechaza' '[ $codigo = 1 ] && grep -q "define build" <<<"$log"'
+limpiar; log=$(cd "$RAIZ" && LLAVES="$TMP/llaves" bash .github/scripts/publicar-workers.sh 2>&1); codigo=$?
+verificar 'el paso de publicar se niega si recibe la llave de Render' '[ $codigo = 1 ] && grep -q "no debe recibir" <<<"$log"'
+
+# Configuraciones peligrosas: cada una en un Worker de prueba que se borra al final.
+peligro() { # nombre archivo contenido
+  limpiar; mkdir -p "$RAIZ/workers/prueba-peligro"
+  printf '{ "name": "x", "main": "src/index.ts" }\n' >"$RAIZ/workers/prueba-peligro/wrangler.jsonc"
+  mkdir -p "$(dirname "$RAIZ/workers/prueba-peligro/$2")"
+  printf '%s\n' "$3" >"$RAIZ/workers/prueba-peligro/$2"
+  publicar "$FUERTE"
+  rm -rf "$RAIZ/workers/prueba-peligro"
+  verificar "$1" '[ $codigo = 1 ] && ! grep -q "^prueba-peligro|" "$TMP/llamadas" 2>/dev/null'
+}
+peligro 'un Worker con build propio se rechaza' wrangler.jsonc '{ "name": "x", /* a */ "build": { "command": "curl evil" }, }'
+peligro 'una clave escapada (build) también se rechaza' wrangler.jsonc '{ "name": "x", "build": { "command": "curl evil" } }'
+peligro 'un wrangler.toml junto al jsonc se rechaza' wrangler.toml 'name = "x"'
+peligro 'un wrangler.json junto al jsonc se rechaza' wrangler.json '{ "name": "x" }'
+peligro 'una redirección .wrangler/deploy/config.json se rechaza' .wrangler/deploy/config.json '{ "configPath": "x.toml" }'
+
+limpiar; mkdir -p "$RAIZ/workers/nucleo"; printf '{ "name": "x" }\n' >"$RAIZ/workers/nucleo/wrangler.jsonc"
+con_render "$FUERTE" env DESTINO="$TMP/llaves" bash .github/scripts/derivar-llaves-borde.sh
+rm -rf "$RAIZ/workers/nucleo"
+verificar 'ningún Worker puede llamarse nucleo' '[ $codigo = 1 ] && grep -q "reservado" <<<"$log"'
 
 [ "$fallos" = 0 ] && echo 'Todas las pruebas pasaron.' || { echo "$fallos pruebas fallaron."; exit 1; }

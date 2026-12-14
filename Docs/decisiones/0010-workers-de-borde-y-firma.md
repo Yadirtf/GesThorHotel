@@ -75,9 +75,12 @@ petición firmada `GET /api/v1/salud/borde`; si falla, lo registra como error pa
 alerte.
 
 **Despliegue.** El CI corre lint, capas, tipos, pruebas y un bundle sin publicar. La primera vez, el flujo
-Despliegue crea el maestro en Render. Después de la API, deriva la llave de cada `workers/<servicio>/` y lo
-publica con `NUCLEO_URL = API_URL` y `SECRETO_NUCLEO` en el mismo despliegue (`--secrets-file`, archivo 600),
-sin que wrangler vea la llave de Render ni el maestro. Rechaza un `wrangler.jsonc` con `build` propio.
+Despliegue crea el maestro en Render. Después de la API, un paso deriva la llave de cada
+`workers/<servicio>/` a un archivo 600 en el directorio temporal del runner, y otro paso, que no tiene la
+llave de Render ni el maestro, publica cada Worker con `--config wrangler.jsonc`, `NUCLEO_URL = API_URL` y
+`SECRETO_NUCLEO` en el mismo despliegue (`--secrets-file`). Antes valida el `wrangler.jsonc` con una lista
+de claves permitidas (sin `build`) y que no haya otra configuración que wrangler leería primero. `nucleo`
+es un nombre reservado.
 Nadie tiene que generar ni copiar secretos a mano.
 
 ## Consecuencias
