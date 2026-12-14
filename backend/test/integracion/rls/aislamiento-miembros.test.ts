@@ -48,8 +48,11 @@ describe('aislamiento de miembros', () => {
       app,
       enB,
       async (tx) =>
-        (await tx.execute(sql`UPDATE miembros SET estado = 'inactivo' WHERE cuenta_id = ${cuentaDeA}`))
-          .rowCount,
+        (
+          await tx.execute(
+            sql`UPDATE miembros SET estado = 'inactivo' WHERE cuenta_id = ${cuentaDeA}`,
+          )
+        ).rowCount,
     );
     expect(cambiadas).toBe(0);
     const borrar = ejecutarEnEmpresa(app, enA, (tx) => tx.execute(sql`DELETE FROM miembros`));

@@ -63,10 +63,7 @@ export function validarEmpresaYSede(
     habitaciones > MAXIMO_HABITACIONES_SEDE
   ) {
     return fallo(
-      error(
-        'sede.habitaciones_invalidas',
-        'Escribe cuántas habitaciones tiene (de 1 a 5.000)',
-      ),
+      error('sede.habitaciones_invalidas', 'Escribe cuántas habitaciones tiene (de 1 a 5.000)'),
     );
   }
   return exito({ nit: nit.valor, razonSocial, nombreSede, ciudad, habitaciones });

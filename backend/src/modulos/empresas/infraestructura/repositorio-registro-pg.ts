@@ -73,10 +73,16 @@ function conflictoConocido(causa: unknown): ErrorGuardarRegistro | null {
   const origen = (causa as { cause?: { code?: unknown; constraint?: unknown } }).cause;
   if (origen?.code !== '23505') return null;
   if (origen.constraint === RESTRICCION_NIT_UNICO) {
-    return errorDominio('registro.nit_registrado', 'Este NIT ya está registrado en GesThorHotel. Si la empresa es tuya, escríbenos a soporte y lo revisamos.');
+    return errorDominio(
+      'registro.nit_registrado',
+      'Este NIT ya está registrado en GesThorHotel. Si la empresa es tuya, escríbenos a soporte y lo revisamos.',
+    );
   }
   if (origen.constraint === RESTRICCION_CORREO_UNICO) {
-    return errorDominio('registro.correo_registrado', 'Este correo ya tiene una cuenta en GesThorHotel. Usa otro correo para registrar este hotel.');
+    return errorDominio(
+      'registro.correo_registrado',
+      'Este correo ya tiene una cuenta en GesThorHotel. Usa otro correo para registrar este hotel.',
+    );
   }
   return null;
 }

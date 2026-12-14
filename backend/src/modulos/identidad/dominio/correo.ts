@@ -12,7 +12,10 @@ export function leerCorreo(texto: string): Resultado<string, ErrorCorreo> {
   const correo = texto.trim().toLowerCase();
   if (correo.length > MAXIMO || !FORMA.test(correo)) {
     return fallo(
-      errorDominio('correo.invalido', 'Escribe un correo válido y sin tildes, como nombre@hotel.com'),
+      errorDominio(
+        'correo.invalido',
+        'Escribe un correo válido y sin tildes, como nombre@hotel.com',
+      ),
     );
   }
   return exito(correo);
