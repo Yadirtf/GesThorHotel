@@ -3,14 +3,15 @@
 PMS hotelero SaaS para Colombia: varias empresas y sedes, módulos que cada hotel enciende, cumplimiento
 colombiano (TRA, exención de IVA a no residentes) y facturación electrónica vía CONTA.
 
-| Carpeta                                                   | Qué es                                                               | Despliegue                              |
-| --------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------- |
-| [`backend/`](backend/README.md)                           | API NestJS, monolito modular con arquitectura limpia, Drizzle + Neon | Render                                  |
-| [`frontend/`](frontend/README.md)                         | App React + Vite, arquitectura limpia por funcionalidades            | Cloudflare Workers (archivos estáticos) |
-| [`paquetes/dominio/`](paquetes/dominio/README.md)         | Dominio compartido sin dependencias: Dinero, Porcentaje, Resultado   | Lo usan backend y frontend              |
-| [`paquetes/firma-borde/`](paquetes/firma-borde/README.md) | Firma HMAC entre los Workers de borde y la API                       | La usan backend y workers               |
-| [`workers/`](workers/README.md)                           | Microservicios de borde con Hono (ADR-0010)                          | Cloudflare Workers                      |
-| [`Docs/`](Docs/arquitectura/arquitectura-limpia.md)       | Arquitectura, ADR y forma de trabajo                                 | —                                       |
+| Carpeta                                                   | Qué es                                                               | Despliegue                                |
+| --------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------- |
+| [`backend/`](backend/README.md)                           | API NestJS, monolito modular con arquitectura limpia, Drizzle + Neon | Render                                    |
+| [`frontend/`](frontend/README.md)                         | App React + Vite, arquitectura limpia por funcionalidades            | Cloudflare Workers (archivos estáticos)   |
+| [`paquetes/dominio/`](paquetes/dominio/README.md)         | Dominio compartido sin dependencias: Dinero, Porcentaje, Resultado   | Lo usan backend y frontend                |
+| [`paquetes/firma-borde/`](paquetes/firma-borde/README.md) | Firma HMAC entre los Workers de borde y la API                       | La usan backend y workers                 |
+| [`paquetes/catalogo/`](paquetes/catalogo/README.md)       | Catálogo de módulos, precios, dependencias y cotización con IVA      | Lo usarán landing, consola, API y workers |
+| [`workers/`](workers/README.md)                           | Microservicios de borde con Hono (ADR-0010)                          | Cloudflare Workers                        |
+| [`Docs/`](Docs/arquitectura/arquitectura-limpia.md)       | Arquitectura, ADR y forma de trabajo                                 | —                                         |
 
 ## Empezar
 

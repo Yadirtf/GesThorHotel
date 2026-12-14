@@ -1,6 +1,6 @@
 # ADR-0011: Catálogo de módulos y derechos por empresa y sede
 
-- Estado: propuesta (2026-12-14, historia #45). Queda aceptada al fusionar su PR.
+- Estado: aceptada (2026-12-14, historia #45, PR 148).
 - La implementan #60 (catálogo y cálculo), #64 (derechos y guarda), #68 (menú), #74 (pruebas por
   tiempo), #77 (armador de plan) y #82 (cambios de plan).
 - Amplía `Docs/arquitectura/arquitectura-limpia.md`: el dominio del backend, del frontend y de los

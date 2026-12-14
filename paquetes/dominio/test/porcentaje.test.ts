@@ -8,6 +8,10 @@ const porcentaje = (texto: string): Porcentaje => {
 };
 
 describe('Porcentaje', () => {
+  it('es inmutable también en tiempo de ejecución', () => {
+    expect(Object.isFrozen(porcentajeDePuntos(19n))).toBe(true);
+  });
+
   it.each([
     ['19', 190_000n, '19'],
     ['0,966', 9_660n, '0.966'],

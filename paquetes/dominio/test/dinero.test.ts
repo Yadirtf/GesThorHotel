@@ -33,6 +33,14 @@ describe('Dinero', () => {
     },
   );
 
+  it('es inmutable también en tiempo de ejecución', () => {
+    const monto = Dinero.dePesos(1n);
+    expect(Object.isFrozen(monto)).toBe(true);
+    expect(() => {
+      (monto as { centavos: bigint }).centavos = 0n;
+    }).toThrow(TypeError);
+  });
+
   it('suma y resta sin perder precisión (0,10 + 0,20 = 0,30)', () => {
     expect(desde('0.1').sumar(desde('0.2')).aTexto()).toBe('0.30');
     expect(desde('0.1').restar(desde('0.3')).aTexto()).toBe('-0.20');

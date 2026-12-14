@@ -18,7 +18,9 @@ export type ErrorPorcentaje = ErrorDominio<
  * Inmutable y sin `number`, para que IVA, descuentos y comisiones den igual en todas partes.
  */
 export class Porcentaje {
-  private constructor(readonly partesPorMillon: bigint) {}
+  private constructor(readonly partesPorMillon: bigint) {
+    Object.freeze(this);
+  }
 
   static dePartesPorMillon(partesPorMillon: bigint): Resultado<Porcentaje, ErrorPorcentaje> {
     if (partesPorMillon < 0n || partesPorMillon > PPM_POR_UNIDAD) return fallo(errorRango());

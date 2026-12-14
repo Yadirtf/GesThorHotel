@@ -1,7 +1,7 @@
 name: CI paquetes
 
 # Flujo reutilizable: lo llama ci.yml. Lint, tipos, pruebas con cobertura y build de cada paquete
-# compartido de paquetes/ (hoy @gesthor/dominio). Backend y frontend los consumen ya compilados.
+# compartido de paquetes/ (@gesthor/dominio, @gesthor/firma-borde y @gesthor/catalogo). Backend y frontend los consumen ya compilados.
 on:
   workflow_call:
 
