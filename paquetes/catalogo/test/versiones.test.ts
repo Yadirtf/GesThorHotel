@@ -1,11 +1,14 @@
 import { createHash } from 'node:crypto';
+import { type Dinero } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
 import {
   CATALOGO_VIGENTE,
   CODIGOS_RETIRADOS,
   type Catalogo,
+  type PrecioModulo,
   VERSIONES,
   catalogoDeVersion,
+  catalogoVigenteEn,
   cotizarPlan,
 } from '../src/index.js';
 import { pesos } from './ayuda.js';
@@ -15,11 +18,36 @@ import { pesos } from './ayuda.js';
  * contratada: el cambio va en una versión nueva (ADR-0011). Solo se agregan líneas, nunca se cambian.
  */
 const HUELLAS: Readonly<Record<string, string>> = {
-  '2026-12-14': '541aaae9f3c13ef0bd6c8bba629ce9b2fb2e17bd05c671c813c05a7b712e8a42',
+  '2026-12-14': '6dbe10fe92cdce177c7cc22d0cb4fcf7173a1e74d90f6bb036ec6a6ba966842d',
 };
 
-const huella = (catalogo: Catalogo): string =>
-  createHash('sha256').update(JSON.stringify(catalogo)).digest('hex');
+/** Serialización explícita: un cambio de formato en @gesthor/dominio no mueve la huella. */
+const centavos = (monto: Dinero): string => monto.centavos.toString();
+const precioPlano = (precio: PrecioModulo): readonly string[] =>
+  precio.forma === 'fijo'
+    ? ['fijo', centavos(precio.porSede)]
+    : ['por-habitacion', centavos(precio.porHabitacion), centavos(precio.minimoPorSede)];
+
+const huella = (catalogo: Catalogo): string => {
+  const plano = {
+    version: catalogo.version,
+    provisional: catalogo.provisional,
+    ivaConfirmado: catalogo.ivaConfirmado,
+    tasaIvaPpm: catalogo.tasaIva.partesPorMillon.toString(),
+    diasMaximosPrueba: catalogo.diasMaximosPrueba,
+    modulos: catalogo.modulos.map((m) => [
+      m.codigo,
+      m.nombre,
+      m.descripcion,
+      m.tipo,
+      m.estado,
+      m.epica,
+      m.dependencias,
+      precioPlano(m.precio),
+    ]),
+  };
+  return createHash('sha256').update(JSON.stringify(plano)).digest('hex');
+};
 
 describe('versiones publicadas del catálogo', () => {
   it.each(VERSIONES.map((c) => [c.version, c] as const))(
@@ -39,6 +67,26 @@ describe('versiones publicadas del catálogo', () => {
     expect(CATALOGO_VIGENTE).toBe(VERSIONES.at(-1));
     expect(catalogoDeVersion('2026-12-14')).toBe(VERSIONES[0]);
     expect(catalogoDeVersion('1999-01-01')).toBeUndefined();
+  });
+
+  it('en una fecha rige la última versión que no es posterior; antes de la primera, ninguna', () => {
+    expect(catalogoVigenteEn('2026-12-14')).toBe(VERSIONES[0]);
+    expect(catalogoVigenteEn('2030-01-01')).toBe(CATALOGO_VIGENTE);
+    expect(catalogoVigenteEn('2026-12-13')).toBeUndefined();
+    expect(catalogoVigenteEn('mañana')).toBeUndefined();
+  });
+
+  it('las versiones publicadas no se pueden alterar en tiempo de ejecución', () => {
+    const [nucleo] = CATALOGO_VIGENTE.modulos;
+    expect(Object.isFrozen(VERSIONES)).toBe(true);
+    expect(Object.isFrozen(CODIGOS_RETIRADOS)).toBe(true);
+    expect(Object.isFrozen(nucleo)).toBe(true);
+    expect(Object.isFrozen(nucleo?.precio)).toBe(true);
+    expect(Object.isFrozen(nucleo?.dependencias)).toBe(true);
+    expect(() => {
+      (nucleo as { estado: string }).estado = 'proximamente';
+    }).toThrow(TypeError);
+    expect(() => (VERSIONES as Catalogo[]).push(CATALOGO_VIGENTE)).toThrow(TypeError);
   });
 
   it('ninguna versión usa un código retirado ni cambia el significado de un código', () => {

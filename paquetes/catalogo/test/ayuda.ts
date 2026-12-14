@@ -1,10 +1,6 @@
 import { Dinero, porcentajeDePuntos } from '@gesthor/dominio';
-import {
-  type Catalogo,
-  type DefinicionCatalogo,
-  type Modulo,
-  catalogoOFallar,
-} from '../src/index.js';
+import { type Catalogo, type DefinicionCatalogo, catalogoOFallar } from '../src/catalogo.js';
+import { type Modulo } from '../src/index.js';
 
 export const nucleo: Modulo = {
   codigo: 'nucleo',

@@ -1,6 +1,7 @@
 import { Dinero } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
-import { type Modulo, catalogoOFallar, crearCatalogo } from '../src/index.js';
+import { catalogoOFallar, crearCatalogo } from '../src/catalogo.js';
+import { type Modulo } from '../src/index.js';
 import { MODULOS_PRUEBA, catalogoPrueba, definicion, nucleo, opcional } from './ayuda.js';
 
 const codigoDeError = (modulos: readonly Modulo[], retirados: readonly string[] = []): string => {

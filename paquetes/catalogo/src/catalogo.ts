@@ -35,7 +35,7 @@ export function crearCatalogo(
     validarModulos(definicion.modulos, retirados);
   if (problema !== null) return fallo(problema);
 
-  const modulos = Object.freeze([...definicion.modulos]);
+  const modulos = Object.freeze(definicion.modulos.map(congelarModulo));
   const porCodigo = new Map(modulos.map((m) => [m.codigo, m]));
   const dependientesDirectos = (codigo: CodigoModulo): readonly CodigoModulo[] =>
     modulos.filter((m) => m.dependencias.includes(codigo)).map((m) => m.codigo);
@@ -54,6 +54,14 @@ export function crearCatalogo(
     }),
   );
 }
+
+/** Copia congelada en profundidad: nadie cambia un precio ni un estado en tiempo de ejecución. */
+const congelarModulo = (modulo: Modulo): Modulo =>
+  Object.freeze({
+    ...modulo,
+    dependencias: Object.freeze([...modulo.dependencias]),
+    precio: Object.freeze({ ...modulo.precio }),
+  });
 
 /** Para las versiones escritas en el código: un catálogo inválido es un error de programación. */
 export function catalogoOFallar(

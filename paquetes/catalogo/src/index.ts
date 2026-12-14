@@ -1,11 +1,7 @@
 // API pública del catálogo de módulos (ADR-0011). Solo depende de @gesthor/dominio: corre igual en
 // la landing, la consola, la API y los Workers.
-export {
-  type Catalogo,
-  type DefinicionCatalogo,
-  catalogoOFallar,
-  crearCatalogo,
-} from './catalogo.js';
+// crearCatalogo no se exporta: solo las versiones publicadas en datos/ son catálogos válidos.
+export { type Catalogo, type DefinicionCatalogo } from './catalogo.js';
 export {
   type BaseLinea,
   type Cotizacion,
@@ -18,6 +14,7 @@ export {
   CODIGOS_RETIRADOS,
   VERSIONES,
   catalogoDeVersion,
+  catalogoVigenteEn,
 } from './datos/versiones.js';
 export {
   CODIGO_NUCLEO,

@@ -1,6 +1,7 @@
 import { Dinero, type Porcentaje, type Resultado, exito, fallo } from '@gesthor/dominio';
 import { type Catalogo } from './catalogo.js';
 import { type CodigoModulo, type Modulo } from './modulo.js';
+import { leerPlan } from './leer-plan.js';
 import { type ErrorPlan, type Plan, validarPlan } from './validar-plan.js';
 
 /** Cómo salió el precio de una línea, para explicarlo en pantalla sin recalcular. */
@@ -14,6 +15,8 @@ export interface LineaCotizacion {
 }
 
 export interface CotizacionSede {
+  /** La referencia que mandó el llamador para esta sede, si mandó una. */
+  readonly referencia?: string;
   /** Posición de la sede en el plan, desde 1. */
   readonly numero: number;
   readonly habitaciones: number;
@@ -37,7 +40,10 @@ export interface Cotizacion {
  * API y cobro la llaman igual. El IVA se calcula una vez sobre el subtotal y se redondea a pesos.
  * Lo que se cobra lo calcula el núcleo con las habitaciones de su inventario, nunca las del cliente.
  */
-export function cotizarPlan(catalogo: Catalogo, plan: Plan): Resultado<Cotizacion, ErrorPlan> {
+export function cotizarPlan(catalogo: Catalogo, entrada: Plan): Resultado<Cotizacion, ErrorPlan> {
+  const leido = leerPlan(entrada);
+  if (!leido.ok) return leido;
+  const plan = leido.valor;
   const problema = validarPlan(catalogo, plan);
   if (problema !== null) return fallo(problema);
 
@@ -45,6 +51,7 @@ export function cotizarPlan(catalogo: Catalogo, plan: Plan): Resultado<Cotizacio
     const elegidos = catalogo.modulos.filter((m) => sede.modulos.includes(m.codigo));
     const lineas = [catalogo.nucleo, ...elegidos].map((m) => lineaDe(m, sede.habitaciones));
     return {
+      ...(sede.referencia === undefined ? {} : { referencia: sede.referencia }),
       numero: indice + 1,
       habitaciones: sede.habitaciones,
       lineas,

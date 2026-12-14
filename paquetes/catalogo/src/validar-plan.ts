@@ -4,6 +4,8 @@ import { type CodigoModulo, type Modulo } from './modulo.js';
 
 /** Lo que el hotel elige: por cada sede, sus habitaciones y sus módulos opcionales. */
 export interface SedePlan {
+  /** Identificador opaco del llamador (p. ej. el id de la sede): se devuelve igual, no se valida su contenido. */
+  readonly referencia?: string;
   readonly habitaciones: number;
   /** Solo opcionales: el núcleo va siempre y no se lista. */
   readonly modulos: readonly CodigoModulo[];
@@ -14,6 +16,7 @@ export interface Plan {
 }
 
 export type ErrorPlan = ErrorDominio<
+  | 'plan.formato_invalido'
   | 'plan.sin_sedes'
   | 'plan.demasiadas_sedes'
   | 'plan.habitaciones_invalidas'
@@ -30,12 +33,9 @@ export const MAXIMO_HABITACIONES = 5000;
 const error = (codigo: ErrorPlan['codigo'], mensaje: string): ErrorPlan =>
   errorDominio(codigo, mensaje);
 
-/** Primer problema del plan, o null. Los mensajes nunca copian la entrada: solo nombres del catálogo. */
+/** Primer problema de un plan ya leído con leerPlan, o null. Los mensajes nunca copian la entrada: solo nombres del catálogo. */
 export function validarPlan(catalogo: Catalogo, plan: Plan): ErrorPlan | null {
   if (plan.sedes.length === 0) return error('plan.sin_sedes', 'El plan necesita al menos una sede');
-  if (plan.sedes.length > MAXIMO_SEDES) {
-    return error('plan.demasiadas_sedes', `Un plan admite hasta ${MAXIMO_SEDES} sedes`);
-  }
   for (const [indice, sede] of plan.sedes.entries()) {
     const problema = validarSede(catalogo, sede, `la sede ${indice + 1}`);
     if (problema !== null) return problema;

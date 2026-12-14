@@ -4,7 +4,8 @@ import { type CodigoModulo } from './modulo.js';
 /**
  * Ayudas para el armador de plan (#77) y la consola: en vez de mostrar un error, encender un módulo
  * enciende también lo que necesita, y apagarlo apaga lo que depende de él. Devuelven la selección en
- * el orden del catálogo, sin repetidos y sin códigos desconocidos ni el núcleo.
+ * el orden del catálogo, sin repetidos y sin códigos desconocidos ni el núcleo. Encender un módulo
+ * `proximamente` no hace nada: la pantalla lo muestra deshabilitado.
  */
 export function agregarModulo(
   catalogo: Catalogo,

@@ -32,6 +32,8 @@ export class Dinero {
     if (centavos > MAX_CENTAVOS || centavos < -MAX_CENTAVOS) {
       throw new RangeError('El monto no cabe en numeric(18,2)');
     }
+    // readonly solo protege al compilar: congelado, nadie cambia un precio en tiempo de ejecución.
+    Object.freeze(this);
   }
 
   static deCentavos(centavos: bigint, moneda: Moneda = 'COP'): Dinero {
