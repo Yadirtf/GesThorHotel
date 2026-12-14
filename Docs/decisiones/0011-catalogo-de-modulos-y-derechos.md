@@ -1,0 +1,135 @@
+# ADR-0011: Catálogo de módulos y derechos por empresa y sede
+
+- Estado: propuesta (2026-12-14, historia #45). Queda aceptada al fusionar su PR.
+- La implementan #60 (catálogo y cálculo), #64 (derechos y guarda), #68 (menú), #74 (pruebas por
+  tiempo), #77 (armador de plan) y #82 (cambios de plan).
+- Amplía `Docs/arquitectura/arquitectura-limpia.md`: el dominio del backend, del frontend y de los
+  Workers puede importar `@gesthor/catalogo`, además de `@gesthor/dominio`.
+- Precisa ADR-0005 §5: el catálogo de módulos ya no es una tabla de `plataforma`.
+
+## Contexto
+
+GesThorHotel se vende por módulos: un núcleo que todo hotel tiene y módulos opcionales (POS, lavandería,
+motor de reservas, eventos…). El mismo catálogo lo leen la landing y el armador de plan (#77), la consola
+SaaS (#20), la API que cobra (#7) y el menú del hotel (#68). Si cada uno guarda su lista o calcula el precio
+a su manera, el hotel ve un precio en la landing y paga otro. Además hay que decidir qué pasa con los datos
+cuando un módulo se apaga, se vence una prueba o el hotel deja de pagar.
+
+## Alternativas
+
+**Dónde vive el catálogo**
+
+| | Opción | A favor | En contra |
+| --- | --- | --- | --- |
+| **A** | **Paquete del workspace `@gesthor/catalogo`: datos y reglas como código, versionado** | **Una sola fuente para landing, consola, API y Workers; cada cambio de precio pasa por PR, pruebas y revisión; funciona sin red** | **Cambiar un precio exige desplegar** |
+| B | Tabla en PostgreSQL editable desde la consola | Precio sin desplegar | La landing estática necesita una API para mostrar precios; un error de digitación cobra mal a todos |
+| C | Archivo JSON en un bucket | Sin desplegar | Sin tipos ni pruebas; otra pieza que asegurar |
+
+**Cómo se guardan los derechos**
+
+| | Opción | A favor | En contra |
+| --- | --- | --- | --- |
+| I | Una columna `modulos text[]` en la sede | Simple | Sin historia ni vencimientos; no se sabe quién lo encendió |
+| **II** | **Bitácora de movimientos solo de inserción, y el estado vigente calculado desde ella** | **Auditoría, pruebas por tiempo y regalos con el mismo modelo; nada que editar ni borrar** | **Una consulta más elaborada para el estado** |
+
+## Decisión
+
+A y II.
+
+### El catálogo (`paquetes/catalogo`, #60)
+
+- `@gesthor/catalogo` es **política comercial de la plataforma**, no dominio transversal: por eso no entra en
+  `@gesthor/dominio` (ADR-0007). Es un paquete ESM igual que aquel y solo depende de él; ESLint lo exige y
+  dependency-cruiser y eslint-plugin-boundaries lo permiten, con su fixture, en las capas que ya aceptan
+  `@gesthor/dominio`. Agregarle algo pasa por el agente `arquitecto`.
+- Un **módulo** tiene `codigo` estable (`kebab-case`), nombre, descripción corta, `tipo` (`nucleo` u
+  `opcional`), `estado` (`disponible` o `proximamente`), su épica, sus `dependencias` y su **precio mensual
+  por sede** en `Dinero` COP; el catálogo valida que no tenga centavos. Dos formas de precio:
+  - `por-habitacion`: valor por habitación con un mínimo por sede. Lo usa el núcleo ($6.000 por habitación,
+    mínimo $99.000).
+  - `fijo`: valor fijo por sede. Lo usan los módulos opcionales.
+- El **núcleo** siempre está en el plan y no se puede quitar.
+- Cada **versión** del catálogo (`AAAA-MM-DD` desde la que rige) se publica una vez y no cambia nunca: una
+  prueba guarda la huella de cada versión publicada y falla si se edita. Un precio nuevo es una versión
+  nueva. Una suscripción guarda la versión con la que se contrató (#82). Los códigos retirados quedan en
+  una lista y una prueba impide reutilizarlos.
+- Las dependencias forman un grafo sin ciclos; una prueba lo verifica sobre el catálogo real, junto con
+  que toda dependencia exista y que un módulo disponible no dependa de uno `proximamente`.
+- Mientras #43 no fije los precios, el catálogo lleva la marca `provisional`.
+
+### El precio (#60)
+
+- `cotizarPlan(catalogo, plan)` recibe las sedes (habitaciones de cada una) y los módulos de cada sede, y
+  devuelve líneas por sede y módulo, subtotal, IVA y total en `Dinero`. Es la única función que calcula
+  precios: la landing, la consola, la API y el cobro la llaman igual.
+- Un plan que activa un módulo sin sus dependencias, repite un módulo, usa un código desconocido o un módulo
+  `proximamente`, o trae una sede sin habitaciones, devuelve un error de dominio en vez de un precio.
+- En el navegador `cotizarPlan` solo muestra. **Lo que se cobra lo calcula el núcleo**: cuenta las
+  habitaciones desde el inventario de cada sede en cada ciclo (nunca las que declara el cliente), usa la
+  versión contratada y fija el monto que va a Wompi. Al llegar el webhook se comparan monto en centavos,
+  moneda y referencia antes de otorgar nada.
+- El IVA es una tasa de cada versión del catálogo (`Porcentaje`). Se calcula una vez sobre el subtotal y se
+  redondea a pesos con redondeo comercial.
+- **La tasa de IVA no está confirmada.** La DIAN trata la computación en la nube, incluido el modelo SaaS,
+  como servicio excluido (art. 476 E.T., Oficio 13566 de 2026), y deja al contribuyente verificar si su
+  servicio encaja. Cobrar IVA a un servicio excluido es tan error fiscal como no cobrarlo a uno gravado.
+  La versión provisional usa 19 % solo para mostrar precios. La marca `ivaConfirmado` en falso **bloquea el
+  primer cobro real (#75)** hasta que un contador la confirme.
+- CONTA manda en la factura: #75 trae una prueba de contrato que compara `cotizarPlan` con lo que factura
+  CONTA para los mismos planes.
+
+### Los derechos (#64, #74)
+
+- Los guarda el módulo del backend **`suscripciones`**, dueño también de la mora y de la versión contratada.
+  Otros módulos y la guarda lo consultan por su `index.ts`, nunca por sus tablas.
+- **Solo `suscripciones` crea movimientos, y solo desde dos caminos:** un pago aprobado o el token de
+  plataforma de la consola. Un `otorgar` con origen `suscripcion` exige `pago_ref`, único por
+  `(empresa_id, pago_ref)`, que apunta a un cobro de Wompi verificado. Ninguna ruta con token de usuario del
+  hotel crea movimientos (el cambio de plan de #82 crea una orden de cobro, no un derecho); una prueba lo
+  verifica. El caso de uso valida el código del módulo contra el catálogo y rechaza los retirados.
+- Tabla `movimientos_derecho`, **dato de sede** según ADR-0005 §4: `empresa_id`, `sede_id not null` con
+  llave foránea `(empresa_id, sede_id)` a la sede, `modulo`, `tipo` (`otorgar`, `revocar`, `prorrogar`),
+  `origen` (`suscripcion`, `prueba` o `regalo`), `desde` y `vence_en` (`timestamptz`), actor, motivo y
+  `pago_ref`, `creado_en` y un `id` secuencial. Índice por `(empresa_id, sede_id, modulo, id)`. RLS y prueba de aislamiento como toda
+  tabla de negocio.
+- **Excepción escrita a ADR-0005 §1:** `gesthor_app` solo tiene `SELECT` e `INSERT` en esa tabla, sin `UPDATE`
+  ni `DELETE`. La prueba de roles lo verifica.
+- El estado vigente se **calcula al leer** desde los movimientos de cada módulo y sede, en orden de `id`
+  (nunca de `creado_en`, que puede empatar), comparando
+  `desde` y `vence_en` con el instante de la petición (no con la fecha hotelera): `activo`, `solo-lectura`
+  (venció, se revocó o la suscripción está en mora) o `sin-contratar`. Un cron solo avisa antes de vencer. La mora prevalece sobre regalos y pruebas, y un
+  movimiento nuevo nunca acorta un derecho pagado.
+- Revocar un módulo del que dependen otros activos se rechaza, salvo que se revoquen juntos.
+- **Solo lectura nunca borra datos**: el hotel sigue viendo y exportando lo suyo.
+- La consola otorga pruebas y regalos con un **token de plataforma de escritura acotada**: de vida corta,
+  atado a una sola empresa y a la ruta de derechos, emitido solo a operadores con 2FA. El operador sale del
+  token, nunca del cuerpo; el motivo es obligatorio. Es distinto del «entrar como el hotel» de ADR-0005, que
+  sigue siendo solo lectura.
+- `prueba` y `regalo` llevan `vence_en` obligatorio, con un tope de días por versión del catálogo. Un regalo
+  por encima del tope o una segunda prórroga seguida necesitan la aprobación de un segundo operador. Hay una
+  sola prueba por módulo y NIT, aunque se cree otra empresa.
+
+### Dónde se aplica
+
+- **API:** `@RequiereModulo('pos')` y su guarda consultan `suscripciones` una vez por petición y reutilizan el
+  resultado. En `solo-lectura` pasan los `GET` y las rutas marcadas `@PermitidoEnSoloLectura` (exportaciones
+  por `POST`); el resto recibe `403` con código `modulo.solo_lectura`. En `sin-contratar` todo recibe
+  `modulo.no_contratado`. El núcleo no se marca: lo cubre la mora.
+- En `solo-lectura` la guarda abre `ejecutarEnEmpresa` con `soloLectura` (transacción `READ ONLY`), así que un
+  `GET` con efectos tampoco escribe. Las rutas `@SoloBorde`, los trabajos en cola y los crons de un módulo
+  consultan el mismo estado antes de escribir.
+- **Frontend:** el menú (#68) y las rutas se arman con el mismo estado; una ruta de un módulo apagado
+  explica qué pasa y cómo activarlo, en vez de un error.
+- **Workers de cobro:** piden al núcleo, por una ruta firmada `@SoloBorde` (ADR-0010), el total ya
+  calculado. El Worker nunca calcula el monto; si no reconoce la versión contratada, falla cerrado.
+- El esquema `plataforma` de ADR-0005 §5 ya no tiene tabla de catálogo. Dónde viven el contrato de
+  suscripción y su versión de catálogo lo decide #75.
+
+## Consecuencias
+
+- Un cambio de precio es un PR revisado, con una versión nueva del catálogo y pruebas de planes de ejemplo.
+  La consola no edita precios; sí otorga regalos y pruebas, que quedan auditados.
+- El precio de la landing y el cobrado coinciden por construcción, porque salen de la misma función.
+- Los precios de los módulos opcionales son provisionales hasta #43, y la tasa de IVA lo es hasta que la
+  confirme un contador; sin esa confirmación no hay cobro real.
+- Agregar un módulo exige: código nuevo en el catálogo, su épica y, si tiene rutas, `@RequiereModulo`.

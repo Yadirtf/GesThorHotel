@@ -14,4 +14,5 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0007](0007-paquete-de-dominio-compartido.md) | Paquete de dominio compartido `@gesthor/dominio` (Dinero, Porcentaje, Resultado) | Aceptada |
 | [0008](0008-contrato-openapi.md) | Contrato OpenAPI desde esquemas zod y cliente tipado generado | Aceptada |
 | [0009](0009-outbox-y-colas.md) | Outbox transaccional en PostgreSQL y colas con BullMQ sobre Render Key Value | Aceptada |
-| [0010](0010-workers-de-borde-y-firma.md) | Workers de borde con Hono y firma HMAC con el núcleo | Propuesta |
+| [0010](0010-workers-de-borde-y-firma.md) | Workers de borde con Hono y firma HMAC con el núcleo | Aceptada |
+| [0011](0011-catalogo-de-modulos-y-derechos.md) | Catálogo de módulos como paquete compartido y derechos por sede | Propuesta |

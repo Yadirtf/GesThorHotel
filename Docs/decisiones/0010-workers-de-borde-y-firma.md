@@ -1,6 +1,6 @@
 # ADR-0010: Workers de borde con Hono y firma HMAC con el núcleo
 
-- Estado: propuesta (2026-12-14, historia #57). Queda aceptada al fusionar su PR.
+- Estado: aceptada (2026-12-14, historia #57, PR 147).
 
 ## Contexto
 
