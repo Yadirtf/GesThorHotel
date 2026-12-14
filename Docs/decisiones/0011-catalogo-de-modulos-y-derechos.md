@@ -64,6 +64,10 @@ A y II.
   precios: la landing, la consola, la API y el cobro la llaman igual.
 - Un plan que activa un módulo sin sus dependencias, repite un módulo, usa un código desconocido o un módulo
   `proximamente`, o trae una sede sin habitaciones, devuelve un error de dominio en vez de un precio.
+- En el navegador `cotizarPlan` solo muestra. **Lo que se cobra lo calcula el núcleo**: cuenta las
+  habitaciones desde el inventario de cada sede en cada ciclo (nunca las que declara el cliente), usa la
+  versión contratada y fija el monto que va a Wompi. Al llegar el webhook se comparan monto en centavos,
+  moneda y referencia antes de otorgar nada.
 - El IVA es una tasa de cada versión del catálogo (`Porcentaje`). Se calcula una vez sobre el subtotal y se
   redondea a pesos con redondeo comercial.
 - **La tasa de IVA no está confirmada.** La DIAN trata la computación en la nube, incluido el modelo SaaS,
@@ -78,21 +82,32 @@ A y II.
 
 - Los guarda el módulo del backend **`suscripciones`**, dueño también de la mora y de la versión contratada.
   Otros módulos y la guarda lo consultan por su `index.ts`, nunca por sus tablas.
+- **Solo `suscripciones` crea movimientos, y solo desde dos caminos:** un pago aprobado o el token de
+  plataforma de la consola. Un `otorgar` con origen `suscripcion` exige `pago_ref`, único por
+  `(empresa_id, pago_ref)`, que apunta a un cobro de Wompi verificado. Ninguna ruta con token de usuario del
+  hotel crea movimientos (el cambio de plan de #82 crea una orden de cobro, no un derecho); una prueba lo
+  verifica. El caso de uso valida el código del módulo contra el catálogo y rechaza los retirados.
 - Tabla `movimientos_derecho`, **dato de sede** según ADR-0005 §4: `empresa_id`, `sede_id not null` con
   llave foránea `(empresa_id, sede_id)` a la sede, `modulo`, `tipo` (`otorgar`, `revocar`, `prorrogar`),
   `origen` (`suscripcion`, `prueba` o `regalo`), `desde` y `vence_en` (`timestamptz`), actor, motivo y
-  `creado_en`. Índice por `(empresa_id, sede_id, modulo, creado_en)`. RLS y prueba de aislamiento como toda
+  `pago_ref`, `creado_en` y un `id` secuencial. Índice por `(empresa_id, sede_id, modulo, id)`. RLS y prueba de aislamiento como toda
   tabla de negocio.
 - **Excepción escrita a ADR-0005 §1:** `gesthor_app` solo tiene `SELECT` e `INSERT` en esa tabla, sin `UPDATE`
   ni `DELETE`. La prueba de roles lo verifica.
-- El estado vigente se **calcula al leer** desde el último movimiento de cada módulo y sede, comparando
+- El estado vigente se **calcula al leer** desde los movimientos de cada módulo y sede, en orden de `id`
+  (nunca de `creado_en`, que puede empatar), comparando
   `desde` y `vence_en` con el instante de la petición (no con la fecha hotelera): `activo`, `solo-lectura`
-  (venció, se revocó o la suscripción está en mora) o `sin-contratar`. Un cron solo avisa antes de vencer.
+  (venció, se revocó o la suscripción está en mora) o `sin-contratar`. Un cron solo avisa antes de vencer. La mora prevalece sobre regalos y pruebas, y un
+  movimiento nuevo nunca acorta un derecho pagado.
 - Revocar un módulo del que dependen otros activos se rechaza, salvo que se revoquen juntos.
 - **Solo lectura nunca borra datos**: el hotel sigue viendo y exportando lo suyo.
-- La consola otorga pruebas y regalos con un **token de plataforma de escritura acotada**: solo puede crear
-  movimientos de derecho, con motivo obligatorio, vencimiento corto, la empresa fijada en el contexto y el
-  operador en el movimiento. Es distinto del «entrar como el hotel» de ADR-0005, que sigue siendo solo lectura.
+- La consola otorga pruebas y regalos con un **token de plataforma de escritura acotada**: de vida corta,
+  atado a una sola empresa y a la ruta de derechos, emitido solo a operadores con 2FA. El operador sale del
+  token, nunca del cuerpo; el motivo es obligatorio. Es distinto del «entrar como el hotel» de ADR-0005, que
+  sigue siendo solo lectura.
+- `prueba` y `regalo` llevan `vence_en` obligatorio, con un tope de días por versión del catálogo. Un regalo
+  por encima del tope o una segunda prórroga seguida necesitan la aprobación de un segundo operador. Hay una
+  sola prueba por módulo y NIT, aunque se cree otra empresa.
 
 ### Dónde se aplica
 
@@ -100,10 +115,13 @@ A y II.
   resultado. En `solo-lectura` pasan los `GET` y las rutas marcadas `@PermitidoEnSoloLectura` (exportaciones
   por `POST`); el resto recibe `403` con código `modulo.solo_lectura`. En `sin-contratar` todo recibe
   `modulo.no_contratado`. El núcleo no se marca: lo cubre la mora.
+- En `solo-lectura` la guarda abre `ejecutarEnEmpresa` con `soloLectura` (transacción `READ ONLY`), así que un
+  `GET` con efectos tampoco escribe. Las rutas `@SoloBorde`, los trabajos en cola y los crons de un módulo
+  consultan el mismo estado antes de escribir.
 - **Frontend:** el menú (#68) y las rutas se arman con el mismo estado; una ruta de un módulo apagado
   explica qué pasa y cómo activarlo, en vez de un error.
-- **Workers de cobro:** leen el plan por una ruta firmada `@SoloBorde` (ADR-0010) y llaman `cotizarPlan`;
-  nunca recalculan por su cuenta.
+- **Workers de cobro:** piden al núcleo, por una ruta firmada `@SoloBorde` (ADR-0010), el total ya
+  calculado. El Worker nunca calcula el monto; si no reconoce la versión contratada, falla cerrado.
 - El esquema `plataforma` de ADR-0005 §5 ya no tiene tabla de catálogo. Dónde viven el contrato de
   suscripción y su versión de catálogo lo decide #75.
 
