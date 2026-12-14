@@ -1,0 +1,150 @@
+# ADR-0012: Autenticación, identidad y sesiones
+
+- Estado: propuesta (2026-12-14, historia #46). Queda aceptada al fusionar su PR.
+- La implementan #58 (registro), #59 (inicio de sesión), #61 (roles por sede), #62 (2FA), #63 (sedes) y el
+  modo guiado (#19).
+- Precisa ADR-0005 §1 y §2 (ver «Excepciones y precisiones»).
+
+## Contexto
+
+El personal del hotel entra muchas veces al día, a veces en un celular compartido, y no tolera pasos de más.
+Al mismo tiempo, una cuenta de dueño robada expone huéspedes, caja y facturas de toda la cadena. Hay que
+decidir quién guarda las credenciales, cómo se representa a una persona que trabaja en varias empresas,
+cómo vive la sesión entre la app (Cloudflare) y la API (Render), y cómo se corta una sesión robada.
+
+## Alternativas
+
+| | Opción | A favor | En contra |
+| --- | --- | --- | --- |
+| **A** | **Módulo propio: Argon2id, token de acceso corto y refresh rotativo en cookie httpOnly** | **Sin otro servicio que operar ni pagar; PIN del modo guiado y textos en español a la medida; encaja con RLS y `ejecutarEnEmpresa`** | **Somos responsables del código sensible: exige pruebas de ataque y revisión de seguridad en cada cambio** |
+| B | Keycloak autoalojado | Completo (2FA, SSO, políticas) | Otro servicio Java con base propia en Render; pantallas difíciles de adaptar; el PIN por dispositivo no existe |
+| C | Zitadel u otro servicio gestionado | Menos operación | Costo por usuario activo; datos de identidad fuera; el PIN tampoco existe; dependencia en el camino crítico de cada recepción |
+
+## Decisión
+
+A.
+
+### Módulos y capas
+
+- `modulos/identidad/`: cuentas, contraseñas, sesiones, 2FA, dispositivos y PIN. Exporta por su `index.ts`
+  los casos de uso y la guarda de autenticación, nunca su infraestructura.
+- `modulos/empresas/`: empresas, sedes y miembros; dueño de #58 y #63. El caso de uso `RegistrarEmpresa`
+  vive aquí y llama a `identidad` por su `index.ts`, dentro de la misma transacción de `ejecutarEnEmpresa`,
+  con los ids generados antes para cumplir el `WITH CHECK` y el disparador de la outbox.
+- Argon2 (`@node-rs/argon2`, binario precompilado sin `postinstall`) y `jose` quedan detrás de puertos. Una
+  regla de dependency-cruiser, con su fixture, solo los deja en `identidad/infraestructura`.
+
+### Identidad
+
+- Una **cuenta** es una persona: `plataforma.cuentas` (`id`, correo normalizado único, nombre, hash Argon2id,
+  estado, secreto TOTP cifrado, `creada_en`). No es por empresa porque el inicio de sesión ocurre antes de
+  saber la empresa, y una persona puede trabajar en varias (un contador, un administrador de dos hoteles).
+- La pertenencia a una empresa es dato de negocio: `miembros` (`empresa_id`, `cuenta_id`, estado), con su
+  única política de RLS por empresa. Para saber en qué empresas está una cuenta al entrar existe
+  `plataforma.pertenencias (cuenta_id, empresa_id)`, que se llena en la misma transacción que crea el miembro.
+- El NIT es único entre todas las empresas mediante `plataforma.nits_registrados (nit)`, reservado en la
+  misma transacción del registro. La misma tabla sirve para «una prueba por módulo y NIT» (ADR-0011).
+- Contraseñas: Argon2id con los parámetros mínimos de OWASP (19 MiB, 2 iteraciones, paralelismo 1), de 10
+  a 128 caracteres, sin reglas de composición, rechazando las 10 000 más comunes. El hash se rehace al
+  entrar si los parámetros subieron. Si el correo no existe, se calcula igual un hash ficticio para que el
+  tiempo de respuesta no lo delate.
+
+### Acceso a las tablas de plataforma
+
+- `gesthor_app` no lee ni escribe `cuentas`, `sesiones`, `pertenencias` ni `nits_registrados`. Usa funciones
+  `SECURITY DEFINER` con `search_path` fijo cuyo dueño es un rol nuevo, `gesthor_identidad` (`NOLOGIN`, sin
+  `BYPASSRLS`, sin miembros). Las tablas son del dueño de las migraciones; `gesthor_identidad` solo tiene
+  los permisos que sus funciones necesitan.
+- Ninguna función actúa sobre una cuenta elegida libremente por la API:
+  - leer la credencial recibe un correo y devuelve el hash solo para compararlo;
+  - cambiar el hash exige el hash vigente o un token de restablecimiento de un solo uso;
+  - listar empresas y revisar sesiones leen la cuenta de `app.cuenta_id`, que solo fija la capa de sesión
+    tras validar el token.
+- Una prueba mantiene la lista cerrada de funciones `SECURITY DEFINER` de todos los esquemas, y las de roles
+  y permisos de plataforma incluyen a `gesthor_identidad` y sus `EXECUTE`.
+
+### Sesión
+
+- **Token de acceso:** JWT EdDSA (Ed25519) de 10 minutos. Lleva `alg` fijo, `iss`, `aud`, `kid` (para rotar),
+  `sub` (cuenta), `emp` (empresa), `sid` (sesión), `amr` (`pwd`, `otp` o `pin`) y `jti`. No lleva roles ni
+  sedes. En cada petición, dentro de la transacción y tras fijar `app.empresa_id`, la API comprueba que la
+  sesión `sid` siga viva y que el miembro esté activo, y lee sus sedes y roles. Así, revocar o quitar un
+  permiso vale de inmediato. Vive solo en memoria del navegador, nunca en `localStorage`.
+- **Sede activa:** llega en la cabecera `x-gesthor-sede` y se valida contra las sedes del miembro. Cambiar
+  de empresa pide un token nuevo; la sesión guarda la empresa vigente.
+- **Refresh:** 256 bits aleatorios, guardado como SHA-256 en `plataforma.sesiones` con familia, empresa,
+  dispositivo e IP aproximada; vence tras 12 horas sin uso y a los 30 días como máximo. Viaja en la cookie
+  `__Host-gesthor_sesion` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`). Cada uso lo rota. Para
+  pestañas simultáneas, el refresh anterior se acepta 30 segundos y solo devuelve el mismo par ya emitido.
+- **App y API en el mismo sitio.** Una cookie `SameSite=Strict` solo viaja si la app y la API comparten
+  sitio; hoy no lo comparten (`*.workers.dev` y `*.onrender.com`). Cómo se logra (dominio propio o proxy
+  `/api` en el Worker del frontend) lo decide la persona antes de #59. Con dominio propio, los archivos que
+  suben los usuarios se sirven desde otro dominio registrable.
+- **CSRF y XSS:** iniciar sesión, renovar y cerrar sesión exigen el `Origin` exacto de la app y la cabecera
+  `x-gesthor-csrf`. La app mantiene su CSP estricta (sin `unsafe-inline` en scripts), porque un XSS anularía
+  ambas defensas.
+
+### Cómo se corta una sesión robada
+
+- Reusar un refresh ya rotado (fuera de los 30 s) revoca toda su familia y deja un aviso en la cuenta, que
+  la app muestra al entrar; el correo llega con el Worker de notificaciones.
+- Cerrar sesión revoca el refresh. Cambiar la contraseña, el correo o la 2FA, o «cerrar todas mis sesiones»,
+  revoca todas las familias de la cuenta. Como la API revisa `sid` en cada petición, el token de acceso
+  también deja de valer al instante.
+- Fuerza bruta: el freno es por la pareja cuenta e IP (1, 2, 4… hasta 15 minutos tras 5 fallos) más un límite
+  por IP. Bloquear a un tercero a propósito queda acotado a esos 15 minutos, y el dueño con 2FA puede entrar
+  desde otra red. El mensaje de error nunca dice si el correo existe.
+
+### Segundo factor (#62)
+
+- TOTP obligatorio para dueño y administradores. Si aún no lo tienen, su sesión solo sirve para inscribirlo.
+  Se exige en cada emisión de token según el rol en `emp`; ascender a alguien a administrador revoca sus
+  sesiones.
+- Un mismo código TOTP no se acepta dos veces. TOTP y códigos de recuperación tienen su propio límite de
+  intentos. Diez códigos de recuperación de un solo uso, con hash.
+- Quitar la 2FA o cambiar el correo o la contraseña pide de nuevo contraseña y TOTP. Restablecer la
+  contraseña por correo no salta el TOTP.
+- El secreto se guarda cifrado con AES-256-GCM con la llave `CLAVE_CIFRADO_IDENTIDAD` (en Render, nunca en el
+  repositorio), usando la cuenta como dato asociado.
+
+### Dispositivos compartidos y PIN del modo guiado
+
+- Un **dispositivo de confianza** lo inscribe un administrador y queda atado a una sede, con su propia cookie
+  y un vencimiento de 90 días; se revoca desde la administración.
+- En un dispositivo inscrito, cualquier sesión (con PIN o con contraseña) vence a los 15 minutos sin uso,
+  para que no quede abierta para la siguiente persona.
+- PIN de 6 dígitos por persona, con hash Argon2id. Lo que lo protege es el bloqueo y el dispositivo inscrito,
+  no el hash. Cinco fallos en 15 minutos bloquean el PIN de esa persona en ese dispositivo (un acierto no
+  reinicia la cuenta) y piden la contraseña. Hay además un límite global de fallos por dispositivo.
+- El token con `amr=pin` se rechaza por defecto: solo pasa por las rutas marcadas `@PermitidoConPin`
+  (check-in, check-out, tareas de camarera y consultas de su sede). No incluye caja, anulaciones,
+  configuración, otras sedes ni documentos y firmas de huéspedes (Ley 1581).
+
+### Registro (#58)
+
+- El registro público crea en una sola transacción la cuenta, la empresa, la reserva del NIT, su primera
+  sede, el miembro dueño y su pertenencia. El NIT se valida con su dígito de verificación.
+- **No abre sesión**: responde 201 y la app lleva al inicio de sesión (#59). Así #58 no depende del sitio de
+  la cookie.
+- Tiene límite por IP y no se abre a Internet en producción sin Cloudflare Turnstile.
+- Un NIT ya registrado se rechaza con un mensaje que ofrece reclamarlo por soporte (el NIT de una empresa es
+  público en el RUES). Mientras no exista el Worker de notificaciones, un correo ya registrado se informa
+  para que la persona inicie sesión; cuando exista, la respuesta será neutra y el aviso llegará por correo.
+- La cuenta queda `sin-verificar` hasta confirmar el correo: no puede pasar al primer cobro real ni aceptar
+  invitaciones, y vence si no se verifica en 7 días.
+
+### Excepciones y precisiones a ADR-0005
+
+- §1: las funciones `SECURITY DEFINER` de `gesthor_identidad` corren antes de conocer la empresa, así que no
+  pueden filtrar por ella. Es una excepción explícita, acotada por los contratos de arriba y vigilada por la
+  lista cerrada de la prueba.
+- §2: la empresa sale de `emp`; las sedes permitidas se leen de los roles del miembro en la transacción, no
+  del token; la sede activa llega en `x-gesthor-sede` y se valida contra ellas.
+
+## Consecuencias
+
+- Dependencias nuevas en el backend: `@node-rs/argon2` y `jose`. Las revisa el agente de seguridad.
+- Secretos nuevos en Render: la llave privada Ed25519 de los tokens y `CLAVE_CIFRADO_IDENTIDAD`. Se crean en
+  el despliegue como `SECRETO_BORDE` (ADR-0010) y admiten una anterior para rotar.
+- Todo cambio en `identidad` pasa por el agente de seguridad y trae pruebas de ataque: reuso de refresh,
+  CSRF, enumeración, fuerza bruta, PIN fuera de su alcance y funciones definer con cuentas ajenas.
