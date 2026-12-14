@@ -95,23 +95,7 @@ jobs:
           # El id del servicio no es secreto: queda aquí por defecto y se puede cambiar con la variable.
           SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
           SHA: ${{ steps.commit.outputs.sha }}
-        run: |
-          [[ "$SERVICIO" =~ ^srv-[a-z0-9]+$ ]] || { echo "::error::RENDER_SERVICE_ID no tiene el formato srv-..."; exit 1; }
-          api() { curl --fail --silent --show-error --max-time 30 -H "Authorization: Bearer $RENDER_API_KEY" -H 'Accept: application/json' "$@"; }
-          despliegue=$(api -X POST -H 'Content-Type: application/json' \
-            -d "{\"commitId\":\"$SHA\",\"clearCache\":\"do_not_clear\"}" \
-            "https://api.render.com/v1/services/$SERVICIO/deploys" | jq -r .id)
-          echo "Despliegue $despliegue del commit $SHA"
-          for intento in $(seq 1 80); do
-            estado=$(api "https://api.render.com/v1/services/$SERVICIO/deploys/$despliegue" | jq -r .status)
-            case "$estado" in
-              live) echo "API en línea"; exit 0 ;;
-              build_failed|update_failed|canceled|deactivated|pre_deploy_failed)
-                echo "::error::Render terminó en estado $estado"; exit 1 ;;
-            esac
-            sleep 15
-          done
-          echo "::error::Render no terminó en 20 minutos"; exit 1
+        run: bash .github/scripts/desplegar-render.sh
       - name: Aviso de Render sin configurar
         if: env.HAY_RENDER != 'true'
         run: echo "::warning::Falta RENDER_API_KEY; la API no se redesplegó."
