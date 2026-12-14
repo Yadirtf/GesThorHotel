@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type request from 'supertest';
 import { AppModule } from '../../src/app.module';
@@ -19,6 +19,7 @@ export const configuracionPrueba: Configuracion = {
   urlRedis: undefined,
   version: 'prueba',
   proxyDelante: 'render',
+  secretosBorde: [],
   dsnSentry: undefined,
 };
 
@@ -28,15 +29,22 @@ export const conexionCaida = {
 };
 
 /** La app completa, configurada igual que en producción, con la conexión dada (null: sin base). */
-export async function crearAppPrueba(conexion: unknown): Promise<INestApplication> {
-  const modulo = await Test.createTestingModule({ imports: [AppModule] })
+export async function crearAppPrueba(
+  conexion: unknown,
+  configuracion: Configuracion = configuracionPrueba,
+  controladoresExtra: Type[] = [],
+): Promise<INestApplication> {
+  const modulo = await Test.createTestingModule({
+    imports: [AppModule],
+    controllers: controladoresExtra,
+  })
     .overrideProvider(CONFIGURACION)
-    .useValue(configuracionPrueba)
+    .useValue(configuracion)
     .overrideProvider(CONEXION_BASE_DATOS)
     .useValue(conexion)
     .compile();
-  const app = modulo.createNestApplication({ bodyParser: false, logger: false });
-  configurarAplicacion(app, configuracionPrueba);
+  const app = modulo.createNestApplication({ bodyParser: false, rawBody: true, logger: false });
+  configurarAplicacion(app, configuracion);
   await app.init();
   return app;
 }

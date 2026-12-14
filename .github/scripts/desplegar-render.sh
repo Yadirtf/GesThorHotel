@@ -5,28 +5,21 @@
 # Entradas por entorno: RENDER_API_KEY, SERVICIO (srv-...) y SHA (40 hex).
 # Opcionales para pruebas: RENDER_API (solo un Render falso en 127.0.0.1), ESPERA e INTENTOS.
 set -euo pipefail
-
-# La llave solo viaja a Render: otro destino solo se acepta en loopback, para las pruebas.
-[[ -z "${RENDER_API:-}" || "$RENDER_API" =~ ^http://127\.0\.0\.1:[0-9]+/v1$ ]] ||
-  { echo "::error::RENDER_API solo puede apuntar a un Render falso local"; exit 1; }
-RENDER_API=${RENDER_API:-https://api.render.com/v1}
+source "$(dirname "$0")/render-api.sh"
 ESPERA=${ESPERA:-15}
 INTENTOS=${INTENTOS:-80}
 
-[[ "$SERVICIO" =~ ^srv-[a-z0-9]+$ ]] || { echo "::error::RENDER_SERVICE_ID no tiene el formato srv-..."; exit 1; }
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::El commit a desplegar no es un SHA completo"; exit 1; }
 
-# La cabecera con la llave entra por stdin para no quedar en los argumentos del proceso.
-api() { curl --fail --silent --show-error --max-time 30 -H @- -H 'Accept: application/json' "$@" <<<"Authorization: Bearer $RENDER_API_KEY"; }
 deploys_del_commit() {
-  api "$RENDER_API/services/$SERVICIO/deploys?limit=20" | jq -r --arg sha "$SHA" '.[] | .deploy | select(.commit.id == $sha) | .id'
+  render_api "$RENDER_API/services/$SERVICIO/deploys?limit=20" | jq -r --arg sha "$SHA" '.[] | .deploy | select(.commit.id == $sha) | .id'
 }
 cuerpo=$(mktemp)
-trap 'rm -f "$cuerpo"' EXIT
+_limpiar_al_salir+=("$cuerpo")
 # Los despliegues previos del mismo commit (un relanzamiento) no cuentan como el que se encola ahora.
 previos=$(deploys_del_commit)
 
-codigo=$(api -o "$cuerpo" -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
+codigo=$(render_api -o "$cuerpo" -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
   -d "{\"commitId\":\"$SHA\",\"clearCache\":\"do_not_clear\"}" \
   "$RENDER_API/services/$SERVICIO/deploys")
 
@@ -46,7 +39,7 @@ fi
 echo "Despliegue $despliegue del commit $SHA"
 
 for _ in $(seq 1 "$INTENTOS"); do
-  estado=$(api "$RENDER_API/services/$SERVICIO/deploys/$despliegue" | jq -r '.status // empty')
+  estado=$(render_api "$RENDER_API/services/$SERVICIO/deploys/$despliegue" | jq -r '.status // empty')
   [[ "$estado" =~ ^[a-z_]*$ ]] || estado=invalido
   case "$estado" in
     live) echo "API en línea"; exit 0 ;;

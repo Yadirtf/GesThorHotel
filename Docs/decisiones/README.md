@@ -13,4 +13,5 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0006](0006-composicion-del-frontend.md) | Composición del frontend por descriptor descubierto y rutas por archivo | Aceptada |
 | [0007](0007-paquete-de-dominio-compartido.md) | Paquete de dominio compartido `@gesthor/dominio` (Dinero, Porcentaje, Resultado) | Aceptada |
 | [0008](0008-contrato-openapi.md) | Contrato OpenAPI desde esquemas zod y cliente tipado generado | Aceptada |
-| [0009](0009-outbox-y-colas.md) | Outbox transaccional en PostgreSQL y colas con BullMQ sobre Render Key Value | Propuesta |
+| [0009](0009-outbox-y-colas.md) | Outbox transaccional en PostgreSQL y colas con BullMQ sobre Render Key Value | Aceptada |
+| [0010](0010-workers-de-borde-y-firma.md) | Workers de borde con Hono y firma HMAC con el núcleo | Propuesta |

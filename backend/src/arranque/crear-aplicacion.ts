@@ -16,6 +16,8 @@ export async function crearAplicacion(): Promise<{
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
     bodyParser: false,
+    // El cuerpo crudo es lo que firman los Workers de borde (ADR-0010).
+    rawBody: true,
   });
   app.useLogger(app.get(Logger));
   const configuracion = app.get<Configuracion>(CONFIGURACION);

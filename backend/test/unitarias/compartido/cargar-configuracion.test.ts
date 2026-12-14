@@ -93,4 +93,20 @@ describe('cargarConfiguracion', () => {
     expect(cargarConfiguracion({ PROXY_DELANTE: 'render' }).proxyDelante).toBe('render');
     expect(() => cargarConfiguracion({ PROXY_DELANTE: '3' })).toThrow(/PROXY_DELANTE/);
   });
+
+  it('lee los secretos del borde (vigente primero) y rechaza uno corto sin mostrarlo', () => {
+    expect(cargarConfiguracion({}).secretosBorde).toEqual([]);
+    expect(cargarConfiguracion({ SECRETO_BORDE: '' }).secretosBorde).toEqual([]);
+    const vigente = 'v'.repeat(32);
+    const anterior = 'a'.repeat(40);
+    expect(
+      cargarConfiguracion({ SECRETO_BORDE: vigente, SECRETO_BORDE_ANTERIOR: anterior })
+        .secretosBorde,
+    ).toEqual([vigente, anterior]);
+    const corto = 'corto-pero-secreto';
+    expect(() => cargarConfiguracion({ SECRETO_BORDE: corto })).toThrow(
+      /SECRETO_BORDE: Debe tener/,
+    );
+    expect(() => cargarConfiguracion({ SECRETO_BORDE: corto })).not.toThrow(new RegExp(corto));
+  });
 });

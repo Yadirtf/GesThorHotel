@@ -24,3 +24,9 @@ Thumbs.db
 
 # Volcado de un Redis local de pruebas
 dump.rdb
+
+# Estado local de wrangler
+.wrangler/
+
+# Variables locales de wrangler dev
+.dev.vars

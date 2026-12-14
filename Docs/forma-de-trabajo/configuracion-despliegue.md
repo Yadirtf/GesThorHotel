@@ -84,6 +84,21 @@ poner una clave propia más adelante, hazlo a mano:
 Sin las dos variables la API funciona igual y los eventos esperan en la outbox. El plan gratuito de Key Value
 no guarda en disco: si se reinicia, el reconciliador vuelve a encolar lo perdido en unos 20 minutos.
 
+## 5c. Workers de borde (ADR-0010)
+
+No hay que configurar nada nuevo. La primera vez, el flujo Despliegue crea en Render la variable
+`SECRETO_BORDE` (32 bytes aleatorios) y despliega la API con ella. Después publica cada
+`workers/*/wrangler.jsonc` con `NUCLEO_URL = API_URL` y le copia ese valor como secreto `SECRETO_NUCLEO`.
+Usa el mismo token de Cloudflare del frontend (Workers Scripts: Edit).
+
+El Worker `gesthor-salud-borde` comprueba cada 10 minutos el canal firmado. Si los secretos no coinciden,
+sus registros muestran `"estado":"firma-rechazada"` con nivel `error`. En Cloudflare, Workers &
+Observability > gesthor-salud-borde, conviene crear una alerta sobre ese nivel.
+
+Rotar sin cortar el servicio: en Render copia el valor actual a `SECRETO_BORDE_ANTERIOR`, pon uno nuevo
+(`openssl rand -hex 32`) en `SECRETO_BORDE` y corre el flujo Despliegue; cuando termine, borra el anterior.
+Sin `SECRETO_BORDE` la API rechaza todo lo del borde.
+
 ## 5b. IP real del cliente (límite de peticiones)
 
 Medido en Render el 2026-12-08 (#51): `cliente → Cloudflare (104.16.0.0/13...) → balanceador (10.x) → proxy

@@ -1,0 +1,32 @@
+{
+  "name": "@gesthor/borde",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Base común de los Workers de borde: app Hono segura, firma con el núcleo y registro estructurado",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@gesthor/dominio": "workspace:*",
+    "@gesthor/firma-borde": "workspace:*",
+    "hono": "5.0.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261210.1",
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

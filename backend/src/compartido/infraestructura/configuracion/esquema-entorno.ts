@@ -11,6 +11,13 @@ const listaSeparadaPorComas = z
   )
   .pipe(z.array(z.url({ protocol: /^https?$/ })));
 
+/** Secreto compartido con los Workers de borde (ADR-0010): al menos 32 bytes; vacío = sin borde. */
+const secretoBorde = z
+  .string()
+  .refine((valor) => Buffer.byteLength(valor) >= 32, 'Debe tener al menos 32 bytes')
+  .optional()
+  .or(z.literal('').transform(() => undefined));
+
 const urlPostgres = z
   .url({ protocol: /^postgres(ql)?$/ })
   .optional()
@@ -35,6 +42,9 @@ export const esquemaEntorno = z
     // Medido en Render (#51): cliente → Cloudflare → balanceador de Render → proxy local → API.
     // Por defecto: render en producción y ninguno en lo demás (ver cargar-configuracion.ts).
     PROXY_DELANTE: z.enum(['render', 'ninguno']).optional(),
+    // Firma HMAC de las peticiones de los Workers de borde. El anterior solo existe durante una rotación.
+    SECRETO_BORDE: secretoBorde,
+    SECRETO_BORDE_ANTERIOR: secretoBorde,
     SENTRY_DSN: z
       .url({ protocol: /^https$/ })
       .optional()
