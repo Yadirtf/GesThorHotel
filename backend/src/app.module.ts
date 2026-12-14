@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { BaseDatosModule } from './compartido/infraestructura/base-datos/base-datos.module';
+import { BordeModule } from './compartido/infraestructura/borde/borde.module';
 import { ConfiguracionModule } from './compartido/infraestructura/configuracion/configuracion.module';
 import { EventosModule } from './compartido/infraestructura/eventos/eventos.module';
 import { RelojModule } from './compartido/infraestructura/reloj/reloj.module';
@@ -19,6 +20,7 @@ import { SaludModule } from './modulos/salud';
     ObservabilidadModule,
     BaseDatosModule,
     EventosModule,
+    BordeModule,
     LimitadorModule,
     SaludModule,
   ],

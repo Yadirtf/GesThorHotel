@@ -1,0 +1,15 @@
+// Worker de ejemplo de la base de borde (#57, ADR-0010).
+// URL: https://gesthor-salud-borde.creathor.workers.dev
+// Secreto (una vez, o lo pone el flujo Despliegue): SECRETO_NUCLEO, el mismo que SECRETO_BORDE de la API.
+{
+  "name": "gesthor-salud-borde",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "NUCLEO_URL": "https://gesthor-api.onrender.com" },
+  // Cada 10 minutos comprueba con una petición firmada que el núcleo acepta al borde.
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "observability": { "enabled": true },
+  "send_metrics": false,
+}

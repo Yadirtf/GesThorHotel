@@ -11,6 +11,8 @@ export interface Configuracion {
   readonly version: string;
   /** Qué proxies hay delante de la API: con ellos Express saca la IP real del cliente (#51). */
   readonly proxyDelante: 'render' | 'ninguno';
+  /** Secretos con los que se aceptan peticiones de los Workers de borde: vigente primero (ADR-0010). */
+  readonly secretosBorde: readonly string[];
   /** DSN de Sentry. Sin él, los errores solo quedan en los logs. */
   readonly dsnSentry: string | undefined;
 }

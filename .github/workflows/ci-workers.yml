@@ -1,0 +1,37 @@
+name: CI workers
+
+# Flujo reutilizable: lo llama ci.yml. Lint, reglas de capas, tipos, pruebas con cobertura y bundle de
+# cada Worker de borde (workers/*, ADR-0010). El bundle es un `wrangler deploy --dry-run`: no publica nada.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Lint, pruebas y build (workers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar-entorno
+      - name: Lint y reglas de arquitectura
+        run: pnpm --filter "./workers/**" lint
+      - name: Reglas de capas en cada Worker, aunque olvide su script lint:capas
+        run: |
+          for configuracion in workers/*/wrangler.jsonc; do
+            carpeta=$(dirname "$configuracion")
+            echo "Capas de $carpeta"
+            (cd "$carpeta" && ../compartido/node_modules/.bin/depcruise src --config ../compartido/dependency-cruiser.cjs)
+          done
+      - name: Tipos
+        run: pnpm --filter "./workers/**" typecheck
+      - name: Pruebas con cobertura
+        run: pnpm --filter "./workers/**" test
+      - name: Build (bundle sin publicar)
+        run: pnpm --filter "./workers/**" build

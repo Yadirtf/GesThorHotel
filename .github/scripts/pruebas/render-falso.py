@@ -1,11 +1,15 @@
-"""Render falso para probar desplegar-render.sh. ESCENARIO: creado | en_cola | relanzado | fallido | sin_rastro."""
+"""Render falso para probar los scripts de despliegue.
+ESCENARIO de despliegue: creado | en_cola | relanzado | fallido | sin_rastro.
+SECRETO_EN_RENDER: valor inicial de la variable SECRETO_BORDE (vacío: no existe).
+Cada PUT de variable se anota en el archivo PUTS, si se da."""
 import json
 import os
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-ESCENARIO = os.environ["ESCENARIO"]
-SHA = os.environ["SHA"]
+ESCENARIO = os.environ.get("ESCENARIO", "creado")
+VARIABLES = {"SECRETO_BORDE": os.environ["SECRETO_EN_RENDER"]} if os.environ.get("SECRETO_EN_RENDER") else {}
+SHA = os.environ.get("SHA", "f" * 40)
 DEP = "dep-abc123"
 consultas = {"estado": 0, "lista": 0}
 
@@ -28,9 +32,24 @@ class Manejador(BaseHTTPRequestHandler):
             return self._json(202)
         self._json(201, {"id": DEP, "status": "created"})
 
-    def do_GET(self):
-        if self.headers.get("Authorization") != "Bearer llave-falsa":
+    def _autorizado(self):
+        return self.headers.get("Authorization") == "Bearer llave-falsa"
+
+    def do_PUT(self):
+        if not self._autorizado():
             return self._json(401, {"message": "unauthorized"})
+        clave = self.path.rsplit("/", 1)[-1]
+        VARIABLES[clave] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["value"]
+        if os.environ.get("PUTS"):
+            with open(os.environ["PUTS"], "a") as archivo:
+                archivo.write(f"{clave}={VARIABLES[clave]}\n")
+        self._json(200, {"key": clave, "value": VARIABLES[clave]})
+
+    def do_GET(self):
+        if not self._autorizado():
+            return self._json(401, {"message": "unauthorized"})
+        if "/env-vars?" in self.path:
+            return self._json(200, [{"envVar": {"key": k, "value": v}, "cursor": k} for k, v in VARIABLES.items()])
         if self.path.endswith("/deploys?limit=20"):
             consultas["lista"] += 1
             # Render lista del más nuevo al más viejo. En "relanzado" el mismo commit ya tenía un despliegue.

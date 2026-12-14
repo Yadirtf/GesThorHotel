@@ -26,6 +26,7 @@ const configuracion: Configuracion = {
   urlRedis: undefined,
   version: 'prueba',
   proxyDelante: 'render',
+  secretosBorde: [],
   dsnSentry: undefined,
 };
 

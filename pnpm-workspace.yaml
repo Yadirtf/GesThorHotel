@@ -2,6 +2,7 @@ packages:
   - backend
   - frontend
   - paquetes/*
+  - workers/*
 
 # Solo estos paquetes pueden ejecutar scripts de instalación (postinstall).
 # Cualquier dependencia nueva que lo necesite se agrega aquí de forma explícita.

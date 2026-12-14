@@ -30,6 +30,8 @@ jobs:
     uses: ./.github/workflows/ci-backend.yml
   frontend:
     uses: ./.github/workflows/ci-frontend.yml
+  workers:
+    uses: ./.github/workflows/ci-workers.yml
   scripts:
     name: Scripts de despliegue
     runs-on: ubuntu-latest
@@ -39,3 +41,4 @@ jobs:
         with:
           persist-credentials: false
       - run: bash .github/scripts/pruebas/desplegar-render.test.sh
+      - run: bash .github/scripts/pruebas/secreto-borde.test.sh

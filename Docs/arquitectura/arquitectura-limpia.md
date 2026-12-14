@@ -11,10 +11,10 @@ Cualquier persona o agente lo sigue. Cambiar una regla exige un ADR en `Docs/dec
 | Dominio compartido | `paquetes/dominio/` | TypeScript sin dependencias (`@gesthor/dominio`) | Lo importan backend, frontend y Workers ([ADR-0007](../decisiones/0007-paquete-de-dominio-compartido.md)) |
 | Base de datos | `backend/migraciones/` | PostgreSQL | Neon |
 | Aplicación del hotel | `frontend/` | React 19, Vite, TanStack Router y Query, Tailwind 4 | Cloudflare Workers (archivos estáticos) |
-| Microservicios de borde (futuro) | `workers/` | Hono en Cloudflare Workers | Cloudflare |
+| Microservicios de borde | `workers/` | Hono en Cloudflare Workers, firma HMAC con el núcleo ([ADR-0010](../decisiones/0010-workers-de-borde-y-firma.md)) | Cloudflare |
 | Facturación electrónica | otro repositorio (CONTA) | API REST + webhooks | Servicio externo |
 
-Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de CI (`ci-paquetes.yml`, `ci-backend.yml`, `ci-frontend.yml`) y `ci.yml` los corre en cada PR.
+Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de CI (`ci-paquetes.yml`, `ci-backend.yml`, `ci-frontend.yml`, `ci-workers.yml`) y `ci.yml` los corre en cada PR.
 
 ## 2. Las cuatro capas
 
@@ -70,6 +70,9 @@ frontend/src/
   app/                      # descubre funcionalidades, rutas/ (una por archivo), proveedores, estilos
   compartido/{dominio,infraestructura,ui,composicion}/
   funcionalidades/<funcionalidad>/{dominio,aplicacion,infraestructura,presentacion}/ + index.ts
+paquetes/firma-borde/src/    # firma HMAC entre borde y núcleo (Web Crypto)
+workers/compartido/src/      # @gesthor/borde: app Hono base, cliente firmado y reglas de capas
+workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + composicion.ts + index.ts
 ```
 
 ## 5. Patrones obligatorios
@@ -85,6 +88,7 @@ frontend/src/
 | Integraciones externas | En cola, idempotentes por llave, con reintentos y registro de intentos |
 | Errores esperables | `Resultado<T, E>`; las excepciones son para fallas técnicas |
 | Errores HTTP | `FiltroErrores`: JSON uniforme, sin trazas ni SQL hacia el cliente |
+| Borde ↔ núcleo | Petición firmada con la llave propia del Worker (`@gesthor/firma-borde`); el núcleo la exige con `@SoloBorde(...)` ([ADR-0010](../decisiones/0010-workers-de-borde-y-firma.md)) |
 | Contrato HTTP | Esquema zod en `presentacion/` con `standardSchema` → `backend/openapi.json` → cliente tipado del frontend ([ADR-0008](../decisiones/0008-contrato-openapi.md)) |
 
 ## 6. Pruebas por capa

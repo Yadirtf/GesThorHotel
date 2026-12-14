@@ -25,6 +25,9 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     version: entorno.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'local',
     proxyDelante:
       entorno.PROXY_DELANTE ?? (entorno.NODE_ENV === 'production' ? 'render' : 'ninguno'),
+    secretosBorde: [entorno.SECRETO_BORDE, entorno.SECRETO_BORDE_ANTERIOR].filter(
+      (secreto): secreto is string => secreto !== undefined,
+    ),
     dsnSentry: entorno.SENTRY_DSN,
   };
 }

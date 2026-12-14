@@ -1,6 +1,6 @@
 # ADR-0009: Outbox transaccional en PostgreSQL y colas con BullMQ sobre Render Key Value
 
-- Estado: propuesta (2026-12-09, historia #54). Queda aceptada al fusionar su PR.
+- Estado: aceptada (2026-12-09, historia #54, PR #141).
 
 ## Contexto
 

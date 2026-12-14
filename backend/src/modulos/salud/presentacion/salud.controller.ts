@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/s
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
+import { SoloBorde } from '../../../compartido/presentacion/seguridad/solo-borde.decorador';
 import { ConsultarSalud } from '../aplicacion/consultar-salud';
 import {
   type RespuestaSalud,
@@ -23,6 +24,17 @@ export class SaludController {
   @Get('vivo')
   @ApiOkResponse({ description: 'El proceso está vivo', standardSchema: esquemaRespuestaVivo })
   vivo(): RespuestaVivo {
+    return { estado: 'ok' };
+  }
+
+  /**
+   * Canal con los Workers de borde: solo responde a peticiones firmadas con el secreto compartido.
+   * El Worker salud-borde la llama cada 10 minutos para detectar secretos desalineados (ADR-0010).
+   * Fuera del contrato público: el frontend nunca la usa.
+   */
+  @SoloBorde('salud-borde')
+  @Get('borde')
+  borde(): RespuestaVivo {
     return { estado: 'ok' };
   }
 

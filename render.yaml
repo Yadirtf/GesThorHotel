@@ -34,6 +34,9 @@ services:
       # Sin ella o sin REDIS_URL la API funciona igual y los eventos esperan en la outbox.
       - key: DATABASE_URL_DESPACHADOR
         sync: false
+      # Secreto compartido con los Workers de borde (ADR-0010). Lo crea el flujo Despliegue la primera vez.
+      - key: SECRETO_BORDE
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue

@@ -20,6 +20,7 @@ const configuracion: Configuracion = {
   urlBaseDatosDespachador: undefined,
   urlRedis: undefined,
   version: 'prueba',
+  secretosBorde: [],
   dsnSentry: undefined,
   proxyDelante: 'render',
 };

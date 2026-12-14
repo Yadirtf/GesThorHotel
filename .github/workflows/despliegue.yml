@@ -2,7 +2,8 @@ name: Despliegue
 
 # Cada fusión a main que pasa el CI se despliega sola, con el commit exacto que pasó el CI:
 #   1. aplica migraciones en Neon (y la primera vez pasa la API al rol gesthor_app), 2. despliega ese commit en Render y espera a que quede en línea,
-#   3. publica el frontend como Worker de archivos estáticos en Cloudflare (frontend/wrangler.jsonc).
+#   3. publica el frontend como Worker de archivos estáticos en Cloudflare (frontend/wrangler.jsonc) y
+#   4. publica los Workers de borde (workers/*/wrangler.jsonc) con el SECRETO_BORDE que la API tiene en Render.
 # RENDER_SERVICE_ID y API_URL pueden estar como variable o como secreto.
 # Si falta un secreto, el paso se salta con un aviso en vez de fallar (útil mientras se configura).
 # Cada secreto se entrega solo al paso que lo usa, nunca a la instalación de dependencias ni al build.
@@ -85,6 +86,12 @@ jobs:
         run: |
           ROL=gesthor_app bash .github/scripts/activar-rol.sh
           ROL=gesthor_worker bash .github/scripts/activar-rol.sh
+      - name: Crear el secreto compartido con los Workers de borde (solo la primera vez)
+        if: env.HAY_RENDER == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
+        run: env -u BASH_ENV bash .github/scripts/activar-secreto-borde.sh
       - name: Aviso de migraciones sin configurar
         if: env.HAY_NEON != 'true'
         run: echo "::warning::Falta el secreto NEON_DATABASE_URL_MIGRACIONES; no se aplicaron migraciones."
@@ -169,3 +176,51 @@ jobs:
             sleep 6
           done
           echo "::error::El frontend publicado no tiene la CSP o HSTS esperadas"; echo "$cabeceras"; exit 1
+
+  workers:
+    name: Workers de borde (Cloudflare)
+    # Después de la API: el Worker de ejemplo llama a /api/v1/salud/borde, que llega con este commit.
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: produccion
+    env:
+      HAY_WORKERS: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && secrets.RENDER_API_KEY != '' && (vars.API_URL || secrets.API_URL) != '' }}
+    steps:
+      - name: Validar configuración
+        id: config
+        run: |
+          if [ "$HAY_WORKERS" != 'true' ]; then
+            echo "::warning::Faltan CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, RENDER_API_KEY o API_URL; los Workers no se publicaron."
+            echo "listo=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "listo=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.config.outputs.listo == 'true'
+        with:
+          ref: ${{ needs.backend.outputs.commit }}
+          persist-credentials: false
+      - uses: ./.github/actions/preparar-entorno
+        if: steps.config.outputs.listo == 'true'
+      - name: Derivar la llave de cada Worker desde el maestro de Render
+        if: steps.config.outputs.listo == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
+          DESTINO: ${{ runner.temp }}/llaves-borde
+        run: env -u BASH_ENV bash .github/scripts/derivar-llaves-borde.sh
+      - name: Publicar los Workers con su llave
+        if: steps.config.outputs.listo == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          API_URL: ${{ vars.API_URL || secrets.API_URL }}
+          LLAVES: ${{ runner.temp }}/llaves-borde
+          WRANGLER_SEND_METRICS: 'false'
+        # wrangler está fijado en cada workers/*/package.json y en el lockfile: no se instala nada aquí.
+        run: env -u BASH_ENV bash .github/scripts/publicar-workers.sh
+      - name: Borrar las llaves del runner
+        if: always()
+        env:
+          LLAVES: ${{ runner.temp }}/llaves-borde
+        run: rm -rf "$LLAVES"
