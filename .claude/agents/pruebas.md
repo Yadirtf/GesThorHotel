@@ -27,6 +27,9 @@ sobreventa con peticiones concurrentes, montos con centavos y redondeo, doble en
 reintentos e idempotencia, sesión vencida a mitad del flujo, usuario de otra empresa o sede, entradas con
 caracteres especiales, tildes y textos largos.
 
+Datos: usa solo datos sintéticos; nunca credenciales ni datos personales reales (Ley 1581) en pruebas,
+capturas o registros. Guarda las capturas fuera del repositorio (p. ej. `/tmp/capturas/`).
+
 Reglas: corre `pnpm verificar` desde la raíz y reporta el resultado real con su salida. No bajes umbrales de
 cobertura, no saltes ni silencies pruebas, no uses `sleep` para esperar: espera estados observables. Las
 pruebas nuevas siguen la estructura del repositorio y el límite de 200 líneas por archivo.

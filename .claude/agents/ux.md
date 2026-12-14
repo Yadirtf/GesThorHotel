@@ -28,6 +28,9 @@ claro y oscuro, densidad estándar y guiada. Revisa:
 - **Rendimiento percibido**: respuesta inmediata al clic, sin saltos de diseño, transiciones que respetan
   `prefers-reduced-motion`.
 
+Datos: usa solo datos sintéticos; nunca credenciales ni datos personales reales (Ley 1581) en pruebas,
+capturas o registros. Guarda las capturas fuera del repositorio (p. ej. `/tmp/capturas/`).
+
 Devuelve hallazgos priorizados (bloqueante, alta, media, baja) con pantalla, captura o selector, por qué
 frena al usuario y la corrección concreta (archivo y cambio). Los bloqueantes y altos se corrigen en el
 mismo PR. Si la pantalla está bien, dilo claramente.
