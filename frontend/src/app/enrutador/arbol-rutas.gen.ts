@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './../rutas/__root';
 import { Route as IndexRouteImport } from './../rutas/index';
+import { Route as RegistroRouteImport } from './../rutas/registro';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any);
+const RegistroRoute = RegistroRouteImport.update({
+  id: '/registro',
+  path: '/registro',
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
+  '/registro': typeof RegistroRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
+  '/registro': typeof RegistroRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
+  '/registro': typeof RegistroRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/';
+  fullPaths: '/' | '/registro';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/';
-  id: '__root__' | '/';
+  to: '/' | '/registro';
+  id: '__root__' | '/' | '/registro';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
+  RegistroRoute: typeof RegistroRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/registro': {
+      id: '/registro';
+      path: '/registro';
+      fullPath: '/registro';
+      preLoaderRoute: typeof RegistroRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RegistroRoute: RegistroRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

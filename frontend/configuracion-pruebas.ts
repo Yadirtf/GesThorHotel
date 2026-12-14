@@ -6,6 +6,8 @@ import { afterEach } from 'vitest';
 
 // jsdom no implementa scrollTo; el enrutador lo usa para restaurar el desplazamiento.
 window.scrollTo = () => undefined;
+// Tampoco scrollIntoView, que usan los avisos para quedar a la vista en el celular.
+Element.prototype.scrollIntoView = () => undefined;
 
 afterEach(() => {
   cleanup();

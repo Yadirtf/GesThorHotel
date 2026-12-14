@@ -16,4 +16,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0009](0009-outbox-y-colas.md) | Outbox transaccional en PostgreSQL y colas con BullMQ sobre Render Key Value | Aceptada |
 | [0010](0010-workers-de-borde-y-firma.md) | Workers de borde con Hono y firma HMAC con el núcleo | Aceptada |
 | [0011](0011-catalogo-de-modulos-y-derechos.md) | Catálogo de módulos como paquete compartido y derechos por sede | Aceptada |
-| [0012](0012-autenticacion-y-sesiones.md) | Identidad, autenticación y sesiones con módulo propio | Propuesta |
+| [0012](0012-autenticacion-y-sesiones.md) | Identidad, autenticación y sesiones con módulo propio | Aceptada |

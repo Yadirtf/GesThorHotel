@@ -2,7 +2,14 @@ import { exito, fallo, type Resultado } from '@gesthor/dominio';
 import type { z } from 'zod';
 
 import { construirRuta } from './construir-ruta';
-import type { OpcionesGet, RespuestaGet, RutaGet } from './contrato-api';
+import type {
+  CuerpoPost,
+  OpcionesGet,
+  RespuestaGet,
+  RespuestaPost,
+  RutaGet,
+  RutaPost,
+} from './contrato-api';
 import type { ErrorHttp } from './error-http';
 import type { EsquemaDelContrato } from './tipos-contrato';
 
@@ -16,6 +23,16 @@ export interface ClienteHttp {
     ruta: R,
     esquema: S & EsquemaDelContrato<S, RespuestaGet<R>>,
     ...opciones: OpcionesGet<R>
+  ): Promise<Resultado<z.output<S>, ErrorHttp>>;
+
+  /**
+   * POST JSON a una ruta del contrato con el cuerpo que el contrato pide. Valida la respuesta 2xx con
+   * `esquema` (tipo exacto de la respuesta 201 del contrato). No reintenta: un POST no es idempotente.
+   */
+  enviar<R extends RutaPost, S extends z.ZodType>(
+    ruta: R,
+    cuerpo: CuerpoPost<R>,
+    esquema: S & EsquemaDelContrato<S, RespuestaPost<R>>,
   ): Promise<Resultado<z.output<S>, ErrorHttp>>;
 }
 
@@ -41,27 +58,36 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
   const tiempoLimiteMs = opciones.tiempoLimiteMs ?? TIEMPO_LIMITE_POR_DEFECTO_MS;
   const hacerFetch = opciones.fetch ?? globalThis.fetch.bind(globalThis);
 
-  async function obtenerJson(ruta: string): Promise<Resultado<unknown, ErrorHttp>> {
+  async function pedirJson(
+    metodo: 'GET' | 'POST',
+    ruta: string,
+    cuerpo?: unknown,
+  ): Promise<Resultado<unknown, ErrorHttp>> {
     const controlador = new AbortController();
     const temporizador = setTimeout(() => {
       controlador.abort();
     }, tiempoLimiteMs);
     try {
       const respuesta = await hacerFetch(`${opciones.urlBase}${ruta}`, {
-        method: 'GET',
+        method: metodo,
         // Id para cruzar este pedido con los logs de la API (la API lo devuelve igual).
-        headers: { Accept: 'application/json', 'X-Request-Id': crypto.randomUUID() },
+        headers: {
+          Accept: 'application/json',
+          'X-Request-Id': crypto.randomUUID(),
+          ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+        },
+        ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
         signal: controlador.signal,
       });
-      const cuerpo = await leerJson(respuesta);
+      const leido = await leerJson(respuesta);
       if (!respuesta.ok) {
         return fallo({
           tipo: 'respuesta',
           estado: respuesta.status,
-          cuerpo: cuerpo.ok ? cuerpo.valor : undefined,
+          cuerpo: leido.ok ? leido.valor : undefined,
         });
       }
-      return cuerpo.ok ? cuerpo : fallo({ tipo: 'formato' });
+      return leido.ok ? leido : fallo({ tipo: 'formato' });
     } catch {
       return controlador.signal.aborted
         ? fallo({ tipo: 'tiempo-agotado', tiempoLimiteMs })
@@ -74,12 +100,22 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
   return {
     async obtener(ruta, esquema, ...resto) {
       const { parametros, consulta } = (resto[0] ?? {}) as OpcionesRuta;
-      const respuesta = await obtenerJson(construirRuta(ruta, parametros, consulta));
-      if (!respuesta.ok) return respuesta;
-      const analisis = esquema.safeParse(respuesta.valor);
-      return analisis.success ? exito(analisis.data) : fallo({ tipo: 'formato' });
+      const respuesta = await pedirJson('GET', construirRuta(ruta, parametros, consulta));
+      return validar(respuesta, esquema);
+    },
+    async enviar(ruta, cuerpo, esquema) {
+      return validar(await pedirJson('POST', ruta, cuerpo), esquema);
     },
   };
+}
+
+function validar<S extends z.ZodType>(
+  respuesta: Resultado<unknown, ErrorHttp>,
+  esquema: S,
+): Resultado<z.output<S>, ErrorHttp> {
+  if (!respuesta.ok) return respuesta;
+  const analisis = esquema.safeParse(respuesta.valor);
+  return analisis.success ? exito(analisis.data) : fallo({ tipo: 'formato' });
 }
 
 async function leerJson(respuesta: Response): Promise<Resultado<unknown, 'no-es-json'>> {

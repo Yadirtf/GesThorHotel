@@ -13,7 +13,10 @@ import { crearEnrutador, ProveedorEnrutador } from './enrutador';
 function renderizarEn(ruta: string) {
   const enrutador = crearEnrutador(createMemoryHistory({ initialEntries: [ruta] }));
   const ProveedorFuncionalidades = componerProveedores(funcionalidadesRegistradas, {
-    clienteHttp: { obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })) },
+    clienteHttp: {
+      obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })),
+      enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
+    },
   });
   render(
     <QueryClientProvider
@@ -35,6 +38,14 @@ describe('enrutador', () => {
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Volver al inicio' }));
     expect(await screen.findByText(/No pudimos conectar con el servicio/)).toBeInTheDocument();
+  });
+
+  it('desde el inicio lleva al registro del hotel', async () => {
+    renderizarEn('/');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Registra tu hotel' }));
+    expect(await screen.findByRole('heading', { name: 'Registra tu hotel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Registrar mi hotel' })).toBeEnabled();
   });
 
   it('alterna el modo guiado en el documento', async () => {

@@ -28,6 +28,8 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     secretosBorde: [entorno.SECRETO_BORDE, entorno.SECRETO_BORDE_ANTERIOR].filter(
       (secreto): secreto is string => secreto !== undefined,
     ),
+    registroAbierto:
+      (entorno.REGISTRO_ABIERTO ?? (entorno.NODE_ENV === 'production' ? 'no' : 'si')) === 'si',
     dsnSentry: entorno.SENTRY_DSN,
   };
 }

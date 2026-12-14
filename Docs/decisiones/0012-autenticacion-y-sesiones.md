@@ -1,6 +1,6 @@
 # ADR-0012: Autenticación, identidad y sesiones
 
-- Estado: propuesta (2026-12-14, historia #46). Queda aceptada al fusionar su PR.
+- Estado: aceptada (2026-12-14, historia #46, PR 150).
 - La implementan #58 (registro), #59 (inicio de sesión), #61 (roles por sede), #62 (2FA), #63 (sedes) y el
   modo guiado (#19).
 - Precisa ADR-0005 §1 y §2 (ver «Excepciones y precisiones»).

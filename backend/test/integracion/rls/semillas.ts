@@ -1,0 +1,63 @@
+import { randomUUID } from 'node:crypto';
+import { conectarBasePrueba } from '../base-datos-prueba';
+import { IDS } from './conexion-como-app';
+
+/** Hash Argon2id con forma válida para la restricción de la tabla; nunca se verifica en estas pruebas. */
+export const HASH_DE_PRUEBA = '$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA';
+
+/** NIT de prueba por empresa fija (ver IDS). Reservados con el disparador, como en el registro real. */
+export const NITS = { empresaA: '900000001', empresaB: '900000002' } as const;
+
+/**
+ * Crea como administrador (sin RLS) las empresas A y B de IDS, de las que cuelgan sedes y miembros por
+ * clave foránea. Idempotente: varias pruebas la llaman.
+ */
+export async function sembrarEmpresas(): Promise<void> {
+  const admin = conectarBasePrueba();
+  try {
+    await admin.pool.query(
+      `INSERT INTO public.empresas (empresa_id, id, nit, digito_verificacion, razon_social)
+       VALUES ($1, $1, $2, 0, 'Hotel A de prueba'), ($3, $3, $4, 0, 'Hotel B de prueba')
+       ON CONFLICT (empresa_id) DO NOTHING`,
+      [IDS.empresaA, NITS.empresaA, IDS.empresaB, NITS.empresaB],
+    );
+  } finally {
+    await admin.pool.end();
+  }
+}
+
+/**
+ * Un miembro de la empresa con su cuenta, sembrado como administrador sin disparadores (modo réplica): las
+ * reglas del registro (solo el dueño fundador, ninguna cuenta suelta) no aplican a las semillas. Devuelve
+ * el id de la cuenta.
+ */
+export async function sembrarMiembro(empresaId: string): Promise<string> {
+  const admin = conectarBasePrueba();
+  const cliente = await admin.pool.connect();
+  try {
+    await cliente.query('BEGIN');
+    await cliente.query('SET LOCAL session_replication_role = replica');
+    const { rows } = await cliente.query<{ id: string }>(
+      `INSERT INTO plataforma.cuentas (correo, nombre, hash) VALUES ($1, 'Persona de prueba', $2)
+       RETURNING id`,
+      [`prueba-${randomUUID()}@gesthor.test`, HASH_DE_PRUEBA],
+    );
+    const cuentaId = rows[0]!.id;
+    await cliente.query('INSERT INTO public.miembros (empresa_id, cuenta_id) VALUES ($1, $2)', [
+      empresaId,
+      cuentaId,
+    ]);
+    await cliente.query(
+      'INSERT INTO plataforma.pertenencias (cuenta_id, empresa_id) VALUES ($1, $2)',
+      [cuentaId, empresaId],
+    );
+    await cliente.query('COMMIT');
+    return cuentaId;
+  } catch (error) {
+    await cliente.query('ROLLBACK');
+    throw error;
+  } finally {
+    cliente.release();
+    await admin.pool.end();
+  }
+}

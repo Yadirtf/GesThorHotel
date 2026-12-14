@@ -1,10 +1,13 @@
 import type { paths } from './contrato-api.gen';
 import type {
+  CuerpoPostDe,
   OpcionesGetDe,
   ParametrosConsultaDe,
   ParametrosRutaDe,
   RespuestaGetDe,
+  RespuestaPostDe,
   RutaGetDe,
+  RutaPostDe,
 } from './tipos-contrato';
 
 /**
@@ -17,3 +20,10 @@ export type RespuestaGet<R extends RutaGet, E extends number = 200> = RespuestaG
 export type ParametrosRuta<R extends RutaGet> = ParametrosRutaDe<paths, R>;
 export type ParametrosConsulta<R extends RutaGet> = ParametrosConsultaDe<paths, R>;
 export type OpcionesGet<R extends RutaGet> = OpcionesGetDe<paths, R>;
+export type RutaPost = RutaPostDe<paths>;
+export type CuerpoPost<R extends RutaPost> = CuerpoPostDe<paths, R>;
+export type RespuestaPost<R extends RutaPost, E extends number = 201> = RespuestaPostDe<
+  paths,
+  R,
+  E
+>;

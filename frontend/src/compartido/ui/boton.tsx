@@ -26,7 +26,7 @@ export function Boton({
     <button
       type={type}
       className={cn(
-        'inline-flex min-h-(--altura-control) items-center justify-center gap-2 rounded-lg px-(--relleno-control) text-(length:--texto-control) font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex min-h-(--altura-control) items-center justify-center gap-2 rounded-lg px-(--relleno-control) text-(length:--texto-control) font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-wait aria-disabled:opacity-70',
         estilosVariante[variante],
         className,
       )}

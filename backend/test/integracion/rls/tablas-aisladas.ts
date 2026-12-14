@@ -4,4 +4,17 @@ import type { TablaAislada } from './probar-aislamiento';
  * Registro de tablas de negocio. Cada tabla nueva se agrega aquí: aislamiento.test.ts le corre
  * probarAislamiento y catalogo.test.ts falla si una tabla de public no está en esta lista.
  */
-export const TABLAS_AISLADAS: readonly TablaAislada[] = [];
+export const TABLAS_AISLADAS: readonly TablaAislada[] = [
+  // Una fila por empresa: la plantilla insertaría varias. La cubre aislamiento-empresas.test.ts.
+  { tabla: 'empresas', conSede: false, pruebaPropia: 'aislamiento-empresas.test.ts' },
+  {
+    tabla: 'sedes',
+    conSede: false,
+    columnas: { nombre: 'Sede de prueba', ciudad: 'Santa Marta', habitaciones: 12 },
+    columnaEditable: 'nombre',
+    sinBorrar: true,
+  },
+  // Solo el dueño fundador entra por INSERT (registrar_pertenencia): la plantilla no puede insertar
+  // miembros a voluntad. La cubre aislamiento-miembros.test.ts.
+  { tabla: 'miembros', conSede: false, pruebaPropia: 'aislamiento-miembros.test.ts' },
+];

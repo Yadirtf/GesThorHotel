@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/empresas/registro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RegistroController_registro_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -43,6 +59,10 @@ export interface components {
         ErrorApi: {
             estado: number;
             mensaje: string;
+            codigo?: string;
+            campos?: {
+                [key: string]: string;
+            };
         };
         SaludVivo: {
             /** @enum {string} */
@@ -59,6 +79,12 @@ export interface components {
             }[];
             /** Format: date-time */
             fecha: string;
+        };
+        RegistroEmpresaCreado: {
+            /** Format: uuid */
+            empresaId: string;
+            /** Format: uuid */
+            sedeId: string;
         };
     };
     responses: never;
@@ -150,6 +176,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SaludInforme"];
+                };
+            };
+        };
+    };
+    RegistroController_registro_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    empresa: {
+                        nit: string;
+                        razonSocial: string;
+                    };
+                    sede: {
+                        nombre: string;
+                        ciudad: string;
+                        habitaciones: number;
+                    };
+                    dueno: {
+                        nombre: string;
+                        correo: string;
+                        contrasena: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Empresa registrada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistroEmpresaCreado"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Registro cerrado */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description El NIT o el correo ya existen */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
                 };
             };
         };

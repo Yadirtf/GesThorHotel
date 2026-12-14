@@ -31,7 +31,10 @@ function crearFuncionalidadEjemplo(nombre: string, orden: string[]) {
 }
 
 const contexto = {
-  clienteHttp: { obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })) },
+  clienteHttp: {
+    obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })),
+    enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
+  },
 };
 
 describe('componerProveedores', () => {

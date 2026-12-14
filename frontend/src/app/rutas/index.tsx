@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
 
@@ -13,6 +13,12 @@ function PaginaInicio() {
           La gestión de tu hotel en un solo lugar: reservas, recepción y facturación electrónica
           pensadas para Colombia.
         </p>
+        <Link
+          to="/registro"
+          className="inline-flex min-h-(--altura-control) items-center rounded-lg bg-primario px-(--relleno-control) font-semibold text-sobre-primario hover:bg-primario-hover"
+        >
+          Registra tu hotel
+        </Link>
       </section>
       <PanelEstadoServicio />
     </div>

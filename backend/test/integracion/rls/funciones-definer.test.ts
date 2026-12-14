@@ -1,0 +1,59 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { conectarBasePrueba } from '../base-datos-prueba';
+import { TABLAS_AISLADAS } from './tablas-aisladas';
+
+/**
+ * ADR-0012: las funciones SECURITY DEFINER son una excepción a ADR-0005 §1. Esta lista cerrada falla si
+ * aparece una nueva en cualquier esquema, y vigila al rol gesthor_identidad que es su dueño.
+ */
+const admin = conectarBasePrueba();
+afterAll(() => admin.pool.end());
+
+const DEFINER_PERMITIDAS = [
+  'plataforma.crear_cuenta:gesthor_identidad',
+  'plataforma.exigir_pertenencia:gesthor_identidad',
+  'plataforma.registrar_pertenencia:gesthor_identidad',
+  'plataforma.reservar_nit:gesthor_identidad',
+];
+
+describe('funciones SECURITY DEFINER y gesthor_identidad', () => {
+  it('son exactamente las de la lista, con dueño gesthor_identidad y search_path fijo', async () => {
+    const { rows } = await admin.pool.query<{ funcion: string; fija: boolean }>(`
+      SELECT n.nspname || '.' || p.proname || ':' || r.rolname AS funcion,
+             coalesce(p.proconfig @> ARRAY['search_path=pg_catalog'], false) AS fija
+        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+        JOIN pg_roles r ON r.oid = p.proowner
+        LEFT JOIN pg_depend d ON d.objid = p.oid AND d.deptype = 'e'
+       WHERE p.prosecdef AND d.objid IS NULL
+       ORDER BY 1`);
+    expect(rows.map((r) => r.funcion)).toEqual(DEFINER_PERMITIDAS);
+    expect(rows.every((r) => r.fija)).toBe(true);
+  });
+
+  // En Neon quien crea el rol queda con ADMIN, pero sin INHERIT ni SET: no puede usar sus permisos.
+  it('gesthor_identidad no entra, no salta RLS, no hereda y nadie usa sus permisos', async () => {
+    const { rows } = await admin.pool.query(`
+      SELECT rolcanlogin OR rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolinherit AS peligroso,
+             EXISTS (SELECT 1 FROM pg_auth_members m
+                      WHERE m.member = r.oid OR (m.roleid = r.oid AND (m.inherit_option OR m.set_option))) AS miembros,
+             EXISTS (SELECT 1 FROM pg_namespace n WHERE has_schema_privilege(r.oid, n.oid, 'CREATE')) AS crea
+        FROM pg_roles r WHERE rolname = 'gesthor_identidad'`);
+    expect(rows).toEqual([{ peligroso: false, miembros: false, crea: false }]);
+  });
+
+  it('gesthor_identidad solo es dueño de funciones, nunca de tablas ni esquemas', async () => {
+    const { rows } = await admin.pool.query(`
+      SELECT c.relname FROM pg_class c JOIN pg_roles r ON r.oid = c.relowner WHERE r.rolname = 'gesthor_identidad'
+      UNION ALL
+      SELECT n.nspname FROM pg_namespace n JOIN pg_roles r ON r.oid = n.nspowner WHERE r.rolname = 'gesthor_identidad'`);
+    expect(rows).toEqual([]);
+  });
+
+  it('cada tabla con prueba propia de aislamiento la tiene de verdad', () => {
+    for (const { pruebaPropia } of TABLAS_AISLADAS) {
+      if (pruebaPropia !== undefined) expect(existsSync(join(__dirname, pruebaPropia))).toBe(true);
+    }
+  });
+});

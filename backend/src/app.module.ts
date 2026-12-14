@@ -9,6 +9,7 @@ import { ObservabilidadModule } from './compartido/infraestructura/observabilida
 import { RegistroModule } from './compartido/infraestructura/registro/registro.module';
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
+import { EmpresasModule } from './modulos/empresas';
 import { SaludModule } from './modulos/salud';
 
 /** Raíz de la aplicación: solo reúne módulos. Cada módulo de negocio nuevo se agrega aquí. */
@@ -23,6 +24,7 @@ import { SaludModule } from './modulos/salud';
     BordeModule,
     LimitadorModule,
     SaludModule,
+    EmpresasModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

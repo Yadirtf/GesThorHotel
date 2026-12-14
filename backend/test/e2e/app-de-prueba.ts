@@ -21,6 +21,7 @@ export const configuracionPrueba: Configuracion = {
   proxyDelante: 'render',
   secretosBorde: [],
   dsnSentry: undefined,
+  registroAbierto: false,
 };
 
 /** Base de datos de mentira que siempre falla: la salud responde 503. */
@@ -33,16 +34,20 @@ export async function crearAppPrueba(
   conexion: unknown,
   configuracion: Configuracion = configuracionPrueba,
   controladoresExtra: Type[] = [],
+  reemplazos: readonly { provide: symbol; useValue: unknown }[] = [],
 ): Promise<INestApplication> {
-  const modulo = await Test.createTestingModule({
+  let armado = Test.createTestingModule({
     imports: [AppModule],
     controllers: controladoresExtra,
   })
     .overrideProvider(CONFIGURACION)
     .useValue(configuracion)
     .overrideProvider(CONEXION_BASE_DATOS)
-    .useValue(conexion)
-    .compile();
+    .useValue(conexion);
+  for (const { provide, useValue } of reemplazos) {
+    armado = armado.overrideProvider(provide).useValue(useValue);
+  }
+  const modulo = await armado.compile();
   const app = modulo.createNestApplication({ bodyParser: false, rawBody: true, logger: false });
   configurarAplicacion(app, configuracion);
   await app.init();
