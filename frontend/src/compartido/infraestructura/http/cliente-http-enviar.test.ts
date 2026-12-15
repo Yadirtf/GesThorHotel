@@ -10,7 +10,7 @@ const REGISTRO = '/api/v1/empresas/registro';
 const esquemaCreado = z.object({ empresaId: z.string(), sedeId: z.string() });
 const CUERPO = {
   empresa: { nit: '800197268', razonSocial: 'Hotel Prueba S.A.S.' },
-  sede: { nombre: 'Hotel Prueba', ciudad: 'Medellín', habitaciones: 12 },
+  sede: { nombre: 'Hotel Prueba', ciudad: 'Medellín' },
   dueno: { nombre: 'Ana Gómez', correo: 'ana@hotel.co', contrasena: 'una frase larga' },
 };
 

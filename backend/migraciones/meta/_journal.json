@@ -50,6 +50,13 @@
       "when": 1797238302206,
       "tag": "0006_tope_correo_y_purga",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797238303206,
+      "tag": "0007_sede_habitaciones_opcional",
+      "breakpoints": true
     }
   ]
 }

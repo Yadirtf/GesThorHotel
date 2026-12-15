@@ -35,7 +35,6 @@ async function llenarTodo(usuario: ReturnType<typeof userEvent.setup>) {
   await usuario.type(campo(/Nombre del hotel/), 'Hotel Prueba');
   await usuario.selectOptions(lista(/Departamento/), 'Putumayo');
   await usuario.selectOptions(lista(/Ciudad o municipio/), 'Villagarzón');
-  await usuario.type(campo(/Habitaciones/), '12');
   await usuario.type(campo(/Tu nombre/), 'Ana Gómez');
   await usuario.type(campo(/Correo/), 'ana@hotel.co');
   await usuario.type(screen.getByLabelText(/^Contraseña/), 'una frase larga y mía');
@@ -60,7 +59,7 @@ describe('PaginaRegistro', () => {
     await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
 
     expect(registrar).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('Hay 8 datos por corregir');
+    expect(screen.getByRole('alert')).toHaveTextContent('Hay 7 datos por corregir');
     expect(campo(/NIT de la empresa/)).toHaveFocus();
     expect(campo(/NIT de la empresa/)).toHaveAccessibleDescription(/Escribe el NIT de la empresa/);
   });

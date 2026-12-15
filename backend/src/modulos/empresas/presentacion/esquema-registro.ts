@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { LARGO_MAXIMO_TOKEN } from '../../../compartido/aplicacion/puertos/verificador-humano';
 import { MAXIMO_CONTRASENA } from '../../identidad';
 import type { SolicitudRegistro } from '../aplicacion/registrar-empresa';
-import { MAXIMO_HABITACIONES_SEDE } from '../dominio/solicitud-registro';
 
 // Solo forma y tamaños: las reglas (DV del NIT, contraseña común…) son del dominio y de identidad.
 const texto = (maximo: number, mensaje: string) =>
@@ -20,12 +19,6 @@ export const esquemaSolicitudRegistro = z.strictObject({
   sede: z.strictObject({
     nombre: texto(120, 'Escribe el nombre del hotel'),
     ciudad: texto(80, 'Escribe la ciudad o municipio'),
-    habitaciones: z
-      .int({ error: 'Escribe cuántas habitaciones tiene' })
-      .min(1, { error: 'Debe tener al menos 1 habitación' })
-      .max(MAXIMO_HABITACIONES_SEDE, {
-        error: `Máximo ${MAXIMO_HABITACIONES_SEDE} habitaciones`,
-      }),
   }),
   dueno: z.strictObject({
     nombre: texto(120, 'Escribe tu nombre'),
@@ -53,7 +46,6 @@ export const aSolicitudRegistro = (
     razonSocial: cuerpo.empresa.razonSocial,
     nombreSede: cuerpo.sede.nombre,
     ciudad: cuerpo.sede.ciudad,
-    habitaciones: cuerpo.sede.habitaciones,
   },
   dueno: cuerpo.dueno,
   verificacion: { token: cuerpo.verificacionHumana ?? null, ip },

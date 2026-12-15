@@ -71,7 +71,6 @@ export function armarSesionesPg() {
           razonSocial: 'Hotel Sesión SAS',
           nombreSede: 'Centro',
           ciudad: 'Cali',
-          habitaciones: 10,
         },
         { correo, nombre: 'Ana Gómez', hash: await hasheador.hashear(CONTRASENA) },
       );

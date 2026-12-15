@@ -47,14 +47,6 @@ export function SeccionHotel({ enlazar }: PropiedadesSeccion) {
         {...enlazar('sede.nombre')}
       />
       <SelectorLugar enlazar={enlazar} />
-      <Campo
-        etiqueta="Habitaciones"
-        inputMode="numeric"
-        autoComplete="off"
-        className="sm:max-w-48"
-        {...obligatorio}
-        {...enlazar('sede.habitaciones')}
-      />
     </SeccionFormulario>
   );
 }
