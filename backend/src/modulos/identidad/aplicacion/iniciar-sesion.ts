@@ -1,4 +1,5 @@
 import { type Resultado, exito, fallo } from '@gesthor/dominio';
+import { ServicioSaturado } from '../../../compartido/aplicacion/concurrencia/servicio-saturado';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { VerificadorHumano } from '../../../compartido/aplicacion/puertos/verificador-humano';
 import type { TokenAcceso } from '../dominio/acceso';
@@ -41,7 +42,8 @@ export interface DependenciasInicio {
   readonly hasheador: Hasheador;
   readonly frenos: RepositorioFrenos;
   readonly topes: RepositorioTopes;
-  readonly verificador: VerificadorHumano;
+  /** null en producción sin Turnstile: entonces no hay tope por correo, solo el freno por pareja. */
+  readonly verificador: VerificadorHumano | null;
   readonly sesiones: RepositorioSesiones;
   readonly firmador: FirmadorTokens | null;
   readonly secretos: GeneradorSecretos;
@@ -61,22 +63,16 @@ export class IniciarSesion {
     if (firmador === null) return fallo(erroresSesion.noConfigurada());
     const ahora = this.d.reloj.ahora();
     const correo = solicitud.correo.trim().toLowerCase().slice(0, 254);
+    // Sin cupo de Argon2, 503 antes de contar nada: una ola de intentos no empuja al dueño al freno ni al reto.
+    if (this.d.hasheador.saturado()) throw new ServicioSaturado(SEGUNDOS_REINTENTO);
     // Bloqueo y conteo en un solo paso atómico, antes del hash: en una ráfaga en paralelo, los intentos que
     // llegan tras el 5.º ni siquiera comprueban la contraseña (ADR-0012).
     const intento = await this.d.frenos.contarIntento(correo, solicitud.ip, ahora);
     if (intento.yaBloqueado && intento.bloqueadoHasta) {
       return fallo(erroresSesion.bloqueada(segundosHasta(intento.bloqueadoHasta, ahora)));
     }
-    // Tope suave (#153): pasado el tope por correo desde cualquier IP, se pide Turnstile en vez de bloquear.
-    // Se cuenta para cualquier correo, exista o no, para que la respuesta no delate cuáles existen.
-    const intentos = await this.d.topes.contar(correo, ahora);
-    if (pideVerificacion(intentos)) {
-      const humano = await this.d.verificador.verificar(
-        solicitud.verificacionHumana,
-        solicitud.ipCliente,
-        'sesion',
-      );
-      if (!humano) return fallo(erroresSesion.verificacionRequerida());
+    if (!(await this.pasaElTope(correo, solicitud, ahora))) {
+      return fallo(erroresSesion.verificacionRequerida());
     }
     const credencial = leerCorreo(correo).ok ? await this.d.credenciales.leer(correo) : null;
     const valida = credencial
@@ -116,7 +112,25 @@ export class IniciarSesion {
     });
     return exito({ acceso, refresh });
   }
+  /**
+   * Tope suave (#153): pasado el tope por correo desde cualquier IP, se pide Turnstile en vez de bloquear. Se
+   * cuenta para cualquier correo, exista o no, para que la respuesta no delate cuáles existen. Sin Turnstile
+   * no se aplica: un reto imposible de resolver dejaría fuera al dueño (ADR-0012).
+   */
+  private async pasaElTope(
+    correo: string,
+    solicitud: SolicitudInicio,
+    ahora: Date,
+  ): Promise<boolean> {
+    const { verificador } = this.d;
+    if (verificador === null) return true;
+    const intentos = await this.d.topes.contar(correo, ahora);
+    if (!pideVerificacion(intentos)) return true;
+    return verificador.verificar(solicitud.verificacionHumana, solicitud.ipCliente, 'sesion');
+  }
 }
+
+const SEGUNDOS_REINTENTO = 2;
 
 const segundosHasta = (hasta: Date, ahora: Date): number =>
   Math.max(1, Math.ceil((hasta.getTime() - ahora.getTime()) / 1000));

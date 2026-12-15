@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { PrepararCuenta } from '../../../src/modulos/identidad/aplicacion/preparar-cuenta';
 import { validarContrasena } from '../../../src/modulos/identidad/dominio/contrasena';
 import { leerCorreo } from '../../../src/modulos/identidad/dominio/correo';
-import { Semaforo } from '../../../src/compartido/aplicacion/concurrencia/semaforo';
+import { Semaforo } from '../../../src/compartido/infraestructura/concurrencia/semaforo';
 import { ServicioSaturado } from '../../../src/compartido/aplicacion/concurrencia/servicio-saturado';
-import { HasheadorArgon2 } from '../../../src/modulos/identidad/infraestructura/hasheador-argon2';
+import {
+  HasheadorArgon2,
+  LIMITES_ARGON2,
+} from '../../../src/modulos/identidad/infraestructura/hasheador-argon2';
 
 const hasheadorFalso = { hashear: (c: string) => Promise.resolve(`$argon2id$falso$${c.length}`) };
 const preparar = new PrepararCuenta(hasheadorFalso);
@@ -86,7 +89,9 @@ describe('PrepararCuenta', () => {
 
 describe('HasheadorArgon2', () => {
   it('produce Argon2id con los parámetros de OWASP y verifica la contraseña', async () => {
-    const hash = await new HasheadorArgon2().hashear('una frase segura');
+    const hash = await new HasheadorArgon2(new Semaforo(LIMITES_ARGON2)).hashear(
+      'una frase segura',
+    );
     expect(hash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
     expect(await verify(hash, 'una frase segura')).toBe(true);
     expect(await verify(hash, 'otra frase')).toBe(false);

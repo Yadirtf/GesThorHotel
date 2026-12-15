@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Algorithm, hash, verify } from '@node-rs/argon2';
-import { Semaforo } from '../../../compartido/aplicacion/concurrencia/semaforo';
+import type { Semaforo } from '../../../compartido/infraestructura/concurrencia/semaforo';
 import type { Hasheador } from '../aplicacion/puertos/hasheador';
 
 /** Parámetros mínimos de OWASP para Argon2id (ADR-0012): 19 MiB, 2 iteraciones, paralelismo 1. */
@@ -26,7 +26,11 @@ export class HasheadorArgon2 implements Hasheador {
   /** Hash de una contraseña al azar, con los mismos parámetros: se calcula una vez y se reusa. */
   private ficticio: Promise<string> | null = null;
 
-  constructor(private readonly semaforo = new Semaforo(LIMITES_ARGON2)) {}
+  constructor(private readonly semaforo: Semaforo) {}
+
+  saturado(): boolean {
+    return this.semaforo.lleno();
+  }
 
   hashear(contrasena: string): Promise<string> {
     return this.semaforo.ejecutar(() => hash(contrasena, PARAMETROS_ARGON2));

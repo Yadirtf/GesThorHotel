@@ -70,13 +70,11 @@ export class VerificadorTurnstile implements VerificadorHumano {
 }
 
 /**
- * Sin TURNSTILE_SECRETO: fuera de producción deja pasar (desarrollo y pruebas sin Cloudflare); en producción
- * nada pasa, así que el tope suave por correo se vuelve un bloqueo de una hora en vez de abrirse.
+ * Sin TURNSTILE_SECRETO en desarrollo y pruebas: deja pasar, para no depender de Cloudflare. En producción
+ * no se usa nunca: sin secreto no hay verificador (null).
  */
 export class VerificadorSinTurnstile implements VerificadorHumano {
-  constructor(private readonly dejarPasar: boolean) {}
-
   verificar(): Promise<boolean> {
-    return Promise.resolve(this.dejarPasar);
+    return Promise.resolve(true);
   }
 }

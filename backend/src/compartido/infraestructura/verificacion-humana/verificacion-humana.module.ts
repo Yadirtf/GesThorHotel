@@ -13,9 +13,10 @@ import { VerificadorSinTurnstile, VerificadorTurnstile } from './verificador-tur
     {
       provide: VERIFICADOR_HUMANO,
       inject: [CONFIGURACION],
-      useFactory: (configuracion: Configuracion): VerificadorHumano => {
+      useFactory: (configuracion: Configuracion): VerificadorHumano | null => {
         const { secretoTurnstile, origenesCors, entorno } = configuracion;
-        if (!secretoTurnstile) return new VerificadorSinTurnstile(entorno !== 'production');
+        if (!secretoTurnstile)
+          return entorno === 'production' ? null : new VerificadorSinTurnstile();
         return new VerificadorTurnstile({
           secreto: secretoTurnstile,
           hosts: origenesCors.map((origen) => new URL(origen).hostname),

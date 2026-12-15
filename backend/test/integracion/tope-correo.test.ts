@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TOPE_INTENTOS_CORREO } from '../../src/modulos/identidad/dominio/tope-correo';
+import {
+  OLVIDO_TOPE_MS,
+  sumarIntento,
+  TOPE_INTENTOS_CORREO,
+} from '../../src/modulos/identidad/dominio/tope-correo';
 import { armarSesionesPg, CONTRASENA, codigo, solicitudPara } from './apoyo-sesiones';
 
 /** Tope suave por correo desde cualquier IP (#153) contra PostgreSQL real. */
@@ -63,5 +67,27 @@ describe('tope suave por correo', () => {
     expect(codigo(await s.iniciar.ejecutar(desdeOtraIp(150)))).toBe(
       'sesion.credenciales_invalidas',
     );
+  });
+
+  it('el upsert de TopesPg y sumarIntento del dominio dan lo mismo en cada secuencia', async () => {
+    const base = Date.parse('2026-12-15T12:00:00Z');
+    // Saltos en ms entre intentos: seguidos, justo en la hora de olvido y pasada la hora.
+    const secuencias = [
+      [0, 1_000, 1_000, 59_000],
+      [0, OLVIDO_TOPE_MS, OLVIDO_TOPE_MS + 1, 0],
+      [0, 10, OLVIDO_TOPE_MS - 10, OLVIDO_TOPE_MS + 5_000],
+    ];
+    for (const saltos of secuencias) {
+      const correoSecuencia = `secuencia-${randomUUID()}@gesthor.test`;
+      let momento = base;
+      let previo: { intentos: number; ultimoIntento: Date } | null = null;
+      for (const salto of saltos) {
+        momento += salto;
+        const ahora = new Date(momento);
+        const esperado = sumarIntento(previo, ahora);
+        expect(await s.repos.topes.contar(correoSecuencia, ahora)).toBe(esperado);
+        previo = { intentos: esperado, ultimoIntento: ahora };
+      }
+    }
   });
 });

@@ -56,7 +56,7 @@ describe('POST /api/v1/empresas/registro (e2e)', () => {
   afterEach(async () => app?.close());
 
   const abierta = async (
-    verificador: VerificadorHumano = new VerificadorSinTurnstile(true),
+    verificador: VerificadorHumano = new VerificadorSinTurnstile(),
     hash: { hashear: () => Promise<string> } = hasheador,
   ) => {
     const registrar = new RegistrarEmpresa(

@@ -9,7 +9,7 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { ErrorSesion, Perfil } from '../dominio/sesion';
 import { useSesion } from './contexto-sesion';
-import { avisoEntrada } from './textos-sesion';
+import { avisoEntrada, TEXTO_ESPERANDO_RETO } from './textos-sesion';
 import { useFormularioEntrar } from './use-formulario-entrar';
 import type { useRetoEntrada } from './use-reto-entrada';
 
@@ -66,8 +66,12 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
             {...enlazar('contrasena')}
           />
           <RetoEntrada reto={reto} />
-          <Boton type="submit" className="w-full" aria-disabled={mutacion.isPending}>
-            {mutacion.isPending ? 'Entrando…' : 'Entrar'}
+          <Boton
+            type="submit"
+            className="w-full"
+            aria-disabled={mutacion.isPending || reto.reto.esperando}
+          >
+            {mutacion.isPending ? 'Entrando…' : reto.reto.esperando ? 'Verificando…' : 'Entrar'}
           </Boton>
         </form>
       </Tarjeta>
@@ -76,18 +80,27 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
   );
 }
 
-/** La casilla de Turnstile, solo cuando la API la pidió por el tope de intentos de ese correo. */
+/**
+ * La casilla de Turnstile, solo cuando la API la pidió por el tope de intentos de ese correo. Al aparecer se
+ * lleva a la vista: con el teclado del celular abierto quedaría fuera de la pantalla.
+ */
 function RetoEntrada({ reto }: { readonly reto: ReturnType<typeof useRetoEntrada> }) {
-  const { reto: estado, visible, faltaba } = reto;
+  const contenedor = useRef<HTMLDivElement>(null);
+  const { reto: estado, visible } = reto;
+  useEffect(() => {
+    if (visible) contenedor.current?.scrollIntoView({ block: 'nearest' });
+  }, [visible]);
   if (!visible || !estado.reto) return null;
   return (
-    <CasillaReto
-      key={estado.clave}
-      reto={estado.reto}
-      accion="sesion"
-      alCambiar={estado.alCambiar}
-      error={faltaba ? 'Falta la verificación: espera a que termine o márcala.' : undefined}
-    />
+    <div ref={contenedor}>
+      <CasillaReto
+        key={estado.clave}
+        reto={estado.reto}
+        accion="sesion"
+        alCambiar={estado.alCambiar}
+        error={estado.esperando ? TEXTO_ESPERANDO_RETO : undefined}
+      />
+    </div>
   );
 }
 

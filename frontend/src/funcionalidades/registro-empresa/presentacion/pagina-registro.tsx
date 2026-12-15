@@ -9,7 +9,7 @@ import { AvisoServicio } from './aviso-servicio';
 import { RegistroExitoso } from './registro-exitoso';
 import { ResumenErrores } from './resumen-errores';
 import { SeccionCuenta, SeccionHotel } from './secciones-registro';
-import { TEXTO_FALTA_RETO } from './textos-registro';
+import { TEXTO_ESPERANDO_RETO } from './textos-registro';
 import { useFormularioRegistro } from './use-formulario-registro';
 
 export interface PropiedadesPaginaRegistro {
@@ -59,14 +59,23 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
               reto={reto.reto}
               accion="registro"
               alCambiar={reto.alCambiar}
-              error={intentoEnviar && !reto.listo ? TEXTO_FALTA_RETO : undefined}
+              error={reto.esperando ? TEXTO_ESPERANDO_RETO : undefined}
             />
           ) : null}
-          <Boton type="submit" className="w-full sm:w-auto" aria-disabled={mutacion.isPending}>
-            {mutacion.isPending ? 'Registrando tu hotel…' : 'Registrar mi hotel'}
+          <Boton
+            type="submit"
+            className="w-full sm:w-auto"
+            aria-disabled={mutacion.isPending || reto.esperando}
+          >
+            {textoBoton(mutacion.isPending, reto.esperando)}
           </Boton>
         </form>
       </Tarjeta>
     </div>
   );
+}
+
+function textoBoton(enviando: boolean, esperandoReto: boolean): string {
+  if (enviando) return 'Registrando tu hotel…';
+  return esperandoReto ? 'Verificando…' : 'Registrar mi hotel';
 }

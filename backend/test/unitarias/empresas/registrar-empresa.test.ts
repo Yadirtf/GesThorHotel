@@ -134,4 +134,13 @@ describe('RegistrarEmpresa', () => {
     expect(preparadas).toBe(0);
     expect(guardados).toHaveLength(0);
   });
+
+  it('sin verificador (producción sin Turnstile) rechaza todo registro', async () => {
+    const { repo, guardados } = repositorioQueGuarda();
+    expect(await new RegistrarEmpresa(preparadorOk, repo, null).ejecutar(solicitud)).toMatchObject({
+      ok: false,
+      error: { codigo: 'registro.verificacion_fallida' },
+    });
+    expect(guardados).toHaveLength(0);
+  });
 });

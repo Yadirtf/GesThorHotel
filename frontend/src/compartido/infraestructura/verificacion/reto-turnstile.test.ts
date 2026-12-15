@@ -1,8 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { crearRetoTurnstile, URL_SCRIPT_TURNSTILE, type ApiTurnstile } from './reto-turnstile';
+import {
+  cargadorDeScript,
+  crearRetoTurnstile,
+  URL_SCRIPT_TURNSTILE,
+  type ApiTurnstile,
+} from './reto-turnstile';
 
-const eventos = () => ({ alResolver: vi.fn(), alPerder: vi.fn() });
+const eventos = () => ({ alResolver: vi.fn(), alPerder: vi.fn(), alFallar: vi.fn() });
+const claro = (accion: 'registro' | 'sesion') => ({ accion, tema: 'claro' as const });
 
 const apiFalsa = () => {
   const api = {
@@ -23,17 +29,24 @@ describe('crearRetoTurnstile', () => {
     const reto = crearRetoTurnstile('0x4AAAA', () => Promise.resolve(api));
     const contenedor = document.createElement('div');
     const ev = eventos();
-    const quitar = reto?.montar(contenedor, 'registro', ev);
+    const quitar = reto?.montar(contenedor, { accion: 'registro', tema: 'oscuro' }, ev);
     await vi.waitFor(() => {
       expect(api.render).toHaveBeenCalled();
     });
     const opciones = api.render.mock.calls[0]?.[1];
-    expect(opciones).toMatchObject({ sitekey: '0x4AAAA', action: 'registro', language: 'es' });
+    expect(opciones).toMatchObject({
+      sitekey: '0x4AAAA',
+      action: 'registro',
+      language: 'es',
+      theme: 'dark',
+      size: 'flexible',
+    });
     opciones?.callback('token-1');
     opciones?.['expired-callback']();
     opciones?.['error-callback']();
     expect(ev.alResolver).toHaveBeenCalledWith('token-1');
-    expect(ev.alPerder).toHaveBeenCalledTimes(2);
+    expect(ev.alPerder).toHaveBeenCalledTimes(1);
+    expect(ev.alFallar).toHaveBeenCalledTimes(1);
     quitar?.();
     await vi.waitFor(() => {
       expect(api.remove).toHaveBeenCalledWith('w1');
@@ -43,24 +56,24 @@ describe('crearRetoTurnstile', () => {
   it('si se desmonta antes de cargar no pinta nada; si el script falla, avisa', async () => {
     const api = apiFalsa();
     const reto = crearRetoTurnstile('0x4AAAA', () => Promise.resolve(api));
-    reto?.montar(document.createElement('div'), 'sesion', eventos())();
+    reto?.montar(document.createElement('div'), claro('sesion'), eventos())();
     await Promise.resolve();
     expect(api.render).not.toHaveBeenCalled();
     const ev = eventos();
     crearRetoTurnstile('0x4AAAA', () => Promise.reject(new Error('x')))?.montar(
       document.createElement('div'),
-      'sesion',
+      claro('sesion'),
       ev,
     );
     await vi.waitFor(() => {
-      expect(ev.alPerder).toHaveBeenCalled();
+      expect(ev.alFallar).toHaveBeenCalled();
     });
   });
 
   it('carga el script oficial una sola vez, aunque haya dos formularios', async () => {
     const reto = crearRetoTurnstile('0x4AAAA');
-    reto?.montar(document.createElement('div'), 'registro', eventos());
-    reto?.montar(document.createElement('div'), 'registro', eventos());
+    reto?.montar(document.createElement('div'), claro('registro'), eventos());
+    reto?.montar(document.createElement('div'), claro('registro'), eventos());
     const scripts = document.head.querySelectorAll(`script[src="${URL_SCRIPT_TURNSTILE}"]`);
     expect(scripts).toHaveLength(1);
     const api = apiFalsa();
@@ -69,5 +82,26 @@ describe('crearRetoTurnstile', () => {
     await vi.waitFor(() => {
       expect(api.render).toHaveBeenCalledTimes(2);
     });
+  });
+
+  it('si el script no responde a tiempo lo quita y deja pedirlo de nuevo', async () => {
+    vi.useFakeTimers();
+    try {
+      const cargar = cargadorDeScript(document, 1_000);
+      const primera = cargar().catch((e: unknown) => e);
+      const script = document.head.querySelector(
+        `script[src="${URL_SCRIPT_TURNSTILE}"]:last-child`,
+      );
+      await vi.advanceTimersByTimeAsync(1_001);
+      expect(await primera).toBeInstanceOf(Error);
+      expect(script?.isConnected).toBe(false);
+      const segunda = cargar().catch((e: unknown) => e);
+      const otro = document.head.querySelector(`script[src="${URL_SCRIPT_TURNSTILE}"]:last-child`);
+      expect(otro).not.toBe(script);
+      otro?.dispatchEvent(new Event('error'));
+      expect(await segunda).toBeInstanceOf(Error);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -29,7 +29,8 @@ import {
   type EjecutoresIdentidad,
   type RepositoriosIdentidad,
 } from './infraestructura/componer-sesiones';
-import { HasheadorArgon2 } from './infraestructura/hasheador-argon2';
+import { Semaforo } from '../../compartido/infraestructura/concurrencia/semaforo';
+import { HasheadorArgon2, LIMITES_ARGON2 } from './infraestructura/hasheador-argon2';
 import { LOTE_PURGA, PurgaPeriodica } from './infraestructura/purga-periodica';
 import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
@@ -45,7 +46,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
   controllers: [SesionController],
   providers: [
     // Una instancia por proceso: su semáforo limita los cálculos de Argon2 de toda la API (#153).
-    { provide: HASHEADOR, useFactory: () => new HasheadorArgon2() },
+    { provide: HASHEADOR, useFactory: () => new HasheadorArgon2(new Semaforo(LIMITES_ARGON2)) },
     {
       provide: PrepararCuenta,
       inject: [HASHEADOR],
@@ -88,7 +89,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
         hasheador: Hasheador,
         firmador: FirmadorTokens | null,
         reloj: Reloj,
-        verificador: VerificadorHumano,
+        verificador: VerificadorHumano | null,
       ) => new IniciarSesion({ ...r, hasheador, firmador, secretos, reloj, verificador }),
     },
     {

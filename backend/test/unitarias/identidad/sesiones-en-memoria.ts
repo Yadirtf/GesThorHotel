@@ -33,9 +33,11 @@ export class RelojFalso {
   }
 }
 
-export const hasheadorFalso = (): Hasheador & { ficticios: number } => {
+export const hasheadorFalso = (): Hasheador & { ficticios: number; lleno: boolean } => {
   const h = {
     ficticios: 0,
+    lleno: false,
+    saturado: () => h.lleno,
     hashear: (c: string) => Promise.resolve(`h:${c}`),
     verificar: (hash: string, c: string) => Promise.resolve(hash === `h:${c}`),
     compararSinCuenta: () => {

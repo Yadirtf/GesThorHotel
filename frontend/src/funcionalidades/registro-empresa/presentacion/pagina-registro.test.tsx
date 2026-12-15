@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
@@ -163,32 +163,62 @@ describe('PaginaRegistro', () => {
     expect(resultado.violations.map((v) => v.id)).toEqual([]);
   });
 
-  it('con Turnstile no envía hasta resolver el reto y pide uno nuevo tras cada fallo', async () => {
+  it('con Turnstile, si envía antes de resolver el reto, el registro sale solo al resolverlo', async () => {
     const montajes: EventosReto[] = [];
     const reto: RetoHumano = {
-      montar: (_contenedor, accion, eventos) => {
+      montar: (_contenedor, { accion }, eventos) => {
         expect(accion).toBe('registro');
         montajes.push(eventos);
         return () => undefined;
       },
     };
-    const registrar = vi.fn<RegistrarEmpresa>().mockResolvedValue(fallo({ tipo: 'verificacion' }));
+    const registrar = vi
+      .fn<RegistrarEmpresa>()
+      .mockResolvedValueOnce(fallo({ tipo: 'verificacion' }))
+      .mockResolvedValue(exito({ correo: 'ana@hotel.co', hotel: 'Hotel Prueba' }));
     const { usuario } = renderizar(registrar, reto);
+    expect(screen.getByRole('group', { name: 'Verificación de seguridad' })).toBeInTheDocument();
     await llenarTodo(usuario);
-    const boton = screen.getByRole('button', { name: 'Registrar mi hotel' });
-    await usuario.click(boton);
+    await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
     expect(registrar).not.toHaveBeenCalled();
-    expect(screen.getByText(/Falta la verificación/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Verificando…' })).toHaveAttribute('aria-disabled');
+    expect(screen.getByText(/Enviaremos el registro en cuanto termine/)).toBeInTheDocument();
 
     act(() => {
       montajes.at(-1)?.alResolver('token-1');
     });
-    await usuario.click(boton);
-    expect(registrar).toHaveBeenCalledWith(expect.anything(), 'token-1');
-    expect(await screen.findByText('Confirma que no eres un robot')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(registrar).toHaveBeenCalledWith(expect.anything(), 'token-1');
+    });
+    expect(
+      await screen.findByText('No pudimos confirmar que no eres un robot'),
+    ).toBeInTheDocument();
     // El token ya se gastó: la casilla se monta de nuevo y el siguiente envío espera otro.
     expect(montajes).toHaveLength(2);
-    await usuario.click(boton);
-    expect(registrar).toHaveBeenCalledTimes(1);
+    act(() => {
+      montajes.at(-1)?.alResolver('token-2');
+    });
+    await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
+    await waitFor(() => {
+      expect(registrar).toHaveBeenLastCalledWith(expect.anything(), 'token-2');
+    });
+  });
+
+  it('si la verificación no carga lo dice y deja reintentarla', async () => {
+    const montajes: EventosReto[] = [];
+    const reto: RetoHumano = {
+      montar: (_c, _o, eventos) => {
+        montajes.push(eventos);
+        return () => undefined;
+      },
+    };
+    const { usuario } = renderizar(vi.fn<RegistrarEmpresa>(), reto);
+    act(() => {
+      montajes.at(-1)?.alFallar();
+    });
+    expect(screen.getByText('No pudimos cargar la verificación')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Reintentar la verificación' }));
+    expect(montajes).toHaveLength(2);
+    expect(screen.queryByText('No pudimos cargar la verificación')).not.toBeInTheDocument();
   });
 });

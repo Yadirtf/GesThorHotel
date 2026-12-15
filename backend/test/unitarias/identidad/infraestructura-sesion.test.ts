@@ -1,7 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { componerSesiones } from '../../../src/modulos/identidad/infraestructura/componer-sesiones';
-import { HasheadorArgon2 } from '../../../src/modulos/identidad/infraestructura/hasheador-argon2';
+import { Semaforo } from '../../../src/compartido/infraestructura/concurrencia/semaforo';
+import {
+  HasheadorArgon2,
+  LIMITES_ARGON2,
+} from '../../../src/modulos/identidad/infraestructura/hasheador-argon2';
 import { huella } from '../../../src/modulos/identidad/infraestructura/huella';
 import { SecretosNode } from '../../../src/modulos/identidad/infraestructura/secretos-node';
 
@@ -23,7 +27,7 @@ describe('piezas de infraestructura de la sesión', () => {
   });
 
   it('Argon2 verifica la buena, rechaza la mala y un hash dañado sin lanzar', async () => {
-    const argon = new HasheadorArgon2();
+    const argon = new HasheadorArgon2(new Semaforo(LIMITES_ARGON2));
     const hash = await argon.hashear('una frase segura');
     expect(await argon.verificar(hash, 'una frase segura')).toBe(true);
     expect(await argon.verificar(hash, 'otra frase')).toBe(false);

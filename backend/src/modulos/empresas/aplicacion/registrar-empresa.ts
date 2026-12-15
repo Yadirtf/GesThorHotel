@@ -31,14 +31,15 @@ export class RegistrarEmpresa {
   constructor(
     private readonly prepararCuenta: PreparadorCuenta,
     private readonly repositorio: RepositorioRegistro,
-    private readonly verificador: VerificadorHumano,
+    /** null solo en producción sin Turnstile, donde el registro no puede abrirse: rechaza todo. */
+    private readonly verificador: VerificadorHumano | null,
   ) {}
 
   async ejecutar(solicitud: SolicitudRegistro): Promise<Resultado<IdsRegistro, ErrorRegistro>> {
     const empresa = validarEmpresaYSede(solicitud.empresa);
     if (!empresa.ok) return empresa;
     const { token, ip } = solicitud.verificacion;
-    if (!(await this.verificador.verificar(token, ip, 'registro'))) {
+    if (!this.verificador || !(await this.verificador.verificar(token, ip, 'registro'))) {
       return fallo(
         errorDominio(
           'registro.verificacion_fallida',

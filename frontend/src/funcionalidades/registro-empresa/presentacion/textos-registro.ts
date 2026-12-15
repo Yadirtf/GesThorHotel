@@ -25,9 +25,9 @@ export function ayudaContrasena(contrasena: string): string {
   return contrasena === '' ? base : `${base} Te faltan ${faltan}.`;
 }
 
-/** Bajo la casilla de Turnstile si intenta enviar antes de resolverla. */
-export const TEXTO_FALTA_RETO =
-  'Falta la verificación: espera a que termine o márcala para poder registrar tu hotel.';
+/** Bajo la casilla de Turnstile si envió antes de que terminara: el registro sale solo al terminar. */
+export const TEXTO_ESPERANDO_RETO =
+  'Enviaremos el registro en cuanto termine la verificación. Si te pide algo, síguelo.';
 
 type ErrorDeServicio = Exclude<ErrorRegistro, { tipo: 'campos' }>;
 
@@ -45,12 +45,12 @@ export const avisoServicio: Record<
     detalle: 'Por seguridad, espera unos minutos y vuelve a intentarlo. Tus datos siguen aquí.',
   },
   verificacion: {
-    titulo: 'Confirma que no eres un robot',
+    titulo: 'No pudimos confirmar que no eres un robot',
     detalle:
-      'Resuelve la verificación al final del formulario y vuelve a enviar. Tus datos siguen aquí.',
+      'Espera a que la verificación de seguridad, al final del formulario, termine otra vez y vuelve a enviar. Tus datos siguen aquí.',
   },
   saturado: {
-    titulo: 'Hay muchos hoteles registrándose ahora mismo',
+    titulo: 'Estamos atendiendo muchas solicitudes',
     detalle: 'Espera unos segundos y vuelve a intentarlo. Tus datos siguen aquí.',
   },
   'sin-conexion': {

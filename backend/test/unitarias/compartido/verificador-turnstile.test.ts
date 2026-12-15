@@ -74,8 +74,7 @@ describe('VerificadorTurnstile', () => {
 });
 
 describe('VerificadorSinTurnstile', () => {
-  it('fuera de producción deja pasar; en producción no deja pasar a nadie', async () => {
-    expect(await new VerificadorSinTurnstile(true).verificar()).toBe(true);
-    expect(await new VerificadorSinTurnstile(false).verificar()).toBe(false);
+  it('en desarrollo y pruebas, sin secreto, deja pasar', async () => {
+    expect(await new VerificadorSinTurnstile().verificar()).toBe(true);
   });
 });

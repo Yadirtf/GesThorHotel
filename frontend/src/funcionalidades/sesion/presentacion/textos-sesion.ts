@@ -5,6 +5,10 @@ interface TextoAviso {
   readonly detalle: string;
 }
 
+/** Bajo la casilla mientras se resuelve: el intento sale solo, no hay que volver a pulsar. */
+export const TEXTO_ESPERANDO_RETO =
+  'Entrarás en cuanto termine la verificación. Si te pide algo, síguelo.';
+
 const intentaDeNuevo = 'Intenta de nuevo en unos segundos. Si sigue pasando, escríbenos.';
 
 /** Qué decir cuando no se pudo entrar. Nunca dice si el correo existe. */
@@ -29,12 +33,12 @@ export function avisoEntrada(error: ErrorSesion): TextoAviso {
       return {
         titulo: 'Confirma que no eres un robot',
         detalle:
-          'Hubo muchos intentos con este correo. Resuelve la verificación de abajo y vuelve a entrar.',
+          'Hubo muchos intentos con este correo. Completa la verificación de seguridad de abajo y entrarás enseguida.',
       };
     case 'saturado':
       return {
         titulo: 'Hay mucha gente entrando ahora mismo',
-        detalle: 'Espera unos segundos y vuelve a intentar. Lo que escribiste sigue aquí.',
+        detalle: 'Espera unos segundos y vuelve a intentarlo. Lo que escribiste sigue aquí.',
       };
     case 'no-disponible':
       return {

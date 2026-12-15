@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Semaforo } from '../../../src/compartido/aplicacion/concurrencia/semaforo';
+import { Semaforo } from '../../../src/compartido/infraestructura/concurrencia/semaforo';
 import { ServicioSaturado } from '../../../src/compartido/aplicacion/concurrencia/servicio-saturado';
 
 /** Trabajo que no termina hasta que la prueba lo suelta. */

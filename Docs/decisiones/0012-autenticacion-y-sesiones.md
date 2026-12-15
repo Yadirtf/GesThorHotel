@@ -173,7 +173,8 @@ A.
   del formulario (`registro` o `sesion`) y de un host de `ORIGENES_CORS`. Falla cerrado si Cloudflare no
   responde. El registro lo exige siempre, después de validar la empresa y antes del hash. En producción la
   API no arranca con `REGISTRO_ABIERTO=si` sin `TURNSTILE_SECRETO`; fuera de producción, sin secreto, no se
-  exige. La app carga el script solo al pintar el reto, y la CSP permite `challenges.cloudflare.com` en
+  exige. **En producción sin `TURNSTILE_SECRETO` no hay tope por correo**, solo el freno por pareja: un reto
+  imposible de resolver dejaría al dueño fuera, justo lo que el tope suave evita. La app carga el script solo al pintar el reto, y la CSP permite `challenges.cloudflare.com` en
   `script-src` y `frame-src`.
 - **Tope suave por correo:** `plataforma.topes_correo` cuenta, en un upsert atómico y antes del hash, cada
   intento con ese correo desde cualquier IP, exista o no la cuenta. Pasados 10, cada intento responde 428
@@ -181,7 +182,9 @@ A.
   olvida una hora después del último intento, y entrar bien descuenta su propio intento. No bloquea: un
   tercero no puede dejar fuera al dueño. El freno por pareja corre antes y, si bloquea, el intento no cuenta.
 - **Semáforo de Argon2:** a lo sumo 4 cálculos a la vez por instancia (76 MiB), hasta 32 en espera y como
-  mucho 2 s; pasado eso, 503 `servicio.saturado` con `Retry-After`. No se reporta a Sentry.
+  mucho 2 s; pasado eso, 503 `servicio.saturado` con `Retry-After`. No se reporta a Sentry. Iniciar sesión
+  comprueba el cupo antes de contar el intento: en una ola de peticiones, quien recibe 503 no suma al freno
+  ni al tope. Queda pendiente un límite por /48 y pedir el reto mientras el semáforo esté lleno (#157).
 - **Purga:** cada minuto mientras haya trabajo y hasta cada hora sin él, en lotes de 1000 con `SKIP LOCKED`,
   `gesthor_sesion` borra los frenos sin bloqueo olvidados (15 min), los topes sin intentos en una hora y,
   por `plataforma.purgar_sesiones` (definer de `gesthor_identidad`), las sesiones vencidas o revocadas hace

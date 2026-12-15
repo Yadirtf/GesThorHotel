@@ -28,7 +28,7 @@ import { REGISTRAR_EMPRESA, RegistroController } from './presentacion/registro.c
         configuracion: Configuracion,
         ejecutor: EjecutorEmpresa | null,
         prepararCuenta: PrepararCuenta,
-        verificador: VerificadorHumano,
+        verificador: VerificadorHumano | null,
       ): RegistrarEmpresa | null =>
         configuracion.registroAbierto && ejecutor !== null
           ? new RegistrarEmpresa(prepararCuenta, new RepositorioRegistroPg(ejecutor), verificador)

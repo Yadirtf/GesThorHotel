@@ -1,4 +1,9 @@
-import type { AccionReto, EventosReto, RetoHumano } from '../../dominio/reto-humano';
+import type {
+  AccionReto,
+  EventosReto,
+  OpcionesMontaje,
+  RetoHumano,
+} from '../../dominio/reto-humano';
 
 /** Script oficial de Turnstile; la CSP de public/_headers lo permite en script-src y frame-src. */
 export const URL_SCRIPT_TURNSTILE =
@@ -9,6 +14,8 @@ interface OpcionesWidget {
   readonly action: AccionReto;
   readonly language: string;
   readonly appearance: 'always' | 'interaction-only';
+  readonly theme: 'light' | 'dark';
+  readonly size: 'flexible';
   readonly callback: (token: string) => void;
   readonly 'expired-callback': () => void;
   readonly 'error-callback': () => void;
@@ -22,23 +29,35 @@ export interface ApiTurnstile {
 
 type CargarApi = () => Promise<ApiTurnstile>;
 
-/** Carga el script una sola vez por página, cuando el primer formulario lo necesita. */
-function cargadorDeScript(documento: Document): CargarApi {
+/** Con red móvil mala el script puede quedarse colgado: pasado esto se da por fallido y se ofrece reintentar. */
+export const ESPERA_SCRIPT_MS = 15_000;
+
+/** Carga el script una sola vez por página, cuando el primer formulario lo necesita. Si falla, el siguiente
+ * intento lo vuelve a pedir. */
+export function cargadorDeScript(documento: Document, esperaMs = ESPERA_SCRIPT_MS): CargarApi {
   let carga: Promise<ApiTurnstile> | null = null;
   return () => {
     carga ??= new Promise<ApiTurnstile>((resolver, rechazar) => {
       const script = documento.createElement('script');
+      const fallar = () => {
+        clearTimeout(limite);
+        script.remove();
+        carga = null;
+        rechazar(new Error('Turnstile no se cargó'));
+      };
+      const limite = setTimeout(fallar, esperaMs);
       script.src = URL_SCRIPT_TURNSTILE;
       script.async = true;
       script.onload = () => {
         const api = (globalThis as { turnstile?: ApiTurnstile }).turnstile;
-        if (api) resolver(api);
-        else rechazar(new Error('Turnstile no se cargó'));
+        if (!api) {
+          fallar();
+          return;
+        }
+        clearTimeout(limite);
+        resolver(api);
       };
-      script.onerror = () => {
-        carga = null;
-        rechazar(new Error('Turnstile no se cargó'));
-      };
+      script.onerror = fallar;
       documento.head.append(script);
     });
     return carga;
@@ -55,7 +74,7 @@ export function crearRetoTurnstile(
 ): RetoHumano | null {
   if (!sitio) return null;
   return {
-    montar(contenedor: HTMLElement, accion: AccionReto, eventos: EventosReto) {
+    montar(contenedor: HTMLElement, { accion, tema }: OpcionesMontaje, eventos: EventosReto) {
       let id: string | undefined;
       let quitado = false;
       cargar()
@@ -66,12 +85,14 @@ export function crearRetoTurnstile(
             action: accion,
             language: 'es',
             appearance: 'always',
+            theme: tema === 'oscuro' ? 'dark' : 'light',
+            size: 'flexible',
             callback: eventos.alResolver,
             'expired-callback': eventos.alPerder,
-            'error-callback': eventos.alPerder,
+            'error-callback': eventos.alFallar,
           });
         })
-        .catch(eventos.alPerder);
+        .catch(eventos.alFallar);
       return () => {
         quitado = true;
         if (id === undefined) return;

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ServicioSaturado } from '../../../src/compartido/aplicacion/concurrencia/servicio-saturado';
 import { IniciarSesion } from '../../../src/modulos/identidad/aplicacion/iniciar-sesion';
 import { PurgarAcceso } from '../../../src/modulos/identidad/aplicacion/purgar-acceso';
 import { OLVIDO_MS } from '../../../src/modulos/identidad/dominio/freno-acceso';
@@ -94,6 +95,40 @@ describe('IniciarSesion con el tope por correo', () => {
     for (let i = 0; i < 6; i++) await casos.ejecutar(intento(1));
     expect(topes.mapa.get(CORREO)?.intentos).toBe(5);
     expect(verificador.llamadas).toHaveLength(0);
+  });
+});
+
+describe('IniciarSesion sin Turnstile (producción sin secreto) y con Argon2 saturado', () => {
+  const solicitud = (i: number) => ({
+    correo: CORREO,
+    contrasena: CONTRASENA,
+    empresaId: null,
+    ip: `198.51.100.${i}`,
+    ipAproximada: '198.51.100.0/24',
+    ipCliente: `198.51.100.${i}`,
+    verificacionHumana: null,
+    agente: 'Prueba',
+    refreshAnterior: null,
+  });
+
+  it('sin verificador no aplica el tope: un tercero no puede dejar fuera al dueño', async () => {
+    const { dependencias, topes } = armarSesiones();
+    const casos = new IniciarSesion({ ...dependencias, verificador: null });
+    for (let i = 0; i < TOPE_INTENTOS_CORREO + 5; i++) {
+      await casos.ejecutar({ ...solicitud(i), contrasena: 'equivocada otra vez' });
+    }
+    expect(codigo(await casos.ejecutar(solicitud(99)))).toBe('ok');
+    expect(topes.mapa.size).toBe(0);
+  });
+
+  it('sin cupo de Argon2 responde 503 antes de contar el intento en el freno o el tope', async () => {
+    const { dependencias, hasheador, frenos, topes } = armarSesiones();
+    hasheador.lleno = true;
+    await expect(new IniciarSesion(dependencias).ejecutar(solicitud(1))).rejects.toBeInstanceOf(
+      ServicioSaturado,
+    );
+    expect(frenos.mapa.size).toBe(0);
+    expect(topes.mapa.size).toBe(0);
   });
 });
 

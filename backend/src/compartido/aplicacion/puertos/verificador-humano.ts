@@ -13,6 +13,10 @@ export interface VerificadorHumano {
   verificar(token: string | null, ip: string, accion: AccionVerificada): Promise<boolean>;
 }
 
+/**
+ * null en producción sin TURNSTILE_SECRETO: entonces el registro no puede abrirse (lo exige la configuración)
+ * y el inicio de sesión no aplica el tope suave por correo, solo el freno por pareja (ADR-0012, #153).
+ */
 export const VERIFICADOR_HUMANO = Symbol('VerificadorHumano');
 
 /** Turnstile emite tokens de hasta 2048 caracteres; los esquemas no aceptan más y uno más largo no se envía. */

@@ -1,4 +1,4 @@
-import { ServicioSaturado } from './servicio-saturado';
+import { ServicioSaturado } from '../../aplicacion/concurrencia/servicio-saturado';
 
 export interface OpcionesSemaforo {
   /** Trabajos que corren a la vez. */
@@ -23,6 +23,11 @@ export class Semaforo {
   private readonly cola: Turno[] = [];
 
   constructor(private readonly opciones: OpcionesSemaforo) {}
+
+  /** Sin cupo ni lugar en la cola: el siguiente trabajo se rechazaría de inmediato. */
+  lleno(): boolean {
+    return this.activos >= this.opciones.maximo && this.cola.length >= this.opciones.enEspera;
+  }
 
   async ejecutar<T>(trabajo: () => Promise<T>): Promise<T> {
     await this.entrar();

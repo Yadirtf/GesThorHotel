@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import type { AccionReto, RetoHumano } from '../dominio/reto-humano';
+import { Aviso } from './aviso';
+import { Boton } from './boton';
 
 export interface PropiedadesCasillaReto {
   readonly reto: RetoHumano;
@@ -11,31 +13,74 @@ export interface PropiedadesCasillaReto {
   readonly error?: string | undefined;
 }
 
+type Estado = 'verificando' | 'lista' | 'vencida' | 'fallo';
+
+const TEXTO_ESTADO: Record<Exclude<Estado, 'fallo'>, string> = {
+  verificando: 'Comprobando que no eres un robot. Sigue las instrucciones si aparecen.',
+  lista: 'Verificación lista.',
+  vencida: 'La verificación venció. Se está repitiendo sola.',
+};
+
+const temaDeLaApp = (): 'claro' | 'oscuro' =>
+  document.documentElement.dataset.tema === 'oscuro' ? 'oscuro' : 'claro';
+
 /**
- * Casilla de verificación humana (Turnstile, #153). Cloudflare la pinta en su propio iframe, en español y
- * accesible con teclado y lector de pantalla. Para pedir un token nuevo, el padre la vuelve a montar con
- * otra `key` (los tokens son de un solo uso).
+ * Verificación de seguridad (Turnstile, #153). Cloudflare la pinta en su propio iframe, en español y con el
+ * tema de la app. Si no carga (red mala, un bloqueador), lo dice y ofrece reintentar en vez de dejar una caja
+ * vacía. Para pedir un token nuevo, el padre la vuelve a montar con otra `key` (son de un solo uso).
  */
 export function CasillaReto({ reto, accion, alCambiar, error }: PropiedadesCasillaReto) {
+  const id = useId();
   const contenedor = useRef<HTMLDivElement>(null);
+  const [estado, setEstado] = useState<Estado>('verificando');
+  const [intento, setIntento] = useState(0);
+
   useEffect(() => {
     const elemento = contenedor.current;
     if (!elemento) return undefined;
-    return reto.montar(elemento, accion, {
-      alResolver: (token) => {
-        alCambiar(token);
+    return reto.montar(
+      elemento,
+      { accion, tema: temaDeLaApp() },
+      {
+        alResolver: (token) => {
+          setEstado('lista');
+          alCambiar(token);
+        },
+        alPerder: () => {
+          setEstado('vencida');
+          alCambiar(null);
+        },
+        alFallar: () => {
+          setEstado('fallo');
+          alCambiar(null);
+        },
       },
-      alPerder: () => {
-        alCambiar(null);
-      },
-    });
-  }, [reto, accion, alCambiar]);
+    );
+  }, [reto, accion, alCambiar, intento]);
+
+  const reintentar = () => {
+    setEstado('verificando');
+    setIntento((previo) => previo + 1);
+  };
+
   return (
-    <div className="space-y-2">
+    <div
+      role="group"
+      aria-labelledby={`${id}-etiqueta`}
+      aria-describedby={error ? `${id}-error` : undefined}
+      className="space-y-2"
+    >
+      <p id={`${id}-etiqueta`} className="text-(length:--texto-control) font-semibold text-texto">
+        Verificación de seguridad
+      </p>
       {/* Alto reservado: la casilla carga después y no debe empujar el botón de enviar. */}
-      <div ref={contenedor} data-reto-humano className="min-h-[65px]" />
+      <div key={intento} ref={contenedor} data-reto-humano className="min-h-16 w-full" />
+      <p aria-live="polite" className="text-sm text-texto-suave">
+        {estado === 'fallo' ? '' : TEXTO_ESTADO[estado]}
+      </p>
+      {estado === 'fallo' ? <AvisoRetoFallido alReintentar={reintentar} /> : null}
       {error ? (
-        <p role="alert" className="text-sm font-medium text-peligro-texto">
+        <p id={`${id}-error`} className="text-sm font-medium text-peligro-texto">
           <span aria-hidden="true">■ </span>
           {error}
         </p>
@@ -44,24 +89,14 @@ export function CasillaReto({ reto, accion, alCambiar, error }: PropiedadesCasil
   );
 }
 
-/** Estado del reto en un formulario: el token vigente y cómo pedir uno nuevo tras cada envío fallido. */
-export function useReto(reto: RetoHumano | null) {
-  const [token, setToken] = useState<string | null>(null);
-  const [vuelta, setVuelta] = useState(0);
-  const reiniciar = useCallback(() => {
-    setToken(null);
-    setVuelta((previa) => previa + 1);
-  }, []);
-  return {
-    reto,
-    token,
-    /** Sin reto configurado (desarrollo) no hay nada que esperar. */
-    listo: reto === null || token !== null,
-    alCambiar: setToken,
-    reiniciar,
-    /** `key` de la casilla: cambia en cada reinicio. */
-    clave: vuelta,
-  };
+/** Si el reto no cargó (red mala, un bloqueador): lo dice y deja reintentar sin perder lo escrito. */
+function AvisoRetoFallido({ alReintentar }: { readonly alReintentar: () => void }) {
+  return (
+    <Aviso tono="advertencia" titulo="No pudimos cargar la verificación">
+      <p>Revisa tu conexión a internet. Lo que escribiste sigue aquí.</p>
+      <Boton variante="secundario" className="mt-2" onClick={alReintentar}>
+        Reintentar la verificación
+      </Boton>
+    </Aviso>
+  );
 }
-
-export type EstadoReto = ReturnType<typeof useReto>;

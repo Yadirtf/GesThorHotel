@@ -11,7 +11,11 @@ import {
 } from '../../src/modulos/identidad/aplicacion/iniciar-sesion';
 import { RenovarSesion } from '../../src/modulos/identidad/aplicacion/renovar-sesion';
 import { componerSesiones } from '../../src/modulos/identidad/infraestructura/componer-sesiones';
-import { HasheadorArgon2 } from '../../src/modulos/identidad/infraestructura/hasheador-argon2';
+import { Semaforo } from '../../src/compartido/infraestructura/concurrencia/semaforo';
+import {
+  HasheadorArgon2,
+  LIMITES_ARGON2,
+} from '../../src/modulos/identidad/infraestructura/hasheador-argon2';
 import { SecretosNode } from '../../src/modulos/identidad/infraestructura/secretos-node';
 import { verificadorFalso } from '../unitarias/identidad/topes-en-memoria';
 import { conectarBasePrueba } from './base-datos-prueba';
@@ -34,7 +38,7 @@ export function armarSesionesPg() {
   const reloj = { ahora: () => new Date() };
   const repos = componerSesiones.repositorios(ejecutores);
   const firmador = componerSesiones.firmador([randomBytes(32).toString('hex')], reloj, ejecutores);
-  const hasheador = new HasheadorArgon2();
+  const hasheador = new HasheadorArgon2(new Semaforo(LIMITES_ARGON2));
   const secretos = new SecretosNode();
   const verificador = verificadorFalso();
   return {

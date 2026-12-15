@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
 
 import { municipiosDe } from '@/compartido/dominio/divipola/divipola';
-import { useReto } from '@/compartido/ui/casilla-reto';
+import { useReto } from '@/compartido/ui/use-reto';
 
 import {
   CAMPOS_REGISTRO,
@@ -21,7 +21,6 @@ import { useDependenciasRegistro } from './contexto-registro';
  */
 export function useFormularioRegistro() {
   const { registrarEmpresa, retoHumano } = useDependenciasRegistro();
-  const reto = useReto(retoHumano);
   const formulario = useRef<HTMLFormElement>(null);
   const [valores, setValores] = useState<ValoresRegistro>(VALORES_VACIOS);
   const [tocados, setTocados] = useState<ReadonlySet<CampoRegistro>>(new Set());
@@ -39,6 +38,8 @@ export function useFormularioRegistro() {
       }
     },
   });
+
+  const reto = useReto(retoHumano, mutacion.mutate);
 
   const errorDe = (campo: CampoRegistro): string | undefined => {
     const api = erroresApi[campo];
@@ -63,16 +64,15 @@ export function useFormularioRegistro() {
 
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    if (mutacion.isPending) return;
+    if (mutacion.isPending || reto.esperando) return;
     setIntentoEnviar(true);
     const locales = validarRegistro(valores);
     if (!locales.ok) {
       enfocarPrimero(formulario.current, locales.error);
       return;
     }
-    // Sin el reto resuelto ni se envía: la casilla muestra su aviso.
-    if (!reto.listo) return;
-    mutacion.mutate(reto.token);
+    // Si el reto aún se resuelve, se envía solo en cuanto llegue el token.
+    reto.pedirEnvio();
   };
 
   /** Lo que cada campo necesita: nombre, valor, error y sus eventos. */

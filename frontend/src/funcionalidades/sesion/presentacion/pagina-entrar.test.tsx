@@ -149,10 +149,10 @@ describe('PaginaEntrar', () => {
     expect(resultado.violations.map((v) => v.id)).toEqual([]);
   });
 
-  it('cuando la API pide el reto, lo muestra y entra con su token; sin pedirlo no aparece', async () => {
+  it('cuando la API pide el reto lo muestra y, al resolverlo, entra solo con su token', async () => {
     const montajes: EventosReto[] = [];
     const reto: RetoHumano = {
-      montar: (_c, accion, eventos) => {
+      montar: (_c, { accion }, eventos) => {
         expect(accion).toBe('sesion');
         montajes.push(eventos);
         return () => undefined;
@@ -166,15 +166,12 @@ describe('PaginaEntrar', () => {
     expect(montajes).toHaveLength(0);
     await usuario.type(contrasena(), 'una frase segura');
     await usuario.click(botonEntrar());
-    expect(await screen.findByText('Confirma que no eres un robot')).toBeInTheDocument();
+    expect(await screen.findByText(/Hubo muchos intentos con este correo/)).toBeInTheDocument();
     expect(montajes).toHaveLength(1);
-    await usuario.click(botonEntrar());
-    expect(entrar).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/Falta la verificación/)).toBeInTheDocument();
+    expect(screen.getByText(/Entrarás en cuanto termine/)).toBeInTheDocument();
     act(() => {
       montajes.at(-1)?.alResolver('token-1');
     });
-    await usuario.click(botonEntrar());
     await waitFor(() => {
       expect(alEntrar).toHaveBeenCalled();
     });
