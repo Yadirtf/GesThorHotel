@@ -214,7 +214,7 @@ describe('PaginaRegistro', () => {
     };
     const { usuario } = renderizar(vi.fn<RegistrarEmpresa>(), reto);
     act(() => {
-      montajes.at(-1)?.alFallar();
+      montajes.at(-1)?.alFallar({ tipo: 'carga' });
     });
     expect(screen.getByText('No pudimos cargar la verificación')).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Reintentar la verificación' }));

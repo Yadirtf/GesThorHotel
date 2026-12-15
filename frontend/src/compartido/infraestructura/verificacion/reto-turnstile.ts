@@ -18,7 +18,7 @@ interface OpcionesWidget {
   readonly size: 'flexible';
   readonly callback: (token: string) => void;
   readonly 'expired-callback': () => void;
-  readonly 'error-callback': () => void;
+  readonly 'error-callback': (codigo?: string) => void;
 }
 
 /** La parte de window.turnstile que se usa. */
@@ -89,10 +89,14 @@ export function crearRetoTurnstile(
             size: 'flexible',
             callback: eventos.alResolver,
             'expired-callback': eventos.alPerder,
-            'error-callback': eventos.alFallar,
+            'error-callback': (codigo) => {
+              eventos.alFallar({ tipo: 'rechazo', codigo });
+            },
           });
         })
-        .catch(eventos.alFallar);
+        .catch(() => {
+          eventos.alFallar({ tipo: 'carga' });
+        });
       return () => {
         quitado = true;
         if (id === undefined) return;

@@ -43,10 +43,10 @@ describe('crearRetoTurnstile', () => {
     });
     opciones?.callback('token-1');
     opciones?.['expired-callback']();
-    opciones?.['error-callback']();
+    opciones?.['error-callback']('300010');
     expect(ev.alResolver).toHaveBeenCalledWith('token-1');
     expect(ev.alPerder).toHaveBeenCalledTimes(1);
-    expect(ev.alFallar).toHaveBeenCalledTimes(1);
+    expect(ev.alFallar).toHaveBeenCalledExactlyOnceWith({ tipo: 'rechazo', codigo: '300010' });
     quitar?.();
     await vi.waitFor(() => {
       expect(api.remove).toHaveBeenCalledWith('w1');
@@ -66,7 +66,7 @@ describe('crearRetoTurnstile', () => {
       ev,
     );
     await vi.waitFor(() => {
-      expect(ev.alFallar).toHaveBeenCalled();
+      expect(ev.alFallar).toHaveBeenCalledWith({ tipo: 'carga' });
     });
   });
 

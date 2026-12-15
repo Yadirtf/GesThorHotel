@@ -6,9 +6,16 @@ export interface EventosReto {
   readonly alResolver: (token: string) => void;
   /** El token venció: hay que resolverlo de nuevo (el widget lo repite solo). */
   readonly alPerder: () => void;
-  /** El reto no cargó (red, bloqueador) o falló: la casilla ofrece reintentar. */
-  readonly alFallar: () => void;
+  /** El reto no cargó (red, bloqueador) o Cloudflare lo rechazó: la casilla lo explica y ofrece reintentar. */
+  readonly alFallar: (falla: FallaReto) => void;
 }
+
+/**
+ * Por qué falló el reto. `carga`: el script no llegó (red, bloqueador). `rechazo`: cargó, pero el proveedor no
+ * pudo confirmar que es una persona (extensiones, VPN, antirrastreo); `codigo` es el suyo, para soporte.
+ */
+export type FallaReto =
+  { readonly tipo: 'carga' } | { readonly tipo: 'rechazo'; readonly codigo: string | undefined };
 
 export interface OpcionesMontaje {
   readonly accion: AccionReto;
