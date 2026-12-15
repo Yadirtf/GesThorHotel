@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Da a un servicio de Render su propio rol de base de datos (ADR-0005), una sola vez y sin que la clave salga
 # del runner. ROL=gesthor_app pone DATABASE_URL de la API; ROL=gesthor_worker pone DATABASE_URL_DESPACHADOR
-# para la outbox y las colas (ADR-0009). Pasos:
+# para la outbox y las colas (ADR-0009); ROL=gesthor_sesion pone DATABASE_URL_SESION, la única conexión que
+# emite sesiones (ADR-0012). Pasos:
 #   1. si la variable de Render ya usa ese rol, no hace nada;
 #   2. genera una clave aleatoria, habilita LOGIN en Neon con el rol dueño y prueba por el pooler que el rol
 #      conecta y no se salta RLS. Neon solo acepta la clave en claro (la pasa a su plano de control, que la
@@ -17,6 +18,7 @@ ROL=${ROL:-gesthor_app}
 case "$ROL" in
   gesthor_app) VARIABLE=DATABASE_URL ;;
   gesthor_worker) VARIABLE=DATABASE_URL_DESPACHADOR ;;
+  gesthor_sesion) VARIABLE=DATABASE_URL_SESION ;;
   *) echo "::error::ROL no permitido"; exit 1 ;;
 esac
 export ROL

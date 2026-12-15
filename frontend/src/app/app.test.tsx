@@ -10,7 +10,17 @@ const respuestaSalud = {
 
 describe('App', () => {
   it('compone proveedores y enrutador, y consulta la salud del backend', async () => {
-    const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(Response.json(respuestaSalud));
+    // Al abrir, la app intenta recuperar la sesión (sin cookie: 401) y consulta la salud.
+    const fetchSimulado = vi.fn<typeof fetch>((url) =>
+      Promise.resolve(
+        (typeof url === 'string' ? url : '').endsWith('/sesion/renovar')
+          ? Response.json(
+              { estado: 401, mensaje: 'Sin sesión', codigo: 'sesion.invalida' },
+              { status: 401 },
+            )
+          : Response.json(respuestaSalud),
+      ),
+    );
     vi.stubGlobal('fetch', fetchSimulado);
     const { App } = await import('./app');
 

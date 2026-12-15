@@ -9,33 +9,71 @@ import { conectarBasePrueba } from '../base-datos-prueba';
 const admin = conectarBasePrueba();
 afterAll(() => admin.pool.end());
 
-const ROLES = ['gesthor_app', 'gesthor_worker', 'gesthor_lectura', 'gesthor_identidad'];
+const ROLES = [
+  'gesthor_app',
+  'gesthor_worker',
+  'gesthor_lectura',
+  'gesthor_identidad',
+  'gesthor_sesion',
+];
 
 const PERMISOS_ESPERADOS = [
-  // gesthor_app solo crea la cuenta del registro, por la función de gesthor_identidad (#58, ADR-0012).
+  // gesthor_app: no lee cuentas ni emite sesiones; solo comprueba la del token y lee el perfil (#59,
+  // ADR-0012), crea cuentas en el registro (#58) y escribe eventos (#54).
   ['gesthor_app', 'crear_cuenta', 'EXECUTE'],
-  // gesthor_app solo escribe eventos (#54): la empresa y el estado los fija la base.
+  ['gesthor_app', 'mi_cuenta', 'EXECUTE'],
   ['gesthor_app', 'outbox.carga', 'INSERT'],
   ['gesthor_app', 'outbox.ocurrido_en', 'INSERT'],
   ['gesthor_app', 'outbox.tipo', 'INSERT'],
   ['gesthor_app', 'outbox.version', 'INSERT'],
   ['gesthor_app', 'plataforma', 'USAGE'],
-  // gesthor_identidad: solo lo que necesitan sus funciones definer, de las que es dueño (#58, ADR-0012).
+  ['gesthor_app', 'sesion_vigente', 'EXECUTE'],
+  // gesthor_identidad: solo lo que necesitan sus funciones definer, de las que es dueño (#58, #59).
+  ['gesthor_identidad', 'abrir_sesion', 'EXECUTE'],
+  ['gesthor_identidad', 'cerrar_sesion', 'EXECUTE'],
   ['gesthor_identidad', 'crear_cuenta', 'EXECUTE'],
   ['gesthor_identidad', 'cuentas.correo', 'INSERT'],
+  ['gesthor_identidad', 'cuentas.correo', 'SELECT'],
   ['gesthor_identidad', 'cuentas.creada_en', 'SELECT'],
+  ['gesthor_identidad', 'cuentas.estado', 'SELECT'],
   ['gesthor_identidad', 'cuentas.hash', 'INSERT'],
+  ['gesthor_identidad', 'cuentas.hash', 'SELECT'],
   ['gesthor_identidad', 'cuentas.id', 'INSERT'],
   ['gesthor_identidad', 'cuentas.id', 'SELECT'],
   ['gesthor_identidad', 'cuentas.nombre', 'INSERT'],
+  ['gesthor_identidad', 'cuentas.nombre', 'SELECT'],
   ['gesthor_identidad', 'exigir_pertenencia', 'EXECUTE'],
+  ['gesthor_identidad', 'leer_credencial', 'EXECUTE'],
+  ['gesthor_identidad', 'mi_cuenta', 'EXECUTE'],
   ['gesthor_identidad', 'nits_registrados.empresa_id', 'INSERT'],
   ['gesthor_identidad', 'nits_registrados.nit', 'INSERT'],
   ['gesthor_identidad', 'pertenencias', 'INSERT'],
   ['gesthor_identidad', 'pertenencias', 'SELECT'],
+  ['gesthor_identidad', 'pertenencias.activa', 'UPDATE'],
   ['gesthor_identidad', 'plataforma', 'USAGE'],
+  ['gesthor_identidad', 'refresh_usados', 'INSERT'],
+  ['gesthor_identidad', 'refresh_usados', 'SELECT'],
   ['gesthor_identidad', 'registrar_pertenencia', 'EXECUTE'],
   ['gesthor_identidad', 'reservar_nit', 'EXECUTE'],
+  ['gesthor_identidad', 'rotar_sesion', 'EXECUTE'],
+  ['gesthor_identidad', 'sesion_vigente', 'EXECUTE'],
+  ['gesthor_identidad', 'sesiones', 'INSERT'],
+  ['gesthor_identidad', 'sesiones', 'SELECT'],
+  ['gesthor_identidad', 'sesiones.hash_refresh', 'UPDATE'],
+  ['gesthor_identidad', 'sesiones.motivo_revocacion', 'UPDATE'],
+  ['gesthor_identidad', 'sesiones.revocada_en', 'UPDATE'],
+  ['gesthor_identidad', 'sesiones.usada_en', 'UPDATE'],
+  ['gesthor_identidad', 'sincronizar_pertenencia', 'EXECUTE'],
+  // gesthor_sesion: el único que lee credenciales y abre, rota y cierra sesiones, y lleva los frenos (#59).
+  ['gesthor_sesion', 'abrir_sesion', 'EXECUTE'],
+  ['gesthor_sesion', 'cerrar_sesion', 'EXECUTE'],
+  ['gesthor_sesion', 'frenos_acceso', 'DELETE'],
+  ['gesthor_sesion', 'frenos_acceso', 'INSERT'],
+  ['gesthor_sesion', 'frenos_acceso', 'SELECT'],
+  ['gesthor_sesion', 'frenos_acceso', 'UPDATE'],
+  ['gesthor_sesion', 'leer_credencial', 'EXECUTE'],
+  ['gesthor_sesion', 'plataforma', 'USAGE'],
+  ['gesthor_sesion', 'rotar_sesion', 'EXECUTE'],
   // gesthor_worker publica eventos, crea y cierra entregas y registra intentos (#54).
   ['gesthor_worker', 'entregas', 'INSERT'],
   ['gesthor_worker', 'entregas', 'SELECT'],

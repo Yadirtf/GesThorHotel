@@ -6,7 +6,7 @@ import type {
   CuerpoPost,
   OpcionesGet,
   RespuestaGet,
-  RespuestaPost,
+  RespuestaPostExito,
   RutaGet,
   RutaPost,
 } from './contrato-api';
@@ -26,13 +26,16 @@ export interface ClienteHttp {
   ): Promise<Resultado<z.output<S>, ErrorHttp>>;
 
   /**
-   * POST JSON a una ruta del contrato con el cuerpo que el contrato pide. Valida la respuesta 2xx con
-   * `esquema` (tipo exacto de la respuesta 201 del contrato). No reintenta: un POST no es idempotente.
+   * POST a una ruta del contrato con el cuerpo que el contrato pide (undefined si no lleva). Valida la
+   * respuesta 2xx con `esquema` (tipo exacto del 201, o del 200, o undefined si es 204). No reintenta:
+   * un POST no es idempotente. Lleva la cabecera anti-CSRF (ADR-0012); la cookie de sesión, solo con
+   * `conCookie` (iniciar, renovar y cerrar sesión).
    */
   enviar<R extends RutaPost, S extends z.ZodType>(
     ruta: R,
     cuerpo: CuerpoPost<R>,
-    esquema: S & EsquemaDelContrato<S, RespuestaPost<R>>,
+    esquema: S & EsquemaDelContrato<S, RespuestaPostExito<R>>,
+    opciones?: { readonly conCookie?: boolean },
   ): Promise<Resultado<z.output<S>, ErrorHttp>>;
 }
 
@@ -41,6 +44,8 @@ export interface OpcionesClienteHttp {
   readonly tiempoLimiteMs?: number;
   /** Permite inyectar un `fetch` distinto (pruebas). Por defecto, el del navegador. */
   readonly fetch?: typeof fetch;
+  /** Token de acceso vigente, si hay sesión: va como `Authorization: Bearer`. Vive solo en memoria. */
+  readonly tokenAcceso?: () => string | null;
 }
 
 const TIEMPO_LIMITE_POR_DEFECTO_MS = 10_000;
@@ -62,24 +67,30 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
     metodo: 'GET' | 'POST',
     ruta: string,
     cuerpo?: unknown,
+    conCookie = false,
   ): Promise<Resultado<unknown, ErrorHttp>> {
     const controlador = new AbortController();
     const temporizador = setTimeout(() => {
       controlador.abort();
     }, tiempoLimiteMs);
     try {
+      const token = opciones.tokenAcceso?.() ?? null;
       const respuesta = await hacerFetch(`${opciones.urlBase}${ruta}`, {
         method: metodo,
         // Id para cruzar este pedido con los logs de la API (la API lo devuelve igual).
         headers: {
           Accept: 'application/json',
           'X-Request-Id': crypto.randomUUID(),
+          ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
+          ...(metodo === 'POST' ? { 'X-Gesthor-Csrf': '1' } : {}),
           ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
+        // La cookie del refresh solo viaja a las rutas de sesión que la piden, no en cada POST.
+        credentials: conCookie ? 'include' : 'same-origin',
         signal: controlador.signal,
       });
-      const leido = await leerJson(respuesta);
+      const leido = respuesta.status === 204 ? exito(undefined) : await leerJson(respuesta);
       if (!respuesta.ok) {
         return fallo({
           tipo: 'respuesta',
@@ -103,8 +114,11 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
       const respuesta = await pedirJson('GET', construirRuta(ruta, parametros, consulta));
       return validar(respuesta, esquema);
     },
-    async enviar(ruta, cuerpo, esquema) {
-      return validar(await pedirJson('POST', ruta, cuerpo), esquema);
+    async enviar(ruta, cuerpo, esquema, opcionesEnvio) {
+      return validar(
+        await pedirJson('POST', ruta, cuerpo, opcionesEnvio?.conCookie === true),
+        esquema,
+      );
     },
   };
 }

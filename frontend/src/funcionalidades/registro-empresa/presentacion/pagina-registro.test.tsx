@@ -16,7 +16,7 @@ function renderizar(registrar: RegistrarEmpresa) {
     <QueryClientProvider client={new QueryClient()}>
       <ProveedorRegistro dependencias={{ registrarEmpresa: registrar }}>
         <main>
-          <PaginaRegistro despuesDeRegistrar={<a href="/">Volver al inicio</a>} />
+          <PaginaRegistro despuesDeRegistrar={() => <a href="/">Volver al inicio</a>} />
         </main>
       </ProveedorRegistro>
     </QueryClientProvider>,

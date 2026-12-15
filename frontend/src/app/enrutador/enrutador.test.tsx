@@ -4,19 +4,23 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
 import { fallo } from '@gesthor/dominio';
 
 import { componerProveedores } from '../composicion/componer-proveedores';
 import { funcionalidadesRegistradas } from '../composicion/funcionalidades-registradas';
 import { crearEnrutador, ProveedorEnrutador } from './enrutador';
 
-function renderizarEn(ruta: string) {
-  const enrutador = crearEnrutador(createMemoryHistory({ initialEntries: [ruta] }));
+function renderizarEn(ruta: string, estado?: { correo?: string }) {
+  const historial = createMemoryHistory({ initialEntries: ['/'] });
+  historial.replace(ruta, estado);
+  const enrutador = crearEnrutador(historial);
   const ProveedorFuncionalidades = componerProveedores(funcionalidadesRegistradas, {
     clienteHttp: {
       obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })),
       enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     },
+    tokenAcceso: crearAlmacenTokenAcceso(),
   });
   render(
     <QueryClientProvider
@@ -46,6 +50,31 @@ describe('enrutador', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Registra tu hotel' }));
     expect(await screen.findByRole('heading', { name: 'Registra tu hotel' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Registrar mi hotel' })).toBeEnabled();
+  });
+
+  it('desde el inicio lleva a entrar, y de ahí al registro', async () => {
+    renderizarEn('/');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Ya tengo cuenta: entrar' }));
+    expect(await screen.findByRole('heading', { name: 'Entra a tu hotel' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Regístralo gratis' }));
+    expect(await screen.findByRole('heading', { name: 'Registra tu hotel' })).toBeInTheDocument();
+  });
+
+  it('el correo que trae el registro llega por el historial, no por la URL', async () => {
+    renderizarEn('/entrar', { correo: 'ana@hotel.co' });
+    expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('ana@hotel.co');
+  });
+
+  it('un correo inválido en el historial, o uno puesto en la URL, se ignora', async () => {
+    renderizarEn('/entrar', { correo: '<script>' });
+    expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('');
+  });
+
+  it('un ?correo= en la URL no rellena nada', async () => {
+    renderizarEn('/entrar?correo=ana%40hotel.co');
+    expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('');
   });
 
   it('alterna el modo guiado en el documento', async () => {

@@ -23,6 +23,8 @@ export async function generarOpenApi(): Promise<string> {
     .setTitle('API de GesThorHotel')
     .setDescription('Contrato del núcleo PMS. Lo consume el frontend con un cliente generado.')
     .setVersion('1')
+    // Token de acceso de la sesión (ADR-0012): lo exigen las rutas que no son públicas.
+    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'bearer')
     .build();
   const documento = SwaggerModule.createDocument(app, configuracion);
   await app.close();

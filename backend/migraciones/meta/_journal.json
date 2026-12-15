@@ -29,6 +29,20 @@
       "when": 1797238296206,
       "tag": "0003_empresas_y_cuentas",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797238300206,
+      "tag": "0004_sesiones",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797238301206,
+      "tag": "0005_funciones_sesion",
+      "breakpoints": true
     }
   ]
 }

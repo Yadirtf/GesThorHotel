@@ -68,6 +68,15 @@ describe('cargarConfiguracion', () => {
       REDIS_URL: 'rediss://default:clave-redis@red-abc:6379',
     });
     expect(configuracion.urlBaseDatosDespachador).toBe(URL_BD);
+    // Sin DATABASE_URL_SESION: fuera de producción sirve DATABASE_URL; en producción no hay sesiones.
+    expect(cargarConfiguracion({ DATABASE_URL: URL_BD }).urlBaseDatosSesion).toBe(URL_BD);
+    expect(
+      cargarConfiguracion({
+        NODE_ENV: 'production',
+        DATABASE_URL: URL_BD,
+        ORIGENES_CORS: 'https://app.gesthor.co',
+      }).urlBaseDatosSesion,
+    ).toBeUndefined();
     expect(configuracion.urlRedis).toBe('rediss://default:clave-redis@red-abc:6379');
     expect(cargarConfiguracion({ REDIS_URL: '' }).urlRedis).toBeUndefined();
     expect(() => cargarConfiguracion({ REDIS_URL: 'http://u:clave-redis@host' })).toThrow(

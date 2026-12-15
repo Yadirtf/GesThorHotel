@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 
 import type { ClienteHttp } from '../infraestructura/http/cliente-http';
+import type { AlmacenTokenAcceso } from '../infraestructura/http/token-acceso';
 
 /**
  * Lo que app/ entrega a cada funcionalidad para construir sus adaptadores.
@@ -8,6 +9,8 @@ import type { ClienteHttp } from '../infraestructura/http/cliente-http';
  */
 export interface ContextoComposicion {
   readonly clienteHttp: ClienteHttp;
+  /** Token de acceso en memoria que el cliente HTTP envía. Solo la funcionalidad de sesión lo escribe. */
+  readonly tokenAcceso: AlmacenTokenAcceso;
 }
 
 /**

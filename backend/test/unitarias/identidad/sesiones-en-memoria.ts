@@ -1,0 +1,161 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { exito, fallo } from '@gesthor/dominio';
+import type { DependenciasInicio } from '../../../src/modulos/identidad/aplicacion/iniciar-sesion';
+import type { Credencial } from '../../../src/modulos/identidad/aplicacion/puertos/credenciales';
+import type { RepositorioFrenos } from '../../../src/modulos/identidad/aplicacion/puertos/frenos';
+import type { Hasheador } from '../../../src/modulos/identidad/aplicacion/puertos/hasheador';
+import type { RepositorioPerfil } from '../../../src/modulos/identidad/aplicacion/puertos/perfil';
+import type { RepositorioSesiones } from '../../../src/modulos/identidad/aplicacion/puertos/sesiones';
+import type { MetodoAcceso } from '../../../src/modulos/identidad/dominio/acceso';
+import {
+  type EstadoFreno,
+  contarIntento,
+} from '../../../src/modulos/identidad/dominio/freno-acceso';
+import { FirmadorJose } from '../../../src/modulos/identidad/infraestructura/firmador-jose';
+import { llaveDeSemilla } from '../../../src/modulos/identidad/infraestructura/llaves-ed25519';
+
+/**
+ * Dobles en memoria de los puertos de sesión, con las mismas reglas que las funciones de la base
+ * (0005_funciones_sesion.sql): rotación, gracia de 30 s, reuso que revoca y pertenencias activas.
+ */
+export const CORREO = 'ana@laspalmas.co';
+export const CONTRASENA = 'una frase segura';
+export const CUENTA = randomUUID();
+export const EMPRESA = randomUUID();
+const GRACIA_MS = 30_000;
+
+export class RelojFalso {
+  constructor(public actual = new Date('2026-12-15T12:00:00Z')) {}
+  ahora = (): Date => this.actual;
+  avanzar(ms: number): void {
+    this.actual = new Date(this.actual.getTime() + ms);
+  }
+}
+
+export const hasheadorFalso = (): Hasheador & { ficticios: number } => {
+  const h = {
+    ficticios: 0,
+    hashear: (c: string) => Promise.resolve(`h:${c}`),
+    verificar: (hash: string, c: string) => Promise.resolve(hash === `h:${c}`),
+    compararSinCuenta: () => {
+      h.ficticios += 1;
+      return Promise.resolve();
+    },
+  };
+  return h;
+};
+
+export const frenosEnMemoria = (): RepositorioFrenos & { mapa: Map<string, EstadoFreno> } => {
+  const mapa = new Map<string, EstadoFreno>();
+  const clave = (correo: string, ip: string) => `${correo}\n${ip}`;
+  return {
+    mapa,
+    leer: (c, ip) => Promise.resolve(mapa.get(clave(c, ip)) ?? null),
+    contarIntento: (c, ip, ahora) => {
+      const contado = contarIntento(mapa.get(clave(c, ip)) ?? null, ahora);
+      if (contado.estado) mapa.set(clave(c, ip), contado.estado);
+      return Promise.resolve(contado.intento);
+    },
+    limpiar: (c, ip) => Promise.resolve(void mapa.delete(clave(c, ip))),
+  };
+};
+
+interface Fila {
+  sid: string;
+  cuentaId: string;
+  empresaId: string;
+  refresh: string;
+  metodo: MetodoAcceso;
+  revocada: boolean;
+}
+
+export const sesionesEnMemoria = (reloj: RelojFalso) => {
+  const filas: Fila[] = [];
+  const usados = new Map<string, { sid: string; en: Date }>();
+  const empresas = new Map<string, string[]>([[CUENTA, [EMPRESA]]]);
+  const repositorio: RepositorioSesiones = {
+    abrir: (d) => {
+      const suyas = empresas.get(d.cuentaId) ?? [];
+      const elegida = d.empresaId ?? (suyas.length === 1 ? suyas[0] : undefined);
+      if (d.empresaId === null && suyas.length > 1) return Promise.resolve(fallo('elegir-empresa'));
+      if (!elegida || !suyas.includes(elegida)) return Promise.resolve(fallo('sin-acceso'));
+      const fila = {
+        sid: randomUUID(),
+        cuentaId: d.cuentaId,
+        empresaId: elegida,
+        refresh: d.refresh,
+        metodo: d.metodo,
+      };
+      filas.push({ ...fila, revocada: false });
+      return Promise.resolve(exito({ sesionId: fila.sid, empresaId: elegida }));
+    },
+    rotar: (actual, nuevo) => {
+      const fila = filas.find((f) => f.refresh === actual && !f.revocada);
+      if (fila) {
+        usados.set(actual, { sid: fila.sid, en: reloj.ahora() });
+        fila.refresh = nuevo;
+        const { sid, cuentaId, empresaId, metodo } = fila;
+        return Promise.resolve({
+          tipo: 'rotada',
+          sesion: { sesionId: sid, cuentaId, empresaId, metodo },
+        });
+      }
+      const usado = usados.get(actual);
+      const deEse = filas.find((f) => f.sid === usado?.sid);
+      if (!usado || !deEse || deEse.revocada) return Promise.resolve({ tipo: 'invalida' });
+      if (reloj.ahora().getTime() - usado.en.getTime() <= GRACIA_MS) {
+        return Promise.resolve({ tipo: 'gracia' });
+      }
+      deEse.revocada = true;
+      return Promise.resolve({ tipo: 'reuso' });
+    },
+    cerrar: (refresh) => {
+      const fila = filas.find((f) => f.refresh === refresh);
+      if (fila) fila.revocada = true;
+      return Promise.resolve();
+    },
+    vigente: (r) =>
+      Promise.resolve(
+        filas.some(
+          (f) =>
+            f.sid === r.sesionId && !f.revocada && empresas.get(f.cuentaId)?.includes(r.empresaId),
+        ),
+      ),
+  };
+  return { repositorio, filas, empresas };
+};
+
+export const perfilEnMemoria: RepositorioPerfil = {
+  leer: (r) =>
+    Promise.resolve(
+      r.cuentaId === CUENTA
+        ? { nombre: 'Ana Gómez', correo: CORREO, empresaId: r.empresaId }
+        : null,
+    ),
+};
+
+export const firmadorDePrueba = (reloj: RelojFalso) =>
+  new FirmadorJose([llaveDeSemilla(randomBytes(32).toString('hex'))], reloj.ahora);
+
+export const secretosDePrueba = { refresh: () => randomBytes(32).toString('base64url') };
+
+/** Todo lo que necesita IniciarSesion, con una cuenta activa de una sola empresa. */
+export function armarSesiones(estado: Credencial['estado'] = 'activa') {
+  const reloj = new RelojFalso();
+  const sesiones = sesionesEnMemoria(reloj);
+  const frenos = frenosEnMemoria();
+  const hasheador = hasheadorFalso();
+  const credenciales = new Map<string, Credencial>([
+    [CORREO, { cuentaId: CUENTA, hash: `h:${CONTRASENA}`, estado }],
+  ]);
+  const dependencias: DependenciasInicio = {
+    credenciales: { leer: (c) => Promise.resolve(credenciales.get(c) ?? null) },
+    hasheador,
+    frenos,
+    sesiones: sesiones.repositorio,
+    firmador: firmadorDePrueba(reloj),
+    secretos: secretosDePrueba,
+    reloj,
+  };
+  return { reloj, sesiones, frenos, hasheador, dependencias };
+}

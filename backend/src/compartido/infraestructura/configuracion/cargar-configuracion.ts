@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { Configuracion } from './configuracion';
 import { esquemaEntorno } from './esquema-entorno';
 
@@ -21,6 +22,9 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     origenesCors: entorno.ORIGENES_CORS,
     urlBaseDatos: entorno.DATABASE_URL,
     urlBaseDatosDespachador: entorno.DATABASE_URL_DESPACHADOR,
+    urlBaseDatosSesion:
+      entorno.DATABASE_URL_SESION ??
+      (entorno.NODE_ENV === 'production' ? undefined : entorno.DATABASE_URL),
     urlRedis: entorno.REDIS_URL,
     version: entorno.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'local',
     proxyDelante:
@@ -28,6 +32,11 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     secretosBorde: [entorno.SECRETO_BORDE, entorno.SECRETO_BORDE_ANTERIOR].filter(
       (secreto): secreto is string => secreto !== undefined,
     ),
+    llavesSesion: [
+      entorno.CLAVE_SESION ??
+        (entorno.NODE_ENV === 'production' ? undefined : randomBytes(32).toString('hex')),
+      entorno.CLAVE_SESION_ANTERIOR,
+    ].filter((llave): llave is string => llave !== undefined),
     registroAbierto:
       (entorno.REGISTRO_ABIERTO ?? (entorno.NODE_ENV === 'production' ? 'no' : 'si')) === 'si',
     dsnSentry: entorno.SENTRY_DSN,

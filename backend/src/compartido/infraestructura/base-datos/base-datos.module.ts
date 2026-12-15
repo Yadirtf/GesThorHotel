@@ -5,13 +5,16 @@ import { comprobarConexion } from './comprobar-conexion';
 import {
   CONEXION_BASE_DATOS,
   CONEXION_DESPACHADOR,
+  CONEXION_SESION,
   type ConexionBaseDatos,
 } from './conexion-base-datos';
 import { crearConexion } from './crear-conexion';
 import { ejecutarEnEmpresa } from './ejecutar-en-empresa';
+import { crearEjecutorIdentidad, EJECUTOR_IDENTIDAD, EJECUTOR_SESION } from './ejecutor-identidad';
 import { crearEjecutorPlataforma } from './crear-ejecutor-plataforma';
 import { EJECUTOR_PLATAFORMA } from './ejecutor-plataforma';
 import { VerificacionRol } from './verificacion-rol';
+import { VerificacionRolSesion } from './verificacion-rol-sesion';
 import {
   COMPROBAR_BASE_DATOS,
   type ComprobarBaseDatos,
@@ -50,6 +53,23 @@ const registrarErrorInactivo = (error: Error): void =>
           : null,
     },
     {
+      provide: CONEXION_SESION,
+      inject: [CONFIGURACION],
+      useFactory: (configuracion: Configuracion) =>
+        configuracion.urlBaseDatosSesion
+          ? crearConexion(configuracion.urlBaseDatosSesion, {
+              maximoConexiones: 3,
+              alErrorInactivo: registrarErrorInactivo,
+            })
+          : null,
+    },
+    {
+      provide: EJECUTOR_SESION,
+      inject: [CONEXION_SESION],
+      useFactory: (conexion: ConexionBaseDatos | null) =>
+        conexion ? crearEjecutorIdentidad(conexion) : null,
+    },
+    {
       provide: EJECUTOR_PLATAFORMA,
       inject: [CONEXION_DESPACHADOR],
       useFactory: (conexion: ConexionBaseDatos | null) =>
@@ -64,6 +84,12 @@ const registrarErrorInactivo = (error: Error): void =>
         },
     },
     {
+      provide: EJECUTOR_IDENTIDAD,
+      inject: [CONEXION_BASE_DATOS],
+      useFactory: (conexion: ConexionBaseDatos | null) =>
+        conexion ? crearEjecutorIdentidad(conexion) : null,
+    },
+    {
       provide: COMPROBAR_BASE_DATOS,
       inject: [CONEXION_BASE_DATOS],
       useFactory: (conexion: ConexionBaseDatos | null): ComprobarBaseDatos =>
@@ -71,7 +97,14 @@ const registrarErrorInactivo = (error: Error): void =>
     },
     CierreBaseDatos,
     VerificacionRol,
+    VerificacionRolSesion,
   ],
-  exports: [EJECUTOR_EMPRESA, EJECUTOR_PLATAFORMA, COMPROBAR_BASE_DATOS],
+  exports: [
+    EJECUTOR_EMPRESA,
+    EJECUTOR_IDENTIDAD,
+    EJECUTOR_SESION,
+    EJECUTOR_PLATAFORMA,
+    COMPROBAR_BASE_DATOS,
+  ],
 })
 export class BaseDatosModule {}

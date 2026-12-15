@@ -35,6 +35,14 @@ export const CASOS_DEPENDENCIAS: readonly CasoDependencia[] = [
     desde: `${RESERVAS}/infraestructura/viola-argon2.ts`,
   },
   {
+    regla: 'jose-solo-en-identidad',
+    desde: `${RESERVAS}/infraestructura/viola-jose.ts`,
+  },
+  {
+    regla: 'ejecutor-identidad-solo-en-identidad',
+    desde: `${RESERVAS}/infraestructura/viola-ejecutor-identidad.ts`,
+  },
+  {
     regla: 'sentry-solo-en-observabilidad',
     desde: `${RESERVAS}/infraestructura/viola-sentry.ts`,
   },

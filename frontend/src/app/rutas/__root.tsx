@@ -1,10 +1,29 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
+import { createRootRoute, Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { useEffect } from 'react';
+
+import { MenuCuenta, useSesion } from '@/funcionalidades/sesion';
+
+import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 
 import { PaginaNoEncontrada } from '../componentes/pagina-no-encontrada';
 import { SelectorDensidad } from '../preferencias/selector-densidad';
 import { SelectorTema } from '../preferencias/selector-tema';
 
+/** Si la sesión termina sola (la cerraron desde otro equipo o dieron de baja al miembro), lleva a entrar. */
+function useIrAEntrarSiTermina() {
+  const { sesion } = useSesion();
+  const navegar = useNavigate();
+  const ruta = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    if (sesion.estado === 'anonima' && sesion.terminada && ruta !== '/entrar') {
+      void navegar({ to: '/entrar' });
+    }
+  }, [sesion, ruta, navegar]);
+}
+
 function DisposicionRaiz() {
+  const navegar = useNavigate();
+  useIrAEntrarSiTermina();
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#contenido" className="enlace-saltar">
@@ -15,9 +34,17 @@ function DisposicionRaiz() {
           <Link to="/" className="text-lg font-bold text-primario">
             GesThorHotel
           </Link>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <SelectorTema />
             <SelectorDensidad />
+            <MenuCuenta
+              enlaceEntrar={
+                <Link to="/entrar" className={clasesEnlaceTexto}>
+                  Entrar
+                </Link>
+              }
+              alSalir={() => void navegar({ to: '/entrar' })}
+            />
           </div>
         </div>
       </header>

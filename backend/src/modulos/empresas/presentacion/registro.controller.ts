@@ -8,9 +8,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { z } from 'zod';
+import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-openapi';
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
+import { Publica } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { RegistrarEmpresa } from '../aplicacion/registrar-empresa';
 import { excepcionDeRegistro, excepcionRegistroCerrado } from './errores-registro';
@@ -22,22 +23,12 @@ import {
   esquemaSolicitudRegistro,
 } from './esquema-registro';
 
-/** El cuerpo documentado sale del mismo esquema que lo valida: no pueden divergir. */
-const cuerpoOpenApi = z.toJSONSchema(esquemaSolicitudRegistro, {
-  target: 'openapi-3.0',
-  io: 'input',
-});
-delete cuerpoOpenApi.$schema;
-const esquemaCuerpoOpenApi = cuerpoOpenApi as Extract<
-  Parameters<typeof ApiBody>[0],
-  { schema: unknown }
->['schema'];
-
 /** null cuando el registro está cerrado (REGISTRO_ABIERTO=no) o no hay base de datos. */
 export const REGISTRAR_EMPRESA = Symbol('RegistrarEmpresa');
 
 @ApiTags('empresas')
 @ApiErroresComunes()
+@Publica()
 @Controller({ path: 'empresas', version: '1' })
 export class RegistroController {
   constructor(@Inject(REGISTRAR_EMPRESA) private readonly registrar: RegistrarEmpresa | null) {}
@@ -46,7 +37,7 @@ export class RegistroController {
   @Throttle({ default: { limit: 5, ttl: 3_600_000 } })
   @Post('registro')
   @HttpCode(HttpStatus.CREATED)
-  @ApiBody({ schema: esquemaCuerpoOpenApi })
+  @ApiBody({ schema: cuerpoOpenApi(esquemaSolicitudRegistro) })
   @ApiCreatedResponse({ description: 'Empresa registrada', standardSchema: esquemaRegistroCreado })
   @ApiBadRequestResponse({ description: 'Datos inválidos', standardSchema: esquemaErrorApi })
   @ApiConflictResponse({

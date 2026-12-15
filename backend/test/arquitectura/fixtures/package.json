@@ -8,6 +8,7 @@
     "@sentry/node": "*",
     "bullmq": "*",
     "drizzle-orm": "*",
+    "jose": "*",
     "pg": "*",
     "@nestjs/swagger": "*"
   },

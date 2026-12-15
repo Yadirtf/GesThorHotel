@@ -16,12 +16,14 @@ export const configuracionPrueba: Configuracion = {
   origenesCors: ['http://localhost:5173'],
   urlBaseDatos: undefined,
   urlBaseDatosDespachador: undefined,
+  urlBaseDatosSesion: undefined,
   urlRedis: undefined,
   version: 'prueba',
   proxyDelante: 'render',
   secretosBorde: [],
   dsnSentry: undefined,
   registroAbierto: false,
+  llavesSesion: [],
 };
 
 /** Base de datos de mentira que siempre falla: la salud responde 503. */
@@ -34,7 +36,7 @@ export async function crearAppPrueba(
   conexion: unknown,
   configuracion: Configuracion = configuracionPrueba,
   controladoresExtra: Type[] = [],
-  reemplazos: readonly { provide: symbol; useValue: unknown }[] = [],
+  reemplazos: readonly { provide: symbol | Type; useValue: unknown }[] = [],
 ): Promise<INestApplication> {
   let armado = Test.createTestingModule({
     imports: [AppModule],

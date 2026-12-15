@@ -1,0 +1,47 @@
+import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
+
+export type CodigoErrorSesion =
+  | 'sesion.credenciales_invalidas'
+  | 'sesion.bloqueada'
+  | 'sesion.sin_acceso'
+  | 'sesion.elegir_empresa'
+  | 'sesion.reintentar'
+  | 'sesion.invalida'
+  | 'sesion.no_configurada';
+
+export interface ErrorSesion extends ErrorDominio<CodigoErrorSesion> {
+  /** Solo en sesion.bloqueada: segundos que faltan para volver a intentar. */
+  readonly segundos?: number;
+}
+
+/** Mensajes para la persona. Nunca dicen si el correo existe. */
+export const erroresSesion = {
+  credencialesInvalidas: (): ErrorSesion =>
+    errorDominio('sesion.credenciales_invalidas', 'El correo o la contraseña no coinciden'),
+  bloqueada: (segundos: number): ErrorSesion => ({
+    ...errorDominio(
+      'sesion.bloqueada',
+      `Por seguridad, espera ${textoEspera(segundos)} antes de volver a intentar`,
+    ),
+    segundos,
+  }),
+  sinAcceso: (): ErrorSesion =>
+    errorDominio(
+      'sesion.sin_acceso',
+      'Tu acceso está desactivado. Pídele al administrador del hotel que lo revise',
+    ),
+  elegirEmpresa: (): ErrorSesion =>
+    errorDominio('sesion.elegir_empresa', 'Elige con qué hotel quieres entrar'),
+  reintentar: (): ErrorSesion =>
+    errorDominio('sesion.reintentar', 'La sesión se acaba de renovar en otra pestaña'),
+  invalida: (): ErrorSesion =>
+    errorDominio('sesion.invalida', 'Tu sesión terminó. Vuelve a entrar'),
+  noConfigurada: (): ErrorSesion =>
+    errorDominio('sesion.no_configurada', 'El inicio de sesión no está disponible por ahora'),
+};
+
+function textoEspera(segundos: number): string {
+  if (segundos < 60) return `${segundos} segundos`;
+  const minutos = Math.ceil(segundos / 60);
+  return minutos === 1 ? '1 minuto' : `${minutos} minutos`;
+}

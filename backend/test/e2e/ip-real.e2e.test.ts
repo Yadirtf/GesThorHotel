@@ -23,12 +23,14 @@ const configuracion: Configuracion = {
   origenesCors: [],
   urlBaseDatos: undefined,
   urlBaseDatosDespachador: undefined,
+  urlBaseDatosSesion: undefined,
   urlRedis: undefined,
   version: 'prueba',
   proxyDelante: 'render',
   secretosBorde: [],
   dsnSentry: undefined,
   registroAbierto: false,
+  llavesSesion: [],
 };
 
 type Servidor = Parameters<typeof request>[0];

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Boton } from '@/compartido/ui/boton';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
+import type { RegistroCreado } from '../dominio/error-registro';
 import { AvisoServicio } from './aviso-servicio';
 import { RegistroExitoso } from './registro-exitoso';
 import { ResumenErrores } from './resumen-errores';
@@ -10,8 +11,8 @@ import { SeccionCuenta, SeccionHotel } from './secciones-registro';
 import { useFormularioRegistro } from './use-formulario-registro';
 
 export interface PropiedadesPaginaRegistro {
-  /** Lo que la ruta ofrece tras registrar (por ejemplo, el enlace para entrar). */
-  readonly despuesDeRegistrar?: ReactNode;
+  /** Lo que la ruta ofrece tras registrar: el enlace para entrar con el correo ya escrito. */
+  readonly despuesDeRegistrar?: (registro: RegistroCreado) => ReactNode;
 }
 
 /** Registro de un hotel nuevo: empresa, primera sede y cuenta del dueño en un solo paso. */
@@ -23,7 +24,7 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
     return (
       <div className="mx-auto max-w-2xl space-y-6">
         <RegistroExitoso registro={resultado.valor} />
-        {despuesDeRegistrar}
+        {despuesDeRegistrar?.(resultado.valor)}
       </div>
     );
   }

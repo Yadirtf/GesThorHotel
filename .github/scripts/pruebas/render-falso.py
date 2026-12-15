@@ -1,6 +1,6 @@
 """Render falso para probar los scripts de despliegue.
 ESCENARIO de despliegue: creado | en_cola | relanzado | fallido | sin_rastro.
-SECRETO_EN_RENDER: valor inicial de la variable SECRETO_BORDE (vacío: no existe).
+SECRETO_EN_RENDER: valor inicial de la variable VARIABLE_EN_RENDER, por defecto SECRETO_BORDE (vacío: no existe).
 Cada PUT de variable se anota en el archivo PUTS, si se da."""
 import json
 import os
@@ -8,7 +8,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 ESCENARIO = os.environ.get("ESCENARIO", "creado")
-VARIABLES = {"SECRETO_BORDE": os.environ["SECRETO_EN_RENDER"]} if os.environ.get("SECRETO_EN_RENDER") else {}
+VARIABLES = {os.environ.get("VARIABLE_EN_RENDER", "SECRETO_BORDE"): os.environ["SECRETO_EN_RENDER"]} if os.environ.get("SECRETO_EN_RENDER") else {}
 SHA = os.environ.get("SHA", "f" * 40)
 DEP = "dep-abc123"
 consultas = {"estado": 0, "lista": 0}

@@ -18,11 +18,13 @@ const configuracion: Configuracion = {
   origenesCors: ['http://localhost:5173'],
   urlBaseDatos: undefined,
   urlBaseDatosDespachador: undefined,
+  urlBaseDatosSesion: undefined,
   urlRedis: undefined,
   version: 'prueba',
   secretosBorde: [],
   dsnSentry: undefined,
   registroAbierto: false,
+  llavesSesion: [],
   proxyDelante: 'render',
 };
 

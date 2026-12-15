@@ -86,12 +86,21 @@ jobs:
         run: |
           ROL=gesthor_app bash .github/scripts/activar-rol.sh
           ROL=gesthor_worker bash .github/scripts/activar-rol.sh
+          ROL=gesthor_sesion bash .github/scripts/activar-rol.sh
       - name: Crear el secreto compartido con los Workers de borde (solo la primera vez)
         if: env.HAY_RENDER == 'true'
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
-        run: env -u BASH_ENV bash .github/scripts/activar-secreto-borde.sh
+        run: env -u BASH_ENV bash .github/scripts/activar-secreto-render.sh
+      - name: Crear la llave de firma de las sesiones (solo la primera vez)
+        if: env.HAY_RENDER == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
+          VARIABLE: CLAVE_SESION
+          FORMATO: '^[0-9a-fA-F]{64}$'
+        run: env -u BASH_ENV bash .github/scripts/activar-secreto-render.sh
       - name: Aviso de migraciones sin configurar
         if: env.HAY_NEON != 'true'
         run: echo "::warning::Falta el secreto NEON_DATABASE_URL_MIGRACIONES; no se aplicaron migraciones."
