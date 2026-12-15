@@ -6,7 +6,12 @@ describe('leerEntorno', () => {
   it('acepta una URL válida y le quita la barra final', () => {
     expect(leerEntorno({ VITE_API_URL: 'https://api.ejemplo.co/' })).toEqual({
       ok: true,
-      valor: { urlApi: 'https://api.ejemplo.co', dsnSentry: undefined, nombre: 'production' },
+      valor: {
+        urlApi: 'https://api.ejemplo.co',
+        dsnSentry: undefined,
+        sitioTurnstile: undefined,
+        nombre: 'production',
+      },
     });
   });
 
@@ -16,7 +21,12 @@ describe('leerEntorno', () => {
       leerEntorno({ VITE_API_URL: 'https://a.co', VITE_SENTRY_DSN: dsn, MODE: 'development' }),
     ).toEqual({
       ok: true,
-      valor: { urlApi: 'https://a.co', dsnSentry: dsn, nombre: 'development' },
+      valor: {
+        urlApi: 'https://a.co',
+        dsnSentry: dsn,
+        sitioTurnstile: undefined,
+        nombre: 'development',
+      },
     });
     const vacio = leerEntorno({ VITE_API_URL: 'https://a.co', VITE_SENTRY_DSN: '' });
     expect(vacio.ok && vacio.valor.dsnSentry).toBeUndefined();
@@ -41,5 +51,18 @@ describe('leerEntorno', () => {
     const resultado = leerEntorno({ VITE_API_URL: 'ftp://api.ejemplo.co' });
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(resultado.error).toMatch(/URL http\(s\) válida/);
+  });
+
+  it('lee la clave pública de Turnstile y rechaza una con caracteres raros', () => {
+    const conSitio = leerEntorno({
+      VITE_API_URL: 'https://a.co',
+      VITE_TURNSTILE_SITIO: '0x4AAAAAAAprueba',
+    });
+    expect(conSitio.ok && conSitio.valor.sitioTurnstile).toBe('0x4AAAAAAAprueba');
+    const vacio = leerEntorno({ VITE_API_URL: 'https://a.co', VITE_TURNSTILE_SITIO: '' });
+    expect(vacio.ok && vacio.valor.sitioTurnstile).toBeUndefined();
+    expect(leerEntorno({ VITE_API_URL: 'https://a.co', VITE_TURNSTILE_SITIO: '<script>' }).ok).toBe(
+      false,
+    );
   });
 });

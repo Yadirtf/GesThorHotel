@@ -17,6 +17,8 @@ import {
   ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiResponse,
+  ApiServiceUnavailableResponse,
   ApiTags,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
@@ -83,6 +85,8 @@ export class SesionController {
   @ApiForbiddenResponse(error('Acceso desactivado u origen no permitido'))
   @ApiConflictResponse(error('Debe elegir empresa'))
   @ApiTooManyRequestsResponse(error('Demasiados intentos'))
+  @ApiResponse({ status: 428, ...error('Debe resolver el reto de Turnstile') })
+  @ApiServiceUnavailableResponse(error('Servicio saturado o sin configurar: reintentar'))
   async entrar(
     @Body(new CuerpoValidado(esquemaInicioSesion)) cuerpo: CuerpoInicioSesion,
     @Req() peticion: Request,
@@ -94,6 +98,8 @@ export class SesionController {
       empresaId: cuerpo.empresaId ?? null,
       ip: prefijoIp(peticion.ip ?? '', 'limite'),
       ipAproximada: prefijoIp(peticion.ip ?? '', 'guardar'),
+      ipCliente: peticion.ip ?? '',
+      verificacionHumana: cuerpo.verificacionHumana ?? null,
       agente: peticion.headers['user-agent'] ?? '',
       refreshAnterior: leerCookieSesion(peticion),
     });

@@ -18,6 +18,8 @@ const solicitud = (cambios: Partial<Parameters<IniciarSesion['ejecutar']>[0]> = 
   empresaId: null,
   ip: '203.0.113.7',
   ipAproximada: '203.0.113.0/24',
+  ipCliente: '203.0.113.7',
+  verificacionHumana: null,
   agente: 'Prueba',
   refreshAnterior: null,
   ...cambios,

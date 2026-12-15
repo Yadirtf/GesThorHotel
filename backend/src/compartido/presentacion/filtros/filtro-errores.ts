@@ -8,6 +8,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { ServicioSaturado } from '../../aplicacion/concurrencia/servicio-saturado';
 import { resumirError } from '../../aplicacion/observabilidad/sanear-mensaje';
 import {
   REPORTADOR_ERRORES,
@@ -19,6 +20,8 @@ import { MENSAJE_ERROR_INTERNO, mensajePorEstado } from './mensajes-por-estado';
 
 /** El cuerpo sale del esquema documentado en openapi.json: no pueden divergir. */
 type CuerpoError = CuerpoErrorApi;
+
+const MENSAJE_SATURADO = 'Hay mucha gente entrando ahora mismo. Intenta de nuevo en unos segundos.';
 
 /**
  * Convierte cualquier excepción en una respuesta JSON uniforme.
@@ -33,6 +36,9 @@ export class FiltroErrores implements ExceptionFilter {
 
   catch(excepcion: unknown, host: ArgumentsHost): void {
     const respuesta = host.switchToHttp().getResponse<Response>();
+    if (excepcion instanceof ServicioSaturado) {
+      respuesta.setHeader('Retry-After', String(excepcion.segundosReintento));
+    }
     const cuerpo = this.construirCuerpo(excepcion);
     respuesta.status(cuerpo.estado).json(cuerpo);
   }
@@ -45,6 +51,14 @@ export class FiltroErrores implements ExceptionFilter {
         mensaje: excepcion.message,
         ...(codigo === undefined ? {} : { codigo }),
         ...(campos === undefined ? {} : { campos: { ...campos } }),
+      };
+    }
+    if (excepcion instanceof ServicioSaturado) {
+      // Esperable bajo carga: no es un error de código, así que no se reporta a Sentry.
+      return {
+        estado: HttpStatus.SERVICE_UNAVAILABLE,
+        mensaje: MENSAJE_SATURADO,
+        codigo: 'servicio.saturado',
       };
     }
     if (excepcion instanceof HttpException) {

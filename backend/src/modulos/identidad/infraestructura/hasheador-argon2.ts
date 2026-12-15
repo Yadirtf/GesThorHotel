@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Algorithm, hash, verify } from '@node-rs/argon2';
+import type { Semaforo } from '../../../compartido/infraestructura/concurrencia/semaforo';
 import type { Hasheador } from '../aplicacion/puertos/hasheador';
 
 /** Parámetros mínimos de OWASP para Argon2id (ADR-0012): 19 MiB, 2 iteraciones, paralelismo 1. */
@@ -10,23 +11,37 @@ export const PARAMETROS_ARGON2 = {
   parallelism: 1,
 } as const;
 
+/**
+ * 4 a la vez son 76 MiB, holgado en la instancia más pequeña de Render (512 MiB) y lo que da el pool de libuv
+ * por defecto. Hasta 32 esperan turno, como mucho 2 s; con un cálculo de ~50 ms eso drena de sobra.
+ */
+export const LIMITES_ARGON2 = { maximo: 4, enEspera: 32, esperaMs: 2_000 } as const;
+
+/**
+ * Cada cálculo reserva 19 MiB y ocupa un hilo del pool de libuv. El semáforo limita cuántos corren a la vez
+ * en la instancia (#153): una ráfaga de registros o inicios de sesión recibe 503 reintentable en vez de
+ * agotar la memoria. Los que esperan turno no tienen el hash a medias: aún no empezaron.
+ */
 export class HasheadorArgon2 implements Hasheador {
   /** Hash de una contraseña al azar, con los mismos parámetros: se calcula una vez y se reusa. */
   private ficticio: Promise<string> | null = null;
 
-  hashear(contrasena: string): Promise<string> {
-    return hash(contrasena, PARAMETROS_ARGON2);
+  constructor(private readonly semaforo: Semaforo) {}
+
+  saturado(): boolean {
+    return this.semaforo.lleno();
   }
 
-  async verificar(hashGuardado: string, contrasena: string): Promise<boolean> {
-    try {
-      return await verify(hashGuardado, contrasena);
-    } catch {
-      return false;
-    }
+  hashear(contrasena: string): Promise<string> {
+    return this.semaforo.ejecutar(() => hash(contrasena, PARAMETROS_ARGON2));
+  }
+
+  verificar(hashGuardado: string, contrasena: string): Promise<boolean> {
+    return this.semaforo.ejecutar(() => verify(hashGuardado, contrasena).catch(() => false));
   }
 
   async compararSinCuenta(contrasena: string): Promise<void> {
+    // El ficticio se calcula fuera del semáforo una sola vez por proceso; la comparación sí entra.
     this.ficticio ??= hash(randomBytes(32).toString('base64url'), PARAMETROS_ARGON2);
     await this.verificar(await this.ficticio, contrasena);
   }

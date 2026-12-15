@@ -16,8 +16,8 @@ Mientras falte algo, el flujo se salta ese paso con un aviso en vez de fallar.
 1. New > Blueprint > elige este repositorio. Render lee `render.yaml` y crea `gesthor-api`.
 2. En el servicio, Environment: `DATABASE_URL` = URL **con pooler** de Neon y `ORIGENES_CORS` = la URL de
    del frontend: `https://gesthor.creathor.workers.dev`. `REGISTRO_ABIERTO` queda en `no` (el valor por
-   defecto en producción) hasta que el registro tenga Turnstile y los demás controles de ADR-0012; con `si`
-   cualquiera puede registrar un hotel en `POST /api/v1/empresas/registro`.
+   defecto en producción) hasta configurar Turnstile (sección 5e); con `si` cualquiera puede registrar un hotel
+   en `POST /api/v1/empresas/registro`.
 3. Account Settings > API Keys > crea una llave.
 4. Copia el id del servicio (`srv-...`, está en la URL del servicio) y su URL pública.
 
@@ -113,6 +113,24 @@ la anterior 10 minutos después (lo que dura un token). Sin `CLAVE_SESION` las r
 
 La cookie de sesión es `SameSite=Strict`: solo viaja si la app y la API comparten dominio. Hasta tener el
 dominio propio (sección 6), iniciar sesión en producción no funciona.
+
+## 5e. Turnstile y apertura del registro (#153)
+
+El registro público y el tope suave del inicio de sesión exigen [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile).
+Hazlo después del dominio propio (sección 6), porque el widget se ata a los hosts de la app.
+
+1. Cloudflare > Turnstile > Add widget: nombre `GesThorHotel`, hostnames `app.<dominio>` (y
+   `gesthor.creathor.workers.dev` mientras se use), modo **Managed**. Copia la **Site Key** (pública) y la
+   **Secret Key** (secreta).
+2. GitHub > Settings > Secrets and variables > Actions > **Variables**: `TURNSTILE_SITIO` = la Site Key. Es
+   pública: va en el JavaScript de la app.
+3. Render > `gesthor-api` > Environment: `TURNSTILE_SECRETO` = la Secret Key. Guarda y deja que redespliegue.
+4. Corre Despliegue (o fusiona cualquier PR) para que la app se construya con la Site Key.
+5. Abre el registro: en Render cambia `REGISTRO_ABIERTO` a `si`. Sin `TURNSTILE_SECRETO` la API no arranca
+   con el registro abierto, a propósito. Para cerrarlo de nuevo, `no`.
+
+La API compara el host que devuelve Cloudflare con los de `ORIGENES_CORS`: si cambias el dominio de la app,
+agrégalo también al widget. Para rotar la Secret Key, en el widget > Rotate secret key y cópiala a Render.
 
 ## 6. Dominio propio (app y API en el mismo sitio)
 

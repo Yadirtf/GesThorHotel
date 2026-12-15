@@ -4,6 +4,10 @@ import {
   type EjecutorEmpresa,
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import {
+  VERIFICADOR_HUMANO,
+  type VerificadorHumano,
+} from '../../compartido/aplicacion/puertos/verificador-humano';
+import {
   CONFIGURACION,
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
@@ -19,14 +23,15 @@ import { REGISTRAR_EMPRESA, RegistroController } from './presentacion/registro.c
   providers: [
     {
       provide: REGISTRAR_EMPRESA,
-      inject: [CONFIGURACION, EJECUTOR_EMPRESA, PrepararCuenta],
+      inject: [CONFIGURACION, EJECUTOR_EMPRESA, PrepararCuenta, VERIFICADOR_HUMANO],
       useFactory: (
         configuracion: Configuracion,
         ejecutor: EjecutorEmpresa | null,
         prepararCuenta: PrepararCuenta,
+        verificador: VerificadorHumano | null,
       ): RegistrarEmpresa | null =>
         configuracion.registroAbierto && ejecutor !== null
-          ? new RegistrarEmpresa(prepararCuenta, new RepositorioRegistroPg(ejecutor))
+          ? new RegistrarEmpresa(prepararCuenta, new RepositorioRegistroPg(ejecutor), verificador)
           : null,
     },
   ],

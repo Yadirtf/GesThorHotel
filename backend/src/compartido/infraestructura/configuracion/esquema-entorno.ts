@@ -25,6 +25,13 @@ const semillaSesion = z
   .optional()
   .or(z.literal('').transform(() => undefined));
 
+/** Clave secreta del widget de Cloudflare Turnstile (#153); vacío = sin Turnstile. */
+const secretoTurnstile = z
+  .string()
+  .regex(/^[\w-]{20,128}$/, 'No parece una clave secreta de Turnstile')
+  .optional()
+  .or(z.literal('').transform(() => undefined));
+
 const urlPostgres = z
   .url({ protocol: /^postgres(ql)?$/ })
   .optional()
@@ -59,6 +66,9 @@ export const esquemaEntorno = z
     CLAVE_SESION_ANTERIOR: semillaSesion,
     // Registro público de hoteles (#58). Por defecto: cerrado en producción y abierto en lo demás.
     REGISTRO_ABIERTO: z.enum(['si', 'no']).optional(),
+    // Verificación humana del registro y del tope suave del inicio de sesión (#153). Obligatoria en
+    // producción para abrir el registro.
+    TURNSTILE_SECRETO: secretoTurnstile,
     SENTRY_DSN: z
       .url({ protocol: /^https$/ })
       .optional()
@@ -71,6 +81,13 @@ export const esquemaEntorno = z
         code: 'custom',
         path: ['DATABASE_URL'],
         message: 'Es obligatoria en producción',
+      });
+    }
+    if (entorno.REGISTRO_ABIERTO === 'si' && !entorno.TURNSTILE_SECRETO) {
+      contexto.addIssue({
+        code: 'custom',
+        path: ['TURNSTILE_SECRETO'],
+        message: 'Es obligatoria en producción para abrir el registro (REGISTRO_ABIERTO=si)',
       });
     }
     if (entorno.ORIGENES_CORS.length === 0) {

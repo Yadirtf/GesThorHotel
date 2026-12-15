@@ -4,17 +4,22 @@ import type { RepositorioCredenciales } from '../aplicacion/puertos/credenciales
 import type { FirmadorTokens } from '../aplicacion/puertos/firmador';
 import type { RepositorioFrenos } from '../aplicacion/puertos/frenos';
 import type { RepositorioPerfil } from '../aplicacion/puertos/perfil';
+import type { RepositorioPurga } from '../aplicacion/puertos/purga';
 import type { RepositorioSesiones } from '../aplicacion/puertos/sesiones';
+import type { RepositorioTopes } from '../aplicacion/puertos/topes';
 import { CredencialesPg } from './credenciales-pg';
 import { FirmadorJose } from './firmador-jose';
 import { FrenosPg } from './frenos-pg';
 import { llaveDeSemilla } from './llaves-ed25519';
 import { PerfilPg } from './perfil-pg';
+import { PurgaPg } from './purga-pg';
 import { SesionesPg } from './sesiones-pg';
+import { TopesPg } from './topes-pg';
 
 export interface RepositoriosIdentidad {
   readonly credenciales: RepositorioCredenciales;
   readonly frenos: RepositorioFrenos;
+  readonly topes: RepositorioTopes;
   readonly sesiones: RepositorioSesiones;
   readonly perfil: RepositorioPerfil;
 }
@@ -27,6 +32,7 @@ const sinBase = (): never => {
 const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
   credenciales: { leer: sinBase },
   frenos: { leer: sinBase, contarIntento: sinBase, limpiar: sinBase },
+  topes: { contar: sinBase, descontar: sinBase },
   sesiones: { abrir: sinBase, rotar: sinBase, cerrar: sinBase, vigente: sinBase },
   perfil: { leer: sinBase },
 };
@@ -58,8 +64,14 @@ export const componerSesiones = {
     return {
       credenciales: new CredencialesPg(sesion),
       frenos: new FrenosPg(sesion),
+      topes: new TopesPg(sesion),
       sesiones: new SesionesPg(sesion, app),
       perfil: new PerfilPg(app),
     };
+  },
+
+  /** null sin la conexión de gesthor_sesion: entonces no hay nada que purgar ni quién pueda hacerlo. */
+  purga({ sesion }: EjecutoresIdentidad): RepositorioPurga | null {
+    return sesion === null ? null : new PurgaPg(sesion);
   },
 };

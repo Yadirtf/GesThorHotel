@@ -9,7 +9,7 @@ import { useRenovacion } from './use-renovacion';
  * Estado de la sesión de la app: la recupera con la cookie al abrir, la mantiene renovada y la olvida al
  * salir o cuando la API dice que terminó (por ejemplo, la cerraron desde otro dispositivo).
  */
-export function useEstadoSesion(casos: CasosSesion): ValorSesion {
+export function useEstadoSesion(casos: CasosSesion): Omit<ValorSesion, 'retoHumano'> {
   const [sesion, setSesion] = useState<Sesion>({ estado: 'comprobando' });
   const alTerminar = useCallback(() => {
     setSesion({ estado: 'anonima', terminada: true });

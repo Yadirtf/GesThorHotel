@@ -44,3 +44,12 @@ B y R1.
   la fábrica (ligera) del proveedor.
 - `Route`, `__root.tsx`, `index.tsx` y `routeTree` quedan en inglés porque los exige TanStack Router.
 - Cambiar de Vite obligaría a reemplazar el descubrimiento por la opción A o C.
+
+## Precisión (#153): servicios transversales opcionales
+
+`ContextoComposicion` también lleva servicios transversales que pueden faltar según la configuración, como
+`retoHumano` (Cloudflare Turnstile), que vale `null` sin `VITE_TURNSTILE_SITIO`. Su interfaz vive en
+`compartido/dominio/reto-humano.ts` aunque recibe un elemento del DOM: `compartido/` no tiene capa de
+aplicación y la infraestructura no puede importar `ui/`. Si aparecen más puertos compartidos, se crea
+`compartido/aplicacion/puertos` con su regla y fixture y se mueven allí.
+

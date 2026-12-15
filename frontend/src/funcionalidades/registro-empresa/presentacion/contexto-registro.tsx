@@ -1,10 +1,14 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
+import type { RetoHumano } from '@/compartido/dominio/reto-humano';
+
 import type { RegistrarEmpresa } from '../aplicacion/registrar-empresa';
 
 /** Casos de uso que la funcionalidad recibe ya construidos desde app/. */
 export interface DependenciasRegistro {
   readonly registrarEmpresa: RegistrarEmpresa;
+  /** Turnstile (#153); null sin clave de sitio. */
+  readonly retoHumano: RetoHumano | null;
 }
 
 const ContextoRegistro = createContext<DependenciasRegistro | null>(null);
@@ -19,10 +23,10 @@ export function ProveedorRegistro({ dependencias, children }: PropiedadesProveed
   return <ContextoRegistro value={dependencias}>{children}</ContextoRegistro>;
 }
 
-export function useRegistrarEmpresa(): RegistrarEmpresa {
+export function useDependenciasRegistro(): DependenciasRegistro {
   const dependencias = useContext(ContextoRegistro);
   if (!dependencias) {
     throw new Error('Falta <ProveedorRegistro>: inyecta el caso de uso desde app/.');
   }
-  return dependencias.registrarEmpresa;
+  return dependencias;
 }

@@ -184,6 +184,7 @@ export interface operations {
                     contrasena: string;
                     /** Format: uuid */
                     empresaId?: string;
+                    verificacionHumana?: string;
                 };
             };
         };
@@ -224,6 +225,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
+            /** @description Debe resolver el reto de Turnstile */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
             /** @description Demasiados intentos */
             429: {
                 headers: {
@@ -235,6 +245,15 @@ export interface operations {
             };
             /** @description Error interno */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Servicio saturado o sin configurar: reintentar */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -492,6 +511,7 @@ export interface operations {
                         correo: string;
                         contrasena: string;
                     };
+                    verificacionHumana?: string;
                 };
             };
         };
@@ -543,6 +563,15 @@ export interface operations {
             };
             /** @description Error interno */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Servicio saturado: reintentar */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

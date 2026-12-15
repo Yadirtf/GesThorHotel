@@ -2,6 +2,10 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { RELOJ, type Reloj } from '../../compartido/aplicacion/puertos/reloj';
 import {
+  VERIFICADOR_HUMANO,
+  type VerificadorHumano,
+} from '../../compartido/aplicacion/puertos/verificador-humano';
+import {
   EJECUTOR_IDENTIDAD,
   EJECUTOR_SESION,
   type EjecutorIdentidad,
@@ -18,13 +22,16 @@ import { FIRMADOR_TOKENS, type FirmadorTokens } from './aplicacion/puertos/firma
 import { HASHEADOR, type Hasheador } from './aplicacion/puertos/hasheador';
 import { REPOSITORIO_PERFIL } from './aplicacion/puertos/perfil';
 import { REPOSITORIO_SESIONES, type RepositorioSesiones } from './aplicacion/puertos/sesiones';
+import { PurgarAcceso } from './aplicacion/purgar-acceso';
 import { RenovarSesion } from './aplicacion/renovar-sesion';
 import {
   componerSesiones,
   type EjecutoresIdentidad,
   type RepositoriosIdentidad,
 } from './infraestructura/componer-sesiones';
-import { HasheadorArgon2 } from './infraestructura/hasheador-argon2';
+import { Semaforo } from '../../compartido/infraestructura/concurrencia/semaforo';
+import { HasheadorArgon2, LIMITES_ARGON2 } from './infraestructura/hasheador-argon2';
+import { LOTE_PURGA, PurgaPeriodica } from './infraestructura/purga-periodica';
 import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
 import { ORIGENES_APP } from './presentacion/origen-confiable.guard';
@@ -38,7 +45,8 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
 @Module({
   controllers: [SesionController],
   providers: [
-    { provide: HASHEADOR, useClass: HasheadorArgon2 },
+    // Una instancia por proceso: su semáforo limita los cálculos de Argon2 de toda la API (#153).
+    { provide: HASHEADOR, useFactory: () => new HasheadorArgon2(new Semaforo(LIMITES_ARGON2)) },
     {
       provide: PrepararCuenta,
       inject: [HASHEADOR],
@@ -75,13 +83,22 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
     },
     {
       provide: IniciarSesion,
-      inject: [REPOSITORIOS_IDENTIDAD, HASHEADOR, FIRMADOR_TOKENS, RELOJ],
+      inject: [REPOSITORIOS_IDENTIDAD, HASHEADOR, FIRMADOR_TOKENS, RELOJ, VERIFICADOR_HUMANO],
       useFactory: (
         r: RepositoriosIdentidad,
         hasheador: Hasheador,
         firmador: FirmadorTokens | null,
         reloj: Reloj,
-      ) => new IniciarSesion({ ...r, hasheador, firmador, secretos, reloj }),
+        verificador: VerificadorHumano | null,
+      ) => new IniciarSesion({ ...r, hasheador, firmador, secretos, reloj, verificador }),
+    },
+    {
+      provide: PurgaPeriodica,
+      inject: [EJECUTORES, RELOJ],
+      useFactory: (ejecutores: EjecutoresIdentidad, reloj: Reloj) => {
+        const purga = componerSesiones.purga(ejecutores);
+        return new PurgaPeriodica(purga && new PurgarAcceso(purga, reloj, LOTE_PURGA));
+      },
     },
     {
       provide: RenovarSesion,

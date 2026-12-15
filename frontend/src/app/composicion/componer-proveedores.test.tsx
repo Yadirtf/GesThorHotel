@@ -37,6 +37,7 @@ const contexto = {
     enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
   },
   tokenAcceso: crearAlmacenTokenAcceso(),
+  retoHumano: null,
 };
 
 describe('componerProveedores', () => {

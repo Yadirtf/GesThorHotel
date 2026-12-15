@@ -9,6 +9,7 @@ import {
   type CampoEntrada,
 } from '../dominio/validar-entrada';
 import { useSesion } from './contexto-sesion';
+import { useRetoEntrada } from './use-reto-entrada';
 
 /**
  * Estado del formulario para entrar. El error de un campo aparece al salir de él (si escribió algo) o al
@@ -32,12 +33,17 @@ export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Pe
         alEntrar(resultado.valor);
         return;
       }
+      reto.alFallar(resultado.error);
       if (resultado.error.tipo === 'credenciales') {
         setValores((previos) => ({ ...previos, contrasena: '' }));
         setTocados(new Set());
         setIntentoEnviar(false);
       }
     },
+  });
+
+  const reto = useRetoEntrada((token) => {
+    enviarCon(valores, token, mutacion.mutate);
   });
 
   const errorDe = (campo: CampoEntrada): string | undefined => {
@@ -47,7 +53,7 @@ export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Pe
 
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    if (mutacion.isPending) return;
+    if (mutacion.isPending || reto.reto.esperando) return;
     setIntentoEnviar(true);
     const validado = validarEntrada(valores);
     if (!validado.ok) {
@@ -57,7 +63,8 @@ export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Pe
       );
       return;
     }
-    mutacion.mutate(validado.valor);
+    // Si la API pidió el reto y aún se resuelve, el intento sale solo en cuanto llegue el token.
+    reto.pedirEnvio();
   };
 
   const enlazar = (campo: CampoEntrada) => ({
@@ -72,7 +79,18 @@ export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Pe
     },
   });
 
-  return { formulario, enlazar, enviar, mutacion };
+  return { formulario, enlazar, enviar, mutacion, reto };
+}
+
+/** Envía lo escrito con el token del reto, si lo hay. Lo invalido nunca sale. */
+function enviarCon(
+  valores: CredencialesEntrada,
+  verificacionHumana: string | null,
+  mutar: (credenciales: CredencialesEntrada) => void,
+): void {
+  const validado = validarEntrada(valores);
+  if (!validado.ok) return;
+  mutar(verificacionHumana ? { ...validado.valor, verificacionHumana } : validado.valor);
 }
 
 export function enfocar(formulario: HTMLFormElement | null, campo: CampoEntrada | undefined) {

@@ -1,4 +1,6 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+
+import type { RetoHumano } from '@/compartido/dominio/reto-humano';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
 import type { CredencialesEntrada, ErrorSesion, Perfil } from '../dominio/sesion';
@@ -8,6 +10,8 @@ import { useEstadoSesion } from './use-estado-sesion';
 /** Casos de uso que la funcionalidad recibe ya construidos desde app/. */
 export interface DependenciasSesion {
   readonly casos: CasosSesion;
+  /** Turnstile para el tope suave por correo (#153); null sin clave de sitio. */
+  readonly retoHumano: RetoHumano | null;
 }
 
 /**
@@ -24,6 +28,7 @@ export interface ValorSesion {
   readonly sesion: Sesion;
   readonly entrar: (credenciales: CredencialesEntrada) => Promise<Resultado<Perfil, ErrorSesion>>;
   readonly salir: () => Promise<Resultado<void, ErrorSesion>>;
+  readonly retoHumano: RetoHumano | null;
 }
 
 const ContextoSesion = createContext<ValorSesion | null>(null);
@@ -35,7 +40,12 @@ export interface PropiedadesProveedorSesion {
 
 /** Punto de inyección y dueño del estado de la sesión de toda la app. */
 export function ProveedorSesion({ dependencias, children }: PropiedadesProveedorSesion) {
-  return <ContextoSesion value={useEstadoSesion(dependencias.casos)}>{children}</ContextoSesion>;
+  const estado = useEstadoSesion(dependencias.casos);
+  const valor = useMemo(
+    () => ({ ...estado, retoHumano: dependencias.retoHumano }),
+    [estado, dependencias.retoHumano],
+  );
+  return <ContextoSesion value={valor}>{children}</ContextoSesion>;
 }
 
 export function useSesion(): ValorSesion {

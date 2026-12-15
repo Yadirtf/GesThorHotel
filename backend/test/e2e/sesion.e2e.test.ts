@@ -5,6 +5,7 @@ import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenti
 import { CerrarSesion } from '../../src/modulos/identidad/aplicacion/cerrar-sesion';
 import { IniciarSesion } from '../../src/modulos/identidad/aplicacion/iniciar-sesion';
 import { REPOSITORIO_PERFIL } from '../../src/modulos/identidad/aplicacion/puertos/perfil';
+import { TOPE_INTENTOS_CORREO } from '../../src/modulos/identidad/dominio/tope-correo';
 import { RenovarSesion } from '../../src/modulos/identidad/aplicacion/renovar-sesion';
 import {
   armarSesiones,
@@ -145,5 +146,19 @@ describe('sesión por HTTP (e2e, ADR-0012)', () => {
     const { post } = await abierta(false);
     const r = await post('').send({ correo: CORREO, contrasena: CONTRASENA }).expect(503);
     expect(r.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('pasado el tope por correo responde 428 hasta que llega el reto resuelto', async () => {
+    const { post, armado } = await abierta();
+    armado.topes.mapa.set(CORREO, {
+      intentos: TOPE_INTENTOS_CORREO,
+      ultimoIntento: armado.reloj.ahora(),
+    });
+    const sinReto = await post('').send({ correo: CORREO, contrasena: CONTRASENA }).expect(428);
+    expect(cuerpo(sinReto).codigo).toBe('sesion.verificacion_requerida');
+    expect(sinReto.headers['set-cookie']).toBeUndefined();
+    await post('')
+      .send({ correo: CORREO, contrasena: CONTRASENA, verificacionHumana: 'humano' })
+      .expect(200);
   });
 });

@@ -25,6 +25,10 @@ export function ayudaContrasena(contrasena: string): string {
   return contrasena === '' ? base : `${base} Te faltan ${faltan}.`;
 }
 
+/** Bajo la casilla de Turnstile si envió antes de que terminara: el registro sale solo al terminar. */
+export const TEXTO_ESPERANDO_RETO =
+  'Enviaremos el registro en cuanto termine la verificación. Si te pide algo, síguelo.';
+
 type ErrorDeServicio = Exclude<ErrorRegistro, { tipo: 'campos' }>;
 
 /** Aviso sobre el formulario cuando el problema no es de un campo. Lo escrito se conserva. */
@@ -39,6 +43,15 @@ export const avisoServicio: Record<
   'demasiados-intentos': {
     titulo: 'Hiciste varios intentos seguidos',
     detalle: 'Por seguridad, espera unos minutos y vuelve a intentarlo. Tus datos siguen aquí.',
+  },
+  verificacion: {
+    titulo: 'No pudimos confirmar que no eres un robot',
+    detalle:
+      'Espera a que la verificación de seguridad, al final del formulario, termine otra vez y vuelve a enviar. Tus datos siguen aquí.',
+  },
+  saturado: {
+    titulo: 'Estamos atendiendo muchas solicitudes',
+    detalle: 'Espera unos segundos y vuelve a intentarlo. Tus datos siguen aquí.',
   },
   'sin-conexion': {
     titulo: 'No pudimos conectarnos',

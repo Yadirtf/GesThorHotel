@@ -11,8 +11,13 @@ import {
 } from '../../src/modulos/identidad/aplicacion/iniciar-sesion';
 import { RenovarSesion } from '../../src/modulos/identidad/aplicacion/renovar-sesion';
 import { componerSesiones } from '../../src/modulos/identidad/infraestructura/componer-sesiones';
-import { HasheadorArgon2 } from '../../src/modulos/identidad/infraestructura/hasheador-argon2';
+import { Semaforo } from '../../src/compartido/infraestructura/concurrencia/semaforo';
+import {
+  HasheadorArgon2,
+  LIMITES_ARGON2,
+} from '../../src/modulos/identidad/infraestructura/hasheador-argon2';
 import { SecretosNode } from '../../src/modulos/identidad/infraestructura/secretos-node';
+import { verificadorFalso } from '../unitarias/identidad/topes-en-memoria';
 import { conectarBasePrueba } from './base-datos-prueba';
 import { conectarComoApp } from './rls/conexion-como-app';
 
@@ -33,8 +38,9 @@ export function armarSesionesPg() {
   const reloj = { ahora: () => new Date() };
   const repos = componerSesiones.repositorios(ejecutores);
   const firmador = componerSesiones.firmador([randomBytes(32).toString('hex')], reloj, ejecutores);
-  const hasheador = new HasheadorArgon2();
+  const hasheador = new HasheadorArgon2(new Semaforo(LIMITES_ARGON2));
   const secretos = new SecretosNode();
+  const verificador = verificadorFalso();
   return {
     app,
     conexionSesion,
@@ -44,7 +50,8 @@ export function armarSesionesPg() {
     firmador,
     hasheador,
     secretos,
-    iniciar: new IniciarSesion({ ...repos, hasheador, firmador, secretos, reloj }),
+    verificador,
+    iniciar: new IniciarSesion({ ...repos, hasheador, firmador, secretos, reloj, verificador }),
     renovar: new RenovarSesion(repos.sesiones, firmador, secretos),
     cerrar: new CerrarSesion(repos.sesiones),
     autenticar: new AutenticarAcceso(firmador, repos.sesiones),
@@ -83,6 +90,8 @@ export const solicitudPara = (
   empresaId: null,
   ip: `203.0.113.${randomInt(1, 250)}`,
   ipAproximada: '203.0.113.0/24',
+  ipCliente: '203.0.113.9',
+  verificacionHumana: null,
   agente: 'Prueba',
   refreshAnterior: null,
   ...cambios,

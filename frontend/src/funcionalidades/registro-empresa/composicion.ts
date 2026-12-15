@@ -8,8 +8,9 @@ import { ProveedorRegistro } from './presentacion/contexto-registro';
 
 export const funcionalidad = definirFuncionalidad({
   nombre: 'registro-empresa',
-  fabrica: ({ clienteHttp }) => ({
+  fabrica: ({ clienteHttp, retoHumano }) => ({
     registrarEmpresa: crearRegistrarEmpresa(crearServicioRegistroHttp(clienteHttp)),
+    retoHumano,
   }),
   Proveedor: ProveedorRegistro,
 });

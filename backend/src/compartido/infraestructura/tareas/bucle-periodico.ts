@@ -1,3 +1,4 @@
+// Bucle de tareas periódicas de infraestructura: sigue de inmediato si hay trabajo y se espacia si no.
 interface Avisos {
   warn(mensaje: string): void;
 }

@@ -43,6 +43,13 @@
       "when": 1797238301206,
       "tag": "0005_funciones_sesion",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797238302206,
+      "tag": "0006_tope_correo_y_purga",
+      "breakpoints": true
     }
   ]
 }

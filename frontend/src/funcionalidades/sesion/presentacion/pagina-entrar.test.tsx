@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import { exito, fallo } from '@gesthor/dominio';
+
+import type { EventosReto, RetoHumano } from '@/compartido/dominio/reto-humano';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
 import { ProveedorSesion } from './contexto-sesion';
@@ -26,12 +28,12 @@ function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
   };
 }
 
-function renderizar(casos: CasosSesion, correoInicial = '') {
+function renderizar(casos: CasosSesion, correoInicial = '', retoHumano: RetoHumano | null = null) {
   const alEntrar = vi.fn();
   const alSalir = vi.fn();
   const vista = render(
     <QueryClientProvider client={new QueryClient()}>
-      <ProveedorSesion dependencias={{ casos }}>
+      <ProveedorSesion dependencias={{ casos, retoHumano }}>
         <header>
           <MenuCuenta enlaceEntrar={<a href="/entrar">Entrar</a>} alSalir={alSalir} />
         </header>
@@ -145,5 +147,38 @@ describe('PaginaEntrar', () => {
     await usuario.click(botonEntrar());
     const resultado = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(resultado.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('cuando la API pide el reto lo muestra y, al resolverlo, entra solo con su token', async () => {
+    const montajes: EventosReto[] = [];
+    const reto: RetoHumano = {
+      montar: (_c, { accion }, eventos) => {
+        expect(accion).toBe('sesion');
+        montajes.push(eventos);
+        return () => undefined;
+      },
+    };
+    const entrar = vi
+      .fn<CasosSesion['entrar']>()
+      .mockResolvedValueOnce(fallo({ tipo: 'verificacion' }))
+      .mockResolvedValue(exito({ perfil: PERFIL, venceEn: VENCE }));
+    const { usuario, alEntrar } = renderizar(casosFalsos({ entrar }), 'ana@hotel.co', reto);
+    expect(montajes).toHaveLength(0);
+    await usuario.type(contrasena(), 'una frase segura');
+    await usuario.click(botonEntrar());
+    expect(await screen.findByText(/Hubo muchos intentos con este correo/)).toBeInTheDocument();
+    expect(montajes).toHaveLength(1);
+    expect(screen.getByText(/Entrarás en cuanto termine/)).toBeInTheDocument();
+    act(() => {
+      montajes.at(-1)?.alResolver('token-1');
+    });
+    await waitFor(() => {
+      expect(alEntrar).toHaveBeenCalled();
+    });
+    expect(entrar).toHaveBeenLastCalledWith({
+      correo: 'ana@hotel.co',
+      contrasena: 'una frase segura',
+      verificacionHumana: 'token-1',
+    });
   });
 });

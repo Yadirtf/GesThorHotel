@@ -22,6 +22,7 @@ const configuracion: Configuracion = {
   urlRedis: undefined,
   version: 'prueba',
   secretosBorde: [],
+  secretoTurnstile: undefined,
   dsnSentry: undefined,
   registroAbierto: false,
   llavesSesion: [],
