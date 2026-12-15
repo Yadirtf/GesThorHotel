@@ -6,6 +6,7 @@ import type {
   ParametrosRutaDe,
   RespuestaGetDe,
   RespuestaPostDe,
+  RespuestaPostExitoDe,
   RutaGetDe,
   RutaPostDe,
 } from './tipos-contrato';
@@ -27,3 +28,4 @@ export type RespuestaPost<R extends RutaPost, E extends number = 201> = Respuest
   R,
   E
 >;
+export type RespuestaPostExito<R extends RutaPost> = RespuestaPostExitoDe<paths, R>;

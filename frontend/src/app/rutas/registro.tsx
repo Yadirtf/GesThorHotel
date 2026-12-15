@@ -2,18 +2,16 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { PaginaRegistro } from '@/funcionalidades/registro-empresa';
 
+import { clasesEnlaceBoton } from '../componentes/enlace-boton';
+
 function RutaRegistro() {
   return (
     <PaginaRegistro
-      despuesDeRegistrar={
-        // Cuando exista el inicio de sesión (#59), aquí va "Entrar" con el correo ya escrito.
-        <p className="text-texto-suave">
-          El inicio de sesión se habilita muy pronto desde la página principal.{' '}
-          <Link to="/" className="font-semibold text-primario underline underline-offset-4">
-            Volver al inicio
-          </Link>
-        </p>
-      }
+      despuesDeRegistrar={({ correo }) => (
+        <Link to="/entrar" search={{ correo }} className={clasesEnlaceBoton}>
+          Entrar a mi hotel
+        </Link>
+      )}
     />
   );
 }

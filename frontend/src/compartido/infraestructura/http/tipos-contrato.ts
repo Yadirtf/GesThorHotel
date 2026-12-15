@@ -65,13 +65,13 @@ type OperacionPost<P extends Rutas, R extends RutaPostDe<P>> = P[R] extends { po
   ? O
   : never;
 
-/** Cuerpo JSON que el contrato pide para una ruta POST. */
+/** Cuerpo JSON que el contrato pide para una ruta POST; undefined si la ruta no lleva cuerpo. */
 export type CuerpoPostDe<P extends Rutas, R extends RutaPostDe<P>> =
   OperacionPost<P, R> extends {
     requestBody: { content: { 'application/json': infer Cuerpo } };
   }
     ? Cuerpo
-    : never;
+    : undefined;
 
 /** Cuerpo JSON que el contrato promete para una ruta POST y un estado HTTP; never si no existe. */
 export type RespuestaPostDe<P extends Rutas, R extends RutaPostDe<P>, E extends number = 201> =
@@ -100,3 +100,15 @@ export type EsquemaDelContrato<S extends z.ZodType, T> =
   Igual<z.output<S>, T> extends true
     ? unknown
     : { readonly 'el esquema no coincide con el contrato': T };
+
+/**
+ * Lo que devuelve un POST exitoso: el cuerpo del 201 si el contrato lo tiene, si no el del 200, y
+ * undefined si solo responde 204 sin cuerpo.
+ */
+export type RespuestaPostExitoDe<P extends Rutas, R extends RutaPostDe<P>> = [
+  RespuestaPostDe<P, R>,
+] extends [never]
+  ? [RespuestaPostDe<P, R, 200>] extends [never]
+    ? undefined
+    : RespuestaPostDe<P, R, 200>
+  : RespuestaPostDe<P, R>;

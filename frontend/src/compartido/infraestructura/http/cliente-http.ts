@@ -6,7 +6,7 @@ import type {
   CuerpoPost,
   OpcionesGet,
   RespuestaGet,
-  RespuestaPost,
+  RespuestaPostExito,
   RutaGet,
   RutaPost,
 } from './contrato-api';
@@ -26,13 +26,14 @@ export interface ClienteHttp {
   ): Promise<Resultado<z.output<S>, ErrorHttp>>;
 
   /**
-   * POST JSON a una ruta del contrato con el cuerpo que el contrato pide. Valida la respuesta 2xx con
-   * `esquema` (tipo exacto de la respuesta 201 del contrato). No reintenta: un POST no es idempotente.
+   * POST a una ruta del contrato con el cuerpo que el contrato pide (undefined si no lleva). Valida la
+   * respuesta 2xx con `esquema` (tipo exacto del 201, o del 200, o undefined si es 204). No reintenta:
+   * un POST no es idempotente. Lleva la cookie de sesión y la cabecera anti-CSRF (ADR-0012).
    */
   enviar<R extends RutaPost, S extends z.ZodType>(
     ruta: R,
     cuerpo: CuerpoPost<R>,
-    esquema: S & EsquemaDelContrato<S, RespuestaPost<R>>,
+    esquema: S & EsquemaDelContrato<S, RespuestaPostExito<R>>,
   ): Promise<Resultado<z.output<S>, ErrorHttp>>;
 }
 
@@ -41,6 +42,8 @@ export interface OpcionesClienteHttp {
   readonly tiempoLimiteMs?: number;
   /** Permite inyectar un `fetch` distinto (pruebas). Por defecto, el del navegador. */
   readonly fetch?: typeof fetch;
+  /** Token de acceso vigente, si hay sesión: va como `Authorization: Bearer`. Vive solo en memoria. */
+  readonly tokenAcceso?: () => string | null;
 }
 
 const TIEMPO_LIMITE_POR_DEFECTO_MS = 10_000;
@@ -68,18 +71,23 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
       controlador.abort();
     }, tiempoLimiteMs);
     try {
+      const token = opciones.tokenAcceso?.() ?? null;
       const respuesta = await hacerFetch(`${opciones.urlBase}${ruta}`, {
         method: metodo,
         // Id para cruzar este pedido con los logs de la API (la API lo devuelve igual).
         headers: {
           Accept: 'application/json',
           'X-Request-Id': crypto.randomUUID(),
+          ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
+          ...(metodo === 'POST' ? { 'X-Gesthor-Csrf': '1' } : {}),
           ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
+        // Solo los POST llevan la cookie de sesión: iniciar, renovar y cerrar sesión la usan.
+        credentials: metodo === 'POST' ? 'include' : 'same-origin',
         signal: controlador.signal,
       });
-      const leido = await leerJson(respuesta);
+      const leido = respuesta.status === 204 ? exito(undefined) : await leerJson(respuesta);
       if (!respuesta.ok) {
         return fallo({
           tipo: 'respuesta',

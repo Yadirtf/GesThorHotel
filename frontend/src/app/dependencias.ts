@@ -2,6 +2,7 @@ import type { DescriptorFuncionalidad, ProveedorFuncionalidad } from '@/comparti
 import { mapearResultado, type Resultado } from '@gesthor/dominio';
 import { leerEntorno } from '@/compartido/infraestructura/configuracion/entorno';
 import { crearClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
+import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
 
 import { componerProveedores } from './composicion/componer-proveedores';
 
@@ -13,9 +14,14 @@ export function crearDependencias(
   fuenteEntorno: Record<string, unknown>,
   descriptores: readonly DescriptorFuncionalidad[],
 ): Resultado<ProveedorFuncionalidad, string> {
-  return mapearResultado(leerEntorno(fuenteEntorno), (entorno) =>
-    componerProveedores(descriptores, {
-      clienteHttp: crearClienteHttp({ urlBase: entorno.urlApi }),
-    }),
-  );
+  return mapearResultado(leerEntorno(fuenteEntorno), (entorno) => {
+    const tokenAcceso = crearAlmacenTokenAcceso();
+    return componerProveedores(descriptores, {
+      clienteHttp: crearClienteHttp({
+        urlBase: entorno.urlApi,
+        tokenAcceso: () => tokenAcceso.leer(),
+      }),
+      tokenAcceso,
+    });
+  });
 }

@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
 import { fallo } from '@gesthor/dominio';
 
 import { componerProveedores } from '../composicion/componer-proveedores';
@@ -17,6 +18,7 @@ function renderizarEn(ruta: string) {
       obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })),
       enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     },
+    tokenAcceso: crearAlmacenTokenAcceso(),
   });
   render(
     <QueryClientProvider
@@ -46,6 +48,26 @@ describe('enrutador', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Registra tu hotel' }));
     expect(await screen.findByRole('heading', { name: 'Registra tu hotel' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Registrar mi hotel' })).toBeEnabled();
+  });
+
+  it('desde el inicio lleva a entrar, y de ahí al registro', async () => {
+    renderizarEn('/');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Ya tengo cuenta: entrar' }));
+    expect(await screen.findByRole('heading', { name: 'Entra a tu hotel' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Regístralo gratis' }));
+    expect(await screen.findByRole('heading', { name: 'Registra tu hotel' })).toBeInTheDocument();
+  });
+
+  it('/entrar?correo= deja el correo escrito; un valor raro se ignora', async () => {
+    renderizarEn('/entrar?correo=ana%40hotel.co');
+    expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('ana@hotel.co');
+  });
+
+  it('/entrar con un correo inválido en la URL deja el campo vacío', async () => {
+    renderizarEn('/entrar?correo=%3Cscript%3E');
+    expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('');
   });
 
   it('alterna el modo guiado en el documento', async () => {

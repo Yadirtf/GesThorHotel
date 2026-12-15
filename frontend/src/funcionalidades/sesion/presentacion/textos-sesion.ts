@@ -1,0 +1,43 @@
+import type { ErrorSesion } from '../dominio/sesion';
+
+interface TextoAviso {
+  readonly titulo: string;
+  readonly detalle: string;
+}
+
+const intentaDeNuevo = 'Intenta de nuevo en unos segundos. Si sigue pasando, escríbenos.';
+
+/** Qué decir cuando no se pudo entrar. Nunca dice si el correo existe. */
+export function avisoEntrada(error: ErrorSesion): TextoAviso {
+  switch (error.tipo) {
+    case 'credenciales':
+      return {
+        titulo: 'El correo o la contraseña no coinciden',
+        detalle:
+          'Revisa que el correo sea el que usaste al registrarte. Toca «Mostrar» para ver la contraseña que escribiste.',
+      };
+    case 'bloqueada':
+      return { titulo: 'Espera un momento', detalle: error.mensaje };
+    case 'sin-acceso':
+      return { titulo: 'No puedes entrar con esta cuenta', detalle: error.mensaje };
+    case 'elegir-empresa':
+      return {
+        titulo: 'Tu cuenta está en varios hoteles',
+        detalle: 'Muy pronto podrás elegir aquí con cuál entrar. Mientras tanto, escríbenos.',
+      };
+    case 'no-disponible':
+      return {
+        titulo: 'El inicio de sesión no está disponible ahora',
+        detalle: 'Lo estamos terminando de configurar. Intenta más tarde.',
+      };
+    case 'sin-conexion':
+      return {
+        titulo: 'No hay conexión',
+        detalle: 'Revisa tu internet e intenta de nuevo. Lo que escribiste sigue aquí.',
+      };
+    case 'reintentar':
+    case 'terminada':
+    case 'inesperado':
+      return { titulo: 'No pudimos abrir tu sesión', detalle: intentaDeNuevo };
+  }
+}

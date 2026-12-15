@@ -1,10 +1,13 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
+import { createRootRoute, Link, Outlet, useNavigate } from '@tanstack/react-router';
+
+import { MenuCuenta } from '@/funcionalidades/sesion';
 
 import { PaginaNoEncontrada } from '../componentes/pagina-no-encontrada';
 import { SelectorDensidad } from '../preferencias/selector-densidad';
 import { SelectorTema } from '../preferencias/selector-tema';
 
 function DisposicionRaiz() {
+  const navegar = useNavigate();
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#contenido" className="enlace-saltar">
@@ -15,9 +18,20 @@ function DisposicionRaiz() {
           <Link to="/" className="text-lg font-bold text-primario">
             GesThorHotel
           </Link>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <SelectorTema />
             <SelectorDensidad />
+            <MenuCuenta
+              enlaceEntrar={
+                <Link
+                  to="/entrar"
+                  className="font-semibold text-primario underline underline-offset-4"
+                >
+                  Entrar
+                </Link>
+              }
+              alSalir={() => void navegar({ to: '/entrar' })}
+            />
           </div>
         </div>
       </header>

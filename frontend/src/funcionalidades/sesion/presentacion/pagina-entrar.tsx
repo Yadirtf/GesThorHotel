@@ -1,0 +1,99 @@
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+
+import { Aviso } from '@/compartido/ui/aviso';
+import { Boton } from '@/compartido/ui/boton';
+import { Campo } from '@/compartido/ui/campo';
+import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
+import { Tarjeta } from '@/compartido/ui/tarjeta';
+
+import type { ErrorSesion, Perfil } from '../dominio/sesion';
+import { useSesion } from './contexto-sesion';
+import { avisoEntrada } from './textos-sesion';
+import { useFormularioEntrar } from './use-formulario-entrar';
+
+export interface PropiedadesPaginaEntrar {
+  /** Correo ya escrito, por ejemplo al llegar desde el registro. */
+  readonly correoInicial?: string;
+  /** Qué hacer al entrar (la ruta lleva al inicio). */
+  readonly alEntrar: (perfil: Perfil) => void;
+  /** Lo que se ofrece debajo del formulario, como el enlace para registrar un hotel. */
+  readonly pie?: ReactNode;
+}
+
+/** Entrar con correo y contraseña. Pensada para el celular de recepción: dos campos y un botón. */
+export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesPaginaEntrar) {
+  const { sesion } = useSesion();
+  const { formulario, enlazar, enviar, mutacion } = useFormularioEntrar(correoInicial, alEntrar);
+  const error = mutacion.data && !mutacion.data.ok ? mutacion.data.error : null;
+  const terminada = sesion.estado === 'anonima' && sesion.terminada;
+
+  return (
+    <div className="mx-auto max-w-md space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-bold text-primario">Entra a tu hotel</h1>
+        <p className="text-texto-suave">Usa el correo y la contraseña de tu cuenta.</p>
+      </header>
+      {error ? (
+        <AvisoEntrada key={mutacion.submittedAt} error={error} formulario={formulario} />
+      ) : terminada ? (
+        <Aviso tono="info" titulo="Tu sesión terminó">
+          <p>Por seguridad, vuelve a entrar.</p>
+        </Aviso>
+      ) : null}
+      <Tarjeta aria-label="Entrar">
+        <form ref={formulario} noValidate onSubmit={enviar} className="space-y-5">
+          <Campo
+            etiqueta="Correo"
+            type="email"
+            inputMode="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            autoFocus={correoInicial === ''}
+            aria-required
+            {...enlazar('correo')}
+          />
+          <CampoContrasena
+            etiqueta="Contraseña"
+            autoComplete="current-password"
+            autoFocus={correoInicial !== ''}
+            aria-required
+            {...enlazar('contrasena')}
+          />
+          <Boton type="submit" className="w-full" aria-disabled={mutacion.isPending}>
+            {mutacion.isPending ? 'Entrando…' : 'Entrar'}
+          </Boton>
+        </form>
+      </Tarjeta>
+      {pie}
+    </div>
+  );
+}
+
+/**
+ * Aviso del intento fallido. Si fue la contraseña, el foco va a ella (ya borrada) para reescribirla; si no,
+ * el aviso toma el foco para que el lector de pantalla lo lea y en el celular quede a la vista.
+ */
+function AvisoEntrada({
+  error,
+  formulario,
+}: {
+  readonly error: ErrorSesion;
+  readonly formulario: RefObject<HTMLFormElement | null>;
+}) {
+  const contenedor = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const contrasena = formulario.current?.elements.namedItem('contrasena');
+    if (error.tipo === 'credenciales' && contrasena instanceof HTMLElement) contrasena.focus();
+    else contenedor.current?.focus();
+    contenedor.current?.scrollIntoView({ block: 'nearest' });
+  }, [error, formulario]);
+  const { titulo, detalle } = avisoEntrada(error);
+  return (
+    <div ref={contenedor} tabIndex={-1} className="scroll-mt-4 outline-none">
+      <Aviso tono="peligro" titulo={titulo}>
+        <p>{detalle}</p>
+      </Aviso>
+    </div>
+  );
+}

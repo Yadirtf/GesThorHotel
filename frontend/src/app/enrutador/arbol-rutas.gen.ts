@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './../rutas/__root';
 import { Route as IndexRouteImport } from './../rutas/index';
+import { Route as EntrarRouteImport } from './../rutas/entrar';
 import { Route as RegistroRouteImport } from './../rutas/registro';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
   getParentRoute: () => rootRouteImport,
 } as any);
 const RegistroRoute = RegistroRouteImport.update({
@@ -25,27 +31,31 @@ const RegistroRoute = RegistroRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
+  '/entrar': typeof EntrarRoute;
   '/registro': typeof RegistroRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
+  '/entrar': typeof EntrarRoute;
   '/registro': typeof RegistroRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
+  '/entrar': typeof EntrarRoute;
   '/registro': typeof RegistroRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/registro';
+  fullPaths: '/' | '/entrar' | '/registro';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/registro';
-  id: '__root__' | '/' | '/registro';
+  to: '/' | '/entrar' | '/registro';
+  id: '__root__' | '/' | '/entrar' | '/registro';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
+  EntrarRoute: typeof EntrarRoute;
   RegistroRoute: typeof RegistroRoute;
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/';
       fullPath: '/';
       preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/entrar': {
+      id: '/entrar';
+      path: '/entrar';
+      fullPath: '/entrar';
+      preLoaderRoute: typeof EntrarRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/registro': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EntrarRoute: EntrarRoute,
   RegistroRoute: RegistroRoute,
 };
 export const routeTree = rootRouteImport
