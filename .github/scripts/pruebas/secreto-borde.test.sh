@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prueba activar-secreto-borde.sh y publicar-workers.sh contra un Render falso y un pnpm falso que anota
+# Prueba activar-secreto-render.sh y publicar-workers.sh contra un Render falso y un pnpm falso que anota
 # cómo se llamó a wrangler. Uso: bash .github/scripts/pruebas/secreto-borde.test.sh
 set -uo pipefail
 DIR=$(cd "$(dirname "$0")" && pwd)
@@ -34,15 +34,30 @@ limpiar() { rm -f "$TMP/puts" "$TMP/llamadas"; }
 
 FUERTE=$(printf 'f%.0s' {1..64})
 
-limpiar; con_render '' bash .github/scripts/activar-secreto-borde.sh
+limpiar; con_render '' bash .github/scripts/activar-secreto-render.sh
 verificar 'sin secreto en Render crea uno de 64 hex y lo enmascara' \
   '[ $codigo = 0 ] && grep -qE "^SECRETO_BORDE=[0-9a-f]{64}$" "$TMP/puts" && grep -qxF "::add-mask::$(cut -d= -f2 "$TMP/puts")" <<<"$log"'
 
-limpiar; con_render 'corto' bash .github/scripts/activar-secreto-borde.sh
+limpiar; con_render 'corto' bash .github/scripts/activar-secreto-render.sh
 verificar 'un secreto débil se reemplaza' '[ $codigo = 0 ] && grep -qE "^SECRETO_BORDE=[0-9a-f]{64}$" "$TMP/puts"'
 
-limpiar; con_render "$FUERTE" bash .github/scripts/activar-secreto-borde.sh
+limpiar; con_render "$FUERTE" bash .github/scripts/activar-secreto-render.sh
 verificar 'un secreto fuerte no se toca' '[ $codigo = 0 ] && [ ! -e "$TMP/puts" ] && grep -q "ya existe" <<<"$log"'
+
+# La llave de sesión exige exactamente 64 hex: otra forma se reemplaza (la API no arrancaría con ella).
+export VARIABLE_EN_RENDER=CLAVE_SESION
+limpiar; con_render '' env VARIABLE=CLAVE_SESION FORMATO='^[0-9a-fA-F]{64}$' bash .github/scripts/activar-secreto-render.sh
+verificar 'sin CLAVE_SESION crea una de 64 hex' '[ $codigo = 0 ] && grep -qE "^CLAVE_SESION=[0-9a-f]{64}$" "$TMP/puts"'
+
+limpiar; con_render "$(printf 'z%.0s' {1..64})" env VARIABLE=CLAVE_SESION FORMATO='^[0-9a-fA-F]{64}$' bash .github/scripts/activar-secreto-render.sh
+verificar 'una CLAVE_SESION que no es hex se reemplaza' '[ $codigo = 0 ] && grep -qE "^CLAVE_SESION=[0-9a-f]{64}$" "$TMP/puts"'
+
+limpiar; con_render "$FUERTE" env VARIABLE=CLAVE_SESION FORMATO='^[0-9a-fA-F]{64}$' bash .github/scripts/activar-secreto-render.sh
+verificar 'una CLAVE_SESION válida no se toca' '[ $codigo = 0 ] && [ ! -e "$TMP/puts" ]'
+
+limpiar; con_render '' env VARIABLE='X;rm' bash .github/scripts/activar-secreto-render.sh
+verificar 'un nombre de variable raro se rechaza' '[ $codigo = 1 ] && [ ! -e "$TMP/puts" ]'
+unset VARIABLE_EN_RENDER
 
 # Publicar: derivar (con Render) y luego publicar (sin Render), como los dos pasos del flujo.
 publicar() { # secreto_en_render [comando de preparación]

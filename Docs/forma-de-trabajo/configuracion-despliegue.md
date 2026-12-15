@@ -102,6 +102,28 @@ Rotar sin cortar el servicio: en Render copia el valor actual a `SECRETO_BORDE_A
 (`openssl rand -hex 32`) en `SECRETO_BORDE` y corre el flujo Despliegue; cuando termine, borra el anterior.
 Sin `SECRETO_BORDE` la API rechaza todo lo del borde.
 
+## 5d. Llave de las sesiones (ADR-0012)
+
+Tampoco hay que configurar nada: la primera vez, el flujo Despliegue crea en Render `CLAVE_SESION` (semilla
+Ed25519 de 64 hex) con la que la API firma los tokens de sesión. Rotarla: copia el valor a
+`CLAVE_SESION_ANTERIOR`, pon uno nuevo (`openssl rand -hex 32`) en `CLAVE_SESION` y corre Despliegue; borra
+la anterior 10 minutos después (lo que dura un token). Sin `CLAVE_SESION` las rutas de sesión responden 503.
+
+La cookie de sesión es `SameSite=Strict`: solo viaja si la app y la API comparten dominio. Hasta tener el
+dominio propio (sección 6), iniciar sesión en producción no funciona.
+
+## 6. Dominio propio (app y API en el mismo sitio)
+
+1. Compra el dominio (p. ej. en un registrador .co) y en Cloudflare: Add a domain > plan Free; cambia en el
+   registrador los nameservers por los dos que da Cloudflare y espera a que diga «Active».
+2. Frontend: Workers & Pages > `gesthor` > Settings > Domains & Routes > Add > Custom domain >
+   `app.<dominio>`.
+3. API: en Render, `gesthor-api` > Settings > Custom Domains > Add `api.<dominio>`. Render muestra un
+   destino; en Cloudflare > DNS crea un CNAME `api` hacia ese destino con la nube en gris (DNS only), para
+   que la IP real del cliente siga llegando como se midió en 5b. Espera a que Render marque el certificado.
+4. En Render cambia `ORIGENES_CORS` a `https://app.<dominio>`; en GitHub cambia la variable `API_URL` a
+   `https://api.<dominio>` y corre Despliegue.
+
 ## 5b. IP real del cliente (límite de peticiones)
 
 Medido en Render el 2026-12-08 (#51): `cliente → Cloudflare (104.16.0.0/13...) → balanceador (10.x) → proxy

@@ -77,9 +77,10 @@ A.
   `__Host-gesthor_sesion` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`). Cada uso lo rota. Para
   pestañas simultáneas, el refresh anterior se acepta 30 segundos y solo devuelve el mismo par ya emitido.
 - **App y API en el mismo sitio.** Una cookie `SameSite=Strict` solo viaja si la app y la API comparten
-  sitio; hoy no lo comparten (`*.workers.dev` y `*.onrender.com`). Cómo se logra (dominio propio o proxy
-  `/api` en el Worker del frontend) lo decide la persona antes de #59. Con dominio propio, los archivos que
-  suben los usuarios se sirven desde otro dominio registrable.
+  sitio; hoy no lo comparten (`*.workers.dev` y `*.onrender.com`). La persona decidió el 2026-12-14 un
+  dominio propio (p. ej. `app.dominio.co` y `api.dominio.co`), no un proxy. Mientras no exista, el inicio de
+  sesión funciona en desarrollo pero no en producción. Los archivos que suben los usuarios se sirven desde
+  otro dominio registrable.
 - **CSRF y XSS:** iniciar sesión, renovar y cerrar sesión exigen el `Origin` exacto de la app y la cabecera
   `x-gesthor-csrf`. La app mantiene su CSP estricta (sin `unsafe-inline` en scripts), porque un XSS anularía
   ambas defensas.
@@ -133,6 +134,24 @@ A.
 - La cuenta queda `sin-verificar` hasta confirmar el correo: no puede pasar al primer cobro real ni aceptar
   invitaciones, y vence si no se verifica en 7 días.
 
+### Precisiones al implementarlo (#59)
+
+- **Gracia de 30 s:** en vez de guardar el par ya emitido (habría que guardar el refresh en claro), el
+  refresh anterior responde 409 `sesion.reintentar`. La otra pestaña ya dejó la cookie nueva en el mismo
+  navegador, así que la app solo reintenta. Fuera de los 30 s es reuso y revoca la sesión.
+- **Familia = sesión:** cada fila de `plataforma.sesiones` es una familia; su refresh vigente es el único
+  hash guardado ahí y los ya usados van a `plataforma.refresh_usados`. El reuso queda con
+  `motivo_revocacion = 'reuso'`; el aviso en la app y el correo llegan con las notificaciones.
+- **`amr` al renovar:** la sesión no guarda cómo se entró, así que el token renovado dice `pwd`. #62 lo
+  guarda en la sesión cuando exista la 2FA.
+- **Límite por IP:** 10 intentos por minuto en `POST /sesion` y 30 en `/sesion/renovar`, además del freno
+  por correo e IP (guardado como SHA-256 de ambos en `plataforma.frenos_acceso`).
+- **Llave:** `CLAVE_SESION` es una semilla Ed25519 de 64 hex que el despliegue crea en Render;
+  `CLAVE_SESION_ANTERIOR` permite rotar. Sin ella, en producción las rutas de sesión responden 503; fuera de
+  producción la API genera una al arrancar.
+- **Varias empresas:** si la cuenta pertenece a más de una, iniciar sesión responde 409
+  `sesion.elegir_empresa` y la elección llega con `empresaId`. La pantalla para elegir es de #61.
+
 ### Excepciones y precisiones a ADR-0005
 
 - §1: las funciones `SECURITY DEFINER` de `gesthor_identidad` corren antes de conocer la empresa, así que no
@@ -144,7 +163,8 @@ A.
 ## Consecuencias
 
 - Dependencias nuevas en el backend: `@node-rs/argon2` y `jose`. Las revisa el agente de seguridad.
-- Secretos nuevos en Render: la llave privada Ed25519 de los tokens y `CLAVE_CIFRADO_IDENTIDAD`. Se crean en
-  el despliegue como `SECRETO_BORDE` (ADR-0010) y admiten una anterior para rotar.
+- Secretos nuevos en Render: la llave privada Ed25519 de los tokens (`CLAVE_SESION`, desde #59) y
+  `CLAVE_CIFRADO_IDENTIDAD` (#62). Se crean en el despliegue como `SECRETO_BORDE` (ADR-0010) y admiten una
+  anterior para rotar.
 - Todo cambio en `identidad` pasa por el agente de seguridad y trae pruebas de ataque: reuso de refresh,
   CSRF, enumeración, fuerza bruta, PIN fuera de su alcance y funciones definer con cuentas ajenas.
