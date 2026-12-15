@@ -5,7 +5,6 @@ export const CAMPOS_REGISTRO = [
   'sede.nombre',
   'sede.departamento',
   'sede.ciudad',
-  'sede.habitaciones',
   'dueno.nombre',
   'dueno.correo',
   'dueno.contrasena',
@@ -28,7 +27,6 @@ export const VALORES_VACIOS: ValoresRegistro = {
   'sede.nombre': '',
   'sede.departamento': '',
   'sede.ciudad': '',
-  'sede.habitaciones': '',
   'dueno.nombre': '',
   'dueno.correo': '',
   'dueno.contrasena': '',
@@ -41,7 +39,6 @@ export interface SolicitudRegistro {
     readonly nombre: string;
     /** Municipio y departamento, como "Villagarzón, Putumayo". */
     readonly ciudad: string;
-    readonly habitaciones: number;
   };
   readonly dueno: { readonly nombre: string; readonly correo: string; readonly contrasena: string };
 }

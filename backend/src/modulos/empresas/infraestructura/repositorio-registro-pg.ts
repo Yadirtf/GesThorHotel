@@ -49,8 +49,8 @@ export class RepositorioRegistroPg implements RepositorioRegistro {
           INSERT INTO empresas (empresa_id, id, nit, digito_verificacion, razon_social)
           VALUES (${ids.empresaId}, ${ids.empresaId}, ${empresa.nit.base}, ${empresa.nit.digito}, ${empresa.razonSocial})`);
         await tx.execute(sql`
-          INSERT INTO sedes (empresa_id, id, nombre, ciudad, habitaciones)
-          VALUES (${ids.empresaId}, ${ids.sedeId}, ${empresa.nombreSede}, ${empresa.ciudad}, ${empresa.habitaciones})`);
+          INSERT INTO sedes (empresa_id, id, nombre, ciudad)
+          VALUES (${ids.empresaId}, ${ids.sedeId}, ${empresa.nombreSede}, ${empresa.ciudad})`);
         await tx.execute(sql`
           INSERT INTO miembros (empresa_id, cuenta_id, es_dueno)
           VALUES (${ids.empresaId}, ${ids.cuentaId}, true)`);

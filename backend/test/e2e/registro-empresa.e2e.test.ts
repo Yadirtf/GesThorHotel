@@ -18,7 +18,7 @@ const SEDE_ID = '22222222-2222-4222-8222-222222222222';
 
 const cuerpo = () => ({
   empresa: { nit: '800197268', razonSocial: 'Hotel Las Palmas SAS' },
-  sede: { nombre: 'Las Palmas', ciudad: 'Santa Marta', habitaciones: 24 },
+  sede: { nombre: 'Las Palmas', ciudad: 'Santa Marta' },
   dueno: { nombre: 'Ana Gómez', correo: 'ana@laspalmas.co', contrasena: 'una frase segura' },
 });
 
@@ -100,6 +100,13 @@ describe('POST /api/v1/empresas/registro (e2e)', () => {
     });
   });
 
+  it('la sede ya no lleva habitaciones: el inventario las cuenta (#65), así que el campo se rechaza', async () => {
+    const api = await abierta();
+    const conHabitaciones = { ...cuerpo(), sede: { ...cuerpo().sede, habitaciones: 24 } };
+    const respuesta = await api.post(RUTA).send(conHabitaciones).expect(400);
+    expect(error(respuesta).codigo).toBe('solicitud.invalida');
+  });
+
   it('una contraseña común responde 400 en su campo', async () => {
     const api = await abierta();
     const malo = { ...cuerpo(), dueno: { ...cuerpo().dueno, contrasena: 'contraseña123' } };
@@ -114,13 +121,13 @@ describe('POST /api/v1/empresas/registro (e2e)', () => {
       .post(RUTA)
       .send({
         empresa: { nit: 7 },
-        sede: { habitaciones: '<b>x</b>' },
+        sede: { ciudad: '<b>x</b>'.repeat(20) },
         '<img src=x onerror=alert(1)>': 1,
       })
       .expect(400);
     expect(error(respuesta).codigo).toBe('solicitud.invalida');
     expect(Object.keys(error(respuesta).campos ?? {})).toEqual(
-      expect.arrayContaining(['empresa.nit', 'sede.habitaciones', 'dueno']),
+      expect.arrayContaining(['empresa.nit', 'sede.ciudad', 'dueno']),
     );
     expect(JSON.stringify(respuesta.body)).not.toContain('<b>');
     expect(JSON.stringify(respuesta.body)).not.toContain('<img');

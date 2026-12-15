@@ -409,17 +409,11 @@
                       "ciudad": {
                         "type": "string",
                         "maxLength": 80
-                      },
-                      "habitaciones": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 5000
                       }
                     },
                     "required": [
                       "nombre",
-                      "ciudad",
-                      "habitaciones"
+                      "ciudad"
                     ],
                     "additionalProperties": false
                   },

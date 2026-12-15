@@ -9,7 +9,6 @@ const CAMPO_POR_CODIGO: Readonly<Record<ErrorRegistro['codigo'], string>> = {
   'empresa.razon_social_invalida': 'empresa.razonSocial',
   'sede.nombre_invalido': 'sede.nombre',
   'sede.ciudad_invalida': 'sede.ciudad',
-  'sede.habitaciones_invalidas': 'sede.habitaciones',
   'nombre.invalido': 'dueno.nombre',
   'correo.invalido': 'dueno.correo',
   'contrasena.corta': 'dueno.contrasena',

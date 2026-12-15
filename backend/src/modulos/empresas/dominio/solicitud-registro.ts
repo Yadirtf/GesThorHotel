@@ -13,7 +13,6 @@ export type ErrorSolicitud = ErrorDominio<
   | 'empresa.razon_social_invalida'
   | 'sede.nombre_invalido'
   | 'sede.ciudad_invalida'
-  | 'sede.habitaciones_invalidas'
 >;
 
 export interface DatosEmpresaYSede {
@@ -21,7 +20,6 @@ export interface DatosEmpresaYSede {
   readonly razonSocial: string;
   readonly nombreSede: string;
   readonly ciudad: string;
-  readonly habitaciones: number;
 }
 
 /** Empresa y primera sede ya validadas: lo que se guarda. */
@@ -30,10 +28,7 @@ export interface EmpresaYSede {
   readonly razonSocial: string;
   readonly nombreSede: string;
   readonly ciudad: string;
-  readonly habitaciones: number;
 }
-
-export const MAXIMO_HABITACIONES_SEDE = 5000;
 
 /** Valida la empresa y su primera sede. Los textos se guardan con espacios colapsados. */
 export function validarEmpresaYSede(
@@ -56,17 +51,7 @@ export function validarEmpresaYSede(
   const ciudad = colapsar(datos.ciudad);
   if (!enRango(ciudad, 2, 80))
     return fallo(error('sede.ciudad_invalida', 'Escribe la ciudad o municipio'));
-  const { habitaciones } = datos;
-  if (
-    !Number.isSafeInteger(habitaciones) ||
-    habitaciones < 1 ||
-    habitaciones > MAXIMO_HABITACIONES_SEDE
-  ) {
-    return fallo(
-      error('sede.habitaciones_invalidas', 'Escribe cuántas habitaciones tiene (de 1 a 5.000)'),
-    );
-  }
-  return exito({ nit: nit.valor, razonSocial, nombreSede, ciudad, habitaciones });
+  return exito({ nit: nit.valor, razonSocial, nombreSede, ciudad });
 }
 
 const colapsar = (texto: string): string => texto.trim().replace(/\s+/g, ' ');

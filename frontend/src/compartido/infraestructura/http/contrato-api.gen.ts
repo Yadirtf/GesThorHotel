@@ -504,7 +504,6 @@ export interface operations {
                     sede: {
                         nombre: string;
                         ciudad: string;
-                        habitaciones: number;
                     };
                     dueno: {
                         nombre: string;

@@ -16,7 +16,6 @@ const solicitud: SolicitudRegistro = {
     razonSocial: '  Hotel   Las Palmas SAS ',
     nombreSede: 'Las Palmas',
     ciudad: 'Santa Marta',
-    habitaciones: 24,
   },
   dueno: { correo: 'ana@hotel.co', nombre: 'Ana', contrasena: 'una frase segura' },
   verificacion: { token: 'humano', ip: '203.0.113.7' },
@@ -58,9 +57,6 @@ describe('validarEmpresaYSede', () => {
     expect(con({ razonSocial: ' x ' })).toBe('empresa.razon_social_invalida');
     expect(con({ nombreSede: '' })).toBe('sede.nombre_invalido');
     expect(con({ ciudad: 'y' })).toBe('sede.ciudad_invalida');
-    expect(con({ habitaciones: 0 })).toBe('sede.habitaciones_invalidas');
-    expect(con({ habitaciones: 5001 })).toBe('sede.habitaciones_invalidas');
-    expect(con({ habitaciones: 2.5 })).toBe('sede.habitaciones_invalidas');
   });
 });
 
