@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { Configuracion } from './configuracion';
 import { esquemaEntorno } from './esquema-entorno';
 
@@ -28,6 +29,11 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     secretosBorde: [entorno.SECRETO_BORDE, entorno.SECRETO_BORDE_ANTERIOR].filter(
       (secreto): secreto is string => secreto !== undefined,
     ),
+    llavesSesion: [
+      entorno.CLAVE_SESION ??
+        (entorno.NODE_ENV === 'production' ? undefined : randomBytes(32).toString('hex')),
+      entorno.CLAVE_SESION_ANTERIOR,
+    ].filter((llave): llave is string => llave !== undefined),
     registroAbierto:
       (entorno.REGISTRO_ABIERTO ?? (entorno.NODE_ENV === 'production' ? 'no' : 'si')) === 'si',
     dsnSentry: entorno.SENTRY_DSN,

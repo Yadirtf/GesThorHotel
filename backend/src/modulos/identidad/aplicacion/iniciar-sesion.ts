@@ -1,0 +1,96 @@
+import { type Resultado, exito, fallo } from '@gesthor/dominio';
+import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import type { TokenAcceso } from '../dominio/acceso';
+import { leerCorreo } from '../dominio/correo';
+import { bloqueoVigente, registrarFallo } from '../dominio/freno-acceso';
+import { type ErrorSesion, erroresSesion } from './errores-sesion';
+import type { RepositorioCredenciales } from './puertos/credenciales';
+import type { FirmadorTokens } from './puertos/firmador';
+import type { RepositorioFrenos } from './puertos/frenos';
+import type { Hasheador } from './puertos/hasheador';
+import type { GeneradorSecretos } from './puertos/secretos';
+import type { RepositorioSesiones } from './puertos/sesiones';
+
+export interface SolicitudInicio {
+  readonly correo: string;
+  readonly contrasena: string;
+  readonly empresaId: string | null;
+  readonly ip: string;
+  readonly agente: string;
+}
+
+/** Sesión recién abierta: el token va en la respuesta y el refresh en la cookie. */
+export interface SesionIniciada {
+  readonly acceso: TokenAcceso;
+  readonly refresh: string;
+}
+
+export interface DependenciasInicio {
+  readonly credenciales: RepositorioCredenciales;
+  readonly hasheador: Hasheador;
+  readonly frenos: RepositorioFrenos;
+  readonly sesiones: RepositorioSesiones;
+  readonly firmador: FirmadorTokens | null;
+  readonly secretos: GeneradorSecretos;
+  readonly reloj: Reloj;
+}
+
+/**
+ * Inicia sesión con correo y contraseña (ADR-0012). El correo que no existe cuesta lo mismo que una contraseña
+ * equivocada y da el mismo error; el freno por correo e IP corre antes de calcular nada.
+ */
+export class IniciarSesion {
+  constructor(private readonly d: DependenciasInicio) {}
+
+  async ejecutar(solicitud: SolicitudInicio): Promise<Resultado<SesionIniciada, ErrorSesion>> {
+    const { firmador } = this.d;
+    if (firmador === null) return fallo(erroresSesion.noConfigurada());
+    const ahora = this.d.reloj.ahora();
+    const correo = solicitud.correo.trim().toLowerCase().slice(0, 254);
+    const freno = await this.d.frenos.leer(correo, solicitud.ip);
+    const bloqueo = bloqueoVigente(freno, ahora);
+    if (bloqueo) return fallo(erroresSesion.bloqueada(segundosHasta(bloqueo, ahora)));
+
+    const credencial = leerCorreo(correo).ok ? await this.d.credenciales.leer(correo) : null;
+    const valida = credencial
+      ? await this.d.hasheador.verificar(credencial.hash, solicitud.contrasena)
+      : await this.d.hasheador.compararSinCuenta(solicitud.contrasena).then(() => false);
+    if (!credencial || !valida) {
+      const nuevo = registrarFallo(freno, ahora);
+      await this.d.frenos.guardar(correo, solicitud.ip, nuevo);
+      return fallo(
+        nuevo.bloqueadoHasta
+          ? erroresSesion.bloqueada(segundosHasta(nuevo.bloqueadoHasta, ahora))
+          : erroresSesion.credencialesInvalidas(),
+      );
+    }
+    if (freno) await this.d.frenos.limpiar(correo, solicitud.ip);
+    if (credencial.estado === 'suspendida') return fallo(erroresSesion.sinAcceso());
+
+    const refresh = this.d.secretos.refresh();
+    const abierta = await this.d.sesiones.abrir({
+      cuentaId: credencial.cuentaId,
+      empresaId: solicitud.empresaId,
+      refresh,
+      ip: solicitud.ip,
+      agente: solicitud.agente,
+    });
+    if (!abierta.ok) {
+      return fallo(
+        abierta.error === 'elegir-empresa'
+          ? erroresSesion.elegirEmpresa()
+          : erroresSesion.sinAcceso(),
+      );
+    }
+    const acceso = await firmador.firmar({
+      cuentaId: credencial.cuentaId,
+      empresaId: abierta.valor.empresaId,
+      sesionId: abierta.valor.sesionId,
+      metodo: 'pwd',
+    });
+    return exito({ acceso, refresh });
+  }
+}
+
+const segundosHasta = (hasta: Date, ahora: Date): number =>
+  Math.max(1, Math.ceil((hasta.getTime() - ahora.getTime()) / 1000));

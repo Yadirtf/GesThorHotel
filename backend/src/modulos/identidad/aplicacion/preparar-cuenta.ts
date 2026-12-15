@@ -15,7 +15,7 @@ export type ErrorCuenta = ErrorCorreo | ErrorContrasena | ErrorNombre;
 
 /** Valida correo, nombre y contraseña, y deja la contraseña en hash. No guarda nada: eso es del registro. */
 export class PrepararCuenta {
-  constructor(private readonly hasheador: Hasheador) {}
+  constructor(private readonly hasheador: Pick<Hasheador, 'hashear'>) {}
 
   async ejecutar(datos: DatosCuenta): Promise<Resultado<CuentaNueva, ErrorCuenta>> {
     const correo = leerCorreo(datos.correo);

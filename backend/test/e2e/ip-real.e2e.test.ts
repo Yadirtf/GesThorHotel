@@ -29,6 +29,7 @@ const configuracion: Configuracion = {
   secretosBorde: [],
   dsnSentry: undefined,
   registroAbierto: false,
+  llavesSesion: [],
 };
 
 type Servidor = Parameters<typeof request>[0];

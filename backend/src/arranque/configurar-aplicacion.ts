@@ -22,13 +22,21 @@ export function configurarAplicacion(
   app.use(crearMiddlewareContexto(app.get(VigilarTasaErrores))); // primero: id de petición y contexto de logs
   app.use(helmet()); // antes del parser, para que también los 400 y 413 lleven cabeceras
   express.useBodyParser('json', { limit: LIMITE_CUERPO });
-  // Sin credentials hasta que exista la historia de sesión con cookies.
+  // Con credentials para la cookie de sesión (#59): solo los orígenes exactos de la app, nunca '*'.
   app.enableCors({
     origin: [...configuracion.origenesCors],
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     maxAge: 600,
-    exposedHeaders: ['X-Request-Id'],
-    allowedHeaders: ['Content-Type', 'Accept', 'X-Request-Id'],
+    exposedHeaders: ['X-Request-Id', 'Retry-After'],
+    allowedHeaders: [
+      'Content-Type',
+      'Accept',
+      'X-Request-Id',
+      'Authorization',
+      'X-Gesthor-Csrf',
+      'X-Gesthor-Sede',
+    ],
   });
   configurarRutas(app);
   app.enableShutdownHooks();

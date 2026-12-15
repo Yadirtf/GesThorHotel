@@ -23,6 +23,7 @@ const configuracion: Configuracion = {
   secretosBorde: [],
   dsnSentry: undefined,
   registroAbierto: false,
+  llavesSesion: [],
   proxyDelante: 'render',
 };
 

@@ -12,10 +12,17 @@ const admin = conectarBasePrueba();
 afterAll(() => admin.pool.end());
 
 const DEFINER_PERMITIDAS = [
+  'plataforma.abrir_sesion:gesthor_identidad',
+  'plataforma.cerrar_sesion:gesthor_identidad',
   'plataforma.crear_cuenta:gesthor_identidad',
   'plataforma.exigir_pertenencia:gesthor_identidad',
+  'plataforma.leer_credencial:gesthor_identidad',
+  'plataforma.mi_cuenta:gesthor_identidad',
   'plataforma.registrar_pertenencia:gesthor_identidad',
   'plataforma.reservar_nit:gesthor_identidad',
+  'plataforma.rotar_sesion:gesthor_identidad',
+  'plataforma.sesion_vigente:gesthor_identidad',
+  'plataforma.sincronizar_pertenencia:gesthor_identidad',
 ];
 
 describe('funciones SECURITY DEFINER y gesthor_identidad', () => {

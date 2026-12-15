@@ -20,6 +20,22 @@ module.exports = [
     to: { path: 'node_modules/@node-rs/argon2' },
   },
   {
+    name: 'jose-solo-en-identidad',
+    comment:
+      'jose firma y verifica los tokens de sesión: solo en identidad/infraestructura/, detrás del puerto FirmadorTokens (ADR-0012).',
+    severity: 'error',
+    from: { pathNot: ['^src/modulos/identidad/infraestructura/'] },
+    to: { path: 'node_modules/jose/' },
+  },
+  {
+    name: 'ejecutor-identidad-solo-en-identidad',
+    comment:
+      'El ejecutor de identidad fija la cuenta sin sede: solo lo usan base-datos/ y el módulo de identidad (ADR-0012).',
+    severity: 'error',
+    from: { pathNot: ['^src/compartido/infraestructura/base-datos/', '^src/modulos/identidad/'] },
+    to: { path: '^src/compartido/infraestructura/base-datos/ejecutor-identidad\\.ts$' },
+  },
+  {
     name: 'colas-solo-en-eventos',
     comment:
       'BullMQ y Redis solo se usan en infraestructura/eventos/, detrás del puerto ColaEventos (ADR-0009): los módulos publican eventos con registrarEventos, nunca encolan directo.',

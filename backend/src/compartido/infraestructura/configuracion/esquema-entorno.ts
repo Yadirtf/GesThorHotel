@@ -18,6 +18,13 @@ const secretoBorde = z
   .optional()
   .or(z.literal('').transform(() => undefined));
 
+/** Semilla Ed25519 de la firma de sesiones (ADR-0012): 32 bytes en hexadecimal; vacío = sin llave. */
+const semillaSesion = z
+  .string()
+  .regex(/^[0-9a-f]{64}$/i, 'Debe ser una semilla Ed25519 de 64 caracteres hexadecimales')
+  .optional()
+  .or(z.literal('').transform(() => undefined));
+
 const urlPostgres = z
   .url({ protocol: /^postgres(ql)?$/ })
   .optional()
@@ -45,6 +52,9 @@ export const esquemaEntorno = z
     // Firma HMAC de las peticiones de los Workers de borde. El anterior solo existe durante una rotación.
     SECRETO_BORDE: secretoBorde,
     SECRETO_BORDE_ANTERIOR: secretoBorde,
+    // Firma de los tokens de sesión (#59). El despliegue la crea en Render; la anterior, solo al rotarla.
+    CLAVE_SESION: semillaSesion,
+    CLAVE_SESION_ANTERIOR: semillaSesion,
     // Registro público de hoteles (#58). Por defecto: cerrado en producción y abierto en lo demás.
     REGISTRO_ABIERTO: z.enum(['si', 'no']).optional(),
     SENTRY_DSN: z

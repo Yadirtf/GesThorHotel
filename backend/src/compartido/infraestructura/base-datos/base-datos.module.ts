@@ -9,6 +9,7 @@ import {
 } from './conexion-base-datos';
 import { crearConexion } from './crear-conexion';
 import { ejecutarEnEmpresa } from './ejecutar-en-empresa';
+import { crearEjecutorIdentidad, EJECUTOR_IDENTIDAD } from './ejecutor-identidad';
 import { crearEjecutorPlataforma } from './crear-ejecutor-plataforma';
 import { EJECUTOR_PLATAFORMA } from './ejecutor-plataforma';
 import { VerificacionRol } from './verificacion-rol';
@@ -64,6 +65,12 @@ const registrarErrorInactivo = (error: Error): void =>
         },
     },
     {
+      provide: EJECUTOR_IDENTIDAD,
+      inject: [CONEXION_BASE_DATOS],
+      useFactory: (conexion: ConexionBaseDatos | null) =>
+        conexion ? crearEjecutorIdentidad(conexion) : null,
+    },
+    {
       provide: COMPROBAR_BASE_DATOS,
       inject: [CONEXION_BASE_DATOS],
       useFactory: (conexion: ConexionBaseDatos | null): ComprobarBaseDatos =>
@@ -72,6 +79,6 @@ const registrarErrorInactivo = (error: Error): void =>
     CierreBaseDatos,
     VerificacionRol,
   ],
-  exports: [EJECUTOR_EMPRESA, EJECUTOR_PLATAFORMA, COMPROBAR_BASE_DATOS],
+  exports: [EJECUTOR_EMPRESA, EJECUTOR_IDENTIDAD, EJECUTOR_PLATAFORMA, COMPROBAR_BASE_DATOS],
 })
 export class BaseDatosModule {}
