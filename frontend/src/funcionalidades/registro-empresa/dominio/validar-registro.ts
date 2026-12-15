@@ -1,3 +1,4 @@
+import { nombreLugar } from '@/compartido/dominio/divipola/divipola';
 import { exito, fallo, Nit, type Resultado } from '@gesthor/dominio';
 
 import {
@@ -37,7 +38,13 @@ const REGLAS: Readonly<Record<CampoRegistro, Regla>> = {
     enRango(valor, 2, 120)
       ? undefined
       : 'Escribe el nombre con el que tus huéspedes conocen el hotel',
-  'sede.ciudad': (valor) => (enRango(valor, 2, 80) ? undefined : 'Escribe la ciudad o municipio'),
+  'sede.departamento': (valor) => (valor === '' ? 'Elige el departamento' : undefined),
+  // Sin departamento la ciudad aún no se puede elegir: ese error ya lo da el departamento.
+  'sede.ciudad': (valor, valores) =>
+    valores['sede.departamento'] !== '' &&
+    nombreLugar(valores['sede.departamento'], valor) === undefined
+      ? 'Elige la ciudad o municipio'
+      : undefined,
   'sede.habitaciones': (valor) => {
     const habitaciones = leerHabitaciones(valor);
     return habitaciones === undefined
@@ -93,7 +100,7 @@ export function validarRegistro(
     },
     sede: {
       nombre: colapsar(valores['sede.nombre']),
-      ciudad: colapsar(valores['sede.ciudad']),
+      ciudad: nombreLugar(valores['sede.departamento'], valores['sede.ciudad']) ?? '',
       habitaciones: leerHabitaciones(valores['sede.habitaciones']) ?? 0,
     },
     dueno: {

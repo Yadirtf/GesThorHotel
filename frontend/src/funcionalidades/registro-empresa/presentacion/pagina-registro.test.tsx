@@ -25,12 +25,14 @@ function renderizar(registrar: RegistrarEmpresa) {
 }
 
 const campo = (nombre: RegExp | string) => screen.getByRole('textbox', { name: nombre });
+const lista = (nombre: RegExp) => screen.getByRole('combobox', { name: nombre });
 
 async function llenarTodo(usuario: ReturnType<typeof userEvent.setup>) {
   await usuario.type(campo(/NIT de la empresa/), '800197268');
   await usuario.type(campo(/Razón social/), 'Hotel Prueba S.A.S.');
   await usuario.type(campo(/Nombre del hotel/), 'Hotel Prueba');
-  await usuario.type(campo(/Ciudad o municipio/), 'Medellín');
+  await usuario.selectOptions(lista(/Departamento/), 'Putumayo');
+  await usuario.selectOptions(lista(/Ciudad o municipio/), 'Villagarzón');
   await usuario.type(campo(/Habitaciones/), '12');
   await usuario.type(campo(/Tu nombre/), 'Ana Gómez');
   await usuario.type(campo(/Correo/), 'ana@hotel.co');
@@ -66,6 +68,30 @@ describe('PaginaRegistro', () => {
     await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
     await usuario.click(screen.getByRole('button', { name: 'Escribe tu nombre completo' }));
     expect(campo(/Tu nombre/)).toHaveFocus();
+  });
+
+  it('la ciudad se elige de la lista del departamento y se vacía al cambiarlo', async () => {
+    const { usuario } = renderizar(vi.fn());
+    const ciudad = lista(/Ciudad o municipio/);
+    expect(ciudad).toBeDisabled();
+
+    await usuario.selectOptions(lista(/Departamento/), 'Putumayo');
+    expect(ciudad).toBeEnabled();
+    expect(screen.getByRole('option', { name: 'Villagarzón' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Medellín' })).not.toBeInTheDocument();
+    await usuario.selectOptions(ciudad, 'Villagarzón');
+    expect(ciudad).toHaveValue('86885');
+
+    await usuario.selectOptions(lista(/Departamento/), 'Antioquia');
+    expect(ciudad).toHaveValue('');
+    expect(ciudad).toHaveAccessibleDescription('Ahora elige la ciudad de Antioquia.');
+    expect(screen.getByRole('option', { name: 'Medellín' })).toBeInTheDocument();
+  });
+
+  it('Bogotá, que tiene una sola ciudad, la deja elegida', async () => {
+    const { usuario } = renderizar(vi.fn());
+    await usuario.selectOptions(lista(/Departamento/), 'Bogotá, D.C.');
+    expect(lista(/Ciudad o municipio/)).toHaveValue('11001');
   });
 
   it('registra y confirma con el correo para entrar', async () => {
