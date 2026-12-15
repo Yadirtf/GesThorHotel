@@ -1,0 +1,7 @@
+# Configuración de gitleaks: las reglas por defecto, más lo que se sabe que no es un secreto.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Contraseñas comunes PÚBLICAS que el registro rechaza (#153), no credenciales"
+paths = ['''backend/src/modulos/identidad/dominio/datos/contrasenas-filtradas\.json''']
