@@ -68,6 +68,11 @@ A y II.
   habitaciones desde el inventario de cada sede en cada ciclo (nunca las que declara el cliente), usa la
   versión contratada y fija el monto que va a Wompi. Al llegar el webhook se comparan monto en centavos,
   moneda y referencia antes de otorgar nada.
+- **Dónde vive el número de habitaciones (#160).** La sede no lo guarda: el registro no lo pide. Hay tres
+  datos distintos y cada uno tiene su dueño: las habitaciones **declaradas** para cotizar van en la orden
+  de alta de cada sede (#75), junto a la versión del catálogo; las **reales** son las filas activas de la
+  tabla de habitaciones de la sede (#65, #78), y se cuentan, nunca se copian en un contador; las
+  **facturadas** las fija cada ciclo de cobro al contar el inventario y quedan en el cargo, que no se edita.
 - El IVA es una tasa de cada versión del catálogo (`Porcentaje`). Se calcula una vez sobre el subtotal y se
   redondea a pesos con redondeo comercial.
 - **La tasa de IVA no está confirmada.** La DIAN trata la computación en la nube, incluido el modelo SaaS,

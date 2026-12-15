@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { VALORES_VACIOS, type ValoresRegistro } from './formulario-registro';
-import { leerHabitaciones, validarCampo, validarRegistro } from './validar-registro';
+import { validarCampo, validarRegistro } from './validar-registro';
 import { verNit } from './vista-nit';
 
 const VALORES_VALIDOS: ValoresRegistro = {
@@ -10,28 +10,27 @@ const VALORES_VALIDOS: ValoresRegistro = {
   'sede.nombre': 'Hotel Prueba',
   'sede.departamento': '05',
   'sede.ciudad': '05001',
-  'sede.habitaciones': ' 12 ',
   'dueno.nombre': 'Ana Gómez',
   'dueno.correo': ' Ana@Hotel.CO ',
   'dueno.contrasena': 'una frase larga y mía',
 };
 
 describe('validarRegistro', () => {
-  it('entrega la solicitud con textos colapsados, correo en minúsculas y habitaciones como entero', () => {
+  it('entrega la solicitud con textos colapsados, correo en minúsculas y lugar por su nombre', () => {
     expect(validarRegistro(VALORES_VALIDOS)).toEqual({
       ok: true,
       valor: {
         empresa: { nit: '800.197.268-4', razonSocial: 'Hotel Prueba S.A.S.' },
-        sede: { nombre: 'Hotel Prueba', ciudad: 'Medellín, Antioquia', habitaciones: 12 },
+        sede: { nombre: 'Hotel Prueba', ciudad: 'Medellín, Antioquia' },
         dueno: { nombre: 'Ana Gómez', correo: 'ana@hotel.co', contrasena: 'una frase larga y mía' },
       },
     });
   });
 
-  it('con el formulario vacío marca ocho campos: la ciudad espera al departamento', () => {
+  it('con el formulario vacío marca siete campos: la ciudad espera al departamento', () => {
     const resultado = validarRegistro(VALORES_VACIOS);
     expect(resultado.ok).toBe(false);
-    if (!resultado.ok) expect(Object.keys(resultado.error)).toHaveLength(8);
+    if (!resultado.ok) expect(Object.keys(resultado.error)).toHaveLength(7);
   });
 
   it('nunca recorta la contraseña: los espacios cuentan', () => {
@@ -53,7 +52,6 @@ describe('validarCampo', () => {
     ['sede.ciudad', '', 'Elige la ciudad o municipio'],
     ['sede.ciudad', '86885', 'Elige la ciudad o municipio'],
     ['sede.ciudad', 'Medellín', 'Elige la ciudad o municipio'],
-    ['sede.habitaciones', '0', 'Escribe cuántas habitaciones tiene (de 1 a 5.000)'],
     ['dueno.nombre', 'A', 'Escribe tu nombre completo'],
     [
       'dueno.correo',
@@ -81,20 +79,6 @@ describe('validarCampo', () => {
     expect(validarCampo('dueno.contrasena', valores)).toBe(
       'La contraseña no puede contener tu correo',
     );
-  });
-});
-
-describe('leerHabitaciones', () => {
-  it.each([
-    ['1', 1],
-    ['5000', 5000],
-    ['5001', undefined],
-    ['12.5', undefined],
-    ['1e3', undefined],
-    ['-3', undefined],
-    ['', undefined],
-  ])('"%s" → %s', (texto, esperado) => {
-    expect(leerHabitaciones(texto)).toBe(esperado);
   });
 });
 

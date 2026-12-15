@@ -13,10 +13,8 @@ import {
 // sigue siendo la autoridad: también rechaza contraseñas comunes, que aquí no se revisan.
 export const MINIMO_CONTRASENA = 10;
 export const MAXIMO_CONTRASENA = 128;
-export const MAXIMO_HABITACIONES = 5000;
 // Solo ASCII visible, como la API: sin tildes ni eñes (evita correos que se confunden entre sí).
 const CORREO = /^[!-?A-~]+@[!-?A-~]+\.[!-?A-~]+$/;
-const ENTERO = /^\d{1,4}$/;
 
 const colapsar = (texto: string): string => texto.trim().replace(/\s+/g, ' ');
 /** Largo en puntos de código, igual que la API: una tilde o una eñe cuentan como uno. */
@@ -45,12 +43,6 @@ const REGLAS: Readonly<Record<CampoRegistro, Regla>> = {
     nombreLugar(valores['sede.departamento'], valor) === undefined
       ? 'Elige la ciudad o municipio'
       : undefined,
-  'sede.habitaciones': (valor) => {
-    const habitaciones = leerHabitaciones(valor);
-    return habitaciones === undefined
-      ? `Escribe cuántas habitaciones tiene (de 1 a ${MAXIMO_HABITACIONES.toLocaleString('es-CO')})`
-      : undefined;
-  },
   'dueno.nombre': (valor) => (enRango(valor, 2, 120) ? undefined : 'Escribe tu nombre completo'),
   'dueno.correo': (valor) =>
     CORREO.test(valor.trim()) && valor.trim().length <= 254
@@ -69,14 +61,6 @@ function validarContrasena(valor: string, valores: ValoresRegistro): string | un
     normalizada === correo ||
     (usuario.length >= MINIMO_CONTRASENA && normalizada.includes(usuario));
   return contieneCorreo ? 'La contraseña no puede contener tu correo' : undefined;
-}
-
-/** Número de habitaciones, o `undefined` si no es un entero entre 1 y el máximo. */
-export function leerHabitaciones(valor: string): number | undefined {
-  const limpio = valor.trim();
-  if (!ENTERO.test(limpio)) return undefined;
-  const numero = Number(limpio);
-  return numero >= 1 && numero <= MAXIMO_HABITACIONES ? numero : undefined;
 }
 
 export function validarCampo(campo: CampoRegistro, valores: ValoresRegistro): string | undefined {
@@ -101,7 +85,6 @@ export function validarRegistro(
     sede: {
       nombre: colapsar(valores['sede.nombre']),
       ciudad: nombreLugar(valores['sede.departamento'], valores['sede.ciudad']) ?? '',
-      habitaciones: leerHabitaciones(valores['sede.habitaciones']) ?? 0,
     },
     dueno: {
       nombre: colapsar(valores['dueno.nombre']),

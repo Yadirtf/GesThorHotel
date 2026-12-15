@@ -10,7 +10,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   {
     tabla: 'sedes',
     conSede: false,
-    columnas: { nombre: 'Sede de prueba', ciudad: 'Santa Marta', habitaciones: 12 },
+    columnas: { nombre: 'Sede de prueba', ciudad: 'Santa Marta' },
     columnaEditable: 'nombre',
     sinBorrar: true,
   },

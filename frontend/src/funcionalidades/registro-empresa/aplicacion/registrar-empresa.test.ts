@@ -12,7 +12,6 @@ const VALORES_VALIDOS: ValoresRegistro = {
   'sede.nombre': 'Hotel Prueba',
   'sede.departamento': '05',
   'sede.ciudad': '05001',
-  'sede.habitaciones': '12',
   'dueno.nombre': 'Ana Gómez',
   'dueno.correo': 'Ana@Hotel.co',
   'dueno.contrasena': 'una frase larga y mía',
