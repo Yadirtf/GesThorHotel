@@ -16,7 +16,10 @@ const verificar = (fila: unknown, entorno: Configuracion['entorno'], falla = fal
 describe('VerificacionRolSesion', () => {
   it('arranca con gesthor_sesion sin privilegios', async () => {
     await expect(
-      verificar({ rol: 'gesthor_sesion', saltaRls: false }, 'production'),
+      verificar(
+        { rol: 'gesthor_sesion', usuario: 'gesthor_sesion', saltaRls: false },
+        'production',
+      ),
     ).resolves.toBeUndefined();
   });
 
@@ -25,16 +28,21 @@ describe('VerificacionRolSesion', () => {
       'gesthor_sesion',
     );
     await expect(
-      verificar({ rol: 'gesthor_sesion', saltaRls: true }, 'production'),
+      verificar({ rol: 'gesthor_sesion', usuario: 'gesthor_sesion', saltaRls: true }, 'production'),
     ).rejects.toThrow('DATABASE_URL_SESION');
     await expect(verificar(undefined, 'production')).rejects.toThrow('DATABASE_URL_SESION');
+    // SET ROLE gesthor_sesion desde un usuario privilegiado no cuela: RESET ROLE le devolvería todo.
+    await expect(
+      verificar({ rol: 'gesthor_sesion', usuario: 'neondb_owner', saltaRls: false }, 'production'),
+    ).rejects.toThrow('DATABASE_URL_SESION');
+    await expect(verificar(null, 'production', true)).rejects.toThrow('No se pudo verificar');
   });
 
-  it('fuera de producción solo avisa; sin conexión o si la base no responde, no bloquea', async () => {
+  it('fuera de producción solo avisa; sin conexión configurada no verifica nada', async () => {
     await expect(
       verificar({ rol: 'postgres', saltaRls: true }, 'development'),
     ).resolves.toBeUndefined();
-    await expect(verificar(null, 'production', true)).resolves.toBeUndefined();
+    await expect(verificar(null, 'development', true)).resolves.toBeUndefined();
     await expect(
       new VerificacionRolSesion(null, config('production')).onApplicationBootstrap(),
     ).resolves.toBeUndefined();
