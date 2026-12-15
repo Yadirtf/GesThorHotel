@@ -8,6 +8,8 @@ export type ErrorRegistro =
   | { readonly tipo: 'campos'; readonly campos: ErroresCampos }
   | { readonly tipo: 'cerrado' }
   | { readonly tipo: 'demasiados-intentos' }
+  | { readonly tipo: 'verificacion' }
+  | { readonly tipo: 'saturado' }
   | { readonly tipo: 'sin-conexion' }
   | { readonly tipo: 'inesperado' };
 

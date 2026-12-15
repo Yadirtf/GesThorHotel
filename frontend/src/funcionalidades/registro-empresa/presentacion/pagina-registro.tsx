@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
+import { CasillaReto } from '@/compartido/ui/casilla-reto';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { RegistroCreado } from '../dominio/error-registro';
@@ -8,6 +9,7 @@ import { AvisoServicio } from './aviso-servicio';
 import { RegistroExitoso } from './registro-exitoso';
 import { ResumenErrores } from './resumen-errores';
 import { SeccionCuenta, SeccionHotel } from './secciones-registro';
+import { TEXTO_FALTA_RETO } from './textos-registro';
 import { useFormularioRegistro } from './use-formulario-registro';
 
 export interface PropiedadesPaginaRegistro {
@@ -17,7 +19,8 @@ export interface PropiedadesPaginaRegistro {
 
 /** Registro de un hotel nuevo: empresa, primera sede y cuenta del dueño en un solo paso. */
 export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro) {
-  const { formulario, enlazar, errores, intentoEnviar, enviar, mutacion } = useFormularioRegistro();
+  const { formulario, enlazar, errores, intentoEnviar, enviar, mutacion, reto } =
+    useFormularioRegistro();
   const resultado = mutacion.data;
 
   if (resultado?.ok) {
@@ -50,6 +53,15 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
         <form ref={formulario} noValidate onSubmit={enviar} className="space-y-10">
           <SeccionHotel enlazar={enlazar} />
           <SeccionCuenta enlazar={enlazar} />
+          {reto.reto ? (
+            <CasillaReto
+              key={reto.clave}
+              reto={reto.reto}
+              accion="registro"
+              alCambiar={reto.alCambiar}
+              error={intentoEnviar && !reto.listo ? TEXTO_FALTA_RETO : undefined}
+            />
+          ) : null}
           <Boton type="submit" className="w-full sm:w-auto" aria-disabled={mutacion.isPending}>
             {mutacion.isPending ? 'Registrando tu hotel…' : 'Registrar mi hotel'}
           </Boton>

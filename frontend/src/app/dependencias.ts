@@ -3,6 +3,7 @@ import { mapearResultado, type Resultado } from '@gesthor/dominio';
 import { leerEntorno } from '@/compartido/infraestructura/configuracion/entorno';
 import { crearClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
+import { crearRetoTurnstile } from '@/compartido/infraestructura/verificacion/reto-turnstile';
 
 import { componerProveedores } from './composicion/componer-proveedores';
 
@@ -22,6 +23,7 @@ export function crearDependencias(
         tokenAcceso: () => tokenAcceso.leer(),
       }),
       tokenAcceso,
+      retoHumano: crearRetoTurnstile(entorno.sitioTurnstile),
     });
   });
 }

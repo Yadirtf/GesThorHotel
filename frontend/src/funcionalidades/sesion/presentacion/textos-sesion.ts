@@ -25,6 +25,17 @@ export function avisoEntrada(error: ErrorSesion): TextoAviso {
         titulo: 'Tu cuenta está en varios hoteles',
         detalle: 'Muy pronto podrás elegir aquí con cuál entrar. Mientras tanto, escríbenos.',
       };
+    case 'verificacion':
+      return {
+        titulo: 'Confirma que no eres un robot',
+        detalle:
+          'Hubo muchos intentos con este correo. Resuelve la verificación de abajo y vuelve a entrar.',
+      };
+    case 'saturado':
+      return {
+        titulo: 'Hay mucha gente entrando ahora mismo',
+        detalle: 'Espera unos segundos y vuelve a intentar. Lo que escribiste sigue aquí.',
+      };
     case 'no-disponible':
       return {
         titulo: 'El inicio de sesión no está disponible ahora',

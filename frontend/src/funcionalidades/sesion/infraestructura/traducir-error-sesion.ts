@@ -39,6 +39,10 @@ function traducirRespuesta(estado: number, cuerpo: unknown): ErrorSesion {
       return { tipo: 'terminada' };
     case 'sesion.no_configurada':
       return { tipo: 'no-disponible' };
+    case 'sesion.verificacion_requerida':
+      return { tipo: 'verificacion' };
+    case 'servicio.saturado':
+      return { tipo: 'saturado' };
   }
   // El límite general por IP responde 429 sin código propio.
   if (estado === DEMASIADOS_INTENTOS) return { tipo: 'bloqueada', mensaje: MENSAJE_LIMITE };

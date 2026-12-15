@@ -14,6 +14,8 @@ export interface SesionActiva {
 export interface CredencialesEntrada {
   readonly correo: string;
   readonly contrasena: string;
+  /** Token de Turnstile: solo tras pasar el tope de intentos de ese correo (#153). */
+  readonly verificacionHumana?: string;
 }
 
 /**
@@ -26,6 +28,8 @@ export type ErrorSesion =
   | { readonly tipo: 'sin-acceso'; readonly mensaje: string }
   | { readonly tipo: 'elegir-empresa' }
   | { readonly tipo: 'reintentar' }
+  | { readonly tipo: 'verificacion' }
+  | { readonly tipo: 'saturado' }
   | { readonly tipo: 'terminada' }
   | { readonly tipo: 'no-disponible' }
   | { readonly tipo: 'sin-conexion' }

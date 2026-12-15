@@ -25,6 +25,10 @@ export function ayudaContrasena(contrasena: string): string {
   return contrasena === '' ? base : `${base} Te faltan ${faltan}.`;
 }
 
+/** Bajo la casilla de Turnstile si intenta enviar antes de resolverla. */
+export const TEXTO_FALTA_RETO =
+  'Falta la verificación: espera a que termine o márcala para poder registrar tu hotel.';
+
 type ErrorDeServicio = Exclude<ErrorRegistro, { tipo: 'campos' }>;
 
 /** Aviso sobre el formulario cuando el problema no es de un campo. Lo escrito se conserva. */
@@ -39,6 +43,15 @@ export const avisoServicio: Record<
   'demasiados-intentos': {
     titulo: 'Hiciste varios intentos seguidos',
     detalle: 'Por seguridad, espera unos minutos y vuelve a intentarlo. Tus datos siguen aquí.',
+  },
+  verificacion: {
+    titulo: 'Confirma que no eres un robot',
+    detalle:
+      'Resuelve la verificación al final del formulario y vuelve a enviar. Tus datos siguen aquí.',
+  },
+  saturado: {
+    titulo: 'Hay muchos hoteles registrándose ahora mismo',
+    detalle: 'Espera unos segundos y vuelve a intentarlo. Tus datos siguen aquí.',
   },
   'sin-conexion': {
     titulo: 'No pudimos conectarnos',

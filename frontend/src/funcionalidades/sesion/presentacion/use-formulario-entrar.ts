@@ -9,6 +9,7 @@ import {
   type CampoEntrada,
 } from '../dominio/validar-entrada';
 import { useSesion } from './contexto-sesion';
+import { useRetoEntrada } from './use-reto-entrada';
 
 /**
  * Estado del formulario para entrar. El error de un campo aparece al salir de él (si escribió algo) o al
@@ -17,6 +18,7 @@ import { useSesion } from './contexto-sesion';
  */
 export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Perfil) => void) {
   const { entrar } = useSesion();
+  const reto = useRetoEntrada();
   const formulario = useRef<HTMLFormElement>(null);
   const [valores, setValores] = useState<CredencialesEntrada>({
     correo: correoInicial,
@@ -32,6 +34,7 @@ export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Pe
         alEntrar(resultado.valor);
         return;
       }
+      reto.alFallar(resultado.error);
       if (resultado.error.tipo === 'credenciales') {
         setValores((previos) => ({ ...previos, contrasena: '' }));
         setTocados(new Set());
@@ -57,7 +60,11 @@ export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Pe
       );
       return;
     }
-    mutacion.mutate(validado.valor);
+    const verificacionHumana = reto.tokenParaEnviar();
+    if (verificacionHumana === false) return;
+    mutacion.mutate(
+      verificacionHumana ? { ...validado.valor, verificacionHumana } : validado.valor,
+    );
   };
 
   const enlazar = (campo: CampoEntrada) => ({
@@ -72,7 +79,7 @@ export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Pe
     },
   });
 
-  return { formulario, enlazar, enviar, mutacion };
+  return { formulario, enlazar, enviar, mutacion, reto };
 }
 
 export function enfocar(formulario: HTMLFormElement | null, campo: CampoEntrada | undefined) {

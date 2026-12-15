@@ -4,12 +4,14 @@ import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
+import { CasillaReto } from '@/compartido/ui/casilla-reto';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { ErrorSesion, Perfil } from '../dominio/sesion';
 import { useSesion } from './contexto-sesion';
 import { avisoEntrada } from './textos-sesion';
 import { useFormularioEntrar } from './use-formulario-entrar';
+import type { useRetoEntrada } from './use-reto-entrada';
 
 export interface PropiedadesPaginaEntrar {
   /** Correo ya escrito, por ejemplo al llegar desde el registro. */
@@ -23,7 +25,10 @@ export interface PropiedadesPaginaEntrar {
 /** Entrar con correo y contraseña. Pensada para el celular de recepción: dos campos y un botón. */
 export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesPaginaEntrar) {
   const { sesion } = useSesion();
-  const { formulario, enlazar, enviar, mutacion } = useFormularioEntrar(correoInicial, alEntrar);
+  const { formulario, enlazar, enviar, mutacion, reto } = useFormularioEntrar(
+    correoInicial,
+    alEntrar,
+  );
   const error = mutacion.data && !mutacion.data.ok ? mutacion.data.error : null;
   const terminada = sesion.estado === 'anonima' && sesion.terminada;
 
@@ -60,6 +65,7 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
             aria-required
             {...enlazar('contrasena')}
           />
+          <RetoEntrada reto={reto} />
           <Boton type="submit" className="w-full" aria-disabled={mutacion.isPending}>
             {mutacion.isPending ? 'Entrando…' : 'Entrar'}
           </Boton>
@@ -67,6 +73,21 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
       </Tarjeta>
       {pie}
     </div>
+  );
+}
+
+/** La casilla de Turnstile, solo cuando la API la pidió por el tope de intentos de ese correo. */
+function RetoEntrada({ reto }: { readonly reto: ReturnType<typeof useRetoEntrada> }) {
+  const { reto: estado, visible, faltaba } = reto;
+  if (!visible || !estado.reto) return null;
+  return (
+    <CasillaReto
+      key={estado.clave}
+      reto={estado.reto}
+      accion="sesion"
+      alCambiar={estado.alCambiar}
+      error={faltaba ? 'Falta la verificación: espera a que termine o márcala.' : undefined}
+    />
   );
 }
 

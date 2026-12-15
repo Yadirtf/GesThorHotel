@@ -22,16 +22,27 @@ describe('crearServicioRegistroHttp', () => {
   it('hace POST a la ruta del contrato con la solicitud', async () => {
     const enviar = vi.fn().mockResolvedValue(exito({ empresaId: 'e', sedeId: 's' }));
     const cliente = { obtener: vi.fn(), enviar } as unknown as ClienteHttp;
-    await expect(crearServicioRegistroHttp(cliente).registrar(SOLICITUD)).resolves.toEqual(
+    await expect(crearServicioRegistroHttp(cliente).registrar(SOLICITUD, null)).resolves.toEqual(
       exito(undefined),
     );
     expect(enviar).toHaveBeenCalledWith(RUTA_REGISTRO, SOLICITUD, expect.anything());
   });
 
+  it('con el reto resuelto envía su token en verificacionHumana', async () => {
+    const enviar = vi.fn().mockResolvedValue(exito({ empresaId: 'e', sedeId: 's' }));
+    const cliente = { obtener: vi.fn(), enviar } as unknown as ClienteHttp;
+    await crearServicioRegistroHttp(cliente).registrar(SOLICITUD, 'token-1');
+    expect(enviar).toHaveBeenCalledWith(
+      RUTA_REGISTRO,
+      { ...SOLICITUD, verificacionHumana: 'token-1' },
+      expect.anything(),
+    );
+  });
+
   it('traduce el fallo del cliente HTTP', async () => {
     const enviar = vi.fn().mockResolvedValue(fallo({ tipo: 'red' }));
     const cliente = { obtener: vi.fn(), enviar } as unknown as ClienteHttp;
-    await expect(crearServicioRegistroHttp(cliente).registrar(SOLICITUD)).resolves.toEqual(
+    await expect(crearServicioRegistroHttp(cliente).registrar(SOLICITUD, null)).resolves.toEqual(
       fallo({ tipo: 'sin-conexion' }),
     );
   });
@@ -74,5 +85,18 @@ describe('traducirError', () => {
     [{ tipo: 'formato' } as const, 'inesperado'],
   ])('%o → %s', (error, tipo) => {
     expect(traducirError(error).tipo).toBe(tipo);
+  });
+
+  it('reconoce el reto fallido y la instancia saturada', () => {
+    const cuerpo = {
+      estado: 400,
+      mensaje: 'No pudimos confirmar',
+      codigo: 'registro.verificacion_fallida',
+      campos: { verificacionHumana: 'No pudimos confirmar' },
+    };
+    expect(traducirError(respuesta(400, cuerpo))).toEqual({ tipo: 'verificacion' });
+    expect(traducirError(respuesta(503, { estado: 503, mensaje: 'x' }))).toEqual({
+      tipo: 'saturado',
+    });
   });
 });

@@ -157,8 +157,8 @@ A.
   comprueban la contraseña, tampoco la correcta. Los fallos se olvidan 15 minutos después del último fallo o
   del fin del último bloqueo, lo que llegue después. Una prueba compara el freno en SQL con el del dominio. La IPv6 cuenta por su /64, tanto en
   el freno como en el límite por IP (10 intentos por minuto en `POST /sesion`, 30 en `/sesion/renovar`).
-  La clave del freno es el SHA-256 de correo e IP. Queda pendiente un tope suave por correo desde cualquier
-  IP, que pida Turnstile en vez de bloquear (llega con Turnstile, antes de abrir el registro).
+  La clave del freno es el SHA-256 de correo e IP. El tope suave por correo desde cualquier IP llegó con #153
+  (ver abajo).
 - **IP aproximada:** la sesión guarda la IPv4 /24 o la IPv6 /48, no la dirección exacta (Ley 1581).
 - **Iniciar sesión con otra sesión en el navegador** cierra la anterior en el servidor (equipos compartidos).
 - **Llave:** `CLAVE_SESION` es una semilla Ed25519 de 64 hex que el despliegue crea en Render;
@@ -166,6 +166,29 @@ A.
   producción la API genera una al arrancar.
 - **Varias empresas:** si la cuenta pertenece a más de una, iniciar sesión responde 409
   `sesion.elegir_empresa` y la elección llega con `empresaId`. La pantalla para elegir es de #61.
+
+### Precisiones al implementarlo (#153, antes de abrir el registro)
+
+- **Turnstile:** el servidor verifica cada token en `siteverify` de Cloudflare y exige que venga de la acción
+  del formulario (`registro` o `sesion`) y de un host de `ORIGENES_CORS`. Falla cerrado si Cloudflare no
+  responde. El registro lo exige siempre, después de validar la empresa y antes del hash. En producción la
+  API no arranca con `REGISTRO_ABIERTO=si` sin `TURNSTILE_SECRETO`; fuera de producción, sin secreto, no se
+  exige. La app carga el script solo al pintar el reto, y la CSP permite `challenges.cloudflare.com` en
+  `script-src` y `frame-src`.
+- **Tope suave por correo:** `plataforma.topes_correo` cuenta, en un upsert atómico y antes del hash, cada
+  intento con ese correo desde cualquier IP, exista o no la cuenta. Pasados 10, cada intento responde 428
+  `sesion.verificacion_requerida` hasta que traiga un token válido, aunque la contraseña sea la buena. Se
+  olvida una hora después del último intento, y entrar bien descuenta su propio intento. No bloquea: un
+  tercero no puede dejar fuera al dueño. El freno por pareja corre antes y, si bloquea, el intento no cuenta.
+- **Semáforo de Argon2:** a lo sumo 4 cálculos a la vez por instancia (76 MiB), hasta 32 en espera y como
+  mucho 2 s; pasado eso, 503 `servicio.saturado` con `Retry-After`. No se reporta a Sentry.
+- **Purga:** cada minuto mientras haya trabajo y hasta cada hora sin él, en lotes de 1000 con `SKIP LOCKED`,
+  `gesthor_sesion` borra los frenos sin bloqueo olvidados (15 min), los topes sin intentos en una hora y,
+  por `plataforma.purgar_sesiones` (definer de `gesthor_identidad`), las sesiones vencidas o revocadas hace
+  más de 30 días con sus `refresh_usados`. `gesthor_sesion` no tiene `DELETE` sobre las sesiones.
+- **Contraseñas comunes:** las de 10 a 128 caracteres de las 100 000 más usadas según el NCSC (unas 9 100),
+  más las propias en español, en `dominio/datos/contrasenas-filtradas.json`.
+- **Cuentas sin verificar:** vencer a los 7 días necesita primero el correo de confirmación; queda en #156.
 
 ### Excepciones y precisiones a ADR-0005
 

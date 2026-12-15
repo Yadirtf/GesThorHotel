@@ -21,6 +21,7 @@ function renderizarEn(ruta: string, estado?: { correo?: string }) {
       enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     },
     tokenAcceso: crearAlmacenTokenAcceso(),
+    retoHumano: null,
   });
   render(
     <QueryClientProvider

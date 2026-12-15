@@ -8,8 +8,9 @@ import { ProveedorSesion } from './presentacion/contexto-sesion';
 
 export const funcionalidad = definirFuncionalidad({
   nombre: 'sesion',
-  fabrica: ({ clienteHttp, tokenAcceso }) => ({
+  fabrica: ({ clienteHttp, tokenAcceso, retoHumano }) => ({
     casos: crearCasosSesion(crearServicioSesionHttp(clienteHttp, tokenAcceso)),
+    retoHumano,
   }),
   Proveedor: ProveedorSesion,
 });

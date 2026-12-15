@@ -1,20 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import { exito, fallo } from '@gesthor/dominio';
 
+import type { EventosReto, RetoHumano } from '@/compartido/dominio/reto-humano';
+
 import type { RegistrarEmpresa } from '../aplicacion/registrar-empresa';
 import { ProveedorRegistro } from './contexto-registro';
 import { PaginaRegistro } from './pagina-registro';
 
-function renderizar(registrar: RegistrarEmpresa) {
+function renderizar(registrar: RegistrarEmpresa, retoHumano: RetoHumano | null = null) {
   const usuario = userEvent.setup();
   const vista = render(
     <QueryClientProvider client={new QueryClient()}>
-      <ProveedorRegistro dependencias={{ registrarEmpresa: registrar }}>
+      <ProveedorRegistro dependencias={{ registrarEmpresa: registrar, retoHumano }}>
         <main>
           <PaginaRegistro despuesDeRegistrar={() => <a href="/">Volver al inicio</a>} />
         </main>
@@ -159,5 +161,34 @@ describe('PaginaRegistro', () => {
     await usuario.click(screen.getByRole('button', { name: 'Registrar mi hotel' }));
     const resultado = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(resultado.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('con Turnstile no envía hasta resolver el reto y pide uno nuevo tras cada fallo', async () => {
+    const montajes: EventosReto[] = [];
+    const reto: RetoHumano = {
+      montar: (_contenedor, accion, eventos) => {
+        expect(accion).toBe('registro');
+        montajes.push(eventos);
+        return () => undefined;
+      },
+    };
+    const registrar = vi.fn<RegistrarEmpresa>().mockResolvedValue(fallo({ tipo: 'verificacion' }));
+    const { usuario } = renderizar(registrar, reto);
+    await llenarTodo(usuario);
+    const boton = screen.getByRole('button', { name: 'Registrar mi hotel' });
+    await usuario.click(boton);
+    expect(registrar).not.toHaveBeenCalled();
+    expect(screen.getByText(/Falta la verificación/)).toBeInTheDocument();
+
+    act(() => {
+      montajes.at(-1)?.alResolver('token-1');
+    });
+    await usuario.click(boton);
+    expect(registrar).toHaveBeenCalledWith(expect.anything(), 'token-1');
+    expect(await screen.findByText('Confirma que no eres un robot')).toBeInTheDocument();
+    // El token ya se gastó: la casilla se monta de nuevo y el siguiente envío espera otro.
+    expect(montajes).toHaveLength(2);
+    await usuario.click(boton);
+    expect(registrar).toHaveBeenCalledTimes(1);
   });
 });

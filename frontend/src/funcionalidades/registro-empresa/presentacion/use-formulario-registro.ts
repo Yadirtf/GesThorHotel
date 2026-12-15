@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
 
 import { municipiosDe } from '@/compartido/dominio/divipola/divipola';
+import { useReto } from '@/compartido/ui/casilla-reto';
 
 import {
   CAMPOS_REGISTRO,
@@ -11,7 +12,7 @@ import {
   type ValoresRegistro,
 } from '../dominio/formulario-registro';
 import { validarCampo, validarRegistro } from '../dominio/validar-registro';
-import { useRegistrarEmpresa } from './contexto-registro';
+import { useDependenciasRegistro } from './contexto-registro';
 
 /**
  * Estado del formulario de registro. Un campo muestra su error al salir de él (si escribió algo) o
@@ -19,7 +20,8 @@ import { useRegistrarEmpresa } from './contexto-registro';
  * el foco va al primer campo marcado para no obligar a buscarlo.
  */
 export function useFormularioRegistro() {
-  const registrarEmpresa = useRegistrarEmpresa();
+  const { registrarEmpresa, retoHumano } = useDependenciasRegistro();
+  const reto = useReto(retoHumano);
   const formulario = useRef<HTMLFormElement>(null);
   const [valores, setValores] = useState<ValoresRegistro>(VALORES_VACIOS);
   const [tocados, setTocados] = useState<ReadonlySet<CampoRegistro>>(new Set());
@@ -27,8 +29,10 @@ export function useFormularioRegistro() {
   const [erroresApi, setErroresApi] = useState<ErroresCampos>({});
 
   const mutacion = useMutation({
-    mutationFn: registrarEmpresa,
+    mutationFn: (verificacion: string | null) => registrarEmpresa(valores, verificacion),
     onSuccess: (resultado) => {
+      // El token es de un solo uso: tras cualquier fallo se pide uno nuevo.
+      if (!resultado.ok) reto.reiniciar();
       if (!resultado.ok && resultado.error.tipo === 'campos') {
         setErroresApi(resultado.error.campos);
         enfocarPrimero(formulario.current, resultado.error.campos);
@@ -66,7 +70,9 @@ export function useFormularioRegistro() {
       enfocarPrimero(formulario.current, locales.error);
       return;
     }
-    mutacion.mutate(valores);
+    // Sin el reto resuelto ni se envía: la casilla muestra su aviso.
+    if (!reto.listo) return;
+    mutacion.mutate(reto.token);
   };
 
   /** Lo que cada campo necesita: nombre, valor, error y sus eventos. */
@@ -82,12 +88,16 @@ export function useFormularioRegistro() {
     },
   });
 
-  const errores = CAMPOS_REGISTRO.flatMap((campo) => {
+  const errores = listarErrores(errorDe);
+  return { formulario, enlazar, errores, intentoEnviar, enviar, mutacion, reto };
+}
+
+/** Los errores visibles, en el orden de los campos en pantalla, para el resumen de arriba. */
+function listarErrores(errorDe: (campo: CampoRegistro) => string | undefined) {
+  return CAMPOS_REGISTRO.flatMap((campo) => {
     const mensaje = errorDe(campo);
     return mensaje ? [{ campo, mensaje }] : [];
   });
-
-  return { formulario, enlazar, errores, intentoEnviar, enviar, mutacion };
 }
 
 /** Código de la única ciudad del departamento, o vacío si hay que elegirla. */

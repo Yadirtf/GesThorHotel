@@ -42,6 +42,12 @@ services:
       # Secreto compartido con los Workers de borde (ADR-0010). Lo crea el flujo Despliegue la primera vez.
       - key: SECRETO_BORDE
         sync: false
+      # Cloudflare Turnstile (#153): clave SECRETA del widget. Obligatoria para REGISTRO_ABIERTO=si.
+      - key: TURNSTILE_SECRETO
+        sync: false
+      # Registro público de hoteles: cerrado (no) hasta tener Turnstile. Lo abre la persona a mano.
+      - key: REGISTRO_ABIERTO
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
