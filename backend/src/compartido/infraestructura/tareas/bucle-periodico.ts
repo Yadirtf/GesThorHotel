@@ -1,3 +1,4 @@
+// Bucle de tareas periódicas de infraestructura: la outbox (ADR-0009) y la purga de acceso (#153).
 interface Avisos {
   warn(mensaje: string): void;
 }

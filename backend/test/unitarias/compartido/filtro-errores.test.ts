@@ -1,15 +1,17 @@
 import { type ArgumentsHost, HttpException, Logger, NotFoundException } from '@nestjs/common';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { ServicioSaturado } from '../../../src/compartido/aplicacion/concurrencia/servicio-saturado';
 import { ExcepcionPublica } from '../../../src/compartido/presentacion/filtros/excepcion-publica';
 import { FiltroErrores } from '../../../src/compartido/presentacion/filtros/filtro-errores';
 
 const crearHost = () => {
   const json = vi.fn();
   const status = vi.fn(() => ({ json }));
+  const setHeader = vi.fn();
   const host = {
-    switchToHttp: () => ({ getResponse: () => ({ status }) }),
+    switchToHttp: () => ({ getResponse: () => ({ status, setHeader }) }),
   } as unknown as ArgumentsHost;
-  return { host, status, json };
+  return { host, status, json, setHeader };
 };
 
 const reportador = { reportarError: vi.fn(), reportarAlerta: vi.fn() };
@@ -67,5 +69,15 @@ describe('FiltroErrores', () => {
     const { host, status } = crearHost();
     new FiltroErrores(reportador).catch('texto', host);
     expect(status).toHaveBeenCalledWith(500);
+  });
+
+  it('una instancia saturada responde 503 reintentable con Retry-After y no lo reporta', () => {
+    const { host, status, json, setHeader } = crearHost();
+    reportador.reportarError.mockClear();
+    new FiltroErrores(reportador).catch(new ServicioSaturado(2), host);
+    expect(status).toHaveBeenCalledWith(503);
+    expect(setHeader).toHaveBeenCalledWith('Retry-After', '2');
+    expect(json).toHaveBeenCalledWith(expect.objectContaining({ codigo: 'servicio.saturado' }));
+    expect(reportador.reportarError).not.toHaveBeenCalled();
   });
 });

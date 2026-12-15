@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BuclePeriodico } from '../../../src/compartido/infraestructura/eventos/bucle-periodico';
+import { BuclePeriodico } from '../../../src/compartido/infraestructura/tareas/bucle-periodico';
 
 const OPCIONES = { nombre: 'Prueba', intervaloMs: 1_000, intervaloMaximoMs: 8_000, lote: 10 };
 

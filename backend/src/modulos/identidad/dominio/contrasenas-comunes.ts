@@ -1,8 +1,9 @@
+import FILTRADAS from './datos/contrasenas-filtradas.json';
+
 /**
- * Contraseñas de 10 o más caracteres que aparecen entre las más filtradas (las más cortas ya las rechaza
- * el largo mínimo), más las obvias en español y del sector. En minúsculas: se comparan sin mayúsculas.
+ * Las obvias en español y del sector hotelero, que no salen en las listas de filtraciones en inglés.
  */
-export const CONTRASENAS_COMUNES: ReadonlySet<string> = new Set([
+const PROPIAS = [
   '1234567890',
   '12345678910',
   '123456789a',
@@ -47,4 +48,12 @@ export const CONTRASENAS_COMUNES: ReadonlySet<string> = new Set([
   'bienvenido1',
   'bienvenido123',
   'tequiero123',
-]);
+];
+
+/**
+ * Contraseñas que se rechazan (ADR-0012), en minúsculas: se comparan sin mayúsculas.
+ * `datos/contrasenas-filtradas.json` son las de 10 a 128 caracteres ASCII de las 100 000 más usadas según el
+ * NCSC del Reino Unido (Have I Been Pwned, publicada en SecLists como 100k-most-used-passwords-NCSC.txt). Las
+ * de menos de 10 ya las rechaza el largo mínimo. Para actualizarla, repetir ese filtro sobre la lista nueva.
+ */
+export const CONTRASENAS_COMUNES: ReadonlySet<string> = new Set([...FILTRADAS, ...PROPIAS]);

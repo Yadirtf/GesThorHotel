@@ -1,7 +1,9 @@
 import { type Resultado, exito, fallo } from '@gesthor/dominio';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import type { VerificadorHumano } from '../../../compartido/aplicacion/puertos/verificador-humano';
 import type { TokenAcceso } from '../dominio/acceso';
 import { leerCorreo } from '../dominio/correo';
+import { pideVerificacion } from '../dominio/tope-correo';
 import { type ErrorSesion, erroresSesion } from './errores-sesion';
 import type { RepositorioCredenciales } from './puertos/credenciales';
 import type { FirmadorTokens } from './puertos/firmador';
@@ -9,6 +11,7 @@ import type { RepositorioFrenos } from './puertos/frenos';
 import type { Hasheador } from './puertos/hasheador';
 import type { GeneradorSecretos } from './puertos/secretos';
 import type { RepositorioSesiones } from './puertos/sesiones';
+import type { RepositorioTopes } from './puertos/topes';
 
 export interface SolicitudInicio {
   readonly correo: string;
@@ -18,6 +21,10 @@ export interface SolicitudInicio {
   readonly ip: string;
   /** IP recortada que se guarda con la sesión (IPv4 /24, IPv6 /48). */
   readonly ipAproximada: string;
+  /** IP exacta, solo para que Turnstile la compare con la de quien resolvió el reto. No se guarda. */
+  readonly ipCliente: string;
+  /** Token de Turnstile, si la app ya lo pidió por el tope suave. */
+  readonly verificacionHumana: string | null;
   readonly agente: string;
   /** Refresh de la cookie que ya traía el navegador: esa sesión se cierra al abrir la nueva. */
   readonly refreshAnterior: string | null;
@@ -33,6 +40,8 @@ export interface DependenciasInicio {
   readonly credenciales: RepositorioCredenciales;
   readonly hasheador: Hasheador;
   readonly frenos: RepositorioFrenos;
+  readonly topes: RepositorioTopes;
+  readonly verificador: VerificadorHumano;
   readonly sesiones: RepositorioSesiones;
   readonly firmador: FirmadorTokens | null;
   readonly secretos: GeneradorSecretos;
@@ -41,7 +50,8 @@ export interface DependenciasInicio {
 
 /**
  * Inicia sesión con correo y contraseña (ADR-0012). El correo que no existe cuesta lo mismo que una contraseña
- * equivocada y da el mismo error; el freno por correo e IP corre antes de calcular nada.
+ * equivocada y da el mismo error; el freno por correo e IP y el tope suave por correo corren antes de
+ * calcular nada.
  */
 export class IniciarSesion {
   constructor(private readonly d: DependenciasInicio) {}
@@ -57,6 +67,17 @@ export class IniciarSesion {
     if (intento.yaBloqueado && intento.bloqueadoHasta) {
       return fallo(erroresSesion.bloqueada(segundosHasta(intento.bloqueadoHasta, ahora)));
     }
+    // Tope suave (#153): pasado el tope por correo desde cualquier IP, se pide Turnstile en vez de bloquear.
+    // Se cuenta para cualquier correo, exista o no, para que la respuesta no delate cuáles existen.
+    const intentos = await this.d.topes.contar(correo, ahora);
+    if (pideVerificacion(intentos)) {
+      const humano = await this.d.verificador.verificar(
+        solicitud.verificacionHumana,
+        solicitud.ipCliente,
+        'sesion',
+      );
+      if (!humano) return fallo(erroresSesion.verificacionRequerida());
+    }
     const credencial = leerCorreo(correo).ok ? await this.d.credenciales.leer(correo) : null;
     const valida = credencial
       ? await this.d.hasheador.verificar(credencial.hash, solicitud.contrasena)
@@ -67,6 +88,7 @@ export class IniciarSesion {
       return fallo(erroresSesion.bloqueada(segundosHasta(hasta, ahora)));
     }
     await this.d.frenos.limpiar(correo, solicitud.ip);
+    await this.d.topes.descontar(correo);
     if (credencial.estado === 'suspendida') return fallo(erroresSesion.sinAcceso());
     if (solicitud.refreshAnterior) await this.d.sesiones.cerrar(solicitud.refreshAnterior);
 

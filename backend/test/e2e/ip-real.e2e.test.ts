@@ -28,6 +28,7 @@ const configuracion: Configuracion = {
   version: 'prueba',
   proxyDelante: 'render',
   secretosBorde: [],
+  secretoTurnstile: undefined,
   dsnSentry: undefined,
   registroAbierto: false,
   llavesSesion: [],

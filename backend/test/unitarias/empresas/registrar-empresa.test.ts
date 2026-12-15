@@ -6,6 +6,7 @@ import {
   RegistrarEmpresa,
   type SolicitudRegistro,
 } from '../../../src/modulos/empresas/aplicacion/registrar-empresa';
+import { verificadorFalso } from '../identidad/topes-en-memoria';
 import { validarEmpresaYSede } from '../../../src/modulos/empresas/dominio/solicitud-registro';
 
 const IDS = { empresaId: 'e', sedeId: 's', cuentaId: 'c' };
@@ -18,7 +19,10 @@ const solicitud: SolicitudRegistro = {
     habitaciones: 24,
   },
   dueno: { correo: 'ana@hotel.co', nombre: 'Ana', contrasena: 'una frase segura' },
+  verificacion: { token: 'humano', ip: '203.0.113.7' },
 };
+
+const humano = verificadorFalso();
 
 const preparadorOk: PreparadorCuenta = {
   ejecutar: (d) =>
@@ -63,7 +67,7 @@ describe('validarEmpresaYSede', () => {
 describe('RegistrarEmpresa', () => {
   it('guarda empresa y cuenta preparadas y devuelve los ids', async () => {
     const { repo, guardados } = repositorioQueGuarda();
-    const r = await new RegistrarEmpresa(preparadorOk, repo).ejecutar(solicitud);
+    const r = await new RegistrarEmpresa(preparadorOk, repo, humano).ejecutar(solicitud);
     expect(r).toEqual(exito(IDS));
     expect(guardados).toHaveLength(1);
   });
@@ -78,7 +82,7 @@ describe('RegistrarEmpresa', () => {
     };
     const { repo, guardados } = repositorioQueGuarda();
     const malo = { ...solicitud, empresa: { ...solicitud.empresa, nit: '1' } };
-    const r = await new RegistrarEmpresa(preparador, repo).ejecutar(malo);
+    const r = await new RegistrarEmpresa(preparador, repo, humano).ejecutar(malo);
     expect(r.ok).toBe(false);
     expect(preparadas).toBe(0);
     expect(guardados).toHaveLength(0);
@@ -89,7 +93,7 @@ describe('RegistrarEmpresa', () => {
       ejecutar: () => Promise.resolve(fallo(errorDominio('contrasena.comun', 'común'))),
     };
     const { repo, guardados } = repositorioQueGuarda();
-    expect(await new RegistrarEmpresa(malo, repo).ejecutar(solicitud)).toMatchObject({
+    expect(await new RegistrarEmpresa(malo, repo, humano).ejecutar(solicitud)).toMatchObject({
       ok: false,
       error: { codigo: 'contrasena.comun' },
     });
@@ -98,9 +102,36 @@ describe('RegistrarEmpresa', () => {
     const conflicto: RepositorioRegistro = {
       guardar: () => Promise.resolve(fallo(errorDominio('registro.nit_registrado', 'ya existe'))),
     };
-    expect(await new RegistrarEmpresa(preparadorOk, conflicto).ejecutar(solicitud)).toMatchObject({
+    expect(
+      await new RegistrarEmpresa(preparadorOk, conflicto, humano).ejecutar(solicitud),
+    ).toMatchObject({
       ok: false,
       error: { codigo: 'registro.nit_registrado' },
     });
+  });
+
+  it('sin el reto de Turnstile no calcula el hash ni guarda, y no gasta el token en un NIT malo', async () => {
+    let preparadas = 0;
+    const preparador: PreparadorCuenta = {
+      ejecutar: (d) => {
+        preparadas += 1;
+        return preparadorOk.ejecutar(d);
+      },
+    };
+    const verificador = verificadorFalso();
+    const { repo, guardados } = repositorioQueGuarda();
+    const casos = new RegistrarEmpresa(preparador, repo, verificador);
+    const bot = { ...solicitud, verificacion: { token: 'bot', ip: '198.51.100.1' } };
+    expect(await casos.ejecutar(bot)).toMatchObject({
+      ok: false,
+      error: { codigo: 'registro.verificacion_fallida' },
+    });
+    expect(verificador.llamadas).toEqual([
+      { token: 'bot', ip: '198.51.100.1', accion: 'registro' },
+    ]);
+    await casos.ejecutar({ ...bot, empresa: { ...solicitud.empresa, nit: '1' } });
+    expect(verificador.llamadas).toHaveLength(1);
+    expect(preparadas).toBe(0);
+    expect(guardados).toHaveLength(0);
   });
 });

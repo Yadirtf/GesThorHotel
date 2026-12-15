@@ -3,6 +3,10 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { RepositorioRegistro } from '../../src/modulos/empresas/aplicacion/puertos/repositorio-registro';
+import { VerificadorSinTurnstile } from '../../src/compartido/infraestructura/verificacion-humana/verificador-turnstile';
+import type { VerificadorHumano } from '../../src/compartido/aplicacion/puertos/verificador-humano';
+import { ServicioSaturado } from '../../src/compartido/aplicacion/concurrencia/servicio-saturado';
+import { verificadorFalso } from '../unitarias/identidad/topes-en-memoria';
 import { RegistrarEmpresa } from '../../src/modulos/empresas/aplicacion/registrar-empresa';
 import { REGISTRAR_EMPRESA } from '../../src/modulos/empresas/presentacion/registro.controller';
 import { PrepararCuenta } from '../../src/modulos/identidad/aplicacion/preparar-cuenta';
@@ -51,8 +55,15 @@ describe('POST /api/v1/empresas/registro (e2e)', () => {
   let app: INestApplication;
   afterEach(async () => app?.close());
 
-  const abierta = async () => {
-    const registrar = new RegistrarEmpresa(new PrepararCuenta(hasheador), repositorioEnMemoria());
+  const abierta = async (
+    verificador: VerificadorHumano = new VerificadorSinTurnstile(true),
+    hash: { hashear: () => Promise<string> } = hasheador,
+  ) => {
+    const registrar = new RegistrarEmpresa(
+      new PrepararCuenta(hash),
+      repositorioEnMemoria(),
+      verificador,
+    );
     app = await crearAppPrueba(
       null,
       configuracionPrueba,
@@ -120,5 +131,28 @@ describe('POST /api/v1/empresas/registro (e2e)', () => {
     app = await crearAppPrueba(null);
     const respuesta = await request(servidor(app)).post(RUTA).send(cuerpo()).expect(403);
     expect(respuesta.body).toMatchObject({ codigo: 'registro.cerrado' });
+  });
+
+  it('sin el reto de Turnstile responde 400 marcando la verificación, y con él registra', async () => {
+    const api = await abierta(verificadorFalso());
+    const sinReto = await api.post(RUTA).send(cuerpo()).expect(400);
+    expect(error(sinReto)).toMatchObject({ codigo: 'registro.verificacion_fallida' });
+    expect(Object.keys(error(sinReto).campos ?? {})).toEqual(['verificacionHumana']);
+    await api
+      .post(RUTA)
+      .send({ ...cuerpo(), verificacionHumana: 'humano' })
+      .expect(201);
+    await api
+      .post(RUTA)
+      .send({ ...cuerpo(), verificacionHumana: 'x'.repeat(2049) })
+      .expect(400);
+  });
+
+  it('con Argon2 saturado responde 503 reintentable', async () => {
+    const saturado = { hashear: () => Promise.reject(new ServicioSaturado(2)) };
+    const api = await abierta(undefined, saturado);
+    const respuesta = await api.post(RUTA).send(cuerpo()).expect(503);
+    expect(respuesta.headers['retry-after']).toBe('2');
+    expect(error(respuesta).codigo).toBe('servicio.saturado');
   });
 });

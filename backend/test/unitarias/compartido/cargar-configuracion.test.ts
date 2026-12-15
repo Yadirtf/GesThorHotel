@@ -118,4 +118,31 @@ describe('cargarConfiguracion', () => {
     );
     expect(() => cargarConfiguracion({ SECRETO_BORDE: corto })).not.toThrow(new RegExp(corto));
   });
+
+  it('exige el secreto de Turnstile para abrir el registro en producción, sin mostrarlo', () => {
+    const produccion = {
+      NODE_ENV: 'production',
+      DATABASE_URL: URL_BD,
+      ORIGENES_CORS: 'https://app.x.co',
+    };
+    expect(() => cargarConfiguracion({ ...produccion, REGISTRO_ABIERTO: 'si' })).toThrow(
+      /TURNSTILE_SECRETO/,
+    );
+    expect(cargarConfiguracion(produccion).secretoTurnstile).toBeUndefined();
+    const secreto = '0x4AAAAAAAprueba_de_turnstile';
+    const abierta = cargarConfiguracion({
+      ...produccion,
+      REGISTRO_ABIERTO: 'si',
+      TURNSTILE_SECRETO: secreto,
+    });
+    expect(abierta).toMatchObject({ registroAbierto: true, secretoTurnstile: secreto });
+    let mensaje = '';
+    try {
+      cargarConfiguracion({ ...produccion, TURNSTILE_SECRETO: 'corta "inyectada"' });
+    } catch (error) {
+      mensaje = (error as Error).message;
+    }
+    expect(mensaje).toMatch(/TURNSTILE_SECRETO/);
+    expect(mensaje).not.toContain('inyectada');
+  });
 });

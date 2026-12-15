@@ -18,6 +18,7 @@ const CAMPO_POR_CODIGO: Readonly<Record<ErrorRegistro['codigo'], string>> = {
   'contrasena.igual_al_correo': 'dueno.contrasena',
   'registro.nit_registrado': 'empresa.nit',
   'registro.correo_registrado': 'dueno.correo',
+  'registro.verificacion_fallida': 'verificacionHumana',
 };
 
 const CONFLICTOS: ReadonlySet<string> = new Set([

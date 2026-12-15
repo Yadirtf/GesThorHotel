@@ -1,13 +1,15 @@
-import { Body, Controller, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Inject, Post, Req } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
+  ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
 import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-openapi';
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
@@ -45,11 +47,16 @@ export class RegistroController {
     standardSchema: esquemaErrorApi,
   })
   @ApiForbiddenResponse({ description: 'Registro cerrado', standardSchema: esquemaErrorApi })
+  @ApiServiceUnavailableResponse({
+    description: 'Servicio saturado: reintentar',
+    standardSchema: esquemaErrorApi,
+  })
   async registro(
     @Body(new CuerpoValidado(esquemaSolicitudRegistro)) cuerpo: CuerpoSolicitudRegistro,
+    @Req() peticion: Request,
   ): Promise<RespuestaRegistroCreado> {
     if (this.registrar === null) throw excepcionRegistroCerrado();
-    const resultado = await this.registrar.ejecutar(aSolicitudRegistro(cuerpo));
+    const resultado = await this.registrar.ejecutar(aSolicitudRegistro(cuerpo, peticion.ip ?? ''));
     if (!resultado.ok) throw excepcionDeRegistro(resultado.error);
     return { empresaId: resultado.valor.empresaId, sedeId: resultado.valor.sedeId };
   }

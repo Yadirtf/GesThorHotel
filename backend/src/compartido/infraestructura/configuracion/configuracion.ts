@@ -25,6 +25,11 @@ export interface Configuracion {
   readonly llavesSesion: readonly string[];
   /** Si se aceptan registros de hoteles nuevos (#58). En producción se abre con Turnstile (ADR-0012). */
   readonly registroAbierto: boolean;
+  /**
+   * Clave secreta de Cloudflare Turnstile (#153). Sin ella, fuera de producción no se exige el reto; en
+   * producción el registro no se puede abrir y el tope suave por correo no deja pasar a nadie.
+   */
+  readonly secretoTurnstile: string | undefined;
   /** DSN de Sentry. Sin él, los errores solo quedan en los logs. */
   readonly dsnSentry: string | undefined;
 }

@@ -4,7 +4,7 @@ import { ProcesarEntrega } from '../../aplicacion/eventos/procesar-entrega';
 import type { ManejadorEvento } from '../../aplicacion/puertos/eventos';
 import type { ReportadorErrores } from '../../aplicacion/puertos/reportador-errores';
 import type { EjecutorPlataforma } from '../base-datos/ejecutor-plataforma';
-import { BuclePeriodico } from './bucle-periodico';
+import { BuclePeriodico } from '../tareas/bucle-periodico';
 import { ColaEventosBullMq, type DatosTrabajo, NOMBRE_COLA } from './cola-bullmq';
 import { crearConsumidor } from './consumidor-bullmq';
 import { DespachadorOutbox } from './despachador-outbox';

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { PrepararCuenta } from '../../../src/modulos/identidad/aplicacion/preparar-cuenta';
 import { validarContrasena } from '../../../src/modulos/identidad/dominio/contrasena';
 import { leerCorreo } from '../../../src/modulos/identidad/dominio/correo';
+import { Semaforo } from '../../../src/compartido/aplicacion/concurrencia/semaforo';
+import { ServicioSaturado } from '../../../src/compartido/aplicacion/concurrencia/servicio-saturado';
 import { HasheadorArgon2 } from '../../../src/modulos/identidad/infraestructura/hasheador-argon2';
 
 const hasheadorFalso = { hashear: (c: string) => Promise.resolve(`$argon2id$falso$${c.length}`) };
@@ -32,6 +34,9 @@ describe('política de contraseñas (ADR-0012)', () => {
     expect(codigo(validarContrasena('corta', 'a@hotel.co'))).toBe('contrasena.corta');
     expect(codigo(validarContrasena('x'.repeat(129), 'a@hotel.co'))).toBe('contrasena.larga');
     expect(codigo(validarContrasena('Contraseña123', 'a@hotel.co'))).toBe('contrasena.comun');
+    // De la lista del NCSC (#153), sin importar mayúsculas.
+    expect(codigo(validarContrasena('Liverpool1892', 'a@hotel.co'))).toBe('contrasena.comun');
+    expect(codigo(validarContrasena('PASSWORD1234', 'a@hotel.co'))).toBe('contrasena.comun');
     expect(codigo(validarContrasena('recepcionista.mar', 'recepcionista.mar@hotel.co'))).toBe(
       'contrasena.igual_al_correo',
     );
@@ -85,5 +90,16 @@ describe('HasheadorArgon2', () => {
     expect(hash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
     expect(await verify(hash, 'una frase segura')).toBe(true);
     expect(await verify(hash, 'otra frase')).toBe(false);
+  });
+
+  it('pasa por el semáforo: sin cupo responde ServicioSaturado en vez de calcular otro', async () => {
+    const argon = new HasheadorArgon2(new Semaforo({ maximo: 1, enEspera: 0, esperaMs: 10 }));
+    const [primero, segundo] = await Promise.allSettled([
+      argon.hashear('una frase segura'),
+      argon.verificar('$argon2id$malo', 'x'),
+    ]);
+    expect(primero.status).toBe('fulfilled');
+    expect(segundo.status === 'rejected' && segundo.reason).toBeInstanceOf(ServicioSaturado);
+    expect(await argon.verificar('$argon2id$malo', 'x')).toBe(false);
   });
 });

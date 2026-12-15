@@ -39,6 +39,7 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     ].filter((llave): llave is string => llave !== undefined),
     registroAbierto:
       (entorno.REGISTRO_ABIERTO ?? (entorno.NODE_ENV === 'production' ? 'no' : 'si')) === 'si',
+    secretoTurnstile: entorno.TURNSTILE_SECRETO,
     dsnSentry: entorno.SENTRY_DSN,
   };
 }

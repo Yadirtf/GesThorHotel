@@ -7,6 +7,7 @@ import { EventosModule } from './compartido/infraestructura/eventos/eventos.modu
 import { RelojModule } from './compartido/infraestructura/reloj/reloj.module';
 import { ObservabilidadModule } from './compartido/infraestructura/observabilidad/observabilidad.module';
 import { RegistroModule } from './compartido/infraestructura/registro/registro.module';
+import { VerificacionHumanaModule } from './compartido/infraestructura/verificacion-humana/verificacion-humana.module';
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
 import { EmpresasModule } from './modulos/empresas';
@@ -24,6 +25,7 @@ import { SaludModule } from './modulos/salud';
     EventosModule,
     BordeModule,
     LimitadorModule,
+    VerificacionHumanaModule,
     // Va aquí aunque empresas también lo importe: registra la guarda global de autenticación (ADR-0012).
     IdentidadModule,
     SaludModule,

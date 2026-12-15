@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LARGO_MAXIMO_TOKEN } from '../../../compartido/aplicacion/puertos/verificador-humano';
 import { MAXIMO_CONTRASENA } from '../../identidad';
 import type { SolicitudRegistro } from '../aplicacion/registrar-empresa';
 import { MAXIMO_HABITACIONES_SEDE } from '../dominio/solicitud-registro';
@@ -31,6 +32,8 @@ export const esquemaSolicitudRegistro = z.strictObject({
     correo: texto(254, 'Escribe un correo válido'),
     contrasena: texto(MAXIMO_CONTRASENA * 4, `Usa como máximo ${MAXIMO_CONTRASENA} caracteres`),
   }),
+  /** Token de Cloudflare Turnstile (#153). Sin Turnstile configurado (fuera de producción) puede faltar. */
+  verificacionHumana: texto(LARGO_MAXIMO_TOKEN, 'Resuelve la verificación').optional(),
 });
 
 export type CuerpoSolicitudRegistro = z.output<typeof esquemaSolicitudRegistro>;
@@ -41,7 +44,10 @@ export const esquemaRegistroCreado = z
 
 export type RespuestaRegistroCreado = z.output<typeof esquemaRegistroCreado>;
 
-export const aSolicitudRegistro = (cuerpo: CuerpoSolicitudRegistro): SolicitudRegistro => ({
+export const aSolicitudRegistro = (
+  cuerpo: CuerpoSolicitudRegistro,
+  ip: string,
+): SolicitudRegistro => ({
   empresa: {
     nit: cuerpo.empresa.nit,
     razonSocial: cuerpo.empresa.razonSocial,
@@ -50,4 +56,5 @@ export const aSolicitudRegistro = (cuerpo: CuerpoSolicitudRegistro): SolicitudRe
     habitaciones: cuerpo.sede.habitaciones,
   },
   dueno: cuerpo.dueno,
+  verificacion: { token: cuerpo.verificacionHumana ?? null, ip },
 });

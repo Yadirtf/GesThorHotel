@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LARGO_MAXIMO_TOKEN } from '../../../compartido/aplicacion/puertos/verificador-humano';
 import { MAXIMO_CONTRASENA } from '../dominio/contrasena';
 
 /** Cuerpo de POST /api/v1/sesion. Solo forma y tamaños: el correo inválido da el mismo error que uno ajeno. */
@@ -9,6 +10,11 @@ export const esquemaInicioSesion = z.strictObject({
     .min(1, { error: 'Escribe tu contraseña' })
     .max(MAXIMO_CONTRASENA * 4, { error: `Usa como máximo ${MAXIMO_CONTRASENA} caracteres` }),
   empresaId: z.uuid({ error: 'Empresa inválida' }).optional(),
+  /** Token de Turnstile: solo hace falta tras responder 428 sesion.verificacion_requerida (#153). */
+  verificacionHumana: z
+    .string()
+    .max(LARGO_MAXIMO_TOKEN, { error: 'Verificación inválida' })
+    .optional(),
 });
 
 export type CuerpoInicioSesion = z.output<typeof esquemaInicioSesion>;

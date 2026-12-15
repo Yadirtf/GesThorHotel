@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { exito, fallo } from '@gesthor/dominio';
 import type { DependenciasInicio } from '../../../src/modulos/identidad/aplicacion/iniciar-sesion';
 import type { Credencial } from '../../../src/modulos/identidad/aplicacion/puertos/credenciales';
+import { topesEnMemoria, verificadorFalso } from './topes-en-memoria';
 import type { RepositorioFrenos } from '../../../src/modulos/identidad/aplicacion/puertos/frenos';
 import type { Hasheador } from '../../../src/modulos/identidad/aplicacion/puertos/hasheador';
 import type { RepositorioPerfil } from '../../../src/modulos/identidad/aplicacion/puertos/perfil';
@@ -145,6 +146,8 @@ export function armarSesiones(estado: Credencial['estado'] = 'activa') {
   const sesiones = sesionesEnMemoria(reloj);
   const frenos = frenosEnMemoria();
   const hasheador = hasheadorFalso();
+  const topes = topesEnMemoria();
+  const verificador = verificadorFalso();
   const credenciales = new Map<string, Credencial>([
     [CORREO, { cuentaId: CUENTA, hash: `h:${CONTRASENA}`, estado }],
   ]);
@@ -152,10 +155,12 @@ export function armarSesiones(estado: Credencial['estado'] = 'activa') {
     credenciales: { leer: (c) => Promise.resolve(credenciales.get(c) ?? null) },
     hasheador,
     frenos,
+    topes,
+    verificador,
     sesiones: sesiones.repositorio,
     firmador: firmadorDePrueba(reloj),
     secretos: secretosDePrueba,
     reloj,
   };
-  return { reloj, sesiones, frenos, hasheador, dependencias };
+  return { reloj, sesiones, frenos, topes, verificador, hasheador, dependencias };
 }

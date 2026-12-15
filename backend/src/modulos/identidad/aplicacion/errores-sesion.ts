@@ -3,6 +3,7 @@ import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
 export type CodigoErrorSesion =
   | 'sesion.credenciales_invalidas'
   | 'sesion.bloqueada'
+  | 'sesion.verificacion_requerida'
   | 'sesion.sin_acceso'
   | 'sesion.elegir_empresa'
   | 'sesion.reintentar'
@@ -25,6 +26,11 @@ export const erroresSesion = {
     ),
     segundos,
   }),
+  verificacionRequerida: (): ErrorSesion =>
+    errorDominio(
+      'sesion.verificacion_requerida',
+      'Por seguridad, confirma que no eres un robot y vuelve a intentar',
+    ),
   sinAcceso: (): ErrorSesion =>
     errorDominio(
       'sesion.sin_acceso',
