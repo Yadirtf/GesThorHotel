@@ -14,7 +14,7 @@ const MINUTO_MS = 60_000;
 export const OLVIDO_MS = 15 * MINUTO_MS;
 export const BLOQUEO_MAXIMO_MS = 15 * MINUTO_MS;
 /** Tope del contador (la tabla lo exige); el bloqueo ya es el máximo mucho antes. */
-const FALLOS_MAXIMOS = 1000;
+export const FALLOS_MAXIMOS = 1000;
 
 /** Hasta cuándo está bloqueado, o null si puede intentar. */
 export function bloqueoVigente(estado: EstadoFreno | null, ahora: Date): Date | null {
@@ -27,9 +27,33 @@ export function bloqueoVigente(estado: EstadoFreno | null, ahora: Date): Date | 
  * que intentos en paralelo no se pisen el contador.
  */
 export function registrarFallo(estado: EstadoFreno | null, ahora: Date): EstadoFreno {
-  const olvidado = !estado || ahora.getTime() - estado.ultimoFallo.getTime() > OLVIDO_MS;
+  // El olvido cuenta desde que terminó el último bloqueo, no desde el último fallo.
+  const desde = estado
+    ? Math.max(estado.ultimoFallo.getTime(), estado.bloqueadoHasta?.getTime() ?? 0)
+    : 0;
+  const olvidado = !estado || ahora.getTime() - desde > OLVIDO_MS;
   const fallos = Math.min(olvidado ? 1 : estado.fallos + 1, FALLOS_MAXIMOS);
   return { fallos, ultimoFallo: ahora, bloqueadoHasta: bloqueoTrasFallos(fallos, ahora) };
+}
+
+/** Lo que deja contar un intento: o ya estaba bloqueado (y no se cuenta), o el bloqueo que este intento abre. */
+export interface IntentoContado {
+  readonly yaBloqueado: boolean;
+  readonly bloqueadoHasta: Date | null;
+}
+
+/**
+ * Cuenta un intento antes de comprobar la contraseña: si ya hay un bloqueo vigente no lo cuenta; si no, lo
+ * suma y, al llegar a 5, abre el bloqueo en ese mismo paso. FrenosPg hace exactamente esto en una sentencia.
+ */
+export function contarIntento(
+  estado: EstadoFreno | null,
+  ahora: Date,
+): { intento: IntentoContado; estado: EstadoFreno | null } {
+  const vigente = bloqueoVigente(estado, ahora);
+  if (vigente) return { intento: { yaBloqueado: true, bloqueadoHasta: vigente }, estado };
+  const nuevo = registrarFallo(estado, ahora);
+  return { intento: { yaBloqueado: false, bloqueadoHasta: nuevo.bloqueadoHasta }, estado: nuevo };
 }
 
 /** Hasta cuándo bloquear tras `fallos` fallos seguidos, o null si aún no toca frenar. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bloqueoVigente,
+  contarIntento,
   type EstadoFreno,
   registrarFallo,
 } from '../../../src/modulos/identidad/dominio/freno-acceso';
@@ -47,5 +48,21 @@ describe('freno de acceso', () => {
 
   it('el contador tiene tope para no pasar del límite de la tabla', () => {
     expect(fallar(1200)?.fallos).toBe(1000);
+  });
+
+  it('el olvido cuenta desde el fin del bloqueo, no desde el último fallo', () => {
+    const bloqueado = fallar(9); // 15 minutos de bloqueo
+    expect(registrarFallo(bloqueado, mas(25 * MIN))).toMatchObject({ fallos: 10 });
+    expect(registrarFallo(bloqueado, mas(30 * MIN + 1))).toMatchObject({ fallos: 1 });
+  });
+
+  it('contar un intento: con bloqueo vigente no cuenta; el 5.º abre el bloqueo en el mismo paso', () => {
+    const cuatro = fallar(4);
+    const quinto = contarIntento(cuatro, T0);
+    expect(quinto.intento).toEqual({ yaBloqueado: false, bloqueadoHasta: mas(MIN) });
+    const sexto = contarIntento(quinto.estado, mas(30_000));
+    expect(sexto.intento).toEqual({ yaBloqueado: true, bloqueadoHasta: mas(MIN) });
+    expect(sexto.estado).toBe(quinto.estado);
+    expect(contarIntento(null, T0).intento).toEqual({ yaBloqueado: false, bloqueadoHasta: null });
   });
 });

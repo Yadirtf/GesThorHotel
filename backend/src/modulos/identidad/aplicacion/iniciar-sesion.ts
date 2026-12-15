@@ -2,7 +2,6 @@ import { type Resultado, exito, fallo } from '@gesthor/dominio';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { TokenAcceso } from '../dominio/acceso';
 import { leerCorreo } from '../dominio/correo';
-import { bloqueoTrasFallos, bloqueoVigente, OLVIDO_MS } from '../dominio/freno-acceso';
 import { type ErrorSesion, erroresSesion } from './errores-sesion';
 import type { RepositorioCredenciales } from './puertos/credenciales';
 import type { FirmadorTokens } from './puertos/firmador';
@@ -52,20 +51,19 @@ export class IniciarSesion {
     if (firmador === null) return fallo(erroresSesion.noConfigurada());
     const ahora = this.d.reloj.ahora();
     const correo = solicitud.correo.trim().toLowerCase().slice(0, 254);
-    const freno = await this.d.frenos.leer(correo, solicitud.ip);
-    const bloqueo = bloqueoVigente(freno, ahora);
-    if (bloqueo) return fallo(erroresSesion.bloqueada(segundosHasta(bloqueo, ahora)));
-
-    // El intento se cuenta antes de calcular el hash: una ráfaga en paralelo cuenta entera (ADR-0012).
-    const fallos = await this.d.frenos.contarIntento(correo, solicitud.ip, ahora, OLVIDO_MS);
+    // Bloqueo y conteo en un solo paso atómico, antes del hash: en una ráfaga en paralelo, los intentos que
+    // llegan tras el 5.º ni siquiera comprueban la contraseña (ADR-0012).
+    const intento = await this.d.frenos.contarIntento(correo, solicitud.ip, ahora);
+    if (intento.yaBloqueado && intento.bloqueadoHasta) {
+      return fallo(erroresSesion.bloqueada(segundosHasta(intento.bloqueadoHasta, ahora)));
+    }
     const credencial = leerCorreo(correo).ok ? await this.d.credenciales.leer(correo) : null;
     const valida = credencial
       ? await this.d.hasheador.verificar(credencial.hash, solicitud.contrasena)
       : await this.d.hasheador.compararSinCuenta(solicitud.contrasena).then(() => false);
     if (!credencial || !valida) {
-      const hasta = bloqueoTrasFallos(fallos, ahora);
+      const hasta = intento.bloqueadoHasta;
       if (!hasta) return fallo(erroresSesion.credencialesInvalidas());
-      await this.d.frenos.bloquear(correo, solicitud.ip, hasta);
       return fallo(erroresSesion.bloqueada(segundosHasta(hasta, ahora)));
     }
     await this.d.frenos.limpiar(correo, solicitud.ip);

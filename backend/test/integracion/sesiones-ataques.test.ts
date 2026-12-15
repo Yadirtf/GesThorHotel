@@ -1,5 +1,10 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  contarIntento,
+  type EstadoFreno,
+  OLVIDO_MS,
+} from '../../src/modulos/identidad/dominio/freno-acceso';
 import { armarSesionesPg, codigo, solicitudPara } from './apoyo-sesiones';
 
 /** Ataques a la capa de sesión (#59, ADR-0012) contra PostgreSQL real. */
@@ -53,15 +58,40 @@ describe('quién puede emitir sesiones', () => {
 });
 
 describe('sesiones y freno', () => {
-  it('una ráfaga de intentos en paralelo cuenta entera y frena', async () => {
+  it('una ráfaga en paralelo: tras el 5.º fallo nadie más comprueba la contraseña, ni la correcta', async () => {
     const ip = '198.51.100.200';
     const mala = solicitudPara(correo, { ip, contrasena: 'no es la frase' });
     const resultados = await Promise.all(Array.from({ length: 8 }, () => s.iniciar.ejecutar(mala)));
-    expect(resultados.filter((r) => codigo(r) === 'sesion.bloqueada').length).toBeGreaterThan(0);
-    expect((await s.repos.frenos.leer(correo, ip))?.fallos).toBe(8);
+    const codigos = resultados.map(codigo);
+    expect(codigos.filter((c) => c === 'sesion.credenciales_invalidas')).toHaveLength(4);
+    expect(codigos.filter((c) => c === 'sesion.bloqueada')).toHaveLength(4);
+    // Solo se contaron los 5 que llegaron antes del bloqueo; los demás ni se miraron.
+    expect((await s.repos.frenos.leer(correo, ip))?.fallos).toBe(5);
     expect(codigo(await s.iniciar.ejecutar(solicitudPara(correo, { ip })))).toBe(
       'sesion.bloqueada',
     );
+  });
+
+  it('el freno en SQL da los mismos bloqueos que el dominio, y olvida desde el fin del bloqueo', async () => {
+    const correoFicticio = `${randomUUID()}@ejemplo.com`;
+    const ip = '198.51.100.201';
+    let enDominio: EstadoFreno | null = null;
+    let ahora = new Date('2026-01-01T00:00:00Z');
+    for (let n = 0; n < 12; n += 1) {
+      const esperado = contarIntento(enDominio, ahora);
+      enDominio = esperado.estado;
+      const real = await s.repos.frenos.contarIntento(correoFicticio, ip, ahora);
+      expect(real).toEqual(esperado.intento);
+      // El siguiente intento llega justo cuando el bloqueo termina (o 1 s después si no lo hay).
+      ahora = new Date((real.bloqueadoHasta ?? ahora).getTime() + 1_000);
+    }
+    // 15 minutos después del fin del último bloqueo, el contador vuelve a empezar.
+    const tras = new Date(ahora.getTime() + OLVIDO_MS);
+    expect(await s.repos.frenos.contarIntento(correoFicticio, ip, tras)).toEqual({
+      yaBloqueado: false,
+      bloqueadoHasta: null,
+    });
+    expect((await s.repos.frenos.leer(correoFicticio, ip))?.fallos).toBe(1);
   });
 
   it('entrar con la cookie de otra sesión en el navegador cierra esa sesión', async () => {

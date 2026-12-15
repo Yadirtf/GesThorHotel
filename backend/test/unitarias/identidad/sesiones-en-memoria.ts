@@ -9,7 +9,7 @@ import type { RepositorioSesiones } from '../../../src/modulos/identidad/aplicac
 import type { MetodoAcceso } from '../../../src/modulos/identidad/dominio/acceso';
 import {
   type EstadoFreno,
-  registrarFallo,
+  contarIntento,
 } from '../../../src/modulos/identidad/dominio/freno-acceso';
 import { FirmadorJose } from '../../../src/modulos/identidad/infraestructura/firmador-jose';
 import { llaveDeSemilla } from '../../../src/modulos/identidad/infraestructura/llaves-ed25519';
@@ -52,15 +52,9 @@ export const frenosEnMemoria = (): RepositorioFrenos & { mapa: Map<string, Estad
     mapa,
     leer: (c, ip) => Promise.resolve(mapa.get(clave(c, ip)) ?? null),
     contarIntento: (c, ip, ahora) => {
-      const previo = mapa.get(clave(c, ip)) ?? null;
-      const nuevo = registrarFallo(previo, ahora);
-      mapa.set(clave(c, ip), { ...nuevo, bloqueadoHasta: previo?.bloqueadoHasta ?? null });
-      return Promise.resolve(nuevo.fallos);
-    },
-    bloquear: (c, ip, hasta) => {
-      const actual = mapa.get(clave(c, ip));
-      if (actual) mapa.set(clave(c, ip), { ...actual, bloqueadoHasta: hasta });
-      return Promise.resolve();
+      const contado = contarIntento(mapa.get(clave(c, ip)) ?? null, ahora);
+      if (contado.estado) mapa.set(clave(c, ip), contado.estado);
+      return Promise.resolve(contado.intento);
     },
     limpiar: (c, ip) => Promise.resolve(void mapa.delete(clave(c, ip))),
   };

@@ -26,7 +26,7 @@ const sinBase = (): never => {
 /** Sin base de datos los casos de uso no llegan a usarlos: el firmador queda en null y responden 503. */
 const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
   credenciales: { leer: sinBase },
-  frenos: { leer: sinBase, contarIntento: sinBase, bloquear: sinBase, limpiar: sinBase },
+  frenos: { leer: sinBase, contarIntento: sinBase, limpiar: sinBase },
   sesiones: { abrir: sinBase, rotar: sinBase, cerrar: sinBase, vigente: sinBase },
   perfil: { leer: sinBase },
 };

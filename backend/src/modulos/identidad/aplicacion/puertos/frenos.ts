@@ -1,4 +1,4 @@
-import type { EstadoFreno } from '../../dominio/freno-acceso';
+import type { EstadoFreno, IntentoContado } from '../../dominio/freno-acceso';
 
 /**
  * Fallos de acceso por pareja correo e IP (la IPv6 ya llega como su /64). La clave nunca guarda el correo en
@@ -7,9 +7,11 @@ import type { EstadoFreno } from '../../dominio/freno-acceso';
  */
 export interface RepositorioFrenos {
   leer(correo: string, ip: string): Promise<EstadoFreno | null>;
-  /** Suma este intento (olvidando los fallos de hace más de `olvidoMs`) y devuelve cuántos van seguidos. */
-  contarIntento(correo: string, ip: string, ahora: Date, olvidoMs: number): Promise<number>;
-  bloquear(correo: string, ip: string, hasta: Date): Promise<void>;
+  /**
+   * Comprueba el bloqueo, suma el intento y abre el bloqueo que toque, todo en un solo paso atómico
+   * (`contarIntento` del dominio). Si ya estaba bloqueado no cuenta nada y la contraseña ni se mira.
+   */
+  contarIntento(correo: string, ip: string, ahora: Date): Promise<IntentoContado>;
   limpiar(correo: string, ip: string): Promise<void>;
 }
 

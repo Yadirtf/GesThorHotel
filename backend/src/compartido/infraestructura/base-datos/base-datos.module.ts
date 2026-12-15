@@ -14,6 +14,7 @@ import { crearEjecutorIdentidad, EJECUTOR_IDENTIDAD, EJECUTOR_SESION } from './e
 import { crearEjecutorPlataforma } from './crear-ejecutor-plataforma';
 import { EJECUTOR_PLATAFORMA } from './ejecutor-plataforma';
 import { VerificacionRol } from './verificacion-rol';
+import { VerificacionRolSesion } from './verificacion-rol-sesion';
 import {
   COMPROBAR_BASE_DATOS,
   type ComprobarBaseDatos,
@@ -96,6 +97,7 @@ const registrarErrorInactivo = (error: Error): void =>
     },
     CierreBaseDatos,
     VerificacionRol,
+    VerificacionRolSesion,
   ],
   exports: [
     EJECUTOR_EMPRESA,

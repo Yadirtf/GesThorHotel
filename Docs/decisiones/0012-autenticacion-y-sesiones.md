@@ -152,8 +152,10 @@ A.
   lista exacta de públicas. `IdentidadModule` se importa en `AppModule`.
 - **`amr` al renovar:** la sesión guarda `metodo` (`pwd`, `otp` o `pin`) y el token renovado lo conserva, así
   que una sesión de PIN nunca pasa a valer como contraseña.
-- **Fuerza bruta:** cada intento se cuenta antes de calcular Argon2 y en una sola sentencia atómica, así que
-  una ráfaga en paralelo cuenta entera (el 5.º fallo seguido ya frena). La IPv6 cuenta por su /64, tanto en
+- **Fuerza bruta:** comprobar el bloqueo, contar el intento y abrir el bloqueo es una sola sentencia atómica
+  que corre antes de calcular Argon2: en una ráfaga en paralelo, los intentos que llegan tras el 5.º fallo ni
+  comprueban la contraseña, tampoco la correcta. Los fallos se olvidan 15 minutos después del último fallo o
+  del fin del último bloqueo, lo que llegue después. Una prueba compara el freno en SQL con el del dominio. La IPv6 cuenta por su /64, tanto en
   el freno como en el límite por IP (10 intentos por minuto en `POST /sesion`, 30 en `/sesion/renovar`).
   La clave del freno es el SHA-256 de correo e IP. Queda pendiente un tope suave por correo desde cualquier
   IP, que pida Turnstile en vez de bloquear (llega con Turnstile, antes de abrir el registro).
