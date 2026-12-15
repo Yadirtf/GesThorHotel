@@ -1,6 +1,8 @@
 import { useId, type SelectHTMLAttributes } from 'react';
 
 import { cn } from './cn';
+import { Icono } from './iconos';
+import { AyudaCampo, clasesControl, describir, ErrorCampo, EtiquetaCampo } from './partes-campo';
 
 export interface OpcionSeleccion {
   readonly valor: string;
@@ -41,46 +43,38 @@ export function CampoSeleccion({
   const id = useId();
   const idAyuda = `${id}-ayuda`;
   const idError = `${id}-error`;
-  const descritoPor = [ayuda ? idAyuda : null, error ? idError : null].filter(Boolean).join(' ');
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-(length:--texto-control) font-semibold text-texto">
+      <EtiquetaCampo htmlFor={id} requerido={required}>
         {etiqueta}
-        {required ? <span className="text-texto-suave"> (obligatorio)</span> : null}
-      </label>
-      <select
-        id={id}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={descritoPor || undefined}
-        className={cn(
-          'min-h-(--altura-control) w-full min-w-0 truncate rounded-lg border bg-superficie pr-8 pl-3 text-(length:--texto-control) text-texto disabled:text-texto-suave',
-          error ? 'border-2 border-peligro' : 'border-borde-control',
-        )}
-        {...resto}
-      >
-        <option value="">{indicacion}</option>
-        {opciones.map((opcion) => (
-          <option key={opcion.valor} value={opcion.valor}>
-            {opcion.texto}
-          </option>
-        ))}
-      </select>
-      {ayuda ? (
-        <p
-          id={idAyuda}
-          aria-live={ayudaViva ? 'polite' : undefined}
-          className="text-sm text-texto-suave"
+      </EtiquetaCampo>
+      <div className="relative">
+        <select
+          id={id}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describir(ayuda && idAyuda, error && idError)}
+          className={cn(clasesControl(Boolean(error)), 'appearance-none truncate pr-10 pl-3.5')}
+          {...resto}
         >
+          <option value="">{indicacion}</option>
+          {opciones.map((opcion) => (
+            <option key={opcion.valor} value={opcion.valor}>
+              {opcion.texto}
+            </option>
+          ))}
+        </select>
+        <Icono
+          nombre="abajo"
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-texto-suave"
+        />
+      </div>
+      {ayuda ? (
+        <AyudaCampo id={idAyuda} viva={ayudaViva}>
           {ayuda}
-        </p>
+        </AyudaCampo>
       ) : null}
-      {error ? (
-        <p id={idError} className="text-sm font-medium text-peligro-texto">
-          <span aria-hidden="true">■ </span>
-          {error}
-        </p>
-      ) : null}
+      {error ? <ErrorCampo id={idError}>{error}</ErrorCampo> : null}
     </div>
   );
 }

@@ -2,17 +2,20 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { PaginaRegistro } from '@/funcionalidades/registro-empresa';
 
+import { Acceso } from '../componentes/acceso';
 import { clasesEnlaceBoton } from '../componentes/enlace-boton';
 
 function RutaRegistro() {
   return (
-    <PaginaRegistro
-      despuesDeRegistrar={({ correo }) => (
-        <Link to="/entrar" state={{ correo }} className={clasesEnlaceBoton}>
-          Entrar a mi hotel
-        </Link>
-      )}
-    />
+    <Acceso>
+      <PaginaRegistro
+        despuesDeRegistrar={({ correo }) => (
+          <Link to="/entrar" state={{ correo }} className={clasesEnlaceBoton}>
+            Entrar a mi hotel
+          </Link>
+        )}
+      />
+    </Acceso>
   );
 }
 

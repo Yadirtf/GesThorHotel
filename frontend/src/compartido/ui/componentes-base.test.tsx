@@ -32,9 +32,17 @@ describe('componentes base de UI', () => {
     expect(screen.getByRole('region', { name: 'Resumen' })).toHaveTextContent('Contenido');
   });
 
-  it('InsigniaEstado muestra el texto y un símbolo decorativo oculto', () => {
+  it('InsigniaEstado muestra el texto y un icono decorativo oculto', () => {
     const { container } = render(<InsigniaEstado tono="peligro">Caído</InsigniaEstado>);
     expect(screen.getByText('Caído')).toBeInTheDocument();
-    expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('■');
+    expect(container.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('Boton cargando avisa que está ocupado sin perder el foco', () => {
+    render(<Boton cargando>Guardando…</Boton>);
+    const boton = screen.getByRole('button', { name: 'Guardando…' });
+    expect(boton).toHaveAttribute('aria-busy', 'true');
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    expect(boton).toBeEnabled();
   });
 });

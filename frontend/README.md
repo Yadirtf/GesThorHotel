@@ -58,9 +58,14 @@ src/
   (`<html data-tema="oscuro">`). `contraste.test.ts` lee este archivo y exige 4,5:1 en texto y 3:1
   en bordes de control y foco, en los dos temas.
 - `src/app/estilos/densidad.css`: densidad estándar y guiada (`<html data-densidad="guiada">`).
+- `src/app/estilos/forma.css`: tipografía (Inter y Fraunces, servidas desde el propio dominio), escala
+  de textos, radios, sombras y movimiento.
 - `src/compartido/ui/`: `Boton`, `Campo`, `Dialogo` (sobre `<dialog>` nativo: foco atrapado, Escape
   e inercia los da el navegador, sin estilos en línea que rompan la CSP), `Tabla`, `Aviso`,
-  `InsigniaEstado` y `Tarjeta`. `accesibilidad.test.tsx` los pasa por axe-core.
+  `InsigniaEstado`, `Tarjeta`, `Icono` y los patrones de pantalla y formulario (`Pagina`,
+  `DisposicionAcceso`, `EncabezadoPagina`, `SeccionFormulario`, `BarraAcciones`, `ProgresoFormulario`,
+  `EstadoVacio`, `Esqueleto`). `accesibilidad.test.tsx` los pasa por axe-core.
+- Cómo y cuándo usar cada uno: [Docs/diseno](../Docs/diseno/README.md).
 - El tema arranca con el del sistema operativo y se cambia con «Modo oscuro»; no se guarda en el
   navegador (la preferencia por usuario llegará con la sesión).
 

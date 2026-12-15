@@ -89,7 +89,9 @@ export function useFormularioRegistro() {
   });
 
   const errores = listarErrores(errorDe);
-  return { formulario, enlazar, errores, intentoEnviar, enviar, mutacion, reto };
+  // Cuántos datos faltan o no son válidos aún, sin mostrar errores: alimenta el progreso del pie.
+  const pendientes = CAMPOS_REGISTRO.filter((campo) => validarCampo(campo, valores)).length;
+  return { formulario, enlazar, errores, pendientes, intentoEnviar, enviar, mutacion, reto };
 }
 
 /** Los errores visibles, en el orden de los campos en pantalla, para el resumen de arriba. */

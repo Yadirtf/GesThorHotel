@@ -9,7 +9,8 @@ hoteles pequeños y medianos en Colombia: poco tiempo, interrupciones constantes
 en sistemas (modo guiado) y a menudo en celular. La meta es cero fricción: cada tarea frecuente se hace en el
 menor número de pasos, sin dudas y sin perder lo escrito.
 
-Lee la issue, el diff del frontend, el sistema de diseño (`frontend/src/compartido/ui`, tokens y densidades) y
+Lee la issue, el diff del frontend, el sistema de diseño (`Docs/diseno/`, `frontend/src/compartido/ui`, tokens y densidades), la ficha
+que entregó `disenador-ui` y
 levanta la app con Playwright (instalado: `require('playwright')`) para verla de verdad en 1366×768 y 390×844,
 claro y oscuro, densidad estándar y guiada. Revisa:
 
@@ -23,6 +24,8 @@ claro y oscuro, densidad estándar y guiada. Revisa:
   confirma y dice qué sigue. Acciones destructivas con confirmación o deshacer.
 - **Accesibilidad**: WCAG 2.2 AA, contraste con los tokens, objetivos táctiles de 44 px, foco visible, orden de
   tabulación, lectores de pantalla (roles, `aria-live` para avisos), sin depender solo del color.
+- **Datos**: que no se pida nada que la persona no tenga a mano o que el sistema pueda deducir, ni nada
+  que pertenezca a otra historia (`Docs/diseno/patrones-formularios.md` §1).
 - **Consistencia**: solo componentes y tokens del sistema de diseño; textos en español de Colombia, tuteo,
   sin jerga técnica; el mismo concepto se llama igual en toda la app.
 - **Rendimiento percibido**: respuesta inmediata al clic, sin saltos de diseño, transiciones que respetan

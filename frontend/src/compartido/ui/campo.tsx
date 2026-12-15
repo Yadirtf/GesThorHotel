@@ -1,6 +1,7 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
 import { cn } from './cn';
+import { AyudaCampo, clasesControl, describir, ErrorCampo, EtiquetaCampo } from './partes-campo';
 
 export interface PropiedadesCampo extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   readonly etiqueta: string;
@@ -30,42 +31,28 @@ export function Campo({
   const id = useId();
   const idAyuda = `${id}-ayuda`;
   const idError = `${id}-error`;
-  const descritoPor = [ayuda ? idAyuda : null, error ? idError : null].filter(Boolean).join(' ');
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-(length:--texto-control) font-semibold text-texto">
+      <EtiquetaCampo htmlFor={id} requerido={required}>
         {etiqueta}
-        {required ? <span className="text-texto-suave"> (obligatorio)</span> : null}
-      </label>
+      </EtiquetaCampo>
       <div className="flex flex-wrap gap-2">
         <input
           id={id}
           required={required}
           aria-invalid={error ? true : undefined}
-          aria-describedby={descritoPor || undefined}
-          className={cn(
-            'min-h-(--altura-control) w-full min-w-0 flex-1 basis-48 rounded-lg border bg-superficie px-3 text-(length:--texto-control) text-texto',
-            error ? 'border-2 border-peligro' : 'border-borde-control',
-          )}
+          aria-describedby={describir(ayuda && idAyuda, error && idError)}
+          className={cn(clasesControl(Boolean(error)), 'flex-1 basis-48 px-3.5')}
           {...resto}
         />
         {accesorio}
       </div>
       {ayuda ? (
-        <p
-          id={idAyuda}
-          aria-live={ayudaViva ? 'polite' : undefined}
-          className="text-sm text-texto-suave"
-        >
+        <AyudaCampo id={idAyuda} viva={ayudaViva}>
           {ayuda}
-        </p>
+        </AyudaCampo>
       ) : null}
-      {error ? (
-        <p id={idError} className="text-sm font-medium text-peligro-texto">
-          <span aria-hidden="true">■ </span>
-          {error}
-        </p>
-      ) : null}
+      {error ? <ErrorCampo id={idError}>{error}</ErrorCampo> : null}
     </div>
   );
 }

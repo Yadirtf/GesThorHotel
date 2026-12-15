@@ -17,7 +17,7 @@ export function PanelEstadoServicio() {
 
   return (
     <Tarjeta aria-labelledby={ID_TITULO} aria-busy={isFetching}>
-      <h2 id={ID_TITULO} className="text-xl font-semibold text-primario">
+      <h2 id={ID_TITULO} className="font-titulo text-subtitulo font-semibold text-texto">
         Estado del servicio
       </h2>
       <div role="status" aria-live="polite" className="mt-4 space-y-4">
@@ -52,7 +52,7 @@ function DetalleEstado({ consultado }: { readonly consultado: EstadoServicioCons
     <>
       <p className="flex flex-wrap items-center gap-3">
         <InsigniaEstado tono={nivel.tono}>{nivel.texto}</InsigniaEstado>
-        <span className="text-sm text-texto-suave">
+        <span className="text-detalle text-texto-suave tabular-nums">
           Versión {estado.version} · consultado el{' '}
           <time dateTime={estado.fecha.toISOString()}>{formatearFechaConsulta(estado.fecha)}</time>
         </span>

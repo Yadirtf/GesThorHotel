@@ -16,6 +16,7 @@ export function SelectorTema() {
   return (
     <BotonAlternar
       activo={oscuro}
+      icono={oscuro ? 'luna' : 'sol'}
       alAlternar={() => {
         setTema(oscuro ? 'claro' : 'oscuro');
       }}

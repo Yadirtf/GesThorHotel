@@ -36,6 +36,9 @@ const TEXTO: readonly (readonly [string, string])[] = [
   ['texto', 'peligro-fondo'],
   ['texto', 'advertencia-fondo'],
   ['texto', 'info-fondo'],
+  ['sobre-marca', 'marca'],
+  ['sobre-marca-suave', 'marca'],
+  ['acento', 'marca'],
 ];
 
 /** Bordes de controles e indicador de foco: WCAG 1.4.11 pide 3:1. */
@@ -45,6 +48,8 @@ const NO_TEXTO: readonly (readonly [string, string])[] = [
   ['enfoque', 'fondo'],
   ['enfoque', 'superficie'],
   ['peligro', 'superficie'],
+  ['exito', 'superficie'],
+  ['primario', 'superficie-alterna'],
 ];
 
 describe.each([

@@ -1,5 +1,6 @@
 import { Campo } from '@/compartido/ui/campo';
 import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
+import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
 import { verNit } from '../dominio/vista-nit';
 import { SelectorLugar } from './selector-lugar';
@@ -14,26 +15,15 @@ interface PropiedadesSeccion {
 
 const obligatorio = { 'aria-required': true } as const;
 
-function Grupo({
-  titulo,
-  children,
-}: {
-  readonly titulo: string;
-  readonly children: React.ReactNode;
-}) {
-  return (
-    <fieldset className="space-y-5">
-      <legend className="mb-4 text-xl font-semibold text-primario">{titulo}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
 /** Empresa y primera sede: lo que aparece en el RUT y lo que ven los huéspedes. */
 export function SeccionHotel({ enlazar }: PropiedadesSeccion) {
   const nit = enlazar('empresa.nit');
   return (
-    <Grupo titulo="Tu hotel">
+    <SeccionFormulario
+      numero={1}
+      titulo="Tu hotel"
+      descripcion="Los datos de tu RUT y cómo te conocen tus huéspedes."
+    >
       <Campo
         etiqueta="NIT de la empresa"
         ayuda={ayudaNit(verNit(nit.value))}
@@ -65,7 +55,7 @@ export function SeccionHotel({ enlazar }: PropiedadesSeccion) {
         {...obligatorio}
         {...enlazar('sede.habitaciones')}
       />
-    </Grupo>
+    </SeccionFormulario>
   );
 }
 
@@ -73,7 +63,11 @@ export function SeccionHotel({ enlazar }: PropiedadesSeccion) {
 export function SeccionCuenta({ enlazar }: PropiedadesSeccion) {
   const contrasena = enlazar('dueno.contrasena');
   return (
-    <Grupo titulo="Tu cuenta">
+    <SeccionFormulario
+      numero={2}
+      titulo="Tu cuenta"
+      descripcion="Quien registra queda como dueño del hotel en el sistema."
+    >
       <Campo
         etiqueta="Tu nombre"
         autoComplete="name"
@@ -98,6 +92,6 @@ export function SeccionCuenta({ enlazar }: PropiedadesSeccion) {
         {...obligatorio}
         {...contrasena}
       />
-    </Grupo>
+    </SeccionFormulario>
   );
 }

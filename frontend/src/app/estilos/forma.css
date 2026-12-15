@@ -1,0 +1,74 @@
+/*
+ * Forma del lenguaje visual: tipografía, radios, sombras y movimiento.
+ * Los componentes usan estas clases (font-titulo, rounded-control, shadow-elevada, ease-salida...)
+ * en lugar de valores sueltos, para que toda pantalla se sienta de la misma familia.
+ * El porqué de cada valor está en Docs/diseno/lenguaje-visual.md.
+ */
+@theme {
+  /* Inter para la interfaz (cifras tabulares en tarifas y folios); Fraunces solo para títulos grandes. */
+  --font-sans:
+    'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-titulo: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  /* Escala tipográfica: pocas tallas, siempre las mismas. */
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-titulo: 1.875rem;
+  --text-titulo--line-height: 1.15;
+  --text-titulo--letter-spacing: -0.015em;
+  --text-subtitulo: 1.25rem;
+  --text-subtitulo--line-height: 1.35;
+  --text-cuerpo: 1rem;
+  --text-cuerpo--line-height: 1.6;
+  --text-detalle: 0.875rem;
+  --text-detalle--line-height: 1.45;
+  --text-etiqueta: 0.75rem;
+  --text-etiqueta--line-height: 1.3;
+  --text-etiqueta--letter-spacing: 0.08em;
+
+  /* Radios: controles, tarjetas y paneles. */
+  --radius-control: 0.625rem;
+  --radius-tarjeta: 1rem;
+  --radius-panel: 1.5rem;
+
+  /* Sombras cálidas y suaves: la elevación se insinúa, no se grita. */
+  --shadow-reposo: 0 1px 2px rgb(28 26 23 / 0.06), 0 1px 1px rgb(28 26 23 / 0.04);
+  --shadow-elevada: 0 1px 2px rgb(28 26 23 / 0.05), 0 8px 24px -6px rgb(28 26 23 / 0.12);
+  --shadow-flotante: 0 2px 4px rgb(28 26 23 / 0.06), 0 20px 48px -12px rgb(28 26 23 / 0.22);
+
+  /* Movimiento: rápido al responder, un poco más lento al aparecer. */
+  --ease-salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-entrada: cubic-bezier(0.55, 0, 1, 0.45);
+  --animate-aparecer: aparecer 220ms var(--ease-salida) both;
+  --animate-brillo: brillo 1.4s ease-in-out infinite;
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes brillo {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+/* En oscuro las sombras no se ven: la elevación la da un borde más claro (ver Tarjeta). */
+:root[data-tema='oscuro'] {
+  --shadow-reposo: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-elevada: 0 0 0 1px rgb(255 255 255 / 0.03), 0 12px 32px -8px rgb(0 0 0 / 0.5);
+  --shadow-flotante: 0 0 0 1px rgb(255 255 255 / 0.04), 0 24px 56px -12px rgb(0 0 0 / 0.6);
+}

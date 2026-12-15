@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
 
+import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
 import { CasillaReto } from '@/compartido/ui/casilla-reto';
+import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
+import { ProgresoFormulario } from '@/compartido/ui/progreso-formulario';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { RegistroCreado } from '../dominio/error-registro';
+import { CAMPOS_REGISTRO } from '../dominio/formulario-registro';
 import { AvisoServicio } from './aviso-servicio';
 import { RegistroExitoso } from './registro-exitoso';
 import { ResumenErrores } from './resumen-errores';
@@ -19,29 +23,27 @@ export interface PropiedadesPaginaRegistro {
 
 /** Registro de un hotel nuevo: empresa, primera sede y cuenta del dueño en un solo paso. */
 export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro) {
-  const { formulario, enlazar, errores, intentoEnviar, enviar, mutacion, reto } =
+  const { formulario, enlazar, errores, pendientes, intentoEnviar, enviar, mutacion, reto } =
     useFormularioRegistro();
   const resultado = mutacion.data;
 
   if (resultado?.ok) {
     return (
-      <div className="mx-auto max-w-2xl space-y-6">
-        <RegistroExitoso registro={resultado.valor} />
+      <RegistroExitoso registro={resultado.valor}>
         {despuesDeRegistrar?.(resultado.valor)}
-      </div>
+      </RegistroExitoso>
     );
   }
 
   const errorServicio = resultado && resultado.error.tipo !== 'campos' ? resultado.error : null;
+  const enviando = mutacion.isPending || reto.esperando;
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-primario">Registra tu hotel</h1>
-        <p className="text-texto-suave">
-          Toma unos dos minutos. Ten a mano el NIT y la razón social de tu RUT. Todos los datos son
-          obligatorios.
-        </p>
-      </header>
+    <div className="space-y-8">
+      <EncabezadoPagina
+        antetitulo="Crea tu cuenta"
+        titulo="Registra tu hotel"
+        descripcion="Toma unos dos minutos. Ten a mano el NIT y la razón social de tu RUT. Todos los datos son obligatorios."
+      />
       {errorServicio ? (
         // Una clave por envío: cada intento fallido vuelve a llevar el foco al aviso.
         <AvisoServicio key={mutacion.submittedAt} error={errorServicio} />
@@ -49,7 +51,7 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
       {intentoEnviar && errores.length > 0 && !mutacion.isPending ? (
         <ResumenErrores errores={errores} formulario={formulario} />
       ) : null}
-      <Tarjeta aria-label="Datos del registro">
+      <Tarjeta aria-label="Datos del registro" className="pb-0 sm:pb-0">
         <form ref={formulario} noValidate onSubmit={enviar} className="space-y-10">
           <SeccionHotel enlazar={enlazar} />
           <SeccionCuenta enlazar={enlazar} />
@@ -62,13 +64,15 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
               error={reto.esperando ? TEXTO_ESPERANDO_RETO : undefined}
             />
           ) : null}
-          <Boton
-            type="submit"
-            className="w-full sm:w-auto"
-            aria-disabled={mutacion.isPending || reto.esperando}
+          <BarraAcciones
+            fija
+            className="pb-6 sm:pb-8"
+            estado={<ProgresoFormulario campos={CAMPOS_REGISTRO.length} pendientes={pendientes} />}
           >
-            {textoBoton(mutacion.isPending, reto.esperando)}
-          </Boton>
+            <Boton type="submit" cargando={enviando}>
+              {textoBoton(mutacion.isPending, reto.esperando)}
+            </Boton>
+          </BarraAcciones>
         </form>
       </Tarjeta>
     </div>

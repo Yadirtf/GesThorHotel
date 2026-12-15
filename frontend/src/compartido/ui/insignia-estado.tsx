@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { cn } from './cn';
+import { Icono } from './iconos';
 import { estilosTono, type Tono } from './tonos';
 
 export type TonoInsignia = Exclude<Tono, 'info'>;
@@ -13,7 +14,7 @@ export interface PropiedadesInsigniaEstado {
 
 /** Etiqueta corta de estado (operativo, degradado, caído...). */
 export function InsigniaEstado({ tono, children, className }: PropiedadesInsigniaEstado) {
-  const { clases, simbolo } = estilosTono[tono];
+  const { clases, icono } = estilosTono[tono];
   return (
     <span
       className={cn(
@@ -22,7 +23,7 @@ export function InsigniaEstado({ tono, children, className }: PropiedadesInsigni
         className,
       )}
     >
-      <span aria-hidden="true">{simbolo}</span>
+      <Icono nombre={icono} className="size-[1.1em]" />
       {children}
     </span>
   );

@@ -5,6 +5,7 @@ import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
 import { CasillaReto } from '@/compartido/ui/casilla-reto';
+import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { ErrorSesion, Perfil } from '../dominio/sesion';
@@ -33,11 +34,12 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
   const terminada = sesion.estado === 'anonima' && sesion.terminada;
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-primario">Entra a tu hotel</h1>
-        <p className="text-texto-suave">Usa el correo y la contraseña de tu cuenta.</p>
-      </header>
+    <div className="mx-auto max-w-md space-y-6 lg:pt-10">
+      <EncabezadoPagina
+        antetitulo="Bienvenido de nuevo"
+        titulo="Entra a tu hotel"
+        descripcion="Usa el correo y la contraseña de tu cuenta."
+      />
       {error ? (
         <AvisoEntrada key={mutacion.submittedAt} error={error} formulario={formulario} />
       ) : terminada ? (
@@ -69,7 +71,7 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
           <Boton
             type="submit"
             className="w-full"
-            aria-disabled={mutacion.isPending || reto.reto.esperando}
+            cargando={mutacion.isPending || reto.reto.esperando}
           >
             {mutacion.isPending ? 'Entrando…' : reto.reto.esperando ? 'Verificando…' : 'Entrar'}
           </Boton>
