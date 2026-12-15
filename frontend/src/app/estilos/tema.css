@@ -28,6 +28,12 @@
   --peligro-texto: #8f1b13;
   --peligro: #b42318;
   --sobre-peligro: #ffffff;
+  --exito: #2d6a47;
+  --marca: #173d28;
+  --sobre-marca: #fbf8f2;
+  --sobre-marca-suave: #c9dccf;
+  --acento: #f0a581;
+  --acento-texto: #94431f;
 }
 
 :root[data-tema='oscuro'] {
@@ -54,6 +60,12 @@
   --peligro-texto: #f4a59c;
   --peligro: #f08a7e;
   --sobre-peligro: #0f1a14;
+  --exito: #7cc49a;
+  --marca: #0a130e;
+  --sobre-marca: #f1ece2;
+  --sobre-marca-suave: #b5c7bb;
+  --acento: #f0a581;
+  --acento-texto: #f0a581;
 }
 
 /* Clases de Tailwind que leen los tokens en tiempo de ejecución. */
@@ -80,4 +92,10 @@
   --color-peligro-texto: var(--peligro-texto);
   --color-peligro: var(--peligro);
   --color-sobre-peligro: var(--sobre-peligro);
+  --color-exito: var(--exito);
+  --color-marca: var(--marca);
+  --color-sobre-marca: var(--sobre-marca);
+  --color-sobre-marca-suave: var(--sobre-marca-suave);
+  --color-acento: var(--acento);
+  --color-acento-texto: var(--acento-texto);
 }

@@ -42,6 +42,11 @@ export const CASOS_CAPAS: readonly CasoRegla[] = [
   },
   {
     regla: DEPENDENCIAS,
+    archivo: 'src/app/componentes/viola-componente-usa-infraestructura.ts',
+    mensaje: /"app-componentes" no puede depender de "compartido-infraestructura"/,
+  },
+  {
+    regla: DEPENDENCIAS,
     archivo: 'src/compartido/ui/viola-ui-sin-infraestructura.tsx',
     mensaje: /"compartido-ui" no puede depender de "compartido-infraestructura"/,
   },

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { cn } from './cn';
+import { Icono } from './iconos';
 import { estilosTono, type Tono } from './tonos';
 
 export interface PropiedadesAviso {
@@ -15,22 +16,20 @@ export interface PropiedadesAviso {
  * los anuncia de inmediato); éxito e información, role="status" (sin interrumpir).
  */
 export function Aviso({ tono, titulo, children, className }: PropiedadesAviso) {
-  const { clases, simbolo } = estilosTono[tono];
+  const { clases, icono } = estilosTono[tono];
   const urgente = tono === 'peligro' || tono === 'advertencia';
   return (
     <div
       role={urgente ? 'alert' : 'status'}
       className={cn(
-        'flex gap-3 rounded-xl p-4 ring-1 ring-current/25 ring-inset',
+        'flex animate-aparecer gap-3 rounded-tarjeta p-4 ring-1 ring-current/20 ring-inset',
         clases,
         className,
       )}
     >
-      <span aria-hidden="true" className="leading-6">
-        {simbolo}
-      </span>
+      <Icono nombre={icono} className="mt-0.5" />
       <div className="space-y-1">
-        <p className="font-semibold">{titulo}</p>
+        <p className="leading-6 font-semibold">{titulo}</p>
         {children ? <div className="text-texto">{children}</div> : null}
       </div>
     </div>

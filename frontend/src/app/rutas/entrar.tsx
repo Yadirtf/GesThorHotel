@@ -8,6 +8,7 @@ import {
 
 import { PaginaEntrar, useSesion } from '@/funcionalidades/sesion';
 
+import { Acceso } from '../componentes/acceso';
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 
 declare module '@tanstack/react-router' {
@@ -26,18 +27,20 @@ function RutaEntrar() {
   if (sesion.estado === 'activa') return <Navigate to="/" replace />;
   const valido = typeof correo === 'string' && correo.length <= 254 && CORREO.test(correo);
   return (
-    <PaginaEntrar
-      correoInicial={valido ? correo : ''}
-      alEntrar={() => void navegar({ to: '/', replace: true })}
-      pie={
-        <p className="text-center text-texto-suave">
-          ¿Tu hotel aún no usa GesThorHotel?{' '}
-          <Link to="/registro" className={clasesEnlaceTexto}>
-            Regístralo gratis
-          </Link>
-        </p>
-      }
-    />
+    <Acceso>
+      <PaginaEntrar
+        correoInicial={valido ? correo : ''}
+        alEntrar={() => void navegar({ to: '/', replace: true })}
+        pie={
+          <p className="text-center text-texto-suave">
+            ¿Tu hotel aún no usa GesThorHotel?{' '}
+            <Link to="/registro" className={clasesEnlaceTexto}>
+              Regístralo gratis
+            </Link>
+          </p>
+        }
+      />
+    </Acceso>
   );
 }
 

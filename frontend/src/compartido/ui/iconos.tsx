@@ -1,0 +1,62 @@
+import type { SVGProps } from 'react';
+
+import { cn } from './cn';
+
+/**
+ * Trazos de 24×24 con línea de 1,75 px y puntas redondas: un solo estilo de icono en toda la app.
+ * Se dibujan aquí (sin librería) para no cargar cientos de iconos que nadie usa.
+ */
+const TRAZOS = {
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  alerta:
+    'M12 8v5M12 16.5v.01M10.3 3.9L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+  info: 'M12 11v6M12 7.5v.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+  error: 'M12 7.5v5.5M12 16.5v.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+  exito: 'M8 12.5l2.5 2.5L16 9.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+  neutro: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+  sol: 'M12 3v1.5M12 19.5V21M4.6 4.6l1.1 1.1M18.3 18.3l1.1 1.1M3 12h1.5M19.5 12H21M4.6 19.4l1.1-1.1M18.3 5.7l1.1-1.1M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+  luna: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+  letra: 'M4 18l5-12 5 12M5.7 14h6.6M16 18v-6.5M16 11.5a2.5 2.5 0 0 1 5 0V18M16 14.5h5',
+  ojo: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  ojoCerrado:
+    'M3 3l18 18M10.6 5.6A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.6 6.6A16 16 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  flecha: 'M5 12h14M13 6l6 6-6 6',
+  abajo: 'M6 9l6 6 6-6',
+  llave: 'M14.5 9.5a5 5 0 1 0-4.1 4.9L12 16h2v2h2v2.5h4.5V18l-6.4-6.4a5 5 0 0 0 .4-2.1zM8 8.5v.01',
+  cama: 'M3 18v-8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 12.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+  recibo: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M9 16h3',
+  escudo: 'M12 3l7.5 3v5.5c0 4.5-3.2 8.3-7.5 9.5-4.3-1.2-7.5-5-7.5-9.5V6L12 3zM9 12l2 2 4-4',
+  usuario: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4.5 20.5a7.5 7.5 0 0 1 15 0',
+  salir: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10',
+  cargando: 'M12 3a9 9 0 1 0 9 9',
+} as const;
+
+export type NombreIcono = keyof typeof TRAZOS;
+
+export interface PropiedadesIcono extends Omit<SVGProps<SVGSVGElement>, 'children'> {
+  readonly nombre: NombreIcono;
+  /** Texto para el lector de pantalla. Sin él, el icono es decorativo y se oculta. */
+  readonly titulo?: string;
+}
+
+/** Icono del sistema de diseño. Toma el color del texto (currentColor) y mide 1,25 em por defecto. */
+export function Icono({ nombre, titulo, className, ...resto }: PropiedadesIcono) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role={titulo ? 'img' : undefined}
+      aria-label={titulo}
+      aria-hidden={titulo ? undefined : true}
+      focusable="false"
+      className={cn('size-[1.25em] shrink-0', className)}
+      {...resto}
+    >
+      <path d={TRAZOS[nombre]} />
+    </svg>
+  );
+}

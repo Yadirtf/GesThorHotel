@@ -1,5 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type RefObject,
+  type SyntheticEvent,
+} from 'react';
 
 import { municipiosDe } from '@/compartido/dominio/divipola/divipola';
 import { useReto } from '@/compartido/ui/use-reto';
@@ -26,6 +33,7 @@ export function useFormularioRegistro() {
   const [tocados, setTocados] = useState<ReadonlySet<CampoRegistro>>(new Set());
   const [intentoEnviar, setIntentoEnviar] = useState(false);
   const [erroresApi, setErroresApi] = useState<ErroresCampos>({});
+  const enfocar = useEnfocarTrasPintar(formulario);
 
   const mutacion = useMutation({
     mutationFn: (verificacion: string | null) => registrarEmpresa(valores, verificacion),
@@ -34,7 +42,7 @@ export function useFormularioRegistro() {
       if (!resultado.ok) reto.reiniciar();
       if (!resultado.ok && resultado.error.tipo === 'campos') {
         setErroresApi(resultado.error.campos);
-        enfocarPrimero(formulario.current, resultado.error.campos);
+        enfocar(resultado.error.campos);
       }
     },
   });
@@ -58,17 +66,13 @@ export function useFormularioRegistro() {
     );
   };
 
-  const tocar = (campo: CampoRegistro) => {
-    setTocados((previos) => new Set(previos).add(campo));
-  };
-
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
     if (mutacion.isPending || reto.esperando) return;
     setIntentoEnviar(true);
     const locales = validarRegistro(valores);
     if (!locales.ok) {
-      enfocarPrimero(formulario.current, locales.error);
+      enfocar(locales.error);
       return;
     }
     // Si el reto aún se resuelve, se envía solo en cuanto llegue el token.
@@ -84,12 +88,36 @@ export function useFormularioRegistro() {
       cambiar(campo, evento.target.value);
     },
     onBlur: () => {
-      tocar(campo);
+      setTocados((previos) => new Set(previos).add(campo));
     },
   });
 
   const errores = listarErrores(errorDe);
-  return { formulario, enlazar, errores, intentoEnviar, enviar, mutacion, reto };
+  const pendientes = contarPendientes(valores);
+  return { formulario, enlazar, errores, pendientes, intentoEnviar, enviar, mutacion, reto };
+}
+
+/**
+ * Enfoca el primer campo con error después de que React pinte: el resumen de errores aparece arriba y
+ * empuja el formulario; enfocar antes dejaría el campo tapado por la barra de acciones fija (WCAG 2.4.11).
+ */
+function useEnfocarTrasPintar(formulario: RefObject<HTMLFormElement | null>) {
+  const pendiente = useRef<ErroresCampos | null>(null);
+  const [turno, setTurno] = useState(0);
+  useEffect(() => {
+    if (!pendiente.current) return;
+    enfocarPrimero(formulario.current, pendiente.current);
+    pendiente.current = null;
+  }, [turno, formulario]);
+  return (errores: ErroresCampos) => {
+    pendiente.current = errores;
+    setTurno((t) => t + 1);
+  };
+}
+
+/** Cuántos datos faltan o no son válidos aún, sin mostrar errores: alimenta el progreso del pie. */
+function contarPendientes(valores: ValoresRegistro): number {
+  return CAMPOS_REGISTRO.filter((campo) => validarCampo(campo, valores)).length;
 }
 
 /** Los errores visibles, en el orden de los campos en pantalla, para el resumen de arriba. */

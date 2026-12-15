@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { AccionReto, RetoHumano } from '../dominio/reto-humano';
 import { Aviso } from './aviso';
 import { Boton } from './boton';
+import { ErrorCampo, EtiquetaCampo } from './partes-campo';
 
 export interface PropiedadesCasillaReto {
   readonly reto: RetoHumano;
@@ -70,21 +71,14 @@ export function CasillaReto({ reto, accion, alCambiar, error }: PropiedadesCasil
       aria-describedby={error ? `${id}-error` : undefined}
       className="space-y-2"
     >
-      <p id={`${id}-etiqueta`} className="text-(length:--texto-control) font-semibold text-texto">
-        Verificación de seguridad
-      </p>
+      <EtiquetaCampo id={`${id}-etiqueta`}>Verificación de seguridad</EtiquetaCampo>
       {/* Alto reservado: la casilla carga después y no debe empujar el botón de enviar. */}
       <div key={intento} ref={contenedor} data-reto-humano className="min-h-16 w-full" />
-      <p aria-live="polite" className="text-sm text-texto-suave">
+      <p aria-live="polite" className="text-detalle text-texto-suave">
         {estado === 'fallo' ? '' : TEXTO_ESTADO[estado]}
       </p>
       {estado === 'fallo' ? <AvisoRetoFallido alReintentar={reintentar} /> : null}
-      {error ? (
-        <p id={`${id}-error`} className="text-sm font-medium text-peligro-texto">
-          <span aria-hidden="true">■ </span>
-          {error}
-        </p>
-      ) : null}
+      {error ? <ErrorCampo id={`${id}-error`}>{error}</ErrorCampo> : null}
     </div>
   );
 }

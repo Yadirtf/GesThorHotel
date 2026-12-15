@@ -1,14 +1,25 @@
 import { Link } from '@tanstack/react-router';
 
+import { EstadoVacio } from '@/compartido/ui/estado-vacio';
+import { Pagina } from '@/compartido/ui/pagina';
+
+import { clasesEnlaceBoton } from './enlace-boton';
+
 /** Se muestra cuando ninguna ruta coincide con la URL. */
 export function PaginaNoEncontrada() {
   return (
-    <section className="space-y-4">
-      <h1 className="text-3xl font-bold text-primario">Página no encontrada</h1>
-      <p className="text-texto-suave">La dirección que buscas no existe o fue movida.</p>
-      <Link to="/" className="font-semibold text-enlace underline underline-offset-4">
-        Volver al inicio
-      </Link>
-    </section>
+    <Pagina ancho="angosta">
+      <EstadoVacio
+        icono="llave"
+        nivel={1}
+        titulo="Página no encontrada"
+        descripcion="La dirección que buscas no existe o fue movida."
+        accion={
+          <Link to="/" className={clasesEnlaceBoton}>
+            Volver al inicio
+          </Link>
+        }
+      />
+    </Pagina>
   );
 }

@@ -47,6 +47,11 @@ Si se bloquea durante el sprint, lleva `estado:bloqueada` y un comentario con la
 ## Definición de Hecho
 
 - Cumple todos los criterios de aceptación, cada uno con una prueba que lo demuestra.
+- Cada dato que la historia pide, muestra o guarda está justificado frente al backlog; nada duplica lo
+  que administra otra historia.
+- Si toca el frontend, sigue `Docs/diseno/` y `disenador-ui` y `ux` no dejan hallazgos bloqueantes ni altos.
+- Si toca el backend, cumple `Docs/arquitectura/estandar-backend.md` e `ingeniero-backend` no deja
+  hallazgos bloqueantes ni altos.
 - `pnpm verificar` pasa: lint, reglas de arquitectura, tipos, pruebas (cobertura ≥ 80 %) y build.
 - El flujo de Seguridad pasa (CodeQL, gitleaks, auditoría de dependencias).
 - El agente de seguridad revisó el cambio y no quedan hallazgos críticos ni altos.

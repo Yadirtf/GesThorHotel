@@ -68,7 +68,8 @@ backend/src/
   compartido/{dominio,aplicacion,infraestructura,presentacion}/
   modulos/<modulo>/{dominio,aplicacion,infraestructura,presentacion}/ + <modulo>.module.ts + index.ts
 frontend/src/
-  app/                      # descubre funcionalidades, rutas/ (una por archivo), proveedores, estilos
+  app/                      # descubre funcionalidades, rutas/ (una por archivo), proveedores, estilos,
+                            # componentes/ y preferencias/ (presentación propia: sin infraestructura)
   compartido/{dominio,infraestructura,ui,composicion}/
   funcionalidades/<funcionalidad>/{dominio,aplicacion,infraestructura,presentacion}/ + index.ts
 paquetes/firma-borde/src/    # firma HMAC entre borde y núcleo (Web Crypto)

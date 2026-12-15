@@ -1,3 +1,6 @@
+// Fuentes servidas desde el propio dominio (la CSP solo permite font-src 'self').
+import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
 import './estilos/global.css';
 
 import { useState } from 'react';

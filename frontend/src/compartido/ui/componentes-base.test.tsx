@@ -32,9 +32,43 @@ describe('componentes base de UI', () => {
     expect(screen.getByRole('region', { name: 'Resumen' })).toHaveTextContent('Contenido');
   });
 
-  it('InsigniaEstado muestra el texto y un símbolo decorativo oculto', () => {
+  it('InsigniaEstado muestra el texto y un icono decorativo oculto', () => {
     const { container } = render(<InsigniaEstado tono="peligro">Caído</InsigniaEstado>);
     expect(screen.getByText('Caído')).toBeInTheDocument();
-    expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('■');
+    expect(container.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('Boton cargando avisa que está ocupado sin perder el foco', () => {
+    render(<Boton cargando>Guardando…</Boton>);
+    const boton = screen.getByRole('button', { name: 'Guardando…' });
+    expect(boton).toHaveAttribute('aria-busy', 'true');
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    expect(boton).toBeEnabled();
+  });
+
+  it('Boton cargando no llama a onClick ni envía el formulario', async () => {
+    const alTocar = vi.fn();
+    const alEnviar = vi.fn((e: { preventDefault: () => void }) => {
+      e.preventDefault();
+    });
+    render(
+      <form onSubmit={alEnviar}>
+        <Boton type="submit" cargando aria-disabled={false} onClick={alTocar}>
+          Cobrar
+        </Boton>
+      </form>,
+    );
+    const boton = screen.getByRole('button', { name: 'Cobrar' });
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(boton);
+    expect(alTocar).not.toHaveBeenCalled();
+    expect(alEnviar).not.toHaveBeenCalled();
+  });
+
+  it('Boton sin cargar llama a onClick', async () => {
+    const alTocar = vi.fn();
+    render(<Boton onClick={alTocar}>Guardar</Boton>);
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(alTocar).toHaveBeenCalledOnce();
   });
 });

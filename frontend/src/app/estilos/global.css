@@ -2,6 +2,7 @@
 @import './paleta.css';
 @import './tema.css';
 @import './densidad.css';
+@import './forma.css';
 
 @layer base {
   html {
@@ -9,7 +10,17 @@
     color: var(--texto);
     background-color: var(--fondo);
     font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
     -webkit-text-size-adjust: 100%;
+    /* La barra superior y la barra de acciones son fijas: lo que recibe el foco nunca queda tapado (WCAG 2.4.11). */
+    scroll-padding-block: calc(var(--alto-barra) + 1rem) calc(var(--altura-control) + 7rem);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--primario);
+    color: var(--sobre-primario);
   }
 
   /* Foco siempre visible al navegar con teclado. */

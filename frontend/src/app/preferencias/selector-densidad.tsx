@@ -10,6 +10,7 @@ export function SelectorDensidad() {
   return (
     <BotonAlternar
       activo={guiada}
+      icono="letra"
       alAlternar={() => {
         setDensidad(guiada ? 'estandar' : 'guiada');
       }}

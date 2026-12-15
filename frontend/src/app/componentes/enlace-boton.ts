@@ -1,7 +1,12 @@
+import { clasesBaseBoton, estilosVarianteBoton } from '@/compartido/ui/boton';
+import { cn } from '@/compartido/ui/cn';
+
 /** Un enlace que se ve como el botón principal (para acciones que llevan a otra página). */
-export const clasesEnlaceBoton =
-  'inline-flex min-h-(--altura-control) items-center justify-center rounded-lg bg-primario px-(--relleno-control) font-semibold text-sobre-primario hover:bg-primario-hover';
+export const clasesEnlaceBoton = cn(clasesBaseBoton, estilosVarianteBoton.primario);
+
+/** Un enlace que se ve como botón secundario. */
+export const clasesEnlaceSecundario = cn(clasesBaseBoton, estilosVarianteBoton.secundario);
 
 /** Enlace de texto con área táctil del alto de un control: crece con el modo guiado. */
 export const clasesEnlaceTexto =
-  'inline-flex min-h-(--altura-control) items-center px-1 font-semibold text-primario underline underline-offset-4';
+  'inline-flex min-h-(--altura-control) items-center px-1 font-semibold text-primario underline decoration-primario/40 decoration-2 underline-offset-4 transition-colors hover:decoration-primario';

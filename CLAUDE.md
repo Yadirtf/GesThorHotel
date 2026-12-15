@@ -7,6 +7,8 @@ Antes de trabajar, lee:
 - `Docs/arquitectura/arquitectura-limpia.md`: capas, reglas de dependencia y estructura. No se rompen sin un ADR.
 - `Docs/forma-de-trabajo/scrum.md`: cómo se organizan épicas, historias, sprints y dependencias en GitHub Issues, y la Definición de Hecho.
 - `Docs/forma-de-trabajo/agentes.md`: qué agente revisa qué y cuándo.
+- `Docs/diseno/` si la historia toca pantallas: principios, lenguaje visual, patrones de pantalla y de formulario.
+- `Docs/arquitectura/estandar-backend.md` si toca el backend: lógica, modelo de datos, rendimiento y operación.
 - La issue de la historia en la que trabajas y las issues de las que depende.
 
 Reglas que nunca se negocian:
@@ -19,6 +21,9 @@ Reglas que nunca se negocian:
 - Llamadas a CONTA, Wompi, MinCIT y canales en cola, idempotentes y con registro de intentos.
 - Sin secretos ni certificados en código, logs o commits. Lo que empieza por `VITE_` es público.
 - El repositorio CONTA no se toca desde aquí: es otro producto que se desarrolla en paralelo.
+
+Cada dato que una historia pide o guarda se justifica frente al backlog: nada genérico, nada duplicado.
+Toda pantalla se diseña con `disenador-ui` antes de programarla y todo cambio del backend con `ingeniero-backend`.
 
 Cada cambio pasa por el agente de seguridad (`.claude/agents/seguridad-atacante.md`) y sus hallazgos críticos o altos se corrigen en el mismo PR.
 
