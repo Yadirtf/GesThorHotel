@@ -23,7 +23,7 @@ export type Sesion =
 export interface ValorSesion {
   readonly sesion: Sesion;
   readonly entrar: (credenciales: CredencialesEntrada) => Promise<Resultado<Perfil, ErrorSesion>>;
-  readonly salir: () => Promise<void>;
+  readonly salir: () => Promise<Resultado<void, ErrorSesion>>;
 }
 
 const ContextoSesion = createContext<ValorSesion | null>(null);

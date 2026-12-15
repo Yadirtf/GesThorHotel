@@ -48,6 +48,19 @@ describe('crearRenovador', () => {
     expect(renovar).toHaveBeenCalledTimes(2);
   });
 
+  it('un fallo pasajero del servidor (503, 500, límite) se reintenta y no saca a nadie', async () => {
+    const renovar = vi
+      .fn<CasosSesion['renovar']>()
+      .mockResolvedValueOnce(fallo({ tipo: 'no-disponible' }))
+      .mockResolvedValueOnce(fallo({ tipo: 'inesperado' }))
+      .mockResolvedValueOnce(exito(en(30 * 60_000)));
+    const alTerminar = vi.fn();
+    crearRenovador(casos(renovar), alTerminar).programar(en(65_000));
+    await vi.advanceTimersByTimeAsync(5_000 + 30_000 + 30_000);
+    expect(renovar).toHaveBeenCalledTimes(3);
+    expect(alTerminar).not.toHaveBeenCalled();
+  });
+
   it('al volver a la pestaña con el token casi vencido renueva ya; null lo detiene todo', async () => {
     const renovar = vi.fn<CasosSesion['renovar']>().mockResolvedValue(exito(en(20 * 60_000)));
     const r = crearRenovador(casos(renovar), vi.fn());

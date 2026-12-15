@@ -11,8 +11,10 @@ import { componerProveedores } from '../composicion/componer-proveedores';
 import { funcionalidadesRegistradas } from '../composicion/funcionalidades-registradas';
 import { crearEnrutador, ProveedorEnrutador } from './enrutador';
 
-function renderizarEn(ruta: string) {
-  const enrutador = crearEnrutador(createMemoryHistory({ initialEntries: [ruta] }));
+function renderizarEn(ruta: string, estado?: { correo?: string }) {
+  const historial = createMemoryHistory({ initialEntries: ['/'] });
+  historial.replace(ruta, estado);
+  const enrutador = crearEnrutador(historial);
   const ProveedorFuncionalidades = componerProveedores(funcionalidadesRegistradas, {
     clienteHttp: {
       obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })),
@@ -60,13 +62,18 @@ describe('enrutador', () => {
     expect(await screen.findByRole('heading', { name: 'Registra tu hotel' })).toBeInTheDocument();
   });
 
-  it('/entrar?correo= deja el correo escrito; un valor raro se ignora', async () => {
-    renderizarEn('/entrar?correo=ana%40hotel.co');
+  it('el correo que trae el registro llega por el historial, no por la URL', async () => {
+    renderizarEn('/entrar', { correo: 'ana@hotel.co' });
     expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('ana@hotel.co');
   });
 
-  it('/entrar con un correo inválido en la URL deja el campo vacío', async () => {
-    renderizarEn('/entrar?correo=%3Cscript%3E');
+  it('un correo inválido en el historial, o uno puesto en la URL, se ignora', async () => {
+    renderizarEn('/entrar', { correo: '<script>' });
+    expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('');
+  });
+
+  it('un ?correo= en la URL no rellena nada', async () => {
+    renderizarEn('/entrar?correo=ana%40hotel.co');
     expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('');
   });
 

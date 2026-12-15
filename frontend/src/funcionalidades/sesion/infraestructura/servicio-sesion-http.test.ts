@@ -56,16 +56,25 @@ describe('crearServicioSesionHttp', () => {
     expect(token.leer()).toBeNull();
   });
 
-  it('cerrar olvida el token aunque la API no conteste, y acepta el 204', async () => {
+  it('cerrar acepta el 204 (y el 401 de una sesión que ya no existía) y olvida el token', async () => {
     const vacio = armar(new Response(null, { status: 204 }));
     vacio.token.guardar('t');
-    await vacio.servicio.cerrar();
+    await expect(vacio.servicio.cerrar()).resolves.toEqual({ ok: true, valor: undefined });
     expect(vacio.token.leer()).toBeNull();
+    expect(llamada(vacio.fetch, 0).init?.credentials).toBe('include');
+    const yaCerrada = armar(json({ estado: 401, mensaje: 'x', codigo: 'sesion.invalida' }, 401));
+    await expect(yaCerrada.servicio.cerrar()).resolves.toMatchObject({ ok: true });
+  });
+
+  it('si la API no confirma el cierre, falla y no finge haber salido', async () => {
     const caido = armar();
     caido.fetch.mockRejectedValue(new TypeError('sin red'));
     caido.token.guardar('t');
-    await caido.servicio.cerrar();
-    expect(caido.token.leer()).toBeNull();
+    await expect(caido.servicio.cerrar()).resolves.toEqual({
+      ok: false,
+      error: { tipo: 'sin-conexion' },
+    });
+    expect(caido.token.leer()).toBe('t');
   });
 
   it('una fecha de vencimiento ilegible no se acepta', async () => {

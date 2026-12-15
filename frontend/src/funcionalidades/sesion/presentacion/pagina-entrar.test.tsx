@@ -21,7 +21,7 @@ function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
       .mockResolvedValue(exito({ perfil: PERFIL, venceEn: VENCE })),
     recuperar: vi.fn<CasosSesion['recuperar']>().mockResolvedValue(fallo({ tipo: 'terminada' })),
     renovar: vi.fn<CasosSesion['renovar']>().mockResolvedValue(exito(VENCE)),
-    salir: vi.fn<CasosSesion['salir']>().mockResolvedValue(undefined),
+    salir: vi.fn<CasosSesion['salir']>().mockResolvedValue(exito(undefined)),
     ...cambios,
   };
 }
@@ -118,6 +118,18 @@ describe('PaginaEntrar', () => {
     expect(aviso).toHaveTextContent(mensaje);
     expect(aviso.parentElement).toHaveFocus();
     expect(contrasena()).toHaveValue('x');
+  });
+
+  it('si no se pudo cerrar la sesión en el servidor lo dice y sigue dentro', async () => {
+    const casos = casosFalsos({
+      recuperar: vi.fn().mockResolvedValue(exito({ perfil: PERFIL, venceEn: VENCE })),
+      salir: vi.fn().mockResolvedValue(fallo({ tipo: 'sin-conexion' })),
+    });
+    const { usuario, alSalir } = renderizar(casos);
+    await usuario.click(await screen.findByRole('button', { name: 'Salir' }));
+    expect(await screen.findByText('No pudimos cerrar tu sesión')).toBeInTheDocument();
+    expect(alSalir).not.toHaveBeenCalled();
+    expect(screen.getByText('Ana Gómez')).toBeInTheDocument();
   });
 
   it('si la cookie sigue viva, recupera la sesión al abrir sin pedir nada', async () => {

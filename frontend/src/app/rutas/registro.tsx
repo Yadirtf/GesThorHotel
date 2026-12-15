@@ -8,7 +8,7 @@ function RutaRegistro() {
   return (
     <PaginaRegistro
       despuesDeRegistrar={({ correo }) => (
-        <Link to="/entrar" search={{ correo }} className={clasesEnlaceBoton}>
+        <Link to="/entrar" state={{ correo }} className={clasesEnlaceBoton}>
           Entrar a mi hotel
         </Link>
       )}

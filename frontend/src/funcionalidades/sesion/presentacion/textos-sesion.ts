@@ -14,7 +14,7 @@ export function avisoEntrada(error: ErrorSesion): TextoAviso {
       return {
         titulo: 'El correo o la contraseña no coinciden',
         detalle:
-          'Revisa que el correo sea el que usaste al registrarte. Toca «Mostrar» para ver la contraseña que escribiste.',
+          'Revisa que el correo sea el que usaste al registrarte. Con el botón «Mostrar» ves la contraseña que escribiste.',
       };
     case 'bloqueada':
       return { titulo: 'Espera un momento', detalle: error.mensaje };

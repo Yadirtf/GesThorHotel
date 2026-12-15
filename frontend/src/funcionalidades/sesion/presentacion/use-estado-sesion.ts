@@ -43,10 +43,14 @@ export function useEstadoSesion(casos: CasosSesion): ValorSesion {
     [casos, programar],
   );
 
-  const salir = useCallback(async () => {
-    programar(null);
-    setSesion({ estado: 'anonima', terminada: false });
-    await casos.salir();
+  /** Solo da la sesión por cerrada cuando el servidor lo confirma: en un equipo compartido importa. */
+  const salir = useCallback<ValorSesion['salir']>(async () => {
+    const r = await casos.salir();
+    if (r.ok) {
+      programar(null);
+      setSesion({ estado: 'anonima', terminada: false });
+    }
+    return r;
   }, [casos, programar]);
 
   return useMemo(() => ({ sesion, entrar, salir }), [sesion, entrar, salir]);

@@ -13,20 +13,29 @@ export interface CasosSesion {
   readonly recuperar: () => Promise<Resultado<SesionActiva, ErrorSesion>>;
   /** Renueva el token antes de que venza; devuelve el nuevo vencimiento. */
   readonly renovar: () => Promise<Resultado<Date, ErrorSesion>>;
-  readonly salir: () => Promise<void>;
+  readonly salir: () => Promise<Resultado<void, ErrorSesion>>;
 }
 
 const ESPERA_OTRA_PESTANA_MS = 400;
+/** Pasada la gracia de 30 s, un refresh viejo ya no es «otra pestaña»: el servidor lo trata como reuso. */
+const FIN_DE_GRACIA_MS = 31_000;
 
 export function crearCasosSesion(
   servicio: ServicioSesion,
   esperar: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
 ): CasosSesion {
-  /** Si otra pestaña acaba de renovar, su cookie nueva ya está en el navegador: basta reintentar una vez. */
+  /**
+   * Si otra pestaña acaba de renovar, su cookie nueva ya está en el navegador: basta reintentar. Si aun así la
+   * cookie sigue vieja, alguien más rotó este refresh (quizá uno robado): pasada la gracia, el servidor lo
+   * reconoce como reuso y revoca toda la sesión, también la del ladrón.
+   */
   const renovar = async () => {
     const primero = await servicio.renovar();
     if (primero.ok || primero.error.tipo !== 'reintentar') return primero;
     await esperar(ESPERA_OTRA_PESTANA_MS);
+    const segundo = await servicio.renovar();
+    if (segundo.ok || segundo.error.tipo !== 'reintentar') return segundo;
+    await esperar(FIN_DE_GRACIA_MS);
     return servicio.renovar();
   };
 

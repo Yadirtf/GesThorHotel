@@ -13,11 +13,11 @@ function servicio(cambios: Partial<ServicioSesion> = {}): ServicioSesion {
     entrar: vi.fn<ServicioSesion['entrar']>().mockResolvedValue(exito(VENCE)),
     renovar: vi.fn<ServicioSesion['renovar']>().mockResolvedValue(exito(VENCE)),
     perfil: vi.fn<ServicioSesion['perfil']>().mockResolvedValue(exito(PERFIL)),
-    cerrar: vi.fn<ServicioSesion['cerrar']>().mockResolvedValue(undefined),
+    cerrar: vi.fn<ServicioSesion['cerrar']>().mockResolvedValue(exito(undefined)),
     ...cambios,
   };
 }
-const sinEspera = () => Promise.resolve();
+const sinEspera: (ms: number) => Promise<void> = () => Promise.resolve();
 
 describe('crearCasosSesion', () => {
   it('entrar trae el perfil junto con el vencimiento', async () => {
@@ -46,6 +46,18 @@ describe('crearCasosSesion', () => {
     await expect(casos.recuperar()).resolves.toEqual(exito({ perfil: PERFIL, venceEn: VENCE }));
     expect(esperar).toHaveBeenCalledOnce();
     expect(renovar).toHaveBeenCalledTimes(2);
+  });
+
+  it('si la cookie sigue vieja tras reintentar, espera a que pase la gracia para que el servidor vea el reuso', async () => {
+    const renovar = vi
+      .fn<ServicioSesion['renovar']>()
+      .mockResolvedValueOnce(fallo({ tipo: 'reintentar' }))
+      .mockResolvedValueOnce(fallo({ tipo: 'reintentar' }))
+      .mockResolvedValueOnce(fallo({ tipo: 'terminada' }));
+    const esperar = vi.fn(sinEspera);
+    const r = await crearCasosSesion(servicio({ renovar }), esperar).renovar();
+    expect(r).toEqual(fallo({ tipo: 'terminada' }));
+    expect(esperar.mock.calls.map(([ms]) => ms)).toEqual([400, 31_000]);
   });
 
   it('una sesión terminada no se reintenta, y un perfil que falla se informa', async () => {

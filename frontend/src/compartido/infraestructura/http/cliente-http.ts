@@ -28,12 +28,14 @@ export interface ClienteHttp {
   /**
    * POST a una ruta del contrato con el cuerpo que el contrato pide (undefined si no lleva). Valida la
    * respuesta 2xx con `esquema` (tipo exacto del 201, o del 200, o undefined si es 204). No reintenta:
-   * un POST no es idempotente. Lleva la cookie de sesión y la cabecera anti-CSRF (ADR-0012).
+   * un POST no es idempotente. Lleva la cabecera anti-CSRF (ADR-0012); la cookie de sesión, solo con
+   * `conCookie` (iniciar, renovar y cerrar sesión).
    */
   enviar<R extends RutaPost, S extends z.ZodType>(
     ruta: R,
     cuerpo: CuerpoPost<R>,
     esquema: S & EsquemaDelContrato<S, RespuestaPostExito<R>>,
+    opciones?: { readonly conCookie?: boolean },
   ): Promise<Resultado<z.output<S>, ErrorHttp>>;
 }
 
@@ -65,6 +67,7 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
     metodo: 'GET' | 'POST',
     ruta: string,
     cuerpo?: unknown,
+    conCookie = false,
   ): Promise<Resultado<unknown, ErrorHttp>> {
     const controlador = new AbortController();
     const temporizador = setTimeout(() => {
@@ -83,8 +86,8 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
           ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
-        // Solo los POST llevan la cookie de sesión: iniciar, renovar y cerrar sesión la usan.
-        credentials: metodo === 'POST' ? 'include' : 'same-origin',
+        // La cookie del refresh solo viaja a las rutas de sesión que la piden, no en cada POST.
+        credentials: conCookie ? 'include' : 'same-origin',
         signal: controlador.signal,
       });
       const leido = respuesta.status === 204 ? exito(undefined) : await leerJson(respuesta);
@@ -111,8 +114,11 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
       const respuesta = await pedirJson('GET', construirRuta(ruta, parametros, consulta));
       return validar(respuesta, esquema);
     },
-    async enviar(ruta, cuerpo, esquema) {
-      return validar(await pedirJson('POST', ruta, cuerpo), esquema);
+    async enviar(ruta, cuerpo, esquema, opcionesEnvio) {
+      return validar(
+        await pedirJson('POST', ruta, cuerpo, opcionesEnvio?.conCookie === true),
+        esquema,
+      );
     },
   };
 }

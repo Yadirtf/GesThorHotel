@@ -9,6 +9,6 @@ export interface ServicioSesion {
   /** Cambia el refresh de la cookie por un token nuevo. */
   readonly renovar: () => Promise<Resultado<Date, ErrorSesion>>;
   readonly perfil: () => Promise<Resultado<Perfil, ErrorSesion>>;
-  /** Cierra la sesión en el servidor. Olvida el token aunque la API no responda. */
-  readonly cerrar: () => Promise<void>;
+  /** Cierra la sesión en el servidor. Si la API no lo confirma, falla y la sesión sigue abierta. */
+  readonly cerrar: () => Promise<Resultado<void, ErrorSesion>>;
 }

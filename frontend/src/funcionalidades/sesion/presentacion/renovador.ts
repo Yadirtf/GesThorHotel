@@ -1,7 +1,9 @@
 import type { CasosSesion } from '../aplicacion/casos-sesion';
-import { esperaParaRenovar } from '../dominio/sesion';
+import { esperaParaRenovar, type ErrorSesion } from '../dominio/sesion';
 
-const REINTENTO_SIN_RED_MS = 30_000;
+const REINTENTO_MS = 30_000;
+/** Solo esto termina la sesión; un fallo pasajero (sin red, 503, 500) se reintenta sin sacar a nadie. */
+const TERMINAN: ReadonlySet<ErrorSesion['tipo']> = new Set(['terminada', 'sin-acceso']);
 const CASI_VENCIDO_MS = 5_000;
 
 export interface Renovador {
@@ -13,8 +15,8 @@ export interface Renovador {
 
 /**
  * Renueva el token un minuto antes de que venza. El navegador frena los temporizadores de las pestañas
- * ocultas, por eso también se revisa al volver. Sin conexión reintenta en 30 s; si la API dice que la
- * sesión terminó, avisa con `alTerminar`.
+ * ocultas, por eso también se revisa al volver. Ante un fallo pasajero reintenta en 30 s; solo si la API
+ * dice que la sesión terminó avisa con `alTerminar`.
  */
 export function crearRenovador(casos: CasosSesion, alTerminar: () => void): Renovador {
   let venceEn: Date | null = null;
@@ -28,7 +30,7 @@ export function crearRenovador(casos: CasosSesion, alTerminar: () => void): Reno
       () => {
         void casos.renovar().then((r) => {
           if (r.ok) programar(r.valor);
-          else if (r.error.tipo === 'sin-conexion') programar(vence, REINTENTO_SIN_RED_MS);
+          else if (!TERMINAN.has(r.error.tipo)) programar(vence, REINTENTO_MS);
           else {
             programar(null);
             alTerminar();
