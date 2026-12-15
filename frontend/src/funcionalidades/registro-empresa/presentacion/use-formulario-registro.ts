@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
 
+import { municipiosDe } from '@/compartido/dominio/divipola/divipola';
+
 import {
   CAMPOS_REGISTRO,
   VALORES_VACIOS,
@@ -42,8 +44,13 @@ export function useFormularioRegistro() {
   };
 
   const cambiar = (campo: CampoRegistro, valor: string) => {
-    setValores((previos) => ({ ...previos, [campo]: valor }));
-    setErroresApi((previos) => sinCampo(previos, campo));
+    // Otro departamento deja sin sentido la ciudad elegida: se vuelve a elegir, salvo que haya
+    // una sola (Bogotá), que se elige sola.
+    const reinicio = campo === 'sede.departamento' ? { 'sede.ciudad': ciudadUnica(valor) } : {};
+    setValores((previos) => ({ ...previos, ...reinicio, [campo]: valor }));
+    setErroresApi((previos) =>
+      sinCampo(sinCampo(previos, campo), campo === 'sede.departamento' ? 'sede.ciudad' : campo),
+    );
   };
 
   const tocar = (campo: CampoRegistro) => {
@@ -67,7 +74,7 @@ export function useFormularioRegistro() {
     name: campo,
     value: valores[campo],
     error: errorDe(campo),
-    onChange: (evento: ChangeEvent<HTMLInputElement>) => {
+    onChange: (evento: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       cambiar(campo, evento.target.value);
     },
     onBlur: () => {
@@ -81,6 +88,12 @@ export function useFormularioRegistro() {
   });
 
   return { formulario, enlazar, errores, intentoEnviar, enviar, mutacion };
+}
+
+/** Código de la única ciudad del departamento, o vacío si hay que elegirla. */
+function ciudadUnica(codigoDepartamento: string): string {
+  const municipios = municipiosDe(codigoDepartamento);
+  return municipios.length === 1 ? (municipios[0]?.codigo ?? '') : '';
 }
 
 function sinCampo(errores: ErroresCampos, campo: CampoRegistro): ErroresCampos {

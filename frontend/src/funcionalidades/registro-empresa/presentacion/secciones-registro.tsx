@@ -2,6 +2,7 @@ import { Campo } from '@/compartido/ui/campo';
 import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
 
 import { verNit } from '../dominio/vista-nit';
+import { SelectorLugar } from './selector-lugar';
 import { ayudaContrasena, ayudaNit } from './textos-registro';
 import type { useFormularioRegistro } from './use-formulario-registro';
 
@@ -55,21 +56,15 @@ export function SeccionHotel({ enlazar }: PropiedadesSeccion) {
         {...obligatorio}
         {...enlazar('sede.nombre')}
       />
-      <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
-        <Campo
-          etiqueta="Ciudad o municipio"
-          autoComplete="address-level2"
-          {...obligatorio}
-          {...enlazar('sede.ciudad')}
-        />
-        <Campo
-          etiqueta="Habitaciones"
-          inputMode="numeric"
-          autoComplete="off"
-          {...obligatorio}
-          {...enlazar('sede.habitaciones')}
-        />
-      </div>
+      <SelectorLugar enlazar={enlazar} />
+      <Campo
+        etiqueta="Habitaciones"
+        inputMode="numeric"
+        autoComplete="off"
+        className="sm:max-w-48"
+        {...obligatorio}
+        {...enlazar('sede.habitaciones')}
+      />
     </Grupo>
   );
 }

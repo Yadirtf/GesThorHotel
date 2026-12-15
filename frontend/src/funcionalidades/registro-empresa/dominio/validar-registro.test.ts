@@ -8,7 +8,8 @@ const VALORES_VALIDOS: ValoresRegistro = {
   'empresa.nit': '800.197.268-4',
   'empresa.razonSocial': '  Hotel   Prueba S.A.S. ',
   'sede.nombre': 'Hotel Prueba',
-  'sede.ciudad': 'Medellín',
+  'sede.departamento': '05',
+  'sede.ciudad': '05001',
   'sede.habitaciones': ' 12 ',
   'dueno.nombre': 'Ana Gómez',
   'dueno.correo': ' Ana@Hotel.CO ',
@@ -21,13 +22,13 @@ describe('validarRegistro', () => {
       ok: true,
       valor: {
         empresa: { nit: '800.197.268-4', razonSocial: 'Hotel Prueba S.A.S.' },
-        sede: { nombre: 'Hotel Prueba', ciudad: 'Medellín', habitaciones: 12 },
+        sede: { nombre: 'Hotel Prueba', ciudad: 'Medellín, Antioquia', habitaciones: 12 },
         dueno: { nombre: 'Ana Gómez', correo: 'ana@hotel.co', contrasena: 'una frase larga y mía' },
       },
     });
   });
 
-  it('con el formulario vacío marca los ocho campos', () => {
+  it('con el formulario vacío marca ocho campos: la ciudad espera al departamento', () => {
     const resultado = validarRegistro(VALORES_VACIOS);
     expect(resultado.ok).toBe(false);
     if (!resultado.ok) expect(Object.keys(resultado.error)).toHaveLength(8);
@@ -48,7 +49,10 @@ describe('validarCampo', () => {
     ['empresa.nit', '800197268-5', 'El dígito de verificación no corresponde al NIT'],
     ['empresa.razonSocial', 'H', 'Escribe la razón social como aparece en el RUT'],
     ['sede.nombre', ' ', 'Escribe el nombre con el que tus huéspedes conocen el hotel'],
-    ['sede.ciudad', 'x'.repeat(81), 'Escribe la ciudad o municipio'],
+    ['sede.departamento', '', 'Elige el departamento'],
+    ['sede.ciudad', '', 'Elige la ciudad o municipio'],
+    ['sede.ciudad', '86885', 'Elige la ciudad o municipio'],
+    ['sede.ciudad', 'Medellín', 'Elige la ciudad o municipio'],
     ['sede.habitaciones', '0', 'Escribe cuántas habitaciones tiene (de 1 a 5.000)'],
     ['dueno.nombre', 'A', 'Escribe tu nombre completo'],
     [
