@@ -40,6 +40,8 @@ export const esquemaEntorno = z
     DATABASE_URL: urlPostgres,
     // Rol gesthor_worker: lo usa solo el despachador de la outbox y el consumidor de eventos (ADR-0009).
     DATABASE_URL_DESPACHADOR: urlPostgres,
+    // Rol gesthor_sesion: lo usa solo la capa de sesión para emitir y rotar sesiones (#59, ADR-0012).
+    DATABASE_URL_SESION: urlPostgres,
     // Render Key Value (Redis) para BullMQ. Sin ella, los eventos esperan en la outbox sin perderse.
     REDIS_URL: z
       .url({ protocol: /^rediss?$/ })

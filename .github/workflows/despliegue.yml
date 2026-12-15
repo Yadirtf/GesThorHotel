@@ -86,6 +86,7 @@ jobs:
         run: |
           ROL=gesthor_app bash .github/scripts/activar-rol.sh
           ROL=gesthor_worker bash .github/scripts/activar-rol.sh
+          ROL=gesthor_sesion bash .github/scripts/activar-rol.sh
       - name: Crear el secreto compartido con los Workers de borde (solo la primera vez)
         if: env.HAY_RENDER == 'true'
         env:

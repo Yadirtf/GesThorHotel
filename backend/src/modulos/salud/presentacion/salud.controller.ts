@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/s
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
+import { Publica } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
 import { SoloBorde } from '../../../compartido/presentacion/seguridad/solo-borde.decorador';
 import { ConsultarSalud } from '../aplicacion/consultar-salud';
 import {
@@ -15,6 +16,7 @@ import {
 
 @ApiTags('salud')
 @ApiErroresComunes()
+@Publica()
 @Controller({ path: 'salud', version: '1' })
 export class SaludController {
   constructor(private readonly consultarSalud: ConsultarSalud) {}

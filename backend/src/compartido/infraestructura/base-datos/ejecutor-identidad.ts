@@ -21,8 +21,16 @@ export interface EjecutorIdentidad {
   ejecutar<T>(contexto: ContextoIdentidad, trabajo: (tx: Transaccion) => Promise<T>): Promise<T>;
 }
 
-/** Token de inyección. null sin DATABASE_URL (solo en desarrollo): entonces no se puede iniciar sesión. */
+/**
+ * Con gesthor_app (DATABASE_URL): comprueba la sesión del token en cada petición. null sin DATABASE_URL.
+ */
 export const EJECUTOR_IDENTIDAD = Symbol('EjecutorIdentidad');
+
+/**
+ * Con gesthor_sesion (DATABASE_URL_SESION): lee credenciales y abre, rota y cierra sesiones. Ningún otro rol
+ * puede, así que una inyección SQL en un módulo de negocio no emite sesiones. null sin esa conexión.
+ */
+export const EJECUTOR_SESION = Symbol('EjecutorSesion');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

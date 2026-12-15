@@ -9,26 +9,24 @@ import { conectarBasePrueba } from '../base-datos-prueba';
 const admin = conectarBasePrueba();
 afterAll(() => admin.pool.end());
 
-const ROLES = ['gesthor_app', 'gesthor_worker', 'gesthor_lectura', 'gesthor_identidad'];
+const ROLES = [
+  'gesthor_app',
+  'gesthor_worker',
+  'gesthor_lectura',
+  'gesthor_identidad',
+  'gesthor_sesion',
+];
 
 const PERMISOS_ESPERADOS = [
-  // gesthor_app: sesiones y cuentas solo por funciones de gesthor_identidad (#58, #59, ADR-0012); escribe
-  // eventos (#54) y lleva los frenos de acceso, que no guardan datos de cuentas (#59).
-  ['gesthor_app', 'abrir_sesion', 'EXECUTE'],
-  ['gesthor_app', 'cerrar_sesion', 'EXECUTE'],
+  // gesthor_app: no lee cuentas ni emite sesiones; solo comprueba la del token y lee el perfil (#59,
+  // ADR-0012), crea cuentas en el registro (#58) y escribe eventos (#54).
   ['gesthor_app', 'crear_cuenta', 'EXECUTE'],
-  ['gesthor_app', 'frenos_acceso', 'DELETE'],
-  ['gesthor_app', 'frenos_acceso', 'INSERT'],
-  ['gesthor_app', 'frenos_acceso', 'SELECT'],
-  ['gesthor_app', 'frenos_acceso', 'UPDATE'],
-  ['gesthor_app', 'leer_credencial', 'EXECUTE'],
   ['gesthor_app', 'mi_cuenta', 'EXECUTE'],
   ['gesthor_app', 'outbox.carga', 'INSERT'],
   ['gesthor_app', 'outbox.ocurrido_en', 'INSERT'],
   ['gesthor_app', 'outbox.tipo', 'INSERT'],
   ['gesthor_app', 'outbox.version', 'INSERT'],
   ['gesthor_app', 'plataforma', 'USAGE'],
-  ['gesthor_app', 'rotar_sesion', 'EXECUTE'],
   ['gesthor_app', 'sesion_vigente', 'EXECUTE'],
   // gesthor_identidad: solo lo que necesitan sus funciones definer, de las que es dueño (#58, #59).
   ['gesthor_identidad', 'abrir_sesion', 'EXECUTE'],
@@ -66,6 +64,16 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_identidad', 'sesiones.revocada_en', 'UPDATE'],
   ['gesthor_identidad', 'sesiones.usada_en', 'UPDATE'],
   ['gesthor_identidad', 'sincronizar_pertenencia', 'EXECUTE'],
+  // gesthor_sesion: el único que lee credenciales y abre, rota y cierra sesiones, y lleva los frenos (#59).
+  ['gesthor_sesion', 'abrir_sesion', 'EXECUTE'],
+  ['gesthor_sesion', 'cerrar_sesion', 'EXECUTE'],
+  ['gesthor_sesion', 'frenos_acceso', 'DELETE'],
+  ['gesthor_sesion', 'frenos_acceso', 'INSERT'],
+  ['gesthor_sesion', 'frenos_acceso', 'SELECT'],
+  ['gesthor_sesion', 'frenos_acceso', 'UPDATE'],
+  ['gesthor_sesion', 'leer_credencial', 'EXECUTE'],
+  ['gesthor_sesion', 'plataforma', 'USAGE'],
+  ['gesthor_sesion', 'rotar_sesion', 'EXECUTE'],
   // gesthor_worker publica eventos, crea y cierra entregas y registra intentos (#54).
   ['gesthor_worker', 'entregas', 'INSERT'],
   ['gesthor_worker', 'entregas', 'SELECT'],

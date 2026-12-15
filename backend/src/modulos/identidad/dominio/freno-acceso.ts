@@ -22,11 +22,20 @@ export function bloqueoVigente(estado: EstadoFreno | null, ahora: Date): Date | 
   return hasta && hasta.getTime() > ahora.getTime() ? hasta : null;
 }
 
+/**
+ * El estado tras un intento fallido más. La base hace lo mismo en una sola sentencia atómica (FrenosPg), para
+ * que intentos en paralelo no se pisen el contador.
+ */
 export function registrarFallo(estado: EstadoFreno | null, ahora: Date): EstadoFreno {
   const olvidado = !estado || ahora.getTime() - estado.ultimoFallo.getTime() > OLVIDO_MS;
   const fallos = Math.min(olvidado ? 1 : estado.fallos + 1, FALLOS_MAXIMOS);
-  if (fallos < FALLOS_ANTES_DE_FRENAR) return { fallos, ultimoFallo: ahora, bloqueadoHasta: null };
+  return { fallos, ultimoFallo: ahora, bloqueadoHasta: bloqueoTrasFallos(fallos, ahora) };
+}
+
+/** Hasta cuándo bloquear tras `fallos` fallos seguidos, o null si aún no toca frenar. */
+export function bloqueoTrasFallos(fallos: number, ahora: Date): Date | null {
+  if (fallos < FALLOS_ANTES_DE_FRENAR) return null;
   const exponente = Math.min(fallos - FALLOS_ANTES_DE_FRENAR, 4);
   const duracion = Math.min(2 ** exponente * MINUTO_MS, BLOQUEO_MAXIMO_MS);
-  return { fallos, ultimoFallo: ahora, bloqueadoHasta: new Date(ahora.getTime() + duracion) };
+  return new Date(ahora.getTime() + duracion);
 }

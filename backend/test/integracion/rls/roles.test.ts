@@ -8,7 +8,7 @@ const admin = conectarBasePrueba();
 const app = conectarComoApp();
 afterAll(() => Promise.all([admin.pool.end(), app.pool.end()]));
 
-const ROLES = ['gesthor_app', 'gesthor_worker', 'gesthor_lectura'];
+const ROLES = ['gesthor_app', 'gesthor_worker', 'gesthor_lectura', 'gesthor_sesion'];
 
 describe('roles de la aplicación', () => {
   it('existen sin superusuario, sin BYPASSRLS y sin crear roles ni bases', async () => {

@@ -33,17 +33,21 @@ describe('piezas de infraestructura de la sesión', () => {
 
   it('sin llave o sin base no hay firmador; con llave y base, sí', () => {
     const llave = randomBytes(32).toString('hex');
-    expect(componerSesiones.firmador([], reloj, ejecutorFalso)).toBeNull();
-    expect(componerSesiones.firmador([llave], reloj, null)).toBeNull();
-    expect(componerSesiones.firmador([llave, llave], reloj, ejecutorFalso)).not.toBeNull();
+    const ambos = { sesion: ejecutorFalso, app: ejecutorFalso };
+    expect(componerSesiones.firmador([], reloj, ambos)).toBeNull();
+    expect(componerSesiones.firmador([llave], reloj, { ...ambos, sesion: null })).toBeNull();
+    expect(componerSesiones.firmador([llave], reloj, { ...ambos, app: null })).toBeNull();
+    expect(componerSesiones.firmador([llave, llave], reloj, ambos)).not.toBeNull();
   });
 
   it('sin base los repositorios fallan en voz alta en vez de inventar datos', () => {
-    const r = componerSesiones.repositorios(null);
+    const r = componerSesiones.repositorios({ sesion: null, app: ejecutorFalso });
     expect(() => r.credenciales.leer('a@b.co')).toThrow(/DATABASE_URL/);
     expect(() =>
       r.sesiones.vigente({ cuentaId: '', empresaId: '', sesionId: '', metodo: 'pwd' }),
     ).toThrow();
-    expect(componerSesiones.repositorios(ejecutorFalso).sesiones).toBeDefined();
+    expect(
+      componerSesiones.repositorios({ sesion: ejecutorFalso, app: ejecutorFalso }).sesiones,
+    ).toBeDefined();
   });
 });

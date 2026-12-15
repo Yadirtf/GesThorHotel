@@ -105,7 +105,9 @@ Sin `SECRETO_BORDE` la API rechaza todo lo del borde.
 ## 5d. Llave de las sesiones (ADR-0012)
 
 Tampoco hay que configurar nada: la primera vez, el flujo Despliegue crea en Render `CLAVE_SESION` (semilla
-Ed25519 de 64 hex) con la que la API firma los tokens de sesión. Rotarla: copia el valor a
+Ed25519 de 64 hex) con la que la API firma los tokens de sesión, y activa el rol `gesthor_sesion` con su
+propia `DATABASE_URL_SESION` (igual que `gesthor_app` y `gesthor_worker`). Es la única conexión que puede
+emitir sesiones; sin ella, en producción, las rutas de sesión responden 503. Rotarla: copia el valor a
 `CLAVE_SESION_ANTERIOR`, pon uno nuevo (`openssl rand -hex 32`) en `CLAVE_SESION` y corre Despliegue; borra
 la anterior 10 minutos después (lo que dura un token). Sin `CLAVE_SESION` las rutas de sesión responden 503.
 

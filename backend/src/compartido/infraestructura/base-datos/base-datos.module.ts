@@ -5,11 +5,12 @@ import { comprobarConexion } from './comprobar-conexion';
 import {
   CONEXION_BASE_DATOS,
   CONEXION_DESPACHADOR,
+  CONEXION_SESION,
   type ConexionBaseDatos,
 } from './conexion-base-datos';
 import { crearConexion } from './crear-conexion';
 import { ejecutarEnEmpresa } from './ejecutar-en-empresa';
-import { crearEjecutorIdentidad, EJECUTOR_IDENTIDAD } from './ejecutor-identidad';
+import { crearEjecutorIdentidad, EJECUTOR_IDENTIDAD, EJECUTOR_SESION } from './ejecutor-identidad';
 import { crearEjecutorPlataforma } from './crear-ejecutor-plataforma';
 import { EJECUTOR_PLATAFORMA } from './ejecutor-plataforma';
 import { VerificacionRol } from './verificacion-rol';
@@ -51,6 +52,23 @@ const registrarErrorInactivo = (error: Error): void =>
           : null,
     },
     {
+      provide: CONEXION_SESION,
+      inject: [CONFIGURACION],
+      useFactory: (configuracion: Configuracion) =>
+        configuracion.urlBaseDatosSesion
+          ? crearConexion(configuracion.urlBaseDatosSesion, {
+              maximoConexiones: 3,
+              alErrorInactivo: registrarErrorInactivo,
+            })
+          : null,
+    },
+    {
+      provide: EJECUTOR_SESION,
+      inject: [CONEXION_SESION],
+      useFactory: (conexion: ConexionBaseDatos | null) =>
+        conexion ? crearEjecutorIdentidad(conexion) : null,
+    },
+    {
       provide: EJECUTOR_PLATAFORMA,
       inject: [CONEXION_DESPACHADOR],
       useFactory: (conexion: ConexionBaseDatos | null) =>
@@ -79,6 +97,12 @@ const registrarErrorInactivo = (error: Error): void =>
     CierreBaseDatos,
     VerificacionRol,
   ],
-  exports: [EJECUTOR_EMPRESA, EJECUTOR_IDENTIDAD, EJECUTOR_PLATAFORMA, COMPROBAR_BASE_DATOS],
+  exports: [
+    EJECUTOR_EMPRESA,
+    EJECUTOR_IDENTIDAD,
+    EJECUTOR_SESION,
+    EJECUTOR_PLATAFORMA,
+    COMPROBAR_BASE_DATOS,
+  ],
 })
 export class BaseDatosModule {}

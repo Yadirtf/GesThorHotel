@@ -28,9 +28,11 @@ import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/err
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
 import {
   ConSesion,
+  Publica,
   type SesionDePeticion,
   SesionActual,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
+import { prefijoIp } from '../../../compartido/presentacion/red/prefijo-ip';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { CerrarSesion } from '../aplicacion/cerrar-sesion';
 import type { ErrorSesion } from '../aplicacion/errores-sesion';
@@ -70,6 +72,7 @@ export class SesionController {
   ) {}
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Publica()
   @UseGuards(OrigenConfiableGuard)
   @Post()
   @HttpCode(HttpStatus.OK)
@@ -89,13 +92,16 @@ export class SesionController {
       correo: cuerpo.correo,
       contrasena: cuerpo.contrasena,
       empresaId: cuerpo.empresaId ?? null,
-      ip: peticion.ip ?? 'desconocida',
+      ip: prefijoIp(peticion.ip ?? '', 'limite'),
+      ipAproximada: prefijoIp(peticion.ip ?? '', 'guardar'),
       agente: peticion.headers['user-agent'] ?? '',
+      refreshAnterior: leerCookieSesion(peticion),
     });
     return entregar(resultado, respuesta);
   }
 
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Publica()
   @UseGuards(OrigenConfiableGuard)
   @Post('renovar')
   @HttpCode(HttpStatus.OK)
@@ -110,6 +116,7 @@ export class SesionController {
     return entregar(await this.renovar.ejecutar(leerCookieSesion(peticion)), respuesta);
   }
 
+  @Publica()
   @UseGuards(OrigenConfiableGuard)
   @Post('cerrar')
   @HttpCode(HttpStatus.NO_CONTENT)

@@ -1,11 +1,14 @@
 import type { Resultado } from '@gesthor/dominio';
-import type { ReclamosAcceso } from '../../dominio/acceso';
+import type { MetodoAcceso, ReclamosAcceso } from '../../dominio/acceso';
 
 export interface DatosSesionNueva {
   readonly cuentaId: string;
   /** Empresa elegida; sin ella sirve si la cuenta pertenece a una sola. */
   readonly empresaId: string | null;
   readonly refresh: string;
+  /** Cómo se entró; la sesión lo conserva al renovar. */
+  readonly metodo: MetodoAcceso;
+  /** IP aproximada que se guarda (IPv4 /24, IPv6 /48): solo para que la persona reconozca sus sesiones. */
   readonly ip: string;
   readonly agente: string;
 }
@@ -22,7 +25,7 @@ export interface SesionAbierta {
  * - invalida: no existe, venció, está revocada o la cuenta ya no entra.
  */
 export type ResultadoRotacion =
-  | { readonly tipo: 'rotada'; readonly sesion: Omit<ReclamosAcceso, 'metodo'> }
+  | { readonly tipo: 'rotada'; readonly sesion: ReclamosAcceso }
   | { readonly tipo: 'gracia' | 'reuso' | 'invalida' };
 
 /** Sesiones en la base (plataforma.sesiones, solo por funciones de gesthor_identidad). */

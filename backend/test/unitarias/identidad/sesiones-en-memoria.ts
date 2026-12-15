@@ -6,7 +6,11 @@ import type { RepositorioFrenos } from '../../../src/modulos/identidad/aplicacio
 import type { Hasheador } from '../../../src/modulos/identidad/aplicacion/puertos/hasheador';
 import type { RepositorioPerfil } from '../../../src/modulos/identidad/aplicacion/puertos/perfil';
 import type { RepositorioSesiones } from '../../../src/modulos/identidad/aplicacion/puertos/sesiones';
-import type { EstadoFreno } from '../../../src/modulos/identidad/dominio/freno-acceso';
+import type { MetodoAcceso } from '../../../src/modulos/identidad/dominio/acceso';
+import {
+  type EstadoFreno,
+  registrarFallo,
+} from '../../../src/modulos/identidad/dominio/freno-acceso';
 import { FirmadorJose } from '../../../src/modulos/identidad/infraestructura/firmador-jose';
 import { llaveDeSemilla } from '../../../src/modulos/identidad/infraestructura/llaves-ed25519';
 
@@ -47,7 +51,17 @@ export const frenosEnMemoria = (): RepositorioFrenos & { mapa: Map<string, Estad
   return {
     mapa,
     leer: (c, ip) => Promise.resolve(mapa.get(clave(c, ip)) ?? null),
-    guardar: (c, ip, e) => Promise.resolve(void mapa.set(clave(c, ip), e)),
+    contarIntento: (c, ip, ahora) => {
+      const previo = mapa.get(clave(c, ip)) ?? null;
+      const nuevo = registrarFallo(previo, ahora);
+      mapa.set(clave(c, ip), { ...nuevo, bloqueadoHasta: previo?.bloqueadoHasta ?? null });
+      return Promise.resolve(nuevo.fallos);
+    },
+    bloquear: (c, ip, hasta) => {
+      const actual = mapa.get(clave(c, ip));
+      if (actual) mapa.set(clave(c, ip), { ...actual, bloqueadoHasta: hasta });
+      return Promise.resolve();
+    },
     limpiar: (c, ip) => Promise.resolve(void mapa.delete(clave(c, ip))),
   };
 };
@@ -57,6 +71,7 @@ interface Fila {
   cuentaId: string;
   empresaId: string;
   refresh: string;
+  metodo: MetodoAcceso;
   revocada: boolean;
 }
 
@@ -75,6 +90,7 @@ export const sesionesEnMemoria = (reloj: RelojFalso) => {
         cuentaId: d.cuentaId,
         empresaId: elegida,
         refresh: d.refresh,
+        metodo: d.metodo,
       };
       filas.push({ ...fila, revocada: false });
       return Promise.resolve(exito({ sesionId: fila.sid, empresaId: elegida }));
@@ -84,8 +100,11 @@ export const sesionesEnMemoria = (reloj: RelojFalso) => {
       if (fila) {
         usados.set(actual, { sid: fila.sid, en: reloj.ahora() });
         fila.refresh = nuevo;
-        const { sid, cuentaId, empresaId } = fila;
-        return Promise.resolve({ tipo: 'rotada', sesion: { sesionId: sid, cuentaId, empresaId } });
+        const { sid, cuentaId, empresaId, metodo } = fila;
+        return Promise.resolve({
+          tipo: 'rotada',
+          sesion: { sesionId: sid, cuentaId, empresaId, metodo },
+        });
       }
       const usado = usados.get(actual);
       const deEse = filas.find((f) => f.sid === usado?.sid);

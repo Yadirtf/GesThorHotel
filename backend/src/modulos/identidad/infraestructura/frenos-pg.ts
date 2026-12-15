@@ -8,6 +8,7 @@ const SIN_CONTEXTO = { cuentaId: null, empresaId: null } as const;
 /** La clave une correo e IP sin guardar ninguno de los dos en claro. */
 const clave = (correo: string, ip: string): Buffer => huella(`${correo}\n${ip}`);
 
+/** Frenos en plataforma.frenos_acceso, con el rol gesthor_sesion (EJECUTOR_SESION). */
 export class FrenosPg implements RepositorioFrenos {
   constructor(private readonly ejecutor: EjecutorIdentidad) {}
 
@@ -29,14 +30,29 @@ export class FrenosPg implements RepositorioFrenos {
     });
   }
 
-  async guardar(correo: string, ip: string, estado: EstadoFreno): Promise<void> {
+  /** Una sola sentencia: dos intentos simultáneos nunca leen el mismo contador (registrarFallo, en SQL). */
+  contarIntento(correo: string, ip: string, ahora: Date, olvidoMs: number): Promise<number> {
+    const momento = ahora.toISOString();
+    return this.ejecutor.ejecutar(SIN_CONTEXTO, async (tx) => {
+      const { rows } = await tx.execute<{ fallos: number }>(sql`
+        INSERT INTO plataforma.frenos_acceso AS f (clave, fallos, ultimo_fallo)
+        VALUES (${clave(correo, ip)}, 1, ${momento})
+        ON CONFLICT (clave) DO UPDATE SET
+          fallos = CASE WHEN f.ultimo_fallo < ${momento}::timestamptz - make_interval(secs => ${olvidoMs / 1000})
+                        THEN 1 ELSE least(f.fallos + 1, 1000) END,
+          ultimo_fallo = ${momento}
+        RETURNING fallos`);
+      return rows[0]?.fallos ?? 1;
+    });
+  }
+
+  async bloquear(correo: string, ip: string, hasta: Date): Promise<void> {
+    const momento = hasta.toISOString();
     await this.ejecutor.ejecutar(SIN_CONTEXTO, (tx) =>
       tx.execute(sql`
-        INSERT INTO plataforma.frenos_acceso (clave, fallos, ultimo_fallo, bloqueado_hasta)
-        VALUES (${clave(correo, ip)}, ${estado.fallos}, ${estado.ultimoFallo.toISOString()},
-                ${estado.bloqueadoHasta?.toISOString() ?? null})
-        ON CONFLICT (clave) DO UPDATE SET fallos = EXCLUDED.fallos,
-          ultimo_fallo = EXCLUDED.ultimo_fallo, bloqueado_hasta = EXCLUDED.bloqueado_hasta`),
+        UPDATE plataforma.frenos_acceso
+           SET bloqueado_hasta = greatest(coalesce(bloqueado_hasta, ${momento}), ${momento}::timestamptz)
+         WHERE clave = ${clave(correo, ip)}`),
     );
   }
 

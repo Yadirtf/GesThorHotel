@@ -23,8 +23,8 @@ export class RenovarSesion {
     const rotacion = await this.sesiones.rotar(refresh, nuevo);
     if (rotacion.tipo === 'gracia') return fallo(erroresSesion.reintentar());
     if (rotacion.tipo !== 'rotada') return fallo(erroresSesion.invalida());
-    // El método del token original no se guarda: una sesión renovada vale como contraseña (#62 lo afina).
-    const acceso = await this.firmador.firmar({ ...rotacion.sesion, metodo: 'pwd' });
+    // El token renovado conserva cómo se entró (contraseña, segundo factor o PIN): lo guarda la sesión.
+    const acceso = await this.firmador.firmar(rotacion.sesion);
     return exito({ acceso, refresh: nuevo });
   }
 }

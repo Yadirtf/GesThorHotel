@@ -11,6 +11,7 @@ import { Throttle } from '@nestjs/throttler';
 import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-openapi';
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
+import { Publica } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { RegistrarEmpresa } from '../aplicacion/registrar-empresa';
 import { excepcionDeRegistro, excepcionRegistroCerrado } from './errores-registro';
@@ -27,6 +28,7 @@ export const REGISTRAR_EMPRESA = Symbol('RegistrarEmpresa');
 
 @ApiTags('empresas')
 @ApiErroresComunes()
+@Publica()
 @Controller({ path: 'empresas', version: '1' })
 export class RegistroController {
   constructor(@Inject(REGISTRAR_EMPRESA) private readonly registrar: RegistrarEmpresa | null) {}

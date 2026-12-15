@@ -2,7 +2,7 @@ import { type Resultado, exito, fallo } from '@gesthor/dominio';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { TokenAcceso } from '../dominio/acceso';
 import { leerCorreo } from '../dominio/correo';
-import { bloqueoVigente, registrarFallo } from '../dominio/freno-acceso';
+import { bloqueoTrasFallos, bloqueoVigente, OLVIDO_MS } from '../dominio/freno-acceso';
 import { type ErrorSesion, erroresSesion } from './errores-sesion';
 import type { RepositorioCredenciales } from './puertos/credenciales';
 import type { FirmadorTokens } from './puertos/firmador';
@@ -15,8 +15,13 @@ export interface SolicitudInicio {
   readonly correo: string;
   readonly contrasena: string;
   readonly empresaId: string | null;
+  /** IP del cliente; la IPv6 ya llega como su /64, para que cambiar de dirección no burle el freno. */
   readonly ip: string;
+  /** IP recortada que se guarda con la sesión (IPv4 /24, IPv6 /48). */
+  readonly ipAproximada: string;
   readonly agente: string;
+  /** Refresh de la cookie que ya traía el navegador: esa sesión se cierra al abrir la nueva. */
+  readonly refreshAnterior: string | null;
 }
 
 /** Sesión recién abierta: el token va en la respuesta y el refresh en la cookie. */
@@ -51,28 +56,29 @@ export class IniciarSesion {
     const bloqueo = bloqueoVigente(freno, ahora);
     if (bloqueo) return fallo(erroresSesion.bloqueada(segundosHasta(bloqueo, ahora)));
 
+    // El intento se cuenta antes de calcular el hash: una ráfaga en paralelo cuenta entera (ADR-0012).
+    const fallos = await this.d.frenos.contarIntento(correo, solicitud.ip, ahora, OLVIDO_MS);
     const credencial = leerCorreo(correo).ok ? await this.d.credenciales.leer(correo) : null;
     const valida = credencial
       ? await this.d.hasheador.verificar(credencial.hash, solicitud.contrasena)
       : await this.d.hasheador.compararSinCuenta(solicitud.contrasena).then(() => false);
     if (!credencial || !valida) {
-      const nuevo = registrarFallo(freno, ahora);
-      await this.d.frenos.guardar(correo, solicitud.ip, nuevo);
-      return fallo(
-        nuevo.bloqueadoHasta
-          ? erroresSesion.bloqueada(segundosHasta(nuevo.bloqueadoHasta, ahora))
-          : erroresSesion.credencialesInvalidas(),
-      );
+      const hasta = bloqueoTrasFallos(fallos, ahora);
+      if (!hasta) return fallo(erroresSesion.credencialesInvalidas());
+      await this.d.frenos.bloquear(correo, solicitud.ip, hasta);
+      return fallo(erroresSesion.bloqueada(segundosHasta(hasta, ahora)));
     }
-    if (freno) await this.d.frenos.limpiar(correo, solicitud.ip);
+    await this.d.frenos.limpiar(correo, solicitud.ip);
     if (credencial.estado === 'suspendida') return fallo(erroresSesion.sinAcceso());
+    if (solicitud.refreshAnterior) await this.d.sesiones.cerrar(solicitud.refreshAnterior);
 
     const refresh = this.d.secretos.refresh();
     const abierta = await this.d.sesiones.abrir({
       cuentaId: credencial.cuentaId,
       empresaId: solicitud.empresaId,
       refresh,
-      ip: solicitud.ip,
+      metodo: 'pwd',
+      ip: solicitud.ipAproximada,
       agente: solicitud.agente,
     });
     if (!abierta.ok) {

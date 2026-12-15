@@ -7,6 +7,11 @@ export interface Configuracion {
   readonly urlBaseDatos: string | undefined;
   /** Conexión con el rol gesthor_worker para la outbox. Sin ella (o sin Redis) las colas no arrancan. */
   readonly urlBaseDatosDespachador: string | undefined;
+  /**
+   * Conexión con el rol gesthor_sesion: solo ella abre, rota y cierra sesiones. Sin ella no se inicia sesión.
+   * Fuera de producción, si falta, se usa DATABASE_URL.
+   */
+  readonly urlBaseDatosSesion: string | undefined;
   readonly urlRedis: string | undefined;
   readonly version: string;
   /** Qué proxies hay delante de la API: con ellos Express saca la IP real del cliente (#51). */

@@ -10,6 +10,7 @@ import { RegistroModule } from './compartido/infraestructura/registro/registro.m
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
 import { EmpresasModule } from './modulos/empresas';
+import { IdentidadModule } from './modulos/identidad';
 import { SaludModule } from './modulos/salud';
 
 /** Raíz de la aplicación: solo reúne módulos. Cada módulo de negocio nuevo se agrega aquí. */
@@ -23,6 +24,8 @@ import { SaludModule } from './modulos/salud';
     EventosModule,
     BordeModule,
     LimitadorModule,
+    // Va aquí aunque empresas también lo importe: registra la guarda global de autenticación (ADR-0012).
+    IdentidadModule,
     SaludModule,
     EmpresasModule,
   ],

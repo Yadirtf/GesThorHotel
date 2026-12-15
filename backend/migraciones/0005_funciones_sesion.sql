@@ -1,6 +1,7 @@
 -- Funciones de sesión (#59, ADR-0012). SECURITY DEFINER con dueño gesthor_identidad y search_path fijo.
--- Ninguna elige una cuenta libremente: leer_credencial solo devuelve el hash para compararlo; abrir_sesion
--- exige que la cuenta sea el usuario del contexto; las demás parten del refresh o del contexto de la sesión.
+-- Las que emiten o leen credenciales (leer_credencial, abrir_sesion, rotar_sesion, cerrar_sesion) solo las
+-- ejecuta gesthor_sesion: la cuenta la elige la capa de sesión tras comprobar la contraseña en Node, y esa es
+-- la frontera, no app.usuario_id. gesthor_app solo consulta la sesión del token (sesion_vigente, mi_cuenta).
 CREATE OR REPLACE FUNCTION plataforma.leer_credencial(p_correo text)
   RETURNS TABLE (cuenta uuid, hash text, estado text)
   LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog
@@ -11,7 +12,7 @@ $$;
 -- Abre la sesión del usuario del contexto en una empresa donde es miembro activo. Sin empresa elegida, sirve
 -- si tiene una sola; con varias responde GT001 para que elija (las invitaciones de #61 lo harán posible).
 CREATE OR REPLACE FUNCTION plataforma.abrir_sesion(
-  p_cuenta uuid, p_empresa uuid, p_hash bytea, p_ip text, p_agente text)
+  p_cuenta uuid, p_empresa uuid, p_hash bytea, p_metodo text, p_ip text, p_agente text)
   RETURNS TABLE (sid uuid, empresa uuid)
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
   AS $$
@@ -32,8 +33,9 @@ BEGIN
     RAISE EXCEPTION 'abrir_sesion: elige empresa' USING ERRCODE = 'GT001';
   END IF;
   RETURN QUERY INSERT INTO plataforma.sesiones AS s
-      (cuenta_id, empresa_id, hash_refresh, vence_en, ip_aproximada, agente)
-    VALUES (p_cuenta, v_empresa, p_hash, now() + interval '30 days', left(p_ip, 64), left(p_agente, 200))
+      (cuenta_id, empresa_id, hash_refresh, metodo, vence_en, ip_aproximada, agente)
+    VALUES (p_cuenta, v_empresa, p_hash, p_metodo, now() + interval '30 days', left(p_ip, 64),
+            left(p_agente, 200))
     RETURNING s.id, s.empresa_id;
 END
 $$;
@@ -42,7 +44,7 @@ $$;
 -- nueva ya está en el navegador; basta reintentar). 'reuso': uno ya usado fuera de la gracia, se revoca la
 -- sesión entera. 'invalida': no existe, venció (12 h sin uso o 30 días), está revocada o la cuenta no entra.
 CREATE OR REPLACE FUNCTION plataforma.rotar_sesion(p_hash bytea, p_nuevo bytea)
-  RETURNS TABLE (resultado text, sid uuid, cuenta uuid, empresa uuid)
+  RETURNS TABLE (resultado text, sid uuid, cuenta uuid, empresa uuid, metodo text)
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
   AS $$
 DECLARE
@@ -55,23 +57,23 @@ BEGIN
        OR NOT EXISTS (SELECT 1 FROM plataforma.pertenencias pe JOIN plataforma.cuentas c ON c.id = pe.cuenta_id
                        WHERE pe.cuenta_id = s.cuenta_id AND pe.empresa_id = s.empresa_id AND pe.activa
                          AND c.estado <> 'suspendida') THEN
-      RETURN QUERY SELECT 'invalida'::text, NULL::uuid, NULL::uuid, NULL::uuid;
+      RETURN QUERY SELECT 'invalida'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::text;
       RETURN;
     END IF;
     INSERT INTO plataforma.refresh_usados (hash, sesion_id) VALUES (p_hash, s.id);
     UPDATE plataforma.sesiones SET hash_refresh = p_nuevo, usada_en = now() WHERE id = s.id;
-    RETURN QUERY SELECT 'rotada'::text, s.id, s.cuenta_id, s.empresa_id;
+    RETURN QUERY SELECT 'rotada'::text, s.id, s.cuenta_id, s.empresa_id, s.metodo;
     RETURN;
   END IF;
   SELECT * INTO u FROM plataforma.refresh_usados WHERE hash = p_hash;
   IF NOT FOUND THEN
-    RETURN QUERY SELECT 'invalida'::text, NULL::uuid, NULL::uuid, NULL::uuid;
+    RETURN QUERY SELECT 'invalida'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::text;
   ELSIF u.usado_en > now() - interval '30 seconds' THEN
-    RETURN QUERY SELECT 'gracia'::text, NULL::uuid, NULL::uuid, NULL::uuid;
+    RETURN QUERY SELECT 'gracia'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::text;
   ELSE
     UPDATE plataforma.sesiones SET revocada_en = now(), motivo_revocacion = 'reuso'
      WHERE id = u.sesion_id AND revocada_en IS NULL;
-    RETURN QUERY SELECT 'reuso'::text, u.sesion_id, NULL::uuid, NULL::uuid;
+    RETURN QUERY SELECT 'reuso'::text, u.sesion_id, NULL::uuid, NULL::uuid, NULL::text;
   END IF;
 END
 $$;
@@ -122,13 +124,15 @@ END
 $$;
 --> statement-breakpoint
 REVOKE EXECUTE ON FUNCTION plataforma.leer_credencial(text),
-  plataforma.abrir_sesion(uuid, uuid, bytea, text, text), plataforma.rotar_sesion(bytea, bytea),
+  plataforma.abrir_sesion(uuid, uuid, bytea, text, text, text), plataforma.rotar_sesion(bytea, bytea),
   plataforma.cerrar_sesion(bytea), plataforma.sesion_vigente(uuid), plataforma.mi_cuenta(),
   plataforma.sincronizar_pertenencia() FROM PUBLIC;
 --> statement-breakpoint
 GRANT EXECUTE ON FUNCTION plataforma.leer_credencial(text),
-  plataforma.abrir_sesion(uuid, uuid, bytea, text, text), plataforma.rotar_sesion(bytea, bytea),
-  plataforma.cerrar_sesion(bytea), plataforma.sesion_vigente(uuid), plataforma.mi_cuenta() TO gesthor_app;
+  plataforma.abrir_sesion(uuid, uuid, bytea, text, text, text), plataforma.rotar_sesion(bytea, bytea),
+  plataforma.cerrar_sesion(bytea) TO gesthor_sesion;
+--> statement-breakpoint
+GRANT EXECUTE ON FUNCTION plataforma.sesion_vigente(uuid), plataforma.mi_cuenta() TO gesthor_app;
 --> statement-breakpoint
 -- Mismo cambio de dueño que en 0003: membresía y CREATE temporales, quitados al final (lo verifican las pruebas).
 GRANT gesthor_identidad TO CURRENT_USER;
@@ -137,7 +141,7 @@ GRANT CREATE ON SCHEMA plataforma TO gesthor_identidad;
 --> statement-breakpoint
 ALTER FUNCTION plataforma.leer_credencial(text) OWNER TO gesthor_identidad;
 --> statement-breakpoint
-ALTER FUNCTION plataforma.abrir_sesion(uuid, uuid, bytea, text, text) OWNER TO gesthor_identidad;
+ALTER FUNCTION plataforma.abrir_sesion(uuid, uuid, bytea, text, text, text) OWNER TO gesthor_identidad;
 --> statement-breakpoint
 ALTER FUNCTION plataforma.rotar_sesion(bytea, bytea) OWNER TO gesthor_identidad;
 --> statement-breakpoint

@@ -7,8 +7,17 @@ import {
 import { ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { esquemaErrorApi } from '../contrato/esquema-error-api';
 
-/** Metadato de las rutas que exigen sesión; lo lee la guarda de autenticación de identidad (ADR-0012). */
+/**
+ * Política de cada ruta (ADR-0012): toda ruta exige sesión salvo las marcadas @Publica() o @SoloBorde(). Un
+ * olvido da 401, nunca datos expuestos; una prueba recorre las rutas y exige que cada una declare su política.
+ */
 export const RUTA_CON_SESION = Symbol('RutaConSesion');
+export const RUTA_PUBLICA = Symbol('RutaPublica');
+
+/** Ruta que no exige sesión: salud, registro e iniciar, renovar y cerrar sesión. Cada uso se revisa. */
+export function Publica(): MethodDecorator & ClassDecorator {
+  return SetMetadata(RUTA_PUBLICA, true);
+}
 
 /** Quién hace la petición, ya autenticado: lo deja la guarda en la petición. */
 export interface SesionDePeticion {
@@ -18,7 +27,7 @@ export interface SesionDePeticion {
   readonly metodo: 'pwd' | 'otp' | 'pin';
 }
 
-/** Ruta que exige un token de acceso vigente con su sesión viva. Sin él responde 401. */
+/** Ruta con sesión (lo es por defecto): lo declara y lo documenta en el contrato. Sin token, 401. */
 export function ConSesion(): MethodDecorator & ClassDecorator {
   return applyDecorators(
     SetMetadata(RUTA_CON_SESION, true),

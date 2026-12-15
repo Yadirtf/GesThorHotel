@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { RELOJ, type Reloj } from '../../compartido/aplicacion/puertos/reloj';
 import {
   EJECUTOR_IDENTIDAD,
+  EJECUTOR_SESION,
   type EjecutorIdentidad,
 } from '../../compartido/infraestructura/base-datos/ejecutor-identidad';
 import {
@@ -18,7 +19,11 @@ import { HASHEADOR, type Hasheador } from './aplicacion/puertos/hasheador';
 import { REPOSITORIO_PERFIL } from './aplicacion/puertos/perfil';
 import { REPOSITORIO_SESIONES, type RepositorioSesiones } from './aplicacion/puertos/sesiones';
 import { RenovarSesion } from './aplicacion/renovar-sesion';
-import { componerSesiones, type RepositoriosIdentidad } from './infraestructura/componer-sesiones';
+import {
+  componerSesiones,
+  type EjecutoresIdentidad,
+  type RepositoriosIdentidad,
+} from './infraestructura/componer-sesiones';
 import { HasheadorArgon2 } from './infraestructura/hasheador-argon2';
 import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
@@ -27,6 +32,7 @@ import { SesionController } from './presentacion/sesion.controller';
 
 const secretos = new SecretosNode();
 const REPOSITORIOS_IDENTIDAD = Symbol('RepositoriosIdentidad');
+const EJECUTORES = Symbol('EjecutoresIdentidad');
 
 /** Composición del módulo de identidad (ADR-0012): cuentas del registro (#58) y sesiones (#59). */
 @Module({
@@ -39,18 +45,23 @@ const REPOSITORIOS_IDENTIDAD = Symbol('RepositoriosIdentidad');
       useFactory: (hasheador: Hasheador) => new PrepararCuenta(hasheador),
     },
     {
-      provide: FIRMADOR_TOKENS,
-      inject: [CONFIGURACION, RELOJ, EJECUTOR_IDENTIDAD],
+      provide: EJECUTORES,
+      inject: [EJECUTOR_SESION, EJECUTOR_IDENTIDAD],
       useFactory: (
-        configuracion: Configuracion,
-        reloj: Reloj,
-        ejecutor: EjecutorIdentidad | null,
-      ) => componerSesiones.firmador(configuracion.llavesSesion, reloj, ejecutor),
+        sesion: EjecutorIdentidad | null,
+        app: EjecutorIdentidad | null,
+      ): EjecutoresIdentidad => ({ sesion, app }),
+    },
+    {
+      provide: FIRMADOR_TOKENS,
+      inject: [CONFIGURACION, RELOJ, EJECUTORES],
+      useFactory: (configuracion: Configuracion, reloj: Reloj, ejecutores: EjecutoresIdentidad) =>
+        componerSesiones.firmador(configuracion.llavesSesion, reloj, ejecutores),
     },
     {
       provide: REPOSITORIOS_IDENTIDAD,
-      inject: [EJECUTOR_IDENTIDAD],
-      useFactory: (ejecutor: EjecutorIdentidad | null) => componerSesiones.repositorios(ejecutor),
+      inject: [EJECUTORES],
+      useFactory: (ejecutores: EjecutoresIdentidad) => componerSesiones.repositorios(ejecutores),
     },
     {
       provide: REPOSITORIO_SESIONES,

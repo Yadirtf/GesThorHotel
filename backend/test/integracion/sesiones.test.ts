@@ -1,77 +1,25 @@
-import { randomBytes, randomInt, randomUUID } from 'node:crypto';
-import { Nit } from '@gesthor/dominio';
-import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
-import { crearEjecutorIdentidad } from '../../src/compartido/infraestructura/base-datos/ejecutor-identidad';
-import { RepositorioRegistroPg } from '../../src/modulos/empresas/infraestructura/repositorio-registro-pg';
-import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenticar-acceso';
-import { CerrarSesion } from '../../src/modulos/identidad/aplicacion/cerrar-sesion';
-import { IniciarSesion } from '../../src/modulos/identidad/aplicacion/iniciar-sesion';
-import { RenovarSesion } from '../../src/modulos/identidad/aplicacion/renovar-sesion';
-import { componerSesiones } from '../../src/modulos/identidad/infraestructura/componer-sesiones';
-import { HasheadorArgon2 } from '../../src/modulos/identidad/infraestructura/hasheador-argon2';
-import { SecretosNode } from '../../src/modulos/identidad/infraestructura/secretos-node';
-import { conectarBasePrueba } from './base-datos-prueba';
-import { conectarComoApp } from './rls/conexion-como-app';
+import { armarSesionesPg, codigo, solicitudPara } from './apoyo-sesiones';
 
-/** Inicio, renovación y cierre de sesión reales (#59) como gesthor_app, con las funciones de 0005. */
-const app = conectarComoApp();
-const admin = conectarBasePrueba();
-afterAll(() => Promise.all([app.pool.end(), admin.pool.end()]));
+/** Inicio, renovación y cierre de sesión reales (#59) con las funciones de 0005. */
+const s = armarSesionesPg();
+const { admin, repos, firmador, iniciar, renovar, cerrar, autenticar } = s;
+afterAll(s.cerrarConexiones);
 
-const ejecutor = crearEjecutorIdentidad(app);
-const reloj = { ahora: () => new Date() };
-const repos = componerSesiones.repositorios(ejecutor);
-const firmador = componerSesiones.firmador([randomBytes(32).toString('hex')], reloj, ejecutor);
-const hasheador = new HasheadorArgon2();
-const secretos = new SecretosNode();
-const iniciar = new IniciarSesion({ ...repos, hasheador, firmador, secretos, reloj });
-const renovar = new RenovarSesion(repos.sesiones, firmador, secretos);
-const cerrar = new CerrarSesion(repos.sesiones);
-const autenticar = new AutenticarAcceso(firmador, repos.sesiones);
-
-const CONTRASENA = 'una frase muy segura';
 let correo = '';
 let empresaId = '';
 let cuentaId = '';
-
 beforeAll(async () => {
-  correo = `ana-${randomUUID()}@gesthor.test`;
-  const nit = Nit.deTexto(String(randomInt(100_000_000, 999_999_999)));
-  if (!nit.ok) throw new Error('NIT');
-  const registro = new RepositorioRegistroPg({
-    ejecutar: (ctx, trabajo) => ejecutarEnEmpresa(app, ctx, trabajo),
-  });
-  const r = await registro.guardar(
-    {
-      nit: nit.valor,
-      razonSocial: 'Hotel Sesión SAS',
-      nombreSede: 'Centro',
-      ciudad: 'Cali',
-      habitaciones: 10,
-    },
-    { correo, nombre: 'Ana Gómez', hash: await hasheador.hashear(CONTRASENA) },
-  );
-  if (!r.ok) throw new Error(r.error.mensaje);
-  ({ empresaId, cuentaId } = r.valor);
+  ({ correo, empresaId, cuentaId } = await s.registrarCuenta());
 });
 
-const solicitud = (cambios: Record<string, unknown> = {}) => ({
-  correo,
-  contrasena: CONTRASENA,
-  empresaId: null,
-  ip: `203.0.113.${randomInt(1, 250)}`,
-  agente: 'Prueba',
-  ...cambios,
-});
+const solicitud = (cambios: Parameters<typeof solicitudPara>[1] = {}) =>
+  solicitudPara(correo, cambios);
 const entrar = async () => {
   const r = await iniciar.ejecutar(solicitud());
   if (!r.ok) throw new Error(r.error.codigo);
   return r.valor;
 };
-const codigo = (r: { ok: boolean; error?: { codigo: string } }) =>
-  r.ok ? 'ok' : (r.error?.codigo ?? '');
 const sesionDe = async (token: string) => (await firmador?.verificar(token))?.sesionId ?? '';
 const comoAdmin = (consulta: string, sid: string) =>
   admin.pool.query<Record<string, string>>(consulta, [sid]);
@@ -152,34 +100,5 @@ describe('sesiones en PostgreSQL', () => {
       ]);
     }
     expect(codigo(await iniciar.ejecutar(solicitud()))).toBe('ok');
-  });
-
-  it('abrir sesión exige que el contexto sea la misma cuenta; otra empresa da sin acceso', async () => {
-    const ajena = await repos.sesiones.abrir({
-      cuentaId,
-      empresaId: randomUUID(),
-      refresh: secretos.refresh(),
-      ip: 'x',
-      agente: 'x',
-    });
-    expect(ajena).toEqual({ ok: false, error: 'sin-acceso' });
-    const suplantada = ejecutor.ejecutar({ cuentaId: randomUUID(), empresaId: null }, (tx) =>
-      tx.execute(
-        sql`SELECT * FROM plataforma.abrir_sesion(${cuentaId}::uuid, NULL, ${randomBytes(32)}, 'x', 'x')`,
-      ),
-    );
-    await expect(suplantada).rejects.toMatchObject({ cause: { code: '42501' } });
-  });
-
-  it('gesthor_app no lee sesiones, refresh usados ni cuentas directamente', async () => {
-    for (const tabla of [
-      'plataforma.sesiones',
-      'plataforma.refresh_usados',
-      'plataforma.cuentas',
-    ]) {
-      await expect(app.pool.query(`SELECT 1 FROM ${tabla} LIMIT 1`)).rejects.toMatchObject({
-        code: '42501',
-      });
-    }
   });
 });

@@ -26,31 +26,40 @@ const sinBase = (): never => {
 /** Sin base de datos los casos de uso no llegan a usarlos: el firmador queda en null y responden 503. */
 const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
   credenciales: { leer: sinBase },
-  frenos: { leer: sinBase, guardar: sinBase, limpiar: sinBase },
+  frenos: { leer: sinBase, contarIntento: sinBase, bloquear: sinBase, limpiar: sinBase },
   sesiones: { abrir: sinBase, rotar: sinBase, cerrar: sinBase, vigente: sinBase },
   perfil: { leer: sinBase },
 };
 
+/** Las dos conexiones de identidad: gesthor_sesion emite sesiones; gesthor_app solo las consulta. */
+export interface EjecutoresIdentidad {
+  readonly sesion: EjecutorIdentidad | null;
+  readonly app: EjecutorIdentidad | null;
+}
+
 /** Arma las piezas de infraestructura de las sesiones. Lo usa solo identidad.module.ts. */
 export const componerSesiones = {
-  /** null sin llave (producción sin CLAVE_SESION) o sin base: entonces no se abren sesiones. */
+  /**
+   * null sin llave (producción sin CLAVE_SESION) o sin alguna de las dos conexiones (producción sin
+   * DATABASE_URL_SESION): entonces no se abren sesiones y las rutas responden 503.
+   */
   firmador(
     llaves: readonly string[],
     reloj: Reloj,
-    ejecutor: EjecutorIdentidad | null,
+    ejecutores: EjecutoresIdentidad,
   ): FirmadorTokens | null {
     const [vigente, ...anteriores] = llaves.map(llaveDeSemilla);
-    if (!vigente || ejecutor === null) return null;
+    if (!vigente || ejecutores.sesion === null || ejecutores.app === null) return null;
     return new FirmadorJose([vigente, ...anteriores], () => reloj.ahora());
   },
 
-  repositorios(ejecutor: EjecutorIdentidad | null): RepositoriosIdentidad {
-    if (ejecutor === null) return REPOSITORIOS_SIN_BASE;
+  repositorios({ sesion, app }: EjecutoresIdentidad): RepositoriosIdentidad {
+    if (sesion === null || app === null) return REPOSITORIOS_SIN_BASE;
     return {
-      credenciales: new CredencialesPg(ejecutor),
-      frenos: new FrenosPg(ejecutor),
-      sesiones: new SesionesPg(ejecutor),
-      perfil: new PerfilPg(ejecutor),
+      credenciales: new CredencialesPg(sesion),
+      frenos: new FrenosPg(sesion),
+      sesiones: new SesionesPg(sesion, app),
+      perfil: new PerfilPg(app),
     };
   },
 };

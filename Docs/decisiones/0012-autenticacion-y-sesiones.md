@@ -142,10 +142,23 @@ A.
 - **Familia = sesión:** cada fila de `plataforma.sesiones` es una familia; su refresh vigente es el único
   hash guardado ahí y los ya usados van a `plataforma.refresh_usados`. El reuso queda con
   `motivo_revocacion = 'reuso'`; el aviso en la app y el correo llegan con las notificaciones.
-- **`amr` al renovar:** la sesión no guarda cómo se entró, así que el token renovado dice `pwd`. #62 lo
-  guarda en la sesión cuando exista la 2FA.
-- **Límite por IP:** 10 intentos por minuto en `POST /sesion` y 30 en `/sesion/renovar`, además del freno
-  por correo e IP (guardado como SHA-256 de ambos en `plataforma.frenos_acceso`).
+- **Rol propio para emitir sesiones (`gesthor_sesion`):** `app.usuario_id` lo fija el mismo rol que llama a
+  `abrir_sesion`, así que no basta como frontera. Solo `gesthor_sesion`, con su conexión
+  `DATABASE_URL_SESION` que usa solo la capa de sesión, puede leer credenciales y abrir, rotar o cerrar
+  sesiones, y lleva los frenos. `gesthor_app` solo ejecuta `sesion_vigente` y `mi_cuenta`. Una inyección SQL
+  en un módulo de negocio no puede emitir sesiones ni leer hashes. Las pruebas de ataque lo verifican.
+- **Rutas cerradas por defecto:** la guarda global exige sesión en toda ruta salvo `@Publica()` (salud,
+  registro, iniciar, renovar y cerrar sesión) y `@SoloBorde()`. Una prueba recorre las rutas y exige esa
+  lista exacta de públicas. `IdentidadModule` se importa en `AppModule`.
+- **`amr` al renovar:** la sesión guarda `metodo` (`pwd`, `otp` o `pin`) y el token renovado lo conserva, así
+  que una sesión de PIN nunca pasa a valer como contraseña.
+- **Fuerza bruta:** cada intento se cuenta antes de calcular Argon2 y en una sola sentencia atómica, así que
+  una ráfaga en paralelo cuenta entera (el 5.º fallo seguido ya frena). La IPv6 cuenta por su /64, tanto en
+  el freno como en el límite por IP (10 intentos por minuto en `POST /sesion`, 30 en `/sesion/renovar`).
+  La clave del freno es el SHA-256 de correo e IP. Queda pendiente un tope suave por correo desde cualquier
+  IP, que pida Turnstile en vez de bloquear (llega con Turnstile, antes de abrir el registro).
+- **IP aproximada:** la sesión guarda la IPv4 /24 o la IPv6 /48, no la dirección exacta (Ley 1581).
+- **Iniciar sesión con otra sesión en el navegador** cierra la anterior en el servidor (equipos compartidos).
 - **Llave:** `CLAVE_SESION` es una semilla Ed25519 de 64 hex que el despliegue crea en Render;
   `CLAVE_SESION_ANTERIOR` permite rotar. Sin ella, en producción las rutas de sesión responden 503; fuera de
   producción la API genera una al arrancar.

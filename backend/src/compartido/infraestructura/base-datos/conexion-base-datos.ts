@@ -12,3 +12,6 @@ export const CONEXION_BASE_DATOS = Symbol('ConexionBaseDatos');
 
 /** Conexión con el rol gesthor_worker (DATABASE_URL_DESPACHADOR); null si no está configurada. */
 export const CONEXION_DESPACHADOR = Symbol('ConexionDespachador');
+
+/** Conexión con el rol gesthor_sesion (DATABASE_URL_SESION); null si no está configurada. */
+export const CONEXION_SESION = Symbol('ConexionSesion');
