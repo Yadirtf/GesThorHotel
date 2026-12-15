@@ -11,11 +11,15 @@ export interface EventosReto {
 }
 
 /**
- * Por qué falló el reto. `carga`: el script no llegó (red, bloqueador). `rechazo`: cargó, pero el proveedor no
- * pudo confirmar que es una persona (extensiones, VPN, antirrastreo); `codigo` es el suyo, para soporte.
+ * Por qué falló el reto. `carga`: el script no llegó (red, bloqueador). `rechazo`: cargó, pero el proveedor lo
+ * rechazó; `causa` dice a quién le toca: al navegador (extensiones, antirrastreo), al reloj del equipo o a
+ * nosotros (configuración del sitio). `codigo` es el del proveedor, para soporte.
  */
+export type CausaRechazo = 'navegador' | 'reloj' | 'nuestra';
+
 export type FallaReto =
-  { readonly tipo: 'carga' } | { readonly tipo: 'rechazo'; readonly codigo: string | undefined };
+  | { readonly tipo: 'carga' }
+  | { readonly tipo: 'rechazo'; readonly causa: CausaRechazo; readonly codigo: string | undefined };
 
 export interface OpcionesMontaje {
   readonly accion: AccionReto;

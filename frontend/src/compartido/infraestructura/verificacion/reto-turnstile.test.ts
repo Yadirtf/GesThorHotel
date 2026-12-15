@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   cargadorDeScript,
+  causaDeRechazo,
   crearRetoTurnstile,
   URL_SCRIPT_TURNSTILE,
   type ApiTurnstile,
@@ -43,10 +44,14 @@ describe('crearRetoTurnstile', () => {
     });
     opciones?.callback('token-1');
     opciones?.['expired-callback']();
-    opciones?.['error-callback']('300010');
+    expect(opciones?.['error-callback']('300010')).toBe(true);
     expect(ev.alResolver).toHaveBeenCalledWith('token-1');
     expect(ev.alPerder).toHaveBeenCalledTimes(1);
-    expect(ev.alFallar).toHaveBeenCalledExactlyOnceWith({ tipo: 'rechazo', codigo: '300010' });
+    expect(ev.alFallar).toHaveBeenCalledExactlyOnceWith({
+      tipo: 'rechazo',
+      causa: 'navegador',
+      codigo: '300010',
+    });
     quitar?.();
     await vi.waitFor(() => {
       expect(api.remove).toHaveBeenCalledWith('w1');
@@ -103,5 +108,16 @@ describe('crearRetoTurnstile', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it.each([
+    ['300010', 'navegador'],
+    ['600010', 'navegador'],
+    ['200100', 'reloj'],
+    ['110200', 'nuestra'],
+    ['400020', 'nuestra'],
+    [undefined, 'nuestra'],
+  ] as const)('clasifica el código %s como causa %s', (codigo, causa) => {
+    expect(causaDeRechazo(codigo)).toBe(causa);
   });
 });

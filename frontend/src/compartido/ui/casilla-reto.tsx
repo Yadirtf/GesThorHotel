@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-import type { AccionReto, FallaReto, RetoHumano } from '../dominio/reto-humano';
+import type { AccionReto, CausaRechazo, FallaReto, RetoHumano } from '../dominio/reto-humano';
 import { Aviso } from './aviso';
 import { Boton } from './boton';
 
@@ -91,10 +91,30 @@ export function CasillaReto({ reto, accion, alCambiar, error }: PropiedadesCasil
   );
 }
 
+const TEXTO_FALLA: Record<'carga' | CausaRechazo, { titulo: string; cuerpo: string }> = {
+  carga: {
+    titulo: 'No pudimos cargar la verificación',
+    cuerpo: 'Revisa tu conexión a internet y toca Reintentar.',
+  },
+  navegador: {
+    titulo: 'No pudimos comprobar que eres una persona',
+    cuerpo:
+      'Toca Reintentar. Si vuelve a pasar, abre esta página en Chrome o desactiva el bloqueador de anuncios.',
+  },
+  reloj: {
+    titulo: 'No pudimos comprobar que eres una persona',
+    cuerpo:
+      'Revisa que la fecha y la hora de tu celular o computador estén en automático y toca Reintentar.',
+  },
+  nuestra: {
+    titulo: 'La verificación falló por un problema nuestro',
+    cuerpo: 'No es tu equipo. Toca Reintentar y, si sigue, escríbenos con el código de abajo.',
+  },
+};
+
 /**
- * Si el reto falla lo dice sin culpar a quien no es, y deja reintentar sin perder lo escrito. Si no cargó, es la
- * red o un bloqueador; si Cloudflare lo rechazó (300xxx, 600xxx), suelen ser extensiones, VPN o antirrastreo, y el
- * código sirve para soporte.
+ * Si el reto falla dice a quién le toca (la red, el navegador, el reloj o nosotros) sin culpar a quien no es, y
+ * deja reintentar sin perder lo escrito. El código del proveedor va completo para que se entienda solo.
  */
 function AvisoRetoFallido({
   falla,
@@ -103,24 +123,15 @@ function AvisoRetoFallido({
   readonly falla: FallaReto;
   readonly alReintentar: () => void;
 }) {
-  const rechazo = falla.tipo === 'rechazo';
+  const { titulo, cuerpo } = TEXTO_FALLA[falla.tipo === 'carga' ? 'carga' : falla.causa];
+  const codigo = falla.tipo === 'rechazo' ? falla.codigo : undefined;
   return (
-    <Aviso
-      tono="advertencia"
-      titulo={
-        rechazo
-          ? 'Cloudflare no pudo confirmar la verificación'
-          : 'No pudimos cargar la verificación'
-      }
-    >
-      <p>
-        {rechazo
-          ? 'Suele pasar con bloqueadores de anuncios, VPN o protección antirrastreo. Desactívalos para esta página o prueba otro navegador.'
-          : 'Revisa tu conexión a internet.'}{' '}
-        Lo que escribiste sigue aquí.
-      </p>
-      {rechazo && falla.codigo ? (
-        <p className="text-sm text-texto-suave">Código de Cloudflare: {falla.codigo}</p>
+    <Aviso tono="advertencia" titulo={titulo}>
+      <p>{cuerpo} Lo que escribiste sigue aquí.</p>
+      {codigo ? (
+        <p className="text-sm text-texto-suave">
+          Si escribes a soporte, menciona este código: <span className="select-all">{codigo}</span>
+        </p>
       ) : null}
       <Boton variante="secundario" className="mt-2" onClick={alReintentar}>
         Reintentar la verificación

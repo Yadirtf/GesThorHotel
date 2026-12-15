@@ -1,5 +1,6 @@
 import type {
   AccionReto,
+  CausaRechazo,
   EventosReto,
   OpcionesMontaje,
   RetoHumano,
@@ -18,7 +19,7 @@ interface OpcionesWidget {
   readonly size: 'flexible';
   readonly callback: (token: string) => void;
   readonly 'expired-callback': () => void;
-  readonly 'error-callback': (codigo?: string) => void;
+  readonly 'error-callback': (codigo?: unknown) => boolean;
 }
 
 /** La parte de window.turnstile que se usa. */
@@ -65,6 +66,17 @@ export function cargadorDeScript(documento: Document, esperaMs = ESPERA_SCRIPT_M
 }
 
 /**
+ * Familias de códigos de Turnstile: 300xxx y 600xxx son el reto que el navegador no pasó (extensiones,
+ * antirrastreo); 200100 es la hora del equipo mal puesta; el resto (110xxx clave o dominio, 400xxx parámetros)
+ * es configuración nuestra, y no se le pide al usuario que cambie nada.
+ */
+export function causaDeRechazo(codigo: string | undefined): CausaRechazo {
+  if (codigo === '200100') return 'reloj';
+  if (codigo && /^[36]\d{5}$/.test(codigo)) return 'navegador';
+  return 'nuestra';
+}
+
+/**
  * Turnstile en modo explícito. Sin clave de sitio (VITE_TURNSTILE_SITIO) devuelve null: la app no pinta el
  * reto y la API, fuera de producción, no lo exige.
  */
@@ -89,8 +101,11 @@ export function crearRetoTurnstile(
             size: 'flexible',
             callback: eventos.alResolver,
             'expired-callback': eventos.alPerder,
-            'error-callback': (codigo) => {
-              eventos.alFallar({ tipo: 'rechazo', codigo });
+            'error-callback': (valor) => {
+              const codigo = typeof valor === 'string' ? valor : undefined;
+              eventos.alFallar({ tipo: 'rechazo', causa: causaDeRechazo(codigo), codigo });
+              // Manejado: Turnstile no lo repite en la consola.
+              return true;
             },
           });
         })

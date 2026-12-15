@@ -31,29 +31,38 @@ describe('CasillaReto', () => {
     expect(montajes).toHaveLength(2);
   });
 
-  it('si Cloudflare rechaza el reto no culpa a la conexión, muestra el código y se quita al resolverse', () => {
+  it('si el navegador no pasa el reto no culpa a la conexión, muestra el código y se quita al resolverse', () => {
     const { montajes, alCambiar } = montarCasilla();
     act(() => {
-      montajes.at(-1)?.alFallar({ tipo: 'rechazo', codigo: '300010' });
+      montajes.at(-1)?.alFallar({ tipo: 'rechazo', causa: 'navegador', codigo: '300010' });
     });
-    expect(screen.getByText('Cloudflare no pudo confirmar la verificación')).toBeInTheDocument();
-    expect(screen.getByText('Código de Cloudflare: 300010')).toBeInTheDocument();
-    expect(screen.queryByText(/Revisa tu conexión/)).not.toBeInTheDocument();
+    expect(screen.getByText('No pudimos comprobar que eres una persona')).toBeInTheDocument();
+    expect(screen.getByText(/abre esta página en Chrome/)).toBeInTheDocument();
+    expect(screen.getByText(/menciona este código/)).toHaveTextContent('300010');
+    expect(screen.queryByText(/conexión/)).not.toBeInTheDocument();
     // Turnstile reintenta solo: si luego entrega el token, el aviso sobra.
     act(() => {
       montajes.at(-1)?.alResolver('token-1');
     });
-    expect(
-      screen.queryByText('Cloudflare no pudo confirmar la verificación'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('No pudimos comprobar que eres una persona')).not.toBeInTheDocument();
     expect(alCambiar).toHaveBeenLastCalledWith('token-1');
   });
 
-  it('sin código de Cloudflare no muestra una línea vacía', () => {
+  it('si la hora del equipo está mal, lo dice', () => {
     const { montajes } = montarCasilla();
     act(() => {
-      montajes.at(-1)?.alFallar({ tipo: 'rechazo', codigo: undefined });
+      montajes.at(-1)?.alFallar({ tipo: 'rechazo', causa: 'reloj', codigo: '200100' });
     });
-    expect(screen.queryByText(/Código de Cloudflare/)).not.toBeInTheDocument();
+    expect(screen.getByText(/fecha y la hora/)).toBeInTheDocument();
+  });
+
+  it('si la falla es nuestra no le pide al usuario cambiar nada, y sin código no muestra la línea', () => {
+    const { montajes } = montarCasilla();
+    act(() => {
+      montajes.at(-1)?.alFallar({ tipo: 'rechazo', causa: 'nuestra', codigo: undefined });
+    });
+    expect(screen.getByText('La verificación falló por un problema nuestro')).toBeInTheDocument();
+    expect(screen.queryByText(/bloqueador|Chrome/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/menciona este código/)).not.toBeInTheDocument();
   });
 });
