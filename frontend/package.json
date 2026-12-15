@@ -15,8 +15,8 @@
     "contrato:generar": "openapi-typescript ../backend/openapi.json -o src/compartido/infraestructura/http/contrato-api.gen.ts"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.2",
-    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource-variable/inter": "5.3.2",
     "@gesthor/dominio": "workspace:*",
     "@sentry/browser": "11.23.0",
     "@tanstack/react-query": "^5.108.5",

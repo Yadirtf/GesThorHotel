@@ -33,6 +33,7 @@
   --sobre-marca: #fbf8f2;
   --sobre-marca-suave: #c9dccf;
   --acento: #f0a581;
+  --acento-texto: #94431f;
 }
 
 :root[data-tema='oscuro'] {
@@ -64,6 +65,7 @@
   --sobre-marca: #f1ece2;
   --sobre-marca-suave: #b5c7bb;
   --acento: #f0a581;
+  --acento-texto: #f0a581;
 }
 
 /* Clases de Tailwind que leen los tokens en tiempo de ejecución. */
@@ -95,4 +97,5 @@
   --color-sobre-marca: var(--sobre-marca);
   --color-sobre-marca-suave: var(--sobre-marca-suave);
   --color-acento: var(--acento);
+  --color-acento-texto: var(--acento-texto);
 }

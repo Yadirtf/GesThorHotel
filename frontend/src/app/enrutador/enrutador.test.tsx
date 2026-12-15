@@ -58,7 +58,8 @@ describe('enrutador', () => {
 
     await userEvent.click(await screen.findByRole('link', { name: 'Ya tengo cuenta: entrar' }));
     expect(await screen.findByRole('heading', { name: 'Entra a tu hotel' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+    // En la página de entrar, la barra superior no ofrece un enlace a sí misma.
+    expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Regístralo gratis' }));
     expect(await screen.findByRole('heading', { name: 'Registra tu hotel' })).toBeInTheDocument();
   });

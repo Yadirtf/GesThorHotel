@@ -28,6 +28,9 @@ export default defineConfig({
   build: {
     // Sin mapas de código fuente públicos en producción.
     sourcemap: false,
+    // Nada se incrusta como data: (Vite lo hace por defecto con archivos de menos de 4 KB): la CSP solo
+    // permite fuentes e imágenes del propio dominio, y una fuente incrustada se bloquearía sin aviso.
+    assetsInlineLimit: 0,
     target: 'es2023',
   },
   test: {

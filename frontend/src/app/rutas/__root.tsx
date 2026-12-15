@@ -1,6 +1,7 @@
 import { createRootRoute, Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
+import { cn } from '@/compartido/ui/cn';
 import { MenuCuenta, useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
@@ -24,6 +25,7 @@ function useIrAEntrarSiTermina() {
 
 function DisposicionRaiz() {
   const navegar = useNavigate();
+  const ruta = useRouterState({ select: (s) => s.location.pathname });
   useIrAEntrarSiTermina();
   return (
     <div className="flex min-h-dvh flex-col">
@@ -33,15 +35,18 @@ function DisposicionRaiz() {
       <header className="sticky top-0 z-20 border-b border-borde/70 bg-fondo/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <Marca />
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <SelectorTema />
             <SelectorDensidad />
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-borde sm:block" />
             <MenuCuenta
               enlaceEntrar={
-                <Link to="/entrar" className={clasesEnlaceTexto}>
-                  Entrar
-                </Link>
+                // En la página de entrar, el enlace llevaría a la misma página.
+                ruta === '/entrar' ? null : (
+                  <Link to="/entrar" className={cn(clasesEnlaceTexto, 'shrink-0')}>
+                    Entrar
+                  </Link>
+                )
               }
               alSalir={() => void navegar({ to: '/entrar' })}
             />

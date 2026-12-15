@@ -51,7 +51,7 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
       {intentoEnviar && errores.length > 0 && !mutacion.isPending ? (
         <ResumenErrores errores={errores} formulario={formulario} />
       ) : null}
-      <Tarjeta aria-label="Datos del registro" className="pb-0 sm:pb-0">
+      <Tarjeta aria-label="Datos del registro" className="pb-0">
         <form ref={formulario} noValidate onSubmit={enviar} className="space-y-10">
           <SeccionHotel enlazar={enlazar} />
           <SeccionCuenta enlazar={enlazar} />
@@ -66,7 +66,7 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
           ) : null}
           <BarraAcciones
             fija
-            className="pb-6 sm:pb-8"
+            className="pb-(--relleno-tarjeta)"
             estado={<ProgresoFormulario campos={CAMPOS_REGISTRO.length} pendientes={pendientes} />}
           >
             <Boton type="submit" cargando={enviando}>

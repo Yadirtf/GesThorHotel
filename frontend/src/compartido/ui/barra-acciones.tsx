@@ -16,8 +16,9 @@ export interface PropiedadesBarraAcciones {
 }
 
 /**
- * Pie de formulario con sus acciones. Fija, la acción principal nunca queda fuera de la vista en el
- * celular, y el fondo translúcido deja ver que hay más contenido debajo.
+ * Pie de formulario con sus acciones, en una sola fila también en el celular para robar poca pantalla.
+ * Fija, la acción principal nunca queda fuera de la vista, y el fondo translúcido deja ver que hay más
+ * contenido debajo. Dentro de una Tarjeta llega a sus bordes con --relleno-tarjeta.
  */
 export function BarraAcciones({
   children,
@@ -28,16 +29,14 @@ export function BarraAcciones({
   return (
     <div
       className={cn(
-        'flex flex-col-reverse gap-3 border-t border-borde pt-5 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-borde pt-4',
         fija &&
-          'sticky bottom-0 z-10 -mx-6 bg-superficie/90 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:-mx-8 sm:px-8',
+          'sticky bottom-0 z-10 -mx-(--relleno-tarjeta) bg-superficie/90 px-(--relleno-tarjeta) pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md',
         className,
       )}
     >
       <div className="min-h-5 text-detalle text-texto-suave">{estado}</div>
-      <div className="flex flex-col-reverse gap-3 sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
-        {children}
-      </div>
+      <div className="flex flex-1 flex-wrap justify-end gap-3 sm:flex-none">{children}</div>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export interface PropiedadesDisposicionAcceso {
 export function DisposicionAcceso({ lema, puntos, children }: PropiedadesDisposicionAcceso) {
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-      <aside className="relative hidden overflow-hidden rounded-panel bg-marca p-10 text-sobre-marca lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100dvh-3rem)] lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden rounded-panel bg-marca p-10 text-sobre-marca lg:sticky lg:top-[calc(var(--alto-barra)+1.5rem)] lg:flex lg:max-h-[calc(100dvh-var(--alto-barra)-3rem)] lg:flex-col lg:justify-between">
         <Ornamento />
         <p className="relative font-titulo text-titulo font-medium text-balance">{lema}</p>
         <ul className="relative space-y-6">

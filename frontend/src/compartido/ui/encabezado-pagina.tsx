@@ -32,7 +32,7 @@ export function EncabezadoPagina({
     >
       <div className="max-w-2xl space-y-2">
         {antetitulo ? (
-          <p className="text-etiqueta font-semibold text-enlace uppercase">{antetitulo}</p>
+          <p className="text-etiqueta font-semibold text-acento-texto uppercase">{antetitulo}</p>
         ) : null}
         <h1
           className={cn(

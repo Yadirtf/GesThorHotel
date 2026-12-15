@@ -2,7 +2,7 @@
  * Forma del lenguaje visual: tipografía, radios, sombras y movimiento.
  * Los componentes usan estas clases (font-titulo, rounded-control, shadow-elevada, ease-salida...)
  * en lugar de valores sueltos, para que toda pantalla se sienta de la misma familia.
- * El porqué de cada valor está en Docs/diseno/lenguaje-visual.md.
+ * El porqué de cada valor está en Docs/diseno/README.md §2.
  */
 @theme {
   /* Inter para la interfaz (cifras tabulares en tarifas y folios); Fraunces solo para títulos grandes. */
@@ -63,6 +63,20 @@
     50% {
       opacity: 0.55;
     }
+  }
+}
+
+/* Medidas compartidas entre componentes: si cambian, cambian juntas. */
+:root {
+  /* Relleno de Tarjeta; BarraAcciones fija lo usa para llegar al borde de la tarjeta. */
+  --relleno-tarjeta: 1.5rem;
+  /* Alto de la barra superior fija (control + relleno + borde): lo usan el scroll y los paneles fijos. */
+  --alto-barra: calc(var(--altura-control) + 1rem + 1px);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --relleno-tarjeta: 2rem;
   }
 }
 

@@ -45,4 +45,30 @@ describe('componentes base de UI', () => {
     expect(boton).toHaveAttribute('aria-disabled', 'true');
     expect(boton).toBeEnabled();
   });
+
+  it('Boton cargando no llama a onClick ni envía el formulario', async () => {
+    const alTocar = vi.fn();
+    const alEnviar = vi.fn((e: { preventDefault: () => void }) => {
+      e.preventDefault();
+    });
+    render(
+      <form onSubmit={alEnviar}>
+        <Boton type="submit" cargando aria-disabled={false} onClick={alTocar}>
+          Cobrar
+        </Boton>
+      </form>,
+    );
+    const boton = screen.getByRole('button', { name: 'Cobrar' });
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(boton);
+    expect(alTocar).not.toHaveBeenCalled();
+    expect(alEnviar).not.toHaveBeenCalled();
+  });
+
+  it('Boton sin cargar llama a onClick', async () => {
+    const alTocar = vi.fn();
+    render(<Boton onClick={alTocar}>Guardar</Boton>);
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(alTocar).toHaveBeenCalledOnce();
+  });
 });

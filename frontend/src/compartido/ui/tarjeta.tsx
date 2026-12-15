@@ -7,7 +7,7 @@ export function Tarjeta({ className, ...resto }: HTMLAttributes<HTMLElement>) {
   return (
     <section
       className={cn(
-        'rounded-tarjeta border border-borde bg-superficie p-6 shadow-elevada sm:p-8',
+        'rounded-tarjeta border border-borde bg-superficie p-(--relleno-tarjeta) shadow-elevada',
         className,
       )}
       {...resto}

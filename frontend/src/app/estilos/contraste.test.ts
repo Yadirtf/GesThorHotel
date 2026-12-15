@@ -39,6 +39,9 @@ const TEXTO: readonly (readonly [string, string])[] = [
   ['sobre-marca', 'marca'],
   ['sobre-marca-suave', 'marca'],
   ['acento', 'marca'],
+  ['acento-texto', 'fondo'],
+  ['acento-texto', 'superficie'],
+  ['exito-texto', 'superficie'],
 ];
 
 /** Bordes de controles e indicador de foco: WCAG 1.4.11 pide 3:1. */

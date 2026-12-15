@@ -21,6 +21,9 @@ Si un campo no pasa las tres, no va. Menos campos es menos abandono y menos dato
   piden esos datos. Campos cortos relacionados lado a lado con `FilaCampos` (departamento y ciudad,
   fechas de llegada y salida).
 - Pie: `BarraAcciones fija` con `ProgresoFormulario`, para que el botón nunca quede fuera de la vista.
+  Dentro de una `Tarjeta`, la tarjeta va con `pb-0` y la barra con `pb-(--relleno-tarjeta)`: así llega a
+  los bordes. Con barra fija, el foco tras un error se mueve después de pintar el resumen (si no, el
+  campo queda tapado por la barra), y `html` reserva espacio con `scroll-padding-block`.
 - Más de unas 12 preguntas o decisiones distintas: pasos, con progreso visible y sin perder lo escrito
   al volver atrás.
 - Orden: lo que la persona tiene a mano primero; lo sensible (contraseña) al final.
@@ -42,7 +45,7 @@ Si un campo no pasa las tres, no va. Menos campos es menos abandono y menos dato
 | --- | --- |
 | Al escribir | Solo ayuda viva; nunca un error mientras la persona aún escribe |
 | Al salir del campo | Error si escribió algo inválido |
-| Al enviar | Error en cada campo, `Aviso` resumen arriba con enlace a cada uno y foco en el primero |
+| Al enviar | Error en cada campo, `Aviso` resumen arriba con enlace a cada uno y foco en el primero, ya pintado el resumen |
 | Respuesta de la API | El error del servidor se pinta en su campo y se borra en cuanto se corrige |
 
 El dominio del frontend valida lo mismo que la API (misma regla, mismo mensaje). La API vuelve a

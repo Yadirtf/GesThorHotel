@@ -1,6 +1,10 @@
 import { Link } from '@tanstack/react-router';
 
-/** Logotipo: una llave de hotel dentro de un arco, en el verde de la marca, y el nombre en la tipografía de títulos. */
+/**
+ * En pantallas angostas queda solo el símbolo (el nombre sigue para el lector de pantalla): la barra
+ * superior no debe empujar «Entrar» ni «Salir» fuera de la vista.
+ *
+ * Logotipo: una llave de hotel dentro de un arco, en el verde de la marca, y el nombre en la tipografía de títulos. */
 export function Marca() {
   return (
     <Link
@@ -21,7 +25,9 @@ export function Marca() {
         <circle cx="16" cy="16" r="2.25" stroke="var(--sobre-primario)" />
         <path d="M16 18.25V22" stroke="var(--sobre-primario)" />
       </svg>
-      <span className="font-titulo text-subtitulo font-semibold tracking-tight">GesThorHotel</span>
+      <span className="font-titulo text-subtitulo font-semibold tracking-tight max-[400px]:sr-only [[data-densidad=guiada]_&]:max-sm:sr-only">
+        GesThorHotel
+      </span>
     </Link>
   );
 }

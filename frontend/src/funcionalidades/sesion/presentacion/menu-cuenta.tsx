@@ -39,8 +39,11 @@ export function MenuCuenta({ enlaceEntrar, alSalir }: PropiedadesMenuCuenta) {
 
   return (
     <div className="flex flex-col items-end gap-2">
-      <div className="flex items-center gap-3">
-        <span className="max-w-48 truncate text-texto-suave" title={sesion.perfil.correo}>
+      <div className="flex items-center gap-3 [&>button]:shrink-0">
+        <span
+          className="max-w-48 truncate text-texto-suave max-sm:sr-only"
+          title={sesion.perfil.correo}
+        >
           {sesion.perfil.nombre}
         </span>
         <Boton variante="secundario" aria-disabled={saliendo} onClick={alTocarSalir}>

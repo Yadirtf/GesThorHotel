@@ -1,37 +1,21 @@
 import { Link } from '@tanstack/react-router';
 
-import { Icono, type NombreIcono } from '@/compartido/ui/iconos';
+import { Icono } from '@/compartido/ui/iconos';
+
+import { BENEFICIOS, LEMA } from './beneficios';
 
 import { clasesEnlaceBoton, clasesEnlaceTexto } from './enlace-boton';
-
-const BENEFICIOS: readonly { icono: NombreIcono; titulo: string; texto: string }[] = [
-  {
-    icono: 'cama',
-    titulo: 'Recepción sin vueltas',
-    texto: 'Reservas, llegadas y salidas en pocos toques, también desde el celular.',
-  },
-  {
-    icono: 'recibo',
-    titulo: 'Factura electrónica al salir',
-    texto: 'El folio se cierra y la factura sale con los datos que ya tienes.',
-  },
-  {
-    icono: 'escudo',
-    titulo: 'Tus datos, solo tuyos',
-    texto: 'Cada hotel ve únicamente su información, con acceso por roles.',
-  },
-];
 
 /** Portada para quien aún no entra: qué gana el hotel y las dos salidas (registrarse o entrar). */
 export function Portada() {
   return (
     <div className="space-y-14">
       <section className="max-w-3xl animate-aparecer space-y-6">
-        <p className="text-etiqueta font-semibold text-enlace uppercase">
+        <p className="text-etiqueta font-semibold text-acento-texto uppercase">
           Software hotelero hecho para Colombia
         </p>
         <h1 className="font-titulo text-titulo font-semibold text-balance text-texto sm:text-display">
-          Tu hotel en orden, de la reserva a la factura.
+          {LEMA}
         </h1>
         <p className="max-w-2xl text-subtitulo text-pretty text-texto-suave">
           Reservas, recepción, caja y facturación electrónica en un solo lugar, pensado para el

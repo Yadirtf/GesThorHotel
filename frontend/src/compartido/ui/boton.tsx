@@ -8,7 +8,8 @@ export type VarianteBoton = 'primario' | 'secundario' | 'peligro' | 'fantasma';
 export interface PropiedadesBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly variante?: VarianteBoton;
   /**
-   * Muestra un indicador giratorio y bloquea nuevos toques sin quitar el foco (aria-disabled, no disabled):
+   * Muestra un indicador giratorio e ignora nuevos toques (ni onClick ni envío del formulario) sin quitar el
+   * foco (aria-disabled, no disabled):
    * quien usa lector de pantalla sigue en el botón y oye el texto nuevo ("Guardando…").
    */
   readonly cargando?: boolean;
@@ -35,6 +36,7 @@ export function Boton({
   className,
   type = 'button',
   children,
+  onClick,
   ...resto
 }: PropiedadesBoton) {
   return (
@@ -47,8 +49,17 @@ export function Boton({
         estilosVarianteBoton[variante],
         className,
       )}
-      {...(cargando ? { 'aria-disabled': true } : {})}
       {...resto}
+      // Después de resto: quien llama no puede anular el bloqueo con aria-disabled={false}.
+      {...(cargando ? { 'aria-disabled': true } : {})}
+      onClick={(evento) => {
+        // Mientras carga, el toque no hace nada: ni el manejador ni el envío del formulario.
+        if (cargando) {
+          evento.preventDefault();
+          return;
+        }
+        onClick?.(evento);
+      }}
     >
       {cargando ? <Icono nombre="cargando" className="motion-safe:animate-spin" /> : null}
       {children}

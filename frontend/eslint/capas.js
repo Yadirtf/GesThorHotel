@@ -25,6 +25,8 @@ const DOMINIO_COMPARTIDO = paquetes('@gesthor/dominio');
 const elementosArquitectura = [
   // Páginas: componen componentes públicos; nunca entran a la composición de una funcionalidad.
   { type: 'app-rutas', pattern: 'src/app/rutas' },
+  // Presentación propia de app/ (portada, marca, preferencias): como una ruta, sin infraestructura.
+  { type: 'app-componentes', pattern: 'src/app/{componentes,preferencias}' },
   { type: 'app', pattern: 'src/app' },
   { type: 'compartido-dominio', pattern: 'src/compartido/dominio' },
   { type: 'compartido-infraestructura', pattern: 'src/compartido/infraestructura' },
@@ -63,6 +65,7 @@ const politicasDependencias = [
     from: elemento('app-rutas'),
     allow: hacia(
       elemento('app'),
+      elemento('app-componentes'),
       elemento('compartido-ui'),
       apiFuncionalidad(),
       paquetes('react', '@tanstack/react-router'),
@@ -70,8 +73,18 @@ const politicasDependencias = [
   },
   {
     // Solo app/ conoce todas las capas: entra a cada funcionalidad por index.ts o composicion.ts.
+    from: elemento('app-componentes'),
+    allow: hacia(
+      elemento('app-componentes'),
+      elemento('compartido-ui'),
+      apiFuncionalidad(),
+      paquetes('react', '@tanstack/react-router'),
+    ),
+  },
+  {
     from: elemento('app'),
     allow: hacia(
+      elemento('app-componentes'),
       elemento('compartido-dominio'),
       elemento('compartido-infraestructura'),
       elemento('compartido-ui'),
