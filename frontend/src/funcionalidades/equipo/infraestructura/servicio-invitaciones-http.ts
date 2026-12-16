@@ -18,7 +18,11 @@ export function crearServicioInvitacionesHttp(cliente: ClienteHttp): ServicioInv
   return {
     pendientes: async () =>
       convertir(await cliente.obtener('/api/v1/equipo/invitaciones', esquemaPendientes), (v) =>
-        v.invitaciones.map((i) => ({ ...i, venceEn: new Date(i.venceEn) })),
+        v.invitaciones.map((i) => ({
+          ...i,
+          venceEn: new Date(i.venceEn),
+          retiraEn: new Date(i.retiraEn),
+        })),
       ),
     invitar: async (invitacion) =>
       convertir(

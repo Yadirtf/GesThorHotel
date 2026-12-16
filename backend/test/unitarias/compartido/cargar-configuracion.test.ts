@@ -133,6 +133,10 @@ describe('cargarConfiguracion', () => {
       /TURNSTILE_SECRETO/,
     );
     expect(() => cargarConfiguracion(produccion)).toThrow(/TURNSTILE_SECRETO/);
+    // La de prueba de Cloudflare aprueba todo: en producción equivale a no tener Turnstile.
+    const prueba = { TURNSTILE_SECRETO: '1x0000000000000000000000000000000AA' };
+    expect(() => cargarConfiguracion({ ...produccion, ...prueba })).toThrow(/TURNSTILE_SECRETO/);
+    expect(cargarConfiguracion(prueba).secretoTurnstile).toBe(prueba.TURNSTILE_SECRETO);
     expect(cargarConfiguracion({}).secretoTurnstile).toBeUndefined();
     const secreto = '0x4AAAAAAAprueba_de_turnstile';
     const abierta = cargarConfiguracion({

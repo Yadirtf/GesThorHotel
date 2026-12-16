@@ -8,6 +8,11 @@ export const VIGENCIA_INVITACION_MS = 72 * 60 * 60 * 1000;
  * sistema hasta que se anula): frena el abuso sin estorbar a un hotel real.
  */
 export const MAXIMO_PENDIENTES = 50;
+/**
+ * Cuánto se guarda una invitación vencida sin aceptar (#170): durante ese tiempo se ve como «Venció» y se puede
+ * generar un enlace nuevo; después se retira sola, deja de contar en el tope y su usuario queda libre.
+ */
+export const RETENCION_VENCIDA_MS = 30 * 24 * 60 * 60 * 1000;
 /** Veces que se puede generar un enlace nuevo para la misma invitación. */
 export const MAXIMO_REENVIOS = 10;
 
@@ -48,3 +53,10 @@ const MENSAJES: Readonly<Record<CodigoErrorInvitacion, string>> = {
 
 export const errorInvitacion = (codigo: CodigoErrorInvitacion): ErrorInvitacion =>
   errorDominio(codigo, MENSAJES[codigo]);
+
+/** Cuándo se retira sola una invitación que vence en `venceEn` si nadie genera un enlace nuevo. */
+export const retiraEn = (venceEn: Date): Date => new Date(venceEn.getTime() + RETENCION_VENCIDA_MS);
+
+/** Las invitaciones vencidas antes de esta fecha ya se pueden retirar. */
+export const retirablesAntesDe = (ahora: Date): Date =>
+  new Date(ahora.getTime() - RETENCION_VENCIDA_MS);

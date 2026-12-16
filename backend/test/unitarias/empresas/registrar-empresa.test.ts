@@ -63,8 +63,14 @@ describe('validarEmpresaYSede', () => {
     expect(con({ razonSocial: 'Hotel\u0000SAS' })).toBe('empresa.razon_social_invalida');
     expect(con({ nombreSede: 'Las\u202EPalmas' })).toBe('sede.nombre_invalido');
     expect(con({ ciudad: 'Cali\u200B' })).toBe('sede.ciudad_invalida');
-    // 120 emojis son 240 unidades UTF-16 pero 120 caracteres: caben.
-    expect(con({ nombreSede: '🏨'.repeat(120) })).toBe('ok');
+    // Rellenos que se ven en blanco y marcas apiladas.
+    expect(con({ razonSocial: '\u2800\u2800\u2800' })).toBe('empresa.razon_social_invalida');
+    expect(con({ nombreSede: 'Hotel \u3164\u3164' })).toBe('sede.nombre_invalido');
+    expect(con({ ciudad: 'Cali\u0301\u0301\u0301\u0301' })).toBe('sede.ciudad_invalida');
+    expect(con({ ciudad: 'Medellín' })).toBe('ok');
+    // 120 caracteres con emojis son más de 120 unidades UTF-16: caben igual.
+    expect(con({ nombreSede: `H${'🏨'.repeat(119)}` })).toBe('ok');
+    expect(con({ nombreSede: '🏨🏨🏨' })).toBe('sede.nombre_invalido');
   });
 });
 

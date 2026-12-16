@@ -34,6 +34,7 @@ export const esquemaPendientes = z.object({
       roles: z.array(asignacion),
       venceEn: z.string(),
       vencida: z.boolean(),
+      retiraEn: z.string(),
     }),
   ),
 });

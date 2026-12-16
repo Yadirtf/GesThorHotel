@@ -47,6 +47,8 @@ export const esquemaInvitaciones = z
         roles: z.array(asignacion),
         venceEn: z.iso.datetime(),
         vencida: z.boolean(),
+        /** Si nadie genera un enlace nuevo, desde aquí se retira sola y su usuario queda libre (#170). */
+        retiraEn: z.iso.datetime(),
       }),
     ),
   })

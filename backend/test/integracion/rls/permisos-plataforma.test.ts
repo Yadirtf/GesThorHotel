@@ -31,6 +31,8 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'outbox.tipo', 'INSERT'],
   ['gesthor_app', 'outbox.version', 'INSERT'],
   ['gesthor_app', 'plataforma', 'USAGE'],
+  // Retiro de invitaciones vencidas (#170): la función solo acepta fechas de hace 30 días o más.
+  ['gesthor_app', 'purgar_invitaciones', 'EXECUTE'],
   ['gesthor_app', 'reservar_usuario', 'EXECUTE'],
   ['gesthor_app', 'retirar_invitacion', 'EXECUTE'],
   ['gesthor_app', 'sesion_vigente', 'EXECUTE'],
@@ -105,7 +107,6 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_sesion', 'frenos_acceso', 'UPDATE'],
   ['gesthor_sesion', 'leer_credencial', 'EXECUTE'],
   ['gesthor_sesion', 'plataforma', 'USAGE'],
-  ['gesthor_sesion', 'purgar_invitaciones', 'EXECUTE'],
   ['gesthor_sesion', 'purgar_sesiones', 'EXECUTE'],
   ['gesthor_sesion', 'rotar_sesion', 'EXECUTE'],
   // El tope suave por correo (#153) también es solo suyo.

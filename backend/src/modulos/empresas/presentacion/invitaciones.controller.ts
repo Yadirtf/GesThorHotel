@@ -18,6 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { AccesoDePeticion } from '../../../compartido/dominio/acceso';
+import { retiraEn } from '../dominio/invitacion';
 import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-openapi';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
@@ -77,6 +78,7 @@ export class InvitacionesController {
         roles: [...i.roles],
         venceEn: i.venceEn.toISOString(),
         vencida: i.venceEn.getTime() <= ahora,
+        retiraEn: retiraEn(i.venceEn).toISOString(),
       })),
     };
   }

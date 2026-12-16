@@ -23,6 +23,8 @@ export interface InvitacionPendiente {
   readonly roles: readonly AsignacionRol[];
   readonly venceEn: Date;
   readonly vencida: boolean;
+  /** Si nadie genera un enlace nuevo, ese día se retira sola y su usuario queda libre. */
+  readonly retiraEn: Date;
 }
 
 /** Enlace recién creado: el token solo existe aquí, nunca se vuelve a mostrar. */

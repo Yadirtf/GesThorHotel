@@ -13,6 +13,18 @@ describe('leerNombrePersona', () => {
     }
   });
 
+  it('rechaza rellenos que se ven en blanco y marcas apiladas', () => {
+    for (const nombre of [
+      '\u3164\u3164',
+      'Ana \u1160',
+      '\u2800\u2800',
+      'Ana\u0301\u0301\u0301\u0301',
+    ]) {
+      expect(leerNombrePersona(nombre), JSON.stringify(nombre)).toBeNull();
+    }
+    expect(leerNombrePersona('José Ñoño')).toBe('José Ñoño');
+  });
+
   it('exige de 2 a 120 caracteres y al menos una letra', () => {
     expect(leerNombrePersona('A')).toBeNull();
     expect(leerNombrePersona('12345')).toBeNull();

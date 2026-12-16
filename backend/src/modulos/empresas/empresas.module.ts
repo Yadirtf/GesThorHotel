@@ -13,6 +13,7 @@ import {
   EJECUTOR_IDENTIDAD,
   type EjecutorIdentidad,
 } from '../../compartido/infraestructura/base-datos/ejecutor-identidad';
+import { RELOJ, type Reloj } from '../../compartido/aplicacion/puertos/reloj';
 import {
   CONFIGURACION,
   type Configuracion,
@@ -33,10 +34,16 @@ import {
 } from './aplicacion/puertos/invitaciones';
 import { REPOSITORIO_ACCESOS, type RepositorioAccesos } from './aplicacion/puertos/accesos';
 import { REPOSITORIO_EQUIPO, type RepositorioEquipo } from './aplicacion/puertos/equipo';
+import { PurgarInvitaciones } from './aplicacion/purgar-invitaciones';
 import { RegistrarEmpresa } from './aplicacion/registrar-empresa';
 import { ResolverAcceso } from './aplicacion/resolver-acceso';
 import { AccesosPg } from './infraestructura/accesos-pg';
 import { InvitacionesPg } from './infraestructura/invitaciones-pg';
+import { PurgaInvitacionesPg } from './infraestructura/purga-invitaciones-pg';
+import {
+  LOTE_PURGA_INVITACIONES,
+  PurgaInvitacionesPeriodica,
+} from './infraestructura/purga-invitaciones-periodica';
 import { tokensInvitacion } from './infraestructura/tokens-invitacion';
 import { RepositorioEquipoPg } from './infraestructura/repositorio-equipo-pg';
 import { RepositorioRegistroPg } from './infraestructura/repositorio-registro-pg';
@@ -114,6 +121,19 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       inject: [REPOSITORIO_INVITACIONES],
       useFactory: (invitaciones: RepositorioInvitaciones) =>
         new GestionarInvitaciones(invitaciones, tokensInvitacion, randomUUID),
+    },
+    {
+      provide: PurgaInvitacionesPeriodica,
+      inject: [EJECUTOR_IDENTIDAD, RELOJ],
+      useFactory: (ejecutor: EjecutorIdentidad | null, reloj: Reloj) =>
+        new PurgaInvitacionesPeriodica(
+          ejecutor &&
+            new PurgarInvitaciones(
+              new PurgaInvitacionesPg(ejecutor),
+              reloj,
+              LOTE_PURGA_INVITACIONES,
+            ),
+        ),
     },
     { provide: APP_GUARD, useClass: AutorizacionGuard },
   ],

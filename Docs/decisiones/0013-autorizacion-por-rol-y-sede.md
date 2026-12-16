@@ -103,5 +103,16 @@ A.
   pendiente creada por un dueño o administrador activo, y con vigencia de 72 h como mucho. Una inyección con
   `gesthor_app` aún podría crear una invitación a nombre de un dueño: el evento `empresas.invitacion-aceptada`
   queda en el outbox para avisarle (#67).
-- **Pendiente.** Purgar las invitaciones vencidas y liberar sus usuarios; abrir `/sesion` en producción solo con
-  Turnstile, porque los usuarios son predecibles (`nombre.sede`).
+- **Retiro de vencidas (#170).** Una invitación vencida se ve como «Venció» y se puede renovar durante
+  `RETENCION_VENCIDA_MS` (30 días, dominio de empresas); la lista dice cuándo se retira. Pasado ese plazo,
+  `PurgarInvitaciones` la anula con `plataforma.purgar_invitaciones`, libera su usuario y deja
+  `empresas.invitacion-anulada` con `motivo: 'vencida'`. Ese evento lo firma el **sistema**: usuario
+  `00000000-0000-0000-0000-000000000000` y la primera sede de la invitación; ningún consumidor debe atribuirlo a
+  una persona. La función toma la invitación con `SKIP LOCKED` antes que su enlace (el mismo orden que anular,
+  reenviar y aceptar) y rechaza fechas de menos de 30 días, así una inyección en `gesthor_app` no retira
+  invitaciones que aún se pueden renovar. Las funciones que fijan una empresa (`ver_invitacion`,
+  `aceptar_invitacion`, `purgar_invitaciones`) llevan `SET app.*` en su definición: el contexto de quien llama
+  vuelve intacto al salir.
+- **Turnstile obligatorio (#170).** Los usuarios son predecibles (`nombre.sede`): en producción la API no
+  arranca sin `TURNSTILE_SECRETO` (ni con la clave de prueba de Cloudflare), y unirse con una cuenta existente
+  muestra el mismo reto que `/sesion` cuando se pasa el tope de intentos.

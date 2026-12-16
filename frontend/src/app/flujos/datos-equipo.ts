@@ -68,8 +68,20 @@ export const pendientes = {
       roles: [{ sedeId: SEDE_A, rol: 'ama-de-llaves' }],
       venceEn: '2026-12-19T15:00:00.000Z',
       vencida: false,
+      retiraEn: '2027-01-18T15:00:00.000Z',
     },
   ],
+};
+
+/** Una invitación que venció: la lista avisa cuándo se retira sola. */
+export const vencida = {
+  invitacionId: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+  nombre: 'Pedro Gil',
+  usuario: 'pedro.centro',
+  roles: [{ sedeId: SEDE_A, rol: 'mantenimiento' }],
+  venceEn: '2026-12-01T15:00:00.000Z',
+  vencida: true,
+  retiraEn: '2026-12-31T15:00:00.000Z',
 };
 
 export const enlace = {

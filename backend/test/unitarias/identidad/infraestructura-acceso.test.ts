@@ -59,14 +59,12 @@ describe('PurgaPg', () => {
     }
   });
 
-  it('sin rowCount cuenta 0; sesiones e invitaciones van por funciones de gesthor_identidad', async () => {
+  it('sin rowCount cuenta 0; las sesiones van por la función de gesthor_identidad', async () => {
     const vacio = ejecutorFalso({ rowCount: null });
     expect(await new PurgaPg(vacio.ejecutor).frenos(new Date(), 1)).toBe(0);
-    const { ejecutor, sentencias } = ejecutorFalso({ rows: [{ cantidad: '3' }] });
+    const { ejecutor, sentencias } = ejecutorFalso({ rows: [{ borradas: '3' }] });
     expect(await new PurgaPg(ejecutor).sesiones(100)).toBe(3);
-    expect(await new PurgaPg(ejecutor).invitaciones(100)).toBe(3);
     expect(sentencias[0]?.sql).toMatch(/plataforma\.purgar_sesiones/);
-    expect(sentencias[1]?.sql).toMatch(/plataforma\.purgar_invitaciones/);
     expect(await new PurgaPg(ejecutorFalso({ rows: [] }).ejecutor).sesiones(1)).toBe(0);
   });
 });
