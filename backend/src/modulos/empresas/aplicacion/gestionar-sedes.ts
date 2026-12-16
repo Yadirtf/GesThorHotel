@@ -88,8 +88,14 @@ export class GestionarSedes {
       const sede = existentes.find((s) => s.sedeId === sedeId);
       if (!sede) return fallo(errorSede('sede.no_encontrada'));
       if (sede.estado === estado) return exito(estado);
-      const bloqueo = estado === 'inactiva' ? validarDesactivar(sede, existentes) : null;
-      if (bloqueo) return fallo(bloqueo);
+      if (estado === 'inactiva') {
+        const bloqueo = validarDesactivar(sede, existentes);
+        if (bloqueo) return fallo(bloqueo);
+        // Quien la acepte quedaría con un rol que no le deja entrar: primero se anulan.
+        if (await c.conInvitacionesPendientes(sedeId)) {
+          return fallo(errorSede('sede.invitaciones_pendientes'));
+        }
+      }
       await c.cambiarEstado(sedeId, estado);
       const tipo = estado === 'activa' ? 'empresas.sede-reactivada' : 'empresas.sede-desactivada';
       await c.registrar(this.evento(tipo, { sedeId }));

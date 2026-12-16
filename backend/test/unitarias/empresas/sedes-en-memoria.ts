@@ -16,7 +16,11 @@ export const sede = (sedeId: string, cambios: Partial<Sede> = {}): Sede => ({
 });
 
 /** Sedes de una empresa en memoria, con quien pide, para casos de uso y e2e. Guarda los eventos. */
-export function sedesEnMemoria(iniciales: Sede[], miembros: MiembroEquipo[]) {
+export function sedesEnMemoria(
+  iniciales: Sede[],
+  miembros: MiembroEquipo[],
+  conInvitaciones: readonly string[] = [],
+) {
   const sedes = new Map(iniciales.map((s) => [s.sedeId, { ...s }]));
   const eventos: EventoDominio[] = [];
   const cambios: CambiosSedes = {
@@ -36,6 +40,7 @@ export function sedesEnMemoria(iniciales: Sede[], miembros: MiembroEquipo[]) {
       if (actual) sedes.set(sedeId, { ...actual, estado });
       return Promise.resolve();
     },
+    conInvitacionesPendientes: (sedeId) => Promise.resolve(conInvitaciones.includes(sedeId)),
     registrar: (evento) => {
       eventos.push(evento);
       return Promise.resolve();

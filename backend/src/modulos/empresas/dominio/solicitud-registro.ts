@@ -56,7 +56,7 @@ export function validarEmpresaYSede(
   }
   // El registro envía el nombre de la lista DIVIPOLA (#154); solo un lugar de esa lista tiene código.
   const municipioCodigo = municipioDeNombre(
-    leerTextoVisible(datos.ciudad, { minimo: 2, maximo: 80 }) ?? '',
+    leerTextoVisible(datos.ciudad, { minimo: 2, maximo: 80 })?.normalize('NFC') ?? '',
   );
   const ciudad = municipioCodigo && lugarDeMunicipio(municipioCodigo);
   if (!municipioCodigo || !ciudad) {

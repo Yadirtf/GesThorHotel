@@ -46,7 +46,8 @@ export type CodigoErrorSede =
   | 'sede.ultima_activa'
   | 'sede.id_en_uso'
   | 'sede.no_encontrada'
-  | 'sede.fuera_de_alcance';
+  | 'sede.fuera_de_alcance'
+  | 'sede.invitaciones_pendientes';
 
 export type ErrorSede = ErrorDominio<CodigoErrorSede>;
 
@@ -61,6 +62,8 @@ const MENSAJES: Readonly<Record<CodigoErrorSede, string>> = {
   'sede.id_en_uso': 'Esta sede ya se creó con otros datos. Recarga la página para verla',
   'sede.no_encontrada': 'Esa sede no existe en tu hotel',
   'sede.fuera_de_alcance': 'Las sedes las gestiona un dueño del hotel',
+  'sede.invitaciones_pendientes':
+    'Hay invitaciones pendientes a esta sede. Anúlalas en Tu equipo antes de desactivarla',
 };
 
 export const errorSede = (codigo: CodigoErrorSede): ErrorSede =>

@@ -79,8 +79,27 @@ describe('sedes en PostgreSQL', () => {
     expect(codigo(await sedes.cambiarEstado(dueno, hotel.sedeId, 'inactiva'))).toBe(
       'sede.ultima_activa',
     );
+    // Cambiar sus roles mientras Playa está inactiva no borra el de Playa; el equipo ya no lo muestra.
+    await equipo.cambiarRoles({ ...hotel, acceso: duenoEquipo.valor }, rows[0]!.id, [
+      { sedeId: hotel.sedeId, rol: 'mantenimiento' },
+    ]);
+    expect((await accesos.leer(deRosa))?.sedes.map((x) => x.sedeId)).toEqual([hotel.sedeId]);
     expect(codigo(await sedes.cambiarEstado(dueno, PLAYA, 'activa'))).toBe('ok');
-    expect((await accesos.leer(deRosa))?.sedes.map((x) => x.sedeId)).toEqual([PLAYA]);
+    expect((await accesos.leer(deRosa))?.sedes.map((x) => x.sedeId).sort()).toEqual(
+      [hotel.sedeId, PLAYA].sort(),
+    );
+  });
+
+  it('desactivar las dos únicas activas a la vez: siempre queda una', async () => {
+    const otro = await s.registrarCuenta();
+    const h = { empresaId: otro.empresaId, sedeId: otro.sedeId, cuentaId: otro.cuentaId };
+    const dueno = await solicitante(h);
+    const segunda = '7a000000-0000-4000-8000-0000000000aa';
+    await sedes.crear(dueno, { sedeId: segunda, nombre: 'Segunda', municipioCodigo: '05001' });
+    const rs = await Promise.all(
+      [h.sedeId, segunda].map((id) => sedes.cambiarEstado(dueno, id, 'inactiva')),
+    );
+    expect(rs.map(codigo).sort()).toEqual(['ok', 'sede.ultima_activa']);
   });
 
   it('dos sedes con el mismo nombre a la vez: una gana', async () => {
@@ -107,7 +126,8 @@ describe('sedes en PostgreSQL', () => {
       'sede.no_encontrada',
     );
     expect(codigo(await sedes.cambiarEstado(ajeno, PLAYA, 'inactiva'))).toBe('sede.no_encontrada');
-    // El mismo id en otra empresa es otra sede (la llave es empresa + id): no choca ni revela nada.
+    // Los índices únicos empiezan por empresa_id (ADR-0005): el mismo id en otra empresa es otra sede, así
+    // crear nunca revela si un id existe en otro hotel.
     const mismo = await sedes.crear(ajeno, {
       sedeId: PLAYA,
       nombre: 'Playa',

@@ -1,11 +1,18 @@
-import { lugarDeMunicipio } from '@gesthor/dominio';
+import { fallo, lugarDeMunicipio, type Resultado } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { CambiosSedes, RepositorioSedes } from '../aplicacion/puertos/sedes';
-import type { CambiosSede, EstadoSede, Sede } from '../dominio/sede';
+import {
+  type CambiosSede,
+  type CodigoErrorSede,
+  type ErrorSede,
+  errorSede,
+  type EstadoSede,
+  type Sede,
+} from '../dominio/sede';
 import { leerMiembro } from './repositorio-equipo-pg';
 
 type FilaSede = {
@@ -44,15 +51,37 @@ export class RepositorioSedesPg implements RepositorioSedes {
     return this.ejecutor.ejecutar(contexto, async (tx) => leerSedes(tx));
   }
 
-  cambiar<T>(contexto: ContextoEmpresa, trabajo: (c: CambiosSedes) => Promise<T>): Promise<T> {
-    return this.ejecutor.ejecutar(contexto, async (tx) => {
-      // El mismo bloqueo que el equipo y las invitaciones (#170): los cambios de la empresa van de uno en uno.
-      await tx.execute(
-        sql`SELECT 1 FROM empresas WHERE empresa_id = ${contexto.empresaId} FOR NO KEY UPDATE`,
-      );
-      return trabajo(cambiosEn(tx));
-    });
+  async cambiar<T>(
+    contexto: ContextoEmpresa,
+    trabajo: (c: CambiosSedes) => Promise<Resultado<T, ErrorSede>>,
+  ): Promise<Resultado<T, ErrorSede>> {
+    try {
+      return await this.ejecutor.ejecutar(contexto, async (tx) => {
+        // El mismo bloqueo que el equipo y las invitaciones (#170): los cambios de la empresa van de uno en uno.
+        await tx.execute(
+          sql`SELECT 1 FROM empresas WHERE empresa_id = ${contexto.empresaId} FOR NO KEY UPDATE`,
+        );
+        return trabajo(cambiosEn(tx));
+      });
+    } catch (causa) {
+      const codigo = choqueConocido(causa);
+      if (codigo) return fallo(errorSede(codigo));
+      throw causa;
+    }
   }
+}
+
+const CHOQUES: Readonly<Record<string, CodigoErrorSede>> = {
+  sedes_nombre_unico: 'sede.nombre_repetido',
+  sedes_rnt_unico: 'sede.rnt_repetido',
+  sedes_pkey: 'sede.id_en_uso',
+};
+
+/** La base es la última palabra en unicidad: su choque se traduce al error que ya conoce la pantalla. */
+function choqueConocido(causa: unknown): CodigoErrorSede | null {
+  const origen = (causa as { cause?: { code?: unknown; constraint?: unknown } }).cause;
+  if (origen?.code !== '23505' || typeof origen.constraint !== 'string') return null;
+  return CHOQUES[origen.constraint] ?? null;
 }
 
 async function leerSedes(tx: Transaccion): Promise<readonly Sede[]> {
@@ -84,6 +113,14 @@ function cambiosEn(tx: Transaccion): CambiosSedes {
     },
     async cambiarEstado(sedeId, estado) {
       await tx.execute(sql`UPDATE sedes SET estado = ${estado} WHERE id = ${sedeId}`);
+    },
+    async conInvitacionesPendientes(sedeId) {
+      const { rows } = await tx.execute(sql`
+        SELECT 1 FROM invitaciones
+         WHERE estado = 'pendiente'
+           AND roles @> jsonb_build_array(jsonb_build_object('sedeId', ${sedeId}::text))
+         LIMIT 1`);
+      return rows.length > 0;
     },
     registrar: (evento) => registrarEventos(tx, [evento]),
   };

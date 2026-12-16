@@ -15,6 +15,7 @@ const ESTADOS: Readonly<Record<CodigoErrorSede, HttpStatus>> = {
   'sede.id_en_uso': HttpStatus.CONFLICT,
   'sede.no_encontrada': HttpStatus.NOT_FOUND,
   'sede.fuera_de_alcance': HttpStatus.FORBIDDEN,
+  'sede.invitaciones_pendientes': HttpStatus.CONFLICT,
 };
 
 /** Campo del formulario que se marca, con la misma ruta del cuerpo. */

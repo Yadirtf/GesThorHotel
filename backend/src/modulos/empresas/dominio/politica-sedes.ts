@@ -10,13 +10,18 @@ import {
   type Sede,
 } from './sede';
 
+/** En NFC: «Café» escrito con la tilde aparte no es otro nombre que se ve igual. */
 const leerNombre = (texto: string): string | null =>
-  leerTextoVisible(texto, { minimo: 2, maximo: 120 });
+  leerTextoVisible(texto, { minimo: 2, maximo: 120 })?.normalize('NFC') ?? null;
 
 /** Solo códigos de la lista DIVIPOLA: el DANE los publica y la DIAN los pide así. */
 const municipioValido = (codigo: string): boolean => lugarDeMunicipio(codigo) !== undefined;
 
-/** Mayúsculas y espacios no distinguen dos sedes («Centro» y « centro »), igual que el índice único. */
+/**
+ * Mayúsculas y espacios no distinguen dos sedes («Centro» y « centro »). El índice único de la base
+ * (lower) respalda esta regla; si en algún alfabeto pliegan distinto, el repositorio traduce su choque al mismo
+ * error.
+ */
 const claveNombre = (nombre: string): string => nombre.toLocaleLowerCase('es-CO');
 
 /** Una sede nueva válida y sin chocar con las que ya tiene el hotel (activas o no). */

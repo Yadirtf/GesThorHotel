@@ -87,6 +87,17 @@ describe('casos de uso de sedes', () => {
     expect(nada.ok ? 'ok' : nada.error.codigo).toBe('sede.no_encontrada');
   });
 
+  it('no desactiva una sede con invitaciones pendientes', async () => {
+    const memoria = sedesEnMemoria([sede(A), sede(B)], [ficha(DUENO, { esDueno: true })], [B]);
+    const r = await new GestionarSedes(memoria.repositorio).cambiarEstado(
+      como(DUENO),
+      B,
+      'inactiva',
+    );
+    expect(r.ok ? 'ok' : r.error.codigo).toBe('sede.invitaciones_pendientes');
+    expect(memoria.sedes.get(B)?.estado).toBe('activa');
+  });
+
   it('quien dejó de ser dueño mientras su petición viajaba no cambia nada', async () => {
     const { casos, sedes } = armar();
     const r = await casos.crear(como(EX_DUENO), {
