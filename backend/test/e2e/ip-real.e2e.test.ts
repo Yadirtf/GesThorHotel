@@ -32,6 +32,7 @@ const configuracion: Configuracion = {
   dsnSentry: undefined,
   registroAbierto: false,
   llavesSesion: [],
+  llavesCifradoIdentidad: ['ab'.repeat(32)],
 };
 
 type Servidor = Parameters<typeof request>[0];

@@ -111,6 +111,16 @@ emitir sesiones; sin ella, en producción, las rutas de sesión responden 503. R
 `CLAVE_SESION_ANTERIOR`, pon uno nuevo (`openssl rand -hex 32`) en `CLAVE_SESION` y corre Despliegue; borra
 la anterior 10 minutos después (lo que dura un token). Sin `CLAVE_SESION` las rutas de sesión responden 503.
 
+## 5d-bis. Llave de cifrado de identidad (#62)
+
+Tampoco hay que configurarla: antes de migrar, el flujo Despliegue crea en Render `CLAVE_CIFRADO_IDENTIDAD`
+(64 hex) si no existe. Cifra los secretos de la verificación en dos pasos. **Nunca se reemplaza**: si se
+pierde, ningún dueño ni administrador puede dar su código y solo entran con sus códigos de recuperación.
+Copia su valor a tu gestor de contraseñas apenas exista. Si Render no responde al leerla, el paso falla en
+vez de crear otra. Rotarla: copia el valor a `CLAVE_CIFRADO_IDENTIDAD_ANTERIOR` y pon uno nuevo
+(`openssl rand -hex 32`); la anterior debe quedarse (ADR-0012). Sin la llave, la API arranca, lo registra como
+error y quien debe dar el código recibe 503.
+
 La cookie de sesión es `SameSite=Strict`: solo viaja si la app y la API comparten dominio. Hasta tener el
 dominio propio (sección 6), iniciar sesión en producción no funciona.
 

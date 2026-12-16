@@ -26,6 +26,12 @@ const solicitud = (cambios: Partial<Parameters<IniciarSesion['ejecutar']>[0]> = 
 });
 const codigo = (r: { ok: boolean; error?: { codigo: string } }) =>
   r.ok ? 'ok' : (r.error?.codigo ?? '');
+/** La sesión abierta, o falla si la respuesta fue otra cosa (error o paso del código). */
+const abierta = (r: Awaited<ReturnType<IniciarSesion['ejecutar']>>) => {
+  if (!r.ok) throw new Error(r.error.codigo);
+  if (r.valor.tipo !== 'abierta') throw new Error(r.valor.tipo);
+  return r.valor;
+};
 
 describe('IniciarSesion', () => {
   it('con la contraseña correcta abre sesión y firma un token de esa cuenta y empresa', async () => {
@@ -33,10 +39,10 @@ describe('IniciarSesion', () => {
     const r = await new IniciarSesion(dependencias).ejecutar(
       solicitud({ identificador: ' Ana@LasPalmas.co ' }),
     );
-    if (!r.ok) throw new Error(r.error.codigo);
-    const reclamos = await dependencias.firmador?.verificar(r.valor.acceso.token);
+    const sesion = abierta(r);
+    const reclamos = await dependencias.firmador?.verificar(sesion.acceso.token);
     expect(reclamos).toMatchObject({ cuentaId: CUENTA, empresaId: EMPRESA, metodo: 'pwd' });
-    expect(r.valor.refresh).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(sesion.refresh).toMatch(/^[A-Za-z0-9_-]{43}$/);
   });
 
   it('el correo que no existe da el mismo error y gasta el hash ficticio', async () => {
@@ -102,9 +108,7 @@ describe('IniciarSesion', () => {
     const casos = new IniciarSesion(dependencias);
     expect(codigo(await casos.ejecutar(solicitud()))).toBe('sesion.elegir_empresa');
     const r = await casos.ejecutar(solicitud({ empresaId: otra }));
-    expect(r.ok && (await dependencias.firmador?.verificar(r.valor.acceso.token))?.empresaId).toBe(
-      otra,
-    );
+    expect((await dependencias.firmador?.verificar(abierta(r).acceso.token))?.empresaId).toBe(otra);
   });
 
   it('sin llave de firma no abre sesión', async () => {
@@ -122,7 +126,7 @@ describe('RenovarSesion, CerrarSesion y AutenticarAcceso', () => {
     const { sesiones, firmador } = armado.dependencias;
     return {
       ...armado,
-      inicio: r.valor,
+      inicio: abierta(r),
       renovar: new RenovarSesion(sesiones, firmador, secretosDePrueba),
       cerrar: new CerrarSesion(sesiones),
       autenticar: new AutenticarAcceso(firmador, sesiones),

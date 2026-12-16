@@ -36,7 +36,8 @@ function useCrearCuenta(
       const creada = await casos.crearCuenta(token, usuario, datos.nombre, datos.contrasena);
       if (!creada.ok) return creada;
       const sesion = await entrar({ identificador: usuario, contrasena: datos.contrasena });
-      return exito(sesion.ok);
+      // Si su rol pide el código del celular (#62), lo da en la pantalla de entrar.
+      return exito(sesion.ok && sesion.valor.tipo === 'abierta');
     },
     onSuccess: (r) => {
       if (r.ok && r.valor) alEntrar();

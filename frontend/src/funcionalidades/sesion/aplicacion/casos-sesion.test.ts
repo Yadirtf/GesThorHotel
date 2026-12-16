@@ -10,7 +10,15 @@ const PERFIL = { nombre: 'Ana', correo: 'ana@hotel.co', empresaId: 'e1' };
 
 function servicio(cambios: Partial<ServicioSesion> = {}): ServicioSesion {
   return {
-    entrar: vi.fn<ServicioSesion['entrar']>().mockResolvedValue(exito(VENCE)),
+    entrar: vi
+      .fn<ServicioSesion['entrar']>()
+      .mockResolvedValue(exito({ tipo: 'abierta', venceEn: VENCE })),
+    verificarCodigo: vi
+      .fn<ServicioSesion['verificarCodigo']>()
+      .mockResolvedValue(exito({ venceEn: VENCE, codigosRestantes: 9 })),
+    activarSegundoFactor: vi
+      .fn<ServicioSesion['activarSegundoFactor']>()
+      .mockResolvedValue(exito({ venceEn: VENCE, codigosRecuperacion: ['AAAA-BBBB-CCCC-DDDD'] })),
     renovar: vi.fn<ServicioSesion['renovar']>().mockResolvedValue(exito(VENCE)),
     perfil: vi.fn<ServicioSesion['perfil']>().mockResolvedValue(exito(PERFIL)),
     cerrar: vi.fn<ServicioSesion['cerrar']>().mockResolvedValue(exito(undefined)),
@@ -23,7 +31,27 @@ describe('crearCasosSesion', () => {
   it('entrar trae el perfil junto con el vencimiento', async () => {
     const casos = crearCasosSesion(servicio(), sinEspera);
     await expect(casos.entrar({ identificador: 'ana@hotel.co', contrasena: 'x' })).resolves.toEqual(
-      exito({ perfil: PERFIL, venceEn: VENCE }),
+      exito({ tipo: 'abierta', sesion: { perfil: PERFIL, venceEn: VENCE } }),
+    );
+  });
+
+  it('si la cuenta debe dar el código, pasa el desafío sin pedir el perfil (#62)', async () => {
+    const paso = { tipo: 'codigo', desafio: 'd' } as const;
+    const s = servicio({ entrar: vi.fn().mockResolvedValue(exito(paso)) });
+    const casos = crearCasosSesion(s, sinEspera);
+    await expect(casos.entrar({ identificador: 'a@b.co', contrasena: 'x' })).resolves.toEqual(
+      exito(paso),
+    );
+    expect(s.perfil).not.toHaveBeenCalled();
+  });
+
+  it('el código y la activación traen el perfil y lo que dijo la API (#62)', async () => {
+    const casos = crearCasosSesion(servicio(), sinEspera);
+    await expect(casos.verificarCodigo('d', { tipo: 'app', codigo: '123456' })).resolves.toEqual(
+      exito({ perfil: PERFIL, venceEn: VENCE, codigosRestantes: 9 }),
+    );
+    await expect(casos.activarSegundoFactor('d', '123456')).resolves.toEqual(
+      exito({ perfil: PERFIL, venceEn: VENCE, codigosRecuperacion: ['AAAA-BBBB-CCCC-DDDD'] }),
     );
   });
 

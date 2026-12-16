@@ -21,7 +21,11 @@ const API = {
   'POST /api/v1/invitaciones/consultar': () => exito(VISTA),
   'POST /api/v1/invitaciones/aceptar': () => exito({ usuario: 'rosa.centro' }),
   'POST /api/v1/sesion': () =>
-    exito({ tokenAcceso: 't', venceEn: new Date(Date.now() + 600_000).toISOString() }),
+    exito({
+      estado: 'abierta',
+      tokenAcceso: 't',
+      venceEn: new Date(Date.now() + 600_000).toISOString(),
+    }),
   'GET /api/v1/sesion/yo': () => exito({ ...PERFIL, nombre: 'Rosa Díaz', correo: 'rosa.centro' }),
   'GET /api/v1/mi-acceso': () => exito({ miembroId: null, esDueno: false, sedes: [] }),
 };

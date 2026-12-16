@@ -92,6 +92,9 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
       'sesion#cerrarSesion',
       'sesion#entrar',
       'sesion#renovarSesion',
+      // Segundo paso de entrar (#62): las protege el desafío de un solo uso.
+      'sesion/segundo-factor#activarApp',
+      'sesion/segundo-factor#verificarCodigo',
     ]);
   });
 

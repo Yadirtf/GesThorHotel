@@ -14,7 +14,7 @@ afterAll(s.cerrarConexiones);
 let correo = '';
 let cuentaId = '';
 beforeAll(async () => {
-  ({ correo, cuentaId } = await s.registrarCuenta());
+  ({ correo, cuentaId } = await s.registrarPersonal());
 });
 
 const hash = () => randomBytes(32);
@@ -95,21 +95,19 @@ describe('sesiones y freno', () => {
   });
 
   it('entrar con la cookie de otra sesión en el navegador cierra esa sesión', async () => {
-    const primera = await s.iniciar.ejecutar(solicitudPara(correo));
-    if (!primera.ok) throw new Error(primera.error.codigo);
+    const primera = await s.entrar(solicitudPara(correo));
     const segunda = await s.iniciar.ejecutar(
-      solicitudPara(correo, { refreshAnterior: primera.valor.refresh }),
+      solicitudPara(correo, { refreshAnterior: primera.refresh }),
     );
     expect(codigo(segunda)).toBe('ok');
-    expect(await s.autenticar.ejecutar(primera.valor.acceso.token)).toBeNull();
+    expect(await s.autenticar.ejecutar(primera.acceso.token)).toBeNull();
   });
 
   it('renovar conserva cómo se entró: una sesión con segundo factor no pasa a contraseña', async () => {
-    const inicio = await s.iniciar.ejecutar(solicitudPara(correo));
-    if (!inicio.ok) throw new Error(inicio.error.codigo);
-    const sid = (await s.firmador?.verificar(inicio.valor.acceso.token))?.sesionId;
+    const inicio = await s.entrar(solicitudPara(correo));
+    const sid = (await s.firmador?.verificar(inicio.acceso.token))?.sesionId;
     await s.admin.pool.query(`UPDATE plataforma.sesiones SET metodo = 'otp' WHERE id = $1`, [sid]);
-    const renovada = await s.renovar.ejecutar(inicio.valor.refresh);
+    const renovada = await s.renovar.ejecutar(inicio.refresh);
     if (!renovada.ok) throw new Error(renovada.error.codigo);
     expect((await s.firmador?.verificar(renovada.valor.acceso.token))?.metodo).toBe('otp');
   });

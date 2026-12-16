@@ -74,6 +74,15 @@ jobs:
           ref: ${{ steps.commit.outputs.sha }}
           persist-credentials: false
       - uses: ./.github/actions/preparar-entorno
+      - name: Crear la llave de cifrado de identidad (antes de migrar; solo si falta; nunca se reemplaza)
+        if: env.HAY_RENDER == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICIO: ${{ vars.RENDER_SERVICE_ID || secrets.RENDER_SERVICE_ID || 'srv-dcao7qavcj2c73al7540' }} # gitleaks:allow (id público del servicio, no es credencial)
+          VARIABLE: CLAVE_CIFRADO_IDENTIDAD
+          FORMATO: '^[0-9a-fA-F]{64}$'
+          SOLO_SI_FALTA: si
+        run: env -u BASH_ENV bash .github/scripts/activar-secreto-render.sh
       - name: Aplicar migraciones en Neon
         if: env.HAY_NEON == 'true'
         env:

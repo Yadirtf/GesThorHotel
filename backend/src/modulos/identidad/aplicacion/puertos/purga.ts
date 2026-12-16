@@ -6,4 +6,6 @@ export interface RepositorioPurga {
   topes(olvidadosAntes: Date, lote: number): Promise<number>;
   /** Sesiones vencidas o revocadas hace más de 30 días, con sus refresh usados. */
   sesiones(lote: number): Promise<number>;
+  /** Desafíos del segundo factor ya vencidos (#62): no sirven para nada. */
+  desafios(lote: number): Promise<number>;
 }

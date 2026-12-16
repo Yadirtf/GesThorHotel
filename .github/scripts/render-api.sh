@@ -14,11 +14,17 @@ trap 'rm -f "$_cabeceras_render" "${_limpiar_al_salir[@]}"' EXIT
 _limpiar_al_salir=()
 render_api() { curl --fail --silent --show-error --max-time 30 -H @"$_cabeceras_render" "$@"; }
 
-# Imprime el valor de una variable del servicio (vacío si no existe) y lo enmascara en el log.
+# Imprime el valor de una variable del servicio y lo enmascara en el log. Pide esa sola variable (sin paginar
+# una lista): 404 explícito = no existe (imprime vacío); cualquier otra falla de red, de Render o de forma de la
+# respuesta devuelve 1, para que nadie confunda «no se pudo leer» con «no existe» y reemplace un secreto vivo.
 leer_variable_render() {
-  local valor
-  valor=$(render_api "$RENDER_API/services/$SERVICIO/env-vars?limit=100" |
-    jq -r --arg k "$1" '.[] | .envVar | select(.key == $k) | .value')
+  local cuerpo codigo valor
+  cuerpo=$(mktemp); _limpiar_al_salir+=("$cuerpo")
+  codigo=$(curl --silent --show-error --max-time 30 -H @"$_cabeceras_render" -o "$cuerpo" -w '%{http_code}' \
+    "$RENDER_API/services/$SERVICIO/env-vars/$1") || return 1
+  [ "$codigo" = 404 ] && return 0
+  [ "$codigo" = 200 ] || return 1
+  valor=$(jq -er --arg k "$1" 'select(.key == $k) | .value | strings' "$cuerpo") || return 1
   [ -n "$valor" ] && echo "::add-mask::$valor" >&2
   printf '%s' "$valor"
 }

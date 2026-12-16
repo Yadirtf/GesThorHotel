@@ -20,7 +20,9 @@ function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
   return {
     entrar: vi
       .fn<CasosSesion['entrar']>()
-      .mockResolvedValue(exito({ perfil: PERFIL, venceEn: VENCE })),
+      .mockResolvedValue(exito({ tipo: 'abierta', sesion: { perfil: PERFIL, venceEn: VENCE } })),
+    verificarCodigo: vi.fn<CasosSesion['verificarCodigo']>(),
+    activarSegundoFactor: vi.fn<CasosSesion['activarSegundoFactor']>(),
     recuperar: vi.fn<CasosSesion['recuperar']>().mockResolvedValue(fallo({ tipo: 'terminada' })),
     renovar: vi.fn<CasosSesion['renovar']>().mockResolvedValue(exito(VENCE)),
     salir: vi.fn<CasosSesion['salir']>().mockResolvedValue(exito(undefined)),
@@ -161,7 +163,7 @@ describe('PaginaEntrar', () => {
     const entrar = vi
       .fn<CasosSesion['entrar']>()
       .mockResolvedValueOnce(fallo({ tipo: 'verificacion' }))
-      .mockResolvedValue(exito({ perfil: PERFIL, venceEn: VENCE }));
+      .mockResolvedValue(exito({ tipo: 'abierta', sesion: { perfil: PERFIL, venceEn: VENCE } }));
     const { usuario, alEntrar } = renderizar(casosFalsos({ entrar }), 'ana@hotel.co', reto);
     expect(montajes).toHaveLength(0);
     await usuario.type(contrasena(), 'una frase segura');

@@ -23,6 +23,12 @@ export interface Configuracion {
    * CLAVE_SESION: entonces no se abren sesiones. Fuera de producción, sin variable, una al azar por arranque.
    */
   readonly llavesSesion: readonly string[];
+  /**
+   * Llaves AES-256 de los secretos de la verificación en dos pasos, vigente primero (#62). Vacío en producción
+   * sin CLAVE_CIFRADO_IDENTIDAD: entonces quien debe dar el código no puede entrar (503). Fuera de producción,
+   * sin variable, una al azar por arranque (lo inscrito antes de reiniciar deja de servir).
+   */
+  readonly llavesCifradoIdentidad: readonly string[];
   /** Si se aceptan registros de hoteles nuevos (#58). En producción se abre con Turnstile (ADR-0012). */
   readonly registroAbierto: boolean;
   /**

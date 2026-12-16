@@ -3,6 +3,8 @@ export interface Credencial {
   readonly correo: string;
   readonly contrasena: string;
   readonly miembroId: string;
+  /** Secreto TOTP en hexadecimal si la cuenta ya conectó su app (dueños y administradores, #62). */
+  readonly secretoTotp?: string;
 }
 
 export interface HotelSembrado extends Credencial {

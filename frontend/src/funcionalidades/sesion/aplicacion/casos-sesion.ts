@@ -1,14 +1,34 @@
 import { exito, fallo, type Resultado } from '@gesthor/dominio';
 
-import type { CredencialesEntrada, ErrorSesion, SesionActiva } from '../dominio/sesion';
+import type {
+  CodigoVerificacion,
+  CredencialesEntrada,
+  ErrorSesion,
+  PasoPendiente,
+  SesionActiva,
+} from '../dominio/sesion';
 import type { ServicioSesion } from './puertos/servicio-sesion';
+
+/** Tras la contraseña: la sesión ya abierta, o el paso del código (#62). */
+export type ResultadoEntrada =
+  { readonly tipo: 'abierta'; readonly sesion: SesionActiva } | PasoPendiente;
 
 /** Casos de uso de la sesión que la presentación recibe ya construidos. */
 export interface CasosSesion {
-  /** Entra con correo y contraseña y trae quién es. */
+  /** Entra con correo o usuario y contraseña; trae quién es, o pide el código. */
   readonly entrar: (
     credenciales: CredencialesEntrada,
-  ) => Promise<Resultado<SesionActiva, ErrorSesion>>;
+  ) => Promise<Resultado<ResultadoEntrada, ErrorSesion>>;
+  /** Segundo paso con el código de la app o uno de recuperación. */
+  readonly verificarCodigo: (
+    desafio: string,
+    codigo: CodigoVerificacion,
+  ) => Promise<Resultado<SesionActiva & { codigosRestantes: number | null }, ErrorSesion>>;
+  /** Conecta la app con su primer código; trae los códigos de recuperación. */
+  readonly activarSegundoFactor: (
+    desafio: string,
+    codigo: string,
+  ) => Promise<Resultado<SesionActiva & { codigosRecuperacion: readonly string[] }, ErrorSesion>>;
   /** Al abrir la app: si la cookie sigue viva, recupera la sesión sin pedir la contraseña. */
   readonly recuperar: () => Promise<Resultado<SesionActiva, ErrorSesion>>;
   /** Renueva el token antes de que venza; devuelve el nuevo vencimiento. */
@@ -39,17 +59,31 @@ export function crearCasosSesion(
     return servicio.renovar();
   };
 
-  const conPerfil = async (
-    vence: Resultado<Date, ErrorSesion>,
-  ): Promise<Resultado<SesionActiva, ErrorSesion>> => {
-    if (!vence.ok) return vence;
+  /** Con la sesión ya abierta, trae quién es y conserva lo demás que dijo la API. */
+  const conPerfil = async <T extends { venceEn: Date }>(
+    abierta: Resultado<T, ErrorSesion>,
+  ): Promise<Resultado<T & SesionActiva, ErrorSesion>> => {
+    if (!abierta.ok) return abierta;
     const perfil = await servicio.perfil();
-    return perfil.ok ? exito({ perfil: perfil.valor, venceEn: vence.valor }) : fallo(perfil.error);
+    return perfil.ok ? exito({ ...abierta.valor, perfil: perfil.valor }) : fallo(perfil.error);
   };
 
   return {
-    entrar: async (credenciales) => conPerfil(await servicio.entrar(credenciales)),
-    recuperar: async () => conPerfil(await renovar()),
+    async entrar(credenciales) {
+      const paso = await servicio.entrar(credenciales);
+      if (!paso.ok) return paso;
+      if (paso.valor.tipo !== 'abierta') return exito(paso.valor);
+      const sesion = await conPerfil(exito({ venceEn: paso.valor.venceEn }));
+      return sesion.ok ? exito({ tipo: 'abierta', sesion: sesion.valor }) : sesion;
+    },
+    verificarCodigo: async (desafio, codigo) =>
+      conPerfil(await servicio.verificarCodigo(desafio, codigo)),
+    activarSegundoFactor: async (desafio, codigo) =>
+      conPerfil(await servicio.activarSegundoFactor(desafio, codigo)),
+    recuperar: async () => {
+      const vence = await renovar();
+      return conPerfil(vence.ok ? exito({ venceEn: vence.valor }) : vence);
+    },
     renovar,
     salir: () => servicio.cerrar(),
   };

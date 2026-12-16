@@ -4,8 +4,10 @@ import { exito } from '@gesthor/dominio';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
+import type { SesionActiva } from '../dominio/sesion';
 import type { Sesion, ValorSesion } from './contexto-sesion';
 import { useRenovacion } from './use-renovacion';
+import { useSegundoFactorSesion } from './use-segundo-factor-sesion';
 
 /**
  * Estado de la sesión de la app: la recupera con la cookie al abrir, la mantiene renovada y la olvida al
@@ -38,17 +40,28 @@ export function useEstadoSesion(casos: CasosSesion): Omit<ValorSesion, 'retoHuma
     };
   }, [casos, programar]);
 
+  /** Da la sesión por iniciada: vacía lo consultado por quien estuvo antes y programa la renovación. */
+  const iniciar = useCallback(
+    (activa: SesionActiva) => {
+      consultas.clear();
+      setSesion({ estado: 'activa', perfil: activa.perfil });
+      programar(activa.venceEn);
+    },
+    [consultas, programar],
+  );
+
   const entrar = useCallback<ValorSesion['entrar']>(
     async (credenciales) => {
       const r = await casos.entrar(credenciales);
       if (!r.ok) return r;
-      consultas.clear();
-      setSesion({ estado: 'activa', perfil: r.valor.perfil });
-      programar(r.valor.venceEn);
-      return exito(r.valor.perfil);
+      if (r.valor.tipo !== 'abierta') return exito(r.valor);
+      iniciar(r.valor.sesion);
+      return exito({ tipo: 'abierta', perfil: r.valor.sesion.perfil });
     },
-    [casos, programar, consultas],
+    [casos, iniciar],
   );
+
+  const { verificarCodigo, activarSegundoFactor } = useSegundoFactorSesion(casos, iniciar);
 
   /** Solo da la sesión por cerrada cuando el servidor lo confirma: en un equipo compartido importa. */
   const salir = useCallback<ValorSesion['salir']>(async () => {
@@ -61,5 +74,8 @@ export function useEstadoSesion(casos: CasosSesion): Omit<ValorSesion, 'retoHuma
     return r;
   }, [casos, programar, consultas]);
 
-  return useMemo(() => ({ sesion, entrar, salir }), [sesion, entrar, salir]);
+  return useMemo(
+    () => ({ sesion, entrar, verificarCodigo, activarSegundoFactor, salir }),
+    [sesion, entrar, verificarCodigo, activarSegundoFactor, salir],
+  );
 }

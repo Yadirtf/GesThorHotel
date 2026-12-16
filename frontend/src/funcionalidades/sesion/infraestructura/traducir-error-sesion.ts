@@ -27,6 +27,11 @@ function traducirRespuesta(estado: number, cuerpo: unknown): ErrorSesion {
   switch (codigo) {
     case 'sesion.credenciales_invalidas':
       return { tipo: 'credenciales' };
+    case 'sesion.codigo_invalido':
+      return { tipo: 'codigo-invalido' };
+    case 'sesion.desafio_invalido':
+    case 'sesion.segundo_factor_activo':
+      return { tipo: 'desafio-vencido' };
     case 'sesion.bloqueada':
       return { tipo: 'bloqueada', mensaje };
     case 'sesion.sin_acceso':

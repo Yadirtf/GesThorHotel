@@ -1,17 +1,15 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { Aviso } from '@/compartido/ui/aviso';
-import { Boton } from '@/compartido/ui/boton';
-import { Campo } from '@/compartido/ui/campo';
-import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { Tarjeta } from '@/compartido/ui/tarjeta';
 
-import type { ErrorSesion, Perfil } from '../dominio/sesion';
-import { useSesion } from './contexto-sesion';
-import { RetoEntrada } from './reto-entrada';
-import { avisoEntrada } from './textos-sesion';
-import { useFormularioEntrar } from './use-formulario-entrar';
+import type { Perfil } from '../dominio/sesion';
+import { FormularioEntrar } from './formulario-entrar';
+import { PasoCodigo } from './paso-codigo';
+import { PasoCodigosRecuperacion } from './paso-codigos-recuperacion';
+import { PasoInscribir } from './paso-inscribir';
+import { PasoRecuperacionUsada } from './paso-recuperacion-usada';
+import { useEnfocarTitulo } from './use-enfocar-titulo';
+import { useEtapasEntrar } from './use-etapas-entrar';
 
 export interface PropiedadesPaginaEntrar {
   /** Correo ya escrito, por ejemplo al llegar desde el registro. */
@@ -23,99 +21,87 @@ export interface PropiedadesPaginaEntrar {
 }
 
 /**
- * Entrar con correo o usuario y contraseña. Pensada para el celular de recepción: dos campos y un botón. El
- * personal sin correo entra con el usuario corto que le dio su invitación (ana.centro).
+ * Entrar con correo o usuario y contraseña; dueños y administradores, además con el código de su celular
+ * (#62). Una sola columna estrecha, pensada para el celular de recepción.
  */
 export function PaginaEntrar({
   identificadorInicial = '',
   alEntrar,
   pie,
 }: PropiedadesPaginaEntrar) {
-  const { sesion } = useSesion();
-  const { formulario, enlazar, enviar, mutacion, reto } = useFormularioEntrar(
-    identificadorInicial,
-    alEntrar,
-  );
-  const error = mutacion.data && !mutacion.data.ok ? mutacion.data.error : null;
-  const terminada = sesion.estado === 'anonima' && sesion.terminada;
-
+  const { etapa, volver, reintentar, pedirCodigo, verificado, activado, abrir } =
+    useEtapasEntrar(alEntrar);
+  const contenedor = useEnfocarTitulo(etapa.tipo);
   return (
-    <div className="mx-auto max-w-md space-y-6 lg:pt-10">
+    <div ref={contenedor} className="mx-auto max-w-md space-y-6 lg:pt-10">
+      {etapa.tipo === 'contrasena' ? (
+        <EtapaContrasena
+          key={etapa.cuenta}
+          identificadorInicial={etapa.cuenta || identificadorInicial}
+          alEntrar={alEntrar}
+          alPedirCodigo={pedirCodigo}
+          pie={pie}
+        />
+      ) : etapa.tipo === 'codigo' ? (
+        <PasoCodigo
+          desafio={etapa.desafio}
+          alVerificar={verificado}
+          alVolver={volver}
+          alReintentar={reintentar}
+        />
+      ) : etapa.tipo === 'inscribir' ? (
+        <PasoInscribir
+          desafio={etapa.desafio}
+          secreto={etapa.secreto}
+          uri={etapa.uri}
+          alActivar={(sesion, codigos) => {
+            activado(sesion, codigos, etapa.cuenta);
+          }}
+          alVolver={volver}
+          alReintentar={reintentar}
+        />
+      ) : etapa.tipo === 'codigos' ? (
+        <PasoCodigosRecuperacion
+          codigos={etapa.codigos}
+          cuenta={etapa.cuenta}
+          alContinuar={() => {
+            abrir(etapa.sesion);
+          }}
+        />
+      ) : (
+        <PasoRecuperacionUsada
+          restantes={etapa.restantes}
+          alContinuar={() => {
+            abrir(etapa.sesion);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** La primera etapa: correo o usuario y contraseña. */
+function EtapaContrasena({
+  identificadorInicial,
+  alEntrar,
+  alPedirCodigo,
+  pie,
+}: Required<Pick<PropiedadesPaginaEntrar, 'identificadorInicial' | 'alEntrar'>> &
+  Pick<PropiedadesPaginaEntrar, 'pie'> &
+  Pick<ComponentProps<typeof FormularioEntrar>, 'alPedirCodigo'>) {
+  return (
+    <>
       <EncabezadoPagina
         antetitulo="Bienvenido de nuevo"
         titulo="Entra a tu hotel"
         descripcion="Usa tu correo o tu usuario, y tu contraseña."
       />
-      {error ? (
-        <AvisoEntrada key={mutacion.submittedAt} error={error} formulario={formulario} />
-      ) : terminada ? (
-        <Aviso tono="info" titulo="Tu sesión terminó">
-          <p>Por seguridad, vuelve a entrar.</p>
-        </Aviso>
-      ) : null}
-      <Tarjeta aria-label="Entrar">
-        <form ref={formulario} noValidate onSubmit={enviar} className="space-y-5">
-          <Campo
-            etiqueta="Correo o usuario"
-            type="text"
-            autoComplete="username"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            autoFocus={identificadorInicial === ''}
-            aria-required
-            {...enlazar('identificador')}
-          />
-          <CampoContrasena
-            etiqueta="Contraseña"
-            autoComplete="current-password"
-            autoFocus={identificadorInicial !== ''}
-            aria-required
-            {...enlazar('contrasena')}
-          />
-          <RetoEntrada reto={reto} />
-          <Boton
-            type="submit"
-            className="w-full"
-            cargando={mutacion.isPending || reto.reto.esperando}
-          >
-            {mutacion.isPending ? 'Entrando…' : reto.reto.esperando ? 'Verificando…' : 'Entrar'}
-          </Boton>
-        </form>
-      </Tarjeta>
+      <FormularioEntrar
+        identificadorInicial={identificadorInicial}
+        alEntrar={alEntrar}
+        alPedirCodigo={alPedirCodigo}
+      />
       {pie}
-    </div>
-  );
-}
-
-/**
- * La casilla de Turnstile, solo cuando la API la pidió por el tope de intentos de esa cuenta. Al aparecer se
- * lleva a la vista: con el teclado del celular abierto quedaría fuera de la pantalla.
- */
-/**
- * Aviso del intento fallido. Si fue la contraseña, el foco va a ella (ya borrada) para reescribirla; si no,
- * el aviso toma el foco para que el lector de pantalla lo lea y en el celular quede a la vista.
- */
-function AvisoEntrada({
-  error,
-  formulario,
-}: {
-  readonly error: ErrorSesion;
-  readonly formulario: RefObject<HTMLFormElement | null>;
-}) {
-  const contenedor = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const contrasena = formulario.current?.elements.namedItem('contrasena');
-    if (error.tipo === 'credenciales' && contrasena instanceof HTMLElement) contrasena.focus();
-    else contenedor.current?.focus();
-    contenedor.current?.scrollIntoView({ block: 'nearest' });
-  }, [error, formulario]);
-  const { titulo, detalle } = avisoEntrada(error);
-  return (
-    <div ref={contenedor} tabIndex={-1} className="scroll-mt-4 outline-none">
-      <Aviso tono="peligro" titulo={titulo}>
-        <p>{detalle}</p>
-      </Aviso>
-    </div>
+    </>
   );
 }
