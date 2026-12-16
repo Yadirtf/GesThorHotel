@@ -63,7 +63,7 @@ export class GestionarInvitaciones {
         actor,
         datos.roles,
         [...sedes.keys()],
-        await c.pendientesVigentes(ahora),
+        await c.sinAceptar(),
       );
       if (!roles.ok) return roles;
       const id = this.nuevoId();

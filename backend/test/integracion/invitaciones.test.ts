@@ -127,6 +127,11 @@ describe('invitaciones en PostgreSQL', () => {
     expect(codigo(await aceptar.aceptar(conCuenta('otra frase cualquiera')))).toBe(
       'sesion.credenciales_invalidas',
     );
+    // ADR-0012: con el correo sin confirmar no se une a otro hotel (podría ser un correo ajeno).
+    expect(codigo(await aceptar.aceptar(conCuenta(CONTRASENA)))).toBe('invitacion.sin_verificar');
+    await s.admin.pool.query(`UPDATE plataforma.cuentas SET estado = 'activa' WHERE id = $1`, [
+      hotelA.cuentaId,
+    ]);
     expect(await aceptar.aceptar(conCuenta(CONTRASENA))).toEqual({
       ok: true,
       valor: { usuario: null },

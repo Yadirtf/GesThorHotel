@@ -18,7 +18,8 @@ export interface CambiosInvitaciones {
   miembro(miembroId: string): Promise<MiembroEquipo | null>;
   /** Sedes de la empresa con su nombre (el nombre arma el usuario: ana.brisas). */
   sedes(): Promise<ReadonlyMap<string, string>>;
-  pendientesVigentes(ahora: Date): Promise<number>;
+  /** Pendientes, vencidas o no: cada una guarda un usuario reservado hasta que se anula (cuenta en el tope). */
+  sinAceptar(): Promise<number>;
   invitacion(id: string): Promise<Invitacion | null>;
   reservarUsuario(base: string, invitacionId: string): Promise<string>;
   crear(invitacion: InvitacionNueva): Promise<void>;

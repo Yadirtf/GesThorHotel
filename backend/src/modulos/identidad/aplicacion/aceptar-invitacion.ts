@@ -1,4 +1,5 @@
 import { type ErrorDominio, type Resultado, errorDominio, exito, fallo } from '@gesthor/dominio';
+import { leerNombrePersona } from '../../../compartido/dominio/nombre-persona';
 import { type ErrorContrasena, validarContrasena } from '../dominio/contrasena';
 import { type ErrorSesion, erroresSesion } from './errores-sesion';
 import type { Hasheador } from './puertos/hasheador';
@@ -8,7 +9,9 @@ import type { IntentoCredencial, VerificarCredencial } from './verificar-credenc
 /** El token del enlace: 32 bytes en base64url. Otra forma no puede existir y ni se consulta. */
 const FORMA_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
-export type ErrorInvitacionPublica = ErrorDominio<'invitacion.invalida' | 'invitacion.ya_miembro'>;
+export type ErrorInvitacionPublica = ErrorDominio<
+  'invitacion.invalida' | 'invitacion.ya_miembro' | 'invitacion.sin_verificar'
+>;
 type ErrorAceptar =
   ErrorInvitacionPublica | ErrorContrasena | ErrorSesion | ErrorDominio<'nombre.invalido'>;
 
@@ -59,6 +62,14 @@ export class AceptarInvitacion {
         errorDominio('invitacion.ya_miembro', 'Ya eres parte de este hotel: entra con tu cuenta'),
       );
     }
+    if (r.resultado === 'sin_verificar') {
+      return fallo(
+        errorDominio(
+          'invitacion.sin_verificar',
+          'Confirma primero el correo de tu cuenta; luego vuelve a abrir este enlace',
+        ),
+      );
+    }
     return fallo(r.resultado === 'suspendida' ? erroresSesion.sinAcceso() : invalida());
   }
 
@@ -68,8 +79,8 @@ export class AceptarInvitacion {
       if (!credencial.ok) return credencial;
       return exito({ tipo: 'existente', cuentaId: credencial.valor.cuentaId } as const);
     }
-    const nombre = solicitud.nombre.trim().replace(/\s+/g, ' ');
-    if (nombre.length < 2 || nombre.length > 120) {
+    const nombre = leerNombrePersona(solicitud.nombre);
+    if (nombre === null) {
       return fallo(errorDominio('nombre.invalido', 'Escribe tu nombre (de 2 a 120 caracteres)'));
     }
     const contrasena = validarContrasena(solicitud.contrasena, vista.usuario);

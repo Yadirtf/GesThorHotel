@@ -50,8 +50,9 @@ export class InvitacionesPublicasPg implements InvitacionesPublicas {
     });
     const f = filas[0];
     if (f?.resultado === 'aceptada') return { resultado: 'aceptada', usuario: f.usuario };
-    if (f?.resultado === 'ya_miembro' || f?.resultado === 'suspendida')
-      return { resultado: f.resultado };
+    const otros = ['ya_miembro', 'suspendida', 'sin_verificar'] as const;
+    const otro = otros.find((r) => r === f?.resultado);
+    if (otro) return { resultado: otro };
     return { resultado: 'invalida' };
   }
 }

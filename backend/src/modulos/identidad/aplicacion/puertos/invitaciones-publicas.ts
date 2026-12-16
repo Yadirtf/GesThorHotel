@@ -18,7 +18,7 @@ export type CuentaQueAcepta =
 
 export type ResultadoAceptacion =
   | { readonly resultado: 'aceptada'; readonly usuario: string | null }
-  | { readonly resultado: 'invalida' | 'ya_miembro' | 'suspendida' };
+  | { readonly resultado: 'invalida' | 'ya_miembro' | 'suspendida' | 'sin_verificar' };
 
 /**
  * Invitaciones vistas desde fuera de una empresa, por su token (plataforma.ver_invitacion y aceptar_invitacion,

@@ -42,6 +42,23 @@ CREATE TABLE IF NOT EXISTS public.invitaciones (
     CHECK ((estado = 'aceptada') = (miembro_id IS NOT NULL AND aceptada_en IS NOT NULL))
 );
 --> statement-breakpoint
+-- Una invitación solo sale de pendiente (a aceptada o anulada) y nunca vuelve: anulada no revive.
+CREATE OR REPLACE FUNCTION public.invitacion_sin_vuelta() RETURNS trigger
+  LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog
+  AS $$
+BEGIN
+  IF OLD.estado <> 'pendiente' AND NEW.estado IS DISTINCT FROM OLD.estado THEN
+    RAISE EXCEPTION 'invitaciones: una invitación aceptada o anulada no cambia' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END
+$$;
+--> statement-breakpoint
+REVOKE EXECUTE ON FUNCTION public.invitacion_sin_vuelta() FROM PUBLIC;
+--> statement-breakpoint
+CREATE TRIGGER invitacion_sin_vuelta BEFORE UPDATE OF estado ON public.invitaciones
+  FOR EACH ROW EXECUTE FUNCTION public.invitacion_sin_vuelta();
+--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS invitaciones_pendientes ON public.invitaciones (empresa_id, vence_en)
   WHERE estado = 'pendiente';
 --> statement-breakpoint
@@ -86,9 +103,10 @@ GRANT SELECT (empresa_id, razon_social) ON public.empresas TO gesthor_identidad;
 --> statement-breakpoint
 GRANT SELECT (empresa_id, id, nombre) ON public.sedes TO gesthor_identidad;
 --> statement-breakpoint
-GRANT INSERT (empresa_id, id, cuenta_id) ON public.miembros TO gesthor_identidad;
+GRANT SELECT (empresa_id, id, es_dueno, estado), INSERT (empresa_id, id, cuenta_id) ON public.miembros
+  TO gesthor_identidad;
 --> statement-breakpoint
-GRANT INSERT (empresa_id, miembro_id, sede_id, rol) ON public.roles_sede TO gesthor_identidad;
+GRANT SELECT, INSERT (empresa_id, miembro_id, sede_id, rol) ON public.roles_sede TO gesthor_identidad;
 --> statement-breakpoint
 GRANT INSERT (estado) ON plataforma.cuentas TO gesthor_identidad;
 --> statement-breakpoint
@@ -131,6 +149,16 @@ DECLARE
 BEGIN
   IF empresa IS NULL THEN
     RAISE EXCEPTION 'emitir_token_invitacion: sin empresa' USING ERRCODE = '42501';
+  END IF;
+  -- Defensa en profundidad (ADR-0013): aunque una inyección en gesthor_app llegara aquí, el enlace dura como
+  -- mucho 72 h y solo sale de una invitación pendiente creada por un dueño o administrador activo.
+  IF p_vence > now() + interval '72 hours 1 minute' OR NOT EXISTS (
+       SELECT 1 FROM public.invitaciones i JOIN public.miembros m
+           ON m.empresa_id = i.empresa_id AND m.id = i.creada_por AND m.estado = 'activo'
+        WHERE i.empresa_id = empresa AND i.id = p_invitacion AND i.estado = 'pendiente'
+          AND (m.es_dueno OR EXISTS (SELECT 1 FROM public.roles_sede r
+                WHERE r.empresa_id = m.empresa_id AND r.miembro_id = m.id AND r.rol = 'administrador'))) THEN
+    RAISE EXCEPTION 'emitir_token_invitacion: invitación no válida' USING ERRCODE = '42501';
   END IF;
   DELETE FROM plataforma.tokens_invitacion WHERE invitacion_id = p_invitacion AND empresa_id = empresa;
   INSERT INTO plataforma.tokens_invitacion (hash, invitacion_id, empresa_id, vence_en)

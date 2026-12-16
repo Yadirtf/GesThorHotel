@@ -28,7 +28,7 @@ $$;
 --> statement-breakpoint
 -- Acepta en una sola transacción: crea la cuenta (o usa la existente, cuya contraseña ya comprobó la capa de
 -- sesión), crea el miembro y sus roles, marca la invitación, quema el token y deja el evento en el outbox.
--- Resultados: aceptada | invalida | ya_miembro | suspendida.
+-- Resultados: aceptada | invalida | ya_miembro | suspendida | sin_verificar.
 CREATE OR REPLACE FUNCTION plataforma.aceptar_invitacion(
   p_hash bytea, p_cuenta_nueva uuid, p_nombre text, p_hash_clave text, p_cuenta_existente uuid)
   RETURNS TABLE (resultado text, usuario text)
@@ -44,13 +44,19 @@ BEGIN
   IF (p_cuenta_nueva IS NULL) = (p_cuenta_existente IS NULL) THEN
     RAISE EXCEPTION 'aceptar_invitacion: cuenta nueva o existente, una sola' USING ERRCODE = '22023';
   END IF;
-  SELECT * INTO t FROM plataforma.tokens_invitacion WHERE hash = p_hash FOR UPDATE;
+  SELECT * INTO t FROM plataforma.tokens_invitacion WHERE hash = p_hash;
   IF NOT FOUND OR t.usado_en IS NOT NULL OR t.vence_en <= now() THEN
     RETURN QUERY SELECT 'invalida'::text, NULL::text; RETURN;
   END IF;
   PERFORM set_config('app.empresa_id', t.empresa_id::text, true);
+  -- Mismo orden de bloqueo que anular y reenviar (invitación y luego token): si no, se bloquean mutuamente.
   SELECT * INTO inv FROM public.invitaciones i
    WHERE i.empresa_id = t.empresa_id AND i.id = t.invitacion_id AND i.estado = 'pendiente' FOR UPDATE;
+  IF FOUND THEN
+    -- Releído con bloqueo: un reenvío lo reemplaza y otra aceptación lo marca usado mientras se esperaba.
+    SELECT * INTO t FROM plataforma.tokens_invitacion tk
+     WHERE tk.hash = p_hash AND tk.usado_en IS NULL AND tk.vence_en > now() FOR UPDATE;
+  END IF;
   IF NOT FOUND THEN
     PERFORM set_config('app.empresa_id', '', true);
     RETURN QUERY SELECT 'invalida'::text, NULL::text; RETURN;
@@ -60,6 +66,11 @@ BEGIN
     IF EXISTS (SELECT 1 FROM plataforma.cuentas c WHERE c.id = cuenta AND c.estado = 'suspendida') THEN
       PERFORM set_config('app.empresa_id', '', true);
       RETURN QUERY SELECT 'suspendida'::text, NULL::text; RETURN;
+    END IF;
+    -- ADR-0012: una cuenta con el correo sin confirmar no se une a otro hotel (podría ser un correo ajeno).
+    IF NOT EXISTS (SELECT 1 FROM plataforma.cuentas c WHERE c.id = cuenta AND c.estado = 'activa') THEN
+      PERFORM set_config('app.empresa_id', '', true);
+      RETURN QUERY SELECT 'sin_verificar'::text, NULL::text; RETURN;
     END IF;
     IF EXISTS (SELECT 1 FROM plataforma.pertenencias pe WHERE pe.cuenta_id = cuenta AND pe.empresa_id = t.empresa_id) THEN
       PERFORM set_config('app.empresa_id', '', true);

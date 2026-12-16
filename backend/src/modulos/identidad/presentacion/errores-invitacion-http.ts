@@ -7,6 +7,7 @@ import { excepcionDeSesion } from './errores-sesion-http';
 const ESTADOS: Readonly<Record<string, number>> = {
   'invitacion.invalida': HttpStatus.GONE,
   'invitacion.ya_miembro': HttpStatus.CONFLICT,
+  'invitacion.sin_verificar': HttpStatus.FORBIDDEN,
   'nombre.invalido': HttpStatus.UNPROCESSABLE_ENTITY,
   'contrasena.corta': HttpStatus.UNPROCESSABLE_ENTITY,
   'contrasena.larga': HttpStatus.UNPROCESSABLE_ENTITY,

@@ -85,4 +85,28 @@ describe('aislamiento de invitaciones', () => {
       ),
     ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
+
+  it('el enlace dura como mucho 72 h y solo sale de una invitación pendiente', async () => {
+    const emitir = (id: string, vence: string) =>
+      ejecutarEnEmpresa(app, enA, (tx) =>
+        tx.execute(sql`SELECT plataforma.emitir_token_invitacion(${id},
+          decode(repeat('ab', 32), 'hex'), now() + ${vence}::interval)`),
+      );
+    await expect(emitir(invitacion, '1 year')).rejects.toMatchObject({ cause: { code: '42501' } });
+    await expect(emitir(randomUUID(), '1 hour')).rejects.toMatchObject({
+      cause: { code: '42501' },
+    });
+    await expect(emitir(invitacion, '72 hours')).resolves.toBeDefined();
+  });
+
+  it('una invitación anulada no vuelve a pendiente', async () => {
+    await ejecutarEnEmpresa(app, enA, (tx) =>
+      tx.execute(sql`UPDATE invitaciones SET estado = 'anulada' WHERE id = ${invitacion}`),
+    );
+    await expect(
+      ejecutarEnEmpresa(app, enA, (tx) =>
+        tx.execute(sql`UPDATE invitaciones SET estado = 'pendiente' WHERE id = ${invitacion}`),
+      ),
+    ).rejects.toMatchObject({ cause: { code: '23514' } });
+  });
 });

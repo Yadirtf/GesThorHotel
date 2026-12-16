@@ -56,9 +56,11 @@ export class InvitacionesPg implements RepositorioInvitaciones {
     trabajo: (c: CambiosInvitaciones) => Promise<T>,
   ): Promise<T> {
     return this.ejecutor.ejecutar(contexto, async (tx) => {
-      // Una gestión a la vez por empresa: el tope de pendientes no se rompe con peticiones en paralelo.
+      // Una gestión a la vez por empresa: el tope de pendientes no se rompe con peticiones en paralelo. NO KEY
+      // UPDATE y no UPDATE: aceptar_invitacion inserta un miembro (su llave toma KEY SHARE de la empresa) con la
+      // invitación ya bloqueada; con FOR UPDATE, anular o reenviar esa invitación a la vez acababa en deadlock.
       await tx.execute(
-        sql`SELECT 1 FROM empresas WHERE empresa_id = ${contexto.empresaId} FOR UPDATE`,
+        sql`SELECT 1 FROM empresas WHERE empresa_id = ${contexto.empresaId} FOR NO KEY UPDATE`,
       );
       return trabajo(cambiosEn(tx));
     });
@@ -74,10 +76,10 @@ function cambiosEn(tx: Transaccion): CambiosInvitaciones {
       );
       return new Map(rows.map((r) => [r.id, r.nombre]));
     },
-    async pendientesVigentes(ahora) {
-      const { rows } = await tx.execute<{ cantidad: number }>(sql`
-        SELECT count(*)::int AS cantidad FROM invitaciones
-         WHERE estado = 'pendiente' AND vence_en > ${ahora.toISOString()}`);
+    async sinAceptar() {
+      const { rows } = await tx.execute<{ cantidad: number }>(
+        sql`SELECT count(*)::int AS cantidad FROM invitaciones WHERE estado = 'pendiente'`,
+      );
       return rows[0]?.cantidad ?? 0;
     },
     async invitacion(id) {

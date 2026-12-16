@@ -9,12 +9,16 @@ import type { Invitacion } from '../../../src/modulos/empresas/dominio/invitacio
 import { SEDE_1, SEDE_2 } from './equipo-en-memoria';
 
 /** Invitaciones de una empresa en memoria, con la reserva de usuarios global como en la base. */
-export function invitacionesEnMemoria(miembros: MiembroEquipo[], usados = new Set<string>()) {
+export function invitacionesEnMemoria(
+  miembros: MiembroEquipo[] | (() => MiembroEquipo[]),
+  usados = new Set<string>(),
+) {
+  const actuales = () => (typeof miembros === 'function' ? miembros() : miembros);
   const invitaciones = new Map<string, Invitacion & { creadaPor: string }>();
   const tokens = new Map<string, string>();
   const eventos: EventoDominio[] = [];
   const cambios: CambiosInvitaciones = {
-    miembro: (id) => Promise.resolve(miembros.find((m) => m.miembroId === id) ?? null),
+    miembro: (id) => Promise.resolve(actuales().find((m) => m.miembroId === id) ?? null),
     sedes: () =>
       Promise.resolve(
         new Map([
@@ -22,11 +26,8 @@ export function invitacionesEnMemoria(miembros: MiembroEquipo[], usados = new Se
           [SEDE_2, 'Centro'],
         ]),
       ),
-    pendientesVigentes: (ahora) =>
-      Promise.resolve(
-        [...invitaciones.values()].filter((i) => i.estado === 'pendiente' && i.venceEn > ahora)
-          .length,
-      ),
+    sinAceptar: () =>
+      Promise.resolve([...invitaciones.values()].filter((i) => i.estado === 'pendiente').length),
     invitacion: (id) => Promise.resolve(invitaciones.get(id) ?? null),
     reservarUsuario: (base) => {
       let n = 1;

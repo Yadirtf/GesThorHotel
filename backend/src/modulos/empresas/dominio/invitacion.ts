@@ -3,7 +3,10 @@ import type { AsignacionRol } from './equipo';
 
 /** Cuánto vale un enlace de invitación (ADR-0013): 72 horas, de un solo uso. */
 export const VIGENCIA_INVITACION_MS = 72 * 60 * 60 * 1000;
-/** Invitaciones vigentes a la vez por empresa: frena el abuso sin estorbar a un hotel real. */
+/**
+ * Invitaciones sin aceptar a la vez por empresa, vencidas incluidas (cada una reserva un usuario único en todo el
+ * sistema hasta que se anula): frena el abuso sin estorbar a un hotel real.
+ */
 export const MAXIMO_PENDIENTES = 50;
 /** Veces que se puede generar un enlace nuevo para la misma invitación. */
 export const MAXIMO_REENVIOS = 10;
