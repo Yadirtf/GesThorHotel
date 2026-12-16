@@ -2466,6 +2466,556 @@
           "equipo"
         ]
       }
+    },
+    "/api/v1/sedes": {
+      "get": {
+        "operationId": "SedesController_sedes_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Todas las sedes, activas primero",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sedes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sedes"
+        ]
+      },
+      "post": {
+        "operationId": "SedesController_crear_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sedeId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "municipioCodigo": {
+                    "type": "string",
+                    "pattern": "^[0-9]{5}$"
+                  },
+                  "rnt": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "sedeId",
+                  "nombre",
+                  "municipioCodigo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sede creada (o la misma, si se repite)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sede"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nombre, municipio o RNT inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nombre o RNT repetidos, tope alcanzado o id usado con otros datos\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sedes"
+        ]
+      }
+    },
+    "/api/v1/sedes/{sedeId}": {
+      "patch": {
+        "operationId": "SedesController_editar_v1",
+        "parameters": [
+          {
+            "name": "sedeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "municipioCodigo": {
+                    "type": "string",
+                    "pattern": "^[0-9]{5}$"
+                  },
+                  "rnt": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La sede como quedó",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sede"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nombre, municipio o RNT inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No es una sede del hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nombre o RNT repetidos\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sedes"
+        ]
+      }
+    },
+    "/api/v1/sedes/{sedeId}/desactivar": {
+      "post": {
+        "operationId": "SedesController_desactivar_v1",
+        "parameters": [
+          {
+            "name": "sedeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Inactiva: nadie entra a ella; sus datos y roles se conservan"
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No es una sede del hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Es la última sede activa\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sedes"
+        ]
+      }
+    },
+    "/api/v1/sedes/{sedeId}/reactivar": {
+      "post": {
+        "operationId": "SedesController_reactivar_v1",
+        "parameters": [
+          {
+            "name": "sedeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Activa de nuevo, con los roles que tenía"
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No es una sede del hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sedes"
+        ]
+      }
     }
   },
   "info": {
@@ -3171,7 +3721,8 @@
                     "enum": [
                       "equipo.ver",
                       "equipo.gestionar",
-                      "equipo.restablecer_verificacion"
+                      "equipo.restablecer_verificacion",
+                      "sedes.gestionar"
                     ]
                   }
                 }
@@ -3190,6 +3741,70 @@
           "miembroId",
           "esDueno",
           "sedes"
+        ],
+        "additionalProperties": false
+      },
+      "Sedes": {
+        "type": "object",
+        "properties": {
+          "sedes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Sede"
+            }
+          }
+        },
+        "required": [
+          "sedes"
+        ],
+        "additionalProperties": false
+      },
+      "Sede": {
+        "type": "object",
+        "properties": {
+          "sedeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "municipio": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "codigo": {
+                "type": "string"
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "codigo",
+              "nombre"
+            ],
+            "additionalProperties": false
+          },
+          "rnt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "activa",
+              "inactiva"
+            ]
+          }
+        },
+        "required": [
+          "sedeId",
+          "nombre",
+          "municipio",
+          "rnt",
+          "estado"
         ],
         "additionalProperties": false
       }

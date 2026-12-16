@@ -21,6 +21,7 @@ function renderizarEn(ruta: string, estado?: { identificador?: string }) {
       obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })),
       enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
       reemplazar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
+      actualizar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     },
     tokenAcceso: crearAlmacenTokenAcceso(),
     sedeActiva: crearAlmacenSedeActiva(null),

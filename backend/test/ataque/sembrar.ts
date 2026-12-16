@@ -62,7 +62,8 @@ export async function sembrarHoteles(
         nit: nit.valor,
         razonSocial: `Hotel ${nombre} SAS`,
         nombreSede: 'Centro',
-        ciudad: 'Cali, Valle del Cauca',
+        municipioCodigo: '76001',
+        ciudad: 'Santiago de Cali, Valle del Cauca',
       },
       { correo, nombre: `Dueña ${nombre}`, hash: await hasheador.hashear(contrasena) },
     );

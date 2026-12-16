@@ -15,7 +15,7 @@ const solicitud: SolicitudRegistro = {
     nit: '800.197.268-4',
     razonSocial: '  Hotel   Las Palmas SAS ',
     nombreSede: 'Las Palmas',
-    ciudad: 'Santa Marta',
+    ciudad: 'Santa Marta, Magdalena',
   },
   dueno: { correo: 'ana@hotel.co', nombre: 'Ana', contrasena: 'una frase segura' },
   verificacion: { token: 'humano', ip: '203.0.113.7' },
@@ -57,6 +57,15 @@ describe('validarEmpresaYSede', () => {
     expect(con({ razonSocial: ' x ' })).toBe('empresa.razon_social_invalida');
     expect(con({ nombreSede: '' })).toBe('sede.nombre_invalido');
     expect(con({ ciudad: 'y' })).toBe('sede.ciudad_invalida');
+    expect(con({ ciudad: 'Medellín' })).toBe('sede.ciudad_invalida');
+  });
+
+  it('guarda el código DIVIPOLA del municipio elegido en la lista', () => {
+    const r = validarEmpresaYSede({ ...solicitud.empresa, ciudad: '  Medellín,   Antioquia ' });
+    expect(r.ok && [r.valor.municipioCodigo, r.valor.ciudad]).toEqual([
+      '05001',
+      'Medellín, Antioquia',
+    ]);
   });
 
   it('rechaza NUL e invisibles (PostgreSQL no guarda NUL) y cuenta el largo en caracteres', () => {
@@ -67,7 +76,7 @@ describe('validarEmpresaYSede', () => {
     expect(con({ razonSocial: '\u2800\u2800\u2800' })).toBe('empresa.razon_social_invalida');
     expect(con({ nombreSede: 'Hotel \u3164\u3164' })).toBe('sede.nombre_invalido');
     expect(con({ ciudad: 'Cali\u0301\u0301\u0301\u0301' })).toBe('sede.ciudad_invalida');
-    expect(con({ ciudad: 'Medellín' })).toBe('ok');
+    expect(con({ ciudad: 'Medellín, Antioquia' })).toBe('ok');
     // 120 caracteres con emojis son más de 120 unidades UTF-16: caben igual.
     expect(con({ nombreSede: `H${'🏨'.repeat(119)}` })).toBe('ok');
     expect(con({ nombreSede: '🏨🏨🏨' })).toBe('sede.nombre_invalido');

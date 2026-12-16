@@ -18,6 +18,9 @@ import { Route as SedeRouteImport } from './../rutas/sede';
 import { Route as EquipoIndexRouteImport } from './../rutas/equipo.index';
 import { Route as EquipoMiembroIdRouteImport } from './../rutas/equipo.$miembroId';
 import { Route as EquipoInvitarRouteImport } from './../rutas/equipo.invitar';
+import { Route as SedesIndexRouteImport } from './../rutas/sedes.index';
+import { Route as SedesSedeIdRouteImport } from './../rutas/sedes.$sedeId';
+import { Route as SedesNuevaRouteImport } from './../rutas/sedes.nueva';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +67,21 @@ const EquipoInvitarRoute = EquipoInvitarRouteImport.update({
   path: '/equipo/invitar',
   getParentRoute: () => rootRouteImport,
 } as any);
+const SedesIndexRoute = SedesIndexRouteImport.update({
+  id: '/sedes/',
+  path: '/sedes/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SedesSedeIdRoute = SedesSedeIdRouteImport.update({
+  id: '/sedes/$sedeId',
+  path: '/sedes/$sedeId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SedesNuevaRoute = SedesNuevaRouteImport.update({
+  id: '/sedes/nueva',
+  path: '/sedes/nueva',
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
@@ -74,7 +92,10 @@ export interface FileRoutesByFullPath {
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
+  '/sedes/$sedeId': typeof SedesSedeIdRoute;
+  '/sedes/nueva': typeof SedesNuevaRoute;
   '/equipo/': typeof EquipoIndexRoute;
+  '/sedes/': typeof SedesIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -85,7 +106,10 @@ export interface FileRoutesByTo {
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
+  '/sedes/$sedeId': typeof SedesSedeIdRoute;
+  '/sedes/nueva': typeof SedesNuevaRoute;
   '/equipo': typeof EquipoIndexRoute;
+  '/sedes': typeof SedesIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -97,7 +121,10 @@ export interface FileRoutesById {
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
+  '/sedes/$sedeId': typeof SedesSedeIdRoute;
+  '/sedes/nueva': typeof SedesNuevaRoute;
   '/equipo/': typeof EquipoIndexRoute;
+  '/sedes/': typeof SedesIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -110,7 +137,10 @@ export interface FileRouteTypes {
     | '/sede'
     | '/equipo/$miembroId'
     | '/equipo/invitar'
-    | '/equipo/';
+    | '/sedes/$sedeId'
+    | '/sedes/nueva'
+    | '/equipo/'
+    | '/sedes/';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -121,7 +151,10 @@ export interface FileRouteTypes {
     | '/sede'
     | '/equipo/$miembroId'
     | '/equipo/invitar'
-    | '/equipo';
+    | '/sedes/$sedeId'
+    | '/sedes/nueva'
+    | '/equipo'
+    | '/sedes';
   id:
     | '__root__'
     | '/'
@@ -132,7 +165,10 @@ export interface FileRouteTypes {
     | '/sede'
     | '/equipo/$miembroId'
     | '/equipo/invitar'
-    | '/equipo/';
+    | '/sedes/$sedeId'
+    | '/sedes/nueva'
+    | '/equipo/'
+    | '/sedes/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -144,7 +180,10 @@ export interface RootRouteChildren {
   SedeRoute: typeof SedeRoute;
   EquipoMiembroIdRoute: typeof EquipoMiembroIdRoute;
   EquipoInvitarRoute: typeof EquipoInvitarRoute;
+  SedesSedeIdRoute: typeof SedesSedeIdRoute;
+  SedesNuevaRoute: typeof SedesNuevaRoute;
   EquipoIndexRoute: typeof EquipoIndexRoute;
+  SedesIndexRoute: typeof SedesIndexRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -212,6 +251,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EquipoInvitarRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/sedes/': {
+      id: '/sedes/';
+      path: '/sedes';
+      fullPath: '/sedes/';
+      preLoaderRoute: typeof SedesIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/sedes/$sedeId': {
+      id: '/sedes/$sedeId';
+      path: '/sedes/$sedeId';
+      fullPath: '/sedes/$sedeId';
+      preLoaderRoute: typeof SedesSedeIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/sedes/nueva': {
+      id: '/sedes/nueva';
+      path: '/sedes/nueva';
+      fullPath: '/sedes/nueva';
+      preLoaderRoute: typeof SedesNuevaRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -224,7 +284,10 @@ const rootRouteChildren: RootRouteChildren = {
   SedeRoute: SedeRoute,
   EquipoMiembroIdRoute: EquipoMiembroIdRoute,
   EquipoInvitarRoute: EquipoInvitarRoute,
+  SedesSedeIdRoute: SedesSedeIdRoute,
+  SedesNuevaRoute: SedesNuevaRoute,
   EquipoIndexRoute: EquipoIndexRoute,
+  SedesIndexRoute: SedesIndexRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

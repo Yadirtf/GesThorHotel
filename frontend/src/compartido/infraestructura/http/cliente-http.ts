@@ -3,15 +3,19 @@ import type { z } from 'zod';
 
 import { construirRuta } from './construir-ruta';
 import type {
+  CuerpoPatch,
   CuerpoPost,
   CuerpoPut,
   OpcionesEnvio,
   OpcionesGet,
+  OpcionesPatch,
   OpcionesPut,
   RespuestaGet,
+  RespuestaPatchExito,
   RespuestaPostExito,
   RespuestaPutExito,
   RutaGet,
+  RutaPatch,
   RutaPost,
   RutaPut,
 } from './contrato-api';
@@ -50,6 +54,14 @@ export interface ClienteHttp {
     esquema: S & EsquemaDelContrato<S, RespuestaPutExito<R>>,
     ...opciones: OpcionesPut<R>
   ): Promise<Resultado<z.output<S>, ErrorHttp>>;
+
+  /** PATCH a una ruta del contrato: cambia solo lo que viaja en el cuerpo. Mismas reglas que `enviar`. */
+  actualizar<R extends RutaPatch, S extends z.ZodType>(
+    ruta: R,
+    cuerpo: CuerpoPatch<R>,
+    esquema: S & EsquemaDelContrato<S, RespuestaPatchExito<R>>,
+    ...opciones: OpcionesPatch<R>
+  ): Promise<Resultado<z.output<S>, ErrorHttp>>;
 }
 
 export interface OpcionesClienteHttp {
@@ -64,6 +76,8 @@ export interface OpcionesClienteHttp {
 }
 
 const TIEMPO_LIMITE_POR_DEFECTO_MS = 10_000;
+
+type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH';
 
 interface OpcionesRuta {
   readonly parametros?: Readonly<Record<string, string | number | boolean>>;
@@ -81,7 +95,7 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
   const hacerFetch = opciones.fetch ?? globalThis.fetch.bind(globalThis);
 
   async function pedirJson(
-    metodo: 'GET' | 'POST' | 'PUT',
+    metodo: Metodo,
     ruta: string,
     cuerpo?: unknown,
     conCookie = false,
@@ -131,12 +145,16 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
       const { parametros } = (resto[0] ?? {}) as OpcionesRuta;
       return validar(await pedirJson('PUT', construirRuta(ruta, parametros), cuerpo), esquema);
     },
+    async actualizar(ruta, cuerpo, esquema, ...resto) {
+      const { parametros } = (resto[0] ?? {}) as OpcionesRuta;
+      return validar(await pedirJson('PATCH', construirRuta(ruta, parametros), cuerpo), esquema);
+    },
   };
 }
 
 /** Cabeceras de cada petición. El X-Request-Id cruza este pedido con los logs de la API (la devuelve igual). */
 function cabeceras(
-  metodo: 'GET' | 'POST' | 'PUT',
+  metodo: Metodo,
   token: string | null,
   sede: string | null,
   conCuerpo: boolean,

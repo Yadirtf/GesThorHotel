@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Boton, type VarianteBoton } from '@/compartido/ui/boton';
-import { Dialogo } from '@/compartido/ui/dialogo';
+import { Boton, type VarianteBoton } from './boton';
+import { Dialogo } from './dialogo';
 
 export interface Confirmacion {
   readonly titulo: string;

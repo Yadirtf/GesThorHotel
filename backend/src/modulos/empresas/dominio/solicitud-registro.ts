@@ -5,6 +5,8 @@ import {
   errorDominio,
   exito,
   fallo,
+  lugarDeMunicipio,
+  municipioDeNombre,
 } from '@gesthor/dominio';
 import { leerTextoVisible } from '../../../compartido/dominio/nombre-persona';
 
@@ -28,6 +30,8 @@ export interface EmpresaYSede {
   readonly nit: Nit;
   readonly razonSocial: string;
   readonly nombreSede: string;
+  /** Código DIVIPOLA del municipio y su nombre de lista ("Villagarzón, Putumayo"). */
+  readonly municipioCodigo: string;
   readonly ciudad: string;
 }
 
@@ -50,9 +54,15 @@ export function validarEmpresaYSede(
       error('sede.nombre_invalido', 'Escribe el nombre con el que tus huéspedes conocen el hotel'),
     );
   }
-  const ciudad = leerTextoVisible(datos.ciudad, { minimo: 2, maximo: 80 });
-  if (ciudad === null) return fallo(error('sede.ciudad_invalida', 'Escribe la ciudad o municipio'));
-  return exito({ nit: nit.valor, razonSocial, nombreSede, ciudad });
+  // El registro envía el nombre de la lista DIVIPOLA (#154); solo un lugar de esa lista tiene código.
+  const municipioCodigo = municipioDeNombre(
+    leerTextoVisible(datos.ciudad, { minimo: 2, maximo: 80 }) ?? '',
+  );
+  const ciudad = municipioCodigo && lugarDeMunicipio(municipioCodigo);
+  if (!municipioCodigo || !ciudad) {
+    return fallo(error('sede.ciudad_invalida', 'Elige el departamento y el municipio de la lista'));
+  }
+  return exito({ nit: nit.valor, razonSocial, nombreSede, municipioCodigo, ciudad });
 }
 
 const error = (codigo: ErrorSolicitud['codigo'], mensaje: string): ErrorSolicitud =>

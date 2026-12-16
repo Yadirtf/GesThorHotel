@@ -19,3 +19,12 @@ export {
   repartirProporcional,
 } from './dinero/reparto.js';
 export { type ErrorNit, Nit, digitoVerificacion } from './nit.js';
+export {
+  type Departamento,
+  type Municipio,
+  DEPARTAMENTOS,
+  lugarDeMunicipio,
+  municipioDeNombre,
+  municipiosDe,
+  nombreLugar,
+} from './divipola/divipola.js';

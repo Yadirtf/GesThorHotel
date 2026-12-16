@@ -1,4 +1,4 @@
-import { Esqueleto } from '@/compartido/ui/esqueleto';
+import { Esqueleto } from './esqueleto';
 
 /** Mientras carga: la forma de lo que vendrá (fichas o tarjetas), para que nada salte al llegar. */
 export function CargandoFichas({

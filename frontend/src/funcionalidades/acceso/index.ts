@@ -4,4 +4,4 @@ export type { MiAcceso, SedeAcceso } from './dominio/acceso';
 export { AvisoErrorAcceso, ConAcceso, type AccesoListo } from './presentacion/con-acceso';
 export { PaginaElegirSede } from './presentacion/pagina-elegir-sede';
 export { SelectorSede } from './presentacion/selector-sede';
-export { useAcceso, type EstadoAcceso } from './presentacion/use-acceso';
+export { useAcceso, useRefrescarAcceso, type EstadoAcceso } from './presentacion/use-acceso';

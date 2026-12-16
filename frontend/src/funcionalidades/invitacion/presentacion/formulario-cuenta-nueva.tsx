@@ -9,7 +9,7 @@ import { exito } from '@gesthor/dominio';
 
 import type { VistaInvitacion } from '../dominio/invitacion';
 import { useCasosInvitacion } from './contexto-invitacion';
-import { enfocarPrimerError } from './enfocar-error';
+import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
 import { AvisoErrorInvitacion } from './aviso-error-invitacion';
 
 export interface PropiedadesFormularioCuentaNueva {

@@ -99,6 +99,13 @@
       "when": 1797238309206,
       "tag": "0013_gestion_segundo_factor",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797238310206,
+      "tag": "0014_gestionar_sedes",
+      "breakpoints": true
     }
   ]
 }

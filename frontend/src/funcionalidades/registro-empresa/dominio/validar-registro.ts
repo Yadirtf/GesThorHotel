@@ -1,4 +1,4 @@
-import { nombreLugar } from '@/compartido/dominio/divipola/divipola';
+import { nombreLugar } from '@gesthor/dominio';
 import { exito, fallo, Nit, type Resultado } from '@gesthor/dominio';
 
 import {

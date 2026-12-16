@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { TablaAislada } from './probar-aislamiento';
 
 /**
@@ -10,7 +11,9 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   {
     tabla: 'sedes',
     conSede: false,
-    columnas: { nombre: 'Sede de prueba', ciudad: 'Santa Marta' },
+    // El nombre es único por empresa (#63): cada fila de la plantilla lleva uno distinto.
+    columnas: () =>
+      Promise.resolve({ nombre: `Sede ${randomUUID()}`, ciudad: 'Santa Marta, Magdalena' }),
     columnaEditable: 'nombre',
     sinBorrar: true,
   },

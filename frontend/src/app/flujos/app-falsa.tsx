@@ -72,6 +72,8 @@ export function renderizarApp(
       responder('POST', r, c, opciones),
     reemplazar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
       responder('PUT', r, c, opciones),
+    actualizar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
+      responder('PATCH', r, c, opciones),
   } as unknown as ClienteHttp;
   const historial = createMemoryHistory({ initialEntries: ['/'] });
   historial.replace(ruta, estado);

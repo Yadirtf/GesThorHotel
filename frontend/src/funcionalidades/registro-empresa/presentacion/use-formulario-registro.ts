@@ -8,7 +8,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 
-import { municipiosDe } from '@/compartido/dominio/divipola/divipola';
+import { municipiosDe } from '@gesthor/dominio';
 import { useReto } from '@/compartido/ui/use-reto';
 
 import {

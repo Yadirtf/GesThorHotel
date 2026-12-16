@@ -1,10 +1,10 @@
 /**
- * Tipos de las rutas que cambian algo (POST y PUT) sobre cualquier `paths` de openapi-typescript. Un solo
- * juego de tipos para los dos métodos: lo único que cambia es la clave de la operación.
+ * Tipos de las rutas que cambian algo (POST, PUT y PATCH) sobre cualquier `paths` de openapi-typescript. Un solo
+ * juego de tipos para los tres métodos: lo único que cambia es la clave de la operación.
  */
 type Rutas = object;
 
-export type MetodoMutacion = 'post' | 'put';
+export type MetodoMutacion = 'post' | 'put' | 'patch';
 
 /** Rutas que aceptan el método M. */
 export type RutaDe<P extends Rutas, M extends MetodoMutacion> = {

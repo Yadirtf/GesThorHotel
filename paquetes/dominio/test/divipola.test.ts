@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { DATOS_DIVIPOLA } from './datos-divipola';
-import { DEPARTAMENTOS, municipiosDe, nombreLugar } from './divipola';
+import { DATOS_DIVIPOLA } from '../src/divipola/datos-divipola.js';
+import {
+  DEPARTAMENTOS,
+  lugarDeMunicipio,
+  municipioDeNombre,
+  municipiosDe,
+  nombreLugar,
+} from '../src/index.js';
 
 describe('datos DIVIPOLA', () => {
   it('tiene los 33 departamentos y los 1.122 municipios del DANE', () => {
@@ -65,5 +71,25 @@ describe('nombreLugar', () => {
     expect(nombreLugar('05', '86885')).toBeUndefined();
     expect(nombreLugar('86', '86999')).toBeUndefined();
     expect(nombreLugar('00', '00001')).toBeUndefined();
+  });
+});
+
+describe('del código al nombre y de vuelta', () => {
+  it('el código del municipio basta para el nombre del lugar', () => {
+    expect(lugarDeMunicipio('86885')).toBe('Villagarzón, Putumayo');
+    expect(lugarDeMunicipio('11001')).toBe('Bogotá, D.C.');
+    expect(lugarDeMunicipio('99999')).toBeUndefined();
+  });
+
+  it('cada nombre guardado por el registro vuelve a su código, sin ambigüedad', () => {
+    let total = 0;
+    for (const d of DEPARTAMENTOS) {
+      for (const m of municipiosDe(d.codigo)) {
+        expect(municipioDeNombre(nombreLugar(d.codigo, m.codigo) ?? '')).toBe(m.codigo);
+        total += 1;
+      }
+    }
+    expect(total).toBe(1122);
+    expect(municipioDeNombre('Ciudad Gótica, Putumayo')).toBeUndefined();
   });
 });

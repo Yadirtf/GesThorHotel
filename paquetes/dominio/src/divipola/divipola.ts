@@ -1,4 +1,4 @@
-import { DATOS_DIVIPOLA } from './datos-divipola';
+import { DATOS_DIVIPOLA } from './datos-divipola.js';
 
 /** Departamento de Colombia con su código DIVIPOLA de dos dígitos (por ejemplo, '86'). */
 export interface Departamento {
@@ -60,4 +60,23 @@ export function nombreLugar(
   if (!lugar || !municipio) return undefined;
   const departamento = lugar.departamento.nombre;
   return municipio.nombre === departamento ? departamento : `${municipio.nombre}, ${departamento}`;
+}
+
+/** Nombre del lugar a partir solo del código del municipio (los dos primeros dígitos son el departamento). */
+export function lugarDeMunicipio(codigoMunicipio: string): string | undefined {
+  return nombreLugar(codigoMunicipio.slice(0, 2), codigoMunicipio);
+}
+
+const POR_NOMBRE = new Map(
+  LUGARES.flatMap((lugar) =>
+    lugar.municipios.map((m) => [nombreLugar(lugar.departamento.codigo, m.codigo) ?? '', m.codigo]),
+  ),
+);
+
+/**
+ * Código del municipio a partir del nombre que guardaba el registro ("Villagarzón, Putumayo"). Los 1.122
+ * nombres no se repiten, así que la conversión no es ambigua. `undefined` si no es un lugar de la lista.
+ */
+export function municipioDeNombre(nombre: string): string | undefined {
+  return POR_NOMBRE.get(nombre);
 }

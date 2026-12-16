@@ -5,6 +5,7 @@ import { Esqueleto } from '@/compartido/ui/esqueleto';
 import { Pagina } from '@/compartido/ui/pagina';
 import { TarjetaEquipoInicio } from '@/funcionalidades/equipo';
 import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
+import { TarjetaSedesInicio } from '@/funcionalidades/sedes';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
@@ -33,13 +34,22 @@ function PaginaInicio() {
   return (
     <Pagina>
       <Bienvenida />
-      <TarjetaEquipoInicio
-        enlace={
-          <Link to="/equipo" className={clasesEnlaceSecundario}>
-            Ver equipo
-          </Link>
-        }
-      />
+      <div className="grid gap-4 lg:grid-cols-2 empty:hidden">
+        <TarjetaEquipoInicio
+          enlace={
+            <Link to="/equipo" className={clasesEnlaceSecundario}>
+              Ver equipo
+            </Link>
+          }
+        />
+        <TarjetaSedesInicio
+          enlace={
+            <Link to="/sedes" className={clasesEnlaceSecundario}>
+              Ver sedes
+            </Link>
+          }
+        />
+      </div>
       <PanelEstadoServicio />
     </Pagina>
   );

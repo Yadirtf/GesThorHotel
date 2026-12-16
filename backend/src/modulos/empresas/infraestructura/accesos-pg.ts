@@ -14,7 +14,8 @@ type Fila = {
 
 /**
  * Una consulta por petición, con gesthor_app y RLS por empresa (ADR-0013): la sede aún no se conoce, por eso
- * usa el ejecutor sin sede (el mismo de la guarda de autenticación). El dueño entra a todas las sedes.
+ * usa el ejecutor sin sede (el mismo de la guarda de autenticación). El dueño entra a todas las sedes activas;
+ * una sede inactiva (#63) no da acceso a nadie, aunque sus roles se conserven.
  */
 export class AccesosPg implements RepositorioAccesos {
   constructor(private readonly ejecutor: EjecutorIdentidad) {}
@@ -24,7 +25,7 @@ export class AccesosPg implements RepositorioAccesos {
       const { rows } = await tx.execute<Fila>(sql`
         SELECT m.id AS miembro_id, m.es_dueno, s.id AS sede_id, s.nombre, r.rol
           FROM miembros m
-          JOIN sedes s ON s.empresa_id = m.empresa_id
+          JOIN sedes s ON s.empresa_id = m.empresa_id AND s.estado = 'activa'
           LEFT JOIN roles_sede r
             ON r.empresa_id = m.empresa_id AND r.miembro_id = m.id AND r.sede_id = s.id
          WHERE m.cuenta_id = ${quien.cuentaId} AND m.estado = 'activo'

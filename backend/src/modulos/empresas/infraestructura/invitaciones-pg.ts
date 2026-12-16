@@ -72,7 +72,7 @@ function cambiosEn(tx: Transaccion): CambiosInvitaciones {
     miembro: (miembroId) => leerMiembro(tx, miembroId),
     async sedes() {
       const { rows } = await tx.execute<{ id: string; nombre: string }>(
-        sql`SELECT id, nombre FROM sedes`,
+        sql`SELECT id, nombre FROM sedes WHERE estado = 'activa'`,
       );
       return new Map(rows.map((r) => [r.id, r.nombre]));
     },

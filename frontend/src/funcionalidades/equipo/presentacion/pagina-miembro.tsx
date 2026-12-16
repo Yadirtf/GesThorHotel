@@ -8,7 +8,7 @@ import { TarjetaRestablecerVerificacion } from '@/funcionalidades/verificacion';
 
 import { puedeGestionarA, usaVerificacion } from '../dominio/alcance';
 import { AvisoErrorEquipo } from './aviso-error-equipo';
-import { CargandoFichas } from './cargando-fichas';
+import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { gestorDe } from './gestor';
 import { TarjetaAccesoMiembro } from './tarjeta-acceso-miembro';
 import { RolesDeDueno, TarjetaRolesMiembro } from './tarjeta-roles-miembro';

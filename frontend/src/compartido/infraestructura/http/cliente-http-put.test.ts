@@ -26,6 +26,34 @@ function cabeceras(llamada: Parameters<typeof fetch> | undefined): Record<string
 }
 
 describe('cliente HTTP: PUT, parámetros en POST y sede activa', () => {
+  it('actualizar hace PATCH con la cabecera anti-CSRF y valida la respuesta', async () => {
+    const sede = {
+      sedeId: 's1',
+      nombre: 'Playa',
+      municipio: null,
+      rnt: null,
+      estado: 'activa' as const,
+    };
+    const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(respuesta(sede));
+    const cliente = crearClienteHttp({ urlBase: URL_BASE, fetch: fetchSimulado });
+    const esquemaSede = z.object({
+      sedeId: z.string(),
+      nombre: z.string(),
+      municipio: z.object({ codigo: z.string(), nombre: z.string() }).nullable(),
+      rnt: z.string().nullable(),
+      estado: z.enum(['activa', 'inactiva']),
+    });
+    const r = await cliente.actualizar('/api/v1/sedes/{sedeId}', { rnt: null }, esquemaSede, {
+      parametros: { sedeId: 's1' },
+    });
+    expect(r).toEqual({ ok: true, valor: sede });
+    const [url, opciones] = fetchSimulado.mock.calls[0] ?? [];
+    expect(url).toBe(`${URL_BASE}/api/v1/sedes/s1`);
+    expect(opciones?.method).toBe('PATCH');
+    expect(opciones?.body).toBe('{"rnt":null}');
+    expect(cabeceras(fetchSimulado.mock.calls[0])['X-Gesthor-Csrf']).toBe('1');
+  });
+
   it('reemplazar hace PUT a la ruta con su parámetro codificado y valida la respuesta', async () => {
     const roles = [{ sedeId: 's1', rol: 'recepcion' as const }];
     const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(respuesta({ roles }));

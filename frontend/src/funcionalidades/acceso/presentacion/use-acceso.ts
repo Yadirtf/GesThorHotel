@@ -30,6 +30,15 @@ export type EstadoAcceso =
 export const claveAcceso = (empresaId: string, quien: string) =>
   ['acceso', empresaId, quien] as const;
 
+/**
+ * Para otra funcionalidad que cambia las sedes (#63): vuelve a pedir el acceso, así el selector y los permisos
+ * dejan de ofrecer una sede desactivada y muestran una nueva.
+ */
+export function useRefrescarAcceso(): () => Promise<void> {
+  const consultas = useQueryClient();
+  return () => consultas.invalidateQueries({ queryKey: ['acceso'] });
+}
+
 /** A qué sedes entra quien tiene la sesión y en cuál trabaja ahora. Una sola consulta para toda la app. */
 export function useAcceso(): EstadoAcceso {
   const { sesion } = useSesion();

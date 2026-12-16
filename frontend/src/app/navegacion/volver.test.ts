@@ -6,6 +6,11 @@ describe('destino al volver de elegir sede', () => {
   it('acepta solo rutas propias conocidas', () => {
     expect(destinoSeguro('/equipo')).toBe('/equipo');
     expect(destinoSeguro('/equipo/invitar')).toBe('/equipo/invitar');
+    expect(destinoSeguro('/sedes')).toBe('/sedes');
+    expect(destinoSeguro('/sedes/nueva')).toBe('/sedes/nueva');
+    expect(destinoSeguro('/sedes/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10')).toBe(
+      '/sedes/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
+    );
     expect(destinoSeguro('/equipo/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10')).toBe(
       '/equipo/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
     );
@@ -19,6 +24,8 @@ describe('destino al volver de elegir sede', () => {
       '/\\evil.co',
       '/equipo/../registro',
       '/equipo?x=1',
+      '/sedes/otra',
+      '/sedesx',
       42,
       undefined,
     ]) {

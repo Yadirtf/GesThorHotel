@@ -27,7 +27,8 @@ const empresaNueva = (): EmpresaYSede => {
     nit: nit.valor,
     razonSocial: 'Hotel Prueba SAS',
     nombreSede: 'Centro',
-    ciudad: 'Cali',
+    municipioCodigo: '76001',
+    ciudad: 'Santiago de Cali, Valle del Cauca',
   };
 };
 const duenoNuevo = () => ({
@@ -46,7 +47,7 @@ describe('registro de empresa en PostgreSQL', () => {
     const { empresaId, sedeId, cuentaId } = r.valor;
     const { rows } = await admin.pool.query(
       `SELECT (SELECT count(*)::int FROM empresas WHERE empresa_id = $1 AND nit = $4) AS empresas,
-              (SELECT count(*)::int FROM sedes WHERE empresa_id = $1 AND id = $2 AND ciudad = 'Cali') AS sedes,
+              (SELECT count(*)::int FROM sedes WHERE empresa_id = $1 AND id = $2 AND municipio_codigo = '76001') AS sedes,
               (SELECT count(*)::int FROM miembros WHERE empresa_id = $1 AND cuenta_id = $3 AND es_dueno) AS duenos,
               (SELECT count(*)::int FROM plataforma.cuentas WHERE id = $3 AND estado = 'sin-verificar') AS cuentas,
               (SELECT count(*)::int FROM plataforma.nits_registrados WHERE empresa_id = $1) AS nits,
