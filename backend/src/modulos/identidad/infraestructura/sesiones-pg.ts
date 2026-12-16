@@ -14,6 +14,8 @@ const SIN_CONTEXTO = { cuentaId: null, empresaId: null } as const;
 // Códigos de plataforma.abrir_sesion (migración 0005).
 const ELEGIR_EMPRESA = 'GT001';
 const SIN_PERMISO = '42501';
+// Migración 0012: la cuenta debe dar el código.
+const SEGUNDO_FACTOR = 'GT003';
 
 /** Fila de rotar_sesion. Es un `type` porque Drizzle exige un Record. */
 type FilaRotacion = {
@@ -36,7 +38,7 @@ export class SesionesPg implements RepositorioSesiones {
 
   async abrir(
     datos: DatosSesionNueva,
-  ): Promise<Resultado<SesionAbierta, 'sin-acceso' | 'elegir-empresa'>> {
+  ): Promise<Resultado<SesionAbierta, 'sin-acceso' | 'elegir-empresa' | 'segundo-factor'>> {
     try {
       const fila = await this.sesion.ejecutar(
         { cuentaId: datos.cuentaId, empresaId: null },
@@ -54,6 +56,7 @@ export class SesionesPg implements RepositorioSesiones {
       const codigo = (causa as { cause?: { code?: unknown } }).cause?.code;
       if (codigo === ELEGIR_EMPRESA) return fallo('elegir-empresa');
       if (codigo === SIN_PERMISO) return fallo('sin-acceso');
+      if (codigo === SEGUNDO_FACTOR) return fallo('segundo-factor');
       throw causa;
     }
   }

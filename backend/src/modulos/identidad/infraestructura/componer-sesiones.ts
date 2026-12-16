@@ -6,6 +6,7 @@ import type { InvitacionesPublicas } from '../aplicacion/puertos/invitaciones-pu
 import type { RepositorioFrenos } from '../aplicacion/puertos/frenos';
 import type { RepositorioPerfil } from '../aplicacion/puertos/perfil';
 import type { RepositorioPurga } from '../aplicacion/puertos/purga';
+import type { RepositorioSegundoFactor } from '../aplicacion/puertos/segundo-factor';
 import type { RepositorioSesiones } from '../aplicacion/puertos/sesiones';
 import type { RepositorioTopes } from '../aplicacion/puertos/topes';
 import { CredencialesPg } from './credenciales-pg';
@@ -15,6 +16,7 @@ import { InvitacionesPublicasPg } from './invitaciones-publicas-pg';
 import { llaveDeSemilla } from './llaves-ed25519';
 import { PerfilPg } from './perfil-pg';
 import { PurgaPg } from './purga-pg';
+import { SegundoFactorPg } from './segundo-factor-pg';
 import { SesionesPg } from './sesiones-pg';
 import { TopesPg } from './topes-pg';
 
@@ -25,6 +27,7 @@ export interface RepositoriosIdentidad {
   readonly sesiones: RepositorioSesiones;
   readonly perfil: RepositorioPerfil;
   readonly invitaciones: InvitacionesPublicas;
+  readonly segundoFactor: RepositorioSegundoFactor;
 }
 
 const sinBase = (): never => {
@@ -39,6 +42,14 @@ const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
   sesiones: { abrir: sinBase, rotar: sinBase, cerrar: sinBase, vigente: sinBase },
   perfil: { leer: sinBase },
   invitaciones: { ver: sinBase, aceptar: sinBase },
+  segundoFactor: {
+    crearDesafio: sinBase,
+    contarIntento: sinBase,
+    registrarFallo: sinBase,
+    consumir: sinBase,
+    usarCodigoRecuperacion: sinBase,
+    activar: sinBase,
+  },
 };
 
 /** Las dos conexiones de identidad: gesthor_sesion emite sesiones; gesthor_app solo las consulta. */
@@ -72,6 +83,7 @@ export const componerSesiones = {
       sesiones: new SesionesPg(sesion, app),
       perfil: new PerfilPg(app),
       invitaciones: new InvitacionesPublicasPg(sesion),
+      segundoFactor: new SegundoFactorPg(sesion),
     };
   },
 

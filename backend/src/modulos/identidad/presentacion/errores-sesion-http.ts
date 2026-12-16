@@ -12,6 +12,9 @@ const ESTADOS: Readonly<Record<CodigoErrorSesion, number>> = {
   'sesion.elegir_empresa': HttpStatus.CONFLICT,
   'sesion.reintentar': HttpStatus.CONFLICT,
   'sesion.no_configurada': HttpStatus.SERVICE_UNAVAILABLE,
+  'sesion.codigo_invalido': HttpStatus.UNAUTHORIZED,
+  'sesion.desafio_invalido': HttpStatus.UNAUTHORIZED,
+  'sesion.segundo_factor_activo': HttpStatus.CONFLICT,
 };
 
 /** Error de sesión → respuesta HTTP con su código estable. */

@@ -12,16 +12,12 @@ let correo = '';
 let empresaId = '';
 let cuentaId = '';
 beforeAll(async () => {
-  ({ correo, empresaId, cuentaId } = await s.registrarCuenta());
+  ({ correo, empresaId, cuentaId } = await s.registrarPersonal());
 });
 
 const solicitud = (cambios: Parameters<typeof solicitudPara>[1] = {}) =>
   solicitudPara(correo, cambios);
-const entrar = async () => {
-  const r = await iniciar.ejecutar(solicitud());
-  if (!r.ok) throw new Error(r.error.codigo);
-  return r.valor;
-};
+const entrar = () => s.entrar(solicitud());
 const sesionDe = async (token: string) => (await firmador?.verificar(token))?.sesionId ?? '';
 const comoAdmin = (consulta: string, sid: string) =>
   admin.pool.query<Record<string, string>>(consulta, [sid]);
@@ -37,7 +33,11 @@ describe('sesiones en PostgreSQL', () => {
     );
     expect(rows[0]?.h).toHaveLength(64);
     expect(rows[0]?.h).not.toContain(Buffer.from(inicio.refresh).toString('hex'));
-    expect(await repos.perfil.leer(reclamos!)).toEqual({ nombre: 'Ana Gómez', correo, empresaId });
+    expect(await repos.perfil.leer(reclamos!)).toEqual({
+      nombre: 'Persona de prueba',
+      correo,
+      empresaId,
+    });
   });
 
   it('contraseña mala o correo ajeno: mismo error, y el freno queda guardado por clave hasheada', async () => {
@@ -89,8 +89,11 @@ describe('sesiones en PostgreSQL', () => {
   });
 
   it('el último dueño activo no se puede dar de baja', async () => {
+    const dueno = await s.registrarCuenta();
     await expect(
-      admin.pool.query(`UPDATE miembros SET estado = 'inactivo' WHERE cuenta_id = $1`, [cuentaId]),
+      admin.pool.query(`UPDATE miembros SET estado = 'inactivo' WHERE cuenta_id = $1`, [
+        dueno.cuentaId,
+      ]),
     ).rejects.toMatchObject({ code: 'GT002' });
   });
 
@@ -100,8 +103,7 @@ describe('sesiones en PostgreSQL', () => {
       correo: correoEmpleada,
       hash: await s.hasheador.hashear(CONTRASENA),
     });
-    const inicio = await iniciar.ejecutar(solicitudPara(correoEmpleada));
-    if (!inicio.ok) throw new Error(inicio.error.codigo);
+    const inicio = { valor: await s.entrar(solicitudPara(correoEmpleada)) };
     const estado = (valor: string) =>
       admin.pool.query(`UPDATE miembros SET estado = $1 WHERE cuenta_id = $2`, [valor, empleada]);
     await estado('inactivo');

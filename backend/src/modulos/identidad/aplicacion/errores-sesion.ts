@@ -8,7 +8,10 @@ export type CodigoErrorSesion =
   | 'sesion.elegir_empresa'
   | 'sesion.reintentar'
   | 'sesion.invalida'
-  | 'sesion.no_configurada';
+  | 'sesion.no_configurada'
+  | 'sesion.codigo_invalido'
+  | 'sesion.desafio_invalido'
+  | 'sesion.segundo_factor_activo';
 
 export interface ErrorSesion extends ErrorDominio<CodigoErrorSesion> {
   /** Solo en sesion.bloqueada: segundos que faltan para volver a intentar. */
@@ -47,6 +50,21 @@ export const erroresSesion = {
     errorDominio('sesion.invalida', 'Tu sesión terminó. Vuelve a entrar'),
   noConfigurada: (): ErrorSesion =>
     errorDominio('sesion.no_configurada', 'El inicio de sesión no está disponible por ahora'),
+  codigoInvalido: (): ErrorSesion =>
+    errorDominio(
+      'sesion.codigo_invalido',
+      'El código no coincide. Revisa que sea el que muestra ahora tu app',
+    ),
+  desafioInvalido: (): ErrorSesion =>
+    errorDominio(
+      'sesion.desafio_invalido',
+      'Pasó demasiado tiempo o hubo muchos intentos. Vuelve a entrar con tu contraseña',
+    ),
+  segundoFactorActivo: (): ErrorSesion =>
+    errorDominio(
+      'sesion.segundo_factor_activo',
+      'Tu cuenta ya tiene la verificación en dos pasos. Vuelve a entrar con tu contraseña',
+    ),
 };
 
 function textoEspera(segundos: number): string {

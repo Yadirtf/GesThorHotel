@@ -29,7 +29,7 @@ const freno = async (ultimoFallo: string, bloqueadoHasta: string | null) => {
 
 let correo = '';
 beforeAll(async () => {
-  ({ correo } = await s.registrarCuenta());
+  ({ correo } = await s.registrarPersonal());
 });
 
 describe('purga de frenos y topes', () => {
@@ -72,9 +72,8 @@ describe('purga de frenos y topes', () => {
 
 describe('purga de sesiones', () => {
   const abrir = async () => {
-    const r = await s.iniciar.ejecutar(solicitudPara(correo));
-    if (!r.ok) throw new Error(r.error.codigo);
-    const rotada = await s.renovar.ejecutar(r.valor.refresh);
+    const r = await s.entrar(solicitudPara(correo));
+    const rotada = await s.renovar.ejecutar(r.refresh);
     if (!rotada.ok) throw new Error(rotada.error.codigo);
     const { rows } = await s.admin.pool.query<{ id: string }>(
       `SELECT id FROM plataforma.sesiones ORDER BY creada_en DESC LIMIT 1`,

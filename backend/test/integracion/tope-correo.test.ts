@@ -13,7 +13,7 @@ afterAll(s.cerrarConexiones);
 
 let correo = '';
 beforeAll(async () => {
-  ({ correo } = await s.registrarCuenta());
+  ({ correo } = await s.registrarPersonal());
 });
 
 /** Cada intento desde una IP distinta: el freno por pareja nunca salta, solo el tope por correo. */

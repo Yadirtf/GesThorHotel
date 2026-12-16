@@ -13,16 +13,25 @@ afterAll(() => admin.pool.end());
 
 const DEFINER_PERMITIDAS = [
   'plataforma.abrir_sesion:gesthor_identidad',
+  'plataforma.abrir_sesion_otp:gesthor_identidad',
   'plataforma.aceptar_invitacion:gesthor_identidad',
+  'plataforma.activar_segundo_factor:gesthor_identidad',
   'plataforma.cerrar_sesion:gesthor_identidad',
+  'plataforma.consumir_desafio:gesthor_identidad',
+  'plataforma.contar_intento_desafio:gesthor_identidad',
   'plataforma.crear_cuenta:gesthor_identidad',
+  'plataforma.crear_desafio:gesthor_identidad',
   'plataforma.emitir_token_invitacion:gesthor_identidad',
   'plataforma.equipo_de_empresa:gesthor_identidad',
+  'plataforma.evento_segundo_factor:gesthor_identidad',
+  'plataforma.exige_segundo_factor:gesthor_identidad',
   'plataforma.exigir_pertenencia:gesthor_identidad',
   'plataforma.leer_credencial:gesthor_identidad',
   'plataforma.mi_cuenta:gesthor_identidad',
+  'plataforma.purgar_desafios:gesthor_identidad',
   'plataforma.purgar_invitaciones:gesthor_identidad',
   'plataforma.purgar_sesiones:gesthor_identidad',
+  'plataforma.registrar_fallo_codigo:gesthor_identidad',
   'plataforma.registrar_pertenencia:gesthor_identidad',
   'plataforma.reservar_nit:gesthor_identidad',
   'plataforma.reservar_usuario:gesthor_identidad',
@@ -30,6 +39,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.rotar_sesion:gesthor_identidad',
   'plataforma.sesion_vigente:gesthor_identidad',
   'plataforma.sincronizar_pertenencia:gesthor_identidad',
+  'plataforma.usar_codigo_recuperacion:gesthor_identidad',
   'plataforma.ver_invitacion:gesthor_identidad',
 ];
 

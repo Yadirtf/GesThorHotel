@@ -6,7 +6,7 @@ const SIN_CONTEXTO = { cuentaId: null, empresaId: null } as const;
 
 /**
  * Purga con el rol gesthor_sesion: frenos y topes los borra directo (es su dueño funcional); las sesiones,
- * por plataforma.purgar_sesiones (0006), porque gesthor_sesion no tiene DELETE sobre ellas. Cada lote toma
+ * por plataforma.purgar_sesiones (0006) y los desafíos por purgar_desafios (0012), porque gesthor_sesion no tiene DELETE sobre ellas. Cada lote toma
  * filas con SKIP LOCKED: dos instancias purgando a la vez no se esperan ni chocan.
  */
 export class PurgaPg implements RepositorioPurga {
@@ -30,10 +30,16 @@ export class PurgaPg implements RepositorioPurga {
   }
 
   sesiones(lote: number): Promise<number> {
+    return this.funcion(sql`SELECT plataforma.purgar_sesiones(${lote}::int) AS borradas`);
+  }
+
+  desafios(lote: number): Promise<number> {
+    return this.funcion(sql`SELECT plataforma.purgar_desafios(${lote}::int) AS borradas`);
+  }
+
+  private funcion(consulta: ReturnType<typeof sql>): Promise<number> {
     return this.ejecutor.ejecutar(SIN_CONTEXTO, async (tx) => {
-      const { rows } = await tx.execute<{ borradas: number }>(
-        sql`SELECT plataforma.purgar_sesiones(${lote}::int) AS borradas`,
-      );
+      const { rows } = await tx.execute<{ borradas: number }>(consulta);
       return Number(rows[0]?.borradas ?? 0);
     });
   }

@@ -37,17 +37,19 @@ import { SoloSesion } from '../../../compartido/presentacion/seguridad/autorizac
 import { prefijoIp } from '../../../compartido/presentacion/red/prefijo-ip';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { CerrarSesion } from '../aplicacion/cerrar-sesion';
-import type { ErrorSesion } from '../aplicacion/errores-sesion';
-import { IniciarSesion, type SesionIniciada } from '../aplicacion/iniciar-sesion';
+import { IniciarSesion, type InicioSesion } from '../aplicacion/iniciar-sesion';
 import { REPOSITORIO_PERFIL, type RepositorioPerfil } from '../aplicacion/puertos/perfil';
 import { RenovarSesion } from '../aplicacion/renovar-sesion';
-import { borrarCookieSesion, leerCookieSesion, ponerCookieSesion } from './cookie-sesion';
+import { borrarCookieSesion, leerCookieSesion } from './cookie-sesion';
+import { entregarSesion, exigirExito } from './entregar-sesion';
 import { excepcionDeSesion } from './errores-sesion-http';
 import {
   type CuerpoInicioSesion,
   esquemaInicioSesion,
   esquemaPerfil,
+  esquemaRespuestaInicio,
   esquemaSesionAbierta,
+  type RespuestaInicioSesion,
   type RespuestaPerfil,
   type RespuestaSesionAbierta,
 } from './esquemas-sesion';
@@ -80,7 +82,10 @@ export class SesionController {
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', SIN_CACHE)
   @ApiBody({ schema: cuerpoOpenApi(esquemaInicioSesion) })
-  @ApiOkResponse({ description: 'Sesión abierta', standardSchema: esquemaSesionAbierta })
+  @ApiOkResponse({
+    description: 'Sesión abierta, o el desafío del código si la cuenta debe darlo',
+    standardSchema: esquemaRespuestaInicio,
+  })
   @ApiUnauthorizedResponse(error('Correo o contraseña equivocados'))
   @ApiForbiddenResponse(error('Acceso desactivado u origen no permitido'))
   @ApiConflictResponse(error('Debe elegir empresa'))
@@ -91,7 +96,7 @@ export class SesionController {
     @Body(new CuerpoValidado(esquemaInicioSesion)) cuerpo: CuerpoInicioSesion,
     @Req() peticion: Request,
     @Res({ passthrough: true }) respuesta: Response,
-  ): Promise<RespuestaSesionAbierta> {
+  ): Promise<RespuestaInicioSesion> {
     const resultado = await this.iniciar.ejecutar({
       identificador: cuerpo.identificador ?? cuerpo.correo ?? '',
       contrasena: cuerpo.contrasena,
@@ -103,7 +108,7 @@ export class SesionController {
       agente: peticion.headers['user-agent'] ?? '',
       refreshAnterior: leerCookieSesion(peticion),
     });
-    return entregar(resultado, respuesta);
+    return respuestaInicio(exigirExito(resultado, respuesta), respuesta);
   }
 
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
@@ -119,7 +124,8 @@ export class SesionController {
     @Req() peticion: Request,
     @Res({ passthrough: true }) respuesta: Response,
   ): Promise<RespuestaSesionAbierta> {
-    return entregar(await this.renovar.ejecutar(leerCookieSesion(peticion)), respuesta);
+    const renovada = await this.renovar.ejecutar(leerCookieSesion(peticion));
+    return entregarSesion(exigirExito(renovada, respuesta), respuesta);
   }
 
   @Publica()
@@ -147,17 +153,13 @@ export class SesionController {
   }
 }
 
-function entregar(
-  resultado: Awaited<ReturnType<IniciarSesion['ejecutar']>>,
-  respuesta: Response,
-): RespuestaSesionAbierta {
-  if (!resultado.ok) {
-    if (resultado.error.codigo === 'sesion.invalida') borrarCookieSesion(respuesta);
-    if (resultado.error.segundos)
-      respuesta.setHeader('Retry-After', String(resultado.error.segundos));
-    throw excepcionDeSesion(resultado.error satisfies ErrorSesion);
+/** Respuesta de entrar: la sesión o el siguiente paso, el código (#62). */
+function respuestaInicio(inicio: InicioSesion, respuesta: Response): RespuestaInicioSesion {
+  if (inicio.tipo === 'abierta') return { estado: 'abierta', ...entregarSesion(inicio, respuesta) };
+  const venceEn = inicio.venceEn.toISOString();
+  if (inicio.tipo === 'segundo-factor') {
+    return { estado: 'segundo-factor', desafio: inicio.desafio, venceEn };
   }
-  const sesion: SesionIniciada = resultado.valor;
-  ponerCookieSesion(respuesta, sesion.refresh);
-  return { tokenAcceso: sesion.acceso.token, venceEn: sesion.acceso.venceEn.toISOString() };
+  const { desafio, secreto, uri } = inicio;
+  return { estado: 'inscribir-segundo-factor', desafio, venceEn, secreto, uri };
 }

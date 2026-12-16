@@ -25,6 +25,13 @@ const semillaSesion = z
   .optional()
   .or(z.literal('').transform(() => undefined));
 
+/** Llave AES de 32 bytes en hexadecimal (#62); vacío = sin llave. */
+const llaveCifrado = z
+  .string()
+  .regex(/^[0-9a-f]{64}$/i, 'Debe ser una llave de 64 caracteres hexadecimales')
+  .optional()
+  .or(z.literal('').transform(() => undefined));
+
 /** Claves secretas de prueba de Cloudflare (siempre aprueban, siempre fallan o ya usado): nunca en producción. */
 const CLAVE_PRUEBA_TURNSTILE = /^[123]x0+AA$/;
 
@@ -67,6 +74,9 @@ export const esquemaEntorno = z
     // Firma de los tokens de sesión (#59). El despliegue la crea en Render; la anterior, solo al rotarla.
     CLAVE_SESION: semillaSesion,
     CLAVE_SESION_ANTERIOR: semillaSesion,
+    // Cifra los secretos de la verificación en dos pasos (#62). El despliegue la crea y nunca la reemplaza.
+    CLAVE_CIFRADO_IDENTIDAD: llaveCifrado,
+    CLAVE_CIFRADO_IDENTIDAD_ANTERIOR: llaveCifrado,
     // Registro público de hoteles (#58). Por defecto: cerrado en producción y abierto en lo demás.
     REGISTRO_ABIERTO: z.enum(['si', 'no']).optional(),
     // Verificación humana del registro y del tope suave del inicio de sesión (#153). Obligatoria en

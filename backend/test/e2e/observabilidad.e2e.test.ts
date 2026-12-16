@@ -26,6 +26,7 @@ const configuracion: Configuracion = {
   dsnSentry: undefined,
   registroAbierto: false,
   llavesSesion: [],
+  llavesCifradoIdentidad: [],
   proxyDelante: 'render',
 };
 

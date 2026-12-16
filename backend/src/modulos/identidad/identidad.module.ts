@@ -15,6 +15,11 @@ import {
   CONFIGURACION,
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
+import { AbrirDesafio, type DependenciasSegundoFactor } from './aplicacion/abrir-desafio';
+import {
+  SEGUNDO_FACTOR,
+  proveedoresSegundoFactor,
+} from './infraestructura/proveedores-segundo-factor';
 import { AceptarInvitacion } from './aplicacion/aceptar-invitacion';
 import { AutenticarAcceso } from './aplicacion/autenticar-acceso';
 import { CerrarSesion } from './aplicacion/cerrar-sesion';
@@ -45,6 +50,7 @@ import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
 import { ORIGENES_APP } from './presentacion/origen-confiable.guard';
 import { InvitacionController } from './presentacion/invitacion.controller';
+import { SegundoFactorController } from './presentacion/segundo-factor.controller';
 import { SesionController } from './presentacion/sesion.controller';
 
 const secretos = new SecretosNode();
@@ -53,7 +59,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
 
 /** Composición del módulo de identidad (ADR-0012): cuentas del registro (#58) y sesiones (#59). */
 @Module({
-  controllers: [SesionController, InvitacionController],
+  controllers: [SesionController, SegundoFactorController, InvitacionController],
   providers: [
     // Una instancia por proceso: su semáforo limita los cálculos de Argon2 de toda la API (#153).
     { provide: HASHEADOR, useFactory: () => new HasheadorArgon2(new Semaforo(LIMITES_ARGON2)) },
@@ -91,16 +97,34 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
       inject: [REPOSITORIOS_IDENTIDAD],
       useFactory: (r: RepositoriosIdentidad) => r.perfil,
     },
+    ...proveedoresSegundoFactor(REPOSITORIOS_IDENTIDAD, secretos),
     {
       provide: IniciarSesion,
-      inject: [REPOSITORIOS_IDENTIDAD, HASHEADOR, FIRMADOR_TOKENS, RELOJ, VERIFICADOR_HUMANO],
+      inject: [
+        REPOSITORIOS_IDENTIDAD,
+        HASHEADOR,
+        FIRMADOR_TOKENS,
+        RELOJ,
+        VERIFICADOR_HUMANO,
+        SEGUNDO_FACTOR,
+      ],
       useFactory: (
         r: RepositoriosIdentidad,
         hasheador: Hasheador,
         firmador: FirmadorTokens | null,
         reloj: Reloj,
         verificador: VerificadorHumano | null,
-      ) => new IniciarSesion({ ...r, hasheador, firmador, secretos, reloj, verificador }),
+        segundoFactor: DependenciasSegundoFactor,
+      ) =>
+        new IniciarSesion({
+          ...r,
+          hasheador,
+          firmador,
+          secretos,
+          reloj,
+          verificador,
+          desafios: new AbrirDesafio(segundoFactor),
+        }),
     },
     {
       provide: AceptarInvitacion,

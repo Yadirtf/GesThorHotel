@@ -68,6 +68,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sesion/segundo-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SegundoFactorController_verificarCodigo_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sesion/segundo-factor/activar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SegundoFactorController_activarApp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitaciones/consultar": {
         parameters: {
             query?: never;
@@ -304,6 +336,27 @@ export interface components {
                 [key: string]: string;
             };
         };
+        RespuestaInicioSesion: {
+            /** @enum {string} */
+            estado: "abierta";
+            tokenAcceso: string;
+            /** Format: date-time */
+            venceEn: string;
+        } | {
+            /** @enum {string} */
+            estado: "segundo-factor";
+            desafio: string;
+            /** Format: date-time */
+            venceEn: string;
+        } | {
+            /** @enum {string} */
+            estado: "inscribir-segundo-factor";
+            desafio: string;
+            /** Format: date-time */
+            venceEn: string;
+            secreto: string;
+            uri: string;
+        };
         SesionAbierta: {
             tokenAcceso: string;
             /** Format: date-time */
@@ -314,6 +367,18 @@ export interface components {
             correo: string;
             /** Format: uuid */
             empresaId: string;
+        };
+        SesionVerificada: {
+            tokenAcceso: string;
+            /** Format: date-time */
+            venceEn: string;
+            codigosRestantes: number | null;
+        };
+        SegundoFactorActivado: {
+            tokenAcceso: string;
+            /** Format: date-time */
+            venceEn: string;
+            codigosRecuperacion: string[];
         };
         VistaInvitacion: {
             empresa: string;
@@ -446,13 +511,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Sesión abierta */
+            /** @description Sesión abierta, o el desafío del código si la cuenta debe darlo */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SesionAbierta"];
+                    "application/json": components["schemas"]["RespuestaInicioSesion"];
                 };
             };
             /** @description Correo o contraseña equivocados */
@@ -650,6 +715,142 @@ export interface operations {
             };
             /** @description Error interno */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    SegundoFactorController_verificarCodigo_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    desafio: string;
+                    codigo?: string;
+                    codigoRecuperacion?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Sesión abierta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesionVerificada"];
+                };
+            };
+            /** @description Código equivocado, o desafío vencido o agotado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiados códigos equivocados: esperar */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin configurar */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    SegundoFactorController_activarApp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    desafio: string;
+                    codigo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description App conectada y sesión abierta; códigos de recuperación */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegundoFactorActivado"];
+                };
+            };
+            /** @description Código equivocado, o desafío vencido o agotado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description La cuenta ya tenía la verificación en dos pasos */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin configurar */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

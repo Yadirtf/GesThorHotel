@@ -34,6 +34,30 @@ export const esquemaSesionAbierta = z
 
 export type RespuestaSesionAbierta = z.output<typeof esquemaSesionAbierta>;
 
+/**
+ * Respuesta de entrar (#62): la sesión, o el desafío del código. 'inscribir-segundo-factor' trae el secreto
+ * para conectar la app (QR y texto), que solo se muestra aquí.
+ */
+export const esquemaRespuestaInicio = z
+  .discriminatedUnion('estado', [
+    z.object({ estado: z.literal('abierta'), tokenAcceso: z.string(), venceEn: z.iso.datetime() }),
+    z.object({
+      estado: z.literal('segundo-factor'),
+      desafio: z.string(),
+      venceEn: z.iso.datetime(),
+    }),
+    z.object({
+      estado: z.literal('inscribir-segundo-factor'),
+      desafio: z.string(),
+      venceEn: z.iso.datetime(),
+      secreto: z.string(),
+      uri: z.string(),
+    }),
+  ])
+  .meta({ id: 'RespuestaInicioSesion' });
+
+export type RespuestaInicioSesion = z.output<typeof esquemaRespuestaInicio>;
+
 export const esquemaPerfil = z
   .object({ nombre: z.string(), correo: z.string(), empresaId: z.uuid() })
   .meta({ id: 'PerfilSesion' });

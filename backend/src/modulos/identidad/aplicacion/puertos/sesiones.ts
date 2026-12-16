@@ -30,9 +30,10 @@ export type ResultadoRotacion =
 
 /** Sesiones en la base (plataforma.sesiones, solo por funciones de gesthor_identidad). */
 export interface RepositorioSesiones {
+  /** 'segundo-factor': la cuenta debe dar el código para entrar a esa empresa (#62). */
   abrir(
     datos: DatosSesionNueva,
-  ): Promise<Resultado<SesionAbierta, 'sin-acceso' | 'elegir-empresa'>>;
+  ): Promise<Resultado<SesionAbierta, 'sin-acceso' | 'elegir-empresa' | 'segundo-factor'>>;
   rotar(refreshActual: string, refreshNuevo: string): Promise<ResultadoRotacion>;
   cerrar(refresh: string): Promise<void>;
   /** La sesión del token sigue viva y su cuenta es miembro activo de su empresa. */

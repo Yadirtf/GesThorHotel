@@ -55,6 +55,18 @@ verificar 'una CLAVE_SESION que no es hex se reemplaza' '[ $codigo = 0 ] && grep
 limpiar; con_render "$FUERTE" env VARIABLE=CLAVE_SESION FORMATO='^[0-9a-fA-F]{64}$' bash .github/scripts/activar-secreto-render.sh
 verificar 'una CLAVE_SESION válida no se toca' '[ $codigo = 0 ] && [ ! -e "$TMP/puts" ]'
 
+# La llave de cifrado de identidad nunca se reemplaza: perderla deja fuera a dueños y administradores (#62).
+export VARIABLE_EN_RENDER=CLAVE_CIFRADO_IDENTIDAD
+CIFRADO=(env VARIABLE=CLAVE_CIFRADO_IDENTIDAD FORMATO='^[0-9a-fA-F]{64}$' SOLO_SI_FALTA=si)
+limpiar; con_render '' "${CIFRADO[@]}" bash .github/scripts/activar-secreto-render.sh
+verificar 'sin CLAVE_CIFRADO_IDENTIDAD crea una de 64 hex' '[ $codigo = 0 ] && grep -qE "^CLAVE_CIFRADO_IDENTIDAD=[0-9a-f]{64}$" "$TMP/puts"'
+
+limpiar; con_render 'corta' "${CIFRADO[@]}" bash .github/scripts/activar-secreto-render.sh
+verificar 'una CLAVE_CIFRADO_IDENTIDAD rara falla sin reemplazarse' '[ $codigo = 1 ] && [ ! -e "$TMP/puts" ]'
+
+limpiar; con_render "$FUERTE" "${CIFRADO[@]}" bash .github/scripts/activar-secreto-render.sh
+verificar 'una CLAVE_CIFRADO_IDENTIDAD válida no se toca' '[ $codigo = 0 ] && [ ! -e "$TMP/puts" ]'
+
 limpiar; con_render '' env VARIABLE='X;rm' bash .github/scripts/activar-secreto-render.sh
 verificar 'un nombre de variable raro se rechaza' '[ $codigo = 1 ] && [ ! -e "$TMP/puts" ]'
 unset VARIABLE_EN_RENDER

@@ -37,6 +37,11 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
         (entorno.NODE_ENV === 'production' ? undefined : randomBytes(32).toString('hex')),
       entorno.CLAVE_SESION_ANTERIOR,
     ].filter((llave): llave is string => llave !== undefined),
+    llavesCifradoIdentidad: [
+      entorno.CLAVE_CIFRADO_IDENTIDAD ??
+        (entorno.NODE_ENV === 'production' ? undefined : randomBytes(32).toString('hex')),
+      entorno.CLAVE_CIFRADO_IDENTIDAD_ANTERIOR,
+    ].filter((llave): llave is string => llave !== undefined),
     registroAbierto:
       (entorno.REGISTRO_ABIERTO ?? (entorno.NODE_ENV === 'production' ? 'no' : 'si')) === 'si',
     secretoTurnstile: entorno.TURNSTILE_SECRETO,

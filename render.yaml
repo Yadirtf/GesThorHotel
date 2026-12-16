@@ -39,6 +39,11 @@ services:
         sync: false
       - key: CLAVE_SESION
         sync: false
+      # Cifra los secretos de la verificación en dos pasos (#62). La crea el flujo Despliegue y nunca la
+      # reemplaza: sin ella dueños y administradores no pueden entrar. Rotarla: pasar la vigente a
+      # CLAVE_CIFRADO_IDENTIDAD_ANTERIOR antes de poner la nueva.
+      - key: CLAVE_CIFRADO_IDENTIDAD
+        sync: false
       # Secreto compartido con los Workers de borde (ADR-0010). Lo crea el flujo Despliegue la primera vez.
       - key: SECRETO_BORDE
         sync: false

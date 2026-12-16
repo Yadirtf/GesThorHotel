@@ -58,7 +58,7 @@ describe('sesión por HTTP (e2e, ADR-0012)', () => {
   it('entrar da el token en el cuerpo y el refresh en una cookie __Host- blindada', async () => {
     const { post, armado } = await abierta();
     const r = await post('').send({ correo: CORREO, contrasena: CONTRASENA }).expect(200);
-    expect(Object.keys(cuerpo(r)).sort()).toEqual(['tokenAcceso', 'venceEn']);
+    expect(Object.keys(cuerpo(r)).sort()).toEqual(['estado', 'tokenAcceso', 'venceEn']);
     // Contra el reloj falso de la prueba, no el real: con Date.now() la prueba caducaba sola.
     expect(Date.parse(cuerpo(r).venceEn ?? '')).toBeGreaterThan(armado.reloj.ahora().getTime());
     const cookie = String(r.headers['set-cookie']);

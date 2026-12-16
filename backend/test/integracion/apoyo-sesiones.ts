@@ -3,6 +3,11 @@ import { Nit } from '@gesthor/dominio';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
 import { crearEjecutorIdentidad } from '../../src/compartido/infraestructura/base-datos/ejecutor-identidad';
 import { RepositorioRegistroPg } from '../../src/modulos/empresas/infraestructura/repositorio-registro-pg';
+import { AbrirDesafio } from '../../src/modulos/identidad/aplicacion/abrir-desafio';
+import { ActivarSegundoFactor } from '../../src/modulos/identidad/aplicacion/activar-segundo-factor';
+import { VerificarSegundoFactor } from '../../src/modulos/identidad/aplicacion/verificar-segundo-factor';
+import { CifradorAesGcm } from '../../src/modulos/identidad/infraestructura/cifrador-aes-gcm';
+import { TotpNode } from '../../src/modulos/identidad/infraestructura/totp-node';
 import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenticar-acceso';
 import { CerrarSesion } from '../../src/modulos/identidad/aplicacion/cerrar-sesion';
 import {
@@ -20,6 +25,7 @@ import { SecretosNode } from '../../src/modulos/identidad/infraestructura/secret
 import { verificadorFalso } from '../unitarias/identidad/topes-en-memoria';
 import { conectarBasePrueba } from './base-datos-prueba';
 import { conectarComoApp } from './rls/conexion-como-app';
+import { sembrarMiembro } from './rls/semillas';
 
 export const CONTRASENA = 'una frase muy segura';
 
@@ -41,6 +47,24 @@ export function armarSesionesPg() {
   const hasheador = new HasheadorArgon2(new Semaforo(LIMITES_ARGON2));
   const secretos = new SecretosNode();
   const verificador = verificadorFalso();
+  const cifrador = new CifradorAesGcm([randomBytes(32).toString('hex')]);
+  const segundoFactor = {
+    segundoFactor: repos.segundoFactor,
+    totp: new TotpNode(),
+    cifrador,
+    secretos,
+    firmador,
+    reloj,
+  };
+  const iniciar = new IniciarSesion({
+    ...repos,
+    hasheador,
+    firmador,
+    secretos,
+    reloj,
+    verificador,
+    desafios: new AbrirDesafio(segundoFactor),
+  });
   return {
     app,
     conexionSesion,
@@ -51,7 +75,17 @@ export function armarSesionesPg() {
     hasheador,
     secretos,
     verificador,
-    iniciar: new IniciarSesion({ ...repos, hasheador, firmador, secretos, reloj, verificador }),
+    cifrador,
+    iniciar,
+    /** Entra con contraseña y exige que abra sesión (personal sin rol de administración). */
+    async entrar(solicitud: SolicitudInicio) {
+      const r = await iniciar.ejecutar(solicitud);
+      if (!r.ok) throw new Error(r.error.codigo);
+      if (r.valor.tipo !== 'abierta') throw new Error(r.valor.tipo);
+      return r.valor;
+    },
+    verificar: new VerificarSegundoFactor(segundoFactor),
+    activar: new ActivarSegundoFactor(segundoFactor),
     renovar: new RenovarSesion(repos.sesiones, firmador, secretos),
     cerrar: new CerrarSesion(repos.sesiones),
     autenticar: new AutenticarAcceso(firmador, repos.sesiones),
@@ -76,6 +110,17 @@ export function armarSesionesPg() {
       );
       if (!r.ok) throw new Error(r.error.mensaje);
       return { correo, ...r.valor };
+    },
+    /**
+     * Un hotel y una persona del personal sin rol (no da código al entrar, #62): para probar la sesión con
+     * contraseña sola. Se llama "Persona de prueba".
+     */
+    async registrarPersonal() {
+      const { empresaId } = await this.registrarCuenta();
+      const correo = `personal-${randomUUID()}@gesthor.test`;
+      const hash = await hasheador.hashear(CONTRASENA);
+      const cuentaId = await sembrarMiembro(empresaId, { correo, hash });
+      return { correo, empresaId, cuentaId };
     },
   };
 }

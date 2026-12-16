@@ -14,6 +14,11 @@ import {
 } from '../../../src/modulos/identidad/dominio/freno-acceso';
 import { FirmadorJose } from '../../../src/modulos/identidad/infraestructura/firmador-jose';
 import { llaveDeSemilla } from '../../../src/modulos/identidad/infraestructura/llaves-ed25519';
+import { AbrirDesafio } from '../../../src/modulos/identidad/aplicacion/abrir-desafio';
+import { CifradorAesGcm } from '../../../src/modulos/identidad/infraestructura/cifrador-aes-gcm';
+import { SecretosNode } from '../../../src/modulos/identidad/infraestructura/secretos-node';
+import { TotpNode } from '../../../src/modulos/identidad/infraestructura/totp-node';
+import { segundoFactorEnMemoria } from './segundo-factor-en-memoria';
 
 /**
  * Dobles en memoria de los puertos de sesión, con las mismas reglas que las funciones de la base
@@ -72,16 +77,21 @@ interface Fila {
   revocada: boolean;
 }
 
-export const sesionesEnMemoria = (reloj: RelojFalso) => {
+/** `exige`: si la cuenta debe dar el código (#62); entonces no abre sesión con contraseña sola. */
+export const sesionesEnMemoria = (
+  reloj: RelojFalso,
+  exige: (cuentaId: string) => boolean = () => false,
+  empresas = new Map<string, string[]>([[CUENTA, [EMPRESA]]]),
+) => {
   const filas: Fila[] = [];
   const usados = new Map<string, { sid: string; en: Date }>();
-  const empresas = new Map<string, string[]>([[CUENTA, [EMPRESA]]]);
   const repositorio: RepositorioSesiones = {
     abrir: (d) => {
       const suyas = empresas.get(d.cuentaId) ?? [];
       const elegida = d.empresaId ?? (suyas.length === 1 ? suyas[0] : undefined);
       if (d.empresaId === null && suyas.length > 1) return Promise.resolve(fallo('elegir-empresa'));
       if (!elegida || !suyas.includes(elegida)) return Promise.resolve(fallo('sin-acceso'));
+      if (d.metodo === 'pwd' && exige(d.cuentaId)) return Promise.resolve(fallo('segundo-factor'));
       const fila = {
         sid: randomUUID(),
         cuentaId: d.cuentaId,
@@ -140,12 +150,28 @@ export const perfilEnMemoria: RepositorioPerfil = {
 export const firmadorDePrueba = (reloj: RelojFalso) =>
   new FirmadorJose([llaveDeSemilla(randomBytes(32).toString('hex'))], reloj.ahora);
 
-export const secretosDePrueba = { refresh: () => randomBytes(32).toString('base64url') };
+export const secretosDePrueba = new SecretosNode();
 
 /** Todo lo que necesita IniciarSesion, con una cuenta activa de una sola empresa. */
 export function armarSesiones(estado: Credencial['estado'] = 'activa') {
   const reloj = new RelojFalso();
-  const sesiones = sesionesEnMemoria(reloj);
+  const exigen = new Set<string>();
+  const empresas = new Map<string, string[]>([[CUENTA, [EMPRESA]]]);
+  const doble = segundoFactorEnMemoria(reloj, empresas);
+  const sesiones = sesionesEnMemoria(
+    reloj,
+    (c) => exigen.has(c) || doble.factores.has(c),
+    empresas,
+  );
+  const firmador = firmadorDePrueba(reloj);
+  const segundoFactor = {
+    segundoFactor: doble.repositorio,
+    totp: new TotpNode(),
+    cifrador: new CifradorAesGcm([randomBytes(32).toString('hex')]),
+    secretos: secretosDePrueba,
+    firmador,
+    reloj,
+  };
   const frenos = frenosEnMemoria();
   const hasheador = hasheadorFalso();
   const topes = topesEnMemoria();
@@ -160,9 +186,22 @@ export function armarSesiones(estado: Credencial['estado'] = 'activa') {
     topes,
     verificador,
     sesiones: sesiones.repositorio,
-    firmador: firmadorDePrueba(reloj),
+    firmador,
     secretos: secretosDePrueba,
     reloj,
+    desafios: new AbrirDesafio(segundoFactor),
   };
-  return { reloj, sesiones, frenos, topes, verificador, hasheador, dependencias };
+  return {
+    reloj,
+    sesiones,
+    frenos,
+    topes,
+    verificador,
+    hasheador,
+    dependencias,
+    /** Cuentas que deben dar el código por su rol (#62) y el doble de la base del segundo factor. */
+    exigen,
+    doble,
+    segundoFactor,
+  };
 }
