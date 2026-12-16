@@ -7,7 +7,7 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { Sede } from '../dominio/sede';
 import { cambiosDe } from '../dominio/validar-sede';
-import { AvisoErrorSedes } from './aviso-error-sedes';
+import { AvisoDeResultado } from './aviso-error-sedes';
 import { CamposDeSede } from './campos-sede';
 import { useCasosSedes } from './contexto-sedes';
 import { useCamposSede } from './use-campos-sede';
@@ -44,13 +44,18 @@ export function FormularioEditarSede({ sede }: { readonly sede: Sede }) {
       </h2>
       {sede.municipio ? null : (
         <Aviso tono="advertencia" titulo="Falta el municipio de esta sede">
-          <p>Elígelo de la lista: lo pedirán las facturas y los reportes de turismo.</p>
+          <p>
+            Elige el departamento y la ciudad aquí abajo y toca «Guardar cambios». Lo pedirán las
+            facturas y los reportes de turismo.
+          </p>
         </Aviso>
       )}
-      {resultado?.ok ? <Aviso tono="exito" titulo="Cambios guardados" /> : null}
-      {resultado?.ok === false && resultado.error.tipo !== 'datos' ? (
-        <AvisoErrorSedes error={resultado.error} />
-      ) : null}
+      <AvisoDeResultado
+        resultado={resultado}
+        clave={guardar.submittedAt}
+        exito="Cambios guardados"
+        conFormulario
+      />
       <form ref={refFormulario} noValidate onSubmit={enviar} className="space-y-6">
         <CamposDeSede campos={campos} />
         <Boton

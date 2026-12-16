@@ -22,7 +22,7 @@ export function mensajeErrorSedes(error: ErrorSedes): { titulo: string; detalle:
     case 'sin-conexion':
       return {
         titulo: 'No hay conexión',
-        detalle: 'Revisa tu internet y vuelve a intentarlo. No se perdió nada de lo escrito.',
+        detalle: 'Revisa tu internet y vuelve a intentarlo.',
       };
     case 'inesperado':
       return {
@@ -34,7 +34,7 @@ export function mensajeErrorSedes(error: ErrorSedes): { titulo: string; detalle:
 
 /** La línea del municipio en la lista: si falta, se dice qué hacer. */
 export const textoMunicipio = (sede: Sede): string =>
-  sede.municipio ? sede.municipio.nombre : 'Falta elegir el municipio';
+  sede.municipio ? sede.municipio.nombre : 'Municipio: sin elegir';
 
 export const textoRnt = (sede: Sede): string =>
   sede.rnt ? `RNT ${sede.rnt}` : 'RNT: aún no registrado';

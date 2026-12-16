@@ -30,9 +30,9 @@ function RutaSedes() {
               to="/sedes/$sedeId"
               params={{ sedeId: sede.sedeId }}
               className={clasesEnlaceSecundario}
-              aria-label={`Gestionar ${sede.nombre}`}
+              aria-label={`${sede.municipio ? 'Gestionar' : 'Completar datos de'} ${sede.nombre}`}
             >
-              Gestionar
+              {sede.municipio ? 'Gestionar' : 'Completar datos'}
             </Link>
           )}
         />

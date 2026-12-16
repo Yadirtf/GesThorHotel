@@ -3,7 +3,7 @@
 --     MinCIT (#105). La lista vive en @gesthor/dominio y la API la valida. Queda opcional en este paso: las
 --     sedes ya creadas solo tienen el texto `ciudad` y el dueño elige su municipio al editarlas; el registro
 --     ya lo escribe. El paso 2 (NOT NULL y borrar `ciudad`) va cuando ninguna versión desplegada use `ciudad`
---     (issue del paso 2, ver el PR de #63).
+--     (#178).
 --   rnt: Registro Nacional de Turismo de la sede (Ley 2068 de 2020), opcional hasta que el hotel lo tenga.
 --   estado: una sede inactiva no aparece en el acceso de nadie (ni en el selector, ni en invitaciones); sus
 --     roles se conservan para cuando se reactive. Nada se borra.

@@ -18,16 +18,19 @@ export function useSedes() {
  * Una acción sobre las sedes. Al terminar bien vuelve a pedir la lista y el acceso: el selector de sede y los
  * permisos muestran lo que hay en la base (una sede nueva aparece, una desactivada desaparece).
  */
-export function useAccionSedes<E, T>(accion: (entrada: E) => Promise<Resultado<T, ErrorSedes>>) {
+export function useAccionSedes<E, T>(
+  accion: (entrada: E) => Promise<Resultado<T, ErrorSedes>>,
+  { refrescarAcceso = true }: { readonly refrescarAcceso?: boolean } = {},
+) {
   const consultas = useQueryClient();
-  const refrescarAcceso = useRefrescarAcceso();
+  const refrescar = useRefrescarAcceso();
   return useMutation({
     mutationFn: accion,
     onSuccess: async (resultado) => {
       if (!resultado.ok) return;
       await Promise.all([
         consultas.invalidateQueries({ queryKey: CLAVE_SEDES }),
-        refrescarAcceso(),
+        refrescarAcceso ? refrescar() : null,
       ]);
     },
   });

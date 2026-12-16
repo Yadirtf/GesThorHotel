@@ -5,16 +5,15 @@ import { DialogoConfirmar, type Confirmacion } from '@/compartido/ui/dialogo-con
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { Sede } from '../dominio/sede';
-import { AvisoErrorSedes } from './aviso-error-sedes';
+import { AvisoDeResultado } from './aviso-error-sedes';
 import { useCasosSedes } from './contexto-sedes';
 import { useAccionSedes } from './use-sedes';
 
-const confirmacionDe = (sede: Sede): Confirmacion =>
+const confirmacionDe = (sede: Sede, esLaTuya: boolean): Confirmacion =>
   sede.estado === 'activa'
     ? {
         titulo: `¿Desactivar ${sede.nombre}?`,
-        descripcion:
-          'Nadie podrá entrar a trabajar en ella. Sus datos y los roles de su equipo se conservan para cuando la reactives.',
+        descripcion: `${esLaTuya ? 'Es la sede en la que estás trabajando: pasarás a otra de tus sedes. ' : ''}Nadie podrá entrar a trabajar en ella. Sus datos y los roles de su equipo se conservan para cuando la reactives.`,
         boton: 'Desactivar sede',
         variante: 'peligro',
       }
@@ -39,26 +38,32 @@ const hechoDe = (sede: Sede): string =>
 export function TarjetaEstadoSede({
   sede,
   unicaActiva,
+  esLaTuya,
   alTerminar,
 }: {
   readonly sede: Sede;
   readonly unicaActiva: boolean;
+  /** Es la sede en la que trabaja quien la desactiva. */
+  readonly esLaTuya: boolean;
+  /** La ruta vuelve a la lista con el mensaje y luego refresca el acceso (ver useAccionSedes). */
   readonly alTerminar: (mensaje: string) => void;
 }) {
   const casos = useCasosSedes();
   const [abierta, setAbierta] = useState<Confirmacion | null>(null);
   const activa = sede.estado === 'activa';
-  const accion = useAccionSedes(() =>
-    casos.cambiarEstado(sede.sedeId, activa ? 'inactiva' : 'activa'),
+  // Sin refrescar el acceso aquí: si es la sede en la que trabaja, la pantalla se iría a elegir sede antes de
+  // volver a la lista con el resultado. Lo refresca la ruta al llegar.
+  const accion = useAccionSedes(
+    () => casos.cambiarEstado(sede.sedeId, activa ? 'inactiva' : 'activa'),
+    { refrescarAcceso: false },
   );
-  const resultado = accion.data;
   return (
     <Tarjeta aria-labelledby="titulo-estado-sede" className="space-y-4">
       <h2 id="titulo-estado-sede" className="font-titulo text-subtitulo font-semibold">
         Estado
       </h2>
       <p className="text-texto-suave">{activa ? TEXTO_ACTIVA : TEXTO_INACTIVA}</p>
-      {resultado?.ok === false ? <AvisoErrorSedes error={resultado.error} /> : null}
+      <AvisoDeResultado resultado={accion.data} clave={accion.submittedAt} />
       {activa && unicaActiva ? (
         <p className="text-texto-suave">Es tu única sede activa: tu hotel necesita al menos una.</p>
       ) : (
@@ -67,7 +72,7 @@ export function TarjetaEstadoSede({
           className={activa ? 'text-peligro-texto' : undefined}
           onClick={() => {
             accion.reset();
-            setAbierta(confirmacionDe(sede));
+            setAbierta(confirmacionDe(sede, esLaTuya));
           }}
         >
           {activa ? 'Desactivar sede' : 'Reactivar sede'}

@@ -12,6 +12,8 @@ import { useSedes } from './use-sedes';
 
 export interface PropiedadesPaginaSede {
   readonly sedeId: string;
+  /** La sede en la que trabaja quien mira. */
+  readonly sedeActiva: string;
   /** «Tus sedes», arriba del título (lo pone la ruta). */
   readonly enlaceSedes: ReactNode;
   /** Tras desactivar o reactivar: la ruta vuelve a la lista con este mensaje. */
@@ -19,12 +21,22 @@ export interface PropiedadesPaginaSede {
 }
 
 /** La ficha de una sede: sus datos y su estado. Sale de la misma lista de sedes. */
-export function PaginaSede({ sedeId, enlaceSedes, alCambiarEstado }: PropiedadesPaginaSede) {
+export function PaginaSede({
+  sedeId,
+  sedeActiva,
+  enlaceSedes,
+  alCambiarEstado,
+}: PropiedadesPaginaSede) {
   const consulta = useSedes();
   const datos = consulta.data;
   if (!datos) return <CargandoFichas etiqueta="Cargando la sede" cantidad={2} alto="h-48" />;
   if (!datos.ok) {
-    return <AvisoErrorSedes error={datos.error} reintentar={() => void consulta.refetch()} />;
+    return (
+      <>
+        {enlaceSedes}
+        <AvisoErrorSedes error={datos.error} reintentar={() => void consulta.refetch()} />
+      </>
+    );
   }
   const sede = datos.valor.find((s) => s.sedeId === sedeId);
   if (!sede) {
@@ -43,7 +55,6 @@ export function PaginaSede({ sedeId, enlaceSedes, alCambiarEstado }: Propiedades
     <>
       {enlaceSedes}
       <EncabezadoPagina
-        antetitulo="Sedes"
         titulo={sede.nombre}
         descripcion={
           <span className="flex flex-wrap items-center gap-2">
@@ -55,7 +66,12 @@ export function PaginaSede({ sedeId, enlaceSedes, alCambiarEstado }: Propiedades
         }
       />
       <FormularioEditarSede key={`${sede.sedeId}-${sede.estado}`} sede={sede} />
-      <TarjetaEstadoSede sede={sede} unicaActiva={activas <= 1} alTerminar={alCambiarEstado} />
+      <TarjetaEstadoSede
+        sede={sede}
+        unicaActiva={activas <= 1}
+        esLaTuya={sede.sedeId === sedeActiva}
+        alTerminar={alCambiarEstado}
+      />
     </>
   );
 }

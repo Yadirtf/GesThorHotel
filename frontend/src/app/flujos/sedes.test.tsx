@@ -54,7 +54,7 @@ describe('Tus sedes', () => {
     expect(within(lista).getByText('Aquí trabajas')).toBeInTheDocument();
     expect(within(lista).getByText('Falta el municipio')).toBeInTheDocument();
     expect(within(lista).getByText('RNT: aún no registrado')).toBeInTheDocument();
-    expect(within(lista).getByRole('link', { name: 'Gestionar Playa' })).toHaveAttribute(
+    expect(within(lista).getByRole('link', { name: 'Completar datos de Playa' })).toHaveAttribute(
       'href',
       `/sedes/${SEDE_B}`,
     );

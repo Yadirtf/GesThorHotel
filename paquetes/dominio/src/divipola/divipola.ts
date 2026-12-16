@@ -74,6 +74,7 @@ const POR_NOMBRE = new Map(
 );
 
 /**
+ * Transitoria: se retira cuando el registro envíe el código (#178).
  * Código del municipio a partir del nombre que guardaba el registro ("Villagarzón, Putumayo"). Los 1.122
  * nombres no se repiten, así que la conversión no es ambigua. `undefined` si no es un lugar de la lista.
  */
