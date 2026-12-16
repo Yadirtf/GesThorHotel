@@ -1,5 +1,6 @@
 import { request } from 'node:http';
 import { inject } from 'vitest';
+import { codigoVigente } from './segundo-factor-sembrado';
 
 export interface Respuesta {
   readonly estado: number;
@@ -106,12 +107,24 @@ export async function entrarComo(
   quien: Quien = 'dueno',
 ) {
   const sembrado = inject('entorno')[hotel];
-  const { correo, contrasena } = quien === 'dueno' ? sembrado : sembrado[quien];
-  const r = await pedir('POST', '/api/v1/sesion', {
+  const credencial = quien === 'dueno' ? sembrado : sembrado[quien];
+  const { correo, contrasena } = credencial;
+  const conContrasena = await pedir('POST', '/api/v1/sesion', {
     cuerpo: { correo, contrasena },
     cabeceras: deLaApp(),
     desde,
   });
+  const r =
+    conContrasena.json?.estado === 'segundo-factor' && credencial.secretoTotp
+      ? await pedir('POST', '/api/v1/sesion/segundo-factor', {
+          cuerpo: {
+            desafio: conContrasena.json.desafio,
+            codigo: await codigoVigente(credencial.miembroId, credencial.secretoTotp),
+          },
+          cabeceras: deLaApp(),
+          desde,
+        })
+      : conContrasena;
   if (r.estado !== 200) throw new Error(`No se pudo entrar como ${hotel}: ${r.estado} ${r.texto}`);
   const token = r.json?.tokenAcceso;
   if (typeof token !== 'string' || !r.refresh) {

@@ -53,13 +53,15 @@ export default async function levantarEntorno(proyecto: TestProject): Promise<()
     for (const rol of Object.values(ROLES)) {
       await admin.pool.query(`ALTER ROLE ${rol} LOGIN PASSWORD '${clave}'`);
     }
-    const { hotelA, hotelB } = await sembrarHoteles();
+    const llaveCifrado = randomBytes(32).toString('hex');
+    const { hotelA, hotelB } = await sembrarHoteles(llaveCifrado);
     const puerto = await puertoLibre();
     const registro = join(mkdtempSync(join(tmpdir(), 'gesthor-ataque-')), 'api.log');
     api = arrancarApi(puerto, registro, {
       DATABASE_URL: urlDe(ROLES.app),
       DATABASE_URL_SESION: urlDe(ROLES.sesion),
       DATABASE_URL_DESPACHADOR: urlDe(ROLES.worker),
+      CLAVE_CIFRADO_IDENTIDAD: llaveCifrado,
     });
     const url = `http://127.0.0.1:${puerto}`;
     await esperarSalud(url, api);

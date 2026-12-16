@@ -11,6 +11,7 @@ import { conectarBasePrueba } from '../integracion/base-datos-prueba';
 import { conectarComoApp } from '../integracion/rls/conexion-como-app';
 import { sembrarMiembro } from '../integracion/rls/semillas';
 import type { Credencial, HotelSembrado } from './contexto';
+import { conectarApp } from './segundo-factor-sembrado';
 
 const hasheador = new HasheadorArgon2(new Semaforo(LIMITES_ARGON2));
 const contrasenaNueva = () => randomBytes(18).toString('base64url');
@@ -21,7 +22,9 @@ const correoNuevo = () => `ataque-${randomUUID()}@gesthor.test`;
  * con una segunda sede y personal con rol solo en la primera, para atacar con cuentas reales sin abrir el
  * registro público. Contraseñas al azar en cada corrida.
  */
-export async function sembrarHoteles(): Promise<{ hotelA: HotelSembrado; hotelB: HotelSembrado }> {
+export async function sembrarHoteles(
+  llaveCifrado: string,
+): Promise<{ hotelA: HotelSembrado; hotelB: HotelSembrado }> {
   const app = conectarComoApp();
   const admin = conectarBasePrueba();
   const registro = new RepositorioRegistroPg({
@@ -45,7 +48,9 @@ export async function sembrarHoteles(): Promise<{ hotelA: HotelSembrado; hotelB:
       'INSERT INTO roles_sede (empresa_id, miembro_id, sede_id, rol) VALUES ($1, $2, $3, $4)',
       [empresaId, miembroId, sedeId, rol],
     );
-    return { correo, contrasena, miembroId };
+    const secretoTotp =
+      rol === 'administrador' ? await conectarApp(admin, llaveCifrado, miembroId) : undefined;
+    return { correo, contrasena, miembroId, ...(secretoTotp ? { secretoTotp } : {}) };
   };
   const sembrar = async (nombre: string): Promise<HotelSembrado> => {
     const nit = Nit.deTexto(String(randomInt(100_000_000, 999_999_999)));
@@ -67,13 +72,15 @@ export async function sembrarHoteles(): Promise<{ hotelA: HotelSembrado; hotelB:
       `INSERT INTO sedes (empresa_id, nombre, ciudad) VALUES ($1, 'Playa', 'Santa Marta') RETURNING id`,
       [empresaId],
     );
+    const miembroId = await miembroDe(cuentaId);
     return {
       empresaId,
       sedeId,
       sedeSinRol: rows[0]!.id,
       correo,
       contrasena,
-      miembroId: await miembroDe(cuentaId),
+      miembroId,
+      secretoTotp: await conectarApp(admin, llaveCifrado, miembroId),
       administrador: await personal(empresaId, sedeId, 'administrador'),
       recepcion: await personal(empresaId, sedeId, 'recepcion'),
     };
