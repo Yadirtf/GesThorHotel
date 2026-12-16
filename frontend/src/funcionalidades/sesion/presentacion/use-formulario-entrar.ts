@@ -14,13 +14,16 @@ import { useRetoEntrada } from './use-reto-entrada';
 /**
  * Estado del formulario para entrar. El error de un campo aparece al salir de él (si escribió algo) o al
  * intentar entrar. Si la contraseña no coincide se borra y recibe el foco, para escribirla de nuevo sin
- * buscar el campo; el correo se conserva.
+ * buscar el campo; el correo o usuario se conserva.
  */
-export function useFormularioEntrar(correoInicial: string, alEntrar: (perfil: Perfil) => void) {
+export function useFormularioEntrar(
+  identificadorInicial: string,
+  alEntrar: (perfil: Perfil) => void,
+) {
   const { entrar } = useSesion();
   const formulario = useRef<HTMLFormElement>(null);
   const [valores, setValores] = useState<CredencialesEntrada>({
-    correo: correoInicial,
+    identificador: identificadorInicial,
     contrasena: '',
   });
   const [tocados, setTocados] = useState<ReadonlySet<CampoEntrada>>(new Set());

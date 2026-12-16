@@ -12,9 +12,10 @@ export interface SesionActiva {
 }
 
 export interface CredencialesEntrada {
-  readonly correo: string;
+  /** Correo, o usuario corto para el personal sin correo (ana.centro). */
+  readonly identificador: string;
   readonly contrasena: string;
-  /** Token de Turnstile: solo tras pasar el tope de intentos de ese correo (#153). */
+  /** Token de Turnstile: solo tras pasar el tope de intentos de esa cuenta (#153). */
   readonly verificacionHumana?: string;
 }
 

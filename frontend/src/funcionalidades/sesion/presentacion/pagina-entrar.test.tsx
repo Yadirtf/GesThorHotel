@@ -39,7 +39,7 @@ function renderizar(casos: CasosSesion, correoInicial = '', retoHumano: RetoHuma
         </header>
         <main>
           <PaginaEntrar
-            correoInicial={correoInicial}
+            identificadorInicial={correoInicial}
             alEntrar={alEntrar}
             pie={<a href="/r">Regístralo</a>}
           />
@@ -50,7 +50,7 @@ function renderizar(casos: CasosSesion, correoInicial = '', retoHumano: RetoHuma
   return { usuario: userEvent.setup(), alEntrar, alSalir, ...vista };
 }
 
-const correo = () => screen.getByRole('textbox', { name: /Correo/ });
+const correo = () => screen.getByRole('textbox', { name: /Correo o usuario/ });
 const contrasena = () => screen.getByLabelText(/^Contraseña/);
 const botonEntrar = () => screen.getByRole('button', { name: 'Entrar' });
 
@@ -61,7 +61,7 @@ describe('PaginaEntrar', () => {
     expect(correo()).toHaveFocus();
     await usuario.click(botonEntrar());
     expect(casos.entrar).not.toHaveBeenCalled();
-    expect(screen.getByText('Escribe tu correo')).toBeInTheDocument();
+    expect(screen.getByText('Escribe tu correo o tu usuario')).toBeInTheDocument();
     expect(screen.getByText('Escribe tu contraseña')).toBeInTheDocument();
     expect(correo()).toHaveFocus();
   });
@@ -81,7 +81,7 @@ describe('PaginaEntrar', () => {
       expect(alEntrar).toHaveBeenCalledWith(PERFIL);
     });
     expect(casos.entrar).toHaveBeenCalledWith({
-      correo: 'ana@hotel.co',
+      identificador: 'ana@hotel.co',
       contrasena: 'una frase segura',
     });
     expect(screen.getByText('Ana Gómez')).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('PaginaEntrar', () => {
     await usuario.type(correo(), 'ana@hotel.co');
     await usuario.type(contrasena(), 'otra cosa{Enter}');
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'El correo o la contraseña no coinciden',
+      'El usuario o la contraseña no coinciden',
     );
     expect(contrasena()).toHaveValue('');
     expect(contrasena()).toHaveFocus();
@@ -166,7 +166,7 @@ describe('PaginaEntrar', () => {
     expect(montajes).toHaveLength(0);
     await usuario.type(contrasena(), 'una frase segura');
     await usuario.click(botonEntrar());
-    expect(await screen.findByText(/Hubo muchos intentos con este correo/)).toBeInTheDocument();
+    expect(await screen.findByText(/Hubo muchos intentos con esta cuenta/)).toBeInTheDocument();
     expect(montajes).toHaveLength(1);
     expect(screen.getByText(/Entrarás en cuanto termine/)).toBeInTheDocument();
     act(() => {
@@ -176,7 +176,7 @@ describe('PaginaEntrar', () => {
       expect(alEntrar).toHaveBeenCalled();
     });
     expect(entrar).toHaveBeenLastCalledWith({
-      correo: 'ana@hotel.co',
+      identificador: 'ana@hotel.co',
       contrasena: 'una frase segura',
       verificacionHumana: 'token-1',
     });

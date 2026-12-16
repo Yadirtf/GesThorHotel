@@ -1,5 +1,7 @@
 import type { z } from 'zod';
 
+import type { CuerpoDe, RespuestaDe, RespuestaExitoDe, RutaDe } from './tipos-mutacion';
+
 /**
  * Tipos genéricos sobre cualquier `paths` de openapi-typescript. Están separados del contrato real
  * (contrato-api.ts) para poder probarlos con contratos inventados (tipos-contrato.test.ts).
@@ -56,32 +58,14 @@ export type RespuestaGetDe<P extends Rutas, R extends RutaGetDe<P>, E extends nu
       : never
     : never;
 
-/** Rutas que aceptan POST. */
-export type RutaPostDe<P extends Rutas> = {
-  [R in keyof P]: P[R] extends { post: object } ? R & string : never;
-}[keyof P];
-
-type OperacionPost<P extends Rutas, R extends RutaPostDe<P>> = P[R] extends { post: infer O }
-  ? O
-  : never;
-
-/** Cuerpo JSON que el contrato pide para una ruta POST; undefined si la ruta no lleva cuerpo. */
-export type CuerpoPostDe<P extends Rutas, R extends RutaPostDe<P>> =
-  OperacionPost<P, R> extends {
-    requestBody: { content: { 'application/json': infer Cuerpo } };
-  }
-    ? Cuerpo
-    : undefined;
-
-/** Cuerpo JSON que el contrato promete para una ruta POST y un estado HTTP; never si no existe. */
-export type RespuestaPostDe<P extends Rutas, R extends RutaPostDe<P>, E extends number = 201> =
-  OperacionPost<P, R> extends { responses: infer Respuestas }
-    ? E extends keyof Respuestas
-      ? Respuestas[E] extends { content: { 'application/json': infer Cuerpo } }
-        ? Cuerpo
-        : never
-      : never
-    : never;
+/** Rutas que aceptan POST (alias del tipo general de mutaciones). */
+export type RutaPostDe<P extends Rutas> = RutaDe<P, 'post'>;
+export type CuerpoPostDe<P extends Rutas, R extends RutaPostDe<P>> = CuerpoDe<P, R, 'post'>;
+export type RespuestaPostDe<
+  P extends Rutas,
+  R extends RutaPostDe<P>,
+  E extends number = 201,
+> = RespuestaDe<P, R, 'post', E>;
 
 /**
  * Igualdad exacta de tipos (no solo asignabilidad en un sentido). Compara dos funciones genéricas:
@@ -101,14 +85,9 @@ export type EsquemaDelContrato<S extends z.ZodType, T> =
     ? unknown
     : { readonly 'el esquema no coincide con el contrato': T };
 
-/**
- * Lo que devuelve un POST exitoso: el cuerpo del 201 si el contrato lo tiene, si no el del 200, y
- * undefined si solo responde 204 sin cuerpo.
- */
-export type RespuestaPostExitoDe<P extends Rutas, R extends RutaPostDe<P>> = [
-  RespuestaPostDe<P, R>,
-] extends [never]
-  ? [RespuestaPostDe<P, R, 200>] extends [never]
-    ? undefined
-    : RespuestaPostDe<P, R, 200>
-  : RespuestaPostDe<P, R>;
+/** Lo que devuelve un POST exitoso: el 201, si no el 200, y undefined si solo responde 204. */
+export type RespuestaPostExitoDe<P extends Rutas, R extends RutaPostDe<P>> = RespuestaExitoDe<
+  P,
+  R,
+  'post'
+>;

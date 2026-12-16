@@ -10,6 +10,7 @@ import type {
   RutaGetDe,
   RutaPostDe,
 } from './tipos-contrato';
+import type { CuerpoDe, OpcionesEnvioDe, RespuestaExitoDe, RutaDe } from './tipos-mutacion';
 
 /**
  * Tipos del cliente HTTP atados al contrato generado (contrato-api.gen.ts, que sale de
@@ -29,3 +30,10 @@ export type RespuestaPost<R extends RutaPost, E extends number = 201> = Respuest
   E
 >;
 export type RespuestaPostExito<R extends RutaPost> = RespuestaPostExitoDe<paths, R>;
+
+/** Rutas PUT del contrato: reemplazan un recurso entero (p. ej. los roles de un miembro). */
+export type RutaPut = RutaDe<paths, 'put'>;
+export type CuerpoPut<R extends RutaPut> = CuerpoDe<paths, R, 'put'>;
+export type RespuestaPutExito<R extends RutaPut> = RespuestaExitoDe<paths, R, 'put'>;
+export type OpcionesEnvio<R extends RutaPost> = OpcionesEnvioDe<paths, R, 'post'>;
+export type OpcionesPut<R extends RutaPut> = OpcionesEnvioDe<paths, R, 'put'>;

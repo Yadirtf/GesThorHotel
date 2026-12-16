@@ -43,6 +43,7 @@ export type RespuestaRoles = z.output<typeof esquemaRoles>;
 /** Las sedes a las que entra quien pide, con su rol y sus permisos en cada una (para el menú y el selector). */
 export const esquemaMiAcceso = z
   .object({
+    miembroId: z.uuid().nullable(),
     esDueno: z.boolean(),
     sedes: z.array(
       z.object({

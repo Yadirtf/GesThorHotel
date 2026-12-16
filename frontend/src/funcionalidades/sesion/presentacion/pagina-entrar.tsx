@@ -16,18 +16,25 @@ import type { useRetoEntrada } from './use-reto-entrada';
 
 export interface PropiedadesPaginaEntrar {
   /** Correo ya escrito, por ejemplo al llegar desde el registro. */
-  readonly correoInicial?: string;
+  readonly identificadorInicial?: string;
   /** Qué hacer al entrar (la ruta lleva al inicio). */
   readonly alEntrar: (perfil: Perfil) => void;
   /** Lo que se ofrece debajo del formulario, como el enlace para registrar un hotel. */
   readonly pie?: ReactNode;
 }
 
-/** Entrar con correo y contraseña. Pensada para el celular de recepción: dos campos y un botón. */
-export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesPaginaEntrar) {
+/**
+ * Entrar con correo o usuario y contraseña. Pensada para el celular de recepción: dos campos y un botón. El
+ * personal sin correo entra con el usuario corto que le dio su invitación (ana.centro).
+ */
+export function PaginaEntrar({
+  identificadorInicial = '',
+  alEntrar,
+  pie,
+}: PropiedadesPaginaEntrar) {
   const { sesion } = useSesion();
   const { formulario, enlazar, enviar, mutacion, reto } = useFormularioEntrar(
-    correoInicial,
+    identificadorInicial,
     alEntrar,
   );
   const error = mutacion.data && !mutacion.data.ok ? mutacion.data.error : null;
@@ -38,7 +45,7 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
       <EncabezadoPagina
         antetitulo="Bienvenido de nuevo"
         titulo="Entra a tu hotel"
-        descripcion="Usa el correo y la contraseña de tu cuenta."
+        descripcion="Usa tu correo o tu usuario, y tu contraseña."
       />
       {error ? (
         <AvisoEntrada key={mutacion.submittedAt} error={error} formulario={formulario} />
@@ -50,20 +57,20 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
       <Tarjeta aria-label="Entrar">
         <form ref={formulario} noValidate onSubmit={enviar} className="space-y-5">
           <Campo
-            etiqueta="Correo"
-            type="email"
-            inputMode="email"
+            etiqueta="Correo o usuario"
+            type="text"
             autoComplete="username"
             autoCapitalize="none"
+            autoCorrect="off"
             spellCheck={false}
-            autoFocus={correoInicial === ''}
+            autoFocus={identificadorInicial === ''}
             aria-required
-            {...enlazar('correo')}
+            {...enlazar('identificador')}
           />
           <CampoContrasena
             etiqueta="Contraseña"
             autoComplete="current-password"
-            autoFocus={correoInicial !== ''}
+            autoFocus={identificadorInicial !== ''}
             aria-required
             {...enlazar('contrasena')}
           />
@@ -83,7 +90,7 @@ export function PaginaEntrar({ correoInicial = '', alEntrar, pie }: PropiedadesP
 }
 
 /**
- * La casilla de Turnstile, solo cuando la API la pidió por el tope de intentos de ese correo. Al aparecer se
+ * La casilla de Turnstile, solo cuando la API la pidió por el tope de intentos de esa cuenta. Al aparecer se
  * lleva a la vista: con el teclado del celular abierto quedaría fuera de la pantalla.
  */
 function RetoEntrada({ reto }: { readonly reto: ReturnType<typeof useRetoEntrada> }) {

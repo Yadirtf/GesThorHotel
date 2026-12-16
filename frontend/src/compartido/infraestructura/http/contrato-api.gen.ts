@@ -403,6 +403,8 @@ export interface components {
             venceEn: string;
         };
         MiAcceso: {
+            /** Format: uuid */
+            miembroId: string | null;
             esDueno: boolean;
             sedes: {
                 /** Format: uuid */

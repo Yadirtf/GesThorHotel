@@ -23,6 +23,7 @@ export class MiAccesoController {
   async miAcceso(@SesionActual() sesion: SesionDePeticion): Promise<RespuestaMiAcceso> {
     const acceso = await this.consultar.ejecutar(sesion);
     return {
+      miembroId: acceso.miembroId,
       esDueno: acceso.esDueno,
       sedes: acceso.sedes.map((s) => ({ ...s, permisos: [...s.permisos] })),
     };

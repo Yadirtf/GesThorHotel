@@ -1,0 +1,88 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { z } from 'zod';
+
+import { crearClienteHttp } from './cliente-http';
+
+const URL_BASE = 'http://api.prueba.local';
+const esquemaRoles = z.object({
+  roles: z.array(
+    z.object({
+      sedeId: z.string(),
+      rol: z.enum(['administrador', 'recepcion', 'ama-de-llaves', 'mantenimiento', 'contador']),
+    }),
+  ),
+});
+
+function respuesta(cuerpo: unknown, estado = 200): Response {
+  return new Response(estado === 204 ? null : JSON.stringify(cuerpo), {
+    status: estado,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function cabeceras(llamada: Parameters<typeof fetch> | undefined): Record<string, string> {
+  return (llamada?.[1]?.headers ?? {}) as Record<string, string>;
+}
+
+describe('cliente HTTP: PUT, parámetros en POST y sede activa', () => {
+  it('reemplazar hace PUT a la ruta con su parámetro codificado y valida la respuesta', async () => {
+    const roles = [{ sedeId: 's1', rol: 'recepcion' as const }];
+    const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(respuesta({ roles }));
+    const cliente = crearClienteHttp({ urlBase: URL_BASE, fetch: fetchSimulado });
+
+    const r = await cliente.reemplazar(
+      '/api/v1/equipo/{miembroId}/roles',
+      { roles },
+      esquemaRoles,
+      {
+        parametros: { miembroId: '../m1' },
+      },
+    );
+
+    expect(r).toEqual({ ok: true, valor: { roles } });
+    const [url, opciones] = fetchSimulado.mock.calls[0] ?? [];
+    expect(url).toBe(`${URL_BASE}/api/v1/equipo/%2E%2E%2Fm1/roles`);
+    expect(opciones?.method).toBe('PUT');
+    expect(opciones?.credentials).toBe('same-origin');
+    expect(cabeceras(fetchSimulado.mock.calls[0])['X-Gesthor-Csrf']).toBe('1');
+  });
+
+  it('enviar arma la ruta con parámetros y acepta un 204 sin cuerpo', async () => {
+    const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(respuesta(null, 204));
+    const cliente = crearClienteHttp({ urlBase: URL_BASE, fetch: fetchSimulado });
+
+    const r = await cliente.enviar(
+      '/api/v1/equipo/{miembroId}/desactivar',
+      undefined,
+      z.undefined(),
+      {
+        parametros: { miembroId: 'm1' },
+      },
+    );
+
+    expect(r).toEqual({ ok: true, valor: undefined });
+    expect(fetchSimulado.mock.calls[0]?.[0]).toBe(`${URL_BASE}/api/v1/equipo/m1/desactivar`);
+  });
+
+  it('manda la sede activa solo si hay una elegida', async () => {
+    let sede: string | null = null;
+    const fetchSimulado = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() => Promise.resolve(respuesta({ estado: 'ok' })));
+    const cliente = crearClienteHttp({
+      urlBase: URL_BASE,
+      fetch: fetchSimulado,
+      sedeActiva: () => sede,
+    });
+    const esquema = z.object({ estado: z.literal('ok') });
+
+    await cliente.obtener('/api/v1/salud/vivo', esquema);
+    sede = 'sede-1';
+    await cliente.obtener('/api/v1/salud/vivo', esquema);
+
+    expect(cabeceras(fetchSimulado.mock.calls[0])).not.toHaveProperty('X-Gesthor-Sede');
+    expect(cabeceras(fetchSimulado.mock.calls[1])['X-Gesthor-Sede']).toBe('sede-1');
+    expect(cabeceras(fetchSimulado.mock.calls[1])).not.toHaveProperty('X-Gesthor-Csrf');
+  });
+});

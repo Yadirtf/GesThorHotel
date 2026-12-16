@@ -35,6 +35,7 @@ const contexto = {
   clienteHttp: {
     obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
+    reemplazar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
   },
   tokenAcceso: crearAlmacenTokenAcceso(),
   retoHumano: null,

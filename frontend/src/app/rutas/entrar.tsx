@@ -29,7 +29,7 @@ function RutaEntrar() {
   return (
     <Acceso>
       <PaginaEntrar
-        correoInicial={valido ? correo : ''}
+        identificadorInicial={valido ? correo : ''}
         alEntrar={() => void navegar({ to: '/', replace: true })}
         pie={
           <p className="text-center text-texto-suave">
