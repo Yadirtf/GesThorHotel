@@ -67,7 +67,13 @@ describe('Tu equipo', () => {
 
   it('generar un enlace nuevo lo muestra listo para WhatsApp', async () => {
     renderizarApp('/equipo', API_DUENO);
-    await userEvent.click(await screen.findByRole('button', { name: 'Generar enlace nuevo' }));
+    const usuario = userEvent.setup();
+    await usuario.click(await screen.findByRole('button', { name: 'Generar enlace nuevo' }));
+    // El enlace aún sirve: pide confirmación antes de invalidarlo.
+    const confirmar = screen.getByRole('dialog', {
+      name: '¿Generar un enlace nuevo para Rosa Díaz?',
+    });
+    await usuario.click(within(confirmar).getByRole('button', { name: 'Generar enlace nuevo' }));
     const dialogo = await screen.findByRole('dialog', { name: 'Enlace nuevo para Rosa Díaz' });
     const whatsapp = within(dialogo).getByRole('link', { name: 'Enviar por WhatsApp' });
     const texto = decodeURIComponent(whatsapp.getAttribute('href') ?? '');
@@ -107,6 +113,8 @@ describe('Tu equipo', () => {
     expect(
       screen.getByRole('button', { name: 'Cambiar de sede. Sede actual: Centro' }),
     ).toBeInTheDocument();
-    expect(globalThis.localStorage.getItem('gesthor.sede.e1')).toBe(SEDE_A);
+    expect(globalThis.localStorage.getItem(`gesthor.sede.${accesoAdminDosSedes.miembroId}`)).toBe(
+      SEDE_A,
+    );
   });
 });

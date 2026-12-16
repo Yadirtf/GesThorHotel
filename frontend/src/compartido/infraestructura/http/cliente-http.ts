@@ -69,6 +69,7 @@ interface OpcionesRuta {
   readonly parametros?: Readonly<Record<string, string | number | boolean>>;
   readonly consulta?: Readonly<Record<string, string | number | boolean | undefined>>;
   readonly conCookie?: boolean;
+  readonly publica?: boolean;
 }
 
 /**
@@ -84,13 +85,14 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
     ruta: string,
     cuerpo?: unknown,
     conCookie = false,
+    publica = false,
   ): Promise<Resultado<unknown, ErrorHttp>> {
     const controlador = new AbortController();
     const temporizador = setTimeout(() => {
       controlador.abort();
     }, tiempoLimiteMs);
     try {
-      const token = opciones.tokenAcceso?.() ?? null;
+      const token = publica ? null : (opciones.tokenAcceso?.() ?? null);
       // La sede solo acompaña a una petición con sesión: una pública no tiene por qué llevarla.
       const sede = token === null ? null : (opciones.sedeActiva?.() ?? null);
       const respuesta = await hacerFetch(`${opciones.urlBase}${ruta}`, {
@@ -101,15 +103,7 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
         credentials: conCookie ? 'include' : 'same-origin',
         signal: controlador.signal,
       });
-      const leido = respuesta.status === 204 ? exito(undefined) : await leerJson(respuesta);
-      if (!respuesta.ok) {
-        return fallo({
-          tipo: 'respuesta',
-          estado: respuesta.status,
-          cuerpo: leido.ok ? leido.valor : undefined,
-        });
-      }
-      return leido.ok ? leido : fallo({ tipo: 'formato' });
+      return await interpretar(respuesta);
     } catch {
       return controlador.signal.aborted
         ? fallo({ tipo: 'tiempo-agotado', tiempoLimiteMs })
@@ -126,9 +120,12 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
       return validar(respuesta, esquema);
     },
     async enviar(ruta, cuerpo, esquema, ...resto) {
-      const { parametros, conCookie } = (resto[0] ?? {}) as OpcionesRuta;
+      const { parametros, conCookie, publica } = (resto[0] ?? {}) as OpcionesRuta;
       const destino = construirRuta(ruta, parametros);
-      return validar(await pedirJson('POST', destino, cuerpo, conCookie === true), esquema);
+      return validar(
+        await pedirJson('POST', destino, cuerpo, conCookie === true, publica === true),
+        esquema,
+      );
     },
     async reemplazar(ruta, cuerpo, esquema, ...resto) {
       const { parametros } = (resto[0] ?? {}) as OpcionesRuta;
@@ -152,6 +149,19 @@ function cabeceras(
     ...(metodo === 'GET' ? {} : { 'X-Gesthor-Csrf': '1' }),
     ...(conCuerpo ? { 'Content-Type': 'application/json' } : {}),
   };
+}
+
+/** Un 2xx con su JSON (o vacío si 204); un error con el cuerpo que traiga, sin validar. */
+async function interpretar(respuesta: Response): Promise<Resultado<unknown, ErrorHttp>> {
+  const leido = respuesta.status === 204 ? exito(undefined) : await leerJson(respuesta);
+  if (!respuesta.ok) {
+    return fallo({
+      tipo: 'respuesta',
+      estado: respuesta.status,
+      cuerpo: leido.ok ? leido.valor : undefined,
+    });
+  }
+  return leido.ok ? leido : fallo({ tipo: 'formato' });
 }
 
 function validar<S extends z.ZodType>(

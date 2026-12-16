@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { EsqueletoTexto } from '@/compartido/ui/esqueleto';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import { puedeGestionarA } from '../dominio/alcance';
 import { AvisoErrorEquipo } from './aviso-error-equipo';
+import { CargandoFichas } from './cargando-fichas';
 import { gestorDe } from './gestor';
 import { TarjetaAccesoMiembro } from './tarjeta-acceso-miembro';
 import { RolesDeDueno, TarjetaRolesMiembro } from './tarjeta-roles-miembro';
@@ -16,7 +16,7 @@ import { useMiembros } from './use-equipo';
 export interface PropiedadesPaginaMiembro {
   readonly acceso: AccesoListo;
   readonly miembroId: string;
-  /** «Volver a Tu equipo» (lo pone la ruta). */
+  /** «Volver a Tu equipo», arriba del título (lo pone la ruta). */
   readonly enlaceEquipo: ReactNode;
 }
 
@@ -25,7 +25,7 @@ export function PaginaMiembro({ acceso, miembroId, enlaceEquipo }: PropiedadesPa
   const { sedeId } = acceso.sede;
   const consulta = useMiembros(sedeId);
   const datos = consulta.data;
-  if (!datos) return <EsqueletoTexto lineas={6} />;
+  if (!datos) return <CargandoFichas etiqueta="Cargando su ficha" cantidad={2} alto="h-48" />;
   if (!datos.ok) {
     return <AvisoErrorEquipo error={datos.error} reintentar={() => void consulta.refetch()} />;
   }
@@ -48,19 +48,19 @@ export function PaginaMiembro({ acceso, miembroId, enlaceEquipo }: PropiedadesPa
   }
   return (
     <>
+      {enlaceEquipo}
       <EncabezadoPagina
         antetitulo="Equipo"
-        titulo={
-          <span className="flex flex-wrap items-center gap-3">
-            {miembro.nombre}
+        titulo={miembro.nombre}
+        descripcion={
+          <span className="flex flex-wrap items-center gap-2">
+            {miembro.correo}
             {miembro.esDueno ? <InsigniaEstado tono="exito">Dueño</InsigniaEstado> : null}
             {miembro.estado === 'inactivo' ? (
               <InsigniaEstado tono="advertencia">Dado de baja</InsigniaEstado>
             ) : null}
           </span>
         }
-        descripcion={miembro.correo ?? undefined}
-        acciones={enlaceEquipo}
       />
       {miembro.estado === 'inactivo' ? null : miembro.esDueno ? (
         <RolesDeDueno />

@@ -7,11 +7,11 @@ export interface ServicioAcceso {
 }
 
 /**
- * Dónde queda la sede elegida. `activa` es la que viaja en cada petición (x-gesthor-sede); `guardada` es la
- * que eligió la última vez en este equipo para esa empresa, para no preguntarle cada mañana.
+ * Dónde queda la sede elegida, por miembro. `activaDe` es la que viaja ya en cada petición de esta pestaña;
+ * `guardada`, la que eligió la última vez en este equipo, para no preguntarle cada mañana.
  */
 export interface PreferenciaSede {
-  readonly leer: () => string | null;
-  readonly guardada: (empresaId: string) => string | null;
-  readonly fijar: (empresaId: string, sedeId: string | null) => void;
+  readonly activaDe: (miembroId: string) => string | null;
+  readonly guardada: (miembroId: string) => string | null;
+  readonly fijar: (miembroId: string, sedeId: string | null) => void;
 }

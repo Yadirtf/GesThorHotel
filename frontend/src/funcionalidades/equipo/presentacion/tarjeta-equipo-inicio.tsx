@@ -12,11 +12,11 @@ export function TarjetaEquipoInicio({ enlace }: { readonly enlace: ReactNode }) 
   const estado = useAcceso();
   if (estado.estado !== 'listo' || !estado.puede('equipo.gestionar')) return null;
   return (
-    <Tarjeta aria-labelledby="titulo-tarjeta-equipo" className="flex items-center gap-4">
+    <Tarjeta aria-labelledby="titulo-tarjeta-equipo" className="flex flex-wrap items-center gap-4">
       <span className="grid size-11 shrink-0 place-items-center rounded-full bg-superficie-alterna text-primario">
         <Icono nombre="equipo" className="size-5" />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-48 flex-1">
         <h2 id="titulo-tarjeta-equipo" className="font-titulo text-subtitulo font-semibold">
           Tu equipo
         </h2>

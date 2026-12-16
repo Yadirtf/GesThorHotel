@@ -33,11 +33,13 @@ export function PaginaInvitacion({
   const casos = useCasosInvitacion();
   const [token] = useState(() => leerToken(fragmento));
   const consulta = useQuery({
-    queryKey: ['invitacion', token],
+    // El token no va en la clave ni se guarda al salir de la página: es la credencial de la invitación.
+    queryKey: ['invitacion'],
     queryFn: () => casos.consultar(token ?? ''),
     enabled: token !== null,
     retry: false,
     staleTime: Infinity,
+    gcTime: 0,
     refetchOnWindowFocus: false,
   });
   if (token === null) return <EnlaceRoto tipo="incompleto" />;
@@ -94,13 +96,21 @@ function Bienvenida({
         titulo={`${primerNombre(vista.nombre)}, te esperan en ${vista.empresa}`}
         descripcion={vista.roles.map(textoRol).join(' · ')}
       />
-      <Tarjeta aria-label="Tu usuario" className="space-y-1">
-        <p className="text-texto-suave">Tu usuario para entrar cada día</p>
-        <p className="font-mono text-subtitulo font-semibold break-all">{vista.usuario}</p>
-      </Tarjeta>
+      {/* Quien se une con su cuenta entra con la de siempre: este usuario no es suyo. */}
+      {conCuenta ? null : (
+        <Tarjeta aria-label="Tu usuario" className="space-y-1">
+          <p className="text-texto-suave">Tu usuario para entrar cada día</p>
+          <p className="text-subtitulo font-semibold tracking-wide break-all">{vista.usuario}</p>
+        </Tarjeta>
+      )}
       <Tarjeta aria-label={conCuenta ? 'Unirte con tu cuenta' : 'Crear tu cuenta'}>
         {conCuenta ? (
-          <FormularioCuentaExistente token={token} empresa={vista.empresa} alUnirse={alIrAEntrar} />
+          <FormularioCuentaExistente
+            token={token}
+            empresa={vista.empresa}
+            alEntrar={alEntrar}
+            alIrAEntrar={alIrAEntrar}
+          />
         ) : (
           <FormularioCuentaNueva
             token={token}

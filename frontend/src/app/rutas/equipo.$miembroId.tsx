@@ -2,7 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { PaginaMiembro } from '@/funcionalidades/equipo';
 
-import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { Icono } from '@/compartido/ui/iconos';
+
+import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
 import { destinoSeguro } from '../navegacion/volver';
 
@@ -16,8 +18,9 @@ function RutaMiembro() {
           acceso={acceso}
           miembroId={miembroId}
           enlaceEquipo={
-            <Link to="/equipo" className={clasesEnlaceSecundario}>
-              Volver a Tu equipo
+            <Link to="/equipo" className={`${clasesEnlaceTexto} gap-2`}>
+              <Icono nombre="flecha" className="rotate-180" />
+              Tu equipo
             </Link>
           }
         />

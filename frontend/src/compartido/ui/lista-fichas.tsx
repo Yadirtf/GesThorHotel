@@ -15,7 +15,7 @@ export interface PropiedadesListaFichas {
  */
 export function ListaFichas({ etiqueta, children, className }: PropiedadesListaFichas) {
   return (
-    <ul aria-label={etiqueta} className={cn('grid gap-3', className)}>
+    <ul aria-label={etiqueta} className={cn('grid grid-cols-1 gap-3', className)}>
       {children}
     </ul>
   );
@@ -43,7 +43,7 @@ export function Ficha({
   return (
     <li
       className={cn(
-        'flex flex-col gap-3 rounded-tarjeta border border-borde bg-superficie p-(--relleno-tarjeta) shadow-reposo sm:flex-row sm:items-center sm:justify-between',
+        'flex min-w-0 flex-col gap-3 rounded-tarjeta border border-borde bg-superficie p-(--relleno-tarjeta) shadow-reposo sm:flex-row sm:items-center sm:justify-between',
         atenuada && 'bg-superficie-alterna',
       )}
     >
@@ -54,7 +54,7 @@ export function Ficha({
         </div>
         {detalles.map((detalle, indice) => (
           // Las líneas son fijas por ficha: el índice no cambia entre renders.
-          <p key={indice} className="truncate text-texto-suave">
+          <p key={indice} className="break-words text-texto-suave">
             {detalle}
           </p>
         ))}

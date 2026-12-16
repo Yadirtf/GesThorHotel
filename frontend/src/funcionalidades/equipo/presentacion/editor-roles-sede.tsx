@@ -14,6 +14,8 @@ export interface PropiedadesEditorRolesSede {
   readonly alCambiar: (valores: RolesPorSede) => void;
   readonly error?: string | undefined;
   readonly deshabilitado?: boolean;
+  /** Si la tarjeta ya lleva el título «Rol en cada sede», la leyenda queda solo para el lector de pantalla. */
+  readonly leyendaOculta?: boolean;
 }
 
 /**
@@ -27,12 +29,15 @@ export function EditorRolesSede({
   alCambiar,
   error,
   deshabilitado = false,
+  leyendaOculta = false,
 }: PropiedadesEditorRolesSede) {
   const idError = useId();
   const opciones = roles.map((rol) => ({ valor: rol, texto: ETIQUETA_ROL[rol] }));
   return (
     <fieldset className="space-y-4" aria-describedby={error ? idError : undefined}>
-      <legend className="mb-2 font-semibold text-texto">Rol en cada sede</legend>
+      <legend className={leyendaOculta ? 'sr-only' : 'mb-2 font-semibold text-texto'}>
+        Rol en cada sede
+      </legend>
       {sedes.map((sede) => {
         const actual = valores[sede.sedeId] ?? '';
         return (

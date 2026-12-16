@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 import type { Resultado } from '@gesthor/dominio';
@@ -13,6 +14,8 @@ import { DialogoConfirmar, type Confirmacion } from './dialogo-confirmar';
 import { useAccionEquipo } from './use-equipo';
 
 interface Opcion extends Confirmacion {
+  /** Lo que se anuncia cuando salió bien. */
+  readonly hecho: string;
   readonly hacer: () => Promise<Resultado<void, ErrorEquipo>>;
 }
 
@@ -26,6 +29,7 @@ function opcionesDeAcceso(casos: CasosEquipo, gestor: Gestor, miembro: Miembro):
       titulo: `¿Quitar a ${nombre} como dueño?`,
       descripcion: 'Dejará de ver todas las sedes. Luego podrás darle un rol en cada una.',
       boton: 'Quitar como dueño',
+      hecho: `${nombre} ya no es dueño`,
       variante: 'secundario',
       hacer: () => casos.cambiarDueno(id, false),
     });
@@ -35,6 +39,7 @@ function opcionesDeAcceso(casos: CasosEquipo, gestor: Gestor, miembro: Miembro):
       descripcion:
         'Podrá hacer todo en todas las sedes, incluso nombrar o quitar dueños. Hazlo solo con socios.',
       boton: 'Hacer dueño',
+      hecho: `${nombre} ahora es dueño`,
       variante: 'secundario',
       hacer: () => casos.cambiarDueno(id, true),
     });
@@ -45,6 +50,7 @@ function opcionesDeAcceso(casos: CasosEquipo, gestor: Gestor, miembro: Miembro):
       descripcion:
         'Dejará de entrar de inmediato, en cualquier celular o computador. Lo que hizo queda en el historial.',
       boton: 'Dar de baja',
+      hecho: `${nombre} ya no puede entrar`,
       variante: 'peligro',
       hacer: () => casos.cambiarEstado(id, 'inactivo'),
     });
@@ -53,6 +59,7 @@ function opcionesDeAcceso(casos: CasosEquipo, gestor: Gestor, miembro: Miembro):
       titulo: `¿Reactivar a ${nombre}?`,
       descripcion: 'Podrá volver a entrar con su usuario y contraseña, con los roles que tenía.',
       boton: 'Reactivar',
+      hecho: `${nombre} puede volver a entrar`,
       variante: 'primario',
       hacer: () => casos.cambiarEstado(id, 'activo'),
     });
@@ -85,11 +92,14 @@ export function TarjetaAccesoMiembro({
         Acceso
       </h2>
       {resultado?.ok === false ? <AvisoErrorEquipo error={resultado.error} /> : null}
+      {resultado?.ok ? <Aviso tono="exito" titulo={accion.variables.hecho} /> : null}
       <div className="flex flex-wrap gap-3">
         {opciones.map((o) => (
           <Boton
             key={o.boton}
-            variante={o.variante}
+            // El rojo sólido queda para el botón del diálogo: en la tarjeta no debe ser lo que más llama.
+            variante={o.variante === 'peligro' ? 'secundario' : o.variante}
+            className={o.variante === 'peligro' ? 'text-peligro-texto' : undefined}
             onClick={() => {
               accion.reset();
               setAbierta(o);

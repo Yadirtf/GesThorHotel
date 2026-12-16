@@ -1,15 +1,18 @@
 import { useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
-import { Dialogo } from '@/compartido/ui/dialogo';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 
-import type { EnlaceInvitacion, InvitacionPendiente } from '../dominio/equipo';
+import type { InvitacionPendiente } from '../dominio/equipo';
 import { AvisoErrorEquipo } from './aviso-error-equipo';
 import { useCasosEquipo } from './contexto-equipo';
-import { DialogoConfirmar } from './dialogo-confirmar';
-import { EnlaceCreado } from './enlace-creado';
+import {
+  DialogoAnular,
+  DialogoEnlaceNuevo,
+  DialogoRegenerar,
+  type EnlaceNuevo,
+} from './dialogos-invitacion';
 import { fechaCorta, textoRoles } from './textos-equipo';
 import { useAccionEquipo } from './use-equipo';
 
@@ -17,68 +20,6 @@ export interface PropiedadesListaInvitaciones {
   readonly sedeId: string;
   readonly invitaciones: readonly InvitacionPendiente[];
   readonly nombres: ReadonlyMap<string, string>;
-}
-
-interface EnlaceNuevo {
-  readonly nombre: string;
-  readonly enlace: EnlaceInvitacion;
-}
-
-function DialogoEnlaceNuevo({
-  nuevo,
-  alCerrar,
-}: {
-  readonly nuevo: EnlaceNuevo | null;
-  readonly alCerrar: () => void;
-}) {
-  return (
-    <Dialogo
-      abierto={nuevo !== null}
-      alCerrar={alCerrar}
-      titulo={nuevo ? `Enlace nuevo para ${nuevo.nombre}` : ''}
-      descripcion="El enlace anterior ya no sirve. Envía este."
-    >
-      {nuevo ? <EnlaceCreado nombre={nuevo.nombre} enlace={nuevo.enlace} /> : null}
-    </Dialogo>
-  );
-}
-
-/** Confirma antes de anular; si la API lo rechaza (ya la aceptaron), lo dice dentro del diálogo. */
-function DialogoAnular({
-  sedeId,
-  invitacion,
-  alCerrar,
-}: {
-  readonly sedeId: string;
-  readonly invitacion: InvitacionPendiente | null;
-  readonly alCerrar: () => void;
-}) {
-  const casos = useCasosEquipo();
-  const anular = useAccionEquipo(sedeId, casos.anular);
-  return (
-    <DialogoConfirmar
-      confirmacion={
-        invitacion && {
-          titulo: `¿Anular la invitación de ${invitacion.nombre}?`,
-          descripcion: 'Su enlace dejará de servir. Si luego la necesitas, invítala de nuevo.',
-          boton: 'Anular invitación',
-          variante: 'peligro',
-        }
-      }
-      cargando={anular.isPending}
-      alCancelar={alCerrar}
-      alConfirmar={() => {
-        if (!invitacion) return;
-        anular.mutate(invitacion.invitacionId, {
-          onSuccess: (r) => {
-            if (r.ok) alCerrar();
-          },
-        });
-      }}
-    >
-      {anular.data?.ok === false ? <AvisoErrorEquipo error={anular.data.error} /> : null}
-    </DialogoConfirmar>
-  );
 }
 
 interface PropiedadesFichaInvitacion {
@@ -103,7 +44,9 @@ function FichaInvitacion({
       detalles={[
         `Usuario: ${inv.usuario}`,
         textoRoles(inv.roles, nombres).join(', '),
-        inv.vencida ? 'El enlace ya no sirve' : `Vence el ${fechaCorta(inv.venceEn)}`,
+        <span key="vence" className="tabular-nums">
+          {inv.vencida ? 'Venció' : 'Vence'} el {fechaCorta(inv.venceEn)}
+        </span>,
       ]}
       accion={
         <>
@@ -123,30 +66,42 @@ function FichaInvitacion({
   );
 }
 
+/** Pide un enlace nuevo y lo guarda para mostrarlo en su diálogo. */
+function useGenerarEnlace(sedeId: string) {
+  const casos = useCasosEquipo();
+  const reenviar = useAccionEquipo(sedeId, casos.reenviar);
+  const [nuevo, setNuevo] = useState<EnlaceNuevo | null>(null);
+  const generar = (inv: InvitacionPendiente, alTerminar: () => void) => {
+    reenviar.mutate(inv.invitacionId, {
+      onSuccess: (r) => {
+        if (r.ok) setNuevo({ nombre: inv.nombre, enlace: r.valor });
+      },
+      onSettled: alTerminar,
+    });
+  };
+  return { reenviar, nuevo, setNuevo, generar };
+}
+
 /**
  * Invitaciones que aún nadie aceptó. El enlace no se puede volver a mostrar (solo se guarda su huella): por
  * eso la acción es «Generar enlace nuevo», que invalida el anterior.
  */
 export function ListaInvitaciones({ sedeId, invitaciones, nombres }: PropiedadesListaInvitaciones) {
-  const casos = useCasosEquipo();
-  const reenviar = useAccionEquipo(sedeId, casos.reenviar);
-  const [nuevo, setNuevo] = useState<EnlaceNuevo | null>(null);
+  const { reenviar, nuevo, setNuevo, generar: generarEnlace } = useGenerarEnlace(sedeId);
   const [porAnular, setPorAnular] = useState<InvitacionPendiente | null>(null);
+  const [porRegenerar, setPorRegenerar] = useState<InvitacionPendiente | null>(null);
   const fallo = reenviar.data?.ok === false ? reenviar.data.error : null;
   const generar = (inv: InvitacionPendiente) => {
-    reenviar.mutate(inv.invitacionId, {
-      onSuccess: (r) => {
-        if (r.ok) setNuevo({ nombre: inv.nombre, enlace: r.valor });
-      },
+    generarEnlace(inv, () => {
+      setPorRegenerar(null);
     });
   };
-
   return (
     <section aria-labelledby="titulo-pendientes" className="space-y-3">
       <h2 id="titulo-pendientes" className="font-titulo text-subtitulo font-semibold">
         Invitaciones pendientes ({invitaciones.length})
       </h2>
-      {fallo ? <AvisoErrorEquipo error={fallo} /> : null}
+      {fallo ? <AvisoErrorEquipo error={fallo} sobre="invitacion" /> : null}
       <ListaFichas etiqueta="Invitaciones pendientes">
         {invitaciones.map((inv) => (
           <FichaInvitacion
@@ -154,8 +109,10 @@ export function ListaInvitaciones({ sedeId, invitaciones, nombres }: Propiedades
             invitacion={inv}
             nombres={nombres}
             generando={reenviar.isPending && reenviar.variables === inv.invitacionId}
+            // Si el enlace aún sirve, la persona quizá ya lo tiene: un toque por error no debe dañarlo.
             alGenerar={() => {
-              generar(inv);
+              if (inv.vencida) generar(inv);
+              else setPorRegenerar(inv);
             }}
             alAnular={() => {
               setPorAnular(inv);
@@ -168,6 +125,14 @@ export function ListaInvitaciones({ sedeId, invitaciones, nombres }: Propiedades
         alCerrar={() => {
           setNuevo(null);
         }}
+      />
+      <DialogoRegenerar
+        invitacion={porRegenerar}
+        cargando={reenviar.isPending}
+        alCancelar={() => {
+          setPorRegenerar(null);
+        }}
+        alConfirmar={generar}
       />
       <DialogoAnular
         sedeId={sedeId}

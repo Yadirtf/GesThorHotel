@@ -34,6 +34,8 @@ export function useAccionEquipo<E, T>(
   const consultas = useQueryClient();
   return useMutation({
     mutationFn: accion,
+    // Un enlace de invitación trae su token: no se guarda en el caché cuando la pantalla se cierra.
+    gcTime: 0,
     onSuccess: async (resultado) => {
       if (resultado.ok) await consultas.invalidateQueries({ queryKey: claveEquipo(sedeId) });
     },

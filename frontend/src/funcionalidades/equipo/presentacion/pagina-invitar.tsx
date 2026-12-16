@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 
 import { rolesAsignables } from '@/compartido/dominio/roles';
 import { Boton } from '@/compartido/ui/boton';
@@ -23,7 +23,8 @@ export interface PropiedadesPaginaInvitar {
  * persona elige su contraseña.
  */
 export function PaginaInvitar({ acceso, enlaceEquipo }: PropiedadesPaginaInvitar) {
-  const formulario = useFormularioInvitar(acceso);
+  const refFormulario = useRef<HTMLFormElement>(null);
+  const formulario = useFormularioInvitar(acceso, refFormulario);
   const { campos } = formulario;
   if (formulario.creada) {
     return (
@@ -35,11 +36,11 @@ export function PaginaInvitar({ acceso, enlaceEquipo }: PropiedadesPaginaInvitar
       <EncabezadoPagina
         antetitulo="Equipo"
         titulo="Invitar a alguien"
-        descripcion="No necesita correo: le llegará un enlace para crear su contraseña."
+        descripcion="No necesita correo: le llegará un enlace para crear su contraseña. Los dos datos son obligatorios."
       />
       {formulario.fallo ? <AvisoErrorEquipo error={formulario.fallo} /> : null}
       <Tarjeta aria-label="Datos de la invitación">
-        <form noValidate onSubmit={formulario.enviar} className="space-y-6">
+        <form ref={refFormulario} noValidate onSubmit={formulario.enviar} className="space-y-6">
           <Campo
             etiqueta="Nombre y apellido"
             autoComplete="off"
@@ -87,7 +88,7 @@ function Creada({
       <Tarjeta aria-label="Enlace de invitación">
         <EnlaceCreado nombre={creada.nombre} enlace={creada.enlace} />
       </Tarjeta>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
         {enlaceEquipo}
         <Boton variante="fantasma" onClick={alOtra}>
           Invitar a otra persona

@@ -16,11 +16,19 @@ const esquemaVista = z.object({
 });
 const esquemaAceptada = z.object({ usuario: z.string().nullable() });
 
+/** Rutas públicas: si quien abre el enlace tiene otra sesión abierta, su token no viaja aquí. */
+const PUBLICA = { publica: true } as const;
+
 /** El token viaja en el cuerpo de un POST, nunca en la URL de la API: no queda en registros ni proxies. */
 export function crearServicioInvitacionHttp(cliente: ClienteHttp): ServicioInvitacion {
   return {
     async consultar(token) {
-      const r = await cliente.enviar('/api/v1/invitaciones/consultar', { token }, esquemaVista);
+      const r = await cliente.enviar(
+        '/api/v1/invitaciones/consultar',
+        { token },
+        esquemaVista,
+        PUBLICA,
+      );
       return r.ok
         ? exito({ ...r.valor, venceEn: new Date(r.valor.venceEn) })
         : fallo(traducirErrorInvitacion(r.error));
@@ -30,6 +38,7 @@ export function crearServicioInvitacionHttp(cliente: ClienteHttp): ServicioInvit
         '/api/v1/invitaciones/aceptar',
         { ...aceptacion },
         esquemaAceptada,
+        PUBLICA,
       );
       return r.ok ? exito(r.valor.usuario) : fallo(traducirErrorInvitacion(r.error));
     },

@@ -87,6 +87,31 @@ describe('cliente HTTP: PUT, parámetros en POST y sede activa', () => {
     expect(cabeceras(fetchSimulado.mock.calls[1])).not.toHaveProperty('X-Gesthor-Csrf');
   });
 
+  it('una ruta pública no lleva el token ni la sede aunque haya sesión', async () => {
+    const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(respuesta({ usuario: null }));
+    const cliente = crearClienteHttp({
+      urlBase: URL_BASE,
+      fetch: fetchSimulado,
+      tokenAcceso: () => 'token',
+      sedeActiva: () => 'sede-1',
+    });
+    await cliente.enviar(
+      '/api/v1/invitaciones/consultar',
+      { token: 'x' },
+      z.object({
+        empresa: z.string(),
+        nombre: z.string(),
+        usuario: z.string(),
+        venceEn: z.string(),
+        roles: z.array(z.object({ sede: z.string(), rol: z.string() })),
+      }),
+      { publica: true },
+    );
+    const enviadas = cabeceras(fetchSimulado.mock.calls[0]);
+    expect(enviadas).not.toHaveProperty('Authorization');
+    expect(enviadas).not.toHaveProperty('X-Gesthor-Sede');
+  });
+
   it('sin sesión no manda la sede aunque haya una elegida', async () => {
     const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(respuesta({ estado: 'ok' }));
     const cliente = crearClienteHttp({

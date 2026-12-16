@@ -37,11 +37,11 @@ export function Dialogo({
       aria-labelledby={idTitulo}
       aria-describedby={descripcion ? idDescripcion : undefined}
       onClose={alCerrarNativo}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl border border-borde bg-superficie p-6 text-texto shadow-xl"
+      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-panel border border-borde bg-superficie p-6 text-texto shadow-flotante"
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
-          <h2 id={idTitulo} className="text-xl font-bold">
+          <h2 id={idTitulo} className="font-titulo text-subtitulo font-semibold">
             {titulo}
           </h2>
           <Boton

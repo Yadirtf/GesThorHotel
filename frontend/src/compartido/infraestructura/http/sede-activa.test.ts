@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { crearAlmacenSedeActiva } from './sede-activa';
 
-const EMPRESA = 'e1';
+const MIEMBRO = 'm1';
 const SEDE = '3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10';
 
 function almacenFalso(): Storage {
@@ -30,19 +30,21 @@ describe('almacén de la sede activa', () => {
     const almacen = almacenFalso();
     const sede = crearAlmacenSedeActiva(almacen);
     expect(sede.leer()).toBeNull();
-    sede.fijar(EMPRESA, SEDE);
+    sede.fijar(MIEMBRO, SEDE);
     expect(sede.leer()).toBe(SEDE);
-    expect(crearAlmacenSedeActiva(almacen).guardada(EMPRESA)).toBe(SEDE);
+    expect(sede.activaDe(MIEMBRO)).toBe(SEDE);
+    expect(sede.activaDe('otra persona')).toBeNull();
+    expect(crearAlmacenSedeActiva(almacen).guardada(MIEMBRO)).toBe(SEDE);
     expect(sede.guardada('otra')).toBeNull();
-    sede.fijar(EMPRESA, null);
+    sede.fijar(MIEMBRO, null);
     expect(sede.leer()).toBeNull();
-    expect(sede.guardada(EMPRESA)).toBeNull();
+    expect(sede.guardada(MIEMBRO)).toBeNull();
   });
 
   it('ignora lo guardado que no tiene forma de id', () => {
     const almacen = almacenFalso();
-    almacen.setItem(`gesthor.sede.${EMPRESA}`, '<script>');
-    expect(crearAlmacenSedeActiva(almacen).guardada(EMPRESA)).toBeNull();
+    almacen.setItem(`gesthor.sede.${MIEMBRO}`, '<script>');
+    expect(crearAlmacenSedeActiva(almacen).guardada(MIEMBRO)).toBeNull();
   });
 
   it('sigue en memoria si localStorage no está o lanza', () => {
@@ -54,11 +56,11 @@ describe('almacén de la sede activa', () => {
       throw new Error('privado');
     };
     const sede = crearAlmacenSedeActiva(roto);
-    sede.fijar(EMPRESA, SEDE);
+    sede.fijar(MIEMBRO, SEDE);
     expect(sede.leer()).toBe(SEDE);
-    expect(sede.guardada(EMPRESA)).toBeNull();
+    expect(sede.guardada(MIEMBRO)).toBeNull();
     const sinAlmacen = crearAlmacenSedeActiva(null);
-    sinAlmacen.fijar(EMPRESA, SEDE);
+    sinAlmacen.fijar(MIEMBRO, SEDE);
     expect(sinAlmacen.leer()).toBe(SEDE);
   });
 });

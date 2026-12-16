@@ -2,28 +2,12 @@ import { useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton, clasesBaseBoton, estilosVarianteBoton } from '@/compartido/ui/boton';
-import { cn } from '@/compartido/ui/cn';
 import { Campo } from '@/compartido/ui/campo';
+import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
 
 import type { EnlaceInvitacion } from '../dominio/equipo';
 import { fechaConHora } from './textos-equipo';
-
-/** Copia al portapapeles y recuerda si se pudo: sin permiso, se muestra el enlace para copiarlo a mano. */
-function useCopiar(texto: string): readonly ['si' | 'no' | null, () => void] {
-  const [copiado, setCopiado] = useState<'si' | 'no' | null>(null);
-  const copiar = () => {
-    void navigator.clipboard.writeText(texto).then(
-      () => {
-        setCopiado('si');
-      },
-      () => {
-        setCopiado('no');
-      },
-    );
-  };
-  return [copiado, copiar];
-}
 
 /** El token va en el fragmento (#): el navegador no lo manda al servidor ni queda en registros (ADR-0013). */
 export function enlaceDeInvitacion(origen: string, token: string): string {
@@ -38,6 +22,58 @@ export function mensajeWhatsApp(nombre: string, enlace: EnlaceInvitacion, url: s
     `Abre este enlace para crear tu contraseña (sirve una sola vez y vence el ${fechaConHora(enlace.venceEn)}):`,
     url,
   ].join('\n');
+}
+
+/** Copia al portapapeles y recuerda si se pudo: sin permiso o sin portapapeles, se muestra para copiar a mano. */
+function useCopiar(texto: string): readonly ['si' | 'no' | null, () => void] {
+  const [copiado, setCopiado] = useState<'si' | 'no' | null>(null);
+  const copiar = () => {
+    // En http o en navegadores viejos no hay portapapeles: el campo de respaldo aparece igual.
+    if (typeof navigator.clipboard === 'undefined') {
+      setCopiado('no');
+      return;
+    }
+    navigator.clipboard.writeText(texto).then(
+      () => {
+        setCopiado('si');
+      },
+      () => {
+        setCopiado('no');
+      },
+    );
+  };
+  return [copiado, copiar];
+}
+
+/**
+ * Enviar el mensaje. En el celular abre el menú de compartir del sistema (ahí está WhatsApp) sin pasar el
+ * enlace por una dirección web: así no queda en el historial del navegador de quien invita. Donde no hay menú
+ * de compartir (escritorio), abre WhatsApp Web.
+ */
+function BotonEnviar({ mensaje }: { readonly mensaje: string }) {
+  if (typeof navigator.share === 'function') {
+    return (
+      <Boton
+        onClick={() => {
+          navigator.share({ text: mensaje }).catch(() => undefined);
+        }}
+      >
+        <Icono nombre="compartir" />
+        Enviar por WhatsApp
+      </Boton>
+    );
+  }
+  return (
+    <a
+      href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(clasesBaseBoton, estilosVarianteBoton.primario)}
+    >
+      <Icono nombre="compartir" />
+      Enviar por WhatsApp
+    </a>
+  );
 }
 
 export interface PropiedadesEnlaceCreado {
@@ -63,20 +99,12 @@ export function EnlaceCreado({
     <div className="space-y-5">
       <div className="rounded-tarjeta bg-superficie-alterna p-4">
         <p className="text-texto-suave">Su usuario para entrar</p>
-        <p className="font-mono text-subtitulo font-semibold break-all text-texto">
+        <p className="text-subtitulo font-semibold tracking-wide break-all text-texto">
           {enlace.usuario}
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(mensajeWhatsApp(nombre, enlace, url))}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(clasesBaseBoton, estilosVarianteBoton.primario)}
-        >
-          <Icono nombre="compartir" />
-          Enviar por WhatsApp
-        </a>
+        <BotonEnviar mensaje={mensajeWhatsApp(nombre, enlace, url)} />
         <Boton variante="secundario" onClick={copiar}>
           <Icono nombre={copiado === 'si' ? 'check' : 'copiar'} />
           {copiado === 'si' ? 'Enlace copiado' : 'Copiar enlace'}

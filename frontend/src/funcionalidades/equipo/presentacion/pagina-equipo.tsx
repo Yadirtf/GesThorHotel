@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { EsqueletoTexto } from '@/compartido/ui/esqueleto';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import type { Miembro } from '../dominio/equipo';
 import { AvisoErrorEquipo } from './aviso-error-equipo';
+import { CargandoFichas } from './cargando-fichas';
 import { gestorDe, nombresDeSedes } from './gestor';
 import { ListaInvitaciones } from './lista-invitaciones';
 import { ListaPersonas } from './lista-personas';
@@ -28,57 +28,56 @@ export function PaginaEquipo({ acceso, enlaceInvitar, enlaceMiembro }: Propiedad
   const gestiona = acceso.puede('equipo.gestionar');
   const miembros = useMiembros(sedeId);
   const pendientes = usePendientes(sedeId, gestiona);
-  const nombres = nombresDeSedes(acceso);
-
-  const encabezado = (
-    <EncabezadoPagina
-      antetitulo="Equipo"
-      titulo="Tu equipo"
-      descripcion="Quién entra a tu hotel y qué puede hacer en cada sede."
-      acciones={gestiona ? enlaceInvitar : undefined}
-    />
-  );
   const datos = miembros.data;
-  if (!datos)
-    return (
-      <>
-        {encabezado}
-        <EsqueletoTexto lineas={6} />
-      </>
-    );
-  if (!datos.ok) {
-    return (
-      <>
-        {encabezado}
-        <AvisoErrorEquipo error={datos.error} reintentar={() => void miembros.refetch()} />
-      </>
-    );
-  }
+  // Sin las invitaciones aún no se sabe si «trabaja solo»: se espera en vez de mostrarlo y quitarlo.
+  const listo = datos !== undefined && (!gestiona || pendientes.data !== undefined);
   const invitaciones = pendientes.data?.ok ? pendientes.data.valor : [];
-  const solo = datos.valor.length <= 1 && invitaciones.length === 0;
+  const solo = datos?.ok === true && datos.valor.length <= 1 && invitaciones.length === 0;
+
   return (
     <>
-      {encabezado}
-      {pendientes.data && !pendientes.data.ok ? (
-        <AvisoErrorEquipo error={pendientes.data.error} />
-      ) : null}
-      {invitaciones.length > 0 ? (
-        <ListaInvitaciones sedeId={sedeId} invitaciones={invitaciones} nombres={nombres} />
-      ) : null}
-      {solo && gestiona ? (
-        <EstadoVacio
-          icono="equipo"
-          titulo="Aún trabajas solo"
-          descripcion="Invita a recepción, ama de llaves o mantenimiento. No necesitan correo: les llega un enlace por WhatsApp."
-          accion={enlaceInvitar}
-        />
+      <EncabezadoPagina
+        antetitulo="Equipo"
+        titulo="Tu equipo"
+        descripcion="Quién entra a tu hotel y qué puede hacer en cada sede."
+        // Una sola acción principal: con la lista vacía, invitar va en el estado vacío.
+        acciones={gestiona && listo && !solo ? enlaceInvitar : undefined}
+      />
+      {!datos || !listo ? (
+        <CargandoFichas etiqueta="Cargando tu equipo" />
+      ) : !datos.ok ? (
+        <AvisoErrorEquipo error={datos.error} reintentar={() => void miembros.refetch()} />
       ) : (
-        <ListaPersonas
-          miembros={datos.valor}
-          gestor={gestorDe(acceso)}
-          nombres={nombres}
-          enlaceMiembro={enlaceMiembro}
-        />
+        <>
+          {pendientes.data?.ok === false ? (
+            <AvisoErrorEquipo
+              error={pendientes.data.error}
+              reintentar={() => void pendientes.refetch()}
+            />
+          ) : null}
+          {invitaciones.length > 0 ? (
+            <ListaInvitaciones
+              sedeId={sedeId}
+              invitaciones={invitaciones}
+              nombres={nombresDeSedes(acceso)}
+            />
+          ) : null}
+          {solo && gestiona ? (
+            <EstadoVacio
+              icono="equipo"
+              titulo="Aún trabajas solo"
+              descripcion="Invita a recepción, ama de llaves o mantenimiento. No necesitan correo: les llega un enlace por WhatsApp."
+              accion={enlaceInvitar}
+            />
+          ) : (
+            <ListaPersonas
+              miembros={datos.valor}
+              gestor={gestorDe(acceso)}
+              nombres={nombresDeSedes(acceso)}
+              enlaceMiembro={enlaceMiembro}
+            />
+          )}
+        </>
       )}
     </>
   );

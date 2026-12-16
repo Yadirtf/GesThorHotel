@@ -16,34 +16,43 @@ const ACCESO: MiAcceso = {
 };
 
 function preferencia(activa: string | null, guardada: string | null): PreferenciaSede {
-  return { leer: () => activa, guardada: () => guardada, fijar: vi.fn() };
+  return { activaDe: () => activa, guardada: () => guardada, fijar: vi.fn() };
 }
 
 describe('casos de acceso', () => {
   it('mantiene la sede de esta pestaña antes que la guardada por otra', async () => {
     const pref = preferencia('a', 'b');
     const casos = crearCasosAcceso({ consultar: () => Promise.resolve(exito(ACCESO)) }, pref);
-    expect(await casos.cargar('e')).toEqual(exito({ acceso: ACCESO, sedeActiva: 'a' }));
-    expect(pref.fijar).toHaveBeenCalledWith('e', 'a');
+    expect(await casos.cargar()).toEqual(exito({ acceso: ACCESO, sedeActiva: 'a' }));
+    expect(pref.fijar).toHaveBeenCalledWith('m', 'a');
   });
 
   it('sin activa válida usa la guardada; un fallo no toca la preferencia', async () => {
     const pref = preferencia('x', 'b');
     const bien = crearCasosAcceso({ consultar: () => Promise.resolve(exito(ACCESO)) }, pref);
-    expect(await bien.cargar('e')).toEqual(exito({ acceso: ACCESO, sedeActiva: 'b' }));
+    expect(await bien.cargar()).toEqual(exito({ acceso: ACCESO, sedeActiva: 'b' }));
     const mal = crearCasosAcceso(
       { consultar: () => Promise.resolve(fallo({ tipo: 'sin-conexion' as const })) },
       preferencia(null, null),
     );
-    expect(await mal.cargar('e')).toEqual(fallo({ tipo: 'sin-conexion' }));
+    expect(await mal.cargar()).toEqual(fallo({ tipo: 'sin-conexion' }));
+  });
+
+  it('sin ficha en el equipo no fija ni elige nada', async () => {
+    const pref = preferencia('a', 'a');
+    const sinFicha = { ...ACCESO, miembroId: null };
+    const casos = crearCasosAcceso({ consultar: () => Promise.resolve(exito(sinFicha)) }, pref);
+    expect(await casos.cargar()).toEqual(exito({ acceso: sinFicha, sedeActiva: null }));
+    expect(casos.elegir(sinFicha, 'a')).toBe(false);
+    expect(pref.fijar).not.toHaveBeenCalled();
   });
 
   it('solo deja elegir una de sus sedes', () => {
     const pref = preferencia(null, null);
     const casos = crearCasosAcceso({ consultar: vi.fn() }, pref);
-    expect(casos.elegir('e', ACCESO, 'z')).toBe(false);
+    expect(casos.elegir(ACCESO, 'z')).toBe(false);
     expect(pref.fijar).not.toHaveBeenCalled();
-    expect(casos.elegir('e', ACCESO, 'b')).toBe(true);
-    expect(pref.fijar).toHaveBeenCalledWith('e', 'b');
+    expect(casos.elegir(ACCESO, 'b')).toBe(true);
+    expect(pref.fijar).toHaveBeenCalledWith('m', 'b');
   });
 });

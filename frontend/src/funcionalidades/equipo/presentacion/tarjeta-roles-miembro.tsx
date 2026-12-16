@@ -53,8 +53,12 @@ export function TarjetaRolesMiembro({
   const resultado = guardar.data;
 
   return (
-    <Tarjeta aria-label="Rol en cada sede" className="space-y-5">
+    <Tarjeta aria-labelledby="titulo-roles" className="space-y-5">
+      <h2 id="titulo-roles" className="font-titulo text-subtitulo font-semibold">
+        Rol en cada sede
+      </h2>
       <EditorRolesSede
+        leyendaOculta
         sedes={sedes}
         roles={rolesAsignables(acceso.acceso.esDueno)}
         valores={valores}

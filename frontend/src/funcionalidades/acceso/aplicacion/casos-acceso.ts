@@ -10,9 +10,9 @@ export interface AccesoCargado {
 }
 
 export interface CasosAcceso {
-  readonly cargar: (empresaId: string) => Promise<Resultado<AccesoCargado, ErrorAcceso>>;
+  readonly cargar: () => Promise<Resultado<AccesoCargado, ErrorAcceso>>;
   /** Cambia de sede: vale desde la siguiente petición. Solo acepta una de sus sedes. */
-  readonly elegir: (empresaId: string, acceso: MiAcceso, sedeId: string) => boolean;
+  readonly elegir: (acceso: MiAcceso, sedeId: string) => boolean;
 }
 
 export function crearCasosAcceso(
@@ -20,21 +20,22 @@ export function crearCasosAcceso(
   preferencia: PreferenciaSede,
 ): CasosAcceso {
   return {
-    async cargar(empresaId) {
+    async cargar() {
       const respuesta = await servicio.consultar();
       if (!respuesta.ok) return respuesta;
+      const { miembroId, sedes } = respuesta.valor;
+      if (miembroId === null) return exito({ acceso: respuesta.valor, sedeActiva: null });
       // Al volver a consultar (foco, otra pestaña) se mantiene la sede en la que ya trabaja esta pestaña.
-      const { sedes } = respuesta.valor;
       const sedeActiva =
-        sedeInicial(sedes, preferencia.leer()) ??
-        sedeInicial(sedes, preferencia.guardada(empresaId));
+        sedeInicial(sedes, preferencia.activaDe(miembroId)) ??
+        sedeInicial(sedes, preferencia.guardada(miembroId));
       // Se fija antes de devolver: las consultas que dependen de la sede salen ya con la cabecera correcta.
-      preferencia.fijar(empresaId, sedeActiva);
+      preferencia.fijar(miembroId, sedeActiva);
       return exito({ acceso: respuesta.valor, sedeActiva });
     },
-    elegir(empresaId, acceso, sedeId) {
-      if (!acceso.sedes.some((s) => s.sedeId === sedeId)) return false;
-      preferencia.fijar(empresaId, sedeId);
+    elegir(acceso, sedeId) {
+      if (acceso.miembroId === null || !acceso.sedes.some((s) => s.sedeId === sedeId)) return false;
+      preferencia.fijar(acceso.miembroId, sedeId);
       return true;
     },
   };

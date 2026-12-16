@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState, type SyntheticEvent } from 'react';
+import { useRef, useState, type SyntheticEvent } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
@@ -9,6 +9,7 @@ import { exito } from '@gesthor/dominio';
 
 import type { VistaInvitacion } from '../dominio/invitacion';
 import { useCasosInvitacion } from './contexto-invitacion';
+import { enfocarPrimerError } from './enfocar-error';
 import { AvisoErrorInvitacion } from './aviso-error-invitacion';
 
 export interface PropiedadesFormularioCuentaNueva {
@@ -44,6 +45,13 @@ function useCrearCuenta(
   });
 }
 
+/** Para que el gestor de contraseñas guarde el usuario junto a la contraseña nueva. */
+function UsuarioOculto({ usuario }: { readonly usuario: string }) {
+  return (
+    <input type="text" name="username" autoComplete="username" value={usuario} readOnly hidden />
+  );
+}
+
 /**
  * Dos campos y un botón: su nombre (ya escrito por quien invitó) y la contraseña que elige. Al crearla entra
  * de una vez: pedirle que escriba de nuevo lo que acaba de escribir es fricción sin seguridad.
@@ -60,23 +68,20 @@ export function FormularioCuentaNueva({
   const error = crear.data?.ok === false ? crear.data.error : null;
   const errorDe = (campo: 'nombre' | 'contrasena') =>
     error?.tipo === 'datos' && error.campo === campo ? error.mensaje : undefined;
+  const formulario = useRef<HTMLFormElement>(null);
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    crear.mutate();
+    crear.mutate(undefined, {
+      onSuccess: () => {
+        enfocarPrimerError(formulario.current);
+      },
+    });
   };
 
   return (
-    <form noValidate onSubmit={enviar} className="space-y-5">
+    <form ref={formulario} noValidate onSubmit={enviar} className="space-y-5">
       <AvisoErrorInvitacion error={error} />
-      {/* Para que el gestor de contraseñas guarde el usuario junto a la contraseña nueva. */}
-      <input
-        type="text"
-        name="username"
-        autoComplete="username"
-        value={vista.usuario}
-        readOnly
-        hidden
-      />
+      <UsuarioOculto usuario={vista.usuario} />
       <Campo
         etiqueta="Tu nombre y apellido"
         autoComplete="name"
@@ -87,6 +92,7 @@ export function FormularioCuentaNueva({
         aria-required
         onChange={(evento) => {
           setNombre(evento.target.value);
+          if (errorDe('nombre')) crear.reset();
         }}
       />
       <CampoContrasena
@@ -98,6 +104,7 @@ export function FormularioCuentaNueva({
         aria-required
         onChange={(evento) => {
           setContrasena(evento.target.value);
+          if (errorDe('contrasena')) crear.reset();
         }}
       />
       <Boton type="submit" className="w-full" cargando={crear.isPending}>

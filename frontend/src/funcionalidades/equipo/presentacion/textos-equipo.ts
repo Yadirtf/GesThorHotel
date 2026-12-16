@@ -31,7 +31,10 @@ export function textoRoles(
 }
 
 /** Qué decir cuando algo del equipo no salió. Nunca un código ni un «error 403». */
-export function mensajeErrorEquipo(error: ErrorEquipo): { titulo: string; detalle: string } {
+export function mensajeErrorEquipo(
+  error: ErrorEquipo,
+  sobre: 'persona' | 'invitacion' = 'persona',
+): { titulo: string; detalle: string } {
   switch (error.tipo) {
     case 'sin-permiso':
       return {
@@ -44,6 +47,12 @@ export function mensajeErrorEquipo(error: ErrorEquipo): { titulo: string; detall
         detalle: 'Entras a varias sedes: elige una arriba y vuelve a intentarlo.',
       };
     case 'no-encontrado':
+      if (sobre === 'invitacion') {
+        return {
+          titulo: 'Esa invitación ya no está pendiente',
+          detalle: 'Puede que la hayan aceptado o anulado hace un momento.',
+        };
+      }
       return {
         titulo: 'Ya no está en tu equipo',
         detalle: 'Puede que alguien la haya quitado hace un momento. Vuelve a la lista del equipo.',

@@ -51,10 +51,16 @@ type ParametrosRuta<P extends Rutas, R extends RutaDe<P, M>, M extends MetodoMut
 
 /**
  * Opciones de un envío: `parametros` obligatorios si la ruta los tiene (`/equipo/{miembroId}/roles`) y
- * prohibidos si no. `conCookie` solo para las rutas de sesión que la piden.
+ * prohibidos si no. `conCookie` solo para las rutas de sesión que la piden; `publica` para las rutas sin
+ * sesión (p. ej. la invitación): no llevan el token ni la sede aunque haya una sesión abierta.
  */
 export type OpcionesEnvioDe<P extends Rutas, R extends RutaDe<P, M>, M extends MetodoMutacion> = [
   ParametrosRuta<P, R, M>,
 ] extends [never]
-  ? [opciones?: { readonly conCookie?: boolean }]
-  : [opciones: { readonly parametros: ParametrosRuta<P, R, M>; readonly conCookie?: boolean }];
+  ? [opciones?: ExtrasEnvio]
+  : [opciones: { readonly parametros: ParametrosRuta<P, R, M> } & ExtrasEnvio];
+
+interface ExtrasEnvio {
+  readonly conCookie?: boolean;
+  readonly publica?: boolean;
+}

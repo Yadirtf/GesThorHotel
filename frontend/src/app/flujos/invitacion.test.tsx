@@ -81,26 +81,43 @@ describe('Aceptar una invitación', () => {
     ).toBeInTheDocument();
   });
 
-  it('con una cuenta que ya tiene: credenciales malas avisan; al unirse lleva a entrar', async () => {
+  it('con una cuenta que ya tiene: pide los datos, avisa si no coinciden y al unirse entra', async () => {
     let intentos = 0;
-    renderizarApp('/invitacion', {
+    const { de } = renderizarApp('/invitacion', {
       ...API,
       'POST /api/v1/invitaciones/aceptar': () =>
         ++intentos === 1 ? error(401, 'sesion.credenciales_invalidas') : exito({ usuario: null }),
     });
     const usuario = userEvent.setup();
     await usuario.click(await screen.findByRole('button', { name: 'Únete con tu cuenta' }));
+    expect(screen.queryByText('rosa.centro')).not.toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Unirme a Hotel Las Brisas' }));
+    expect(screen.getByText('Escribe tu correo o tu usuario')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: /Correo o usuario/ })).toHaveFocus();
+    });
     await usuario.type(screen.getByRole('textbox', { name: /Correo o usuario/ }), 'rosa@correo.co');
     await usuario.type(screen.getByLabelText(/^Contraseña/), 'mala');
     await usuario.click(screen.getByRole('button', { name: 'Unirme a Hotel Las Brisas' }));
     expect(await screen.findByText('El usuario o la contraseña no coinciden')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Contraseña/)).toHaveValue('');
     await usuario.type(screen.getByLabelText(/^Contraseña/), 'la buena');
     await usuario.click(screen.getByRole('button', { name: 'Unirme a Hotel Las Brisas' }));
+    expect(await screen.findByRole('heading', { name: 'Hola, Rosa Díaz' })).toBeInTheDocument();
+    expect(de('POST /api/v1/sesion')[0]?.cuerpo).toMatchObject({ identificador: 'rosa@correo.co' });
+  });
+
+  it('si no puede entrar sola tras crear la cuenta, lleva a entrar con su usuario escrito', async () => {
+    renderizarApp('/invitacion', {
+      ...API,
+      'POST /api/v1/sesion': () => error(503, 'sesion.no_configurada'),
+    });
+    const usuario = userEvent.setup();
+    await usuario.type(await screen.findByLabelText(/Crea tu contraseña/), 'una frase bien larga');
+    await usuario.click(screen.getByRole('button', { name: 'Crear mi cuenta y entrar' }));
     expect(await screen.findByRole('heading', { name: 'Entra a tu hotel' })).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByRole('textbox', { name: /Correo o usuario/ })).toHaveValue(
-        'rosa@correo.co',
-      );
+      expect(screen.getByRole('textbox', { name: /Correo o usuario/ })).toHaveValue('rosa.centro');
     });
   });
 });

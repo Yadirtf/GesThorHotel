@@ -26,7 +26,9 @@ export type EstadoAcceso =
       readonly puede: (permiso: Permiso) => boolean;
     };
 
-export const claveAcceso = (empresaId: string) => ['acceso', empresaId] as const;
+/** Por persona y empresa: el caché nunca le da a quien entra el acceso de quien salió. */
+export const claveAcceso = (empresaId: string, quien: string) =>
+  ['acceso', empresaId, quien] as const;
 
 /** A qué sedes entra quien tiene la sesión y en cuál trabaja ahora. Una sola consulta para toda la app. */
 export function useAcceso(): EstadoAcceso {
@@ -34,21 +36,22 @@ export function useAcceso(): EstadoAcceso {
   const casos = useCasosAcceso();
   const consultas = useQueryClient();
   const empresaId = sesion.estado === 'activa' ? sesion.perfil.empresaId : '';
+  const quien = sesion.estado === 'activa' ? sesion.perfil.correo : '';
   const consulta = useQuery({
-    queryKey: claveAcceso(empresaId),
-    queryFn: () => casos.cargar(empresaId),
+    queryKey: claveAcceso(empresaId, quien),
+    queryFn: () => casos.cargar(),
     enabled: empresaId !== '',
   });
   const datos = consulta.data;
   const elegir = useCallback(
     (sedeId: string) => {
-      if (!datos?.ok || !casos.elegir(empresaId, datos.valor.acceso, sedeId)) return;
+      if (!datos?.ok || !casos.elegir(datos.valor.acceso, sedeId)) return;
       consultas.setQueryData<Resultado<AccesoCargado, ErrorAcceso>>(
-        claveAcceso(empresaId),
+        claveAcceso(empresaId, quien),
         exito({ ...datos.valor, sedeActiva: sedeId }),
       );
     },
-    [casos, consultas, datos, empresaId],
+    [casos, consultas, datos, empresaId, quien],
   );
 
   if (sesion.estado === 'comprobando') return { estado: 'cargando' };

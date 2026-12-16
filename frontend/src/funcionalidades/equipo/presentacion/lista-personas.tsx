@@ -52,7 +52,9 @@ export function ListaPersonas({
               <>
                 {m.esDueno ? <InsigniaEstado tono="exito">Dueño</InsigniaEstado> : null}
                 {m.miembroId === gestor.miembroId ? (
-                  <InsigniaEstado tono="neutro">Tú</InsigniaEstado>
+                  <InsigniaEstado tono="neutro" icono="usuario">
+                    Tú
+                  </InsigniaEstado>
                 ) : null}
                 {m.estado === 'inactivo' ? (
                   <InsigniaEstado tono="advertencia">Dado de baja</InsigniaEstado>
