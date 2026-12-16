@@ -10,9 +10,9 @@ export interface AccesoCargado {
 }
 
 export interface CasosAcceso {
-  cargar(empresaId: string): Promise<Resultado<AccesoCargado, ErrorAcceso>>;
+  readonly cargar: (empresaId: string) => Promise<Resultado<AccesoCargado, ErrorAcceso>>;
   /** Cambia de sede: vale desde la siguiente petición. Solo acepta una de sus sedes. */
-  elegir(empresaId: string, acceso: MiAcceso, sedeId: string): boolean;
+  readonly elegir: (empresaId: string, acceso: MiAcceso, sedeId: string) => boolean;
 }
 
 export function crearCasosAcceso(

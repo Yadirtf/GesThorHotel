@@ -1,0 +1,89 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryHistory } from '@tanstack/react-router';
+import { render } from '@testing-library/react';
+
+import { componerProveedores } from '@/app/composicion/componer-proveedores';
+import { funcionalidadesRegistradas } from '@/app/composicion/funcionalidades-registradas';
+import { crearEnrutador, ProveedorEnrutador } from '@/app/enrutador/enrutador';
+import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
+import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
+import { crearAlmacenSedeActiva } from '@/compartido/infraestructura/http/sede-activa';
+import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
+import { exito, fallo, type Resultado } from '@gesthor/dominio';
+
+/** Una llamada que la app hizo a la API falsa, con la sede que llevaba. */
+export interface Llamada {
+  readonly clave: string;
+  readonly cuerpo: unknown;
+  readonly parametros: Readonly<Record<string, string>> | undefined;
+  readonly sede: string | null;
+}
+
+type Respuesta = Resultado<unknown, ErrorHttp>;
+/** Responde a «MÉTODO /ruta/{param}» según el cuerpo y los parámetros. */
+export type Manejadores = Record<
+  string,
+  (cuerpo: unknown, parametros: Readonly<Record<string, string>> | undefined) => Respuesta
+>;
+
+export const error = (estado: number, codigo?: string, mensaje = 'Mensaje de la API'): Respuesta =>
+  fallo({ tipo: 'respuesta', estado, cuerpo: { estado, mensaje, ...(codigo ? { codigo } : {}) } });
+
+export const PERFIL = { nombre: 'Ana Gómez', correo: 'ana@hotel.co', empresaId: 'e1' };
+
+/** La sesión se recupera sola con la cookie, como al abrir la app con una sesión viva. */
+export const CON_SESION: Manejadores = {
+  'POST /api/v1/sesion/renovar': () =>
+    exito({ tokenAcceso: 't', venceEn: new Date(Date.now() + 600_000).toISOString() }),
+  'GET /api/v1/sesion/yo': () => exito(PERFIL),
+};
+
+export const SIN_SESION: Manejadores = {
+  'POST /api/v1/sesion/renovar': () => error(401, 'sesion.invalida'),
+};
+
+/**
+ * Solo para pruebas (src/app/flujos/*.test.tsx); nada de la app lo importa.
+ * La app entera (rutas y funcionalidades reales) sobre una API falsa: prueba los flujos como los vive la
+ * persona, sin red. Lo que no tiene manejador responde 404.
+ */
+export function renderizarApp(ruta: string, manejadores: Manejadores, estado?: object) {
+  const llamadas: Llamada[] = [];
+  globalThis.localStorage.clear();
+  const sedeActiva = crearAlmacenSedeActiva();
+  const responder = (metodo: string, ruta: string, cuerpo: unknown, opciones: unknown) => {
+    const parametros = (opciones as { parametros?: Record<string, string> } | undefined)
+      ?.parametros;
+    const clave = `${metodo} ${ruta}`;
+    llamadas.push({ clave, cuerpo, parametros, sede: sedeActiva.leer() });
+    const manejador = manejadores[clave];
+    return Promise.resolve(manejador ? manejador(cuerpo, parametros) : error(404));
+  };
+  const clienteHttp = {
+    obtener: (r: string, _e: unknown, opciones?: unknown) =>
+      responder('GET', r, undefined, opciones),
+    enviar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
+      responder('POST', r, c, opciones),
+    reemplazar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
+      responder('PUT', r, c, opciones),
+  } as unknown as ClienteHttp;
+  const historial = createMemoryHistory({ initialEntries: ['/'] });
+  historial.replace(ruta, estado);
+  const enrutador = crearEnrutador(historial);
+  const Proveedores = componerProveedores(funcionalidadesRegistradas, {
+    clienteHttp,
+    tokenAcceso: crearAlmacenTokenAcceso(),
+    sedeActiva,
+    retoHumano: null,
+  });
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <Proveedores>
+        <ProveedorEnrutador enrutador={enrutador} />
+      </Proveedores>
+    </QueryClientProvider>,
+  );
+  return { llamadas, enrutador, de: (clave: string) => llamadas.filter((l) => l.clave === clave) };
+}

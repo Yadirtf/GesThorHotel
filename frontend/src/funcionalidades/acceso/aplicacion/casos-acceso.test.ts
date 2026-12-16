@@ -1,0 +1,49 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { exito, fallo } from '@gesthor/dominio';
+
+import type { MiAcceso } from '../dominio/acceso';
+import { crearCasosAcceso } from './casos-acceso';
+import type { PreferenciaSede } from './puertos/servicio-acceso';
+
+const ACCESO: MiAcceso = {
+  miembroId: 'm',
+  esDueno: false,
+  sedes: [
+    { sedeId: 'a', nombre: 'A', rol: 'administrador', permisos: [] },
+    { sedeId: 'b', nombre: 'B', rol: 'recepcion', permisos: [] },
+  ],
+};
+
+function preferencia(activa: string | null, guardada: string | null): PreferenciaSede {
+  return { leer: () => activa, guardada: () => guardada, fijar: vi.fn() };
+}
+
+describe('casos de acceso', () => {
+  it('mantiene la sede de esta pestaña antes que la guardada por otra', async () => {
+    const pref = preferencia('a', 'b');
+    const casos = crearCasosAcceso({ consultar: () => Promise.resolve(exito(ACCESO)) }, pref);
+    expect(await casos.cargar('e')).toEqual(exito({ acceso: ACCESO, sedeActiva: 'a' }));
+    expect(pref.fijar).toHaveBeenCalledWith('e', 'a');
+  });
+
+  it('sin activa válida usa la guardada; un fallo no toca la preferencia', async () => {
+    const pref = preferencia('x', 'b');
+    const bien = crearCasosAcceso({ consultar: () => Promise.resolve(exito(ACCESO)) }, pref);
+    expect(await bien.cargar('e')).toEqual(exito({ acceso: ACCESO, sedeActiva: 'b' }));
+    const mal = crearCasosAcceso(
+      { consultar: () => Promise.resolve(fallo({ tipo: 'sin-conexion' as const })) },
+      preferencia(null, null),
+    );
+    expect(await mal.cargar('e')).toEqual(fallo({ tipo: 'sin-conexion' }));
+  });
+
+  it('solo deja elegir una de sus sedes', () => {
+    const pref = preferencia(null, null);
+    const casos = crearCasosAcceso({ consultar: vi.fn() }, pref);
+    expect(casos.elegir('e', ACCESO, 'z')).toBe(false);
+    expect(pref.fijar).not.toHaveBeenCalled();
+    expect(casos.elegir('e', ACCESO, 'b')).toBe(true);
+    expect(pref.fijar).toHaveBeenCalledWith('e', 'b');
+  });
+});

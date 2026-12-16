@@ -3,7 +3,7 @@ import type { Resultado } from '@gesthor/dominio';
 import type { ErrorAcceso, MiAcceso } from '../../dominio/acceso';
 
 export interface ServicioAcceso {
-  consultar(): Promise<Resultado<MiAcceso, ErrorAcceso>>;
+  readonly consultar: () => Promise<Resultado<MiAcceso, ErrorAcceso>>;
 }
 
 /**
@@ -11,7 +11,7 @@ export interface ServicioAcceso {
  * que eligió la última vez en este equipo para esa empresa, para no preguntarle cada mañana.
  */
 export interface PreferenciaSede {
-  leer(): string | null;
-  guardada(empresaId: string): string | null;
-  fijar(empresaId: string, sedeId: string | null): void;
+  readonly leer: () => string | null;
+  readonly guardada: (empresaId: string) => string | null;
+  readonly fijar: (empresaId: string, sedeId: string | null) => void;
 }
