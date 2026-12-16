@@ -100,6 +100,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cuenta/segundo-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GestionSegundoFactorController_estado_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cuenta/segundo-factor/codigos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GestionSegundoFactorController_regenerarCodigos_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cuenta/segundo-factor/cambio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GestionSegundoFactorController_iniciarCambio_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cuenta/segundo-factor/cambio/confirmar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GestionSegundoFactorController_confirmarCambio_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipo/{miembroId}/segundo-factor/restablecer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RestablecerSegundoFactorController_restablecer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitaciones/consultar": {
         parameters: {
             query?: never;
@@ -380,6 +460,23 @@ export interface components {
             venceEn: string;
             codigosRecuperacion: string[];
         };
+        EstadoSegundoFactor: {
+            activa: boolean;
+            /** Format: date-time */
+            activadaEn: string | null;
+            codigosRestantes: number;
+            exigida: boolean;
+        };
+        CodigosRecuperacionNuevos: {
+            codigosRecuperacion: string[];
+        };
+        CambioCelularIniciado: {
+            desafio: string;
+            /** Format: date-time */
+            venceEn: string;
+            secreto: string;
+            uri: string;
+        };
         VistaInvitacion: {
             empresa: string;
             nombre: string;
@@ -479,7 +576,7 @@ export interface components {
                 nombre: string;
                 /** @enum {string} */
                 rol: "administrador" | "recepcion" | "ama-de-llaves" | "mantenimiento" | "contador" | "dueno";
-                permisos: ("equipo.ver" | "equipo.gestionar")[];
+                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion")[];
             }[];
         };
     };
@@ -851,6 +948,344 @@ export interface operations {
             };
             /** @description Sin configurar */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GestionSegundoFactorController_estado_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mi verificación */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoSegundoFactor"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GestionSegundoFactorController_regenerarCodigos_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contrasena: string;
+                    codigo?: string;
+                    codigoRecuperacion?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Códigos nuevos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodigosRecuperacionNuevos"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description La contraseña o el código no coinciden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiados intentos: esperar */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GestionSegundoFactorController_iniciarCambio_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contrasena: string;
+                    codigo?: string;
+                    codigoRecuperacion?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Secreto del celular nuevo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CambioCelularIniciado"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description La contraseña o el código no coinciden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiados intentos: esperar */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GestionSegundoFactorController_confirmarCambio_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    desafio: string;
+                    codigo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Celular nuevo conectado; las demás sesiones, cerradas */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description El cambio venció o se agotaron los intentos */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description El código del celular nuevo no coincide */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    RestablecerSegundoFactorController_restablecer_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                miembroId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contrasena: string;
+                    codigo?: string;
+                    codigoRecuperacion?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Verificación restablecida; sus sesiones, cerradas */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /**
+             * @description La contraseña o el código no coinciden, o no es dueño
+             *
+             *     Su rol en esa sede no lo permite
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No está en el equipo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /**
+             * @description Es uno mismo, pertenece a otra empresa o no tiene verificación
+             *
+             *     Tiene varias sedes: debe elegir una
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiados intentos: esperar */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

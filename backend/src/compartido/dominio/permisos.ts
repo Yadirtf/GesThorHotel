@@ -17,7 +17,14 @@ export type RolSede = (typeof ROLES_SEDE)[number];
 /** Lo que vale en la sede activa: el rol de esa sede o, para el dueño, todo. */
 export type RolEfectivo = RolSede | 'dueno';
 
-export const PERMISOS = ['equipo.ver', 'equipo.gestionar'] as const;
+/**
+ * `equipo.restablecer_verificacion` (#176) no está en ninguna fila de la matriz: solo el dueño lo tiene.
+ */
+export const PERMISOS = [
+  'equipo.ver',
+  'equipo.gestionar',
+  'equipo.restablecer_verificacion',
+] as const;
 
 export type Permiso = (typeof PERMISOS)[number];
 

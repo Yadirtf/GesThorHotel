@@ -77,7 +77,15 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
         .filter(([, p]) => p === 'solo-sesion')
         .map(([r]) => r)
         .sort(),
-    ).toEqual(['mi-acceso#miAcceso', 'sesion#yo']);
+    ).toEqual([
+      // Gestionar la verificación propia (#176): lo que cambia algo pide contraseña y código otra vez.
+      'cuenta/segundo-factor#confirmarCambio',
+      'cuenta/segundo-factor#estado',
+      'cuenta/segundo-factor#iniciarCambio',
+      'cuenta/segundo-factor#regenerarCodigos',
+      'mi-acceso#miAcceso',
+      'sesion#yo',
+    ]);
     expect(
       [...rutas]
         .filter(([, p]) => p === 'publica')

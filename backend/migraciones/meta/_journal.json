@@ -92,6 +92,13 @@
       "when": 1797238308206,
       "tag": "0012_segundo_factor",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797238309206,
+      "tag": "0013_gestion_segundo_factor",
+      "breakpoints": true
     }
   ]
 }
