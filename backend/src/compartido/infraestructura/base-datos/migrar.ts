@@ -17,9 +17,14 @@ async function migrar(): Promise<void> {
   }
 }
 
+/** El mensaje de PostgreSQL viene en `cause`: sin él, el registro solo muestra la sentencia que falló. */
+const motivo = (error: unknown): string => {
+  if (!(error instanceof Error)) return 'desconocido';
+  const causa = error.cause instanceof Error ? ` (${error.cause.message})` : '';
+  return `${error.message}${causa}`;
+};
+
 migrar().catch((error: unknown) => {
-  process.stderr.write(
-    `Error al migrar: ${error instanceof Error ? error.message : 'desconocido'}\n`,
-  );
+  process.stderr.write(`Error al migrar: ${motivo(error)}\n`);
   process.exit(1);
 });

@@ -62,4 +62,19 @@ describe('contexto de las funciones de invitación', () => {
       sede: r.ajeno.sede,
     });
   });
+
+  it('purgar_invitaciones devuelve empresa, usuario y sede como estaban, aunque haya retirado', async () => {
+    const enlace = await p.invitar(hotel, 'Nora Contexto');
+    await p.vencer(enlace.invitacionId, '45 days');
+    const r = await contextoTras(
+      `SELECT plataforma.purgar_invitaciones(now() - interval '30 days', 1000) AS retiradas`,
+      [],
+    );
+    expect(Number((r.filas[0] as { retiradas: number }).retiradas)).toBeGreaterThanOrEqual(1);
+    expect(r.despues).toEqual({
+      empresa: r.ajeno.empresa,
+      usuario: r.ajeno.usuario,
+      sede: r.ajeno.sede,
+    });
+  });
 });

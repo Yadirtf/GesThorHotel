@@ -111,8 +111,8 @@ A.
   una persona. La función toma la invitación con `SKIP LOCKED` antes que su enlace (el mismo orden que anular,
   reenviar y aceptar) y rechaza fechas de menos de 30 días, así una inyección en `gesthor_app` no retira
   invitaciones que aún se pueden renovar. Las funciones que fijan una empresa (`ver_invitacion`,
-  `aceptar_invitacion`, `purgar_invitaciones`) llevan `SET app.*` en su definición: el contexto de quien llama
-  vuelve intacto al salir.
+  `aceptar_invitacion`, `purgar_invitaciones`) guardan el contexto de quien llama al entrar y lo devuelven al
+  salir (no con `SET` en la definición: en Neon la migración no puede fijar `app.*` en una función).
 - **Turnstile obligatorio (#170).** Los usuarios son predecibles (`nombre.sede`): en producción la API no
   arranca sin `TURNSTILE_SECRETO` (ni con la clave de prueba de Cloudflare), y unirse con una cuenta existente
   muestra el mismo reto que `/sesion` cuando se pasa el tope de intentos.
