@@ -178,7 +178,8 @@ const politicasDependencias = [
     allow: hacia(
       elemento('compartido-dominio'),
       DOMINIO_COMPARTIDO,
-      paquetes('react', 'clsx', 'tailwind-merge'),
+      // uqr: dibuja el QR del segundo factor en el navegador, sin red ni dependencias (#62).
+      paquetes('react', 'clsx', 'tailwind-merge', 'uqr'),
     ),
   },
   {

@@ -1,44 +1,33 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
+import { useRef, type SyntheticEvent } from 'react';
 
-import type { CredencialesEntrada, Perfil } from '../dominio/sesion';
-import {
-  CAMPOS_ENTRADA,
-  validarCampoEntrada,
-  validarEntrada,
-  type CampoEntrada,
-} from '../dominio/validar-entrada';
+import type { CredencialesEntrada, PasoPendiente, Perfil } from '../dominio/sesion';
+import { CAMPOS_ENTRADA, validarEntrada, type CampoEntrada } from '../dominio/validar-entrada';
 import { useSesion } from './contexto-sesion';
 import { useRetoEntrada } from './use-reto-entrada';
+import { useValoresEntrada } from './use-valores-entrada';
 
 /**
- * Estado del formulario para entrar. El error de un campo aparece al salir de él (si escribió algo) o al
- * intentar entrar. Si la contraseña no coincide se borra y recibe el foco, para escribirla de nuevo sin
- * buscar el campo; el correo o usuario se conserva.
+ * Envío del formulario para entrar, con el reto de Turnstile si la API lo pide. Si la contraseña no coincide se borra y recibe el foco, para escribirla de nuevo sin
+ * buscar el campo; el correo o usuario se conserva. Si la cuenta debe dar el código (#62), pasa al paso
+ * siguiente con el desafío.
  */
-export function useFormularioEntrar(inicial: string, alEntrar: (perfil: Perfil) => void) {
+export function useFormularioEntrar(
+  inicial: string,
+  alEntrar: (perfil: Perfil) => void,
+  alPedirCodigo: (paso: PasoPendiente, identificador: string) => void,
+) {
   const { entrar } = useSesion();
   const formulario = useRef<HTMLFormElement>(null);
-  const [valores, setValores] = useState<CredencialesEntrada>({
-    identificador: inicial,
-    contrasena: '',
-  });
-  const [tocados, setTocados] = useState<ReadonlySet<CampoEntrada>>(new Set());
-  const [intentoEnviar, setIntentoEnviar] = useState(false);
-
+  const { valores, enlazar, reiniciarContrasena, marcarIntento } = useValoresEntrada(inicial);
   const mutacion = useMutation({
     mutationFn: entrar,
     onSuccess: (resultado) => {
-      if (resultado.ok) {
-        alEntrar(resultado.valor);
-        return;
-      }
-      reto.alFallar(resultado.error);
-      if (resultado.error.tipo === 'credenciales') {
-        setValores((previos) => ({ ...previos, contrasena: '' }));
-        setTocados(new Set());
-        setIntentoEnviar(false);
-      }
+      if (!resultado.ok) {
+        reto.alFallar(resultado.error);
+        if (resultado.error.tipo === 'credenciales') reiniciarContrasena();
+      } else if (resultado.valor.tipo === 'abierta') alEntrar(resultado.valor.perfil);
+      else alPedirCodigo(resultado.valor, valores.identificador.trim());
     },
   });
 
@@ -46,15 +35,10 @@ export function useFormularioEntrar(inicial: string, alEntrar: (perfil: Perfil) 
     enviarCon(valores, token, mutacion.mutate);
   });
 
-  const errorDe = (campo: CampoEntrada): string | undefined => {
-    const visible = intentoEnviar || (tocados.has(campo) && valores[campo] !== '');
-    return visible ? validarCampoEntrada(campo, valores) : undefined;
-  };
-
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
     if (mutacion.isPending || reto.reto.esperando) return;
-    setIntentoEnviar(true);
+    marcarIntento();
     const validado = validarEntrada(valores);
     if (!validado.ok) {
       enfocar(
@@ -66,18 +50,6 @@ export function useFormularioEntrar(inicial: string, alEntrar: (perfil: Perfil) 
     // Si la API pidió el reto y aún se resuelve, el intento sale solo en cuanto llegue el token.
     reto.pedirEnvio();
   };
-
-  const enlazar = (campo: CampoEntrada) => ({
-    name: campo,
-    value: valores[campo],
-    error: errorDe(campo),
-    onChange: (evento: ChangeEvent<HTMLInputElement>) => {
-      setValores((previos) => ({ ...previos, [campo]: evento.target.value }));
-    },
-    onBlur: () => {
-      setTocados((previos) => new Set(previos).add(campo));
-    },
-  });
 
   return { formulario, enlazar, enviar, mutacion, reto };
 }

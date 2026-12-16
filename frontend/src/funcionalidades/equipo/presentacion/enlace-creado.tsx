@@ -1,10 +1,9 @@
-import { useState } from 'react';
-
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton, clasesBaseBoton, estilosVarianteBoton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
+import { useCopiar } from '@/compartido/ui/use-copiar';
 
 import type { EnlaceInvitacion } from '../dominio/equipo';
 import { fechaConHora } from './textos-equipo';
@@ -22,27 +21,6 @@ export function mensajeWhatsApp(nombre: string, enlace: EnlaceInvitacion, url: s
     `Abre este enlace para crear tu contraseña (sirve una sola vez y vence el ${fechaConHora(enlace.venceEn)}):`,
     url,
   ].join('\n');
-}
-
-/** Copia al portapapeles y recuerda si se pudo: sin permiso o sin portapapeles, se muestra para copiar a mano. */
-function useCopiar(texto: string): readonly ['si' | 'no' | null, () => void] {
-  const [copiado, setCopiado] = useState<'si' | 'no' | null>(null);
-  const copiar = () => {
-    // En http o en navegadores viejos no hay portapapeles: el campo de respaldo aparece igual.
-    if (typeof navigator.clipboard === 'undefined') {
-      setCopiado('no');
-      return;
-    }
-    navigator.clipboard.writeText(texto).then(
-      () => {
-        setCopiado('si');
-      },
-      () => {
-        setCopiado('no');
-      },
-    );
-  };
-  return [copiado, copiar];
 }
 
 /**

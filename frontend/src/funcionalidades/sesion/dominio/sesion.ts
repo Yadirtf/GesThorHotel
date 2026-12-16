@@ -20,11 +20,39 @@ export interface CredencialesEntrada {
 }
 
 /**
+ * Qué sigue tras la contraseña (#62). Dueños, administradores y quien ya conectó su app dan además un código:
+ * - codigo: el de su app (o uno de recuperación).
+ * - inscribir: aún no conecta la app; se muestra el QR una sola vez y se confirma con el primer código.
+ * El desafío es de un solo uso y vence en minutos: vive solo en memoria.
+ */
+export type PasoEntrada =
+  | { readonly tipo: 'abierta'; readonly venceEn: Date }
+  | { readonly tipo: 'codigo'; readonly desafio: string }
+  | {
+      readonly tipo: 'inscribir';
+      readonly desafio: string;
+      /** Para escribirlo a mano si no se puede escanear el QR. */
+      readonly secreto: string;
+      /** otpauth:// que se muestra como QR. */
+      readonly uri: string;
+    };
+
+/** Lo que falta para entrar: dar el código o conectar la app. */
+export type PasoPendiente = Exclude<PasoEntrada, { tipo: 'abierta' }>;
+
+/** El código de la app del teléfono, o uno de recuperación si no tiene el teléfono. */
+export type CodigoVerificacion =
+  | { readonly tipo: 'app'; readonly codigo: string }
+  | { readonly tipo: 'recuperacion'; readonly codigo: string };
+
+/**
  * Por qué no se pudo entrar o seguir dentro. `bloqueada` y `sin-acceso` traen el mensaje de la API, que
  * dice cuánto esperar o qué hacer; los demás tienen texto propio en la pantalla.
  */
 export type ErrorSesion =
   | { readonly tipo: 'credenciales' }
+  | { readonly tipo: 'codigo-invalido' }
+  | { readonly tipo: 'desafio-vencido' }
   | { readonly tipo: 'bloqueada'; readonly mensaje: string }
   | { readonly tipo: 'sin-acceso'; readonly mensaje: string }
   | { readonly tipo: 'elegir-empresa' }

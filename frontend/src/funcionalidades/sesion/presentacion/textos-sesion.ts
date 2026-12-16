@@ -20,6 +20,18 @@ export function avisoEntrada(error: ErrorSesion): TextoAviso {
         detalle:
           'Revisa el correo o el usuario que te dieron (por ejemplo ana.centro). Con el botón «Mostrar» ves la contraseña que escribiste.',
       };
+    case 'codigo-invalido':
+      return {
+        titulo: 'El código no coincide',
+        detalle:
+          'Escribe el que muestra tu app ahora mismo: cambia cada 30 segundos. Si no lo tienes, usa un código de recuperación.',
+      };
+    case 'desafio-vencido':
+      return {
+        titulo: 'Vuelve a escribir tu contraseña',
+        detalle:
+          'Pasó demasiado tiempo o hubo muchos intentos con este código. Es por tu seguridad.',
+      };
     case 'bloqueada':
       return { titulo: 'Espera un momento', detalle: error.mensaje };
     case 'sin-acceso':

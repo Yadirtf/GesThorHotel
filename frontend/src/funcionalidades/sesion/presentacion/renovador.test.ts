@@ -9,7 +9,14 @@ const T0 = new Date('2026-12-15T12:00:00Z');
 const en = (ms: number) => new Date(T0.getTime() + ms);
 
 function casos(renovar: CasosSesion['renovar']): CasosSesion {
-  return { entrar: vi.fn(), recuperar: vi.fn(), salir: vi.fn(), renovar };
+  return {
+    entrar: vi.fn(),
+    verificarCodigo: vi.fn(),
+    activarSegundoFactor: vi.fn(),
+    recuperar: vi.fn(),
+    salir: vi.fn(),
+    renovar,
+  };
 }
 
 describe('crearRenovador', () => {

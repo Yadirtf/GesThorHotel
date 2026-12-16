@@ -32,7 +32,9 @@ export function useUnirse(token: string, credenciales: Credenciales, acciones: A
       const unida = await casos.aceptar({ tipo: 'existente', token, ...datos });
       if (!unida.ok) return unida;
       const { identificador, contrasena } = datos;
-      return exito((await entrar({ identificador, contrasena })).ok);
+      const sesion = await entrar({ identificador, contrasena });
+      // Si su rol pide el código del celular (#62), lo da en la pantalla de entrar.
+      return exito(sesion.ok && sesion.valor.tipo === 'abierta');
     },
     onSuccess: (r, datos) => {
       if (r.ok && r.valor) acciones.alEntrar();

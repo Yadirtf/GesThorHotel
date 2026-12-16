@@ -26,14 +26,14 @@ const llamada = (fetch: ReturnType<typeof vi.fn<typeof globalThis.fetch>>, i: nu
 describe('crearServicioSesionHttp', () => {
   it('entrar guarda el token en memoria y el cliente lo usa como Bearer en /yo', async () => {
     const { fetch, token, servicio } = armar(
-      json({ tokenAcceso: 'a.b.c', venceEn: VENCE }),
+      json({ estado: 'abierta', tokenAcceso: 'a.b.c', venceEn: VENCE }),
       json({ nombre: 'Ana', correo: 'ana@hotel.co', empresaId: 'e1' }),
     );
     await expect(
       servicio.entrar({ identificador: 'ana@hotel.co', contrasena: 'x' }),
     ).resolves.toEqual({
       ok: true,
-      valor: new Date(VENCE),
+      valor: { tipo: 'abierta', venceEn: new Date(VENCE) },
     });
     expect(token.leer()).toBe('a.b.c');
     const entrar = llamada(fetch, 0);

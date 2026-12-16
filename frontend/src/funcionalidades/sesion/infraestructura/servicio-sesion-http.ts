@@ -1,19 +1,20 @@
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 import type { AlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
-import { exito, fallo, type Resultado } from '@gesthor/dominio';
+import { exito, fallo } from '@gesthor/dominio';
 
 import type { ServicioSesion } from '../aplicacion/puertos/servicio-sesion';
-import type { ErrorSesion } from '../dominio/sesion';
+import type { PasoEntrada } from '../dominio/sesion';
 import {
   esquemaPerfil,
+  esquemaRespuestaInicio,
   esquemaSesionAbierta,
   esquemaSinCuerpo,
   RUTAS_SESION,
 } from './esquemas-sesion';
+import { crearSegundoFactorHttp, type GuardarToken } from './segundo-factor-http';
 import { traducirErrorSesion } from './traducir-error-sesion';
 
 const CON_COOKIE = { conCookie: true } as const;
-type RespuestaSesion = Awaited<ReturnType<ClienteHttp['enviar']>>;
 
 /**
  * Adaptador HTTP de la sesión (ADR-0012). El token de acceso va al almacén en memoria que lee el cliente;
@@ -23,35 +24,40 @@ export function crearServicioSesionHttp(
   cliente: ClienteHttp,
   token: AlmacenTokenAcceso,
 ): ServicioSesion {
-  const guardar = (respuesta: RespuestaSesion): Resultado<Date, ErrorSesion> => {
-    const abierta = respuesta.ok ? esquemaSesionAbierta.safeParse(respuesta.valor) : null;
-    if (!respuesta.ok || !abierta?.success) {
-      token.guardar(null);
-      return fallo(respuesta.ok ? { tipo: 'inesperado' } : traducirErrorSesion(respuesta.error));
-    }
-    const venceEn = new Date(abierta.data.venceEn);
-    if (Number.isNaN(venceEn.getTime())) {
-      token.guardar(null);
-      return fallo({ tipo: 'inesperado' });
-    }
-    token.guardar(abierta.data.tokenAcceso);
-    return exito(venceEn);
-  };
+  const guardar = crearGuardar(token);
 
   return {
-    entrar: async (credenciales) =>
-      guardar(
-        await cliente.enviar(
-          RUTAS_SESION.entrar,
-          { ...credenciales },
-          esquemaSesionAbierta,
-          CON_COOKIE,
-        ),
-      ),
-    renovar: async () =>
-      guardar(
+    async entrar(credenciales) {
+      const r = await cliente.enviar(
+        RUTAS_SESION.entrar,
+        { ...credenciales },
+        esquemaRespuestaInicio,
+        CON_COOKIE,
+      );
+      if (!r.ok) {
+        token.guardar(null);
+        return fallo(traducirErrorSesion(r.error));
+      }
+      const v = r.valor;
+      if (v.estado === 'abierta') {
+        const abierta = guardar(exito(v));
+        return abierta.ok ? exito({ tipo: 'abierta', venceEn: abierta.valor.vence }) : abierta;
+      }
+      // Sin sesión aún: el token de una sesión anterior en esta pestaña ya no vale.
+      token.guardar(null);
+      const paso: PasoEntrada =
+        v.estado === 'segundo-factor'
+          ? { tipo: 'codigo', desafio: v.desafio }
+          : { tipo: 'inscribir', desafio: v.desafio, secreto: v.secreto, uri: v.uri };
+      return exito(paso);
+    },
+    ...crearSegundoFactorHttp(cliente, guardar),
+    async renovar() {
+      const r = guardar(
         await cliente.enviar(RUTAS_SESION.renovar, undefined, esquemaSesionAbierta, CON_COOKIE),
-      ),
+      );
+      return r.ok ? exito(r.valor.vence) : r;
+    },
     async perfil() {
       const respuesta = await cliente.obtener(RUTAS_SESION.yo, esquemaPerfil);
       return respuesta.ok ? respuesta : fallo(traducirErrorSesion(respuesta.error));
@@ -64,5 +70,22 @@ export function crearServicioSesionHttp(
       token.guardar(null);
       return exito(undefined);
     },
+  };
+}
+
+/** Guarda el token si la respuesta trae uno válido; si no, lo olvida y devuelve el error. */
+function crearGuardar(token: AlmacenTokenAcceso): GuardarToken {
+  return (respuesta) => {
+    if (!respuesta.ok) {
+      token.guardar(null);
+      return fallo(traducirErrorSesion(respuesta.error));
+    }
+    const vence = new Date(respuesta.valor.venceEn);
+    if (Number.isNaN(vence.getTime())) {
+      token.guardar(null);
+      return fallo({ tipo: 'inesperado' });
+    }
+    token.guardar(respuesta.valor.tokenAcceso);
+    return exito({ ...respuesta.valor, vence });
   };
 }
