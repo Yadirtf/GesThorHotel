@@ -85,6 +85,8 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
         .sort(),
     ).toEqual([
       'empresas#registro',
+      'invitaciones#aceptar',
+      'invitaciones#consultar',
       'salud#salud',
       'salud#vivo',
       'sesion#cerrarSesion',

@@ -12,6 +12,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "identificador": {
+                    "type": "string",
+                    "maxLength": 320
+                  },
                   "correo": {
                     "type": "string",
                     "maxLength": 320
@@ -32,7 +36,6 @@
                   }
                 },
                 "required": [
-                  "correo",
                   "contrasena"
                 ],
                 "additionalProperties": false
@@ -275,6 +278,235 @@
         ],
         "tags": [
           "sesion"
+        ]
+      }
+    },
+    "/api/v1/invitaciones/consultar": {
+      "post": {
+        "operationId": "InvitacionController_consultar_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A qué hotel invita y con qué usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VistaInvitacion"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "El enlace no sirve: venció, se usó, lo anularon o no existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "invitaciones"
+        ]
+      }
+    },
+    "/api/v1/invitaciones/aceptar": {
+      "post": {
+        "operationId": "InvitacionController_aceptar_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "nueva"
+                        ]
+                      },
+                      "token": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "contrasena": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "token",
+                      "nombre",
+                      "contrasena"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "existente"
+                        ]
+                      },
+                      "token": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "identificador": {
+                        "type": "string",
+                        "maxLength": 320
+                      },
+                      "contrasena": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "verificacionHumana": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "token",
+                      "identificador",
+                      "contrasena"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ya es parte del equipo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitacionAceptada"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Correo o usuario y contraseña equivocados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya es parte de este hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "El enlace no sirve",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Nombre o contraseña que no cumplen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiados intentos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "invitaciones"
         ]
       }
     },
@@ -1098,6 +1330,426 @@
         ]
       }
     },
+    "/api/v1/equipo/invitaciones": {
+      "get": {
+        "operationId": "InvitacionesController_pendientes_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invitaciones sin aceptar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitacionesPendientes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "equipo"
+        ]
+      },
+      "post": {
+        "operationId": "InvitacionesController_invitar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "roles": {
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "sedeId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "rol": {
+                          "type": "string",
+                          "enum": [
+                            "administrador",
+                            "recepcion",
+                            "ama-de-llaves",
+                            "mantenimiento",
+                            "contador"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "sedeId",
+                        "rol"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "roles"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Enlace para compartir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnlaceInvitacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Demasiadas invitaciones sin aceptar\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "equipo"
+        ]
+      }
+    },
+    "/api/v1/equipo/invitaciones/{invitacionId}/reenviar": {
+      "post": {
+        "operationId": "InvitacionesController_reenviar_v1",
+        "parameters": [
+          {
+            "name": "invitacionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enlace nuevo; el anterior deja de servir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnlaceInvitacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no es de tu alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya se aceptó o anuló, o se generaron demasiados enlaces\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "equipo"
+        ]
+      }
+    },
+    "/api/v1/equipo/invitaciones/{invitacionId}/anular": {
+      "post": {
+        "operationId": "InvitacionesController_anular_v1",
+        "parameters": [
+          {
+            "name": "invitacionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no es de tu alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya se aceptó o anuló\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "equipo"
+        ]
+      }
+    },
     "/api/v1/mi-acceso": {
       "get": {
         "operationId": "MiAccesoController_miAcceso_v1",
@@ -1236,6 +1888,65 @@
           "nombre",
           "correo",
           "empresaId"
+        ],
+        "additionalProperties": false
+      },
+      "VistaInvitacion": {
+        "type": "object",
+        "properties": {
+          "empresa": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "venceEn": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sede": {
+                  "type": "string"
+                },
+                "rol": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sede",
+                "rol"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "empresa",
+          "nombre",
+          "usuario",
+          "venceEn",
+          "roles"
+        ],
+        "additionalProperties": false
+      },
+      "InvitacionAceptada": {
+        "type": "object",
+        "properties": {
+          "usuario": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "usuario"
         ],
         "additionalProperties": false
       },
@@ -1439,6 +2150,107 @@
         },
         "required": [
           "roles"
+        ],
+        "additionalProperties": false
+      },
+      "InvitacionesPendientes": {
+        "type": "object",
+        "properties": {
+          "invitaciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "invitacionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "nombre": {
+                  "type": "string"
+                },
+                "usuario": {
+                  "type": "string"
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sedeId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "rol": {
+                        "type": "string",
+                        "enum": [
+                          "administrador",
+                          "recepcion",
+                          "ama-de-llaves",
+                          "mantenimiento",
+                          "contador"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "sedeId",
+                      "rol"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "venceEn": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "vencida": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "invitacionId",
+                "nombre",
+                "usuario",
+                "roles",
+                "venceEn",
+                "vencida"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "invitaciones"
+        ],
+        "additionalProperties": false
+      },
+      "EnlaceInvitacion": {
+        "type": "object",
+        "properties": {
+          "invitacionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "venceEn": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "invitacionId",
+          "usuario",
+          "token",
+          "venceEn"
         ],
         "additionalProperties": false
       },

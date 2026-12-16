@@ -13,7 +13,7 @@ import {
 } from './sesiones-en-memoria';
 
 const solicitud = (cambios: Partial<Parameters<IniciarSesion['ejecutar']>[0]> = {}) => ({
-  correo: CORREO,
+  identificador: CORREO,
   contrasena: CONTRASENA,
   empresaId: null,
   ip: '203.0.113.7',
@@ -31,7 +31,7 @@ describe('IniciarSesion', () => {
   it('con la contraseña correcta abre sesión y firma un token de esa cuenta y empresa', async () => {
     const { dependencias } = armarSesiones();
     const r = await new IniciarSesion(dependencias).ejecutar(
-      solicitud({ correo: ' Ana@LasPalmas.co ' }),
+      solicitud({ identificador: ' Ana@LasPalmas.co ' }),
     );
     if (!r.ok) throw new Error(r.error.codigo);
     const reclamos = await dependencias.firmador?.verificar(r.valor.acceso.token);
@@ -42,8 +42,8 @@ describe('IniciarSesion', () => {
   it('el correo que no existe da el mismo error y gasta el hash ficticio', async () => {
     const { dependencias, hasheador } = armarSesiones();
     const casos = new IniciarSesion(dependencias);
-    const noExiste = await casos.ejecutar(solicitud({ correo: 'nadie@hotel.co' }));
-    const malFormado = await casos.ejecutar(solicitud({ correo: 'sin arroba' }));
+    const noExiste = await casos.ejecutar(solicitud({ identificador: 'nadie@hotel.co' }));
+    const malFormado = await casos.ejecutar(solicitud({ identificador: 'sin arroba' }));
     const equivocada = await casos.ejecutar(solicitud({ contrasena: 'otra frase larga' }));
     expect([noExiste, malFormado, equivocada].map(codigo)).toEqual(
       Array(3).fill('sesion.credenciales_invalidas'),

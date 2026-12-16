@@ -64,6 +64,20 @@
       "when": 1797238304206,
       "tag": "0008_roles_por_sede",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797238305206,
+      "tag": "0009_invitaciones",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797238306206,
+      "tag": "0010_aceptar_invitacion",
+      "breakpoints": true
     }
   ]
 }

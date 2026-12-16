@@ -1,0 +1,47 @@
+import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
+import type { AsignacionRol } from './equipo';
+
+/** Cuánto vale un enlace de invitación (ADR-0013): 72 horas, de un solo uso. */
+export const VIGENCIA_INVITACION_MS = 72 * 60 * 60 * 1000;
+/** Invitaciones vigentes a la vez por empresa: frena el abuso sin estorbar a un hotel real. */
+export const MAXIMO_PENDIENTES = 50;
+/** Veces que se puede generar un enlace nuevo para la misma invitación. */
+export const MAXIMO_REENVIOS = 10;
+
+export type EstadoInvitacion = 'pendiente' | 'aceptada' | 'anulada';
+
+/** Una invitación al equipo: a quién, con qué usuario y qué roles tendrá al aceptar. Sin correo. */
+export interface Invitacion {
+  readonly id: string;
+  readonly nombre: string;
+  readonly usuario: string;
+  readonly roles: readonly AsignacionRol[];
+  readonly estado: EstadoInvitacion;
+  readonly venceEn: Date;
+  readonly reenvios: number;
+}
+
+export const estaVigente = (invitacion: Invitacion, ahora: Date): boolean =>
+  invitacion.estado === 'pendiente' && invitacion.venceEn.getTime() > ahora.getTime();
+
+export const venceDesde = (ahora: Date): Date => new Date(ahora.getTime() + VIGENCIA_INVITACION_MS);
+
+export type CodigoErrorInvitacion =
+  | 'invitaciones.tope'
+  | 'invitaciones.reenvios'
+  | 'invitaciones.sin_roles'
+  | 'invitaciones.no_pendiente'
+  | 'invitaciones.inexistente';
+
+export type ErrorInvitacion = ErrorDominio<CodigoErrorInvitacion>;
+
+const MENSAJES: Readonly<Record<CodigoErrorInvitacion, string>> = {
+  'invitaciones.tope': `Tienes ${MAXIMO_PENDIENTES} invitaciones sin aceptar. Anula las que ya no sirvan`,
+  'invitaciones.reenvios': 'Ya generaste muchos enlaces para esta invitación. Anúlala y crea otra',
+  'invitaciones.sin_roles': 'Elige al menos una sede y el rol que tendrá en ella',
+  'invitaciones.no_pendiente': 'Esta invitación ya se aceptó o se anuló',
+  'invitaciones.inexistente': 'Esa invitación no existe',
+};
+
+export const errorInvitacion = (codigo: CodigoErrorInvitacion): ErrorInvitacion =>
+  errorDominio(codigo, MENSAJES[codigo]);
