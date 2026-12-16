@@ -2,6 +2,8 @@ import { type Permiso, permisosDe, type RolEfectivo } from '../../../compartido/
 import type { QuienPide, RepositorioAccesos } from './puertos/accesos';
 
 export interface MiAcceso {
+  /** El miembro que pide: la app lo marca con «Tú» y no le ofrece cambiarse a sí mismo. */
+  readonly miembroId: string | null;
   readonly esDueno: boolean;
   readonly sedes: readonly {
     readonly sedeId: string;
@@ -20,8 +22,9 @@ export class ConsultarMiAcceso {
 
   async ejecutar(quien: QuienPide): Promise<MiAcceso> {
     const miembro = await this.accesos.leer(quien);
-    if (!miembro) return { esDueno: false, sedes: [] };
+    if (!miembro) return { miembroId: null, esDueno: false, sedes: [] };
     return {
+      miembroId: miembro.miembroId,
       esDueno: miembro.esDueno,
       sedes: miembro.sedes.map((s) => ({ ...s, permisos: permisosDe(s.rol) })),
     };

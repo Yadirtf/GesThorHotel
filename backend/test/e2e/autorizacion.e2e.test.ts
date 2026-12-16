@@ -81,6 +81,7 @@ describe('autorización por rol y sede', () => {
     conRoles({ ...centro, rol: 'administrador' }, { ...playa, rol: 'recepcion' });
     const r = await a.con(a.api.get('/api/v1/mi-acceso')).expect(200);
     expect(r.body).toEqual({
+      miembroId: MIEMBRO,
       esDueno: false,
       sedes: [
         { ...centro, rol: 'administrador', permisos: ['equipo.ver', 'equipo.gestionar'] },

@@ -18,19 +18,31 @@ describe('esperaParaRenovar', () => {
 });
 
 describe('validarEntrada', () => {
-  it('pide los dos datos y que el correo tenga forma de correo', () => {
-    expect(validarEntrada({ correo: '', contrasena: '' })).toEqual({
+  it('pide los dos datos y que un correo tenga forma de correo', () => {
+    expect(validarEntrada({ identificador: '', contrasena: '' })).toEqual({
       ok: false,
-      error: { correo: 'Escribe tu correo', contrasena: 'Escribe tu contraseña' },
+      error: {
+        identificador: 'Escribe tu correo o tu usuario',
+        contrasena: 'Escribe tu contraseña',
+      },
     });
-    const malCorreo = validarEntrada({ correo: 'ana@hotel', contrasena: 'x' });
-    expect(malCorreo.ok ? '' : malCorreo.error.correo).toMatch(/nombre@hotel\.co/);
+    const malCorreo = validarEntrada({ identificador: 'ana@hotel', contrasena: 'x' });
+    expect(malCorreo.ok ? '' : malCorreo.error.identificador).toMatch(/nombre@hotel\.co/);
+  });
+
+  it('un usuario sin «@» pasa tal cual: lo juzga la API', () => {
+    expect(validarEntrada({ identificador: ' ana.centro ', contrasena: 'x' })).toEqual({
+      ok: true,
+      valor: { identificador: 'ana.centro', contrasena: 'x' },
+    });
   });
 
   it('quita los espacios del correo pero nunca toca la contraseña', () => {
-    expect(validarEntrada({ correo: '  ana@hotel.co ', contrasena: ' con espacios ' })).toEqual({
+    expect(
+      validarEntrada({ identificador: '  ana@hotel.co ', contrasena: ' con espacios ' }),
+    ).toEqual({
       ok: true,
-      valor: { correo: 'ana@hotel.co', contrasena: ' con espacios ' },
+      valor: { identificador: 'ana@hotel.co', contrasena: ' con espacios ' },
     });
   });
 });

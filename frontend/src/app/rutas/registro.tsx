@@ -10,7 +10,7 @@ function RutaRegistro() {
     <Acceso>
       <PaginaRegistro
         despuesDeRegistrar={({ correo }) => (
-          <Link to="/entrar" state={{ correo }} className={clasesEnlaceBoton}>
+          <Link to="/entrar" state={{ identificador: correo }} className={clasesEnlaceBoton}>
             Entrar a mi hotel
           </Link>
         )}

@@ -1,0 +1,48 @@
+/**
+ * Roles y permisos tal como los define la API (ADR-0013). La app los usa para mostrar y ofrecer; quien
+ * decide es la guarda del backend en cada petición. Si la API agrega un rol, el contrato generado deja de
+ * compilar donde se lea, y este archivo es el único que hay que tocar.
+ */
+export const ROLES_SEDE = [
+  'administrador',
+  'recepcion',
+  'ama-de-llaves',
+  'mantenimiento',
+  'contador',
+] as const;
+
+export type RolSede = (typeof ROLES_SEDE)[number];
+
+/** El rol con que alguien entra a una sede: el dueño entra a todas como dueño. */
+export type RolEfectivo = RolSede | 'dueno';
+
+export type Permiso = 'equipo.ver' | 'equipo.gestionar';
+
+export const ETIQUETA_ROL: Readonly<Record<RolEfectivo, string>> = {
+  dueno: 'Dueño',
+  administrador: 'Administrador',
+  recepcion: 'Recepción',
+  'ama-de-llaves': 'Ama de llaves',
+  mantenimiento: 'Mantenimiento',
+  contador: 'Contador',
+};
+
+/** Lo que hace cada rol, en una línea, para elegir sin dudar al invitar o cambiar roles. */
+export const RESUMEN_ROL: Readonly<Record<RolSede, string>> = {
+  administrador: 'Gestiona el equipo y la operación de la sede',
+  recepcion: 'Reservas, llegadas, salidas y cobros',
+  'ama-de-llaves': 'Limpieza y estado de las habitaciones',
+  mantenimiento: 'Daños y arreglos de las habitaciones',
+  contador: 'Consulta de cuentas e informes',
+};
+
+/** Un administrador solo da roles operativos; administrador y contador los nombra un dueño. */
+const OPERATIVOS: readonly RolSede[] = ['recepcion', 'ama-de-llaves', 'mantenimiento'];
+
+export function rolesAsignables(esDueno: boolean): readonly RolSede[] {
+  return esDueno ? ROLES_SEDE : OPERATIVOS;
+}
+
+export function esRolSede(valor: string): valor is RolSede {
+  return (ROLES_SEDE as readonly string[]).includes(valor);
+}

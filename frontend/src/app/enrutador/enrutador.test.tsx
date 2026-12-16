@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { crearAlmacenSedeActiva } from '@/compartido/infraestructura/http/sede-activa';
 import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
 import { fallo } from '@gesthor/dominio';
 
@@ -11,7 +12,7 @@ import { componerProveedores } from '../composicion/componer-proveedores';
 import { funcionalidadesRegistradas } from '../composicion/funcionalidades-registradas';
 import { crearEnrutador, ProveedorEnrutador } from './enrutador';
 
-function renderizarEn(ruta: string, estado?: { correo?: string }) {
+function renderizarEn(ruta: string, estado?: { identificador?: string }) {
   const historial = createMemoryHistory({ initialEntries: ['/'] });
   historial.replace(ruta, estado);
   const enrutador = crearEnrutador(historial);
@@ -19,8 +20,10 @@ function renderizarEn(ruta: string, estado?: { correo?: string }) {
     clienteHttp: {
       obtener: () => Promise.resolve(fallo({ tipo: 'red' as const })),
       enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
+      reemplazar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     },
     tokenAcceso: crearAlmacenTokenAcceso(),
+    sedeActiva: crearAlmacenSedeActiva(null),
     retoHumano: null,
   });
   render(
@@ -65,12 +68,34 @@ describe('enrutador', () => {
   });
 
   it('el correo que trae el registro llega por el historial, no por la URL', async () => {
-    renderizarEn('/entrar', { correo: 'ana@hotel.co' });
+    renderizarEn('/entrar', { identificador: 'ana@hotel.co' });
     expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('ana@hotel.co');
   });
 
+  it('el usuario que trae una invitación también llega por el historial', async () => {
+    renderizarEn('/entrar', { identificador: 'ana.centro' });
+    expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('ana.centro');
+  });
+
+  it('sin sesión, Tu equipo y elegir sede llevan a entrar', async () => {
+    renderizarEn('/equipo');
+    expect(await screen.findByRole('heading', { name: 'Entra a tu hotel' })).toBeInTheDocument();
+  });
+
+  it('elegir sede sin sesión lleva a entrar', async () => {
+    renderizarEn('/sede?volver=%2F%2Fevil.co');
+    expect(await screen.findByRole('heading', { name: 'Entra a tu hotel' })).toBeInTheDocument();
+  });
+
+  it('un enlace de invitación sin token dice que está incompleto', async () => {
+    renderizarEn('/invitacion');
+    expect(
+      await screen.findByRole('heading', { name: 'Este enlace está incompleto' }),
+    ).toBeInTheDocument();
+  });
+
   it('un correo inválido en el historial, o uno puesto en la URL, se ignora', async () => {
-    renderizarEn('/entrar', { correo: '<script>' });
+    renderizarEn('/entrar', { identificador: '<script>' });
     expect(await screen.findByRole('textbox', { name: /Correo/ })).toHaveValue('');
   });
 

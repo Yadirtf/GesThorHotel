@@ -29,7 +29,9 @@ describe('crearServicioSesionHttp', () => {
       json({ tokenAcceso: 'a.b.c', venceEn: VENCE }),
       json({ nombre: 'Ana', correo: 'ana@hotel.co', empresaId: 'e1' }),
     );
-    await expect(servicio.entrar({ correo: 'ana@hotel.co', contrasena: 'x' })).resolves.toEqual({
+    await expect(
+      servicio.entrar({ identificador: 'ana@hotel.co', contrasena: 'x' }),
+    ).resolves.toEqual({
       ok: true,
       valor: new Date(VENCE),
     });

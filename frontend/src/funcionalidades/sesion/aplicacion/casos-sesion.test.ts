@@ -22,7 +22,7 @@ const sinEspera: (ms: number) => Promise<void> = () => Promise.resolve();
 describe('crearCasosSesion', () => {
   it('entrar trae el perfil junto con el vencimiento', async () => {
     const casos = crearCasosSesion(servicio(), sinEspera);
-    await expect(casos.entrar({ correo: 'ana@hotel.co', contrasena: 'x' })).resolves.toEqual(
+    await expect(casos.entrar({ identificador: 'ana@hotel.co', contrasena: 'x' })).resolves.toEqual(
       exito({ perfil: PERFIL, venceEn: VENCE }),
     );
   });
@@ -30,7 +30,7 @@ describe('crearCasosSesion', () => {
   it('si no entra, no pide el perfil', async () => {
     const s = servicio({ entrar: vi.fn().mockResolvedValue(fallo({ tipo: 'credenciales' })) });
     const casos = crearCasosSesion(s, sinEspera);
-    await expect(casos.entrar({ correo: 'a@b.co', contrasena: 'x' })).resolves.toEqual(
+    await expect(casos.entrar({ identificador: 'a@b.co', contrasena: 'x' })).resolves.toEqual(
       fallo({ tipo: 'credenciales' }),
     );
     expect(s.perfil).not.toHaveBeenCalled();

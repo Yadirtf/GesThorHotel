@@ -11,14 +11,14 @@ export const TEXTO_ESPERANDO_RETO =
 
 const intentaDeNuevo = 'Intenta de nuevo en unos segundos. Si sigue pasando, escríbenos.';
 
-/** Qué decir cuando no se pudo entrar. Nunca dice si el correo existe. */
+/** Qué decir cuando no se pudo entrar. Nunca dice si el correo o el usuario existen. */
 export function avisoEntrada(error: ErrorSesion): TextoAviso {
   switch (error.tipo) {
     case 'credenciales':
       return {
-        titulo: 'El correo o la contraseña no coinciden',
+        titulo: 'El usuario o la contraseña no coinciden',
         detalle:
-          'Revisa que el correo sea el que usaste al registrarte. Con el botón «Mostrar» ves la contraseña que escribiste.',
+          'Revisa el correo o el usuario que te dieron (por ejemplo ana.centro). Con el botón «Mostrar» ves la contraseña que escribiste.',
       };
     case 'bloqueada':
       return { titulo: 'Espera un momento', detalle: error.mensaje };
@@ -33,7 +33,7 @@ export function avisoEntrada(error: ErrorSesion): TextoAviso {
       return {
         titulo: 'Confirma que no eres un robot',
         detalle:
-          'Hubo muchos intentos con este correo. Completa la verificación de seguridad de abajo y entrarás enseguida.',
+          'Hubo muchos intentos con esta cuenta. Completa la verificación de seguridad de abajo y entrarás enseguida.',
       };
     case 'saturado':
       return {

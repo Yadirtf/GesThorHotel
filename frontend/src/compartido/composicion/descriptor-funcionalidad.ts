@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from 'react';
 
 import type { RetoHumano } from '../dominio/reto-humano';
 import type { ClienteHttp } from '../infraestructura/http/cliente-http';
+import type { AlmacenSedeActiva } from '../infraestructura/http/sede-activa';
 import type { AlmacenTokenAcceso } from '../infraestructura/http/token-acceso';
 
 /**
@@ -12,6 +13,8 @@ export interface ContextoComposicion {
   readonly clienteHttp: ClienteHttp;
   /** Token de acceso en memoria que el cliente HTTP envía. Solo la funcionalidad de sesión lo escribe. */
   readonly tokenAcceso: AlmacenTokenAcceso;
+  /** Sede en la que se trabaja, que el cliente HTTP envía. Solo la funcionalidad de acceso la escribe. */
+  readonly sedeActiva: AlmacenSedeActiva;
   /** Verificación humana (Turnstile) para registro e inicio de sesión; null sin clave de sitio. */
   readonly retoHumano: RetoHumano | null;
 }

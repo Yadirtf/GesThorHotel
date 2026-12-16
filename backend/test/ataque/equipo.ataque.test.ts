@@ -47,6 +47,7 @@ describe('autorización por rol y sede', () => {
     expect(intentos.map((r) => r.estado)).toEqual([404, 404, 404]);
     const deB = await como('recepcion', 'hotelB');
     expect((await deB('GET', '/api/v1/mi-acceso')).json).toMatchObject({
+      miembroId: hotelB.recepcion.miembroId,
       sedes: [{ sedeId: hotelB.sedeId, rol: 'recepcion' }],
     });
   });

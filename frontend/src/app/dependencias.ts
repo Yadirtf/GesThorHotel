@@ -2,6 +2,7 @@ import type { DescriptorFuncionalidad, ProveedorFuncionalidad } from '@/comparti
 import { mapearResultado, type Resultado } from '@gesthor/dominio';
 import { leerEntorno } from '@/compartido/infraestructura/configuracion/entorno';
 import { crearClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
+import { crearAlmacenSedeActiva } from '@/compartido/infraestructura/http/sede-activa';
 import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
 import { crearRetoTurnstile } from '@/compartido/infraestructura/verificacion/reto-turnstile';
 
@@ -17,12 +18,15 @@ export function crearDependencias(
 ): Resultado<ProveedorFuncionalidad, string> {
   return mapearResultado(leerEntorno(fuenteEntorno), (entorno) => {
     const tokenAcceso = crearAlmacenTokenAcceso();
+    const sedeActiva = crearAlmacenSedeActiva();
     return componerProveedores(descriptores, {
       clienteHttp: crearClienteHttp({
         urlBase: entorno.urlApi,
         tokenAcceso: () => tokenAcceso.leer(),
+        sedeActiva: () => sedeActiva.leer(),
       }),
       tokenAcceso,
+      sedeActiva,
       retoHumano: crearRetoTurnstile(entorno.sitioTurnstile),
     });
   });
