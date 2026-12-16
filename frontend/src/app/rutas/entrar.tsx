@@ -13,23 +13,27 @@ import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
-    /** Correo con el que entrar, al llegar desde el registro. Va en el historial, nunca en la URL. */
-    correo?: string;
+    /** Correo o usuario con el que entrar, al llegar del registro o de una invitación. Va en el historial, nunca en la URL. */
+    identificador?: string;
   }
 }
 
-const CORREO = /^[^\s@<>]+@[^\s@<>]+$/;
+/** Solo algo con forma de correo o de usuario (ana.centro): el historial lo puede escribir otra pestaña. */
+const IDENTIFICADOR = /^(?:[^\s@<>]+@[^\s@<>]+|[a-z][a-z0-9]{0,19}\.[a-z0-9]{2,24})$/;
 
 function RutaEntrar() {
   const { sesion } = useSesion();
   const navegar = useNavigate();
-  const correo = useRouterState({ select: (s) => s.location.state.correo });
+  const identificador = useRouterState({ select: (s) => s.location.state.identificador });
   if (sesion.estado === 'activa') return <Navigate to="/" replace />;
-  const valido = typeof correo === 'string' && correo.length <= 254 && CORREO.test(correo);
+  const valido =
+    typeof identificador === 'string' &&
+    identificador.length <= 254 &&
+    IDENTIFICADOR.test(identificador);
   return (
     <Acceso>
       <PaginaEntrar
-        identificadorInicial={valido ? correo : ''}
+        identificadorInicial={valido ? identificador : ''}
         alEntrar={() => void navegar({ to: '/', replace: true })}
         pie={
           <p className="text-center text-texto-suave">

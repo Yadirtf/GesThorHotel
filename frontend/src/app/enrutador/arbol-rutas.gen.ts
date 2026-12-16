@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './../rutas/__root';
 import { Route as IndexRouteImport } from './../rutas/index';
 import { Route as EntrarRouteImport } from './../rutas/entrar';
+import { Route as InvitacionRouteImport } from './../rutas/invitacion';
 import { Route as RegistroRouteImport } from './../rutas/registro';
 import { Route as SedeRouteImport } from './../rutas/sede';
 import { Route as EquipoIndexRouteImport } from './../rutas/equipo.index';
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const InvitacionRoute = InvitacionRouteImport.update({
+  id: '/invitacion',
+  path: '/invitacion',
   getParentRoute: () => rootRouteImport,
 } as any);
 const RegistroRoute = RegistroRouteImport.update({
@@ -56,6 +62,7 @@ const EquipoInvitarRoute = EquipoInvitarRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
   '/entrar': typeof EntrarRoute;
+  '/invitacion': typeof InvitacionRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/entrar': typeof EntrarRoute;
+  '/invitacion': typeof InvitacionRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
   '/entrar': typeof EntrarRoute;
+  '/invitacion': typeof InvitacionRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/entrar'
+    | '/invitacion'
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/entrar'
+    | '/invitacion'
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/entrar'
+    | '/invitacion'
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   EntrarRoute: typeof EntrarRoute;
+  InvitacionRoute: typeof InvitacionRoute;
   RegistroRoute: typeof RegistroRoute;
   SedeRoute: typeof SedeRoute;
   EquipoMiembroIdRoute: typeof EquipoMiembroIdRoute;
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/entrar';
       fullPath: '/entrar';
       preLoaderRoute: typeof EntrarRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/invitacion': {
+      id: '/invitacion';
+      path: '/invitacion';
+      fullPath: '/invitacion';
+      preLoaderRoute: typeof InvitacionRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/registro': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EntrarRoute: EntrarRoute,
+  InvitacionRoute: InvitacionRoute,
   RegistroRoute: RegistroRoute,
   SedeRoute: SedeRoute,
   EquipoMiembroIdRoute: EquipoMiembroIdRoute,
