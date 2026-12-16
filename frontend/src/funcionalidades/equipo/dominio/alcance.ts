@@ -27,6 +27,17 @@ export function puedeGestionarA(gestor: Gestor, miembro: Miembro): boolean {
   );
 }
 
+/**
+ * Si su rol le exige la verificación en dos pasos (#62): dueño, o administrador en alguna sede. Solo a ellos
+ * tiene sentido restablecérsela (#176); el resto no la usa todavía.
+ */
+export function usaVerificacion(miembro: Miembro): boolean {
+  return (
+    miembro.estado === 'activo' &&
+    (miembro.esDueno || miembro.roles.some((r) => r.rol === 'administrador'))
+  );
+}
+
 /** Rol elegido en cada sede del editor; '' es «Sin acceso». */
 export type RolesPorSede = Readonly<Record<string, RolSede | ''>>;
 

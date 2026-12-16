@@ -6,3 +6,12 @@ export { MenuCuenta } from './presentacion/menu-cuenta';
 export { PaginaEntrar } from './presentacion/pagina-entrar';
 export { RetoEntrada } from './presentacion/reto-entrada';
 export { useRetoEntrada } from './presentacion/use-reto-entrada';
+// Piezas del segundo paso que reutiliza Tu cuenta (#176).
+export {
+  codigoAppLimpio,
+  validarCodigoApp,
+  validarCodigoRecuperacion,
+} from './dominio/codigo-verificacion';
+export { ConectarApp } from './presentacion/conectar-app';
+export { PasoCodigosRecuperacion } from './presentacion/paso-codigos-recuperacion';
+export { enfocarCodigo, useCampoCodigo } from './presentacion/use-campo-codigo';

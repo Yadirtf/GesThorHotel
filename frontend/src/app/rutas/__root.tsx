@@ -2,6 +2,7 @@ import { createRootRoute, Link, Outlet, useNavigate, useRouterState } from '@tan
 import { useEffect } from 'react';
 
 import { cn } from '@/compartido/ui/cn';
+import { Icono } from '@/compartido/ui/iconos';
 import { SelectorSede } from '@/funcionalidades/acceso';
 import { MenuCuenta, useSesion } from '@/funcionalidades/sesion';
 
@@ -58,6 +59,16 @@ function DisposicionRaiz() {
                 )
               }
               alSalir={() => void navegar({ to: '/entrar' })}
+              enlaceCuenta={(perfil) => (
+                <Link
+                  to="/cuenta"
+                  title={`Tu cuenta (${perfil.correo})`}
+                  className={cn(clasesEnlaceTexto, 'min-w-0 gap-2 text-texto-suave')}
+                >
+                  <Icono nombre="usuario" className="shrink-0" />
+                  <span className="max-w-48 truncate max-sm:sr-only">{perfil.nombre}</span>
+                </Link>
+              )}
             />
           </div>
         </div>

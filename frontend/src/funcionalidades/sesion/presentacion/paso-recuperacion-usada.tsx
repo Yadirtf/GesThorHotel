@@ -23,10 +23,13 @@ export function PasoRecuperacionUsada({
       <Aviso tono={pocos ? 'advertencia' : 'info'} titulo={tituloRestantes(restantes)}>
         <p>
           {restantes === 0
-            ? 'Sin tu celular ni códigos, para volver a entrar necesitarás ayuda de soporte. Si recuperaste tu celular, sigue entrando con la app.'
-            : `Ese código ya no sirve. Si recuperaste tu celular, sigue entrando con la app.${pocos ? ' Te quedan pocos: guarda bien los que quedan y cuida tu celular.' : ''}`}
+            ? 'Genera códigos nuevos en Tu cuenta apenas entres: sin celular ni códigos necesitarías ayuda de soporte. Si perdiste el celular, cámbialo ahí mismo.'
+            : `Ese código ya no sirve. Si perdiste tu celular, cámbialo en Tu cuenta.${pocos ? ' Te quedan pocos: genera códigos nuevos ahí mismo.' : ''}`}
         </p>
-        <p>¿No fuiste tú? Cambia tu contraseña apenas entres.</p>
+        <p>
+          ¿No fuiste tú? Genera códigos nuevos en Tu cuenta (los demás dejarán de servir) y
+          escríbenos.
+        </p>
       </Aviso>
       <Boton className="w-full" autoFocus onClick={alContinuar}>
         Continuar

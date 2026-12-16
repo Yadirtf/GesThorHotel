@@ -4,8 +4,9 @@ import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import type { AccesoListo } from '@/funcionalidades/acceso';
+import { TarjetaRestablecerVerificacion } from '@/funcionalidades/verificacion';
 
-import { puedeGestionarA } from '../dominio/alcance';
+import { puedeGestionarA, usaVerificacion } from '../dominio/alcance';
 import { AvisoErrorEquipo } from './aviso-error-equipo';
 import { CargandoFichas } from './cargando-fichas';
 import { gestorDe } from './gestor';
@@ -67,6 +68,9 @@ export function PaginaMiembro({ acceso, miembroId, enlaceEquipo }: PropiedadesPa
       ) : (
         <TarjetaRolesMiembro acceso={acceso} miembro={miembro} />
       )}
+      {gestor.esDueno && usaVerificacion(miembro) ? (
+        <TarjetaRestablecerVerificacion miembroId={miembro.miembroId} nombre={miembro.nombre} />
+      ) : null}
       <TarjetaAccesoMiembro sedeId={sedeId} gestor={gestor} miembro={miembro} />
     </>
   );

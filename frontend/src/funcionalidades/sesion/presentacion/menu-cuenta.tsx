@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 
+import type { Perfil } from '../dominio/sesion';
 import { useSesion } from './contexto-sesion';
 
 export interface PropiedadesMenuCuenta {
@@ -10,6 +11,8 @@ export interface PropiedadesMenuCuenta {
   readonly enlaceEntrar: ReactNode;
   /** Qué hacer después de salir (la ruta lleva a la página para entrar). */
   readonly alSalir?: () => void;
+  /** Enlace a Tu cuenta con el nombre de la persona (#176); lo pone la ruta. */
+  readonly enlaceCuenta?: (perfil: Perfil) => ReactNode;
 }
 
 /**
@@ -17,7 +20,7 @@ export interface PropiedadesMenuCuenta {
  * deja el hueco reservado para que el encabezado no salte. Si no se pudo cerrar la sesión en el servidor lo
  * dice: en un equipo compartido, creer que se salió sin haberlo hecho deja la cuenta abierta al siguiente.
  */
-export function MenuCuenta({ enlaceEntrar, alSalir }: PropiedadesMenuCuenta) {
+export function MenuCuenta({ enlaceEntrar, alSalir, enlaceCuenta }: PropiedadesMenuCuenta) {
   const { sesion, salir } = useSesion();
   const [saliendo, setSaliendo] = useState(false);
   const [fallo, setFallo] = useState(false);
@@ -40,12 +43,16 @@ export function MenuCuenta({ enlaceEntrar, alSalir }: PropiedadesMenuCuenta) {
   return (
     <div className="flex flex-col items-end gap-2">
       <div className="flex items-center gap-3 [&>button]:shrink-0">
-        <span
-          className="max-w-48 truncate text-texto-suave max-sm:sr-only"
-          title={sesion.perfil.correo}
-        >
-          {sesion.perfil.nombre}
-        </span>
+        {enlaceCuenta ? (
+          enlaceCuenta(sesion.perfil)
+        ) : (
+          <span
+            className="max-w-48 truncate text-texto-suave max-sm:sr-only"
+            title={sesion.perfil.correo}
+          >
+            {sesion.perfil.nombre}
+          </span>
+        )}
         <Boton variante="secundario" aria-disabled={saliendo} onClick={alTocarSalir}>
           {saliendo ? 'Saliendo…' : 'Salir'}
         </Boton>
