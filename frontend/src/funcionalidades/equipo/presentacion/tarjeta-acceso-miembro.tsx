@@ -10,7 +10,7 @@ import type { Gestor } from '../dominio/alcance';
 import type { ErrorEquipo, Miembro } from '../dominio/equipo';
 import { AvisoErrorEquipo } from './aviso-error-equipo';
 import { useCasosEquipo } from './contexto-equipo';
-import { DialogoConfirmar, type Confirmacion } from './dialogo-confirmar';
+import { DialogoConfirmar, type Confirmacion } from '@/compartido/ui/dialogo-confirmar';
 import { useAccionEquipo } from './use-equipo';
 
 interface Opcion extends Confirmacion {

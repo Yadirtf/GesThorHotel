@@ -2,7 +2,7 @@
   "name": "@gesthor/dominio",
   "version": "0.1.0",
   "private": true,
-  "description": "Dominio compartido de GesThorHotel (Dinero, Porcentaje, Resultado): sin dependencias, igual en backend, frontend y Workers",
+  "description": "Dominio compartido de GesThorHotel (Dinero, Porcentaje, Resultado, DIVIPOLA): sin dependencias, igual en backend, frontend y Workers",
   "type": "module",
   "sideEffects": false,
   "exports": {

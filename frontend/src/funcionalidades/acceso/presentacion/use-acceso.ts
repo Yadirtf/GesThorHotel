@@ -27,8 +27,18 @@ export type EstadoAcceso =
     };
 
 /** Por persona y empresa: el caché nunca le da a quien entra el acceso de quien salió. */
+const PREFIJO_ACCESO = 'acceso';
 export const claveAcceso = (empresaId: string, quien: string) =>
-  ['acceso', empresaId, quien] as const;
+  [PREFIJO_ACCESO, empresaId, quien] as const;
+
+/**
+ * Para otra funcionalidad que cambia las sedes (#63): vuelve a pedir el acceso, así el selector y los permisos
+ * dejan de ofrecer una sede desactivada y muestran una nueva.
+ */
+export function useRefrescarAcceso(): () => Promise<void> {
+  const consultas = useQueryClient();
+  return () => consultas.invalidateQueries({ queryKey: [PREFIJO_ACCESO] });
+}
 
 /** A qué sedes entra quien tiene la sesión y en cuál trabaja ahora. Una sola consulta para toda la app. */
 export function useAcceso(): EstadoAcceso {

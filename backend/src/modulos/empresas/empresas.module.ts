@@ -52,17 +52,25 @@ import { EquipoController } from './presentacion/equipo.controller';
 import { InvitacionesController } from './presentacion/invitaciones.controller';
 import { MiAccesoController } from './presentacion/mi-acceso.controller';
 import { REGISTRAR_EMPRESA, RegistroController } from './presentacion/registro.controller';
+import { SedesController } from './presentacion/sedes.controller';
+import { PROVEEDORES_SEDES } from './infraestructura/proveedores-sedes';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
 /**
- * Composición del módulo de empresas: empresas, sedes, miembros y roles por sede (#58, #61). Registra la
+ * Composición del módulo de empresas: empresas, sedes, miembros y roles por sede (#58, #61, #63). Registra la
  * guarda global de autorización (ADR-0013), que corre después de la de autenticación (IdentidadModule va
  * antes en AppModule y una prueba lo comprueba).
  */
 @Module({
   imports: [IdentidadModule],
-  controllers: [RegistroController, EquipoController, InvitacionesController, MiAccesoController],
+  controllers: [
+    RegistroController,
+    EquipoController,
+    InvitacionesController,
+    MiAccesoController,
+    SedesController,
+  ],
   providers: [
     {
       provide: REGISTRAR_EMPRESA,
@@ -135,6 +143,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
             ),
         ),
     },
+    ...PROVEEDORES_SEDES,
     { provide: APP_GUARD, useClass: AutorizacionGuard },
   ],
 })

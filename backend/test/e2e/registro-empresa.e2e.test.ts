@@ -18,7 +18,7 @@ const SEDE_ID = '22222222-2222-4222-8222-222222222222';
 
 const cuerpo = () => ({
   empresa: { nit: '800197268', razonSocial: 'Hotel Las Palmas SAS' },
-  sede: { nombre: 'Las Palmas', ciudad: 'Santa Marta' },
+  sede: { nombre: 'Las Palmas', ciudad: 'Santa Marta, Magdalena' },
   dueno: { nombre: 'Ana Gómez', correo: 'ana@laspalmas.co', contrasena: 'una frase segura' },
 });
 

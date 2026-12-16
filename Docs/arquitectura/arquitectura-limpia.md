@@ -26,7 +26,8 @@ Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de
 | Infraestructura | Repositorios Drizzle, adaptadores (CONTA, Wompi, MinCIT), HTTP del frontend | Aplicación y dominio | Presentación |
 | Presentación | Controladores NestJS, componentes y hooks de React | Aplicación y dominio | Infraestructura (la recibe inyectada) |
 
-La composición (qué adaptador implementa qué puerto) vive solo en `*.module.ts` en el backend. En el
+La composición (qué adaptador implementa qué puerto) vive solo en `*.module.ts` en el backend, o en
+`infraestructura/proveedores-*.ts`, que solo exportan `Provider[]` y solo los importa el `*.module.ts` del módulo. En el
 frontend vive en el `composicion.ts` de cada funcionalidad, y `frontend/src/app/` solo aporta los servicios
 transversales, los descubre y anida sus proveedores ([ADR-0006](../decisiones/0006-composicion-del-frontend.md)).
 
@@ -63,7 +64,7 @@ regla nueva de dependency-cruiser sin fixture también hace fallar la prueba.
 Ver `backend/README.md` y `frontend/README.md`. En resumen:
 
 ```
-paquetes/dominio/src/        # Dinero, Porcentaje, redondeo, reparto, Nit, Resultado, ErrorDominio
+paquetes/dominio/src/        # Dinero, Porcentaje, redondeo, reparto, Nit, Resultado, ErrorDominio, DIVIPOLA
 backend/src/
   compartido/{dominio,aplicacion,infraestructura,presentacion}/
   modulos/<modulo>/{dominio,aplicacion,infraestructura,presentacion}/ + <modulo>.module.ts + index.ts
@@ -86,7 +87,7 @@ workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + compos
 | Comunicación entre módulos | Eventos de dominio por outbox transaccional (`registrarEventos` con la `tx` de `ejecutarEnEmpresa`) y manejadores idempotentes por id de evento ([ADR-0009](../decisiones/0009-outbox-y-colas.md)); nunca el repositorio de otro módulo |
 | Multi-empresa | `ContextoEmpresa` en cada caso de uso; la infraestructura fija `app.empresa_id` y `app.sede_id` con `set_config` por transacción para RLS |
 | Sobreventa | Restricción de exclusión con `daterange` y `btree_gist` por habitación |
-| Fecha hotelera | Cambia en el cierre del día, no a medianoche; cada sede guarda su zona horaria |
+| Fecha hotelera | Cambia en el cierre del día, no a medianoche; cada sede guarda su zona horaria (hoy solo America/Bogota, fijada por CHECK en la migración 0014) |
 | Folio | Inmutable: un cargo se anula con un cargo inverso auditado |
 | Integraciones externas | En cola, idempotentes por llave, con reintentos y registro de intentos |
 | Errores esperables | `Resultado<T, E>`; las excepciones son para fallas técnicas |

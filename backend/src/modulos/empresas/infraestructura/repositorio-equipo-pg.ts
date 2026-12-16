@@ -19,12 +19,18 @@ type FilaMiembro = {
   roles: { sedeId: string; rol: string }[];
 };
 
+/**
+ * Solo cuentan los roles de sedes activas (#63): los de una sede inactiva no dan alcance a nadie ni se ven en el
+ * equipo, y se conservan intactos (guardarRoles no los toca) para cuando se reactive.
+ */
 const MIEMBROS = sql`
   SELECT m.id, m.cuenta_id, m.es_dueno, m.estado,
          coalesce(jsonb_agg(jsonb_build_object('sedeId', r.sede_id, 'rol', r.rol) ORDER BY r.sede_id)
                     FILTER (WHERE r.sede_id IS NOT NULL), '[]') AS roles
     FROM miembros m
-    LEFT JOIN roles_sede r ON r.empresa_id = m.empresa_id AND r.miembro_id = m.id`;
+    LEFT JOIN (roles_sede r JOIN sedes s
+                 ON s.empresa_id = r.empresa_id AND s.id = r.sede_id AND s.estado = 'activa')
+      ON r.empresa_id = m.empresa_id AND r.miembro_id = m.id`;
 
 const aMiembro = (f: FilaMiembro): MiembroEquipo => ({
   miembroId: f.id,
@@ -78,11 +84,14 @@ function cambiosEn(tx: Transaccion): CambiosEquipo {
       return rows[0]?.cantidad ?? 0;
     },
     async sedes() {
-      const { rows } = await tx.execute<{ id: string }>(sql`SELECT id FROM sedes`);
+      const { rows } = await tx.execute<{ id: string }>(
+        sql`SELECT id FROM sedes WHERE estado = 'activa'`,
+      );
       return rows.map((r) => r.id);
     },
     async guardarRoles(miembroId, roles: readonly AsignacionRol[]) {
-      await tx.execute(sql`DELETE FROM roles_sede WHERE miembro_id = ${miembroId}`);
+      await tx.execute(sql`DELETE FROM roles_sede WHERE miembro_id = ${miembroId}
+                             AND sede_id IN (SELECT id FROM sedes WHERE estado = 'activa')`);
       if (roles.length === 0) return;
       const filas = roles.map(
         (r) => sql`(public.app_empresa_id(), ${miembroId}, ${r.sedeId}, ${r.rol})`,

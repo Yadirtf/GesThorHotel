@@ -47,6 +47,19 @@ fiscales concretas (tarifas de IVA, exenciones): esas viven en su módulo. `form
 es ECMAScript puro (`Intl`) y evita que cada pantalla formatee distinto. Agregar algo al paquete pasa
 por el agente `arquitecto`.
 
+### Precisión (#63): datos de referencia nacionales
+
+`@gesthor/dominio` admite también datos de referencia públicos, estables y sin estado de negocio que usan
+varios módulos y que el backend debe validar: hoy la DIVIPOLA del DANE (`DEPARTAMENTOS`, `municipiosDe`,
+`nombreLugar`, `lugarDeMunicipio`). Alternativas descartadas: copiarla en backend y frontend (diverge), una
+tabla en PostgreSQL (el registro sin sesión necesitaría un endpoint público) o un paquete aparte (otro build
+para un solo archivo). La base guarda solo el código de 5 dígitos (`sedes.municipio_codigo`); el nombre se
+deriva al leer y nunca es llave. Actualizar la lista es regenerar `datos-divipola.ts` desde la fuente de su
+cabecera; un código retirado se mantiene mientras haya filas que lo usen, y la API lo devuelve como
+`municipio: null` para que el dueño vuelva a elegir. `municipioDeNombre` es transitoria (el registro aún
+envía el nombre) y se retira en #178. Otros datos de referencia (CIIU, países ISO) pasan por el arquitecto
+con este mismo criterio.
+
 ## Consecuencias
 
 - Un cambio en el dominio compartido corre su propio CI (`ci-paquetes.yml`) y rompe el build de quien lo use mal.

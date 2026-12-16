@@ -22,7 +22,12 @@ export const esquemaMiAcceso = z.object({
         'dueno',
       ]),
       permisos: z.array(
-        z.enum(['equipo.ver', 'equipo.gestionar', 'equipo.restablecer_verificacion']),
+        z.enum([
+          'equipo.ver',
+          'equipo.gestionar',
+          'equipo.restablecer_verificacion',
+          'sedes.gestionar',
+        ]),
       ),
     }),
   ),

@@ -6,7 +6,7 @@ import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
 import { RetoEntrada } from '@/funcionalidades/sesion';
 
 import { AvisoErrorInvitacion } from './aviso-error-invitacion';
-import { enfocarPrimerError } from './enfocar-error';
+import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
 import { useUnirse } from './use-unirse';
 
 export interface PropiedadesFormularioCuentaExistente {

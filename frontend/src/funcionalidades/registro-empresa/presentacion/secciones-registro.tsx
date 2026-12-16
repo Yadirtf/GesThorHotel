@@ -1,9 +1,9 @@
 import { Campo } from '@/compartido/ui/campo';
 import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
 import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
+import { SelectorLugar } from '@/compartido/ui/selector-lugar';
 
 import { verNit } from '../dominio/vista-nit';
-import { SelectorLugar } from './selector-lugar';
 import { ayudaContrasena, ayudaNit } from './textos-registro';
 import type { useFormularioRegistro } from './use-formulario-registro';
 
@@ -46,7 +46,10 @@ export function SeccionHotel({ enlazar }: PropiedadesSeccion) {
         {...obligatorio}
         {...enlazar('sede.nombre')}
       />
-      <SelectorLugar enlazar={enlazar} />
+      <SelectorLugar
+        departamento={enlazar('sede.departamento')}
+        municipio={enlazar('sede.ciudad')}
+      />
     </SeccionFormulario>
   );
 }

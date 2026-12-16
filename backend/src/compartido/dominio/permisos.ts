@@ -18,12 +18,14 @@ export type RolSede = (typeof ROLES_SEDE)[number];
 export type RolEfectivo = RolSede | 'dueno';
 
 /**
- * `equipo.restablecer_verificacion` (#176) no está en ninguna fila de la matriz: solo el dueño lo tiene.
+ * `equipo.restablecer_verificacion` (#176) y `sedes.gestionar` (#63) no están en ninguna fila de la matriz:
+ * solo el dueño los tiene.
  */
 export const PERMISOS = [
   'equipo.ver',
   'equipo.gestionar',
   'equipo.restablecer_verificacion',
+  'sedes.gestionar',
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];

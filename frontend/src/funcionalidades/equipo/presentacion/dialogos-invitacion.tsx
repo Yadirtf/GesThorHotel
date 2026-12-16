@@ -3,7 +3,7 @@ import { Dialogo } from '@/compartido/ui/dialogo';
 import type { EnlaceInvitacion, InvitacionPendiente } from '../dominio/equipo';
 import { AvisoErrorEquipo } from './aviso-error-equipo';
 import { useCasosEquipo } from './contexto-equipo';
-import { DialogoConfirmar } from './dialogo-confirmar';
+import { DialogoConfirmar } from '@/compartido/ui/dialogo-confirmar';
 import { EnlaceCreado } from './enlace-creado';
 import { useAccionEquipo } from './use-equipo';
 

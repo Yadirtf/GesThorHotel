@@ -37,3 +37,9 @@ export type CuerpoPut<R extends RutaPut> = CuerpoDe<paths, R, 'put'>;
 export type RespuestaPutExito<R extends RutaPut> = RespuestaExitoDe<paths, R, 'put'>;
 export type OpcionesEnvio<R extends RutaPost> = OpcionesEnvioDe<paths, R, 'post'>;
 export type OpcionesPut<R extends RutaPut> = OpcionesEnvioDe<paths, R, 'put'>;
+
+/** Rutas PATCH del contrato: cambian solo los campos que viajan (p. ej. editar una sede). */
+export type RutaPatch = RutaDe<paths, 'patch'>;
+export type CuerpoPatch<R extends RutaPatch> = CuerpoDe<paths, R, 'patch'>;
+export type RespuestaPatchExito<R extends RutaPatch> = RespuestaExitoDe<paths, R, 'patch'>;
+export type OpcionesPatch<R extends RutaPatch> = OpcionesEnvioDe<paths, R, 'patch'>;

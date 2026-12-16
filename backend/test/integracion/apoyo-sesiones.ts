@@ -104,7 +104,8 @@ export function armarSesionesPg() {
           nit: nit.valor,
           razonSocial: 'Hotel Sesión SAS',
           nombreSede: 'Centro',
-          ciudad: 'Cali',
+          municipioCodigo: '76001',
+          ciudad: 'Santiago de Cali, Valle del Cauca',
         },
         { correo, nombre: 'Ana Gómez', hash: await hasheador.hashear(CONTRASENA) },
       );

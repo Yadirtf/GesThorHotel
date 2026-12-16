@@ -7,7 +7,7 @@ import type { EnlaceInvitacion } from '../dominio/equipo';
 import { validarInvitacion, type ErroresInvitacion } from '../dominio/validar-invitacion';
 import { useCasosEquipo } from './contexto-equipo';
 import { sedesGestionables } from './gestor';
-import { enfocarPrimerError } from './enfocar-error';
+import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
 import { useAccionEquipo } from './use-equipo';
 
 export interface InvitacionCreada {

@@ -6,7 +6,7 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import type { Miembro } from '../dominio/equipo';
 import { AvisoErrorEquipo } from './aviso-error-equipo';
-import { CargandoFichas } from './cargando-fichas';
+import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { gestorDe, nombresDeSedes } from './gestor';
 import { ListaInvitaciones } from './lista-invitaciones';
 import { ListaPersonas } from './lista-personas';
