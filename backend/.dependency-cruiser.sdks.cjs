@@ -30,9 +30,15 @@ module.exports = [
   {
     name: 'ejecutor-identidad-solo-en-identidad',
     comment:
-      'El ejecutor de identidad fija la cuenta sin sede: solo lo usan base-datos/ y el módulo de identidad (ADR-0012).',
+      'El ejecutor de identidad fija la cuenta sin sede: solo lo usan base-datos/, el módulo de identidad (ADR-0012) y la lectura de accesos de la guarda de autorización (ADR-0013).',
     severity: 'error',
-    from: { pathNot: ['^src/compartido/infraestructura/base-datos/', '^src/modulos/identidad/'] },
+    from: {
+      pathNot: [
+        '^src/compartido/infraestructura/base-datos/',
+        '^src/modulos/identidad/',
+        '^src/modulos/empresas/(infraestructura/accesos-pg|empresas\\.module)\\.ts$',
+      ],
+    },
     to: { path: '^src/compartido/infraestructura/base-datos/ejecutor-identidad\\.ts$' },
   },
   {

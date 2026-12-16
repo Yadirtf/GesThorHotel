@@ -15,6 +15,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.abrir_sesion:gesthor_identidad',
   'plataforma.cerrar_sesion:gesthor_identidad',
   'plataforma.crear_cuenta:gesthor_identidad',
+  'plataforma.equipo_de_empresa:gesthor_identidad',
   'plataforma.exigir_pertenencia:gesthor_identidad',
   'plataforma.leer_credencial:gesthor_identidad',
   'plataforma.mi_cuenta:gesthor_identidad',

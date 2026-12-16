@@ -21,6 +21,8 @@ const PERMISOS_ESPERADOS = [
   // gesthor_app: no lee cuentas ni emite sesiones; solo comprueba la del token y lee el perfil (#59,
   // ADR-0012), crea cuentas en el registro (#58) y escribe eventos (#54).
   ['gesthor_app', 'crear_cuenta', 'EXECUTE'],
+  // Nombre y correo del equipo de su propia empresa (#61, ADR-0013).
+  ['gesthor_app', 'equipo_de_empresa', 'EXECUTE'],
   ['gesthor_app', 'mi_cuenta', 'EXECUTE'],
   ['gesthor_app', 'outbox.carga', 'INSERT'],
   ['gesthor_app', 'outbox.ocurrido_en', 'INSERT'],
@@ -42,6 +44,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_identidad', 'cuentas.id', 'SELECT'],
   ['gesthor_identidad', 'cuentas.nombre', 'INSERT'],
   ['gesthor_identidad', 'cuentas.nombre', 'SELECT'],
+  ['gesthor_identidad', 'equipo_de_empresa', 'EXECUTE'],
   ['gesthor_identidad', 'exigir_pertenencia', 'EXECUTE'],
   ['gesthor_identidad', 'leer_credencial', 'EXECUTE'],
   ['gesthor_identidad', 'mi_cuenta', 'EXECUTE'],

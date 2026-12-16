@@ -31,7 +31,10 @@ export async function sembrarEmpresas(): Promise<void> {
  * reglas del registro (solo el dueño fundador, ninguna cuenta suelta) no aplican a las semillas. Devuelve
  * el id de la cuenta.
  */
-export async function sembrarMiembro(empresaId: string): Promise<string> {
+export async function sembrarMiembro(
+  empresaId: string,
+  opciones: { correo?: string; hash?: string; esDueno?: boolean } = {},
+): Promise<string> {
   const admin = conectarBasePrueba();
   const cliente = await admin.pool.connect();
   try {
@@ -40,13 +43,13 @@ export async function sembrarMiembro(empresaId: string): Promise<string> {
     const { rows } = await cliente.query<{ id: string }>(
       `INSERT INTO plataforma.cuentas (correo, nombre, hash) VALUES ($1, 'Persona de prueba', $2)
        RETURNING id`,
-      [`prueba-${randomUUID()}@gesthor.test`, HASH_DE_PRUEBA],
+      [opciones.correo ?? `prueba-${randomUUID()}@gesthor.test`, opciones.hash ?? HASH_DE_PRUEBA],
     );
     const cuentaId = rows[0]!.id;
-    await cliente.query('INSERT INTO public.miembros (empresa_id, cuenta_id) VALUES ($1, $2)', [
-      empresaId,
-      cuentaId,
-    ]);
+    await cliente.query(
+      'INSERT INTO public.miembros (empresa_id, cuenta_id, es_dueno) VALUES ($1, $2, $3)',
+      [empresaId, cuentaId, opciones.esDueno ?? false],
+    );
     await cliente.query(
       'INSERT INTO plataforma.pertenencias (cuenta_id, empresa_id) VALUES ($1, $2)',
       [cuentaId, empresaId],

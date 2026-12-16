@@ -18,6 +18,7 @@ import { AutenticarAcceso } from './aplicacion/autenticar-acceso';
 import { CerrarSesion } from './aplicacion/cerrar-sesion';
 import { IniciarSesion } from './aplicacion/iniciar-sesion';
 import { PrepararCuenta } from './aplicacion/preparar-cuenta';
+import { DIRECTORIO_CUENTAS, type DirectorioCuentas } from './aplicacion/puertos/directorio';
 import { FIRMADOR_TOKENS, type FirmadorTokens } from './aplicacion/puertos/firmador';
 import { HASHEADOR, type Hasheador } from './aplicacion/puertos/hasheador';
 import { REPOSITORIO_PERFIL } from './aplicacion/puertos/perfil';
@@ -30,6 +31,11 @@ import {
   type RepositoriosIdentidad,
 } from './infraestructura/componer-sesiones';
 import { Semaforo } from '../../compartido/infraestructura/concurrencia/semaforo';
+import {
+  EJECUTOR_EMPRESA,
+  type EjecutorEmpresa,
+} from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import { DirectorioCuentasPg } from './infraestructura/directorio-cuentas-pg';
 import { HasheadorArgon2, LIMITES_ARGON2 } from './infraestructura/hasheador-argon2';
 import { LOTE_PURGA, PurgaPeriodica } from './infraestructura/purga-periodica';
 import { SecretosNode } from './infraestructura/secretos-node';
@@ -122,8 +128,18 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
       inject: [CONFIGURACION],
       useFactory: (configuracion: Configuracion) => configuracion.origenesCors,
     },
+    {
+      provide: DIRECTORIO_CUENTAS,
+      inject: [EJECUTOR_EMPRESA],
+      useFactory: (ejecutor: EjecutorEmpresa | null): DirectorioCuentas => ({
+        delEquipo: (contexto) =>
+          ejecutor
+            ? new DirectorioCuentasPg(ejecutor).delEquipo(contexto)
+            : Promise.reject(new Error('Sin base de datos configurada')),
+      }),
+    },
     { provide: APP_GUARD, useClass: AutenticacionGuard },
   ],
-  exports: [PrepararCuenta],
+  exports: [PrepararCuenta, DIRECTORIO_CUENTAS],
 })
 export class IdentidadModule {}
