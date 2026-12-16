@@ -31,10 +31,10 @@ import {
   SesionActual,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
-import type { Solicitante } from '../aplicacion/actor-equipo';
 import { CambiarEquipo } from '../aplicacion/cambiar-equipo';
 import { ConsultarEquipo } from '../aplicacion/consultar-equipo';
 import { excepcionDeEquipo, miembroInexistente } from './errores-equipo';
+import { idDeRuta, solicitante } from './solicitud-equipo';
 import {
   type CuerpoCambiarDueno,
   type CuerpoCambiarRoles,
@@ -46,16 +46,7 @@ import {
   type RespuestaRoles,
 } from './esquemas-equipo';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const solicitante = (sesion: SesionDePeticion, acceso: AccesoDePeticion): Solicitante => ({
-  cuentaId: sesion.cuentaId,
-  empresaId: sesion.empresaId,
-  acceso,
-});
-const idMiembro = (valor: string): string => {
-  if (!UUID.test(valor)) throw miembroInexistente();
-  return valor.toLowerCase();
-};
+const idMiembro = (valor: string): string => idDeRuta(valor, miembroInexistente);
 const error = (description: string) => ({ description, standardSchema: esquemaErrorApi });
 
 /** El equipo del hotel y sus roles por sede (#61, ADR-0013). Las reglas viven en PoliticaEquipo. */

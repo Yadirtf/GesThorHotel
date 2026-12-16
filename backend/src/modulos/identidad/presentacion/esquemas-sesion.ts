@@ -2,9 +2,17 @@ import { z } from 'zod';
 import { LARGO_MAXIMO_TOKEN } from '../../../compartido/aplicacion/puertos/verificador-humano';
 import { MAXIMO_CONTRASENA } from '../dominio/contrasena';
 
-/** Cuerpo de POST /api/v1/sesion. Solo forma y tamaños: el correo inválido da el mismo error que uno ajeno. */
+const identificador = z
+  .string({ error: 'Escribe tu correo o usuario' })
+  .max(320, { error: 'Escribe tu correo o usuario' });
+
+/**
+ * Cuerpo de POST /api/v1/sesion. Solo forma y tamaños: el correo o usuario inválido da el mismo error que uno
+ * ajeno. `identificador` es el correo o el usuario (#61); `correo` se acepta mientras la app vieja siga abierta.
+ */
 export const esquemaInicioSesion = z.strictObject({
-  correo: z.string({ error: 'Escribe tu correo' }).max(320, { error: 'Escribe tu correo' }),
+  identificador: identificador.optional(),
+  correo: identificador.optional(),
   contrasena: z
     .string({ error: 'Escribe tu contraseña' })
     .min(1, { error: 'Escribe tu contraseña' })

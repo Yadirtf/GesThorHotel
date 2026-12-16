@@ -18,7 +18,12 @@ export const ROSA = 'aaaaaaaa-0000-4000-8000-0000000000bb';
  * La app con sesiones en memoria y accesos que la prueba cambia en vivo: así se recorre la matriz de
  * autorización por rol y sede sin base de datos. Devuelve un token de acceso real (firmado).
  */
-export async function armarAutorizacion(controladores: Type[] = []) {
+export async function armarAutorizacion(
+  controladores: Type[] = [],
+  extras: (
+    equipo: ReturnType<typeof equipoEnMemoria>,
+  ) => { provide: symbol | Type; useValue: unknown }[] = () => [],
+) {
   let accesos: AccesosMiembro | null = null;
   const equipo = equipoEnMemoria([
     ficha(MIEMBRO, { esDueno: true }),
@@ -34,6 +39,7 @@ export async function armarAutorizacion(controladores: Type[] = []) {
     { provide: REPOSITORIO_ACCESOS, useValue: { leer: () => Promise.resolve(accesos) } },
     { provide: REPOSITORIO_EQUIPO, useValue: equipo.repositorio },
     { provide: DIRECTORIO_CUENTAS, useValue: equipo.directorio },
+    ...extras(equipo),
   ]);
   const api = request(servidor(app));
   const entrada = await api

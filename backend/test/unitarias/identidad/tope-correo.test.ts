@@ -33,7 +33,7 @@ describe('tope suave por correo (dominio)', () => {
 describe('IniciarSesion con el tope por correo', () => {
   /** Cada intento desde otra IP: el freno por pareja no salta, solo el tope por correo. */
   const intento = (i: number, cambios: Partial<Parameters<IniciarSesion['ejecutar']>[0]> = {}) => ({
-    correo: CORREO,
+    identificador: CORREO,
     contrasena: 'equivocada otra vez',
     empresaId: null,
     ip: `198.51.100.${i}`,
@@ -100,7 +100,7 @@ describe('IniciarSesion con el tope por correo', () => {
 
 describe('IniciarSesion sin Turnstile (producción sin secreto) y con Argon2 saturado', () => {
   const solicitud = (i: number) => ({
-    correo: CORREO,
+    identificador: CORREO,
     contrasena: CONTRASENA,
     empresaId: null,
     ip: `198.51.100.${i}`,

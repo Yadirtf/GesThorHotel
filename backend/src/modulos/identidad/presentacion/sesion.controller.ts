@@ -93,7 +93,7 @@ export class SesionController {
     @Res({ passthrough: true }) respuesta: Response,
   ): Promise<RespuestaSesionAbierta> {
     const resultado = await this.iniciar.ejecutar({
-      correo: cuerpo.correo,
+      identificador: cuerpo.identificador ?? cuerpo.correo ?? '',
       contrasena: cuerpo.contrasena,
       empresaId: cuerpo.empresaId ?? null,
       ip: prefijoIp(peticion.ip ?? '', 'limite'),

@@ -43,7 +43,7 @@ describe('sesiones en PostgreSQL', () => {
   it('contraseña mala o correo ajeno: mismo error, y el freno queda guardado por clave hasheada', async () => {
     const ip = '198.51.100.77';
     const mala = await iniciar.ejecutar(solicitud({ contrasena: 'otra frase larga', ip }));
-    const nadie = await iniciar.ejecutar(solicitud({ correo: 'nadie@gesthor.test', ip }));
+    const nadie = await iniciar.ejecutar(solicitud({ identificador: 'nadie@gesthor.test', ip }));
     expect([codigo(mala), codigo(nadie)]).toEqual(Array(2).fill('sesion.credenciales_invalidas'));
     const estado = await repos.frenos.leer(correo, ip);
     expect(estado?.fallos).toBe(1);

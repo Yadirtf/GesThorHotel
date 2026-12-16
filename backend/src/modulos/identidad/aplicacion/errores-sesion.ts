@@ -15,10 +15,13 @@ export interface ErrorSesion extends ErrorDominio<CodigoErrorSesion> {
   readonly segundos?: number;
 }
 
-/** Mensajes para la persona. Nunca dicen si el correo existe. */
+/** Mensajes para la persona. Nunca dicen si el correo o el usuario existen. */
 export const erroresSesion = {
   credencialesInvalidas: (): ErrorSesion =>
-    errorDominio('sesion.credenciales_invalidas', 'El correo o la contraseña no coinciden'),
+    errorDominio(
+      'sesion.credenciales_invalidas',
+      'El correo o usuario y la contraseña no coinciden',
+    ),
   bloqueada: (segundos: number): ErrorSesion => ({
     ...errorDominio(
       'sesion.bloqueada',

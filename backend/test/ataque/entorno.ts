@@ -1,6 +1,8 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { setTimeout as esperar } from 'node:timers/promises';
 import type { TestProject } from 'vitest/node';
@@ -53,14 +55,15 @@ export default async function levantarEntorno(proyecto: TestProject): Promise<()
     }
     const { hotelA, hotelB } = await sembrarHoteles();
     const puerto = await puertoLibre();
-    api = arrancarApi(puerto, {
+    const registro = join(mkdtempSync(join(tmpdir(), 'gesthor-ataque-')), 'api.log');
+    api = arrancarApi(puerto, registro, {
       DATABASE_URL: urlDe(ROLES.app),
       DATABASE_URL_SESION: urlDe(ROLES.sesion),
       DATABASE_URL_DESPACHADOR: urlDe(ROLES.worker),
     });
     const url = `http://127.0.0.1:${puerto}`;
     await esperarSalud(url, api);
-    proyecto.provide('entorno', { api: url, origen: ORIGEN, hotelA, hotelB });
+    proyecto.provide('entorno', { api: url, origen: ORIGEN, registro, hotelA, hotelB });
   } catch (error) {
     await apagar();
     throw error;
@@ -68,8 +71,11 @@ export default async function levantarEntorno(proyecto: TestProject): Promise<()
   return apagar;
 }
 
-/** Entorno mínimo y explícito: no hereda variables de la máquina (ni secretos ni DATABASE_URL reales). */
-function arrancarApi(puerto: number, urls: Record<string, string>): ChildProcess {
+/**
+ * Entorno mínimo y explícito: no hereda variables de la máquina (ni secretos ni DATABASE_URL reales). Lo que
+ * registra la API se muestra y además se copia a `registro`, para buscar ahí secretos filtrados.
+ */
+function arrancarApi(puerto: number, registro: string, urls: Record<string, string>): ChildProcess {
   const proceso = spawn(process.execPath, [MAIN], {
     env: {
       PATH: process.env.PATH ?? '',
@@ -85,8 +91,11 @@ function arrancarApi(puerto: number, urls: Record<string, string>): ChildProcess
       TURNSTILE_SECRETO: `ataque-${randomBytes(16).toString('hex')}`,
       ...urls,
     },
-    stdio: ['ignore', 'inherit', 'inherit'],
+    stdio: ['ignore', 'pipe', 'pipe'],
   });
+  const copia = createWriteStream(registro);
+  proceso.stdout?.on('data', (parte: Buffer) => (process.stdout.write(parte), copia.write(parte)));
+  proceso.stderr?.on('data', (parte: Buffer) => (process.stderr.write(parte), copia.write(parte)));
   return proceso;
 }
 

@@ -20,6 +20,8 @@ export interface EntornoAtaque {
   readonly api: string;
   /** El único origen que la API acepta (ORIGENES_CORS). */
   readonly origen: string;
+  /** Archivo donde se copia todo lo que registra la API (stdout y stderr). */
+  readonly registro: string;
   readonly hotelA: HotelSembrado;
   readonly hotelB: HotelSembrado;
 }

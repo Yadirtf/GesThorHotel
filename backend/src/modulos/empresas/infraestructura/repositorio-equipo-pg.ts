@@ -55,14 +55,20 @@ export class RepositorioEquipoPg implements RepositorioEquipo {
   }
 }
 
+/** Un miembro con sus roles, dentro de la transacción (lo usan también las invitaciones). */
+export async function leerMiembro(
+  tx: Transaccion,
+  miembroId: string,
+): Promise<MiembroEquipo | null> {
+  const { rows } = await tx.execute<FilaMiembro>(
+    sql`${MIEMBROS} WHERE m.id = ${miembroId} GROUP BY m.empresa_id, m.id`,
+  );
+  return rows[0] ? aMiembro(rows[0]) : null;
+}
+
 function cambiosEn(tx: Transaccion): CambiosEquipo {
   return {
-    async miembro(miembroId) {
-      const { rows } = await tx.execute<FilaMiembro>(
-        sql`${MIEMBROS} WHERE m.id = ${miembroId} GROUP BY m.empresa_id, m.id`,
-      );
-      return rows[0] ? aMiembro(rows[0]) : null;
-    },
+    miembro: (miembroId) => leerMiembro(tx, miembroId),
     async duenosActivos() {
       const { rows } = await tx.execute<{ cantidad: number }>(
         sql`SELECT count(*)::int AS cantidad FROM miembros WHERE es_dueno AND estado = 'activo'`,

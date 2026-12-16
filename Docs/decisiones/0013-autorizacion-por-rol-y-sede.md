@@ -78,3 +78,30 @@ A.
 - La matriz de permisos vive en un solo archivo. Cuando varias historias la toquen a la vez, se parte en un
   catálogo por módulo con un agregador (lo propuso el arquitecto). Para #64 cada permiso tendrá su módulo y la
   guarda negará si el módulo está apagado en la sede; para #63, `AccesosPg` filtrará las sedes inactivas.
+
+## Invitaciones y personal sin correo (#61 parte B)
+
+- **Enlace de un solo uso.** Quien invita (dueño, o administrador con roles operativos en sus sedes) recibe un
+  token de 256 bits que la app pone en el fragmento: `/invitacion#token`. La base guarda solo su SHA-256
+  (`plataforma.tokens_invitacion`), vale 72 h y reenviar lo reemplaza. No se guarda el correo de la persona: el
+  enlace viaja por WhatsApp y quien lo tiene es el invitado. Como mucho 50 invitaciones sin aceptar por empresa,
+  vencidas incluidas, porque cada una reserva un usuario.
+- **Usuario o correo** (decidido por el dueño del producto). El personal sin correo entra con un usuario corto
+  (`ana.brisas`) hecho con su primer nombre y la sede. Es único en todo el sistema (`plataforma.usuarios`)
+  porque el inicio de sesión no lleva empresa; si existe se numera (`ana.brisas2`). `cuentas.correo` admite
+  NULL y `exigir_pertenencia` exige correo o usuario. `POST /sesion` recibe `identificador`; con `@` busca por
+  correo y sin `@` por usuario, con el mismo freno y el mismo error. Quien invita ve el usuario asignado y puede
+  deducir que el anterior existe: se acepta, porque no es un dato personal y requiere `equipo.gestionar`.
+- **Aceptar.** Una sola función de `gesthor_identidad` (`aceptar_invitacion`, la ejecuta `gesthor_sesion`) crea
+  la cuenta o usa la existente, el miembro y sus roles, marca la invitación, quema el token y deja el evento. El
+  miembro nuevo solo entra si `registrar_pertenencia` ve la invitación recién aceptada, y `gesthor_app` no puede
+  escribir `miembro_id` ni `aceptada_en`: nadie cuelga una cuenta ajena de su empresa. Una cuenta existente se
+  une probando su contraseña (con el freno de `/sesion`) y solo si su correo está confirmado (ADR-0012); hasta
+  la confirmación de correo (#156) los dueños actuales no pueden unirse a otro hotel. Una invitación aceptada o
+  anulada no cambia más (disparador `invitacion_sin_vuelta`).
+- **Defensa ante una inyección en `gesthor_app`.** `emitir_token_invitacion` solo emite para una invitación
+  pendiente creada por un dueño o administrador activo, y con vigencia de 72 h como mucho. Una inyección con
+  `gesthor_app` aún podría crear una invitación a nombre de un dueño: el evento `empresas.invitacion-aceptada`
+  queda en el outbox para avisarle (#67).
+- **Pendiente.** Purgar las invitaciones vencidas y liberar sus usuarios; abrir `/sesion` en producción solo con
+  Turnstile, porque los usuarios son predecibles (`nombre.sede`).

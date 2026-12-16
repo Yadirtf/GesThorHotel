@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { RELOJ, type Reloj } from '../../compartido/aplicacion/puertos/reloj';
@@ -14,6 +15,7 @@ import {
   CONFIGURACION,
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
+import { AceptarInvitacion } from './aplicacion/aceptar-invitacion';
 import { AutenticarAcceso } from './aplicacion/autenticar-acceso';
 import { CerrarSesion } from './aplicacion/cerrar-sesion';
 import { IniciarSesion } from './aplicacion/iniciar-sesion';
@@ -25,6 +27,7 @@ import { REPOSITORIO_PERFIL } from './aplicacion/puertos/perfil';
 import { REPOSITORIO_SESIONES, type RepositorioSesiones } from './aplicacion/puertos/sesiones';
 import { PurgarAcceso } from './aplicacion/purgar-acceso';
 import { RenovarSesion } from './aplicacion/renovar-sesion';
+import { VerificarCredencial } from './aplicacion/verificar-credencial';
 import {
   componerSesiones,
   type EjecutoresIdentidad,
@@ -41,6 +44,7 @@ import { LOTE_PURGA, PurgaPeriodica } from './infraestructura/purga-periodica';
 import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
 import { ORIGENES_APP } from './presentacion/origen-confiable.guard';
+import { InvitacionController } from './presentacion/invitacion.controller';
 import { SesionController } from './presentacion/sesion.controller';
 
 const secretos = new SecretosNode();
@@ -49,7 +53,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
 
 /** Composición del módulo de identidad (ADR-0012): cuentas del registro (#58) y sesiones (#59). */
 @Module({
-  controllers: [SesionController],
+  controllers: [SesionController, InvitacionController],
   providers: [
     // Una instancia por proceso: su semáforo limita los cálculos de Argon2 de toda la API (#153).
     { provide: HASHEADOR, useFactory: () => new HasheadorArgon2(new Semaforo(LIMITES_ARGON2)) },
@@ -97,6 +101,22 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
         reloj: Reloj,
         verificador: VerificadorHumano | null,
       ) => new IniciarSesion({ ...r, hasheador, firmador, secretos, reloj, verificador }),
+    },
+    {
+      provide: AceptarInvitacion,
+      inject: [REPOSITORIOS_IDENTIDAD, HASHEADOR, RELOJ, VERIFICADOR_HUMANO],
+      useFactory: (
+        r: RepositoriosIdentidad,
+        hasheador: Hasheador,
+        reloj: Reloj,
+        verificador: VerificadorHumano | null,
+      ) =>
+        new AceptarInvitacion(
+          r.invitaciones,
+          hasheador,
+          new VerificarCredencial({ ...r, hasheador, reloj, verificador }),
+          randomUUID,
+        ),
     },
     {
       provide: PurgaPeriodica,

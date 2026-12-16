@@ -19,4 +19,6 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   { tabla: 'miembros', conSede: false, pruebaPropia: 'aislamiento-miembros.test.ts' },
   // Filtra solo por empresa (ADR-0013): de ella sale app.sedes. La cubre aislamiento-roles-sede.test.ts.
   { tabla: 'roles_sede', conSede: true, pruebaPropia: 'aislamiento-roles-sede.test.ts' },
+  // Lleva quién la creó (un miembro) y columnas que gesthor_app no escribe: aislamiento-invitaciones.test.ts.
+  { tabla: 'invitaciones', conSede: false, pruebaPropia: 'aislamiento-invitaciones.test.ts' },
 ];

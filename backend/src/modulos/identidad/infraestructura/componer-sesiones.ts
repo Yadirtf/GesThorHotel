@@ -2,6 +2,7 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { EjecutorIdentidad } from '../../../compartido/infraestructura/base-datos/ejecutor-identidad';
 import type { RepositorioCredenciales } from '../aplicacion/puertos/credenciales';
 import type { FirmadorTokens } from '../aplicacion/puertos/firmador';
+import type { InvitacionesPublicas } from '../aplicacion/puertos/invitaciones-publicas';
 import type { RepositorioFrenos } from '../aplicacion/puertos/frenos';
 import type { RepositorioPerfil } from '../aplicacion/puertos/perfil';
 import type { RepositorioPurga } from '../aplicacion/puertos/purga';
@@ -10,6 +11,7 @@ import type { RepositorioTopes } from '../aplicacion/puertos/topes';
 import { CredencialesPg } from './credenciales-pg';
 import { FirmadorJose } from './firmador-jose';
 import { FrenosPg } from './frenos-pg';
+import { InvitacionesPublicasPg } from './invitaciones-publicas-pg';
 import { llaveDeSemilla } from './llaves-ed25519';
 import { PerfilPg } from './perfil-pg';
 import { PurgaPg } from './purga-pg';
@@ -22,6 +24,7 @@ export interface RepositoriosIdentidad {
   readonly topes: RepositorioTopes;
   readonly sesiones: RepositorioSesiones;
   readonly perfil: RepositorioPerfil;
+  readonly invitaciones: InvitacionesPublicas;
 }
 
 const sinBase = (): never => {
@@ -35,6 +38,7 @@ const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
   topes: { contar: sinBase, descontar: sinBase },
   sesiones: { abrir: sinBase, rotar: sinBase, cerrar: sinBase, vigente: sinBase },
   perfil: { leer: sinBase },
+  invitaciones: { ver: sinBase, aceptar: sinBase },
 };
 
 /** Las dos conexiones de identidad: gesthor_sesion emite sesiones; gesthor_app solo las consulta. */
@@ -67,6 +71,7 @@ export const componerSesiones = {
       topes: new TopesPg(sesion),
       sesiones: new SesionesPg(sesion, app),
       perfil: new PerfilPg(app),
+      invitaciones: new InvitacionesPublicasPg(sesion),
     };
   },
 

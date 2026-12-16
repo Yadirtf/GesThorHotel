@@ -17,7 +17,7 @@ const operativo = (rol: RolSede): boolean => ROLES_QUE_ASIGNA_ADMINISTRADOR.incl
  * con roles operativos únicamente en sedes que él administra. Así no puede quitar ni cambiar lo que dio un
  * dueño, ni alcanzar a alguien sin roles (un «todos» sobre una lista vacía no es alcance).
  */
-function alcanzaA(actor: ActorEquipo, objetivo: MiembroEquipo): boolean {
+export function alcanzaA(actor: ActorEquipo, objetivo: MiembroEquipo): boolean {
   if (actor.esDueno) return true;
   return (
     !objetivo.esDueno &&

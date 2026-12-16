@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import {
@@ -25,15 +26,23 @@ import {
 import { CambiarEquipo } from './aplicacion/cambiar-equipo';
 import { ConsultarEquipo } from './aplicacion/consultar-equipo';
 import { ConsultarMiAcceso } from './aplicacion/consultar-mi-acceso';
+import { GestionarInvitaciones } from './aplicacion/gestionar-invitaciones';
+import {
+  REPOSITORIO_INVITACIONES,
+  type RepositorioInvitaciones,
+} from './aplicacion/puertos/invitaciones';
 import { REPOSITORIO_ACCESOS, type RepositorioAccesos } from './aplicacion/puertos/accesos';
 import { REPOSITORIO_EQUIPO, type RepositorioEquipo } from './aplicacion/puertos/equipo';
 import { RegistrarEmpresa } from './aplicacion/registrar-empresa';
 import { ResolverAcceso } from './aplicacion/resolver-acceso';
 import { AccesosPg } from './infraestructura/accesos-pg';
+import { InvitacionesPg } from './infraestructura/invitaciones-pg';
+import { tokensInvitacion } from './infraestructura/tokens-invitacion';
 import { RepositorioEquipoPg } from './infraestructura/repositorio-equipo-pg';
 import { RepositorioRegistroPg } from './infraestructura/repositorio-registro-pg';
 import { AutorizacionGuard } from './presentacion/autorizacion.guard';
 import { EquipoController } from './presentacion/equipo.controller';
+import { InvitacionesController } from './presentacion/invitaciones.controller';
 import { MiAccesoController } from './presentacion/mi-acceso.controller';
 import { REGISTRAR_EMPRESA, RegistroController } from './presentacion/registro.controller';
 
@@ -46,7 +55,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
  */
 @Module({
   imports: [IdentidadModule],
-  controllers: [RegistroController, EquipoController, MiAccesoController],
+  controllers: [RegistroController, EquipoController, InvitacionesController, MiAccesoController],
   providers: [
     {
       provide: REGISTRAR_EMPRESA,
@@ -93,6 +102,18 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       provide: CambiarEquipo,
       inject: [REPOSITORIO_EQUIPO],
       useFactory: (equipo: RepositorioEquipo) => new CambiarEquipo(equipo),
+    },
+    {
+      provide: REPOSITORIO_INVITACIONES,
+      inject: [EJECUTOR_EMPRESA],
+      useFactory: (ejecutor: EjecutorEmpresa | null): RepositorioInvitaciones =>
+        ejecutor ? new InvitacionesPg(ejecutor) : { pendientes: sinBase, gestionar: sinBase },
+    },
+    {
+      provide: GestionarInvitaciones,
+      inject: [REPOSITORIO_INVITACIONES],
+      useFactory: (invitaciones: RepositorioInvitaciones) =>
+        new GestionarInvitaciones(invitaciones, tokensInvitacion, randomUUID),
     },
     { provide: APP_GUARD, useClass: AutorizacionGuard },
   ],

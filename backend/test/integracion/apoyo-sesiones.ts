@@ -84,7 +84,7 @@ export const solicitudPara = (
   correo: string,
   cambios: Partial<SolicitudInicio> = {},
 ): SolicitudInicio => ({
-  correo,
+  identificador: correo,
   contrasena: CONTRASENA,
   empresaId: null,
   ip: `203.0.113.${randomInt(1, 250)}`,
