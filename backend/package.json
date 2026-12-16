@@ -15,7 +15,8 @@
     "db:generar": "node --env-file-if-exists=.env node_modules/drizzle-kit/bin.cjs generate",
     "db:migrar": "tsx --env-file-if-exists=.env src/compartido/infraestructura/base-datos/migrar.ts",
     "test:integracion": "vitest run --config vitest.integracion.config.ts",
-    "contrato:generar": "node dist/arranque/generar-openapi.js"
+    "contrato:generar": "node dist/arranque/generar-openapi.js",
+    "test:ataque": "vitest run --config vitest.ataque.config.ts"
   },
   "dependencies": {
     "@gesthor/dominio": "workspace:*",

@@ -71,3 +71,5 @@ jobs:
       - uses: ./.github/actions/preparar-entorno
       - name: Migraciones (dos veces, deben ser idempotentes) y pruebas de integración con PostgreSQL y Redis
         run: pnpm --filter @gesthor/backend test:integracion
+      - name: Ataques de caja negra contra la API compilada en modo producción (entorno local, nunca producción)
+        run: pnpm --filter @gesthor/backend build && pnpm --filter @gesthor/backend test:ataque
