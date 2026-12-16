@@ -13,6 +13,9 @@ export interface PropiedadesPasoCodigosRecuperacion {
   /** Correo o usuario, para que el archivo diga de qué cuenta son. */
   readonly cuenta: string;
   readonly alContinuar: () => void;
+  /** Sobre el título: al entrar dice que se activó; en Tu cuenta, que son nuevos (#176). */
+  readonly antetitulo?: string;
+  readonly textoContinuar?: string;
 }
 
 /** Cada código en una sola línea, en grupos de 4, para copiarlo a mano sin confundirlo con otro. */
@@ -36,6 +39,8 @@ export function PasoCodigosRecuperacion({
   codigos,
   cuenta,
   alContinuar,
+  antetitulo = 'Verificación activada',
+  textoContinuar = 'Continuar',
 }: PropiedadesPasoCodigosRecuperacion) {
   const { copiado, copiar, guardados, setGuardados, descargar } = useCodigosRecuperacion(
     codigos,
@@ -44,7 +49,7 @@ export function PasoCodigosRecuperacion({
   return (
     <>
       <EncabezadoPagina
-        antetitulo="Verificación activada"
+        antetitulo={antetitulo}
         titulo="Guarda tus códigos de recuperación"
         descripcion="Si pierdes o cambias tu celular, cada código te deja entrar una vez. Es la única vez que los verás: anótalos en papel, imprímelos o descárgalos en tu computador."
       />
@@ -80,7 +85,7 @@ export function PasoCodigosRecuperacion({
           }}
         />
         <Boton className="w-full" disabled={!guardados} onClick={alContinuar}>
-          Continuar
+          {textoContinuar}
         </Boton>
       </Tarjeta>
     </>

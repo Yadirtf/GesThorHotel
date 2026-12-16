@@ -20,6 +20,7 @@ import {
   SEGUNDO_FACTOR,
   proveedoresSegundoFactor,
 } from './infraestructura/proveedores-segundo-factor';
+import { proveedoresGestionSegundoFactor } from './infraestructura/proveedores-gestion-segundo-factor';
 import { AceptarInvitacion } from './aplicacion/aceptar-invitacion';
 import { AutenticarAcceso } from './aplicacion/autenticar-acceso';
 import { CerrarSesion } from './aplicacion/cerrar-sesion';
@@ -50,6 +51,8 @@ import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
 import { ORIGENES_APP } from './presentacion/origen-confiable.guard';
 import { InvitacionController } from './presentacion/invitacion.controller';
+import { GestionSegundoFactorController } from './presentacion/gestion-segundo-factor.controller';
+import { RestablecerSegundoFactorController } from './presentacion/restablecer-segundo-factor.controller';
 import { SegundoFactorController } from './presentacion/segundo-factor.controller';
 import { SesionController } from './presentacion/sesion.controller';
 
@@ -59,7 +62,13 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
 
 /** Composición del módulo de identidad (ADR-0012): cuentas del registro (#58) y sesiones (#59). */
 @Module({
-  controllers: [SesionController, SegundoFactorController, InvitacionController],
+  controllers: [
+    SesionController,
+    SegundoFactorController,
+    GestionSegundoFactorController,
+    RestablecerSegundoFactorController,
+    InvitacionController,
+  ],
   providers: [
     // Una instancia por proceso: su semáforo limita los cálculos de Argon2 de toda la API (#153).
     { provide: HASHEADOR, useFactory: () => new HasheadorArgon2(new Semaforo(LIMITES_ARGON2)) },
@@ -98,6 +107,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
       useFactory: (r: RepositoriosIdentidad) => r.perfil,
     },
     ...proveedoresSegundoFactor(REPOSITORIOS_IDENTIDAD, secretos),
+    ...proveedoresGestionSegundoFactor(REPOSITORIOS_IDENTIDAD),
     {
       provide: IniciarSesion,
       inject: [

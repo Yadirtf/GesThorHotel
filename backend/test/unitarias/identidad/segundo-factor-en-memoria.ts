@@ -12,7 +12,8 @@ import type { RelojFalso } from './sesiones-en-memoria';
 interface Desafio {
   cuentaId: string;
   empresaId: string;
-  tipo: TipoDesafio;
+  /** 'reinscribir' es el cambio de celular de la migración 0013 (#176). */
+  tipo: TipoDesafio | 'reinscribir';
   secreto: SecretoCifrado | null;
   intentos: number;
   venceEn: Date;

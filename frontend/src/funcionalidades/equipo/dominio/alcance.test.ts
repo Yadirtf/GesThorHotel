@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { asignacionesDe, mismosRoles, puedeGestionarA, rolesPorSede } from './alcance';
+import {
+  asignacionesDe,
+  mismosRoles,
+  puedeGestionarA,
+  rolesPorSede,
+  usaVerificacion,
+} from './alcance';
 import type { Miembro } from './equipo';
 import { validarInvitacion } from './validar-invitacion';
 
@@ -32,6 +38,15 @@ describe('a quién puede gestionar', () => {
     expect(puedeGestionarA(admin, miembro({ roles: [{ sedeId: 'a', rol: 'contador' }] }))).toBe(
       false,
     );
+  });
+});
+
+describe('a quién se le restablece la verificación (#176)', () => {
+  it('solo a dueños y administradores activos: el resto aún no la usa', () => {
+    expect(usaVerificacion(miembro({ esDueno: true }))).toBe(true);
+    expect(usaVerificacion(miembro({ roles: [{ sedeId: 'a', rol: 'administrador' }] }))).toBe(true);
+    expect(usaVerificacion(miembro({}))).toBe(false);
+    expect(usaVerificacion(miembro({ esDueno: true, estado: 'inactivo' }))).toBe(false);
   });
 });
 

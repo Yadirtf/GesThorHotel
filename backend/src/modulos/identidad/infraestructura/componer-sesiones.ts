@@ -4,6 +4,7 @@ import type { RepositorioCredenciales } from '../aplicacion/puertos/credenciales
 import type { FirmadorTokens } from '../aplicacion/puertos/firmador';
 import type { InvitacionesPublicas } from '../aplicacion/puertos/invitaciones-publicas';
 import type { RepositorioFrenos } from '../aplicacion/puertos/frenos';
+import type { RepositorioGestionSegundoFactor } from '../aplicacion/puertos/gestion-segundo-factor';
 import type { RepositorioPerfil } from '../aplicacion/puertos/perfil';
 import type { RepositorioPurga } from '../aplicacion/puertos/purga';
 import type { RepositorioSegundoFactor } from '../aplicacion/puertos/segundo-factor';
@@ -12,6 +13,7 @@ import type { RepositorioTopes } from '../aplicacion/puertos/topes';
 import { CredencialesPg } from './credenciales-pg';
 import { FirmadorJose } from './firmador-jose';
 import { FrenosPg } from './frenos-pg';
+import { GestionSegundoFactorPg } from './gestion-segundo-factor-pg';
 import { InvitacionesPublicasPg } from './invitaciones-publicas-pg';
 import { llaveDeSemilla } from './llaves-ed25519';
 import { PerfilPg } from './perfil-pg';
@@ -28,6 +30,7 @@ export interface RepositoriosIdentidad {
   readonly perfil: RepositorioPerfil;
   readonly invitaciones: InvitacionesPublicas;
   readonly segundoFactor: RepositorioSegundoFactor;
+  readonly gestion: RepositorioGestionSegundoFactor;
 }
 
 const sinBase = (): never => {
@@ -49,6 +52,16 @@ const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
     consumir: sinBase,
     usarCodigoRecuperacion: sinBase,
     activar: sinBase,
+  },
+  gestion: {
+    estado: sinBase,
+    contarReautenticacion: sinBase,
+    registrarFalloReautenticacion: sinBase,
+    regenerarCodigos: sinBase,
+    iniciarCambio: sinBase,
+    contarIntentoCambio: sinBase,
+    confirmarCambio: sinBase,
+    restablecer: sinBase,
   },
 };
 
@@ -84,6 +97,7 @@ export const componerSesiones = {
       perfil: new PerfilPg(app),
       invitaciones: new InvitacionesPublicasPg(sesion),
       segundoFactor: new SegundoFactorPg(sesion),
+      gestion: new GestionSegundoFactorPg(sesion),
     };
   },
 
