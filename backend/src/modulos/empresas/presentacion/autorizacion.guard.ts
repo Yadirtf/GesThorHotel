@@ -39,7 +39,7 @@ const denegado = (codigo = 'acceso.denegado'): ExcepcionPublica =>
 export class AutorizacionGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    @Inject(ResolverAcceso) private readonly resolver: ResolverAcceso | null,
+    @Inject(ResolverAcceso) private readonly resolver: ResolverAcceso,
   ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
@@ -58,7 +58,7 @@ export class AutorizacionGuard implements CanActivate {
     const permiso = de<Permiso>(RUTA_PERMISO);
     if (permiso === undefined) throw denegado('acceso.sin_politica');
     // Un PIN de equipo compartido (#66) no vale para acciones con permiso salvo las que lo acepten.
-    if (sesion.metodo === 'pin' || this.resolver === null) throw denegado();
+    if (sesion.metodo === 'pin') throw denegado();
     const cabecera = peticion.headers[CABECERA_SEDE];
     if (cabecera !== undefined && (typeof cabecera !== 'string' || !UUID.test(cabecera))) {
       throw denegado();

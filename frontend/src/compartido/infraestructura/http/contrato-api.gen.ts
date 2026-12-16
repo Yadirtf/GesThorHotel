@@ -264,7 +264,7 @@ export interface components {
             /** Format: uuid */
             miembroId: string;
             nombre: string;
-            correo: string;
+            correo: string | null;
             esDueno: boolean;
             /** @enum {string} */
             estado: "activo" | "inactivo";

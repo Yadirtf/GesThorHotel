@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ActorEquipo, MiembroEquipo } from '../../../src/modulos/empresas/dominio/equipo';
 import {
+  actorVigente,
   rolesTrasCambio,
   validarCambioDueno,
   validarCambioEstado,
+  vistaDelEquipo,
 } from '../../../src/modulos/empresas/dominio/politica-equipo';
 
 const S1 = '11111111-1111-4111-8111-111111111111';
@@ -114,6 +116,55 @@ describe('baja y reactivación', () => {
     expect(codigo(validarCambioEstado(admin, miembro({ esDueno: true }), 'inactivo', 2))).toBe(
       'equipo.fuera_de_alcance',
     );
+  });
+
+  it('un administrador no alcanza a quien no tiene roles ni reactiva a nadie: eso es del dueño', () => {
+    expect(codigo(validarCambioEstado(admin, miembro(), 'inactivo', 1))).toBe(
+      'equipo.fuera_de_alcance',
+    );
+    expect(codigo(validarCambioEstado(admin, miembro({ estado: 'inactivo' }), 'activo', 1))).toBe(
+      'equipo.fuera_de_alcance',
+    );
+    const despedida = miembro({ estado: 'inactivo', roles: [{ sedeId: S1, rol: 'recepcion' }] });
+    expect(codigo(validarCambioEstado(admin, despedida, 'activo', 1))).toBe(
+      'equipo.reactivar_solo_dueno',
+    );
+    expect(codigo(validarCambioEstado(dueno, despedida, 'activo', 1))).toBe('ok');
+    expect(codigo(validarCambioEstado(dueno, miembro({ estado: 'inactivo' }), 'activo', 1))).toBe(
+      'ok',
+    );
+  });
+});
+
+describe('actor vigente y vista del equipo', () => {
+  it('el actor se arma con lo que tiene hoy; dado de baja no actúa', () => {
+    expect(actorVigente(null)).toBeNull();
+    expect(actorVigente(miembro({ estado: 'inactivo', esDueno: true }))).toBeNull();
+    const roles = [
+      { sedeId: S1, rol: 'administrador' as const },
+      { sedeId: S2, rol: 'recepcion' as const },
+    ];
+    expect(actorVigente(miembro({ roles }))).toEqual({
+      miembroId: 'rosa',
+      esDueno: false,
+      sedesQueAdministra: [S1],
+    });
+  });
+
+  it('un administrador ve a su gente y a los dueños activos sin su correo', () => {
+    const ver = (m: MiembroEquipo) => ({ ...m, correo: `${m.miembroId}@x.test` });
+    const todos = [
+      ver(miembro({ miembroId: 'jefa', esDueno: true })),
+      ver(miembro({ miembroId: 'exjefe', esDueno: true, estado: 'inactivo' })),
+      ver(miembro({ miembroId: 'rosa', roles: [{ sedeId: S1, rol: 'recepcion' }] })),
+      ver(miembro({ miembroId: 'luis', roles: [{ sedeId: S2, rol: 'recepcion' }] })),
+      ver(miembro({ miembroId: 'sinrol' })),
+    ];
+    expect(vistaDelEquipo(dueno, todos)).toHaveLength(5);
+    expect(vistaDelEquipo(admin, todos).map((m) => [m.miembroId, m.correo])).toEqual([
+      ['jefa', null],
+      ['rosa', 'rosa@x.test'],
+    ]);
   });
 });
 

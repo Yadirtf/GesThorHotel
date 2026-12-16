@@ -1,20 +1,29 @@
-import { type FichaMiembro, type RepositorioEquipo } from './puertos/equipo';
+import { vistaDelEquipo } from '../dominio/politica-equipo';
+import type { DirectorioDelEquipo, FichaMiembro, RepositorioEquipo } from './puertos/equipo';
 import { actorDe, contextoDe, type Solicitante } from './actor-equipo';
 
-/**
- * El equipo que ve quien pide (#61). El dueño ve a todos. Un administrador ve a los dueños (para saber a quién
- * acudir) y a quienes tienen rol en sus sedes, solo con los roles de esas sedes.
- */
+const orden = (a: FichaMiembro, b: FichaMiembro): number =>
+  Number(b.esDueno) - Number(a.esDueno) ||
+  a.estado.localeCompare(b.estado) ||
+  a.nombre.localeCompare(b.nombre, 'es');
+
+/** El equipo que ve quien pide (#61): miembros con su nombre, recortados por la política del dominio. */
 export class ConsultarEquipo {
-  constructor(private readonly equipo: RepositorioEquipo) {}
+  constructor(
+    private readonly equipo: RepositorioEquipo,
+    private readonly directorio: DirectorioDelEquipo,
+  ) {}
 
   async ejecutar(solicitante: Solicitante): Promise<readonly FichaMiembro[]> {
-    const todos = await this.equipo.listar(contextoDe(solicitante));
-    const actor = actorDe(solicitante);
-    if (actor.esDueno) return todos;
-    const propias = (sedeId: string) => actor.sedesQueAdministra.includes(sedeId);
-    return todos
-      .filter((m) => m.esDueno || m.roles.some((r) => propias(r.sedeId)))
-      .map((m) => ({ ...m, roles: m.roles.filter((r) => propias(r.sedeId)) }));
+    const contexto = contextoDe(solicitante);
+    const [miembros, cuentas] = await Promise.all([
+      this.equipo.listar(contexto),
+      this.directorio.delEquipo(contexto),
+    ]);
+    const fichas = miembros.flatMap(({ cuentaId, ...miembro }) => {
+      const datos = cuentas.get(cuentaId);
+      return datos ? [{ ...miembro, nombre: datos.nombre, correo: datos.correo }] : [];
+    });
+    return vistaDelEquipo(actorDe(solicitante), fichas.sort(orden));
   }
 }

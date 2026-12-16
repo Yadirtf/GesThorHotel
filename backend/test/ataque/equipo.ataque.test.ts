@@ -115,4 +115,23 @@ describe('autorización por rol y sede', () => {
     const r2 = await dueno('POST', `/api/v1/equipo/${yo}/desactivar`, hotelA.sedeId);
     expect([codigo(r1), codigo(r2)]).toEqual(['equipo.a_si_mismo', 'equipo.a_si_mismo']);
   });
+  it('un administrador no deshace la baja que dio un dueño', async () => {
+    const dueno = await como('dueno');
+    const admin = await como('administrador');
+    const rec = hotelA.recepcion.miembroId;
+    const ruta = (accion: string) => `/api/v1/equipo/${rec}/${accion}`;
+    expect((await dueno('POST', ruta('desactivar'), hotelA.sedeId)).estado).toBe(204);
+    const revive = await admin('POST', ruta('reactivar'), hotelA.sedeId);
+    expect([revive.estado, codigo(revive)]).toEqual([403, 'equipo.reactivar_solo_dueno']);
+    expect((await dueno('POST', ruta('reactivar'), hotelA.sedeId)).estado).toBe(204);
+  });
+
+  it('el administrador ve a los dueños sin su correo y no ve a gente de otras sedes', async () => {
+    const admin = await como('administrador');
+    const r = await admin('GET', '/api/v1/equipo', hotelA.sedeId);
+    const miembros = (r.json?.miembros ?? []) as { esDueno: boolean; correo: string | null }[];
+    expect(miembros.length).toBeGreaterThan(0);
+    expect(miembros.filter((m) => m.esDueno).every((m) => m.correo === null)).toBe(true);
+    expect(JSON.stringify(r.json)).not.toContain(hotelA.sedeSinRol);
+  });
 });

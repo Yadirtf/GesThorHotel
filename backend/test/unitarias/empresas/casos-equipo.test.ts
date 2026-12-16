@@ -37,8 +37,8 @@ const armar = () =>
 
 describe('casos de uso del equipo', () => {
   it('el dueño ve a todos; el administrador, a los dueños y a quien tiene rol en sus sedes', async () => {
-    const { repositorio } = armar();
-    const consultar = new ConsultarEquipo(repositorio);
+    const { repositorio, directorio } = armar();
+    const consultar = new ConsultarEquipo(repositorio, directorio);
     expect((await consultar.ejecutar(comoDueno)).map((m) => m.miembroId)).toHaveLength(4);
     const vistos = await consultar.ejecutar(comoAdmin);
     expect(vistos.map((m) => m.miembroId).sort()).toEqual(
@@ -76,6 +76,17 @@ describe('casos de uso del equipo', () => {
     ]) {
       expect(r.ok ? 'ok' : r.error.codigo).toBe('equipo.miembro_inexistente');
     }
+  });
+
+  it('quien perdió su rol mientras viajaba su petición actúa con lo que tiene ahora', async () => {
+    const { repositorio, miembros, eventos } = armar();
+    miembros.set(MIEMBRO_ADMIN, { ...miembros.get(MIEMBRO_ADMIN)!, roles: [] });
+    const r = await new CambiarEquipo(repositorio).cambiarEstado(comoAdmin, ROSA, 'inactivo');
+    expect(r.ok ? 'ok' : r.error.codigo).toBe('equipo.fuera_de_alcance');
+    miembros.set(MIEMBRO_DUENO, { ...miembros.get(MIEMBRO_DUENO)!, estado: 'inactivo' });
+    const d = await new CambiarEquipo(repositorio).cambiarDueno(comoDueno, LUIS, true);
+    expect(d.ok ? 'ok' : d.error.codigo).toBe('equipo.fuera_de_alcance');
+    expect(eventos).toEqual([]);
   });
 
   it('el administrador no puede tocar a quien está en una sede que no administra', async () => {

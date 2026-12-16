@@ -6,12 +6,13 @@ import {
   type EstadoMiembro,
 } from '../dominio/equipo';
 import {
+  actorVigente,
   rolesTrasCambio,
   validarCambioDueno,
   validarCambioEstado,
 } from '../dominio/politica-equipo';
-import { actorDe, contextoDe, type Solicitante } from './actor-equipo';
-import type { RepositorioEquipo } from './puertos/equipo';
+import { contextoDe, type Solicitante } from './actor-equipo';
+import type { CambiosEquipo, RepositorioEquipo } from './puertos/equipo';
 
 /**
  * Cambios del equipo (#61): roles por sede, baja y reactivación, y dueños. Cada uno corre con la empresa
@@ -32,7 +33,9 @@ export class CambiarEquipo {
     return this.equipo.cambiar(contextoDe(solicitante), async (c) => {
       const objetivo = await c.miembro(miembroId);
       if (!objetivo) return fallo(errorEquipo('equipo.miembro_inexistente'));
-      const final = rolesTrasCambio(actorDe(solicitante), objetivo, nuevos, await c.sedes());
+      const actor = await this.actor(c, solicitante);
+      if (!actor) return fallo(errorEquipo('equipo.fuera_de_alcance'));
+      const final = rolesTrasCambio(actor, objetivo, nuevos, await c.sedes());
       if (!final.ok) return final;
       await c.guardarRoles(miembroId, final.valor);
       await c.registrar(this.evento('empresas.roles-cambiados', { miembroId, roles: final.valor }));
@@ -48,12 +51,9 @@ export class CambiarEquipo {
     return this.equipo.cambiar(contextoDe(solicitante), async (c) => {
       const objetivo = await c.miembro(miembroId);
       if (!objetivo) return fallo(errorEquipo('equipo.miembro_inexistente'));
-      const valido = validarCambioEstado(
-        actorDe(solicitante),
-        objetivo,
-        estado,
-        await c.duenosActivos(),
-      );
+      const actor = await this.actor(c, solicitante);
+      if (!actor) return fallo(errorEquipo('equipo.fuera_de_alcance'));
+      const valido = validarCambioEstado(actor, objetivo, estado, await c.duenosActivos());
       if (!valido.ok || objetivo.estado === estado) return valido;
       await c.cambiarEstado(miembroId, estado);
       const tipo =
@@ -71,12 +71,9 @@ export class CambiarEquipo {
     return this.equipo.cambiar(contextoDe(solicitante), async (c) => {
       const objetivo = await c.miembro(miembroId);
       if (!objetivo) return fallo(errorEquipo('equipo.miembro_inexistente'));
-      const valido = validarCambioDueno(
-        actorDe(solicitante),
-        objetivo,
-        esDueno,
-        await c.duenosActivos(),
-      );
+      const actor = await this.actor(c, solicitante);
+      if (!actor) return fallo(errorEquipo('equipo.fuera_de_alcance'));
+      const valido = validarCambioDueno(actor, objetivo, esDueno, await c.duenosActivos());
       if (!valido.ok || objetivo.esDueno === esDueno) return valido;
       await c.cambiarDueno(miembroId, esDueno);
       // El dueño entra a todas las sedes: sus roles por sede ya no dicen nada y se quitan.
@@ -84,6 +81,11 @@ export class CambiarEquipo {
       await c.registrar(this.evento('empresas.dueno-cambiado', { miembroId, esDueno }));
       return valido;
     });
+  }
+
+  /** Quien pide, releído con la empresa bloqueada; null si ya no está activo. */
+  private async actor(c: CambiosEquipo, solicitante: Solicitante) {
+    return actorVigente(await c.miembro(solicitante.acceso.miembroId));
   }
 
   private evento(tipo: string, carga: unknown) {

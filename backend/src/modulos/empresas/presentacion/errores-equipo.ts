@@ -7,6 +7,7 @@ const ESTADOS: Readonly<Record<CodigoErrorEquipo, HttpStatus>> = {
   'equipo.fuera_de_alcance': HttpStatus.FORBIDDEN,
   'equipo.rol_no_permitido': HttpStatus.FORBIDDEN,
   'equipo.ultimo_dueno': HttpStatus.UNPROCESSABLE_ENTITY,
+  'equipo.reactivar_solo_dueno': HttpStatus.FORBIDDEN,
   'equipo.es_dueno': HttpStatus.CONFLICT,
   'equipo.sede_invalida': HttpStatus.BAD_REQUEST,
   'equipo.sedes_repetidas': HttpStatus.BAD_REQUEST,

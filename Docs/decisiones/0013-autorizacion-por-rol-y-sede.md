@@ -52,11 +52,22 @@ A.
   tabla. El alcance por sede lo decide el dominio (`PoliticaEquipo`). `catalogo.test.ts` la lista como excepción.
 - **Ejecutor sin sede.** La lectura de accesos (`AccesosPg`) usa el ejecutor de identidad, porque la sede aún no
   se conoce; dependency-cruiser solo lo permite en ese archivo y en la composición del módulo.
-- **Nombres del equipo.** `gesthor_app` no lee `plataforma.cuentas`: la función definer `equipo_de_empresa()`
-  devuelve nombre y correo de las cuentas de la empresa del contexto, y nada más.
+- **Nombres del equipo.** Empresas no lee las tablas de identidad. Identidad publica en su `index.ts` el puerto
+  `DirectorioCuentas` y lo implementa con la función definer `plataforma.equipo_de_empresa()`, que devuelve nombre
+  y correo de las cuentas de la empresa del contexto, y nada más. La función, `sincronizar_pertenencia` y el
+  motivo `baja` de `plataforma.sesiones` son de identidad aunque viajen en la migración 0008: las migraciones son
+  una sola secuencia para toda la base.
 - **Administrador.** Da solo roles operativos (recepción, ama de llaves, mantenimiento) en las sedes que
   administra; no toca dueños, administradores ni contadores, ni a sí mismo. Administrador y contador solo los da un
-  dueño, y solo un dueño nombra o quita dueños, nunca a sí mismo.
+  dueño, y solo un dueño nombra o quita dueños, nunca a sí mismo. Reactivar a alguien dado de baja también es solo
+  del dueño: el sistema no guarda quién dio la baja y un administrador no debe deshacer la de un dueño. En la lista
+  del equipo el administrador ve a la gente de sus sedes y a los dueños activos, sin el correo de estos (Ley 1581).
+- **Quien actúa se relee.** Los cambios del equipo releen al actor con la empresa bloqueada: si otro lo degradó
+  mientras su petición viajaba, actúa con lo que tiene ahora.
+- **Orden de las guardas.** NestJS corre las `APP_GUARD` en el orden en que registra los módulos; `IdentidadModule`
+  va antes que `EmpresasModule` en `AppModule` y `orden-guardas.test.ts` lo comprueba.
+- **Disparador del último dueño.** `exigir_dueno_activo` corre como invocador, con RLS: un proceso que actualice
+  `miembros` sin `app.empresa_id` no ve filas y el cambio falla cerrado.
 
 ## Consecuencias
 
@@ -64,3 +75,6 @@ A.
 - Entre la guarda y la transacción de negocio queda una ventana de milisegundos en la que un rol recién quitado
   todavía vale. Se acepta.
 - Hasta #62 los administradores entran sin 2FA; conviene hacer #62 enseguida.
+- La matriz de permisos vive en un solo archivo. Cuando varias historias la toquen a la vez, se parte en un
+  catálogo por módulo con un agregador (lo propuso el arquitecto). Para #64 cada permiso tendrá su módulo y la
+  guarda negará si el módulo está apagado en la sede; para #63, `AccesosPg` filtrará las sedes inactivas.

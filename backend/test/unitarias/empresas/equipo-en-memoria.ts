@@ -1,6 +1,7 @@
 import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
 import type {
   CambiosEquipo,
+  DirectorioDelEquipo,
   FichaMiembro,
   RepositorioEquipo,
 } from '../../../src/modulos/empresas/aplicacion/puertos/equipo';
@@ -40,10 +41,30 @@ export function equipoEnMemoria(iniciales: FichaMiembro[], sedes = [SEDE_1, SEDE
     },
   };
   const repositorio: RepositorioEquipo = {
-    listar: () => Promise.resolve([...miembros.values()]),
+    listar: () =>
+      Promise.resolve(
+        [...miembros.values()].map((m) => ({
+          miembroId: m.miembroId,
+          esDueno: m.esDueno,
+          estado: m.estado,
+          roles: m.roles,
+          cuentaId: `cuenta-${m.miembroId}`,
+        })),
+      ),
     cambiar: (_contexto, trabajo) => trabajo(cambios),
   };
-  return { repositorio, miembros, eventos };
+  const directorio: DirectorioDelEquipo = {
+    delEquipo: () =>
+      Promise.resolve(
+        new Map(
+          [...miembros.values()].map((m) => [
+            `cuenta-${m.miembroId}`,
+            { nombre: m.nombre, correo: m.correo ?? '' },
+          ]),
+        ),
+      ),
+  };
+  return { repositorio, directorio, miembros, eventos };
 }
 
 export const ficha = (miembroId: string, cambios: Partial<FichaMiembro> = {}): FichaMiembro => ({

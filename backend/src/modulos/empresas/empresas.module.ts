@@ -16,7 +16,12 @@ import {
   CONFIGURACION,
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
-import { IdentidadModule, PrepararCuenta } from '../identidad';
+import {
+  DIRECTORIO_CUENTAS,
+  type DirectorioCuentas,
+  IdentidadModule,
+  PrepararCuenta,
+} from '../identidad';
 import { CambiarEquipo } from './aplicacion/cambiar-equipo';
 import { ConsultarEquipo } from './aplicacion/consultar-equipo';
 import { ConsultarMiAcceso } from './aplicacion/consultar-mi-acceso';
@@ -80,8 +85,9 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     },
     {
       provide: ConsultarEquipo,
-      inject: [REPOSITORIO_EQUIPO],
-      useFactory: (equipo: RepositorioEquipo) => new ConsultarEquipo(equipo),
+      inject: [REPOSITORIO_EQUIPO, DIRECTORIO_CUENTAS],
+      useFactory: (equipo: RepositorioEquipo, directorio: DirectorioCuentas) =>
+        new ConsultarEquipo(equipo, directorio),
     },
     {
       provide: CambiarEquipo,

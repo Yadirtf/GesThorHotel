@@ -5,8 +5,8 @@ import type { AsignacionRol, EstadoMiembro, MiembroEquipo } from '../../dominio/
 /** Un miembro con lo que se muestra en la lista del equipo. */
 export interface FichaMiembro extends MiembroEquipo {
   readonly nombre: string;
-  /** Correo o usuario con que entra. */
-  readonly correo: string;
+  /** Correo o usuario con que entra; null cuando quien mira no debe verlo. */
+  readonly correo: string | null;
 }
 
 /**
@@ -23,8 +23,23 @@ export interface CambiosEquipo {
   registrar(evento: EventoDominio): Promise<void>;
 }
 
+/** Un miembro con la cuenta a la que pertenece. */
+export interface MiembroDeEmpresa extends MiembroEquipo {
+  readonly cuentaId: string;
+}
+
+/**
+ * Nombre y correo de las cuentas del equipo. Los da identidad (su DirectorioCuentas): empresas no lee las
+ * tablas de cuentas.
+ */
+export interface DirectorioDelEquipo {
+  delEquipo(
+    contexto: ContextoEmpresa,
+  ): Promise<ReadonlyMap<string, { readonly nombre: string; readonly correo: string }>>;
+}
+
 export interface RepositorioEquipo {
-  listar(contexto: ContextoEmpresa): Promise<readonly FichaMiembro[]>;
+  listar(contexto: ContextoEmpresa): Promise<readonly MiembroDeEmpresa[]>;
   cambiar<T>(
     contexto: ContextoEmpresa,
     trabajo: (cambios: CambiosEquipo) => Promise<T>,

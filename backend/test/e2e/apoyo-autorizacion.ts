@@ -1,3 +1,5 @@
+import { esRolSede } from '../../src/compartido/dominio/permisos';
+import { DIRECTORIO_CUENTAS } from '../../src/modulos/identidad/aplicacion/puertos/directorio';
 import type { INestApplication, Type } from '@nestjs/common';
 import request from 'supertest';
 import type { AccesosMiembro } from '../../src/modulos/empresas/aplicacion/puertos/accesos';
@@ -31,6 +33,7 @@ export async function armarAutorizacion(controladores: Type[] = []) {
     },
     { provide: REPOSITORIO_ACCESOS, useValue: { leer: () => Promise.resolve(accesos) } },
     { provide: REPOSITORIO_EQUIPO, useValue: equipo.repositorio },
+    { provide: DIRECTORIO_CUENTAS, useValue: equipo.directorio },
   ]);
   const api = request(servidor(app));
   const entrada = await api
@@ -47,8 +50,18 @@ export async function armarAutorizacion(controladores: Type[] = []) {
       const conToken = r.set('Authorization', `Bearer ${token}`);
       return sede ? conToken.set('X-Gesthor-Sede', sede) : conToken;
     },
+    // Lo que lee la guarda y lo que relee el caso de uso bajo bloqueo cuentan la misma historia.
     darAccesos: (nuevos: AccesosMiembro | null) => {
       accesos = nuevos;
+      const yo = equipo.miembros.get(MIEMBRO);
+      if (!yo || !nuevos) return;
+      equipo.miembros.set(MIEMBRO, {
+        ...yo,
+        esDueno: nuevos.esDueno,
+        roles: nuevos.sedes.flatMap((s) =>
+          esRolSede(s.rol) ? [{ sedeId: s.sedeId, rol: s.rol }] : [],
+        ),
+      });
     },
   };
 }

@@ -1353,6 +1353,7 @@
             "type": "string"
           },
           "correo": {
+            "nullable": true,
             "type": "string"
           },
           "esDueno": {

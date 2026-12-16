@@ -33,6 +33,7 @@ export type CodigoErrorEquipo =
   | 'equipo.fuera_de_alcance'
   | 'equipo.rol_no_permitido'
   | 'equipo.ultimo_dueno'
+  | 'equipo.reactivar_solo_dueno'
   | 'equipo.es_dueno'
   | 'equipo.sede_invalida'
   | 'equipo.sedes_repetidas'
@@ -45,6 +46,7 @@ const MENSAJES: Readonly<Record<CodigoErrorEquipo, string>> = {
   'equipo.fuera_de_alcance': 'No puedes cambiar a esta persona: tiene roles que no administras',
   'equipo.rol_no_permitido': 'Ese rol solo lo puede dar el dueño del hotel',
   'equipo.ultimo_dueno': 'Tu hotel necesita al menos un dueño activo',
+  'equipo.reactivar_solo_dueno': 'Devolverle el acceso a alguien lo decide un dueño del hotel',
   'equipo.es_dueno':
     'Esta persona es dueña: entra a todas las sedes. Quítale primero el rol de dueño',
   'equipo.sede_invalida': 'Una de las sedes no existe en tu hotel',

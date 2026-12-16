@@ -25,7 +25,7 @@ export const esquemaMiembro = z
   .object({
     miembroId: z.uuid(),
     nombre: z.string(),
-    correo: z.string(),
+    correo: z.string().nullable(),
     esDueno: z.boolean(),
     estado: z.enum(['activo', 'inactivo']),
     roles: z.array(z.object({ sedeId: z.uuid(), rol: z.enum(ROLES_SEDE) })),

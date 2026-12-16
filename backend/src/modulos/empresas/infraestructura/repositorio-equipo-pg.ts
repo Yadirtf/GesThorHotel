@@ -4,7 +4,11 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
-import type { CambiosEquipo, FichaMiembro, RepositorioEquipo } from '../aplicacion/puertos/equipo';
+import type {
+  CambiosEquipo,
+  MiembroDeEmpresa,
+  RepositorioEquipo,
+} from '../aplicacion/puertos/equipo';
 import type { AsignacionRol, EstadoMiembro, MiembroEquipo } from '../dominio/equipo';
 
 type FilaMiembro = {
@@ -33,13 +37,10 @@ const aMiembro = (f: FilaMiembro): MiembroEquipo => ({
 export class RepositorioEquipoPg implements RepositorioEquipo {
   constructor(private readonly ejecutor: EjecutorEmpresa) {}
 
-  listar(contexto: ContextoEmpresa): Promise<readonly FichaMiembro[]> {
+  listar(contexto: ContextoEmpresa): Promise<readonly MiembroDeEmpresa[]> {
     return this.ejecutor.ejecutar(contexto, async (tx) => {
-      const { rows } = await tx.execute<FilaMiembro & { nombre: string; correo: string }>(sql`
-        SELECT x.*, c.nombre, c.correo FROM (${MIEMBROS} GROUP BY m.empresa_id, m.id) x
-          JOIN plataforma.equipo_de_empresa() c ON c.cuenta_id = x.cuenta_id
-         ORDER BY x.es_dueno DESC, x.estado, c.nombre`);
-      return rows.map((f) => ({ ...aMiembro(f), nombre: f.nombre, correo: f.correo }));
+      const { rows } = await tx.execute<FilaMiembro>(sql`${MIEMBROS} GROUP BY m.empresa_id, m.id`);
+      return rows.map((f) => ({ ...aMiembro(f), cuentaId: f.cuenta_id }));
     });
   }
 

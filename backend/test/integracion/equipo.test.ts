@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { crearEjecutorIdentidad } from '../../src/compartido/infraestructura/base-datos/ejecutor-identidad';
+import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutor-empresa';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
 import { CambiarEquipo } from '../../src/modulos/empresas/aplicacion/cambiar-equipo';
 import { ConsultarEquipo } from '../../src/modulos/empresas/aplicacion/consultar-equipo';
 import { ResolverAcceso } from '../../src/modulos/empresas/aplicacion/resolver-acceso';
 import { AccesosPg } from '../../src/modulos/empresas/infraestructura/accesos-pg';
 import { RepositorioEquipoPg } from '../../src/modulos/empresas/infraestructura/repositorio-equipo-pg';
+import { DirectorioCuentasPg } from '../../src/modulos/identidad/infraestructura/directorio-cuentas-pg';
 import { armarSesionesPg } from './apoyo-sesiones';
 import { sembrarMiembro } from './rls/semillas';
 
@@ -13,7 +15,9 @@ import { sembrarMiembro } from './rls/semillas';
 const s = armarSesionesPg();
 afterAll(s.cerrarConexiones);
 const accesos = new AccesosPg(crearEjecutorIdentidad(s.app));
-const equipo = new RepositorioEquipoPg({ ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t) });
+const ejecutor: EjecutorEmpresa = { ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t) };
+const equipo = new RepositorioEquipoPg(ejecutor);
+const directorio = new DirectorioCuentasPg(ejecutor);
 const resolver = new ResolverAcceso(accesos);
 
 let hotel = { empresaId: '', sedeId: '', cuentaId: '' };
@@ -88,12 +92,12 @@ describe('accesos y equipo en PostgreSQL', () => {
   });
 
   it('la lista trae nombre y correo solo de su equipo', async () => {
-    const lista = await new ConsultarEquipo(equipo).ejecutar(await solicitanteDueno());
+    const lista = await new ConsultarEquipo(equipo, directorio).ejecutar(await solicitanteDueno());
     expect(lista.find((m) => m.esDueno)).toMatchObject({
       nombre: 'Ana Gómez',
       correo: correoDueno,
     });
-    expect(lista.every((m) => m.correo.endsWith('@gesthor.test'))).toBe(true);
+    expect(lista.every((m) => m.correo?.endsWith('@gesthor.test'))).toBe(true);
   });
 
   it('dos dueños que se quitan el rol a la vez: uno gana y siempre queda un dueño', async () => {
@@ -112,8 +116,9 @@ describe('accesos y equipo en PostgreSQL', () => {
       cambiar.cambiarDueno(comoLuisa, await miembroDe(hotel.cuentaId), false),
     ]);
     expect([a, b].filter((x) => x.ok)).toHaveLength(1);
+    // El perdedor se relee bajo el bloqueo: ya no es dueño, así que no puede quitar a nadie.
     expect([a, b].map((x) => (x.ok ? 'ok' : x.error.codigo)).sort()).toEqual([
-      'equipo.ultimo_dueno',
+      'equipo.rol_no_permitido',
       'ok',
     ]);
     const { rows } = await s.admin.pool.query<{ n: number }>(
