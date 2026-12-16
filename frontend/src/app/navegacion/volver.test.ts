@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+
+import { destinoSeguro, leerVolver } from './volver';
+
+describe('destino al volver de elegir sede', () => {
+  it('acepta solo rutas propias conocidas', () => {
+    expect(destinoSeguro('/equipo')).toBe('/equipo');
+    expect(destinoSeguro('/equipo/invitar')).toBe('/equipo/invitar');
+    expect(destinoSeguro('/equipo/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10')).toBe(
+      '/equipo/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
+    );
+  });
+
+  it('todo lo demás vuelve al inicio', () => {
+    for (const malo of [
+      '//evil.co',
+      'https://evil.co',
+      'javascript:alert(1)',
+      '/\\evil.co',
+      '/equipo/../registro',
+      '/equipo?x=1',
+      42,
+      undefined,
+    ]) {
+      expect(destinoSeguro(malo)).toBe('/');
+    }
+    expect(leerVolver({ volver: '//evil.co' })).toEqual({});
+    expect(leerVolver({ volver: '/equipo' })).toEqual({ volver: '/equipo' });
+  });
+});

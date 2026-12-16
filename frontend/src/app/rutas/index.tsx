@@ -1,11 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { Esqueleto } from '@/compartido/ui/esqueleto';
 import { Pagina } from '@/compartido/ui/pagina';
+import { TarjetaEquipoInicio } from '@/funcionalidades/equipo';
 import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
 import { useSesion } from '@/funcionalidades/sesion';
 
+import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { Portada } from '../componentes/portada';
 
 /** Con sesión saluda a quien entró; sin ella, la portada invita a registrar el hotel o a entrar. */
@@ -31,6 +33,13 @@ function PaginaInicio() {
   return (
     <Pagina>
       <Bienvenida />
+      <TarjetaEquipoInicio
+        enlace={
+          <Link to="/equipo" className={clasesEnlaceSecundario}>
+            Ver equipo
+          </Link>
+        }
+      />
       <PanelEstadoServicio />
     </Pagina>
   );

@@ -3,6 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { definirFuncionalidad } from '@/compartido/composicion';
+import { crearAlmacenSedeActiva } from '@/compartido/infraestructura/http/sede-activa';
 import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
 import { fallo } from '@gesthor/dominio';
 
@@ -38,6 +39,7 @@ const contexto = {
     reemplazar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
   },
   tokenAcceso: crearAlmacenTokenAcceso(),
+  sedeActiva: crearAlmacenSedeActiva(null),
   retoHumano: null,
 };
 

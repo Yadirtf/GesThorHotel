@@ -2,11 +2,13 @@ import { createRootRoute, Link, Outlet, useNavigate, useRouterState } from '@tan
 import { useEffect } from 'react';
 
 import { cn } from '@/compartido/ui/cn';
+import { SelectorSede } from '@/funcionalidades/acceso';
 import { MenuCuenta, useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 
 import { Marca } from '../componentes/marca';
+import { leerVolver } from '../navegacion/volver';
 import { PaginaNoEncontrada } from '../componentes/pagina-no-encontrada';
 import { SelectorDensidad } from '../preferencias/selector-densidad';
 import { SelectorTema } from '../preferencias/selector-tema';
@@ -36,6 +38,13 @@ function DisposicionRaiz() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <Marca />
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+            {ruta === '/sede' ? null : (
+              <SelectorSede
+                alCambiar={() =>
+                  void navegar({ to: '/sede', search: leerVolver({ volver: ruta }) })
+                }
+              />
+            )}
             <SelectorTema />
             <SelectorDensidad />
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-borde sm:block" />

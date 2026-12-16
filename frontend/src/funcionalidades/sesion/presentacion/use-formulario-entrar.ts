@@ -16,14 +16,11 @@ import { useRetoEntrada } from './use-reto-entrada';
  * intentar entrar. Si la contraseña no coincide se borra y recibe el foco, para escribirla de nuevo sin
  * buscar el campo; el correo o usuario se conserva.
  */
-export function useFormularioEntrar(
-  identificadorInicial: string,
-  alEntrar: (perfil: Perfil) => void,
-) {
+export function useFormularioEntrar(inicial: string, alEntrar: (perfil: Perfil) => void) {
   const { entrar } = useSesion();
   const formulario = useRef<HTMLFormElement>(null);
   const [valores, setValores] = useState<CredencialesEntrada>({
-    identificador: identificadorInicial,
+    identificador: inicial,
     contrasena: '',
   });
   const [tocados, setTocados] = useState<ReadonlySet<CampoEntrada>>(new Set());

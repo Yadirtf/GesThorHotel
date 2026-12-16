@@ -65,7 +65,7 @@ describe('cliente HTTP: PUT, parámetros en POST y sede activa', () => {
     expect(fetchSimulado.mock.calls[0]?.[0]).toBe(`${URL_BASE}/api/v1/equipo/m1/desactivar`);
   });
 
-  it('manda la sede activa solo si hay una elegida', async () => {
+  it('manda la sede activa solo si hay una elegida y hay sesión', async () => {
     let sede: string | null = null;
     const fetchSimulado = vi
       .fn<typeof fetch>()
@@ -73,6 +73,7 @@ describe('cliente HTTP: PUT, parámetros en POST y sede activa', () => {
     const cliente = crearClienteHttp({
       urlBase: URL_BASE,
       fetch: fetchSimulado,
+      tokenAcceso: () => 'token',
       sedeActiva: () => sede,
     });
     const esquema = z.object({ estado: z.literal('ok') });
@@ -84,5 +85,17 @@ describe('cliente HTTP: PUT, parámetros en POST y sede activa', () => {
     expect(cabeceras(fetchSimulado.mock.calls[0])).not.toHaveProperty('X-Gesthor-Sede');
     expect(cabeceras(fetchSimulado.mock.calls[1])['X-Gesthor-Sede']).toBe('sede-1');
     expect(cabeceras(fetchSimulado.mock.calls[1])).not.toHaveProperty('X-Gesthor-Csrf');
+  });
+
+  it('sin sesión no manda la sede aunque haya una elegida', async () => {
+    const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(respuesta({ estado: 'ok' }));
+    const cliente = crearClienteHttp({
+      urlBase: URL_BASE,
+      fetch: fetchSimulado,
+      tokenAcceso: () => null,
+      sedeActiva: () => 'sede-1',
+    });
+    await cliente.obtener('/api/v1/salud/vivo', z.object({ estado: z.literal('ok') }));
+    expect(cabeceras(fetchSimulado.mock.calls[0])).not.toHaveProperty('X-Gesthor-Sede');
   });
 });

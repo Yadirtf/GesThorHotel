@@ -29,6 +29,13 @@ const TRAZOS = {
   usuario: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4.5 20.5a7.5 7.5 0 0 1 15 0',
   salir: 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10',
   cargando: 'M12 3a9 9 0 1 0 9 9',
+  sede: 'M4 21V8l8-5 8 5v13M4 21h16M9 21v-6h6v6M9 10.5h.01M15 10.5h.01',
+  equipo:
+    'M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3.5 19.5a5.5 5.5 0 0 1 11 0M17 5.5a3 3 0 0 1 0 5.5M18 14a5.5 5.5 0 0 1 3 5.5',
+  copiar:
+    'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+  compartir: 'M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
+  mas: 'M12 5v14M5 12h14',
 } as const;
 
 export type NombreIcono = keyof typeof TRAZOS;

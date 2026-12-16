@@ -1,0 +1,63 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
+
+import type { Permiso } from '@/compartido/dominio/roles';
+import { useSesion } from '@/funcionalidades/sesion';
+import { exito, type Resultado } from '@gesthor/dominio';
+
+import type { AccesoCargado } from '../aplicacion/casos-acceso';
+import { puedeEn, type ErrorAcceso, type MiAcceso, type SedeAcceso } from '../dominio/acceso';
+import { useCasosAcceso } from './contexto-acceso';
+
+/**
+ * - sin-sesion: nadie ha entrado en esta pestaña.
+ * - cargando / error: se recupera la sesión o se consulta a qué sedes entra.
+ * - listo: `sede` es en la que trabaja; null si entra a varias y aún no eligió.
+ */
+export type EstadoAcceso =
+  | { readonly estado: 'sin-sesion' }
+  | { readonly estado: 'cargando' }
+  | { readonly estado: 'error'; readonly error: ErrorAcceso; readonly reintentar: () => void }
+  | {
+      readonly estado: 'listo';
+      readonly acceso: MiAcceso;
+      readonly sede: SedeAcceso | null;
+      readonly elegir: (sedeId: string) => void;
+      readonly puede: (permiso: Permiso) => boolean;
+    };
+
+export const claveAcceso = (empresaId: string) => ['acceso', empresaId] as const;
+
+/** A qué sedes entra quien tiene la sesión y en cuál trabaja ahora. Una sola consulta para toda la app. */
+export function useAcceso(): EstadoAcceso {
+  const { sesion } = useSesion();
+  const casos = useCasosAcceso();
+  const consultas = useQueryClient();
+  const empresaId = sesion.estado === 'activa' ? sesion.perfil.empresaId : '';
+  const consulta = useQuery({
+    queryKey: claveAcceso(empresaId),
+    queryFn: () => casos.cargar(empresaId),
+    enabled: empresaId !== '',
+  });
+  const datos = consulta.data;
+  const elegir = useCallback(
+    (sedeId: string) => {
+      if (!datos?.ok || !casos.elegir(empresaId, datos.valor.acceso, sedeId)) return;
+      consultas.setQueryData<Resultado<AccesoCargado, ErrorAcceso>>(
+        claveAcceso(empresaId),
+        exito({ ...datos.valor, sedeActiva: sedeId }),
+      );
+    },
+    [casos, consultas, datos, empresaId],
+  );
+
+  if (sesion.estado === 'comprobando') return { estado: 'cargando' };
+  if (empresaId === '') return { estado: 'sin-sesion' };
+  if (!datos) return { estado: 'cargando' };
+  if (!datos.ok) {
+    return { estado: 'error', error: datos.error, reintentar: () => void consulta.refetch() };
+  }
+  const { acceso, sedeActiva } = datos.valor;
+  const sede = acceso.sedes.find((s) => s.sedeId === sedeActiva) ?? null;
+  return { estado: 'listo', acceso, sede, elegir, puede: (permiso) => puedeEn(sede, permiso) };
+}

@@ -91,18 +91,11 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
     }, tiempoLimiteMs);
     try {
       const token = opciones.tokenAcceso?.() ?? null;
-      const sede = opciones.sedeActiva?.() ?? null;
+      // La sede solo acompaña a una petición con sesión: una pública no tiene por qué llevarla.
+      const sede = token === null ? null : (opciones.sedeActiva?.() ?? null);
       const respuesta = await hacerFetch(`${opciones.urlBase}${ruta}`, {
         method: metodo,
-        // Id para cruzar este pedido con los logs de la API (la API lo devuelve igual).
-        headers: {
-          Accept: 'application/json',
-          'X-Request-Id': crypto.randomUUID(),
-          ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
-          ...(sede === null ? {} : { 'X-Gesthor-Sede': sede }),
-          ...(metodo === 'GET' ? {} : { 'X-Gesthor-Csrf': '1' }),
-          ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
-        },
+        headers: cabeceras(metodo, token, sede, cuerpo !== undefined),
         ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
         // La cookie del refresh solo viaja a las rutas de sesión que la piden, no en cada POST.
         credentials: conCookie ? 'include' : 'same-origin',
@@ -141,6 +134,23 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
       const { parametros } = (resto[0] ?? {}) as OpcionesRuta;
       return validar(await pedirJson('PUT', construirRuta(ruta, parametros), cuerpo), esquema);
     },
+  };
+}
+
+/** Cabeceras de cada petición. El X-Request-Id cruza este pedido con los logs de la API (la devuelve igual). */
+function cabeceras(
+  metodo: 'GET' | 'POST' | 'PUT',
+  token: string | null,
+  sede: string | null,
+  conCuerpo: boolean,
+): Record<string, string> {
+  return {
+    Accept: 'application/json',
+    'X-Request-Id': crypto.randomUUID(),
+    ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
+    ...(sede === null ? {} : { 'X-Gesthor-Sede': sede }),
+    ...(metodo === 'GET' ? {} : { 'X-Gesthor-Csrf': '1' }),
+    ...(conCuerpo ? { 'Content-Type': 'application/json' } : {}),
   };
 }
 

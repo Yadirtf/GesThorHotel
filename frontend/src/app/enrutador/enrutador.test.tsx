@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { crearAlmacenSedeActiva } from '@/compartido/infraestructura/http/sede-activa';
 import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
 import { fallo } from '@gesthor/dominio';
 
@@ -22,6 +23,7 @@ function renderizarEn(ruta: string, estado?: { correo?: string }) {
       reemplazar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     },
     tokenAcceso: crearAlmacenTokenAcceso(),
+    sedeActiva: crearAlmacenSedeActiva(null),
     retoHumano: null,
   });
   render(
