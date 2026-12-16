@@ -12,6 +12,7 @@ export {
   validarCodigoApp,
   validarCodigoRecuperacion,
 } from './dominio/codigo-verificacion';
-export { ConectarApp } from './presentacion/conectar-app';
+export { ConectarApp, InstalarApp } from './presentacion/conectar-app';
 export { PasoCodigosRecuperacion } from './presentacion/paso-codigos-recuperacion';
 export { enfocarCodigo, useCampoCodigo } from './presentacion/use-campo-codigo';
+export { useEnfocarTitulo } from './presentacion/use-enfocar-titulo';

@@ -31,6 +31,8 @@ export interface CambioCelular {
  */
 export type ErrorVerificacion =
   | { readonly tipo: 'identidad' }
+  /** Su rol no la pide y nunca la conectó: no es un error, la pantalla lo explica. */
+  | { readonly tipo: 'sin-verificacion' }
   | { readonly tipo: 'bloqueada'; readonly mensaje: string }
   | { readonly tipo: 'codigo-invalido' }
   | { readonly tipo: 'cambio-vencido' }

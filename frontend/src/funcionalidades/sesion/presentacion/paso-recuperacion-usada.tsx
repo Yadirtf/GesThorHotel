@@ -23,7 +23,7 @@ export function PasoRecuperacionUsada({
       <Aviso tono={pocos ? 'advertencia' : 'info'} titulo={tituloRestantes(restantes)}>
         <p>
           {restantes === 0
-            ? 'Genera códigos nuevos en Tu cuenta apenas entres: sin celular ni códigos necesitarías ayuda de soporte. Si perdiste el celular, cámbialo ahí mismo.'
+            ? 'Si tienes tu celular, genera códigos nuevos en Tu cuenta apenas entres. Si no lo tienes, pídele a un dueño del hotel que restablezca tu verificación desde Equipo.'
             : `Ese código ya no sirve. Si perdiste tu celular, cámbialo en Tu cuenta.${pocos ? ' Te quedan pocos: genera códigos nuevos ahí mismo.' : ''}`}
         </p>
         <p>

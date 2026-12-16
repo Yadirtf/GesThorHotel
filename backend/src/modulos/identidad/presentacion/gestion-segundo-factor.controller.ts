@@ -34,7 +34,7 @@ import { CambiarCelular } from '../aplicacion/cambiar-celular';
 import { erroresGestion } from '../aplicacion/errores-gestion';
 import { GestionarSegundoFactor } from '../aplicacion/gestionar-segundo-factor';
 import { REPOSITORIO_PERFIL, type RepositorioPerfil } from '../aplicacion/puertos/perfil';
-import { ctxDe, excepcionDeGestion, exigir } from './errores-gestion-http';
+import { ctxConContrasena, ctxDe, excepcionDeGestion, exigir } from './errores-gestion-http';
 import {
   type CuerpoConfirmarCambio,
   type CuerpoReautenticacion,
@@ -87,7 +87,10 @@ export class GestionSegundoFactorController {
     @Body(new CuerpoValidado(esquemaReautenticacion)) cuerpo: CuerpoReautenticacion,
     @Res({ passthrough: true }) respuesta: Response,
   ): Promise<{ codigosRecuperacion: string[] }> {
-    const r = await this.gestionar.regenerarCodigos(ctxDe(sesion), credencialesDe(cuerpo));
+    const r = await this.gestionar.regenerarCodigos(
+      ctxConContrasena(sesion),
+      credencialesDe(cuerpo),
+    );
     return { codigosRecuperacion: [...exigir(r, respuesta)] };
   }
 
@@ -108,9 +111,10 @@ export class GestionSegundoFactorController {
     @Body(new CuerpoValidado(esquemaReautenticacion)) cuerpo: CuerpoReautenticacion,
     @Res({ passthrough: true }) respuesta: Response,
   ) {
+    const ctx = ctxConContrasena(sesion);
     const perfil = await this.perfiles.leer(sesion);
     if (!perfil) throw excepcionDeGestion(erroresGestion.sinVerificacion());
-    const r = await this.cambiar.iniciar(ctxDe(sesion), credencialesDe(cuerpo), perfil.correo);
+    const r = await this.cambiar.iniciar(ctx, credencialesDe(cuerpo), perfil.correo);
     const c = exigir(r, respuesta);
     return { desafio: c.desafio, venceEn: c.venceEn.toISOString(), secreto: c.secreto, uri: c.uri };
   }
@@ -129,6 +133,9 @@ export class GestionSegundoFactorController {
     @Body(new CuerpoValidado(esquemaConfirmarCambio)) cuerpo: CuerpoConfirmarCambio,
     @Res({ passthrough: true }) respuesta: Response,
   ): Promise<void> {
-    exigir(await this.cambiar.confirmar(ctxDe(sesion), cuerpo.desafio, cuerpo.codigo), respuesta);
+    exigir(
+      await this.cambiar.confirmar(ctxConContrasena(sesion), cuerpo.desafio, cuerpo.codigo),
+      respuesta,
+    );
   }
 }

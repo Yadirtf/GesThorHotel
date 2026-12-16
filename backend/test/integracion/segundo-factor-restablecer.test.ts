@@ -60,6 +60,20 @@ describe('restablecer la verificación de otro', () => {
     );
   });
 
+  it('a quien su rol ya no se la exige (degradado o dado de baja) no se le quita, y el freno no se cierra', async () => {
+    const d = await g.duena();
+    const admin = await g.administrador(d.empresaId);
+    await s.admin.pool.query(`UPDATE roles_sede SET rol = 'recepcion' WHERE miembro_id = $1`, [
+      admin.miembroId,
+    ]);
+    for (let i = 0; i < 6; i++) {
+      expect(
+        codigo(await g.gestionar.restablecer(d.ctx, admin.miembroId, g.conApp(d.secreto, i % 2))),
+      ).toBe('equipo.sin_verificacion');
+    }
+    expect(await g.gestionar.estado(admin.ctx)).toMatchObject({ activa: true });
+  });
+
   it('sin reautenticar no se restablece nada', async () => {
     const d = await g.duena();
     const admin = await g.administrador(d.empresaId);

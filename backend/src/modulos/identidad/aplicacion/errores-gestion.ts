@@ -7,6 +7,7 @@ export type CodigoErrorGestion =
   | 'cuenta.cambio_vencido'
   | 'cuenta.codigo_invalido'
   | 'cuenta.no_configurada'
+  | 'cuenta.requiere_contrasena'
   | 'equipo.sin_permiso'
   | 'equipo.miembro_no_encontrado'
   | 'equipo.a_si_mismo'
@@ -45,6 +46,11 @@ export const erroresGestion = {
     errorDominio(
       'cuenta.no_configurada',
       'La verificación en dos pasos no está disponible por ahora',
+    ),
+  requiereContrasena: (): ErrorGestion =>
+    errorDominio(
+      'cuenta.requiere_contrasena',
+      'Para cambiar tu verificación entra con tu contraseña, no con el PIN',
     ),
   sinPermiso: (): ErrorGestion =>
     errorDominio('equipo.sin_permiso', 'Solo un dueño puede restablecer la verificación'),

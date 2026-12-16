@@ -82,7 +82,9 @@ describe('Tu cuenta (#176)', () => {
     await usuario.click(await screen.findByRole('button', { name: 'Cambiar de celular' }));
     const dialogo = screen.getByRole('dialog', { name: 'Confirma que eres tú' });
     await usuario.type(within(dialogo).getByLabelText('Tu contraseña'), 'una frase segura');
-    await usuario.click(within(dialogo).getByRole('button', { name: /No tengo mi celular/ }));
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Usar un código de recuperación' }),
+    );
     await usuario.type(
       within(dialogo).getByRole('textbox', { name: /Código de recuperación/ }),
       'abcd-efgh-jkmn-pqrs',
@@ -93,6 +95,16 @@ describe('Tu cuenta (#176)', () => {
       contrasena: 'una frase segura',
       codigoRecuperacion: 'abcd-efgh-jkmn-pqrs',
     });
+  });
+
+  it('a quien su rol no la pide le explica que no la usa, sin mostrar un error', async () => {
+    renderizarApp('/cuenta', {
+      ...API,
+      'GET /api/v1/cuenta/segundo-factor': () =>
+        error(409, 'cuenta.sin_verificacion', 'Tu cuenta no tiene la verificación'),
+    });
+    expect(await screen.findByText('No la usas')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('cambia de celular: un código equivocado lo dice y el correcto lo conecta', async () => {

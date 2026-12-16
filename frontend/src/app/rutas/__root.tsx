@@ -62,8 +62,11 @@ function DisposicionRaiz() {
               enlaceCuenta={(perfil) => (
                 <Link
                   to="/cuenta"
-                  title={`Tu cuenta (${perfil.correo})`}
-                  className={cn(clasesEnlaceTexto, 'min-w-0 gap-2 text-texto-suave')}
+                  aria-label={`Tu cuenta: ${perfil.nombre}`}
+                  className={cn(
+                    clasesEnlaceTexto,
+                    'min-w-11 justify-center gap-2 text-texto-suave',
+                  )}
                 >
                   <Icono nombre="usuario" className="shrink-0" />
                   <span className="max-w-48 truncate max-sm:sr-only">{perfil.nombre}</span>

@@ -3,7 +3,7 @@ import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
-import { ConectarApp } from '@/funcionalidades/sesion';
+import { ConectarApp, InstalarApp } from '@/funcionalidades/sesion';
 
 import type { CambioCelular } from '../dominio/verificacion';
 import { avisoVerificacion } from './textos-verificacion';
@@ -13,6 +13,8 @@ export interface PropiedadesVistaCambiarCelular {
   readonly cambio: CambioCelular;
   readonly alTerminar: () => void;
   readonly alCancelar: () => void;
+  /** Cuando el cambio venció: volver a confirmar la identidad para empezarlo de nuevo. */
+  readonly alReintentar: () => void;
 }
 
 /**
@@ -23,6 +25,7 @@ export function VistaCambiarCelular({
   cambio,
   alTerminar,
   alCancelar,
+  alReintentar,
 }: PropiedadesVistaCambiarCelular) {
   const { formulario, enlazar, enviar, mutacion, error } = useCambiarCelular(cambio, alTerminar);
   const vencido = error?.tipo === 'cambio-vencido';
@@ -32,7 +35,7 @@ export function VistaCambiarCelular({
       <EncabezadoPagina
         antetitulo="Cambiar de celular"
         titulo="Conecta tu celular nuevo"
-        descripcion="Tu celular anterior sigue funcionando hasta que confirmes con el código del nuevo."
+        descripcion="Tu celular anterior sigue funcionando hasta que confirmes con el código del nuevo. Tienes 15 minutos."
       />
       {aviso ? (
         <Aviso key={mutacion.submittedAt} tono="peligro" titulo={aviso.titulo}>
@@ -41,6 +44,7 @@ export function VistaCambiarCelular({
       ) : null}
       {vencido ? null : (
         <Tarjeta aria-label="Conectar el celular nuevo" className="space-y-6">
+          <InstalarApp />
           <ConectarApp secreto={cambio.secreto} uri={cambio.uri} />
           <form ref={formulario} noValidate onSubmit={enviar} className="space-y-4">
             <CampoPrimerCodigo enlazar={enlazar} />
@@ -53,9 +57,9 @@ export function VistaCambiarCelular({
       <Boton
         variante={vencido ? 'primario' : 'secundario'}
         className="mx-auto flex"
-        onClick={alCancelar}
+        onClick={vencido ? alReintentar : alCancelar}
       >
-        {vencido ? 'Volver a Tu cuenta' : 'Cancelar el cambio'}
+        {vencido ? 'Empezar de nuevo' : 'Cancelar el cambio'}
       </Boton>
     </>
   );

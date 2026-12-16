@@ -7,7 +7,6 @@ const MENSAJE_LIMITE = 'Hiciste muchos intentos seguidos. Espera un minuto y vue
 
 /** Reglas cuyo mensaje de la API ya está escrito para el personal: se muestra tal cual. */
 const REGLAS = new Set([
-  'cuenta.sin_verificacion',
   'equipo.miembro_no_encontrado',
   'equipo.a_si_mismo',
   'equipo.cuenta_compartida',
@@ -22,11 +21,15 @@ export function traducirErrorVerificacion(error: ErrorHttp): ErrorVerificacion {
   const cuerpo = analisis.success ? analisis.data : null;
   const codigo = cuerpo?.codigo ?? '';
   if (codigo === 'cuenta.reautenticacion_invalida') return { tipo: 'identidad' };
+  if (codigo === 'cuenta.sin_verificacion') return { tipo: 'sin-verificacion' };
   if (codigo === 'cuenta.codigo_invalido') return { tipo: 'codigo-invalido' };
   if (codigo === 'cuenta.cambio_vencido') return { tipo: 'cambio-vencido' };
   if (cuerpo && REGLAS.has(codigo)) return { tipo: 'rechazado', mensaje: cuerpo.mensaje };
   if (error.estado === 429) {
     return { tipo: 'bloqueada', mensaje: cuerpo?.mensaje ?? MENSAJE_LIMITE };
+  }
+  if (codigo === 'cuenta.requiere_contrasena' && cuerpo) {
+    return { tipo: 'rechazado', mensaje: cuerpo.mensaje };
   }
   if (error.estado === 403) return { tipo: 'sin-permiso' };
   if (error.estado === 503) return { tipo: 'no-disponible' };

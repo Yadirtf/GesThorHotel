@@ -32,9 +32,9 @@ export interface PropiedadesDialogoIdentidad {
 export function DialogoIdentidad(p: PropiedadesDialogoIdentidad) {
   const { formulario, modo, cambiarModo, enviar, trasRechazo, contrasena, codigo } =
     useFormularioIdentidad(p.alConfirmar);
-  // Cada rechazo nuevo: el código ya no sirve (cambió o se gastó); la contraseña se conserva.
+  // Solo un rechazo de la identidad invalida lo escrito; sin conexión o con espera, todo sigue aquí.
   useEffect(() => {
-    if (p.error) trasRechazo();
+    if (p.error?.tipo === 'identidad') trasRechazo();
   }, [p.error, trasRechazo]);
   const aviso = p.error ? avisoVerificacion(p.error) : null;
   return (
@@ -54,6 +54,8 @@ export function DialogoIdentidad(p: PropiedadesDialogoIdentidad) {
           etiqueta="Tu contraseña"
           name="contrasena"
           autoComplete="current-password"
+          // Su único propósito es escribir: el foco empieza aquí y no en «Cerrar».
+          autoFocus
           value={contrasena.value}
           error={contrasena.error}
           onChange={(e) => {
@@ -89,7 +91,7 @@ function CampoCodigo({ modo, campo, alCambiarModo }: PropiedadesCampoCodigo) {
         ayuda={
           deApp
             ? '6 cifras; cambia cada 30 segundos'
-            : '16 letras y números, como ABCD-EFGH-JKMN-PQRS'
+            : '16 letras y números, como ABCD-EFGH-JKMN-PQRS. ¿Tampoco tienes códigos? Pídele a un dueño del hotel que restablezca tu verificación.'
         }
         name="codigo"
         type="text"
@@ -106,8 +108,13 @@ function CampoCodigo({ modo, campo, alCambiarModo }: PropiedadesCampoCodigo) {
           campo.onChange(e.target.value);
         }}
       />
-      <Boton variante="fantasma" className="px-0 text-primario" onClick={alCambiarModo}>
-        {deApp ? 'No tengo mi celular: usar un código de recuperación' : 'Usar el código de mi app'}
+      {deApp ? <p className="text-texto-suave">¿No tienes tu celular?</p> : null}
+      <Boton
+        variante="fantasma"
+        className="h-auto text-left whitespace-normal text-primario"
+        onClick={alCambiarModo}
+      >
+        {deApp ? 'Usar un código de recuperación' : 'Usar el código de mi app'}
       </Boton>
     </div>
   );

@@ -16,6 +16,11 @@ export function avisoVerificacion(error: ErrorVerificacion): TextoAviso {
         detalle:
           'Revisa tu contraseña con «Mostrar» y escribe el código que muestra tu app ahora mismo (cambia cada 30 segundos).',
       };
+    case 'sin-verificacion':
+      return {
+        titulo: 'No usas la verificación en dos pasos',
+        detalle: 'Tu rol no la pide todavía: entras solo con tu contraseña.',
+      };
     case 'bloqueada':
       return { titulo: 'Espera un momento', detalle: error.mensaje };
     case 'codigo-invalido':
@@ -28,7 +33,7 @@ export function avisoVerificacion(error: ErrorVerificacion): TextoAviso {
       return {
         titulo: 'Empieza de nuevo el cambio',
         detalle:
-          'Pasó demasiado tiempo o hubo muchos intentos. Tu celular anterior sigue funcionando.',
+          'Pasó demasiado tiempo o hubo muchos intentos. Tu celular anterior sigue funcionando: vuelve a empezar el cambio.',
       };
     case 'rechazado':
       return { titulo: 'No se pudo hacer', detalle: error.mensaje };

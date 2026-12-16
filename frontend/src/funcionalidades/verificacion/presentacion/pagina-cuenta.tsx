@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EsqueletoTexto } from '@/compartido/ui/esqueleto';
-import { PasoCodigosRecuperacion, useSesion } from '@/funcionalidades/sesion';
+import { PasoCodigosRecuperacion, useEnfocarTitulo, useSesion } from '@/funcionalidades/sesion';
 
 import type { CambioCelular } from '../dominio/verificacion';
 import { AvisoErrorVerificacion } from './aviso-error-verificacion';
 import { AccionesConIdentidad, type Pedido } from './acciones-con-identidad';
-import { SeccionVerificacion } from './seccion-verificacion';
+import { SeccionVerificacion, SinVerificacion } from './seccion-verificacion';
 import type { TextoAviso } from './textos-verificacion';
 import { useEstadoVerificacion } from './use-verificacion';
 import { VistaCambiarCelular } from './vista-cambiar-celular';
@@ -29,14 +29,54 @@ const CELULAR_LISTO: TextoAviso = {
     'Cerramos tu sesión en los demás equipos y celulares. Desde ahora usa los códigos del celular nuevo.',
 };
 
+export interface PropiedadesPaginaCuenta {
+  /**
+   * Avisa si hay algo en pantalla que no se puede volver a ver (los códigos nuevos o el QR del celular nuevo),
+   * para que la ruta pregunte antes de salir.
+   */
+  readonly alPendiente?: (pendiente: boolean) => void;
+}
+
 /**
  * Tu cuenta (#176): ver la verificación en dos pasos, generar códigos de recuperación nuevos y cambiar de
  * celular. No necesita sede: es de la persona, no del hotel.
  */
-export function PaginaCuenta() {
-  const { sesion } = useSesion();
+export function PaginaCuenta({ alPendiente }: PropiedadesPaginaCuenta) {
   const [vista, setVista] = useState<Vista>(RESUMEN);
   const [pedido, setPedido] = useState<Pedido | null>(null);
+  const etapa = `${vista.tipo}${vista.tipo === 'resumen' && vista.hecho ? '-hecho' : ''}`;
+  const contenedor = useEnfocarTitulo(etapa);
+  useEffect(() => {
+    alPendiente?.(vista.tipo !== 'resumen');
+    window.scrollTo({ top: 0 });
+  }, [vista.tipo, alPendiente]);
+  return (
+    <div ref={contenedor} className="contents">
+      <VistaActual vista={vista} alCambiarVista={setVista} alPedir={setPedido} />
+      <AccionesConIdentidad
+        pedido={pedido}
+        alCerrar={() => {
+          setPedido(null);
+        }}
+        alCodigos={(codigos) => {
+          setVista({ tipo: 'codigos', codigos });
+        }}
+        alCambio={(cambio) => {
+          setVista({ tipo: 'cambio', cambio });
+        }}
+      />
+    </div>
+  );
+}
+
+interface PropiedadesVistaActual {
+  readonly vista: Vista;
+  readonly alCambiarVista: (vista: Vista) => void;
+  readonly alPedir: (pedido: Pedido) => void;
+}
+
+function VistaActual({ vista, alCambiarVista, alPedir }: PropiedadesVistaActual) {
+  const { sesion } = useSesion();
   const perfil = sesion.estado === 'activa' ? sesion.perfil : null;
   if (vista.tipo === 'codigos') {
     return (
@@ -46,7 +86,7 @@ export function PaginaCuenta() {
         cuenta={perfil?.correo ?? ''}
         textoContinuar="Volver a Tu cuenta"
         alContinuar={() => {
-          setVista({ tipo: 'resumen', hecho: CODIGOS_LISTOS });
+          alCambiarVista({ tipo: 'resumen', hecho: CODIGOS_LISTOS });
         }}
       />
     );
@@ -56,10 +96,14 @@ export function PaginaCuenta() {
       <VistaCambiarCelular
         cambio={vista.cambio}
         alCancelar={() => {
-          setVista(RESUMEN);
+          alCambiarVista(RESUMEN);
+        }}
+        alReintentar={() => {
+          alCambiarVista(RESUMEN);
+          alPedir('cambio');
         }}
         alTerminar={() => {
-          setVista({ tipo: 'resumen', hecho: CELULAR_LISTO });
+          alCambiarVista({ tipo: 'resumen', hecho: CELULAR_LISTO });
         }}
       />
     );
@@ -76,19 +120,7 @@ export function PaginaCuenta() {
           <p>{vista.hecho.detalle}</p>
         </Aviso>
       ) : null}
-      <Resumen alPedir={setPedido} />
-      <AccionesConIdentidad
-        pedido={pedido}
-        alCerrar={() => {
-          setPedido(null);
-        }}
-        alCodigos={(codigos) => {
-          setVista({ tipo: 'codigos', codigos });
-        }}
-        alCambio={(cambio) => {
-          setVista({ tipo: 'cambio', cambio });
-        }}
-      />
+      <Resumen alPedir={alPedir} />
     </>
   );
 }
@@ -98,6 +130,7 @@ function Resumen({ alPedir }: { readonly alPedir: (pedido: Pedido) => void }) {
   const consulta = useEstadoVerificacion();
   const datos = consulta.data;
   if (!datos) return <EsqueletoTexto lineas={4} />;
+  if (!datos.ok && datos.error.tipo === 'sin-verificacion') return <SinVerificacion />;
   if (!datos.ok) {
     return (
       <AvisoErrorVerificacion error={datos.error} reintentar={() => void consulta.refetch()} />

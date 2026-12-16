@@ -31,6 +31,8 @@ function useRestablecer(miembroId: string) {
         if (r.ok || esDeRegla(r.error)) {
           setAbierto(false);
           setAviso({ ok: r.ok, error: r.ok ? null : r.error });
+          // La contraseña y el código del dueño no se quedan en memoria (variables de la mutación).
+          accion.reset();
         }
       },
     });
@@ -60,21 +62,18 @@ export function TarjetaRestablecerVerificacion({
       </h2>
       {aviso?.ok ? (
         <Aviso tono="exito" titulo={`${nombre} conectará su celular de nuevo al entrar`}>
-          <p>Cerramos sus sesiones abiertas.</p>
+          <p>
+            Cerramos sus sesiones abiertas. Avísale: la próxima vez que entre, con su contraseña,
+            conectará la app en su celular.
+          </p>
         </Aviso>
       ) : null}
       {texto ? (
-        <Aviso tono="advertencia" titulo={texto.titulo}>
+        <Aviso tono="advertencia" titulo="No se pudo restablecer">
           <p>{texto.detalle}</p>
         </Aviso>
       ) : null}
-      <p className="text-texto-suave">
-        Si perdió su celular y no tiene códigos de recuperación, restablece su verificación: la
-        próxima vez que entre conectará la app otra vez.
-      </p>
-      <Boton variante="secundario" onClick={abrir}>
-        Restablecer verificación
-      </Boton>
+      {aviso?.ok ? null : <OfrecerRestablecer alAbrir={abrir} />}
       <DialogoIdentidad
         key={String(abierto)}
         abierto={abierto}
@@ -90,5 +89,19 @@ export function TarjetaRestablecerVerificacion({
         }}
       />
     </Tarjeta>
+  );
+}
+
+function OfrecerRestablecer({ alAbrir }: { readonly alAbrir: () => void }) {
+  return (
+    <>
+      <p className="text-texto-suave">
+        Si perdió su celular y no tiene códigos de recuperación, restablece su verificación: la
+        próxima vez que entre conectará la app otra vez.
+      </p>
+      <Boton variante="secundario" onClick={alAbrir}>
+        Restablecer verificación
+      </Boton>
+    </>
   );
 }

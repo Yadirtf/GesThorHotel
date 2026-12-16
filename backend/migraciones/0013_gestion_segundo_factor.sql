@@ -169,6 +169,9 @@ DECLARE
   v_empresa uuid := nullif(current_setting('app.empresa_id', true), '')::uuid;
   v_vence timestamptz := now() + interval '15 minutes';
 BEGIN
+  -- Mismo orden de bloqueo que 0012 (desafío y luego factor): sin esto, un login en curso puede trabarse con él.
+  PERFORM 1 FROM plataforma.desafios_acceso da WHERE da.cuenta_id = v_cuenta AND da.usado_en IS NULL
+    ORDER BY da.hash FOR UPDATE;
   IF NOT plataforma.probar_reautenticacion(v_cuenta, p_hash, p_cifrado, p_paso, p_codigo) THEN
     RETURN NULL;
   END IF;
@@ -221,7 +224,7 @@ BEGIN
   IF NOT FOUND OR abs(p_paso - floor(extract(epoch FROM now()) / 30)::bigint) > 2 THEN RETURN false; END IF;
   -- UPDATE y no INSERT: si un dueño la restableció mientras tanto, no revive.
   UPDATE plataforma.segundos_factores f
-     SET secreto_cifrado = d.secreto_cifrado, llave = d.llave, ultimo_paso = p_paso, activado_en = now(),
+     SET secreto_cifrado = d.secreto_cifrado, llave = d.llave, ultimo_paso = p_paso,
          fallos = 0, bloqueado_hasta = NULL
    WHERE f.cuenta_id = d.cuenta_id;
   IF NOT FOUND THEN RETURN false; END IF;
@@ -249,24 +252,54 @@ DECLARE
   v_actor uuid := nullif(current_setting('app.usuario_id', true), '')::uuid;
   v_empresa uuid := nullif(current_setting('app.empresa_id', true), '')::uuid;
   v_objetivo uuid;
+  v_exigida boolean;
+  v_error text;
 BEGIN
   IF v_empresa IS NULL OR NOT EXISTS (SELECT 1 FROM public.miembros m
                   WHERE m.empresa_id = v_empresa AND m.cuenta_id = v_actor AND m.es_dueno AND m.estado = 'activo') THEN
     RETURN 'sin-permiso';
   END IF;
-  SELECT m.cuenta_id INTO v_objetivo FROM public.miembros m WHERE m.empresa_id = v_empresa AND m.id = p_miembro;
-  IF v_objetivo IS NULL THEN RETURN 'no-encontrado'; END IF;
-  IF v_objetivo = v_actor THEN RETURN 'a-si-mismo'; END IF;
-  IF EXISTS (SELECT 1 FROM plataforma.pertenencias pe WHERE pe.cuenta_id = v_objetivo AND pe.empresa_id <> v_empresa) THEN
-    RETURN 'compartida';
+  SELECT m.cuenta_id,
+         m.estado = 'activo' AND (m.es_dueno OR EXISTS (SELECT 1 FROM public.roles_sede r
+            WHERE r.empresa_id = v_empresa AND r.miembro_id = m.id AND r.rol = 'administrador'))
+    INTO v_objetivo, v_exigida
+    FROM public.miembros m WHERE m.empresa_id = v_empresa AND m.id = p_miembro;
+  -- Solo a quien su rol se la exige (activo, dueño o administrador): a los demás, quitarla los dejaría
+  -- entrando solo con contraseña, sin que nadie se lo pida de nuevo.
+  v_error := CASE
+    WHEN v_objetivo IS NULL THEN 'no-encontrado'
+    WHEN v_objetivo = v_actor THEN 'a-si-mismo'
+    WHEN EXISTS (SELECT 1 FROM plataforma.pertenencias pe
+                  WHERE pe.cuenta_id = v_objetivo AND pe.empresa_id <> v_empresa) THEN 'compartida'
+    WHEN NOT v_exigida
+      OR NOT EXISTS (SELECT 1 FROM plataforma.segundos_factores f WHERE f.cuenta_id = v_objetivo)
+      THEN 'sin-verificacion'
+  END;
+  IF v_error IS NOT NULL THEN
+    -- El dueño sí se reautenticó (Node ya lo comprobó): un objetivo que no sirve no es un intento fallido suyo
+    -- y no debe cerrarle el freno (el mismo de entrar). Se confirma la prueba aquí, sin gastar el código.
+    UPDATE plataforma.segundos_factores f SET fallos = 0, bloqueado_hasta = NULL
+     WHERE f.cuenta_id = v_actor AND f.secreto_cifrado = p_cifrado
+       AND EXISTS (SELECT 1 FROM plataforma.cuentas c WHERE c.id = v_actor AND c.hash = p_hash)
+       AND CASE WHEN p_codigo IS NOT NULL
+             THEN EXISTS (SELECT 1 FROM plataforma.codigos_recuperacion cr
+                           WHERE cr.cuenta_id = v_actor AND cr.hash = p_codigo AND cr.usado_en IS NULL)
+             ELSE p_paso IS NOT NULL AND f.ultimo_paso < p_paso
+               AND abs(p_paso - floor(extract(epoch FROM now()) / 30)::bigint) <= 2
+           END;
+    RETURN v_error;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM plataforma.segundos_factores f WHERE f.cuenta_id = v_objetivo) THEN
-    RETURN 'sin-verificacion';
-  END IF;
+  -- Orden fijo de bloqueo, como en 0012: desafíos del objetivo y luego los dos factores por cuenta_id.
+  PERFORM 1 FROM plataforma.desafios_acceso da WHERE da.cuenta_id = v_objetivo AND da.usado_en IS NULL
+    ORDER BY da.hash FOR UPDATE;
+  PERFORM 1 FROM plataforma.segundos_factores f WHERE f.cuenta_id IN (v_actor, v_objetivo)
+    ORDER BY f.cuenta_id FOR UPDATE;
   IF NOT plataforma.probar_reautenticacion(v_actor, p_hash, p_cifrado, p_paso, p_codigo) THEN
     RETURN 'reautenticacion';
   END IF;
   DELETE FROM plataforma.segundos_factores f WHERE f.cuenta_id = v_objetivo;
+  -- Otro dueño lo restableció justo antes: un solo evento.
+  IF NOT FOUND THEN RETURN 'sin-verificacion'; END IF;
   UPDATE plataforma.desafios_acceso da SET usado_en = now() WHERE da.cuenta_id = v_objetivo AND da.usado_en IS NULL;
   UPDATE plataforma.sesiones s SET revocada_en = now(), motivo_revocacion = 'segundo-factor'
    WHERE s.cuenta_id = v_objetivo AND s.revocada_en IS NULL;

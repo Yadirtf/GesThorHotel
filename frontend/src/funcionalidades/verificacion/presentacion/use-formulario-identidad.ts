@@ -48,12 +48,19 @@ export function useFormularioIdentidad(alEnviar: (identidad: Identidad) => void)
     alEnviar({ contrasena, codigo: { tipo: modo, codigo: limpio } });
   };
 
-  /** Tras un rechazo: el código ya no sirve (cambió o se gastó); la contraseña se conserva. */
+  /**
+   * Tras un rechazo de la identidad: el código de la app ya cambió, así que se vacía y se enfoca. Un código de
+   * recuperación no se gasta si falló, así que se conserva (son 16 caracteres) y se enfoca la contraseña.
+   */
   const trasRechazo = useCallback(() => {
-    setCodigo('');
     setIntento(false);
+    if (modo === 'recuperacion') {
+      enfocar('contrasena');
+      return;
+    }
+    setCodigo('');
     enfocar('codigo');
-  }, [enfocar]);
+  }, [enfocar, modo]);
 
   const cambiarModo = () => {
     setModo((antes) => (antes === 'app' ? 'recuperacion' : 'app'));

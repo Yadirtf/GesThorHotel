@@ -219,6 +219,27 @@ Precisiones al implementarlo (2026-12-16):
   más las propias en español, en `dominio/datos/contrasenas-filtradas.json`.
 - **Cuentas sin verificar:** vencer a los 7 días necesita primero el correo de confirmación; queda en #156.
 
+### Gestionar la verificación (#176)
+
+- **Reautenticación.** Generar códigos de recuperación, cambiar de celular y restablecer a otro piden otra vez
+  contraseña y código (de la app o de recuperación). El intento se cuenta antes en el mismo freno de la cuenta
+  que el segundo paso de entrar (`contar_reautenticacion`), y la base vuelve a confirmar bajo bloqueo que el
+  hash no cambió, que el paso es nuevo o que el código de recuperación no se usó (`probar_reautenticacion`,
+  interna). Un rechazo responde 403 `cuenta.reautenticacion_invalida`, nunca 401: la sesión sigue sirviendo.
+  Una sesión de PIN no puede intentarlo (403 `cuenta.requiere_contrasena`).
+- **Cambio de celular.** Desafío nuevo `reinscribir` (15 minutos, 5 intentos) con el secreto nuevo cifrado; el
+  celular anterior sirve hasta confirmar con el primer código del nuevo. Confirmar actualiza el factor (nunca
+  lo inserta, así que no revive uno restablecido) y cierra las demás sesiones de la cuenta.
+- **Restablecer.** Solo un dueño activo (`equipo.restablecer_verificacion`, fuera de la matriz), nunca a sí
+  mismo, solo a un miembro activo que sea dueño o administrador (a quien el rol se la exige: a los demás
+  quitarla los dejaría entrando solo con contraseña) y nunca a una cuenta con pertenencias en otra empresa.
+  Borra el factor (los códigos caen en cascada), gasta sus desafíos y revoca todas sus sesiones. Un error de
+  regla con credenciales válidas no cierra el freno del dueño.
+- **Orden de bloqueo.** Todas las funciones toman primero los desafíos de la cuenta y luego los factores, en
+  orden de `cuenta_id`, igual que 0012, para que un inicio de sesión en curso no se trabe con ellas.
+- **Límite conocido.** La comprobación en la base protege contra carreras y reuso de códigos, no contra la
+  conexión `gesthor_sesion` comprometida: esa conexión ya lee hashes y fija `app.usuario_id`.
+
 ### Excepciones y precisiones a ADR-0005
 
 - §1: las funciones `SECURITY DEFINER` de `gesthor_identidad` corren antes de conocer la empresa, así que no
