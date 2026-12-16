@@ -97,9 +97,16 @@ function leerJson(texto: string): Record<string, unknown> | null {
   }
 }
 
-/** Entra como la dueña del hotel indicado y devuelve el token y el refresh. */
-export async function entrarComo(hotel: 'hotelA' | 'hotelB', desde = ipNueva()) {
-  const { correo, contrasena } = inject('entorno')[hotel];
+type Quien = 'dueno' | 'administrador' | 'recepcion';
+
+/** Entra como la dueña (o el personal) del hotel indicado y devuelve el token y el refresh. */
+export async function entrarComo(
+  hotel: 'hotelA' | 'hotelB',
+  desde = ipNueva(),
+  quien: Quien = 'dueno',
+) {
+  const sembrado = inject('entorno')[hotel];
+  const { correo, contrasena } = quien === 'dueno' ? sembrado : sembrado[quien];
   const r = await pedir('POST', '/api/v1/sesion', {
     cuerpo: { correo, contrasena },
     cabeceras: deLaApp(),

@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { armarSesionesPg, codigo, solicitudPara } from './apoyo-sesiones';
+import { randomUUID } from 'node:crypto';
+import { armarSesionesPg, CONTRASENA, codigo, solicitudPara } from './apoyo-sesiones';
+import { sembrarMiembro } from './rls/semillas';
 
 /** Inicio, renovación y cierre de sesión reales (#59) con las funciones de 0005. */
 const s = armarSesionesPg();
@@ -86,19 +88,33 @@ describe('sesiones en PostgreSQL', () => {
     expect(codigo(await renovar.ejecutar(r.ok ? r.valor.refresh : ''))).toBe('sesion.invalida');
   });
 
-  it('el miembro inactivo pierde las sesiones abiertas y no puede abrir otra', async () => {
-    const inicio = await entrar();
-    await admin.pool.query(`UPDATE miembros SET estado = 'inactivo' WHERE cuenta_id = $1`, [
-      cuentaId,
-    ]);
-    try {
-      expect(await autenticar.ejecutar(inicio.acceso.token)).toBeNull();
-      expect(codigo(await iniciar.ejecutar(solicitud()))).toBe('sesion.sin_acceso');
-    } finally {
-      await admin.pool.query(`UPDATE miembros SET estado = 'activo' WHERE cuenta_id = $1`, [
-        cuentaId,
-      ]);
-    }
-    expect(codigo(await iniciar.ejecutar(solicitud()))).toBe('ok');
+  it('el último dueño activo no se puede dar de baja', async () => {
+    await expect(
+      admin.pool.query(`UPDATE miembros SET estado = 'inactivo' WHERE cuenta_id = $1`, [cuentaId]),
+    ).rejects.toMatchObject({ code: 'GT002' });
+  });
+
+  it('dar de baja cierra sus sesiones: ni entra ni revive su refresh al reactivarlo', async () => {
+    const correoEmpleada = `rosa-${randomUUID()}@gesthor.test`;
+    const empleada = await sembrarMiembro(empresaId, {
+      correo: correoEmpleada,
+      hash: await s.hasheador.hashear(CONTRASENA),
+    });
+    const inicio = await iniciar.ejecutar(solicitudPara(correoEmpleada));
+    if (!inicio.ok) throw new Error(inicio.error.codigo);
+    const estado = (valor: string) =>
+      admin.pool.query(`UPDATE miembros SET estado = $1 WHERE cuenta_id = $2`, [valor, empleada]);
+    await estado('inactivo');
+    expect(await autenticar.ejecutar(inicio.valor.acceso.token)).toBeNull();
+    expect(codigo(await iniciar.ejecutar(solicitudPara(correoEmpleada)))).toBe('sesion.sin_acceso');
+    const { rows } = await admin.pool.query<{ motivo: string }>(
+      `SELECT motivo_revocacion AS motivo FROM plataforma.sesiones WHERE cuenta_id = $1`,
+      [empleada],
+    );
+    expect(rows.map((r) => r.motivo)).toEqual(['baja']);
+    await estado('activo');
+    expect(await autenticar.ejecutar(inicio.valor.acceso.token)).toBeNull();
+    expect(codigo(await renovar.ejecutar(inicio.valor.refresh))).toBe('sesion.invalida');
+    expect(codigo(await iniciar.ejecutar(solicitudPara(correoEmpleada)))).toBe('ok');
   });
 });

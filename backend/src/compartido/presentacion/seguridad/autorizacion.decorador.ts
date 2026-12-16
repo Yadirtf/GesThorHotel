@@ -1,0 +1,52 @@
+import {
+  applyDecorators,
+  createParamDecorator,
+  type ExecutionContext,
+  SetMetadata,
+} from '@nestjs/common';
+import { ApiConflictResponse, ApiForbiddenResponse, ApiHeader } from '@nestjs/swagger';
+import type { AccesoDePeticion } from '../../dominio/acceso';
+import type { Permiso } from '../../dominio/permisos';
+import { esquemaErrorApi } from '../contrato/esquema-error-api';
+import { ConSesion } from './con-sesion.decorador';
+
+/**
+ * Política de autorización de cada ruta con sesión (ADR-0013): o pide un permiso en la sede activa
+ * (@Requiere) o solo necesita la sesión (@SoloSesion). Una ruta con sesión que no declara ninguna responde
+ * 403, y una prueba recorre las rutas para que no quede ninguna sin declarar.
+ */
+export const RUTA_PERMISO = Symbol('RutaPermiso');
+export const RUTA_SOLO_SESION = Symbol('RutaSoloSesion');
+
+/** Sede en la que se actúa. Sin ella sirve solo si la persona tiene una sede. */
+export const CABECERA_SEDE = 'x-gesthor-sede';
+
+export function Requiere(permiso: Permiso): MethodDecorator & ClassDecorator {
+  return applyDecorators(
+    ConSesion(),
+    SetMetadata(RUTA_PERMISO, permiso),
+    ApiHeader({ name: CABECERA_SEDE, required: false, description: 'Sede en la que se actúa' }),
+    ApiForbiddenResponse({
+      description: 'Su rol en esa sede no lo permite',
+      standardSchema: esquemaErrorApi,
+    }),
+    ApiConflictResponse({
+      description: 'Tiene varias sedes: debe elegir una',
+      standardSchema: esquemaErrorApi,
+    }),
+  );
+}
+
+/** Ruta que solo necesita la sesión, sin sede ni permiso (p. ej. quién soy y a qué sedes entro). */
+export function SoloSesion(): MethodDecorator & ClassDecorator {
+  return applyDecorators(ConSesion(), SetMetadata(RUTA_SOLO_SESION, true));
+}
+
+/** El acceso resuelto por la guarda, en una ruta marcada con @Requiere(). */
+export const AccesoActual = createParamDecorator(
+  (_dato: unknown, contexto: ExecutionContext): AccesoDePeticion => {
+    const acceso = contexto.switchToHttp().getRequest<{ acceso?: AccesoDePeticion }>().acceso;
+    if (!acceso) throw new Error('AccesoActual en una ruta sin @Requiere()');
+    return acceso;
+  },
+);

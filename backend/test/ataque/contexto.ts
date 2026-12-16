@@ -1,9 +1,18 @@
 /** Lo que el entorno de ataque entrega a cada prueba (vitest provide/inject). */
-export interface HotelSembrado {
-  readonly empresaId: string;
-  readonly sedeId: string;
+export interface Credencial {
   readonly correo: string;
   readonly contrasena: string;
+  readonly miembroId: string;
+}
+
+export interface HotelSembrado extends Credencial {
+  readonly empresaId: string;
+  readonly sedeId: string;
+  /** Segunda sede del hotel, donde el personal no tiene rol. */
+  readonly sedeSinRol: string;
+  /** Personal con rol solo en la primera sede (#61). */
+  readonly administrador: Credencial;
+  readonly recepcion: Credencial;
 }
 
 export interface EntornoAtaque {

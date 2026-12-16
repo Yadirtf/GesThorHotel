@@ -59,11 +59,27 @@ describe('aislamiento de miembros', () => {
     await expect(borrar).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
-  it('solo se edita el estado: ni la cuenta ni el rol de dueño', async () => {
+  it('la cuenta de un miembro no se cambia nunca desde la API', async () => {
     const editar = ejecutarEnEmpresa(app, enA, (tx) =>
-      tx.execute(sql`UPDATE miembros SET es_dueno = false`),
+      tx.execute(sql`UPDATE miembros SET cuenta_id = ${cuentaDeB}`),
     );
     await expect(editar).rejects.toMatchObject({ cause: { code: '42501' } });
+  });
+
+  it('el rol de dueño se edita, pero la empresa nunca se queda sin un dueño activo (#61)', async () => {
+    const sinDuenos = ejecutarEnEmpresa(app, enA, (tx) =>
+      tx.execute(sql`UPDATE miembros SET es_dueno = false`),
+    );
+    await expect(sinDuenos).rejects.toMatchObject({ cause: { code: 'GT002' } });
+    const cuentaDueno = await sembrarMiembro(IDS.empresaA, { esDueno: true });
+    const quitado = await ejecutarEnEmpresa(app, enA, async (tx) => {
+      const r = await tx.execute(
+        sql`UPDATE miembros SET es_dueno = false WHERE cuenta_id = ${cuentaDeA}`,
+      );
+      return r.rowCount;
+    });
+    expect(quitado).toBe(1);
+    expect(cuentaDueno).not.toBe(cuentaDeA);
   });
 
   it('nadie agrega miembros en otra empresa', async () => {

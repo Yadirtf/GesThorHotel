@@ -10,6 +10,11 @@ const admin = conectarBasePrueba();
 afterAll(() => admin.pool.end());
 
 const ESQUEMAS_FUERA = `('pg_catalog', 'information_schema', 'pg_toast', 'drizzle', 'plataforma')`;
+/**
+ * Tablas con sede_id cuya política filtra solo por empresa (ADR-0013): roles_sede es el dato que produce
+ * app.sedes, así que no puede filtrarse por él. El alcance por sede lo decide el dominio.
+ */
+const SIN_FILTRO_DE_SEDE = `('roles_sede')`;
 const DE_NEGOCIO = `n.nspname NOT IN ${ESQUEMAS_FUERA} AND n.nspname NOT LIKE 'pg_temp%' AND n.nspname NOT LIKE 'pg_toast_temp%'`;
 
 describe('catálogo de la base', () => {
@@ -34,7 +39,8 @@ describe('catálogo de la base', () => {
              p.polcmd <> '*' OR 0 = ANY (p.polroles)
           OR coalesce(pg_get_expr(p.polqual, p.polrelid), '') NOT LIKE '%empresa_id = app_empresa_id()%'
           OR coalesce(pg_get_expr(p.polwithcheck, p.polrelid), '') NOT LIKE '%empresa_id = app_empresa_id()%'
-          OR (EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'sede_id' AND NOT a.attisdropped)
+          OR (c.relname NOT IN ${SIN_FILTRO_DE_SEDE}
+              AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'sede_id' AND NOT a.attisdropped)
               AND (coalesce(pg_get_expr(p.polqual, p.polrelid), '') NOT LIKE '%sede_id = ANY (app_sedes())%'
                 OR coalesce(pg_get_expr(p.polwithcheck, p.polrelid), '') NOT LIKE '%sede_id = app_sede_id()%')))`);
     expect(rows.map((r) => r.tabla)).toEqual([]);

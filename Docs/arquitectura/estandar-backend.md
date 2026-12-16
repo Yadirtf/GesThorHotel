@@ -44,7 +44,7 @@ con un ADR en la primera historia que lo necesite.
 
 ## 3. Seguridad en la lógica
 
-- Autorización por rol y sede además de RLS; la capa donde vive se decide en #61 (precisión de ADR-0012).
+- Autorización por rol y sede además de RLS: cada ruta con sesión declara `@Requiere(permiso)` o `@SoloSesion()` y la guarda global la resuelve en cada petición (ADR-0013).
   La prueba cubre el rol que no debe poder.
 - Respuestas sin datos de más: el esquema de salida lista los campos; nunca se devuelve la fila entera.
 - Errores esperables como `Resultado` con un código estable; el cliente decide el mensaje.

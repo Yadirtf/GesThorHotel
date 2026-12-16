@@ -57,6 +57,13 @@
       "when": 1797238303206,
       "tag": "0007_sede_habitaciones_opcional",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797238304206,
+      "tag": "0008_roles_por_sede",
+      "breakpoints": true
     }
   ]
 }

@@ -29,11 +29,11 @@ import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
 import {
-  ConSesion,
   Publica,
   type SesionDePeticion,
   SesionActual,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
+import { SoloSesion } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import { prefijoIp } from '../../../compartido/presentacion/red/prefijo-ip';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { CerrarSesion } from '../aplicacion/cerrar-sesion';
@@ -135,7 +135,7 @@ export class SesionController {
     borrarCookieSesion(respuesta);
   }
 
-  @ConSesion()
+  @SoloSesion()
   @Get('yo')
   @Header('Cache-Control', SIN_CACHE)
   @ApiOkResponse({ description: 'Quién tiene la sesión', standardSchema: esquemaPerfil })

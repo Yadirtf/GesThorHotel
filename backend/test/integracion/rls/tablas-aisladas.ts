@@ -17,4 +17,6 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   // Solo el dueño fundador entra por INSERT (registrar_pertenencia): la plantilla no puede insertar
   // miembros a voluntad. La cubre aislamiento-miembros.test.ts.
   { tabla: 'miembros', conSede: false, pruebaPropia: 'aislamiento-miembros.test.ts' },
+  // Filtra solo por empresa (ADR-0013): de ella sale app.sedes. La cubre aislamiento-roles-sede.test.ts.
+  { tabla: 'roles_sede', conSede: true, pruebaPropia: 'aislamiento-roles-sede.test.ts' },
 ];

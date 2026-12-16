@@ -8,6 +8,10 @@ import {
   RUTA_PUBLICA,
 } from '../../src/compartido/presentacion/seguridad/con-sesion.decorador';
 import { EMISORES_BORDE } from '../../src/compartido/presentacion/seguridad/firma-borde.guard';
+import {
+  RUTA_PERMISO,
+  RUTA_SOLO_SESION,
+} from '../../src/compartido/presentacion/seguridad/autorizacion.decorador';
 import { configuracionPrueba, crearAppPrueba, servidor } from './app-de-prueba';
 
 /** Un controlador nuevo que olvidó declarar su política: debe quedar cerrado. */
@@ -19,7 +23,8 @@ class RutaOlvidada {
   }
 }
 
-type Politica = 'publica' | 'sesion' | 'borde' | 'sin declarar';
+type Politica =
+  'publica' | 'permiso' | 'solo-sesion' | 'sesion sin permiso' | 'borde' | 'sin declarar';
 
 /** Cada ruta de la app con la política que declara su método o su clase. */
 function politicas(app: INestApplication): Map<string, Politica> {
@@ -41,9 +46,13 @@ function politicas(app: INestApplication): Map<string, Politica> {
           ? 'borde'
           : de(RUTA_PUBLICA)
             ? 'publica'
-            : de(RUTA_CON_SESION)
-              ? 'sesion'
-              : 'sin declarar';
+            : de(RUTA_PERMISO)
+              ? 'permiso'
+              : de(RUTA_SOLO_SESION)
+                ? 'solo-sesion'
+                : de(RUTA_CON_SESION)
+                  ? 'sesion sin permiso'
+                  : 'sin declarar';
         rutas.set(`${String(Reflect.getMetadata(PATH_METADATA, metatype))}#${nombre}`, politica);
       }
     }
@@ -51,7 +60,7 @@ function politicas(app: INestApplication): Map<string, Politica> {
   return rutas;
 }
 
-describe('política de autenticación de las rutas (ADR-0012)', () => {
+describe('política de autenticación y autorización de las rutas (ADR-0012, ADR-0013)', () => {
   let app: INestApplication;
   beforeAll(async () => {
     app = await crearAppPrueba(null, configuracionPrueba, [RutaOlvidada]);
@@ -61,6 +70,14 @@ describe('política de autenticación de las rutas (ADR-0012)', () => {
   it('cada ruta declara si es pública, de borde o con sesión, y las públicas son exactamente estas', () => {
     const rutas = politicas(app);
     expect([...rutas].filter(([, p]) => p === 'sin declarar')).toEqual([]);
+    // ADR-0013: toda ruta con sesión pide un permiso o declara que solo necesita la sesión.
+    expect([...rutas].filter(([, p]) => p === 'sesion sin permiso')).toEqual([]);
+    expect(
+      [...rutas]
+        .filter(([, p]) => p === 'solo-sesion')
+        .map(([r]) => r)
+        .sort(),
+    ).toEqual(['mi-acceso#miAcceso', 'sesion#yo']);
     expect(
       [...rutas]
         .filter(([, p]) => p === 'publica')
