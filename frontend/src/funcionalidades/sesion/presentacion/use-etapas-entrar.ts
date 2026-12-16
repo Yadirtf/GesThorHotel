@@ -8,7 +8,8 @@ import type { SesionPorAbrir } from './contexto-sesion';
  * seguir: los códigos de recuperación recién creados o cuántos le quedan (#62).
  */
 export type Etapa =
-  | { readonly tipo: 'contrasena' }
+  /** `cuenta`: lo que ya había escrito, para no pedirlo otra vez al volver. */
+  | { readonly tipo: 'contrasena'; readonly cuenta: string }
   | (PasoPendiente & { readonly cuenta: string })
   | {
       readonly tipo: 'codigos';
@@ -20,7 +21,7 @@ export type Etapa =
 
 /** Las transiciones entre etapas. El desafío vive solo en memoria: recargar vuelve a la contraseña. */
 export function useEtapasEntrar(alEntrar: (perfil: Perfil) => void) {
-  const [etapa, setEtapa] = useState<Etapa>({ tipo: 'contrasena' });
+  const [etapa, setEtapa] = useState<Etapa>({ tipo: 'contrasena', cuenta: '' });
   const abrir = (sesion: SesionPorAbrir) => {
     sesion.abrir();
     alEntrar(sesion.perfil);
@@ -28,7 +29,10 @@ export function useEtapasEntrar(alEntrar: (perfil: Perfil) => void) {
   return {
     etapa,
     volver: () => {
-      setEtapa({ tipo: 'contrasena' });
+      setEtapa({ tipo: 'contrasena', cuenta: '' });
+    },
+    reintentar: () => {
+      setEtapa({ tipo: 'contrasena', cuenta: 'cuenta' in etapa ? etapa.cuenta : '' });
     },
     pedirCodigo: (paso: PasoPendiente, cuenta: string) => {
       setEtapa({ ...paso, cuenta });

@@ -12,7 +12,10 @@ export interface PropiedadesPasoCodigo {
   readonly desafio: string;
   /** Entró: con un código de recuperación trae cuántos le quedan, para avisarle antes de seguir. */
   readonly alVerificar: (sesion: SesionPorAbrir, codigosRestantes: number | null) => void;
+  /** Entrar con otra cuenta. */
   readonly alVolver: () => void;
+  /** Volver a la contraseña de la misma cuenta, cuando el desafío venció. */
+  readonly alReintentar: () => void;
 }
 
 const TEXTOS: Record<ModoCodigo, { titulo: string; descripcion: string; etiqueta: string }> = {
@@ -31,26 +34,37 @@ const TEXTOS: Record<ModoCodigo, { titulo: string; descripcion: string; etiqueta
 };
 
 /**
- * Segundo paso de entrar (#62): el código de 6 cifras de la app. Si no tiene el teléfono, uno de sus códigos
+ * Segundo paso de entrar (#62): el código de 6 cifras de la app. Si no tiene el celular, uno de sus códigos
  * de recuperación. Tras un código equivocado el campo se vacía y vuelve el foco.
  */
-export function PasoCodigo({ desafio, alVerificar, alVolver }: PropiedadesPasoCodigo) {
+export function PasoCodigo({
+  desafio,
+  alVerificar,
+  alVolver,
+  alReintentar,
+}: PropiedadesPasoCodigo) {
   const { modo, cambiarModo, formulario, enlazar, mutacion, error, enfocarCampo, enviar } =
     usePasoCodigo(desafio, alVerificar);
   const textos = TEXTOS[modo];
   const app = modo === 'app';
+  const vencido = error?.tipo === 'desafio-vencido';
   return (
     <>
       <EncabezadoPagina
         antetitulo="Verificación en dos pasos"
-        titulo={textos.titulo}
-        descripcion={textos.descripcion}
+        titulo={vencido ? 'Tu código venció' : textos.titulo}
+        descripcion={vencido ? undefined : textos.descripcion}
       />
       {error ? (
-        <AvisoEntrada key={mutacion.submittedAt} error={error} enfocarCampo={enfocarCampo} />
+        <AvisoEntrada
+          key={mutacion.submittedAt}
+          error={error}
+          enfocarCampo={enfocarCampo}
+          contexto={modo}
+        />
       ) : null}
-      {error?.tipo === 'desafio-vencido' ? (
-        <Boton className="w-full" onClick={alVolver}>
+      {vencido ? (
+        <Boton className="w-full" onClick={alReintentar}>
           Volver a escribir mi contraseña
         </Boton>
       ) : (
@@ -77,14 +91,28 @@ export function PasoCodigo({ desafio, alVerificar, alVolver }: PropiedadesPasoCo
           </form>
         </Tarjeta>
       )}
-      <div className="flex flex-col items-center gap-1">
-        <Boton variante="fantasma" onClick={cambiarModo}>
-          {app
-            ? 'No tengo mi teléfono: usar un código de recuperación'
-            : 'Usar el código de mi app'}
-        </Boton>
-        <BotonVolver alVolver={alVolver} />
-      </div>
+      {vencido ? null : <OtrasOpciones app={app} cambiarModo={cambiarModo} alVolver={alVolver} />}
     </>
+  );
+}
+
+/** Cambiar entre la app y un código de recuperación, o entrar con otra cuenta. */
+function OtrasOpciones({
+  app,
+  cambiarModo,
+  alVolver,
+}: {
+  readonly app: boolean;
+  readonly cambiarModo: () => void;
+  readonly alVolver: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1 text-center">
+      {app ? <p className="text-texto-suave">¿No tienes tu celular?</p> : null}
+      <Boton variante="fantasma" onClick={cambiarModo}>
+        {app ? 'Usar un código de recuperación' : 'Usar el código de mi app'}
+      </Boton>
+      <BotonVolver alVolver={alVolver} />
+    </div>
   );
 }

@@ -1,13 +1,12 @@
-import { useState } from 'react';
-
 import { Boton } from '@/compartido/ui/boton';
 import { Casilla } from '@/compartido/ui/casilla';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { Icono } from '@/compartido/ui/iconos';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
-import { useCopiar } from '@/compartido/ui/use-copiar';
 
-import { textoCodigosRecuperacion } from '../dominio/codigo-verificacion';
+import { codigoRecuperacionEnGrupos } from '../dominio/codigo-verificacion';
+
+import { useCodigosRecuperacion } from './use-codigos-recuperacion';
 
 export interface PropiedadesPasoCodigosRecuperacion {
   readonly codigos: readonly string[];
@@ -16,51 +15,52 @@ export interface PropiedadesPasoCodigosRecuperacion {
   readonly alContinuar: () => void;
 }
 
-/** Descarga los códigos en un .txt; no pasan por ningún servidor. */
-function descargar(texto: string): void {
-  const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }));
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.download = 'gesthor-codigos-de-recuperacion.txt';
-  enlace.click();
-  URL.revokeObjectURL(url);
+/** Cada código en una sola línea, en grupos de 4, para copiarlo a mano sin confundirlo con otro. */
+function ListaCodigos({ codigos }: { readonly codigos: readonly string[] }) {
+  return (
+    <ol className="grid grid-cols-1 gap-x-6 gap-y-2 font-mono text-base tabular-nums min-[400px]:grid-cols-2">
+      {codigos.map((codigo) => (
+        <li key={codigo} className="whitespace-nowrap select-all">
+          {codigoRecuperacionEnGrupos(codigo)}
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 /**
  * Los 10 códigos de recuperación (#62), que se ven esta única vez. No deja seguir sin confirmar que los
- * guardó: sin teléfono ni códigos, recuperar la cuenta requiere ayuda de soporte.
+ * guardó: sin celular ni códigos, recuperar la cuenta requiere ayuda de soporte.
  */
 export function PasoCodigosRecuperacion({
   codigos,
   cuenta,
   alContinuar,
 }: PropiedadesPasoCodigosRecuperacion) {
-  const texto = textoCodigosRecuperacion(codigos, cuenta);
-  const [copiado, copiar] = useCopiar(texto);
-  const [guardados, setGuardados] = useState(false);
+  const { copiado, copiar, guardados, setGuardados, descargar } = useCodigosRecuperacion(
+    codigos,
+    cuenta,
+  );
   return (
     <>
       <EncabezadoPagina
         antetitulo="Verificación activada"
         titulo="Guarda tus códigos de recuperación"
-        descripcion="Si pierdes o cambias tu celular, cada código te deja entrar una vez. Es la única vez que los verás: guárdalos fuera del teléfono."
+        descripcion="Si pierdes o cambias tu celular, cada código te deja entrar una vez. Es la única vez que los verás: anótalos en papel, imprímelos o descárgalos en tu computador."
       />
       <Tarjeta aria-label="Códigos de recuperación" className="space-y-5">
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-base tracking-wider">
-          {codigos.map((codigo) => (
-            <li key={codigo} className="select-all">
-              {codigo}
-            </li>
-          ))}
-        </ul>
+        <ListaCodigos codigos={codigos} />
         <div className="flex flex-wrap gap-2">
+          <Boton variante="secundario" onClick={descargar}>
+            Descargar (.txt)
+          </Boton>
           <Boton
             variante="secundario"
             onClick={() => {
-              descargar(texto);
+              window.print();
             }}
           >
-            Descargar (.txt)
+            Imprimir
           </Boton>
           <Boton variante="secundario" onClick={copiar}>
             <Icono nombre={copiado === 'si' ? 'check' : 'copiar'} />

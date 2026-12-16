@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Aviso } from '@/compartido/ui/aviso';
 
 import type { ErrorSesion } from '../dominio/sesion';
-import { avisoEntrada } from './textos-sesion';
+import { type ContextoCodigo, avisoEntrada } from './textos-sesion';
 
 /**
  * Aviso de un intento fallido. Si `enfocarCampo` pone el foco en el campo a corregir (ya borrado), se deja
@@ -12,16 +12,20 @@ import { avisoEntrada } from './textos-sesion';
 export function AvisoEntrada({
   error,
   enfocarCampo,
+  contexto,
 }: {
   readonly error: ErrorSesion;
   readonly enfocarCampo: (error: ErrorSesion) => boolean;
+  readonly contexto?: ContextoCodigo;
 }) {
   const contenedor = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!enfocarCampo(error)) contenedor.current?.focus();
+    // Si el foco fue al campo, el navegador ya lo deja a la vista: subir al aviso lo escondería en el celular.
+    if (enfocarCampo(error)) return;
+    contenedor.current?.focus();
     contenedor.current?.scrollIntoView({ block: 'nearest' });
   }, [error, enfocarCampo]);
-  const { titulo, detalle } = avisoEntrada(error);
+  const { titulo, detalle } = avisoEntrada(error, contexto);
   return (
     <div ref={contenedor} tabIndex={-1} className="scroll-mt-4 outline-none">
       <Aviso tono="peligro" titulo={titulo}>

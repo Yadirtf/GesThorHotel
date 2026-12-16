@@ -11,8 +11,19 @@ export const TEXTO_ESPERANDO_RETO =
 
 const intentaDeNuevo = 'Intenta de nuevo en unos segundos. Si sigue pasando, escríbenos.';
 
+/** Dónde se escribió el código: cambia qué conviene revisar si no coincide. */
+export type ContextoCodigo = 'app' | 'recuperacion' | 'inscribir';
+
+const CODIGO_NO_COINCIDE: Record<ContextoCodigo, string> = {
+  app: 'Escribe el que muestra tu app ahora mismo: cambia cada 30 segundos. Si no tienes tu celular, usa un código de recuperación.',
+  recuperacion:
+    'Revisa que lo copiaste completo (16 letras y números). Cada código sirve una sola vez: si ya lo usaste, prueba con otro.',
+  inscribir:
+    'Escribe el código que aparece en tu app bajo GesThor. Si ya habías agregado GesThor antes, bórralo y escanea este código. Revisa que la hora de tu celular esté en automático.',
+};
+
 /** Qué decir cuando no se pudo entrar. Nunca dice si el correo o el usuario existen. */
-export function avisoEntrada(error: ErrorSesion): TextoAviso {
+export function avisoEntrada(error: ErrorSesion, contexto: ContextoCodigo = 'app'): TextoAviso {
   switch (error.tipo) {
     case 'credenciales':
       return {
@@ -21,11 +32,7 @@ export function avisoEntrada(error: ErrorSesion): TextoAviso {
           'Revisa el correo o el usuario que te dieron (por ejemplo ana.centro). Con el botón «Mostrar» ves la contraseña que escribiste.',
       };
     case 'codigo-invalido':
-      return {
-        titulo: 'El código no coincide',
-        detalle:
-          'Escribe el que muestra tu app ahora mismo: cambia cada 30 segundos. Si no lo tienes, usa un código de recuperación.',
-      };
+      return { titulo: 'El código no coincide', detalle: CODIGO_NO_COINCIDE[contexto] };
     case 'desafio-vencido':
       return {
         titulo: 'Vuelve a escribir tu contraseña',

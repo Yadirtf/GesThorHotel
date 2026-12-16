@@ -20,14 +20,13 @@ export function PasoRecuperacionUsada({
         antetitulo="Verificación en dos pasos"
         titulo="Entraste con un código de recuperación"
       />
-      <Aviso
-        tono={pocos ? 'advertencia' : 'info'}
-        titulo={restantes === 1 ? 'Te queda 1 código' : `Te quedan ${restantes} códigos`}
-      >
+      <Aviso tono={pocos ? 'advertencia' : 'info'} titulo={tituloRestantes(restantes)}>
         <p>
-          Ese código ya no sirve. Si recuperaste tu celular, sigue entrando con la app.{' '}
-          {pocos ? 'Te quedan pocos: guarda bien los que quedan y cuida tu celular.' : null}
+          {restantes === 0
+            ? 'Sin tu celular ni códigos, para volver a entrar necesitarás ayuda de soporte. Si recuperaste tu celular, sigue entrando con la app.'
+            : `Ese código ya no sirve. Si recuperaste tu celular, sigue entrando con la app.${pocos ? ' Te quedan pocos: guarda bien los que quedan y cuida tu celular.' : ''}`}
         </p>
+        <p>¿No fuiste tú? Cambia tu contraseña apenas entres.</p>
       </Aviso>
       <Boton className="w-full" autoFocus onClick={alContinuar}>
         Continuar
@@ -35,3 +34,10 @@ export function PasoRecuperacionUsada({
     </>
   );
 }
+
+const tituloRestantes = (restantes: number): string =>
+  restantes === 0
+    ? 'Ya no te quedan códigos'
+    : restantes === 1
+      ? 'Te queda 1 código'
+      : `Te quedan ${restantes} códigos`;

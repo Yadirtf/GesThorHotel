@@ -51,9 +51,12 @@ describe('Verificación en dos pasos al entrar (#62)', () => {
       await screen.findByRole('heading', { name: 'Protege tu cuenta con tu celular' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Código QR/ })).toBeInTheDocument();
-    expect(screen.getByLabelText('Clave de configuración')).toHaveTextContent('JBSW Y3DP');
+    expect(screen.getByText(/JBSW Y3DP/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Conectar con la app de este celular' }),
+    ).toHaveAttribute('href', expect.stringMatching(/^otpauth:/));
 
-    const campo = screen.getByLabelText(/código de 6 cifras/);
+    const campo = screen.getByLabelText(/Código de 6 cifras/);
     await usuario.type(campo, '12');
     await usuario.click(screen.getByRole('button', { name: 'Activar y entrar' }));
     expect(screen.getByText('El código tiene 6 cifras')).toBeInTheDocument();
@@ -103,7 +106,7 @@ describe('Verificación en dos pasos al entrar (#62)', () => {
     });
   });
 
-  it('sin el teléfono entra con un código de recuperación y ve cuántos le quedan', async () => {
+  it('sin el celular entra con un código de recuperación y ve cuántos le quedan', async () => {
     const { de } = renderizarApp('/entrar', {
       ...BASE,
       'POST /api/v1/sesion': () =>
@@ -113,7 +116,7 @@ describe('Verificación en dos pasos al entrar (#62)', () => {
     });
     const usuario = await conContrasena();
     await usuario.click(
-      await screen.findByRole('button', { name: /usar un código de recuperación/ }),
+      await screen.findByRole('button', { name: /Usar un código de recuperación/ }),
     );
     await usuario.type(screen.getByLabelText(/Código de recuperación/), 'abcd-efgh-jkmn-pqrs');
     await usuario.click(screen.getByRole('button', { name: 'Entrar' }));
@@ -126,7 +129,7 @@ describe('Verificación en dos pasos al entrar (#62)', () => {
     expect(await screen.findByRole('heading', { name: /Hola, Ana/ })).toBeInTheDocument();
   });
 
-  it('si el desafío venció, ofrece volver a la contraseña', async () => {
+  it('si el desafío venció, vuelve a la contraseña con el correo ya escrito', async () => {
     renderizarApp('/entrar', {
       ...BASE,
       'POST /api/v1/sesion': () =>
@@ -142,5 +145,8 @@ describe('Verificación en dos pasos al entrar (#62)', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Entra a tu hotel' })).toBeInTheDocument();
     });
+    // Lo escrito no se pierde: solo falta la contraseña.
+    expect(screen.getByRole('textbox', { name: /Correo o usuario/ })).toHaveValue('ana@hotel.co');
+    expect(screen.queryByRole('button', { name: 'Entrar con otra cuenta' })).toBeNull();
   });
 });

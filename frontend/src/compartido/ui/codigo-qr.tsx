@@ -14,7 +14,7 @@ export interface PropiedadesCodigoQr {
  * blanco que piden los lectores. Se dibuja aquí: el texto (un secreto) nunca sale del navegador.
  */
 export function CodigoQr({ texto, etiqueta, className }: PropiedadesCodigoQr) {
-  const { data, size } = encode(texto, { ecc: 'M', border: 2 });
+  const { data, size } = encode(texto, { ecc: 'M', border: 4 });
   const trazo = data
     .flatMap((fila, y) => fila.map((oscuro, x) => (oscuro ? `M${x} ${y}h1v1h-1z` : '')))
     .join('');

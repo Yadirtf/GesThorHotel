@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 
@@ -8,6 +8,7 @@ import { PasoCodigo } from './paso-codigo';
 import { PasoCodigosRecuperacion } from './paso-codigos-recuperacion';
 import { PasoInscribir } from './paso-inscribir';
 import { PasoRecuperacionUsada } from './paso-recuperacion-usada';
+import { useEnfocarTitulo } from './use-enfocar-titulo';
 import { useEtapasEntrar } from './use-etapas-entrar';
 
 export interface PropiedadesPaginaEntrar {
@@ -28,25 +29,26 @@ export function PaginaEntrar({
   alEntrar,
   pie,
 }: PropiedadesPaginaEntrar) {
-  const { etapa, volver, pedirCodigo, verificado, activado, abrir } = useEtapasEntrar(alEntrar);
+  const { etapa, volver, reintentar, pedirCodigo, verificado, activado, abrir } =
+    useEtapasEntrar(alEntrar);
+  const contenedor = useEnfocarTitulo(etapa.tipo);
   return (
-    <div className="mx-auto max-w-md space-y-6 lg:pt-10">
+    <div ref={contenedor} className="mx-auto max-w-md space-y-6 lg:pt-10">
       {etapa.tipo === 'contrasena' ? (
-        <>
-          <EncabezadoPagina
-            antetitulo="Bienvenido de nuevo"
-            titulo="Entra a tu hotel"
-            descripcion="Usa tu correo o tu usuario, y tu contraseña."
-          />
-          <FormularioEntrar
-            identificadorInicial={identificadorInicial}
-            alEntrar={alEntrar}
-            alPedirCodigo={pedirCodigo}
-          />
-          {pie}
-        </>
+        <EtapaContrasena
+          key={etapa.cuenta}
+          identificadorInicial={etapa.cuenta || identificadorInicial}
+          alEntrar={alEntrar}
+          alPedirCodigo={pedirCodigo}
+          pie={pie}
+        />
       ) : etapa.tipo === 'codigo' ? (
-        <PasoCodigo desafio={etapa.desafio} alVerificar={verificado} alVolver={volver} />
+        <PasoCodigo
+          desafio={etapa.desafio}
+          alVerificar={verificado}
+          alVolver={volver}
+          alReintentar={reintentar}
+        />
       ) : etapa.tipo === 'inscribir' ? (
         <PasoInscribir
           desafio={etapa.desafio}
@@ -56,6 +58,7 @@ export function PaginaEntrar({
             activado(sesion, codigos, etapa.cuenta);
           }}
           alVolver={volver}
+          alReintentar={reintentar}
         />
       ) : etapa.tipo === 'codigos' ? (
         <PasoCodigosRecuperacion
@@ -74,5 +77,31 @@ export function PaginaEntrar({
         />
       )}
     </div>
+  );
+}
+
+/** La primera etapa: correo o usuario y contraseña. */
+function EtapaContrasena({
+  identificadorInicial,
+  alEntrar,
+  alPedirCodigo,
+  pie,
+}: Required<Pick<PropiedadesPaginaEntrar, 'identificadorInicial' | 'alEntrar'>> &
+  Pick<PropiedadesPaginaEntrar, 'pie'> &
+  Pick<ComponentProps<typeof FormularioEntrar>, 'alPedirCodigo'>) {
+  return (
+    <>
+      <EncabezadoPagina
+        antetitulo="Bienvenido de nuevo"
+        titulo="Entra a tu hotel"
+        descripcion="Usa tu correo o tu usuario, y tu contraseña."
+      />
+      <FormularioEntrar
+        identificadorInicial={identificadorInicial}
+        alEntrar={alEntrar}
+        alPedirCodigo={alPedirCodigo}
+      />
+      {pie}
+    </>
   );
 }

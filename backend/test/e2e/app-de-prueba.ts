@@ -25,7 +25,7 @@ export const configuracionPrueba: Configuracion = {
   dsnSentry: undefined,
   registroAbierto: false,
   llavesSesion: [],
-  llavesCifradoIdentidad: [],
+  llavesCifradoIdentidad: ['ab'.repeat(32)],
 };
 
 /** Base de datos de mentira que siempre falla: la salud responde 503. */

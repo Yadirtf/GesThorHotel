@@ -30,16 +30,23 @@ export const codigoAppLimpio = (texto: string): string => limpiar(texto);
 export const secretoEnGrupos = (secreto: string): string =>
   secreto.match(/.{1,4}/g)?.join(' ') ?? secreto;
 
-/** Archivo de texto con los códigos de recuperación, para guardarlo fuera del teléfono. */
+/** Un código de recuperación en 4 grupos de 4 (ABCD-EFGH-JKMN-PQRS), venga como venga. */
+export const codigoRecuperacionEnGrupos = (codigo: string): string =>
+  limpiar(codigo)
+    .toUpperCase()
+    .match(/.{1,4}/g)
+    ?.join('-') ?? codigo;
+
+/** Archivo de texto con los códigos de recuperación, para guardarlo fuera del celular. */
 export function textoCodigosRecuperacion(codigos: readonly string[], cuenta: string): string {
   return [
     'GesThorHotel: códigos de recuperación',
     `Cuenta: ${cuenta}`,
     '',
-    'Cada código sirve una sola vez para entrar si no tienes tu teléfono.',
-    'Guárdalos en un lugar seguro, fuera del teléfono.',
+    'Cada código sirve una sola vez para entrar si no tienes tu celular.',
+    'Guárdalos en un lugar seguro, fuera del celular (en papel o en tu computador).',
     '',
-    ...codigos,
+    ...codigos.map(codigoRecuperacionEnGrupos),
     '',
   ].join('\n');
 }

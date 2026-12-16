@@ -37,7 +37,7 @@ A.
 ### Identidad
 
 - Una **cuenta** es una persona: `plataforma.cuentas` (`id`, correo normalizado único, nombre, hash Argon2id,
-  estado, secreto TOTP cifrado, `creada_en`). No es por empresa porque el inicio de sesión ocurre antes de
+  estado, `creada_en`). El secreto TOTP vive aparte, en `plataforma.segundos_factores` (ver Segundo factor). No es por empresa porque el inicio de sesión ocurre antes de
   saber la empresa, y una persona puede trabajar en varias (un contador, un administrador de dos hoteles).
 - La pertenencia a una empresa es dato de negocio: `miembros` (`empresa_id`, `cuenta_id`, estado), con su
   única política de RLS por empresa. Para saber en qué empresas está una cuenta al entrar existe
@@ -107,6 +107,31 @@ A.
   contraseña por correo no salta el TOTP.
 - El secreto se guarda cifrado con AES-256-GCM con la llave `CLAVE_CIFRADO_IDENTIDAD` (en Render, nunca en el
   repositorio), usando la cuenta como dato asociado.
+
+Precisiones al implementarlo (2026-12-16):
+
+- Tablas: `plataforma.segundos_factores` (una fila por cuenta con la app conectada: secreto cifrado, huella
+  de la llave, último paso usado y freno), `plataforma.codigos_recuperacion` (SHA-256 de `cuenta_id:código`)
+  y `plataforma.desafios_acceso`, el paso entre la contraseña y el código: de un solo uso, 5 intentos,
+  `verificar` 5 min o `inscribir` 15 min (guarda el secreto nuevo hasta confirmarlo). Un solo desafío vivo
+  por cuenta. No hay «sesión que solo sirve para inscribirse»: `POST /sesion` responde `abierta`,
+  `segundo-factor` o `inscribir-segundo-factor`, y la sesión (método `otp`) se abre con
+  `POST /sesion/segundo-factor` o `/sesion/segundo-factor/activar`.
+- La base es la red: `abrir_sesion` solo abre sesiones `pwd` y rechaza (GT003) a quien debe dar el código;
+  `rotar_sesion` y `sesion_vigente` dejan de aceptar las que no son `otp` en cuanto la cuenta lo exige (en vez
+  de revocar al ascender).
+- El freno es por cuenta y cuenta el intento antes de comprobar el código, bajo el bloqueo de su fila: desde
+  el quinto, 1, 2, 4… hasta 60 minutos. Solo un acierto lo olvida.
+- TOTP RFC 6238 propio sobre `node:crypto` (SHA-1, 30 s, 6 cifras, ±1 paso). Llave derivada por HKDF-SHA256;
+  la huella guardada dice con qué llave se cifró cada secreto.
+- Rotar `CLAVE_CIFRADO_IDENTIDAD`: pasar la vigente a `CLAVE_CIFRADO_IDENTIDAD_ANTERIOR` y poner la nueva.
+  Hoy nada vuelve a cifrar los secretos viejos, así que la anterior no se puede quitar mientras quede uno
+  cifrado con ella (pendiente: recifrar al verificar). Sin la llave, o sin poder descifrar, la API responde
+  503 y lo avisa al arrancar. El despliegue la crea solo si falta, antes de migrar, y nunca la reemplaza: si
+  no puede confirmar con Render que no existe, falla. Guárdala también en el gestor de contraseñas.
+- Riesgo aceptado hasta tener correo (#156): quien roba la contraseña de un dueño que aún no conectó su app
+  puede conectar la suya primero. Mitigación pendiente: avisar por correo al activar y restablecer por otro
+  dueño o soporte (#62 parte 2, #118).
 
 ### Dispositivos compartidos y PIN del modo guiado
 
