@@ -1,5 +1,6 @@
 """Render falso para probar los scripts de despliegue.
 ESCENARIO de despliegue: creado | en_cola | relanzado | fallido | sin_rastro.
+LECTURA=falla: Render responde 500 al leer una variable (y acepta el PUT).
 SECRETO_EN_RENDER: valor inicial de la variable VARIABLE_EN_RENDER, por defecto SECRETO_BORDE (vacío: no existe).
 Cada PUT de variable se anota en el archivo PUTS, si se da."""
 import json
@@ -48,8 +49,13 @@ class Manejador(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._autorizado():
             return self._json(401, {"message": "unauthorized"})
-        if "/env-vars?" in self.path:
-            return self._json(200, [{"envVar": {"key": k, "value": v}, "cursor": k} for k, v in VARIABLES.items()])
+        if "/env-vars/" in self.path:
+            if os.environ.get("LECTURA") == "falla":
+                return self._json(500, {"message": "internal"})
+            clave = self.path.rsplit("/", 1)[-1]
+            if clave in VARIABLES:
+                return self._json(200, {"key": clave, "value": VARIABLES[clave]})
+            return self._json(404, {"message": "not found"})
         if self.path.endswith("/deploys?limit=20"):
             consultas["lista"] += 1
             # Render lista del más nuevo al más viejo. En "relanzado" el mismo commit ya tenía un despliegue.

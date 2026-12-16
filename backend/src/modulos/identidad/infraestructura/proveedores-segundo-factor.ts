@@ -1,4 +1,4 @@
-import type { Provider } from '@nestjs/common';
+import { Logger, type Provider } from '@nestjs/common';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { RELOJ } from '../../../compartido/aplicacion/puertos/reloj';
 import {
@@ -18,7 +18,7 @@ export const SEGUNDO_FACTOR = Symbol('DependenciasSegundoFactor');
 
 /**
  * Piezas de la verificación en dos pasos (#62). Sin CLAVE_CIFRADO_IDENTIDAD (solo en producción) el cifrador
- * queda en null y quien debe dar el código recibe 503 en vez de entrar sin él.
+ * queda en null y quien debe dar el código recibe 503 en vez de entrar sin él; se avisa al arrancar.
  */
 export function proveedoresSegundoFactor(
   repositorios: symbol,
@@ -36,10 +36,7 @@ export function proveedoresSegundoFactor(
       ): DependenciasSegundoFactor => ({
         segundoFactor: r.segundoFactor,
         totp: new TotpNode(),
-        cifrador:
-          configuracion.llavesCifradoIdentidad.length > 0
-            ? new CifradorAesGcm(configuracion.llavesCifradoIdentidad)
-            : null,
+        cifrador: cifradorDe(configuracion),
         secretos,
         firmador,
         reloj,
@@ -56,4 +53,14 @@ export function proveedoresSegundoFactor(
       useFactory: (d: DependenciasSegundoFactor) => new ActivarSegundoFactor(d),
     },
   ];
+}
+
+function cifradorDe(configuracion: Configuracion): CifradorAesGcm | null {
+  if (configuracion.llavesCifradoIdentidad.length > 0) {
+    return new CifradorAesGcm(configuracion.llavesCifradoIdentidad);
+  }
+  new Logger('Identidad').error(
+    'Falta CLAVE_CIFRADO_IDENTIDAD: dueños y administradores no pueden entrar (503) hasta configurarla',
+  );
+  return null;
 }

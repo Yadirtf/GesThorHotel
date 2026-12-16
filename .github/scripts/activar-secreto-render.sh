@@ -17,7 +17,12 @@ VARIABLE=${VARIABLE:-SECRETO_BORDE}
 FORMATO=${FORMATO:-'^.{32,}$'}
 [[ "$VARIABLE" =~ ^[A-Z][A-Z0-9_]*$ ]] || { echo "::error::Nombre de variable inválido."; exit 1; }
 
-actual=$(leer_variable_render "$VARIABLE") || { echo "::warning::No se pudo leer $VARIABLE de Render."; exit 0; }
+if ! actual=$(leer_variable_render "$VARIABLE"); then
+  # Sin saber si existe no se crea nada. Para la llave de cifrado es un error: la API no debe quedar sin ella.
+  [ "${SOLO_SI_FALTA:-no}" = si ] && { echo "::error::No se pudo leer $VARIABLE de Render; no se toca."; exit 1; }
+  echo "::warning::No se pudo leer $VARIABLE de Render."
+  exit 0
+fi
 if printf '%s' "$actual" | grep -qE "$FORMATO"; then
   echo "$VARIABLE ya existe en Render."
   exit 0

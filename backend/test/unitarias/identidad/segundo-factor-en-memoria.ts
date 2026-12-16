@@ -50,6 +50,7 @@ export function segundoFactorEnMemoria(reloj: RelojFalso, empresas: Map<string, 
       const elegida = empresaId ?? suyas[0];
       if (!elegida || !suyas.includes(elegida)) return Promise.resolve(fallo('sin-acceso'));
       const tipo: TipoDesafio = factores.has(cuentaId) ? 'verificar' : 'inscribir';
+      for (const otro of desafios.values()) if (otro.cuentaId === cuentaId) otro.usado = true;
       const venceEn = new Date(reloj.ahora().getTime() + (tipo === 'verificar' ? 5 : 15) * 60_000);
       const secreto = tipo === 'inscribir' ? secretoNuevo : null;
       desafios.set(desafio, {
@@ -68,42 +69,46 @@ export function segundoFactorEnMemoria(reloj: RelojFalso, empresas: Map<string, 
       if (!d || d.intentos >= 5) return Promise.resolve(null);
       const f = factores.get(d.cuentaId);
       if (tipo === 'verificar' && !f) return Promise.resolve(null);
-      if (!f || libre(f)) d.intentos += 1;
-      const intento: IntentoDesafio =
-        f && tipo === 'verificar'
-          ? {
-              cuentaId: d.cuentaId,
-              secreto: f.secreto,
-              ultimoPaso: f.ultimoPaso,
-              bloqueadoHasta: f.bloqueadoHasta,
-            }
-          : { cuentaId: d.cuentaId, secreto: d.secreto!, ultimoPaso: null, bloqueadoHasta: null };
-      return Promise.resolve(intento);
+      if (tipo === 'inscribir' || !f) {
+        d.intentos += 1;
+        const intento: IntentoDesafio = {
+          cuentaId: d.cuentaId,
+          secreto: d.secreto!,
+          ultimoPaso: null,
+          bloqueadoHasta: null,
+        };
+        return Promise.resolve(intento);
+      }
+      const base = { cuentaId: d.cuentaId, secreto: f.secreto, ultimoPaso: f.ultimoPaso };
+      if (!libre(f)) return Promise.resolve({ ...base, bloqueadoHasta: f.bloqueadoHasta });
+      d.intentos += 1;
+      f.fallos += 1;
+      f.bloqueadoHasta =
+        f.fallos >= 5
+          ? new Date(
+              reloj.ahora().getTime() + Math.min(60, 2 ** Math.min(f.fallos - 5, 6)) * 60_000,
+            )
+          : null;
+      return Promise.resolve({ ...base, bloqueadoHasta: null });
     },
     registrarFallo: (desafio) => {
       const d = desafios.get(desafio);
       const f = d && d.tipo === 'verificar' && !d.usado ? factores.get(d.cuentaId) : undefined;
-      if (!f) return Promise.resolve(null);
-      f.fallos += 1;
-      if (f.fallos >= 5) {
-        const minutos = Math.min(60, 2 ** Math.min(f.fallos - 5, 6));
-        f.bloqueadoHasta = new Date(reloj.ahora().getTime() + minutos * 60_000);
-      }
+      if (!f || libre(f)) return Promise.resolve(null);
       return Promise.resolve(f.bloqueadoHasta);
     },
     consumir: ({ desafio, secreto, paso }) => {
       const d = vigente(desafio, 'verificar');
       const f = d && factores.get(d.cuentaId);
       if (!d || !f || Math.abs(paso - pasoDe(reloj.ahora())) > 2) return Promise.resolve(null);
-      if (!iguales(f.secreto, secreto) || f.ultimoPaso >= paso || !libre(f))
-        return Promise.resolve(null);
+      if (!iguales(f.secreto, secreto) || f.ultimoPaso >= paso) return Promise.resolve(null);
       Object.assign(f, { ultimoPaso: paso, fallos: 0, bloqueadoHasta: null });
       return Promise.resolve(sesion(d));
     },
     usarCodigoRecuperacion: ({ desafio, codigo }) => {
       const d = vigente(desafio, 'verificar');
       const f = d && factores.get(d.cuentaId);
-      if (!d || !f || !libre(f) || f.codigos.get(codigo) !== false) return Promise.resolve(null);
+      if (!d || !f || f.codigos.get(codigo) !== false) return Promise.resolve(null);
       f.codigos.set(codigo, true);
       Object.assign(f, { fallos: 0, bloqueadoHasta: null });
       const restantes = [...f.codigos.values()].filter((usado) => !usado).length;

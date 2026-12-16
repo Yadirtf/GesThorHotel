@@ -51,6 +51,10 @@ CREATE TABLE IF NOT EXISTS plataforma.desafios_acceso (
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS desafios_acceso_por_vencimiento ON plataforma.desafios_acceso (vence_en);
 --> statement-breakpoint
+-- Para gastar los desafíos vivos de la cuenta al crear uno nuevo (y para la llave foránea a cuentas).
+CREATE INDEX IF NOT EXISTS desafios_acceso_vivos_por_cuenta ON plataforma.desafios_acceso (cuenta_id)
+  WHERE usado_en IS NULL;
+--> statement-breakpoint
 -- Solo lo que usan sus funciones: borrar un segundo factor o sus códigos llega con #62 parte 2.
 GRANT SELECT, INSERT, UPDATE ON plataforma.segundos_factores, plataforma.codigos_recuperacion
   TO gesthor_identidad;
@@ -93,7 +97,8 @@ END
 $$;
 --> statement-breakpoint
 -- Igual que en 0005, más una red de la base: nunca abre una sesión de contraseña sola para quien debe dar el
--- código (GT003: la capa de sesión crea entonces un desafío).
+-- código (GT003: la capa de sesión crea entonces un desafío). Solo abre sesiones de contraseña: la de código
+-- ('otp') nace únicamente en abrir_sesion_otp, tras un desafío consumido.
 CREATE OR REPLACE FUNCTION plataforma.abrir_sesion(
   p_cuenta uuid, p_empresa uuid, p_hash bytea, p_metodo text, p_ip text, p_agente text)
   RETURNS TABLE (sid uuid, empresa uuid)
@@ -106,6 +111,9 @@ BEGIN
   IF p_cuenta IS DISTINCT FROM nullif(current_setting('app.usuario_id', true), '')::uuid THEN
     RAISE EXCEPTION 'abrir_sesion: solo para el usuario del contexto' USING ERRCODE = '42501';
   END IF;
+  IF p_metodo IS DISTINCT FROM 'pwd' THEN
+    RAISE EXCEPTION 'abrir_sesion: solo sesiones de contraseña' USING ERRCODE = '22023';
+  END IF;
   SELECT count(*), (array_agg(pe.empresa_id))[1] INTO v_total, v_empresa
     FROM plataforma.pertenencias pe JOIN plataforma.cuentas c ON c.id = pe.cuenta_id
    WHERE pe.cuenta_id = p_cuenta AND pe.activa AND c.estado <> 'suspendida'
@@ -115,7 +123,7 @@ BEGIN
   ELSIF v_total > 1 THEN
     RAISE EXCEPTION 'abrir_sesion: elige empresa' USING ERRCODE = 'GT001';
   END IF;
-  IF p_metodo = 'pwd' AND plataforma.exige_segundo_factor(p_cuenta, v_empresa) THEN
+  IF plataforma.exige_segundo_factor(p_cuenta, v_empresa) THEN
     RAISE EXCEPTION 'abrir_sesion: falta el segundo factor' USING ERRCODE = 'GT003';
   END IF;
   RETURN QUERY INSERT INTO plataforma.sesiones AS s
@@ -142,7 +150,7 @@ BEGIN
        OR NOT EXISTS (SELECT 1 FROM plataforma.pertenencias pe JOIN plataforma.cuentas c ON c.id = pe.cuenta_id
                        WHERE pe.cuenta_id = s.cuenta_id AND pe.empresa_id = s.empresa_id AND pe.activa
                          AND c.estado <> 'suspendida')
-       OR (s.metodo = 'pwd' AND plataforma.exige_segundo_factor(s.cuenta_id, s.empresa_id)) THEN
+       OR (s.metodo <> 'otp' AND plataforma.exige_segundo_factor(s.cuenta_id, s.empresa_id)) THEN
       RETURN QUERY SELECT 'invalida'::text, NULL::uuid, NULL::uuid, NULL::uuid, NULL::text;
       RETURN;
     END IF;
@@ -163,6 +171,23 @@ BEGIN
   END IF;
 END
 $$;
+--> statement-breakpoint
+-- Igual que en 0005, más: el token de una sesión de contraseña sola deja de valer en la siguiente petición si la
+-- cuenta ahora debe dar el código (la ascienden a administradora o le pasan el hotel), sin esperar sus 10 min.
+CREATE OR REPLACE FUNCTION plataforma.sesion_vigente(p_sid uuid)
+  RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog
+  AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM plataforma.sesiones s
+      JOIN plataforma.pertenencias pe ON pe.cuenta_id = s.cuenta_id AND pe.empresa_id = s.empresa_id AND pe.activa
+      JOIN plataforma.cuentas c ON c.id = s.cuenta_id AND c.estado <> 'suspendida'
+     WHERE s.id = p_sid AND s.revocada_en IS NULL AND s.vence_en > now()
+       AND s.cuenta_id = nullif(current_setting('app.usuario_id', true), '')::uuid
+       AND s.empresa_id = nullif(current_setting('app.empresa_id', true), '')::uuid
+       AND CASE WHEN s.metodo <> 'otp' THEN NOT plataforma.exige_segundo_factor(s.cuenta_id, s.empresa_id)
+                ELSE true END);
+$$;
+--> statement-breakpoint
 -- Interna: deja un evento firmado por la cuenta en la empresa del desafío (primera sede) y devuelve el
 -- contexto que traía la transacción.
 CREATE OR REPLACE FUNCTION plataforma.evento_segundo_factor(p_cuenta uuid, p_empresa uuid, p_tipo text, p_carga jsonb)
@@ -234,6 +259,9 @@ BEGIN
   IF NOT plataforma.exige_segundo_factor(p_cuenta, v_empresa) THEN
     RAISE EXCEPTION 'crear_desafio: no hace falta' USING ERRCODE = '42501';
   END IF;
+  -- Un solo desafío vivo por cuenta: el nuevo gasta los anteriores, así nadie junta desafíos para repartir
+  -- intentos (el freno de la cuenta igual los cuenta todos).
+  UPDATE plataforma.desafios_acceso da SET usado_en = now() WHERE da.cuenta_id = p_cuenta AND da.usado_en IS NULL;
   v_inscribir := NOT EXISTS (SELECT 1 FROM plataforma.segundos_factores f WHERE f.cuenta_id = p_cuenta);
   v_vence := now() + CASE WHEN v_inscribir THEN interval '15 minutes' ELSE interval '5 minutes' END;
   INSERT INTO plataforma.desafios_acceso (hash, cuenta_id, empresa_id, tipo, secreto_cifrado, llave, vence_en)
@@ -245,8 +273,10 @@ $$;
 --> statement-breakpoint
 -- Cuenta un intento sobre un desafío vigente del tipo pedido (5 como mucho) y devuelve lo que Node necesita
 -- para comprobar el código: el secreto cifrado (de la cuenta al verificar, del desafío al inscribir), su
--- llave y el último paso usado. Con el freno de la cuenta cerrado no cuenta el intento: solo dice hasta
--- cuándo. Nada si el desafío no sirve.
+-- llave y el último paso usado. Al verificar, el intento también se cuenta en el freno de la cuenta ANTES de
+-- comprobar nada y bajo el bloqueo de su fila: así una ráfaga en paralelo (varios desafíos, varias IP) no
+-- pasa de 5 intentos. Desde el quinto, cada intento cierra el freno 1, 2, 4… hasta 60 minutos; solo un acierto
+-- lo olvida. Con el freno cerrado no cuenta nada: solo dice hasta cuándo. Nada si el desafío no sirve.
 CREATE OR REPLACE FUNCTION plataforma.contar_intento_desafio(p_hash bytea, p_tipo text)
   RETURNS TABLE (cuenta uuid, secreto_cifrado bytea, llave text, ultimo_paso bigint, bloqueado_hasta timestamptz)
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
@@ -265,40 +295,50 @@ BEGIN
     RETURN QUERY SELECT d.cuenta_id, d.secreto_cifrado, d.llave, NULL::bigint, NULL::timestamptz;
     RETURN;
   END IF;
-  SELECT * INTO f FROM plataforma.segundos_factores sf WHERE sf.cuenta_id = d.cuenta_id;
+  SELECT * INTO f FROM plataforma.segundos_factores sf WHERE sf.cuenta_id = d.cuenta_id FOR UPDATE;
   IF NOT FOUND THEN RETURN; END IF;
-  IF f.bloqueado_hasta IS NULL OR f.bloqueado_hasta <= now() THEN
-    UPDATE plataforma.desafios_acceso da SET intentos = da.intentos + 1 WHERE da.hash = p_hash;
+  IF f.bloqueado_hasta > now() THEN
+    RETURN QUERY SELECT d.cuenta_id, f.secreto_cifrado, f.llave, f.ultimo_paso, f.bloqueado_hasta;
+    RETURN;
   END IF;
-  RETURN QUERY SELECT d.cuenta_id, f.secreto_cifrado, f.llave, f.ultimo_paso, f.bloqueado_hasta;
+  UPDATE plataforma.desafios_acceso da SET intentos = da.intentos + 1 WHERE da.hash = p_hash;
+  UPDATE plataforma.segundos_factores sf
+     SET fallos = least(sf.fallos + 1, 1000),
+         bloqueado_hasta = CASE WHEN sf.fallos + 1 >= 5
+           THEN now() + least(60, power(2, least(sf.fallos + 1 - 5, 6)))::int * interval '1 minute' END
+   WHERE sf.cuenta_id = d.cuenta_id;
+  RETURN QUERY SELECT d.cuenta_id, f.secreto_cifrado, f.llave, f.ultimo_paso, NULL::timestamptz;
 END
 $$;
 --> statement-breakpoint
--- Un código fallado al verificar: el freno es por cuenta (quien lo ataca ya tiene la contraseña y cambia de
--- IP y de desafío). Cuatro fallos seguidos no cuestan; desde el quinto espera 1, 2, 4… hasta 60 minutos. Solo
--- un acierto lo olvida. Devuelve hasta cuándo queda cerrado (null si aún no).
+-- Un código fallado al verificar (el intento ya se contó en contar_intento_desafio): dice hasta cuándo quedó
+-- cerrado el freno de la cuenta (null si aún no) y, si quedó cerrado, deja el evento: quien falla el código ya
+-- tiene la contraseña. Como cada cierre deja pasar un solo intento, los eventos no se disparan sin tope.
 CREATE OR REPLACE FUNCTION plataforma.registrar_fallo_codigo(p_hash bytea)
   RETURNS timestamptz
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
   AS $$
 DECLARE
+  d plataforma.desafios_acceso;
   hasta timestamptz;
 BEGIN
-  UPDATE plataforma.segundos_factores f
-     SET fallos = least(f.fallos + 1, 1000),
-         bloqueado_hasta = CASE WHEN f.fallos + 1 >= 5
-           THEN now() + least(60, power(2, least(f.fallos + 1 - 5, 6)))::int * interval '1 minute'
-           ELSE f.bloqueado_hasta END
-    FROM plataforma.desafios_acceso d
-   WHERE d.hash = p_hash AND d.tipo = 'verificar' AND d.usado_en IS NULL AND f.cuenta_id = d.cuenta_id
-   RETURNING f.bloqueado_hasta INTO hasta;
+  SELECT * INTO d FROM plataforma.desafios_acceso da
+   WHERE da.hash = p_hash AND da.tipo = 'verificar' AND da.usado_en IS NULL;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  SELECT f.bloqueado_hasta INTO hasta FROM plataforma.segundos_factores f
+   WHERE f.cuenta_id = d.cuenta_id AND f.bloqueado_hasta > now();
+  IF hasta IS NOT NULL THEN
+    PERFORM plataforma.evento_segundo_factor(d.cuenta_id, d.empresa_id, 'identidad.segundo-factor-bloqueado',
+      jsonb_build_object('hasta', hasta));
+  END IF;
   RETURN hasta;
 END
 $$;
 --> statement-breakpoint
 -- Node ya comprobó el código contra el secreto que le dio contar_intento_desafio; aquí, bajo bloqueo, se
--- confirma que el secreto sigue siendo ese, que el paso no se usó antes (ni uno anterior), que está cerca de
--- la hora de la base y que el freno sigue abierto. Gana una sola petición: la otra no encuentra el desafío.
+-- confirma que el secreto sigue siendo ese, que el paso no se usó antes (ni uno anterior) y que está cerca de
+-- la hora de la base. El freno ya se miró y se contó al admitir el intento. Gana una sola petición: la otra no
+-- encuentra el desafío.
 -- Olvida el freno, gasta el desafío y abre la sesión con código. Nada si algo no cuadra.
 CREATE OR REPLACE FUNCTION plataforma.consumir_desafio(
   p_hash bytea, p_cifrado bytea, p_paso bigint, p_refresh bytea, p_ip text, p_agente text)
@@ -313,8 +353,7 @@ BEGIN
      FOR UPDATE;
   IF NOT FOUND OR abs(p_paso - floor(extract(epoch FROM now()) / 30)::bigint) > 2 THEN RETURN; END IF;
   UPDATE plataforma.segundos_factores f SET ultimo_paso = p_paso, fallos = 0, bloqueado_hasta = NULL
-   WHERE f.cuenta_id = d.cuenta_id AND f.secreto_cifrado = p_cifrado AND f.ultimo_paso < p_paso
-     AND (f.bloqueado_hasta IS NULL OR f.bloqueado_hasta <= now());
+   WHERE f.cuenta_id = d.cuenta_id AND f.secreto_cifrado = p_cifrado AND f.ultimo_paso < p_paso;
   IF NOT FOUND THEN RETURN; END IF;
   UPDATE plataforma.desafios_acceso da SET usado_en = now() WHERE da.hash = p_hash;
   RETURN QUERY SELECT plataforma.abrir_sesion_otp(d.cuenta_id, d.empresa_id, p_refresh, p_ip, p_agente),
@@ -337,10 +376,6 @@ BEGIN
    WHERE da.hash = p_hash AND da.tipo = 'verificar' AND da.usado_en IS NULL AND da.vence_en > now()
      FOR UPDATE;
   IF NOT FOUND THEN RETURN; END IF;
-  IF NOT EXISTS (SELECT 1 FROM plataforma.segundos_factores f WHERE f.cuenta_id = d.cuenta_id
-                  AND (f.bloqueado_hasta IS NULL OR f.bloqueado_hasta <= now())) THEN
-    RETURN;
-  END IF;
   UPDATE plataforma.codigos_recuperacion c SET usado_en = now()
    WHERE c.cuenta_id = d.cuenta_id AND c.hash = p_codigo AND c.usado_en IS NULL;
   IF NOT FOUND THEN RETURN; END IF;

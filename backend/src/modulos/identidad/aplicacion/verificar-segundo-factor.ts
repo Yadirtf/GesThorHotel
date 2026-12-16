@@ -25,7 +25,8 @@ export type SesionVerificada = SesionIniciada & { readonly codigosRestantes: num
 
 /**
  * Segundo paso de entrar (#62): con el desafío de la contraseña y el código, abre la sesión. Cada intento se
- * cuenta antes de comprobar nada (5 por desafío) y cada fallo pesa en el freno de la cuenta.
+ * cuenta antes de comprobar nada, en el desafío (5) y en el freno de la cuenta, así una ráfaga en paralelo
+ * no prueba más de la cuenta.
  */
 export class VerificarSegundoFactor {
   constructor(private readonly d: DependenciasSegundoFactor) {}
@@ -45,6 +46,8 @@ export class VerificarSegundoFactor {
       s.codigo.tipo === 'app'
         ? await this.conApp(intento, s.codigo.codigo, sesion)
         : await this.conRecuperacion(intento, s.codigo.codigo, sesion);
+    // Sin la llave con que se cifró (se rotó y se quitó la _ANTERIOR) nadie puede verificar: 503, no 500.
+    if (abierta === 'sin-llave') return fallo(erroresSesion.noConfigurada());
     if (abierta === null) return this.fallar(s.desafio);
     const firmada = await firmarSesionConCodigo(firmador, intento.cuentaId, abierta, refresh);
     if (!firmada.ok) return firmada;
@@ -54,7 +57,7 @@ export class VerificarSegundoFactor {
   private async conApp(intento: IntentoDesafio, texto: string, sesion: SesionPorCodigo) {
     const codigo = leerCodigoApp(texto);
     const secreto = this.d.cifrador?.descifrar(intento.secreto, intento.cuentaId) ?? null;
-    if (secreto === null) throw new Error('El secreto del segundo factor no se pudo descifrar');
+    if (secreto === null) return 'sin-llave' as const;
     if (codigo === null) return null;
     const ahora = this.d.reloj.ahora();
     const paso = pasoDelCodigo(this.d.totp, secreto, codigo, ahora, intento.ultimoPaso);
