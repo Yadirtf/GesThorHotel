@@ -127,7 +127,7 @@ Hazlo después del dominio propio (sección 6), porque el widget se ata a los ho
 3. Render > `gesthor-api` > Environment: `TURNSTILE_SECRETO` = la Secret Key. Guarda y deja que redespliegue.
 4. Corre Despliegue (o fusiona cualquier PR) para que la app se construya con la Site Key.
 5. Abre el registro: en Render cambia `REGISTRO_ABIERTO` a `si`. Sin `TURNSTILE_SECRETO` la API no arranca
-   con el registro abierto, a propósito. Para cerrarlo de nuevo, `no`.
+   en producción (desde #170, abierto o no el registro), a propósito. Para cerrarlo de nuevo, `no`.
 
 La API compara el host que devuelve Cloudflare con los de `ORIGENES_CORS`: si cambias el dominio de la app,
 agrégalo también al widget. Para rotar la Secret Key, en el widget > Rotate secret key y cópiala a Render.

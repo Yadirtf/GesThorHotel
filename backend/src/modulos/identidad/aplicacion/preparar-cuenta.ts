@@ -1,4 +1,5 @@
 import { type ErrorDominio, type Resultado, errorDominio, exito, fallo } from '@gesthor/dominio';
+import { leerNombrePersona } from '../../../compartido/dominio/nombre-persona';
 import { type ErrorContrasena, validarContrasena } from '../dominio/contrasena';
 import { type ErrorCorreo, leerCorreo } from '../dominio/correo';
 import type { CuentaNueva } from '../dominio/cuenta-nueva';
@@ -20,8 +21,8 @@ export class PrepararCuenta {
   async ejecutar(datos: DatosCuenta): Promise<Resultado<CuentaNueva, ErrorCuenta>> {
     const correo = leerCorreo(datos.correo);
     if (!correo.ok) return correo;
-    const nombre = datos.nombre.trim().replace(/\s+/g, ' ');
-    if (nombre.length < 2 || nombre.length > 120) {
+    const nombre = leerNombrePersona(datos.nombre);
+    if (nombre === null) {
       return fallo(errorDominio('nombre.invalido', 'Escribe tu nombre (de 2 a 120 caracteres)'));
     }
     const contrasena = validarContrasena(datos.contrasena, correo.valor);

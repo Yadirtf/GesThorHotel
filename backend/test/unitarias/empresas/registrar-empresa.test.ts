@@ -58,6 +58,14 @@ describe('validarEmpresaYSede', () => {
     expect(con({ nombreSede: '' })).toBe('sede.nombre_invalido');
     expect(con({ ciudad: 'y' })).toBe('sede.ciudad_invalida');
   });
+
+  it('rechaza NUL e invisibles (PostgreSQL no guarda NUL) y cuenta el largo en caracteres', () => {
+    expect(con({ razonSocial: 'Hotel\u0000SAS' })).toBe('empresa.razon_social_invalida');
+    expect(con({ nombreSede: 'Las\u202EPalmas' })).toBe('sede.nombre_invalido');
+    expect(con({ ciudad: 'Cali\u200B' })).toBe('sede.ciudad_invalida');
+    // 120 emojis son 240 unidades UTF-16 pero 120 caracteres: caben.
+    expect(con({ nombreSede: '🏨'.repeat(120) })).toBe('ok');
+  });
 });
 
 describe('RegistrarEmpresa', () => {

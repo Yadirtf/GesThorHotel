@@ -21,6 +21,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.exigir_pertenencia:gesthor_identidad',
   'plataforma.leer_credencial:gesthor_identidad',
   'plataforma.mi_cuenta:gesthor_identidad',
+  'plataforma.purgar_invitaciones:gesthor_identidad',
   'plataforma.purgar_sesiones:gesthor_identidad',
   'plataforma.registrar_pertenencia:gesthor_identidad',
   'plataforma.reservar_nit:gesthor_identidad',

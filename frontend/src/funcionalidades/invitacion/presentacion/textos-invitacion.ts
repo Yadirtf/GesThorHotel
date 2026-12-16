@@ -18,8 +18,9 @@ export function avisoInvitacion(error: ErrorInvitacion): { titulo: string; detal
       };
     case 'verificacion':
       return {
-        titulo: 'Hubo muchos intentos con esa cuenta',
-        detalle: 'Espera unos minutos y vuelve a intentarlo desde este mismo enlace.',
+        titulo: 'Confirma que no eres un robot',
+        detalle:
+          'Hubo muchos intentos con esa cuenta. Completa la verificación de seguridad de abajo y te unirás enseguida.',
       };
     case 'aviso':
       return { titulo: 'No se pudo completar', detalle: error.mensaje };

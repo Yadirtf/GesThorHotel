@@ -1,3 +1,4 @@
+import type { RetoHumano } from '@/compartido/dominio/reto-humano';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory } from '@tanstack/react-router';
 import { render } from '@testing-library/react';
@@ -47,7 +48,12 @@ export const SIN_SESION: Manejadores = {
  * La app entera (rutas y funcionalidades reales) sobre una API falsa: prueba los flujos como los vive la
  * persona, sin red. Lo que no tiene manejador responde 404.
  */
-export function renderizarApp(ruta: string, manejadores: Manejadores, estado?: object) {
+export function renderizarApp(
+  ruta: string,
+  manejadores: Manejadores,
+  estado?: object,
+  retoHumano: RetoHumano | null = null,
+) {
   const llamadas: Llamada[] = [];
   globalThis.localStorage.clear();
   const sedeActiva = crearAlmacenSedeActiva();
@@ -74,7 +80,7 @@ export function renderizarApp(ruta: string, manejadores: Manejadores, estado?: o
     clienteHttp,
     tokenAcceso: crearAlmacenTokenAcceso(),
     sedeActiva,
-    retoHumano: null,
+    retoHumano,
   });
   render(
     <QueryClientProvider

@@ -1,7 +1,8 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import type { EventosReto } from '@/compartido/dominio/reto-humano';
 import { exito } from '@gesthor/dominio';
 
 import { error, PERFIL, renderizarApp, SIN_SESION } from './app-falsa';
@@ -105,6 +106,43 @@ describe('Aceptar una invitación', () => {
     await usuario.click(screen.getByRole('button', { name: 'Unirme a Hotel Las Brisas' }));
     expect(await screen.findByRole('heading', { name: 'Hola, Rosa Díaz' })).toBeInTheDocument();
     expect(de('POST /api/v1/sesion')[0]?.cuerpo).toMatchObject({ identificador: 'rosa@correo.co' });
+  });
+
+  it('con muchos intentos en esa cuenta pide el reto y se une sola al resolverlo', async () => {
+    const montajes: EventosReto[] = [];
+    const reto = {
+      montar: (_c: HTMLElement, opciones: { accion: string }, eventos: EventosReto) => {
+        expect(opciones.accion).toBe('sesion');
+        montajes.push(eventos);
+        return () => undefined;
+      },
+    };
+    let intentos = 0;
+    const { de } = renderizarApp(
+      '/invitacion',
+      {
+        ...API,
+        'POST /api/v1/invitaciones/aceptar': () =>
+          ++intentos === 1 ? error(428, 'sesion.verificacion_requerida') : exito({ usuario: null }),
+      },
+      undefined,
+      reto,
+    );
+    const usuario = userEvent.setup();
+    await usuario.click(await screen.findByRole('button', { name: 'Únete con tu cuenta' }));
+    await usuario.type(screen.getByRole('textbox', { name: /Correo o usuario/ }), 'rosa@correo.co');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'la buena');
+    await usuario.click(screen.getByRole('button', { name: 'Unirme a Hotel Las Brisas' }));
+    expect(await screen.findByText('Confirma que no eres un robot')).toBeInTheDocument();
+    expect(montajes).toHaveLength(1);
+    act(() => {
+      montajes.at(-1)?.alResolver('token-1');
+    });
+    expect(await screen.findByRole('heading', { name: 'Hola, Rosa Díaz' })).toBeInTheDocument();
+    expect(de('POST /api/v1/invitaciones/aceptar')[1]?.cuerpo).toMatchObject({
+      identificador: 'rosa@correo.co',
+      verificacionHumana: 'token-1',
+    });
   });
 
   it('si no puede entrar sola tras crear la cuenta, lleva a entrar con su usuario escrito', async () => {

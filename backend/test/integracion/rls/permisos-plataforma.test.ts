@@ -65,6 +65,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_identidad', 'pertenencias', 'SELECT'],
   ['gesthor_identidad', 'pertenencias.activa', 'UPDATE'],
   ['gesthor_identidad', 'plataforma', 'USAGE'],
+  ['gesthor_identidad', 'purgar_invitaciones', 'EXECUTE'],
   ['gesthor_identidad', 'purgar_sesiones', 'EXECUTE'],
   // DELETE de sesiones y refresh usados: solo para plataforma.purgar_sesiones (#153).
   ['gesthor_identidad', 'refresh_usados', 'DELETE'],
@@ -104,6 +105,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_sesion', 'frenos_acceso', 'UPDATE'],
   ['gesthor_sesion', 'leer_credencial', 'EXECUTE'],
   ['gesthor_sesion', 'plataforma', 'USAGE'],
+  ['gesthor_sesion', 'purgar_invitaciones', 'EXECUTE'],
   ['gesthor_sesion', 'purgar_sesiones', 'EXECUTE'],
   ['gesthor_sesion', 'rotar_sesion', 'EXECUTE'],
   // El tope suave por correo (#153) también es solo suyo.
