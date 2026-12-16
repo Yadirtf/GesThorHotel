@@ -21,6 +21,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.exigir_pertenencia:gesthor_identidad',
   'plataforma.leer_credencial:gesthor_identidad',
   'plataforma.mi_cuenta:gesthor_identidad',
+  'plataforma.purgar_invitaciones:gesthor_identidad',
   'plataforma.purgar_sesiones:gesthor_identidad',
   'plataforma.registrar_pertenencia:gesthor_identidad',
   'plataforma.reservar_nit:gesthor_identidad',
@@ -44,6 +45,21 @@ describe('funciones SECURITY DEFINER y gesthor_identidad', () => {
        ORDER BY 1`);
     expect(rows.map((r) => r.funcion)).toEqual(DEFINER_PERMITIDAS);
     expect(rows.every((r) => r.fija)).toBe(true);
+  });
+
+  it('las funciones que fijan una empresa devuelven el contexto al salir (SET en la definición, #170)', async () => {
+    const { rows } = await admin.pool.query<{ proname: string; proconfig: string[] }>(`
+      SELECT p.proname, p.proconfig FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = 'plataforma'
+         AND p.proname IN ('ver_invitacion', 'aceptar_invitacion', 'purgar_invitaciones')
+       ORDER BY 1`);
+    const contexto = (nombre: string) => rows.find((r) => r.proname === nombre)?.proconfig ?? [];
+    expect(contexto('ver_invitacion')).toContain('app.empresa_id=');
+    for (const nombre of ['aceptar_invitacion', 'purgar_invitaciones']) {
+      expect(contexto(nombre)).toEqual(
+        expect.arrayContaining(['app.empresa_id=', 'app.usuario_id=', 'app.sede_id=']),
+      );
+    }
   });
 
   // En Neon quien crea el rol queda con ADMIN, pero sin INHERIT ni SET: no puede usar sus permisos.

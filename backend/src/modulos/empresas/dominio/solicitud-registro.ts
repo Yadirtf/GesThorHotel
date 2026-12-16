@@ -6,6 +6,7 @@ import {
   exito,
   fallo,
 } from '@gesthor/dominio';
+import { leerTextoVisible } from '../../../compartido/dominio/nombre-persona';
 
 export type ErrorSolicitud = ErrorDominio<
   | 'nit.formato_invalido'
@@ -30,32 +31,29 @@ export interface EmpresaYSede {
   readonly ciudad: string;
 }
 
-/** Valida la empresa y su primera sede. Los textos se guardan con espacios colapsados. */
+/** Valida la empresa y su primera sede. Los textos se guardan con espacios colapsados y sin
+ * caracteres invisibles (un NUL rompía el INSERT con 500). */
 export function validarEmpresaYSede(
   datos: DatosEmpresaYSede,
 ): Resultado<EmpresaYSede, ErrorSolicitud> {
   const nit = Nit.deTexto(datos.nit);
   if (!nit.ok) return nit;
-  const razonSocial = colapsar(datos.razonSocial);
-  if (!enRango(razonSocial, 2, 200)) {
+  const razonSocial = leerTextoVisible(datos.razonSocial, { minimo: 2, maximo: 200 });
+  if (razonSocial === null) {
     return fallo(
       error('empresa.razon_social_invalida', 'Escribe la razón social como aparece en el RUT'),
     );
   }
-  const nombreSede = colapsar(datos.nombreSede);
-  if (!enRango(nombreSede, 2, 120)) {
+  const nombreSede = leerTextoVisible(datos.nombreSede, { minimo: 2, maximo: 120 });
+  if (nombreSede === null) {
     return fallo(
       error('sede.nombre_invalido', 'Escribe el nombre con el que tus huéspedes conocen el hotel'),
     );
   }
-  const ciudad = colapsar(datos.ciudad);
-  if (!enRango(ciudad, 2, 80))
-    return fallo(error('sede.ciudad_invalida', 'Escribe la ciudad o municipio'));
+  const ciudad = leerTextoVisible(datos.ciudad, { minimo: 2, maximo: 80 });
+  if (ciudad === null) return fallo(error('sede.ciudad_invalida', 'Escribe la ciudad o municipio'));
   return exito({ nit: nit.valor, razonSocial, nombreSede, ciudad });
 }
 
-const colapsar = (texto: string): string => texto.trim().replace(/\s+/g, ' ');
-const enRango = (texto: string, minimo: number, maximo: number): boolean =>
-  texto.length >= minimo && texto.length <= maximo;
 const error = (codigo: ErrorSolicitud['codigo'], mensaje: string): ErrorSolicitud =>
   errorDominio(codigo, mensaje);

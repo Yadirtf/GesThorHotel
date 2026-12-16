@@ -46,9 +46,11 @@ export class RepositorioEquipoPg implements RepositorioEquipo {
 
   cambiar<T>(contexto: ContextoEmpresa, trabajo: (c: CambiosEquipo) => Promise<T>): Promise<T> {
     return this.ejecutor.ejecutar(contexto, async (tx) => {
-      // Un cambio del equipo a la vez por empresa: la regla del último dueño no se rompe en paralelo.
+      // Un cambio del equipo a la vez por empresa: la regla del último dueño no se rompe en paralelo. NO KEY
+      // UPDATE, como en las invitaciones: se excluye a sí mismo y a la gestión de invitaciones, pero no choca con
+      // el KEY SHARE que toma aceptar_invitacion al insertar un miembro (#170).
       await tx.execute(
-        sql`SELECT 1 FROM empresas WHERE empresa_id = ${contexto.empresaId} FOR UPDATE`,
+        sql`SELECT 1 FROM empresas WHERE empresa_id = ${contexto.empresaId} FOR NO KEY UPDATE`,
       );
       return trabajo(cambiosEn(tx));
     });

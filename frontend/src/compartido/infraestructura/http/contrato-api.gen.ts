@@ -392,6 +392,8 @@ export interface components {
                 /** Format: date-time */
                 venceEn: string;
                 vencida: boolean;
+                /** Format: date-time */
+                retiraEn: string;
             }[];
         };
         EnlaceInvitacion: {

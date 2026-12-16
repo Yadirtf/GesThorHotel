@@ -4,15 +4,14 @@ import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
-import { CasillaReto } from '@/compartido/ui/casilla-reto';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { ErrorSesion, Perfil } from '../dominio/sesion';
 import { useSesion } from './contexto-sesion';
-import { avisoEntrada, TEXTO_ESPERANDO_RETO } from './textos-sesion';
+import { RetoEntrada } from './reto-entrada';
+import { avisoEntrada } from './textos-sesion';
 import { useFormularioEntrar } from './use-formulario-entrar';
-import type { useRetoEntrada } from './use-reto-entrada';
 
 export interface PropiedadesPaginaEntrar {
   /** Correo ya escrito, por ejemplo al llegar desde el registro. */
@@ -93,26 +92,6 @@ export function PaginaEntrar({
  * La casilla de Turnstile, solo cuando la API la pidió por el tope de intentos de esa cuenta. Al aparecer se
  * lleva a la vista: con el teclado del celular abierto quedaría fuera de la pantalla.
  */
-function RetoEntrada({ reto }: { readonly reto: ReturnType<typeof useRetoEntrada> }) {
-  const contenedor = useRef<HTMLDivElement>(null);
-  const { reto: estado, visible } = reto;
-  useEffect(() => {
-    if (visible) contenedor.current?.scrollIntoView({ block: 'nearest' });
-  }, [visible]);
-  if (!visible || !estado.reto) return null;
-  return (
-    <div ref={contenedor}>
-      <CasillaReto
-        key={estado.clave}
-        reto={estado.reto}
-        accion="sesion"
-        alCambiar={estado.alCambiar}
-        error={estado.esperando ? TEXTO_ESPERANDO_RETO : undefined}
-      />
-    </div>
-  );
-}
-
 /**
  * Aviso del intento fallido. Si fue la contraseña, el foco va a ella (ya borrada) para reescribirla; si no,
  * el aviso toma el foco para que el lector de pantalla lo lea y en el celular quede a la vista.

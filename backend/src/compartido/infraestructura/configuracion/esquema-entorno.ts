@@ -25,6 +25,9 @@ const semillaSesion = z
   .optional()
   .or(z.literal('').transform(() => undefined));
 
+/** Claves secretas de prueba de Cloudflare (siempre aprueban, siempre fallan o ya usado): nunca en producción. */
+const CLAVE_PRUEBA_TURNSTILE = /^[123]x0+AA$/;
+
 /** Clave secreta del widget de Cloudflare Turnstile (#153); vacío = sin Turnstile. */
 const secretoTurnstile = z
   .string()
@@ -67,7 +70,7 @@ export const esquemaEntorno = z
     // Registro público de hoteles (#58). Por defecto: cerrado en producción y abierto en lo demás.
     REGISTRO_ABIERTO: z.enum(['si', 'no']).optional(),
     // Verificación humana del registro y del tope suave del inicio de sesión (#153). Obligatoria en
-    // producción para abrir el registro.
+    // producción (#170).
     TURNSTILE_SECRETO: secretoTurnstile,
     SENTRY_DSN: z
       .url({ protocol: /^https$/ })
@@ -83,11 +86,14 @@ export const esquemaEntorno = z
         message: 'Es obligatoria en producción',
       });
     }
-    if (entorno.REGISTRO_ABIERTO === 'si' && !entorno.TURNSTILE_SECRETO) {
+    // Los usuarios del personal son predecibles (nombre.sede): sin Turnstile no habría tope por identificador
+    // al entrar ni al aceptar una invitación con una cuenta existente, solo el freno por pareja (#170).
+    if (!entorno.TURNSTILE_SECRETO || CLAVE_PRUEBA_TURNSTILE.test(entorno.TURNSTILE_SECRETO)) {
       contexto.addIssue({
         code: 'custom',
         path: ['TURNSTILE_SECRETO'],
-        message: 'Es obligatoria en producción para abrir el registro (REGISTRO_ABIERTO=si)',
+        message:
+          'Es obligatoria en producción, y no la de prueba de Cloudflare: protege el registro, el inicio de sesión y las invitaciones',
       });
     }
     if (entorno.ORIGENES_CORS.length === 0) {

@@ -1,15 +1,13 @@
-import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
-import { useSesion } from '@/funcionalidades/sesion';
-import { exito } from '@gesthor/dominio';
+import { RetoEntrada } from '@/funcionalidades/sesion';
 
 import { AvisoErrorInvitacion } from './aviso-error-invitacion';
 import { enfocarPrimerError } from './enfocar-error';
-import { useCasosInvitacion } from './contexto-invitacion';
+import { useUnirse } from './use-unirse';
 
 export interface PropiedadesFormularioCuentaExistente {
   readonly token: string;
@@ -27,29 +25,6 @@ function camposQueFaltan(identificador: string, contrasena: string): Campos {
     ...(identificador.trim() === '' ? { identificador: 'Escribe tu correo o tu usuario' } : {}),
     ...(contrasena === '' ? { contrasena: 'Escribe tu contraseña' } : {}),
   };
-}
-
-/** Se une con la cuenta que ya tiene y entra de una vez, como quien crea una cuenta nueva. */
-function useUnirse(
-  token: string,
-  alEntrar: () => void,
-  alIrAEntrar: (id: string) => void,
-  alNoCoincidir: () => void,
-) {
-  const casos = useCasosInvitacion();
-  const { entrar } = useSesion();
-  return useMutation({
-    mutationFn: async (datos: { identificador: string; contrasena: string }) => {
-      const unida = await casos.aceptar({ tipo: 'existente', token, ...datos });
-      if (!unida.ok) return unida;
-      return exito((await entrar(datos)).ok);
-    },
-    onSuccess: (r, datos) => {
-      if (r.ok && r.valor) alEntrar();
-      else if (r.ok) alIrAEntrar(datos.identificador);
-      else if (r.error.tipo === 'credenciales') alNoCoincidir();
-    },
-  });
 }
 
 function CamposCuenta({
@@ -92,6 +67,11 @@ function CamposCuenta({
   );
 }
 
+function textoBoton({ mutacion, reto }: ReturnType<typeof useUnirse>, empresa: string) {
+  if (mutacion.isPending) return 'Uniéndote…';
+  return reto.reto.esperando ? 'Verificando…' : `Unirme a ${empresa}`;
+}
+
 /** Para quien ya trabaja en otro hotel con GesThorHotel: se une con la cuenta que ya tiene. */
 export function FormularioCuentaExistente({
   token,
@@ -103,19 +83,24 @@ export function FormularioCuentaExistente({
   const [contrasena, setContrasena] = useState('');
   const [errores, setErrores] = useState<Campos>({});
   const formulario = useRef<HTMLFormElement>(null);
-  const unir = useUnirse(token, alEntrar, alIrAEntrar, () => {
+  const alNoCoincidir = () => {
     setContrasena('');
-  });
+  };
+  const union = useUnirse(
+    token,
+    { identificador, contrasena },
+    { alEntrar, alIrAEntrar, alNoCoincidir },
+  );
+  const { mutacion: unir, reto, ocupado } = union;
   const error = unir.data?.ok === false ? unir.data.error : null;
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
+    if (ocupado) return;
     const faltan = camposQueFaltan(identificador, contrasena);
     setErrores(faltan);
-    if (faltan.identificador || faltan.contrasena) {
-      enfocarPrimerError(formulario.current);
-    } else {
-      unir.mutate({ identificador: identificador.trim(), contrasena });
-    }
+    if (faltan.identificador || faltan.contrasena) enfocarPrimerError(formulario.current);
+    // Si la API pidió el reto y aún se resuelve, el intento sale solo en cuanto llegue el token.
+    else reto.pedirEnvio();
   };
   return (
     <form
@@ -136,8 +121,9 @@ export function FormularioCuentaExistente({
           setErrores({});
         }}
       />
-      <Boton type="submit" variante="secundario" className="w-full" cargando={unir.isPending}>
-        {unir.isPending ? 'Uniéndote…' : `Unirme a ${empresa}`}
+      <RetoEntrada reto={reto} />
+      <Boton type="submit" variante="secundario" className="w-full" cargando={ocupado}>
+        {textoBoton(union, empresa)}
       </Boton>
     </form>
   );

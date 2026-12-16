@@ -171,10 +171,11 @@ A.
 
 - **Turnstile:** el servidor verifica cada token en `siteverify` de Cloudflare y exige que venga de la acción
   del formulario (`registro` o `sesion`) y de un host de `ORIGENES_CORS`. Falla cerrado si Cloudflare no
-  responde. El registro lo exige siempre, después de validar la empresa y antes del hash. En producción la
-  API no arranca con `REGISTRO_ABIERTO=si` sin `TURNSTILE_SECRETO`; fuera de producción, sin secreto, no se
-  exige. **En producción sin `TURNSTILE_SECRETO` no hay tope por correo**, solo el freno por pareja: un reto
-  imposible de resolver dejaría al dueño fuera, justo lo que el tope suave evita. La app carga el script solo al pintar el reto, y la CSP permite `challenges.cloudflare.com` en
+  responde. El registro lo exige siempre, después de validar la empresa y antes del hash. Desde #170 la API
+  no arranca en producción sin `TURNSTILE_SECRETO`, abierto o no el registro: los usuarios del personal son
+  predecibles (`nombre.sede`) y sin Turnstile no habría tope por identificador, ni al entrar ni al aceptar una
+  invitación con una cuenta existente. Fuera de producción, sin secreto, no se exige y no hay tope por
+  correo, solo el freno por pareja. La app carga el script solo al pintar el reto, y la CSP permite `challenges.cloudflare.com` en
   `script-src` y `frame-src`.
 - **Tope suave por correo:** `plataforma.topes_correo` cuenta, en un upsert atómico y antes del hash, cada
   intento con ese correo desde cualquier IP, exista o no la cuenta. Pasados 10, cada intento responde 428

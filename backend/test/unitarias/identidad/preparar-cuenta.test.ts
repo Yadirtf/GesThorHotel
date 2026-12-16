@@ -77,6 +77,10 @@ describe('PrepararCuenta', () => {
     const base = { correo: 'a@hotel.co', nombre: 'Ana', contrasena: 'una frase segura' };
     expect(codigo(await contador.ejecutar({ ...base, correo: 'malo' }))).toBe('correo.invalido');
     expect(codigo(await contador.ejecutar({ ...base, nombre: ' ' }))).toBe('nombre.invalido');
+    expect(codigo(await contador.ejecutar({ ...base, nombre: 'Ana\u0000Nul' }))).toBe(
+      'nombre.invalido',
+    );
+    expect(codigo(await contador.ejecutar({ ...base, nombre: '12345' }))).toBe('nombre.invalido');
     expect(codigo(await contador.ejecutar({ ...base, nombre: 'x'.repeat(121) }))).toBe(
       'nombre.invalido',
     );

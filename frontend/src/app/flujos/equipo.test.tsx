@@ -14,6 +14,7 @@ import {
   INVITACION,
   pendientes,
   SEDE_A,
+  vencida,
 } from './datos-equipo';
 
 const API_DUENO = {
@@ -47,6 +48,18 @@ describe('Tu equipo', () => {
     expect(llamadas.filter((l) => l.clave.includes('equipo')).every((l) => l.sede === SEDE_A)).toBe(
       true,
     );
+  });
+
+  it('una invitación vencida dice cuándo se retira sola', async () => {
+    renderizarApp('/equipo', {
+      ...API_DUENO,
+      'GET /api/v1/equipo/invitaciones': () =>
+        exito({ invitaciones: [...pendientes.invitaciones, vencida] }),
+    });
+    expect(
+      await screen.findByText(/Se retira el .*31.* si no generas un enlace nuevo/),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Se retira el/)).toHaveLength(1);
   });
 
   it('anular pide confirmación y llama a la API con esa invitación', async () => {

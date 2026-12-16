@@ -31,6 +31,8 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'outbox.tipo', 'INSERT'],
   ['gesthor_app', 'outbox.version', 'INSERT'],
   ['gesthor_app', 'plataforma', 'USAGE'],
+  // Retiro de invitaciones vencidas (#170): la función solo acepta fechas de hace 30 días o más.
+  ['gesthor_app', 'purgar_invitaciones', 'EXECUTE'],
   ['gesthor_app', 'reservar_usuario', 'EXECUTE'],
   ['gesthor_app', 'retirar_invitacion', 'EXECUTE'],
   ['gesthor_app', 'sesion_vigente', 'EXECUTE'],
@@ -65,6 +67,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_identidad', 'pertenencias', 'SELECT'],
   ['gesthor_identidad', 'pertenencias.activa', 'UPDATE'],
   ['gesthor_identidad', 'plataforma', 'USAGE'],
+  ['gesthor_identidad', 'purgar_invitaciones', 'EXECUTE'],
   ['gesthor_identidad', 'purgar_sesiones', 'EXECUTE'],
   // DELETE de sesiones y refresh usados: solo para plataforma.purgar_sesiones (#153).
   ['gesthor_identidad', 'refresh_usados', 'DELETE'],

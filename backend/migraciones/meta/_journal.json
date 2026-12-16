@@ -78,6 +78,13 @@
       "when": 1797238306206,
       "tag": "0010_aceptar_invitacion",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797238307206,
+      "tag": "0011_purga_invitaciones",
+      "breakpoints": true
     }
   ]
 }

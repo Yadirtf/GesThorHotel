@@ -47,6 +47,13 @@ function FichaInvitacion({
         <span key="vence" className="tabular-nums">
           {inv.vencida ? 'Venció' : 'Vence'} el {fechaCorta(inv.venceEn)}
         </span>,
+        ...(inv.vencida
+          ? [
+              <span key="retira" className="tabular-nums">
+                Se retira el {fechaCorta(inv.retiraEn)} si no generas un enlace nuevo
+              </span>,
+            ]
+          : []),
       ]}
       accion={
         <>

@@ -29,7 +29,7 @@ export interface DependenciasCredencial {
   readonly hasheador: Hasheador;
   readonly frenos: RepositorioFrenos;
   readonly topes: RepositorioTopes;
-  /** null en producción sin Turnstile: entonces no hay tope por correo, solo el freno por pareja. */
+  /** null solo fuera de producción sin Turnstile: entonces no hay tope por correo, solo el freno por pareja. */
   readonly verificador: VerificadorHumano | null;
   readonly reloj: Reloj;
 }

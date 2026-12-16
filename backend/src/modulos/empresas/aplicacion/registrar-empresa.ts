@@ -31,7 +31,7 @@ export class RegistrarEmpresa {
   constructor(
     private readonly prepararCuenta: PreparadorCuenta,
     private readonly repositorio: RepositorioRegistro,
-    /** null solo en producción sin Turnstile, donde el registro no puede abrirse: rechaza todo. */
+    /** null solo sin Turnstile, que en producción es obligatorio (#170): entonces rechaza todo. */
     private readonly verificador: VerificadorHumano | null,
   ) {}
 

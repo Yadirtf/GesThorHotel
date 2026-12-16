@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cargarConfiguracion } from '../../../src/compartido/infraestructura/configuracion/cargar-configuracion';
 
 const URL_BD = 'postgresql://u:clave-secreta@host/bd?sslmode=require';
+const TURNSTILE = { TURNSTILE_SECRETO: '0x4AAAAAAAprueba_de_turnstile' };
 
 describe('cargarConfiguracion', () => {
   it('usa valores por defecto en desarrollo', () => {
@@ -41,6 +42,7 @@ describe('cargarConfiguracion', () => {
       /al menos un origen/,
     );
     const valida = cargarConfiguracion({
+      ...TURNSTILE,
       NODE_ENV: 'production',
       DATABASE_URL: URL_BD,
       ORIGENES_CORS: 'https://app.gesthor.co',
@@ -72,6 +74,7 @@ describe('cargarConfiguracion', () => {
     expect(cargarConfiguracion({ DATABASE_URL: URL_BD }).urlBaseDatosSesion).toBe(URL_BD);
     expect(
       cargarConfiguracion({
+        ...TURNSTILE,
         NODE_ENV: 'production',
         DATABASE_URL: URL_BD,
         ORIGENES_CORS: 'https://app.gesthor.co',
@@ -91,6 +94,7 @@ describe('cargarConfiguracion', () => {
 
   it('confía en los proxies de Render solo en producción, salvo que se indique', () => {
     const produccion = {
+      ...TURNSTILE,
       NODE_ENV: 'production',
       DATABASE_URL: URL_BD,
       ORIGENES_CORS: 'https://a.co',
@@ -119,7 +123,7 @@ describe('cargarConfiguracion', () => {
     expect(() => cargarConfiguracion({ SECRETO_BORDE: corto })).not.toThrow(new RegExp(corto));
   });
 
-  it('exige el secreto de Turnstile para abrir el registro en producción, sin mostrarlo', () => {
+  it('exige el secreto de Turnstile en producción, abierto o no el registro, sin mostrarlo', () => {
     const produccion = {
       NODE_ENV: 'production',
       DATABASE_URL: URL_BD,
@@ -128,7 +132,12 @@ describe('cargarConfiguracion', () => {
     expect(() => cargarConfiguracion({ ...produccion, REGISTRO_ABIERTO: 'si' })).toThrow(
       /TURNSTILE_SECRETO/,
     );
-    expect(cargarConfiguracion(produccion).secretoTurnstile).toBeUndefined();
+    expect(() => cargarConfiguracion(produccion)).toThrow(/TURNSTILE_SECRETO/);
+    // La de prueba de Cloudflare aprueba todo: en producción equivale a no tener Turnstile.
+    const prueba = { TURNSTILE_SECRETO: '1x0000000000000000000000000000000AA' };
+    expect(() => cargarConfiguracion({ ...produccion, ...prueba })).toThrow(/TURNSTILE_SECRETO/);
+    expect(cargarConfiguracion(prueba).secretoTurnstile).toBe(prueba.TURNSTILE_SECRETO);
+    expect(cargarConfiguracion({}).secretoTurnstile).toBeUndefined();
     const secreto = '0x4AAAAAAAprueba_de_turnstile';
     const abierta = cargarConfiguracion({
       ...produccion,
