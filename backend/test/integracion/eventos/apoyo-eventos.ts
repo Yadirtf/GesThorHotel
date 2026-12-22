@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { ConexionBaseDatos } from '../../../src/compartido/infraestructura/base-datos/conexion-base-datos';
 import type { EjecutorPlataforma } from '../../../src/compartido/infraestructura/base-datos/ejecutor-plataforma';
+import type { TipoEvento } from '../../../src/compartido/dominio/tipos-evento';
 import { ejecutarEnEmpresa } from '../../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
 import { registrarEventos } from '../../../src/compartido/infraestructura/eventos/registrar-eventos';
 import { contexto, IDS } from '../rls/conexion-como-app';
@@ -11,7 +12,8 @@ export const ejecutorSobre = (conexion: ConexionBaseDatos): EjecutorPlataforma =
 });
 
 export const evento = (tipo = 'reservas.creada', carga: unknown = { reservaId: 'r1' }) => ({
-  tipo,
+  // Tipos inventados: la outbox los acepta y así ninguna prueba depende de un evento de verdad.
+  tipo: tipo as TipoEvento,
   carga,
   ocurridoEn: new Date('2026-12-09T10:00:00.000Z'),
 });

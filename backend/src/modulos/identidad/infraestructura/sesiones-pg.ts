@@ -9,11 +9,11 @@ import type {
 } from '../aplicacion/puertos/sesiones';
 import type { MetodoAcceso, ReclamosAcceso } from '../dominio/acceso';
 import { huella } from './huella';
+import { esRechazoDe } from './rechazo';
 
 const SIN_CONTEXTO = { cuentaId: null, empresaId: null } as const;
 // Códigos de plataforma.abrir_sesion (migración 0005).
 const ELEGIR_EMPRESA = 'GT001';
-const SIN_PERMISO = '42501';
 // Migración 0012: la cuenta debe dar el código.
 const SEGUNDO_FACTOR = 'GT003';
 
@@ -55,7 +55,7 @@ export class SesionesPg implements RepositorioSesiones {
     } catch (causa) {
       const codigo = (causa as { cause?: { code?: unknown } }).cause?.code;
       if (codigo === ELEGIR_EMPRESA) return fallo('elegir-empresa');
-      if (codigo === SIN_PERMISO) return fallo('sin-acceso');
+      if (esRechazoDe('abrir_sesion', causa)) return fallo('sin-acceso');
       if (codigo === SEGUNDO_FACTOR) return fallo('segundo-factor');
       throw causa;
     }

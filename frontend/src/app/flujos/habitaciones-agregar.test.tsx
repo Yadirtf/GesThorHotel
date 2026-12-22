@@ -124,8 +124,10 @@ describe('Agregar habitaciones', () => {
     const viva = sedeViva(CENTRO);
     const { de } = renderizarApp('/habitaciones/agregar', {
       ...viva,
-      'POST /api/v1/habitaciones': (cuerpo, parametros) =>
-        caido ? fallo({ tipo: 'red' }) : (viva[AGREGAR]?.(cuerpo, parametros) ?? error(500)),
+      'POST /api/v1/habitaciones': (cuerpo, parametros, consulta) =>
+        caido
+          ? fallo({ tipo: 'red' })
+          : (viva[AGREGAR]?.(cuerpo, parametros, consulta) ?? error(500)),
     });
     const usuario = userEvent.setup();
     await usuario.selectOptions(await screen.findByRole('combobox', { name: /^Piso/ }), 'nuevo');

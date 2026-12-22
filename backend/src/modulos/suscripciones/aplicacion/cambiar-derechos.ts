@@ -1,5 +1,6 @@
 import { exito, type Resultado } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
+import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import { type PeticionApagar, validarApagar } from '../dominio/apagar';
 import { type PeticionEncender, validarEncender } from '../dominio/encender';
 import type { ErrorDerecho } from '../dominio/errores-derecho';
@@ -47,7 +48,7 @@ export class CambiarDerechos {
 
   private aplicar(
     contexto: ContextoEmpresa,
-    tipo: string,
+    tipo: TipoEvento,
     validar: (c: CambiosDerechos) => Resultado<readonly MovimientoNuevo[], ErrorDerecho>,
   ): Promise<Resultado<readonly MovimientoNuevo[], ErrorDerecho>> {
     return this.derechos.cambiar(contexto, async (c) => {

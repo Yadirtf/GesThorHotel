@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../dominio/contexto-empresa';
-import { anotarEmpresa } from '../observabilidad/contexto-peticion';
+import { anotarEmpresa, dispositivoActual } from '../observabilidad/contexto-peticion';
 import type { ConexionBaseDatos } from './conexion-base-datos';
 import type { Transaccion } from './transaccion';
 
@@ -21,7 +21,8 @@ export async function ejecutarEnEmpresa<T>(
         SELECT set_config('app.empresa_id', ${contexto.empresaId}, true),
                set_config('app.sede_id', ${contexto.sedeActivaId}, true),
                set_config('app.sedes', ${contexto.sedesPermitidas.join(',')}, true),
-               set_config('app.usuario_id', ${contexto.usuarioId}, true)`);
+               set_config('app.usuario_id', ${contexto.usuarioId}, true),
+               set_config('app.dispositivo', ${dispositivoActual()}, true)`);
       return trabajo(tx);
     },
     contexto.soloLectura ? { accessMode: 'read only' } : undefined,

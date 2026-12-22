@@ -6649,6 +6649,153 @@
           "huespedes"
         ]
       }
+    },
+    "/api/v1/auditoria": {
+      "get": {
+        "operationId": "AuditoriaController_consultar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "El `siguiente` previo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "grupo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "precios",
+                "habitaciones",
+                "huespedes",
+                "equipo",
+                "hotel"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "miembroId",
+            "required": false,
+            "in": "query",
+            "description": "Quién lo hizo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": true,
+            "in": "query",
+            "description": "Último día, incluido. Hasta 92 días",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": true,
+            "in": "query",
+            "description": "Primer día, AAAA-MM-DD, en Colombia",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los hechos de esos días, del más reciente al más antiguo, de 50 en 50",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Actividad"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filtros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auditoria"
+        ]
+      }
     }
   },
   "info": {
@@ -7361,7 +7508,8 @@
                       "reservas.gestionar",
                       "politicas.gestionar",
                       "huespedes.gestionar",
-                      "huespedes.configurar"
+                      "huespedes.configurar",
+                      "auditoria.ver"
                     ]
                   }
                 },
@@ -8133,6 +8281,243 @@
         "required": [
           "tipo",
           "numero"
+        ],
+        "additionalProperties": false
+      },
+      "Actividad": {
+        "type": "object",
+        "properties": {
+          "movimientos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "ocurridoEn": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "empresas.empresa-registrada",
+                    "empresas.sede-creada",
+                    "empresas.sede-actualizada",
+                    "empresas.sede-desactivada",
+                    "empresas.sede-reactivada",
+                    "empresas.roles-cambiados",
+                    "empresas.miembro-desactivado",
+                    "empresas.miembro-reactivado",
+                    "empresas.dueno-cambiado",
+                    "empresas.invitacion-creada",
+                    "empresas.invitacion-reenviada",
+                    "empresas.invitacion-anulada",
+                    "empresas.invitacion-aceptada",
+                    "suscripciones.modulo-encendido",
+                    "suscripciones.modulo-apagado",
+                    "habitaciones.piso-creado",
+                    "habitaciones.piso-actualizado",
+                    "habitaciones.piso-eliminado",
+                    "habitaciones.tipo-creado",
+                    "habitaciones.tipo-actualizado",
+                    "habitaciones.tipo-eliminado",
+                    "habitaciones.creadas",
+                    "habitaciones.actualizada",
+                    "habitaciones.reactivada",
+                    "habitaciones.desactivada",
+                    "habitaciones.eliminada",
+                    "tarifas.base-cambiada",
+                    "tarifas.temporada-creada",
+                    "tarifas.temporada-actualizada",
+                    "tarifas.temporada-eliminada",
+                    "reservas.politicas-definidas",
+                    "huespedes.huesped-registrado",
+                    "huespedes.huesped-actualizado",
+                    "huespedes.documento-revelado",
+                    "huespedes.contacto-definido",
+                    "huespedes.autorizacion-otorgada",
+                    "huespedes.autorizacion-revocada",
+                    "identidad.sesion-abierta",
+                    "identidad.sesion-cerrada",
+                    "identidad.sesion-reusada",
+                    "identidad.segundo-factor-activado",
+                    "identidad.segundo-factor-bloqueado",
+                    "identidad.segundo-factor-cambiado",
+                    "identidad.segundo-factor-restablecido",
+                    "identidad.codigo-recuperacion-usado",
+                    "identidad.codigos-recuperacion-regenerados",
+                    "otro"
+                  ]
+                },
+                "autor": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "miembroId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "miembroId",
+                    "nombre"
+                  ],
+                  "additionalProperties": false
+                },
+                "sede": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "dispositivo": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "celular",
+                    "computador"
+                  ]
+                },
+                "detalle": {
+                  "type": "object",
+                  "properties": {
+                    "referencia": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "variante": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "dado",
+                        "quitado",
+                        "vencida"
+                      ]
+                    },
+                    "huespedId": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sede": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "rol": {
+                            "type": "string",
+                            "enum": [
+                              "administrador",
+                              "recepcion",
+                              "ama-de-llaves",
+                              "mantenimiento",
+                              "contador"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "sede",
+                          "rol"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "campos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "cambios": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "campo": {
+                            "type": "string",
+                            "enum": [
+                              "precio",
+                              "precioUnaPersona",
+                              "precioAdicional",
+                              "personasIncluidas",
+                              "nombre",
+                              "desde",
+                              "hasta",
+                              "horaEntrada",
+                              "horaSalida",
+                              "diasCancelacionGratis",
+                              "recibeNinos",
+                              "recibeMascotas"
+                            ]
+                          },
+                          "de": {
+                            "nullable": true,
+                            "description": "Tipo de habitación, si el campo es un precio",
+                            "type": "string"
+                          },
+                          "antes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "despues": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "campo",
+                          "de",
+                          "antes",
+                          "despues"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "referencia",
+                    "variante",
+                    "huespedId",
+                    "roles",
+                    "campos",
+                    "cambios"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "ocurridoEn",
+                "tipo",
+                "autor",
+                "sede",
+                "dispositivo",
+                "detalle"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "siguiente": {
+            "nullable": true,
+            "description": "Cursor de la página siguiente; null si no hay más",
+            "type": "string"
+          }
+        },
+        "required": [
+          "movimientos",
+          "siguiente"
         ],
         "additionalProperties": false
       }

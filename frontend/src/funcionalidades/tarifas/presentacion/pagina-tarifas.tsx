@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
+import { textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 import { Aviso } from '@/compartido/ui/aviso';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import { temporadaDe } from '../dominio/tarifas';
-import { textoDiaSemana } from '../dominio/textos-fechas';
 import { ConTarifas, type TarifasListas } from './con-tarifas';
 import { ListaPreciosHoy } from './lista-precios-hoy';
 import { type EnlacesTemporadas, ListaTemporadas } from './lista-temporadas';

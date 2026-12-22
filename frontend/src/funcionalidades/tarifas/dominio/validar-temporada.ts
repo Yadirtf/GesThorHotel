@@ -1,5 +1,7 @@
 import { exito, fallo, type Fecha, leerFecha, type Resultado, sumarDias } from '@gesthor/dominio';
 
+import { textoDia } from '@/compartido/dominio/textos-tiempo';
+
 import { contarNoches, cruzan, MAXIMO_NOCHES } from './noches';
 import { leerPreciosEscritos } from './precios-escritos';
 import type {
@@ -10,7 +12,7 @@ import type {
   Temporada,
   TemporadaNueva,
 } from './tarifas';
-import { textoDia, textoRango } from './textos-fechas';
+import { textoRango } from './textos-fechas';
 
 /** Lo que se llena de una temporada, tal como está en los campos. */
 export interface TemporadaEscrita {

@@ -39,9 +39,11 @@ describe('inscripción', () => {
       `SELECT tipo, usuario_id FROM plataforma.outbox WHERE empresa_id = $1 AND tipo LIKE 'identidad.%'`,
       [d.empresaId],
     );
-    expect(eventos).toEqual([
-      { tipo: 'identidad.segundo-factor-activado', usuario_id: d.cuentaId },
+    expect(eventos.map((e) => e.tipo).sort()).toEqual([
+      'identidad.segundo-factor-activado',
+      'identidad.sesion-abierta',
     ]);
+    expect(eventos.every((e) => e.usuario_id === d.cuentaId)).toBe(true);
     const otra = await f.desafio(d.correo);
     const r = await s.verificar.ejecutar({
       desafio: otra,

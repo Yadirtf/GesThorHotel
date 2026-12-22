@@ -20,7 +20,7 @@ const ADMINISTRADOR: readonly Permiso[] = [
 ];
 /** Los mismos permisos que da la API a cada rol (backend/src/compartido/dominio/permisos.ts). */
 const PERMISOS_DE: Readonly<Record<RolEfectivo, readonly Permiso[]>> = {
-  dueno: [...ADMINISTRADOR, 'sedes.gestionar', 'huespedes.configurar'],
+  dueno: [...ADMINISTRADOR, 'sedes.gestionar', 'huespedes.configurar', 'auditoria.ver'],
   administrador: ADMINISTRADOR,
   recepcion: RECEPCION,
   'ama-de-llaves': [],
@@ -61,7 +61,10 @@ const TODAS = [LAVANDERIA, ...entradasRegistradas, SERVICIOS];
 
 describe('menú según el rol', () => {
   it.each([
-    ['dueno', ['Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo', 'Sedes']],
+    [
+      'dueno',
+      ['Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo', 'Sedes', 'Actividad'],
+    ],
     ['administrador', ['Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo']],
     ['recepcion', ['Huéspedes', 'Políticas']],
     ['ama-de-llaves', []],

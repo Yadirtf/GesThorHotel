@@ -1,0 +1,124 @@
+import { ETIQUETA_ROL } from '@/compartido/dominio/roles';
+
+import type { Detalle, Movimiento, Tipo } from './actividad';
+
+/** Quién y qué: «Luis Pérez» «desactivó la habitación 204». Sin `quien`, la frase se cuenta sola. */
+export interface Frase {
+  readonly quien: string | null;
+  readonly que: string;
+}
+
+type Contar = (detalle: Detalle) => string;
+
+const con =
+  (verbo: string, cosa: string, siNoHay: string): Contar =>
+  ({ referencia }) =>
+    referencia ? `${verbo} ${cosa} ${referencia}` : `${verbo} ${siNoHay}`;
+const sede = (verbo: string) => con(verbo, 'la sede', 'una sede');
+const piso = (verbo: string) => con(verbo, 'el piso', 'un piso');
+const tipoDe = (verbo: string) => con(verbo, 'el tipo', 'un tipo de habitación');
+const habitacion = (verbo: string) => con(verbo, 'la habitación', 'una habitación');
+const temporada = (verbo: string) => con(verbo, 'la temporada', 'una temporada');
+const persona = (verbo: string, preposicion = 'a') =>
+  con(verbo, preposicion, `${preposicion} alguien del equipo`);
+const modulo = (verbo: string) => con(verbo, 'el módulo', 'un módulo');
+const fijo =
+  (texto: string): Contar =>
+  () =>
+    texto;
+
+function roles({ referencia, roles: dados }: Detalle): string {
+  const a = `a ${referencia ?? 'alguien del equipo'}`;
+  if (dados.length === 0) return `dejó ${a} sin sedes`;
+  const lista = dados.map(
+    ({ rol, sede: donde }) => `${ETIQUETA_ROL[rol]}${donde ? ` en ${donde}` : ''}`,
+  );
+  return `dejó ${a} como ${new Intl.ListFormat('es-CO').format(lista)}`;
+}
+
+function precios({ cambios }: Detalle): string {
+  const tipos = [...new Set(cambios.flatMap(({ de }) => de ?? []))];
+  const [primero] = tipos;
+  if (!primero) return 'cambió los precios normales';
+  return tipos.length === 1
+    ? `cambió el precio normal de ${primero}`
+    : `cambió el precio normal de ${tipos.length} tipos de habitación`;
+}
+
+/** Exhaustivo: un hecho nuevo del contrato no compila hasta tener su frase. */
+const QUE: Readonly<Record<Tipo, Contar>> = {
+  'empresas.empresa-registrada': fijo('registró el hotel'),
+  'empresas.sede-creada': sede('creó'),
+  'empresas.sede-actualizada': ({ referencia }) =>
+    `cambió los datos de ${referencia ? `la sede ${referencia}` : 'una sede'}`,
+  'empresas.sede-desactivada': sede('desactivó'),
+  'empresas.sede-reactivada': sede('reactivó'),
+  'empresas.roles-cambiados': roles,
+  'empresas.miembro-desactivado': persona('quitó el acceso'),
+  'empresas.miembro-reactivado': persona('devolvió el acceso'),
+  'empresas.dueno-cambiado': (d) =>
+    persona(`${d.variante === 'dado' ? 'dio' : 'quitó'} el acceso de dueño`)(d),
+  'empresas.invitacion-creada': persona('invitó'),
+  'empresas.invitacion-reenviada': persona('renovó la invitación', 'de'),
+  'empresas.invitacion-anulada': persona('anuló la invitación', 'de'),
+  'empresas.invitacion-aceptada': fijo('se unió al equipo'),
+  'suscripciones.modulo-encendido': modulo('encendió'),
+  'suscripciones.modulo-apagado': modulo('apagó'),
+  'habitaciones.piso-creado': piso('creó'),
+  'habitaciones.piso-actualizado': piso('cambió'),
+  'habitaciones.piso-eliminado': piso('eliminó'),
+  'habitaciones.tipo-creado': tipoDe('creó'),
+  'habitaciones.tipo-actualizado': tipoDe('cambió'),
+  'habitaciones.tipo-eliminado': tipoDe('eliminó'),
+  'habitaciones.creadas': ({ referencia }) =>
+    referencia?.includes(' a ')
+      ? `agregó las habitaciones ${referencia}`
+      : habitacion('agregó')({ referencia } as Detalle),
+  'habitaciones.actualizada': ({ referencia }) =>
+    `cambió los datos de ${referencia ? `la habitación ${referencia}` : 'una habitación'}`,
+  'habitaciones.reactivada': habitacion('reactivó'),
+  'habitaciones.desactivada': habitacion('desactivó'),
+  'habitaciones.eliminada': habitacion('eliminó'),
+  'tarifas.base-cambiada': precios,
+  'tarifas.temporada-creada': temporada('creó'),
+  'tarifas.temporada-actualizada': temporada('cambió'),
+  'tarifas.temporada-eliminada': temporada('eliminó'),
+  'reservas.politicas-definidas': fijo('cambió las políticas'),
+  'huespedes.huesped-registrado': fijo('registró un huésped'),
+  'huespedes.huesped-actualizado': fijo('corrigió los datos de un huésped'),
+  'huespedes.documento-revelado': fijo('consultó el documento de un huésped'),
+  'huespedes.contacto-definido': fijo('cambió el contacto para datos personales'),
+  'huespedes.autorizacion-otorgada': fijo('guardó la autorización de datos de un huésped'),
+  'huespedes.autorizacion-revocada': fijo('retiró la autorización de datos de un huésped'),
+  'identidad.sesion-abierta': fijo('entró a la app'),
+  'identidad.sesion-cerrada': fijo('salió de la app'),
+  'identidad.sesion-reusada': fijo('tuvo una sesión sospechosa y la cerramos'),
+  'identidad.segundo-factor-activado': fijo('activó su verificación en dos pasos'),
+  'identidad.segundo-factor-bloqueado': fijo('quedó en pausa por varios códigos equivocados'),
+  'identidad.segundo-factor-cambiado': fijo('cambió el celular de su verificación'),
+  'identidad.segundo-factor-restablecido': persona('restableció la verificación', 'de'),
+  'identidad.codigo-recuperacion-usado': fijo('entró con un código de recuperación'),
+  'identidad.codigos-recuperacion-regenerados': fijo('generó nuevos códigos de recuperación'),
+  otro: fijo('hizo un cambio'),
+};
+
+/** Lo que hace el sistema solo, dicho sin inventarle un autor. */
+function sinAutor({ tipo, detalle }: Movimiento): string | null {
+  const { referencia, variante } = detalle;
+  if (tipo === 'empresas.invitacion-anulada' && variante === 'vencida') {
+    return `La invitación de ${referencia ?? 'alguien'} venció y se retiró`;
+  }
+  const estado = {
+    'suscripciones.modulo-encendido': 'encendió',
+    'suscripciones.modulo-apagado': 'apagó',
+  };
+  const verbo = tipo in estado ? estado[tipo as keyof typeof estado] : null;
+  return verbo ? `Se ${verbo} ${referencia ? `el módulo ${referencia}` : 'un módulo'}` : null;
+}
+
+export function contar(movimiento: Movimiento): Frase {
+  const { autor, tipo, detalle } = movimiento;
+  const sola = autor ? null : sinAutor(movimiento);
+  if (sola) return { quien: null, que: sola };
+  return { quien: autor?.nombre ?? 'Alguien que ya no está en el equipo', que: QUE[tipo](detalle) };
+}

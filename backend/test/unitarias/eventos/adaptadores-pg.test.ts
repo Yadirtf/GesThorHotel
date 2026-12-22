@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { TipoEvento } from '../../../src/compartido/dominio/tipos-evento';
 import type { EjecutorPlataforma } from '../../../src/compartido/infraestructura/base-datos/ejecutor-plataforma';
 import type { Transaccion } from '../../../src/compartido/infraestructura/base-datos/transaccion';
 import { DespachadorOutbox } from '../../../src/compartido/infraestructura/eventos/despachador-outbox';
@@ -24,7 +25,7 @@ describe('adaptadores de PostgreSQL de los eventos', () => {
     const { execute, tx } = transaccionFalsa();
     await registrarEventos(tx, []);
     expect(execute).not.toHaveBeenCalled();
-    const evento = { tipo: 'a.b', carga: { n: 1n }, ocurridoEn: new Date() };
+    const evento = { tipo: 'a.b' as TipoEvento, carga: { n: 1n }, ocurridoEn: new Date() };
     await registrarEventos(tx, [evento, { ...evento, version: 2 }]);
     expect(execute).toHaveBeenCalledTimes(1);
   });

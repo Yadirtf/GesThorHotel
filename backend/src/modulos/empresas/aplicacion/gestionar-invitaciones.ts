@@ -18,6 +18,7 @@ import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
+import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import { actorDe } from './actor-equipo';
 import type {
   CambiosInvitaciones,
@@ -130,7 +131,7 @@ export class GestionarInvitaciones {
     return { invitacionId: id, usuario, token, venceEn };
   }
 
-  private evento(tipo: string, invitacionId: string) {
+  private evento(tipo: TipoEvento, invitacionId: string) {
     return { tipo, ocurridoEn: this.ahora(), carga: { invitacionId } };
   }
 }

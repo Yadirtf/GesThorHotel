@@ -1,12 +1,6 @@
-import type { Politicas } from './politicas';
+import { textoHora } from '@/compartido/dominio/textos-tiempo';
 
-/** «15:00» → «3:00 p. m.». */
-export function textoHora(hora: string): string {
-  const numero = Number(hora.slice(0, 2));
-  if (numero === 0) return '12:00 de la noche';
-  if (numero === 12) return '12:00 del día';
-  return numero < 12 ? `${numero}:00 a. m.` : `${numero - 12}:00 p. m.`;
-}
+import type { Politicas } from './politicas';
 
 const aLa = (hora: string): string =>
   `${/^(?:01|13):/.test(hora) ? 'la' : 'las'} ${textoHora(hora)}`;

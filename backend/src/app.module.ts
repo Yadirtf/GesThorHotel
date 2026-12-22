@@ -10,6 +10,7 @@ import { RegistroModule } from './compartido/infraestructura/registro/registro.m
 import { VerificacionHumanaModule } from './compartido/infraestructura/verificacion-humana/verificacion-humana.module';
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
+import { AuditoriaModule } from './modulos/auditoria';
 import { EmpresasModule } from './modulos/empresas';
 import { HabitacionesModule } from './modulos/habitaciones';
 import { HuespedesModule } from './modulos/huespedes';
@@ -41,6 +42,7 @@ import { TarifasModule } from './modulos/tarifas';
     TarifasModule,
     ReservasModule,
     HuespedesModule,
+    AuditoriaModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

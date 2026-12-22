@@ -18,6 +18,7 @@ describe('destino al volver de elegir sede', () => {
       '/huespedes/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
       '/huespedes/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10/corregir',
       '/politicas',
+      '/actividad',
       '/tarifas',
       '/tarifas/precios',
       '/tarifas/temporadas/nueva',

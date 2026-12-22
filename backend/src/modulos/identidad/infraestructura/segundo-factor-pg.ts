@@ -11,12 +11,12 @@ import type {
 } from '../aplicacion/puertos/segundo-factor';
 import type { SecretoCifrado } from '../aplicacion/puertos/totp';
 import { huella } from './huella';
+import { esRechazoDe } from './rechazo';
 
 const SIN_CONTEXTO = { cuentaId: null, empresaId: null } as const;
 // Códigos de las funciones de la migración 0012.
 const ELEGIR_EMPRESA = 'GT001';
 const YA_ACTIVO = 'GT004';
-const SIN_PERMISO = '42501';
 
 type FilaIntento = {
   cuenta: string;
@@ -65,7 +65,7 @@ export class SegundoFactorPg implements RepositorioSegundoFactor {
       return exito({ tipo: fila.tipo, empresaId: fila.empresa, venceEn: new Date(fila.vence_en) });
     } catch (causa) {
       if (codigoDe(causa) === ELEGIR_EMPRESA) return fallo('elegir-empresa');
-      if (codigoDe(causa) === SIN_PERMISO) return fallo('sin-acceso');
+      if (esRechazoDe('crear_desafio', causa)) return fallo('sin-acceso');
       throw causa;
     }
   }

@@ -37,6 +37,8 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   { tabla: 'invitaciones', conSede: false, pruebaPropia: 'aislamiento-invitaciones.test.ts' },
   // Solo de inserción: sin UPDATE ni DELETE para nadie (ADR-0011).
   { tabla: 'movimientos_derecho', conSede: true, pruebaPropia: 'aislamiento-derechos.test.ts' },
+  // La escribe un disparador y nadie más (ADR-0016): aislamiento-auditoria.test.ts.
+  { tabla: 'auditoria', conSede: true, pruebaPropia: 'aislamiento-auditoria.test.ts' },
   // Inventario de la sede (#65).
   {
     tabla: 'pisos',
