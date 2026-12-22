@@ -1,0 +1,20 @@
+import { z } from 'zod';
+import type { Posicion } from '../aplicacion/puertos/registro-actividad';
+
+const contenido = z.strictObject({ e: z.iso.datetime({ precision: 3 }), i: z.uuid() });
+
+/** Opaco para quien lo recibe, sin firma: solo dice por dónde seguir, y RLS decide qué se ve (ADR-0016). */
+export const escribirCursor = ({ ocurridoEn, id }: Posicion): string =>
+  Buffer.from(JSON.stringify({ e: ocurridoEn.toISOString(), i: id })).toString('base64url');
+
+/** null si no es uno nuestro. */
+export function leerCursor(cursor: string): Posicion | null {
+  try {
+    const leido = contenido.safeParse(
+      JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')),
+    );
+    return leido.success ? { ocurridoEn: new Date(leido.data.e), id: leido.data.i } : null;
+  } catch {
+    return null;
+  }
+}

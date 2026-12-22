@@ -772,6 +772,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auditoria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuditoriaController_consultar_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -944,7 +960,7 @@ export interface components {
                 nombre: string;
                 /** @enum {string} */
                 rol: "administrador" | "recepcion" | "ama-de-llaves" | "mantenimiento" | "contador" | "dueno";
-                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "sedes.gestionar" | "habitaciones.gestionar" | "tarifas.gestionar" | "reservas.gestionar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar")[];
+                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "sedes.gestionar" | "habitaciones.gestionar" | "tarifas.gestionar" | "reservas.gestionar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "auditoria.ver")[];
                 modulos: {
                     codigo: string;
                     /** @enum {string} */
@@ -1143,6 +1159,47 @@ export interface components {
             /** @enum {string} */
             tipo: "cc" | "ce" | "ppt" | "pasaporte";
             numero: string;
+        };
+        Actividad: {
+            movimientos: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                ocurridoEn: string;
+                /** @enum {string} */
+                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "reservas.politicas-definidas" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "otro";
+                autor: {
+                    /** Format: uuid */
+                    miembroId: string;
+                    nombre: string;
+                } | null;
+                sede: string | null;
+                /** @enum {string|null} */
+                dispositivo: "celular" | "computador" | null;
+                detalle: {
+                    referencia: string | null;
+                    /** @enum {string|null} */
+                    variante: "dado" | "quitado" | "vencida" | null;
+                    /** Format: uuid */
+                    huespedId: string | null;
+                    roles: {
+                        sede: string | null;
+                        /** @enum {string} */
+                        rol: "administrador" | "recepcion" | "ama-de-llaves" | "mantenimiento" | "contador";
+                    }[];
+                    campos: string[];
+                    cambios: {
+                        /** @enum {string} */
+                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas";
+                        /** @description Tipo de habitación, si el campo es un precio */
+                        de: string | null;
+                        antes: string | null;
+                        despues: string | null;
+                    }[];
+                };
+            }[];
+            /** @description Cursor de la página siguiente; null si no hay más */
+            siguiente: string | null;
         };
     };
     responses: never;
@@ -5776,6 +5833,93 @@ export interface operations {
             };
             /** @description No se puede leer ahora */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    AuditoriaController_consultar_v1: {
+        parameters: {
+            query: {
+                /** @description El `siguiente` previo */
+                cursor?: string;
+                grupo?: "precios" | "habitaciones" | "huespedes" | "equipo" | "hotel";
+                /** @description Quién lo hizo */
+                miembroId?: string;
+                /** @description Último día, incluido. Hasta 92 días */
+                hasta: string;
+                /** @description Primer día, AAAA-MM-DD, en Colombia */
+                desde: string;
+            };
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los hechos de esos días, del más reciente al más antiguo, de 50 en 50 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Actividad"];
+                };
+            };
+            /** @description Filtros inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

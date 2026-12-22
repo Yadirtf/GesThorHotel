@@ -4,6 +4,7 @@ import {
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import type { HechoDe } from '../../../compartido/dominio/tipos-evento';
 import { type ErrorTarifas, errorTarifas } from '../dominio/errores-tarifas';
 import {
   type CambiosPedidos,
@@ -73,7 +74,7 @@ export class GestionarTemporadas {
     });
   }
 
-  private evento(hecho: string, carga: unknown) {
-    return { tipo: `tarifas.temporada-${hecho}`, ocurridoEn: this.reloj.ahora(), carga };
+  private evento(hecho: HechoDe<'tarifas.temporada-'>, carga: unknown) {
+    return { tipo: `tarifas.temporada-${hecho}` as const, ocurridoEn: this.reloj.ahora(), carga };
   }
 }

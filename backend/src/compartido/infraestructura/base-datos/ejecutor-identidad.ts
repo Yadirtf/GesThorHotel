@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { dispositivoActual } from '../observabilidad/contexto-peticion';
 import type { ConexionBaseDatos } from './conexion-base-datos';
 import type { Transaccion } from './transaccion';
 
@@ -44,7 +45,8 @@ export function crearEjecutorIdentidad(conexion: ConexionBaseDatos): EjecutorIde
       return conexion.db.transaction(async (tx) => {
         await tx.execute(sql`
           SELECT set_config('app.usuario_id', ${contexto.cuentaId ?? ''}, true),
-                 set_config('app.empresa_id', ${contexto.empresaId ?? ''}, true)`);
+                 set_config('app.empresa_id', ${contexto.empresaId ?? ''}, true),
+                 set_config('app.dispositivo', ${dispositivoActual()}, true)`);
         return trabajo(tx);
       });
     },

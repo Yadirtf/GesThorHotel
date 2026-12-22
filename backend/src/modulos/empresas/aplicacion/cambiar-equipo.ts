@@ -15,6 +15,7 @@ import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
+import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import type { CambiosEquipo, RepositorioEquipo } from './puertos/equipo';
 
 /**
@@ -91,7 +92,7 @@ export class CambiarEquipo {
     return actorVigente(await c.miembro(solicitante.acceso.miembroId));
   }
 
-  private evento(tipo: string, carga: unknown) {
+  private evento(tipo: TipoEvento, carga: unknown) {
     return { tipo, ocurridoEn: this.ahora(), carga };
   }
 }

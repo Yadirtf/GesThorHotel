@@ -20,8 +20,8 @@ export type RolSede = (typeof ROLES_SEDE)[number];
 export type RolEfectivo = RolSede | 'dueno';
 
 /**
- * `equipo.restablecer_verificacion` (#176), `sedes.gestionar` (#63) y `huespedes.configurar` (#72) no están en
- * ninguna fila de la matriz: solo el dueño los tiene.
+ * `equipo.restablecer_verificacion` (#176), `sedes.gestionar` (#63), `huespedes.configurar` (#72) y `auditoria.ver`
+ * (#67) no están en ninguna fila de la matriz: solo el dueño los tiene.
  */
 export const PERMISOS = [
   'equipo.ver',
@@ -34,6 +34,7 @@ export const PERMISOS = [
   'politicas.gestionar',
   'huespedes.gestionar',
   'huespedes.configurar',
+  'auditoria.ver',
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];
@@ -53,6 +54,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'politicas.gestionar': CODIGO_NUCLEO,
   'huespedes.gestionar': CODIGO_NUCLEO,
   'huespedes.configurar': CODIGO_NUCLEO,
+  'auditoria.ver': CODIGO_NUCLEO,
 };
 
 const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {

@@ -4,6 +4,7 @@ import {
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import type { HechoDe } from '../../../compartido/dominio/tipos-evento';
 import { type ErrorInventario, errorInventario } from '../dominio/errores-inventario';
 import type { DatosTipo, TipoHabitacion } from '../dominio/inventario';
 import {
@@ -65,7 +66,7 @@ export class GestionarTipos {
     });
   }
 
-  private evento(hecho: string, carga: unknown) {
-    return { tipo: `habitaciones.tipo-${hecho}`, ocurridoEn: this.reloj.ahora(), carga };
+  private evento(hecho: HechoDe<'habitaciones.tipo-'>, carga: unknown) {
+    return { tipo: `habitaciones.tipo-${hecho}` as const, ocurridoEn: this.reloj.ahora(), carga };
   }
 }

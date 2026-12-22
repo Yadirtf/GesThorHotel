@@ -78,7 +78,7 @@ describe('adaptadores de invitaciones', () => {
             c.renovar('i', venceEn),
             c.anular('i'),
             c.emitirToken('i', new Uint8Array(32), venceEn),
-            c.registrar({ tipo: 'empresas.prueba', ocurridoEn: venceEn, carga: {} }),
+            c.registrar({ tipo: 'empresas.invitacion-creada', ocurridoEn: venceEn, carga: {} }),
           ]),
         };
       },

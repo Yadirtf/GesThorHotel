@@ -4,6 +4,7 @@ import {
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import type { HechoDe } from '../../../compartido/dominio/tipos-evento';
 import { type ErrorInventario, errorInventario } from '../dominio/errores-inventario';
 import type { Piso } from '../dominio/inventario';
 import { validarEliminarPiso, validarNombrePiso } from '../dominio/politica-pisos';
@@ -46,7 +47,7 @@ export class GestionarPisos {
     });
   }
 
-  private evento(hecho: string, carga: unknown) {
-    return { tipo: `habitaciones.piso-${hecho}`, ocurridoEn: this.reloj.ahora(), carga };
+  private evento(hecho: HechoDe<'habitaciones.piso-'>, carga: unknown) {
+    return { tipo: `habitaciones.piso-${hecho}` as const, ocurridoEn: this.reloj.ahora(), carga };
   }
 }

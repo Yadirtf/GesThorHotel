@@ -17,6 +17,7 @@ import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
+import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import type { CambiosSedes, RepositorioSedes } from './puertos/sedes';
 
 export interface NuevaSede {
@@ -118,7 +119,7 @@ export class GestionarSedes {
     });
   }
 
-  private evento(tipo: string, carga: unknown) {
+  private evento(tipo: TipoEvento, carga: unknown) {
     return { tipo, ocurridoEn: this.ahora(), carga };
   }
 }

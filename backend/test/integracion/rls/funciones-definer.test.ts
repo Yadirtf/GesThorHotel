@@ -16,6 +16,9 @@ const DEFINER_PERMITIDAS = [
   'plataforma.abrir_sesion_otp:gesthor_identidad',
   'plataforma.aceptar_invitacion:gesthor_identidad',
   'plataforma.activar_segundo_factor:gesthor_identidad',
+  // Copia cada evento al registro de actividad (#67, ADR-0016), con un rol que solo sabe insertar ahí.
+  'plataforma.auditar_evento:gesthor_auditoria',
+  'plataforma.auditar_sesion:gesthor_identidad',
   'plataforma.cerrar_sesion:gesthor_identidad',
   'plataforma.confirmar_cambio_celular:gesthor_identidad',
   'plataforma.consumir_desafio:gesthor_identidad',
@@ -52,8 +55,10 @@ const DEFINER_PERMITIDAS = [
   'plataforma.ver_invitacion:gesthor_identidad',
 ];
 
+const DUENOS = ['gesthor_identidad', 'gesthor_auditoria'];
+
 describe('funciones SECURITY DEFINER y gesthor_identidad', () => {
-  it('son exactamente las de la lista, con dueño gesthor_identidad y search_path fijo', async () => {
+  it('son exactamente las de la lista, con su dueño y search_path fijo', async () => {
     const { rows } = await admin.pool.query<{ funcion: string; fija: boolean }>(`
       SELECT n.nspname || '.' || p.proname || ':' || r.rolname AS funcion,
              coalesce(p.proconfig @> ARRAY['search_path=pg_catalog'], false) AS fija
@@ -67,21 +72,27 @@ describe('funciones SECURITY DEFINER y gesthor_identidad', () => {
   });
 
   // En Neon quien crea el rol queda con ADMIN, pero sin INHERIT ni SET: no puede usar sus permisos.
-  it('gesthor_identidad no entra, no salta RLS, no hereda y nadie usa sus permisos', async () => {
-    const { rows } = await admin.pool.query(`
+  it.each(DUENOS)('%s no entra, no salta RLS, no hereda y nadie usa sus permisos', async (rol) => {
+    const { rows } = await admin.pool.query(
+      `
       SELECT rolcanlogin OR rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolinherit AS peligroso,
              EXISTS (SELECT 1 FROM pg_auth_members m
                       WHERE m.member = r.oid OR (m.roleid = r.oid AND (m.inherit_option OR m.set_option))) AS miembros,
              EXISTS (SELECT 1 FROM pg_namespace n WHERE has_schema_privilege(r.oid, n.oid, 'CREATE')) AS crea
-        FROM pg_roles r WHERE rolname = 'gesthor_identidad'`);
+        FROM pg_roles r WHERE rolname = $1`,
+      [rol],
+    );
     expect(rows).toEqual([{ peligroso: false, miembros: false, crea: false }]);
   });
 
-  it('gesthor_identidad solo es dueño de funciones, nunca de tablas ni esquemas', async () => {
-    const { rows } = await admin.pool.query(`
-      SELECT c.relname FROM pg_class c JOIN pg_roles r ON r.oid = c.relowner WHERE r.rolname = 'gesthor_identidad'
+  it.each(DUENOS)('%s solo es dueño de funciones, nunca de tablas ni esquemas', async (rol) => {
+    const { rows } = await admin.pool.query(
+      `
+      SELECT c.relname FROM pg_class c JOIN pg_roles r ON r.oid = c.relowner WHERE r.rolname = $1
       UNION ALL
-      SELECT n.nspname FROM pg_namespace n JOIN pg_roles r ON r.oid = n.nspowner WHERE r.rolname = 'gesthor_identidad'`);
+      SELECT n.nspname FROM pg_namespace n JOIN pg_roles r ON r.oid = n.nspowner WHERE r.rolname = $1`,
+      [rol],
+    );
     expect(rows).toEqual([]);
   });
 

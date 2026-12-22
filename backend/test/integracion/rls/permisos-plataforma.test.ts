@@ -15,6 +15,7 @@ const ROLES = [
   'gesthor_lectura',
   'gesthor_identidad',
   'gesthor_sesion',
+  'gesthor_auditoria',
 ];
 
 const PERMISOS_ESPERADOS = [
@@ -36,12 +37,15 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'reservar_usuario', 'EXECUTE'],
   ['gesthor_app', 'retirar_invitacion', 'EXECUTE'],
   ['gesthor_app', 'sesion_vigente', 'EXECUTE'],
+  // gesthor_auditoria: dueño de la función que copia cada evento (#67). Ni siquiera usa el esquema.
+  ['gesthor_auditoria', 'auditar_evento', 'EXECUTE'],
   // gesthor_identidad: solo lo que necesitan sus funciones definer, de las que es dueño (#58, #59).
   ['gesthor_identidad', 'abrir_sesion', 'EXECUTE'],
   // Verificación en dos pasos (#62): sus tablas, sin DELETE salvo los desafíos, y sus funciones.
   ['gesthor_identidad', 'abrir_sesion_otp', 'EXECUTE'],
   ['gesthor_identidad', 'aceptar_invitacion', 'EXECUTE'],
   ['gesthor_identidad', 'activar_segundo_factor', 'EXECUTE'],
+  ['gesthor_identidad', 'auditar_sesion', 'EXECUTE'],
   ['gesthor_identidad', 'cerrar_sesion', 'EXECUTE'],
   ['gesthor_identidad', 'codigos_recuperacion', 'INSERT'],
   ['gesthor_identidad', 'codigos_recuperacion', 'SELECT'],

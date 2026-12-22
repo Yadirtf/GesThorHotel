@@ -1,0 +1,86 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { TIPOS_EVENTO, type TipoEvento } from '../../../src/compartido/dominio/tipos-evento';
+
+/** Ninguna ruta que cambia algo queda fuera del registro de actividad (#67) sin que alguien lo escriba aquí. */
+const RAIZ = join(__dirname, '../../..');
+
+/** Las que no dejan un hecho del hotel, con su razón. */
+const SIN_REGISTRO: Readonly<Record<string, string>> = {
+  'POST sesion/renovar': 'ocurre sola cada pocos minutos',
+  'POST cuenta/segundo-factor/cambio': 'solo empieza el cambio; confirmarlo es lo que cambia algo',
+  'POST invitaciones/consultar': 'lee; es POST para no dejar el token en la dirección',
+  'POST huespedes/busquedas': 'lee; es POST para no dejar el documento en la dirección',
+};
+const REGISTRO: Readonly<Record<string, TipoEvento>> = {
+  'POST sesion': 'identidad.sesion-abierta',
+  'POST sesion/cerrar': 'identidad.sesion-cerrada',
+  'POST sesion/segundo-factor': 'identidad.sesion-abierta',
+  'POST sesion/segundo-factor/activar': 'identidad.segundo-factor-activado',
+  'POST cuenta/segundo-factor/codigos': 'identidad.codigos-recuperacion-regenerados',
+  'POST cuenta/segundo-factor/cambio/confirmar': 'identidad.segundo-factor-cambiado',
+  'POST equipo/{miembroId}/segundo-factor/restablecer': 'identidad.segundo-factor-restablecido',
+  'POST invitaciones/aceptar': 'empresas.invitacion-aceptada',
+  'POST empresas/registro': 'empresas.empresa-registrada',
+  'PUT equipo/{miembroId}/roles': 'empresas.roles-cambiados',
+  'POST equipo/{miembroId}/desactivar': 'empresas.miembro-desactivado',
+  'POST equipo/{miembroId}/reactivar': 'empresas.miembro-reactivado',
+  'PUT equipo/{miembroId}/dueno': 'empresas.dueno-cambiado',
+  'POST equipo/invitaciones': 'empresas.invitacion-creada',
+  'POST equipo/invitaciones/{invitacionId}/reenviar': 'empresas.invitacion-reenviada',
+  'POST equipo/invitaciones/{invitacionId}/anular': 'empresas.invitacion-anulada',
+  'POST sedes': 'empresas.sede-creada',
+  'PATCH sedes/{sedeId}': 'empresas.sede-actualizada',
+  'POST sedes/{sedeId}/desactivar': 'empresas.sede-desactivada',
+  'POST sedes/{sedeId}/reactivar': 'empresas.sede-reactivada',
+  'POST habitaciones': 'habitaciones.creadas',
+  'PATCH habitaciones/{habitacionId}': 'habitaciones.actualizada',
+  'DELETE habitaciones/{habitacionId}': 'habitaciones.eliminada',
+  'POST habitaciones/{habitacionId}/desactivar': 'habitaciones.desactivada',
+  'POST habitaciones/{habitacionId}/reactivar': 'habitaciones.reactivada',
+  'PATCH pisos/{pisoId}': 'habitaciones.piso-actualizado',
+  'DELETE pisos/{pisoId}': 'habitaciones.piso-eliminado',
+  'POST tipos-habitacion': 'habitaciones.tipo-creado',
+  'PATCH tipos-habitacion/{tipoId}': 'habitaciones.tipo-actualizado',
+  'DELETE tipos-habitacion/{tipoId}': 'habitaciones.tipo-eliminado',
+  'PATCH tarifas': 'tarifas.base-cambiada',
+  'POST temporadas': 'tarifas.temporada-creada',
+  'PATCH temporadas/{temporadaId}': 'tarifas.temporada-actualizada',
+  'DELETE temporadas/{temporadaId}': 'tarifas.temporada-eliminada',
+  'PUT politicas': 'reservas.politicas-definidas',
+  'POST huespedes': 'huespedes.huesped-registrado',
+  'PATCH huespedes/{huespedId}': 'huespedes.huesped-actualizado',
+  'PUT autorizacion-datos/contacto': 'huespedes.contacto-definido',
+  'POST huespedes/{huespedId}/autorizaciones': 'huespedes.autorizacion-otorgada',
+  'POST huespedes/{huespedId}/documento/revelar': 'huespedes.documento-revelado',
+};
+
+describe('cobertura del registro de actividad', () => {
+  it('cada ruta que cambia algo dice qué deja o por qué no deja nada', () => {
+    const { paths } = JSON.parse(readFileSync(join(RAIZ, 'openapi.json'), 'utf8')) as {
+      paths: Record<string, Record<string, unknown>>;
+    };
+    const rutas = Object.entries(paths).flatMap(([ruta, metodos]) =>
+      Object.keys(metodos)
+        .filter((metodo) => metodo !== 'get')
+        .map((metodo) => `${metodo.toUpperCase()} ${ruta.replace('/api/v1/', '')}`),
+    );
+    expect(rutas.sort()).toEqual([...Object.keys(REGISTRO), ...Object.keys(SIN_REGISTRO)].sort());
+  });
+
+  it('los eventos que escribe la base están en la lista de tipos', () => {
+    const carpeta = join(RAIZ, 'migraciones');
+    const enSql = readdirSync(carpeta)
+      .filter((archivo) => archivo.endsWith('.sql'))
+      .flatMap((archivo) =>
+        [
+          ...readFileSync(join(carpeta, archivo), 'utf8').matchAll(
+            /'((?:identidad|empresas)\.[a-z-]+)'/g,
+          ),
+        ].map((m) => m[1]!),
+      );
+    expect(enSql.length).toBeGreaterThan(5);
+    expect(enSql.filter((tipo) => !(TIPOS_EVENTO as readonly string[]).includes(tipo))).toEqual([]);
+  });
+});
