@@ -171,10 +171,10 @@ describe('por personas: forma y contradicciones', () => {
     );
     const r = await llamar('PATCH', TARIFAS, { precios });
     limpia(r, 400, 'cincuenta');
-    expect(r.texto).not.toMatch(/<script>|DROP TABLE/);
+    expect(r.texto).not.toMatch(/<script|DROP TABLE/i);
     expect(r.texto.length).toBeLessThan(20_000);
     const registro = registroDesde(marca);
-    for (const fuga of [FUGA, FUGA_TARIFAS, FUGA_PERSONAS, /"stack"|<script>|DROP TABLE/]) {
+    for (const fuga of [FUGA, FUGA_TARIFAS, FUGA_PERSONAS, /"stack"|<script|DROP TABLE/i]) {
       expect(registro).not.toMatch(fuga);
     }
   });
