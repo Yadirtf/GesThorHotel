@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Header, Inject, Patch } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiConflictResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { AccesoDePeticion } from '../../../compartido/dominio/acceso';
 import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-openapi';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
@@ -60,6 +66,7 @@ export class TarifasController {
     standardSchema: esquemaBase,
   })
   @ApiBadRequestResponse(respuestaError('Precio o tipo inválidos'))
+  @ApiConflictResponse(respuestaError('Cobra según las personas y la petición no lo dice'))
   async cambiarBase(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,

@@ -1,11 +1,17 @@
-import { exito, type Resultado } from '@gesthor/dominio';
+import { exito, fallo, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ErrorTarifas } from '../dominio/errores-tarifas';
-import { aplicarCambios, cambiosDePrecio, leerPrecios } from '../dominio/politica-precios';
+import {
+  aplicarCambios,
+  cambiosDePrecio,
+  leerPrecios,
+  olvidaPersonas,
+  type PrecioPedido,
+} from '../dominio/politica-precios';
 import type { PrecioTipo } from '../dominio/tarifario';
 import type { RepositorioTarifas } from './puertos/tarifario';
 
@@ -18,11 +24,13 @@ export class CambiarTarifasBase {
 
   async ejecutar(
     solicitante: Solicitante,
-    pedidos: readonly { readonly tipoId: string; readonly precio: string }[],
+    pedidos: readonly (PrecioPedido & { readonly precio: string })[],
   ): Promise<Resultado<readonly PrecioTipo[], ErrorTarifas>> {
     const leidos = leerPrecios(pedidos);
     if (!leidos.ok) return leidos;
     return this.tarifas.cambiar(contextoDe(solicitante), async (c, { base }) => {
+      const olvido = olvidaPersonas(leidos.valor, base);
+      if (olvido) return fallo(olvido);
       const precios = cambiosDePrecio(leidos.valor, base);
       if (precios.length === 0) return exito(base);
       await c.cambiarBase(precios);

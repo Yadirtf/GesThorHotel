@@ -5,7 +5,6 @@ import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 
 import { leerPreciosEscritos } from '../dominio/precios-escritos';
-import { campoPrecio } from '../dominio/tarifas';
 import { CamposPrecios } from './campos-precios';
 import { ConTarifas, type TarifasListas } from './con-tarifas';
 import { useCasosTarifas } from './contexto-tarifas';
@@ -108,12 +107,7 @@ function Formulario({
             tipos={tipos}
             escritos={escrito}
             errores={errores}
-            alCambiar={(tipoId, cifras) => {
-              cambiar(
-                (antes) => ({ ...antes, [tipoId]: cifras }),
-                [campoPrecio(tipoId), 'precios'],
-              );
-            }}
+            alCambiar={cambiar}
             alSalir={alSalir}
           />
         </GrupoCampos>

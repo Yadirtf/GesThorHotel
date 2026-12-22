@@ -59,7 +59,9 @@ describe('tarifas: montos', () => {
     ] as const) {
       const r = await llamar('PATCH', TARIFAS, { precios: precios(mia.tipoId, escrito) });
       sinFuga(r, 200, escrito);
-      expect(r.json).toEqual({ base: precios(mia.tipoId, leido) });
+      expect(r.json).toEqual({
+        base: [{ tipoId: mia.tipoId, precio: leido, porPersonas: null }],
+      });
       expect((await llamar('GET', TARIFAS)).json?.base).toEqual(r.json?.base);
     }
   });

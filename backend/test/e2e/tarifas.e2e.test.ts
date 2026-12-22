@@ -42,15 +42,19 @@ describe('tarifas por HTTP', () => {
   it('pone precios, crea una temporada y lo ve todo; los montos viajan como texto', async () => {
     const precios = [{ tipoId: uuid(1), precio: '120000' }];
     const base = await pedir('patch', '/tarifas', { precios }).expect(200);
-    expect(base.body).toEqual({ base: [{ tipoId: uuid(1), precio: '120000.00' }] });
+    expect(base.body).toEqual({
+      base: [{ tipoId: uuid(1), precio: '120000.00', porPersonas: null }],
+    });
     await pedir('post', '/temporadas', FIN_DE_ANO).expect(201);
     await pedir('post', '/temporadas', FIN_DE_ANO).expect(201);
     const r = await pedir('get', '/tarifas').expect(200);
     expect(r.headers['cache-control']).toContain('no-store');
     expect(r.body).toEqual({
       hoy: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) as string,
-      base: [{ tipoId: uuid(1), precio: '120000.00' }],
-      temporadas: [{ ...FIN_DE_ANO, precios: [{ tipoId: uuid(1), precio: '180000.00' }] }],
+      base: [{ tipoId: uuid(1), precio: '120000.00', porPersonas: null }],
+      temporadas: [
+        { ...FIN_DE_ANO, precios: [{ tipoId: uuid(1), precio: '180000.00', porPersonas: null }] },
+      ],
     });
   });
 
@@ -79,6 +83,39 @@ describe('tarifas por HTTP', () => {
     await pedir('patch', '/tarifas', { precios: [], sedeId: uuid(5) }).expect(400);
     await pedir('patch', '/temporadas/no-es-uuid', { nombre: 'Otra' }).expect(404);
     await pedir('delete', `/temporadas/${uuid(99)}`).expect(404);
+  });
+
+  it('cobra según las personas; una app anterior no lo vuelve fijo sin querer', async () => {
+    const porPersonas = { una: '90000', adicional: { incluidas: 2, precio: '40000' } };
+    const pago = { tipoId: uuid(3), precio: '120000' };
+    const r = await pedir('patch', '/tarifas', { precios: [{ ...pago, porPersonas }] }).expect(200);
+    expect((r.body as { base: unknown[] }).base).toContainEqual({
+      tipoId: uuid(3),
+      precio: '120000.00',
+      porPersonas: { una: '90000.00', adicional: { incluidas: 2, precio: '40000.00' } },
+    });
+    const vieja = await pedir('patch', '/tarifas', { precios: [pago] }).expect(409);
+    expect(vieja.body).toMatchObject({
+      codigo: 'tarifa.cobra_por_personas',
+      campos: { 'precios.0.precio': expect.any(String) as string },
+    });
+    const cara = { ...pago, porPersonas: { una: '120000', adicional: null } };
+    const mal = await pedir('patch', '/tarifas', { precios: [cara] }).expect(400);
+    expect(mal.body).toMatchObject({
+      codigo: 'tarifa.una_no_menor',
+      campos: { 'precios.0.porPersonas.una': expect.any(String) as string },
+    });
+    for (const raro of [
+      { una: 90000, adicional: null },
+      { una: '90000' },
+      { una: '90000', adicional: null, ninos: '1' },
+      { una: null, adicional: { incluidas: '2', precio: '40000' } },
+    ]) {
+      await pedir('patch', '/tarifas', { precios: [{ ...pago, porPersonas: raro }] }).expect(400);
+    }
+    const fijo = { ...pago, porPersonas: null };
+    await pedir('patch', '/tarifas', { precios: [fijo] }).expect(200);
+    await pedir('patch', '/tarifas', { precios: [pago] }).expect(200);
   });
 
   it('edita y elimina', async () => {

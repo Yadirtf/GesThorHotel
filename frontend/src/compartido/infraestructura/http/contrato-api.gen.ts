@@ -892,6 +892,22 @@ export interface components {
              * @example 120000.00
              */
             precio: string;
+            /** @description null: precio fijo, sin importar cuántas personas entren */
+            porPersonas: {
+                /**
+                 * @description Pesos por noche, con impuestos, en texto
+                 * @example 120000.00
+                 */
+                una: string | null;
+                adicional: {
+                    incluidas: number;
+                    /**
+                     * @description Pesos por noche, con impuestos, en texto
+                     * @example 120000.00
+                     */
+                    precio: string;
+                } | null;
+            } | null;
         };
         TarifasTemporada: {
             /** Format: uuid */
@@ -4163,6 +4179,22 @@ export interface operations {
                          * @example 120000.00
                          */
                         precio: string;
+                        /** @description Cómo cambia el precio según cuántas personas entran; null, precio fijo */
+                        porPersonas?: {
+                            /**
+                             * @description Pesos por noche, con impuestos, en texto
+                             * @example 120000.00
+                             */
+                            una: string | null;
+                            adicional: {
+                                incluidas: number;
+                                /**
+                                 * @description Pesos por noche, con impuestos, en texto
+                                 * @example 120000.00
+                                 */
+                                precio: string;
+                            } | null;
+                        } | null;
                     }[];
                 };
             };
@@ -4204,7 +4236,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Tiene varias sedes: debe elegir una */
+            /** @description Cobra según las personas y la petición no lo dice */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4269,6 +4301,22 @@ export interface operations {
                          * @example 120000.00
                          */
                         precio: string;
+                        /** @description Cómo cambia el precio según cuántas personas entran; null, precio fijo */
+                        porPersonas?: {
+                            /**
+                             * @description Pesos por noche, con impuestos, en texto
+                             * @example 120000.00
+                             */
+                            una: string | null;
+                            adicional: {
+                                incluidas: number;
+                                /**
+                                 * @description Pesos por noche, con impuestos, en texto
+                                 * @example 120000.00
+                                 */
+                                precio: string;
+                            } | null;
+                        } | null;
                     }[];
                 };
             };
@@ -4310,7 +4358,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Se cruza con otra, tope alcanzado o id con otros datos */
+            /** @description Se cruza con otra, tope alcanzado, id con otros datos o falta decir el precio por personas */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4452,6 +4500,22 @@ export interface operations {
                          * @example 120000.00
                          */
                         precio: string | null;
+                        /** @description Cómo cambia el precio según cuántas personas entran; null, precio fijo */
+                        porPersonas?: {
+                            /**
+                             * @description Pesos por noche, con impuestos, en texto
+                             * @example 120000.00
+                             */
+                            una: string | null;
+                            adicional: {
+                                incluidas: number;
+                                /**
+                                 * @description Pesos por noche, con impuestos, en texto
+                                 * @example 120000.00
+                                 */
+                                precio: string;
+                            } | null;
+                        } | null;
                     }[];
                 };
             };
@@ -4502,7 +4566,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Se cruza con otra */
+            /** @description Se cruza con otra o falta decir el precio por personas */
             409: {
                 headers: {
                     [name: string]: unknown;

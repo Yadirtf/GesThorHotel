@@ -8,6 +8,7 @@ import type { Transaccion } from '../../../compartido/infraestructura/base-datos
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { CambiosTarifas } from '../aplicacion/puertos/tarifario';
 import type { CodigoErrorTarifas } from '../dominio/errores-tarifas';
+import { preciosPuestos } from '../dominio/politica-precios';
 import type { PrecioTipo } from '../dominio/tarifario';
 
 const CHOQUES: Choques<CodigoErrorTarifas> = {
@@ -16,6 +17,14 @@ const CHOQUES: Choques<CodigoErrorTarifas> = {
   temporadas_sin_cruces: 'temporada.cruzada',
   temporadas_pkey: 'temporada.id_en_uso',
 };
+
+const COLUMNAS = sql`tipo_id, precio, precio_una, personas_incluidas, precio_adicional`;
+const valoresDe = ({ tipoId, precio, porPersonas }: PrecioTipo): SQL =>
+  sql`${tipoId}, ${precio.aTexto()}, ${porPersonas?.una?.aTexto() ?? null},
+      ${porPersonas?.adicional?.incluidas ?? null}, ${porPersonas?.adicional?.precio.aTexto() ?? null}`;
+/** Las cuatro: al volver a precio fijo, lo de por personas queda en NULL. */
+const REEMPLAZAR = sql`SET precio = excluded.precio, precio_una = excluded.precio_una,
+  personas_incluidas = excluded.personas_incluidas, precio_adicional = excluded.precio_adicional`;
 
 /** Escrituras de tarifas (#71) con gesthor_app: la base solo las deja en la sede activa (#187). */
 export function cambiosEn(tx: Transaccion): CambiosTarifas {
@@ -26,25 +35,21 @@ export function cambiosEn(tx: Transaccion): CambiosTarifas {
   };
   const ponerPrecios = async (temporadaId: string, precios: readonly PrecioTipo[]) => {
     if (precios.length === 0) return;
-    const valores = precios.map(
-      (p) => sql`(${LLAVE_SEDE}, ${temporadaId}, ${p.tipoId}, ${p.precio.aTexto()})`,
-    );
+    const valores = precios.map((p) => sql`(${LLAVE_SEDE}, ${temporadaId}, ${valoresDe(p)})`);
     await escribir(
-      sql`INSERT INTO precios_temporada (empresa_id, sede_id, temporada_id, tipo_id, precio)
+      sql`INSERT INTO precios_temporada (empresa_id, sede_id, temporada_id, ${COLUMNAS})
           VALUES ${sql.join(valores, sql`, `)}
-          ON CONFLICT (empresa_id, sede_id, temporada_id, tipo_id) DO UPDATE SET precio = excluded.precio`,
+          ON CONFLICT (empresa_id, sede_id, temporada_id, tipo_id) DO UPDATE ${REEMPLAZAR}`,
       precios.length,
     );
   };
   return {
     async cambiarBase(cambios) {
-      const valores = cambios
-        .filter((c) => c.precio !== null)
-        .map((c) => sql`(${LLAVE_SEDE}, ${c.tipoId}, ${c.precio?.aTexto()})`);
+      const valores = preciosPuestos(cambios).map((p) => sql`(${LLAVE_SEDE}, ${valoresDe(p)})`);
       await escribir(
-        sql`INSERT INTO tarifas_base (empresa_id, sede_id, tipo_id, precio)
+        sql`INSERT INTO tarifas_base (empresa_id, sede_id, ${COLUMNAS})
             VALUES ${sql.join(valores, sql`, `)}
-            ON CONFLICT (empresa_id, sede_id, tipo_id) DO UPDATE SET precio = excluded.precio`,
+            ON CONFLICT (empresa_id, sede_id, tipo_id) DO UPDATE ${REEMPLAZAR}`,
         cambios.length,
       );
     },
@@ -67,10 +72,7 @@ export function cambiosEn(tx: Transaccion): CambiosTarifas {
         await tx.execute(sql`DELETE FROM precios_temporada
           WHERE ${EN_SEDE} AND temporada_id = ${temporadaId} AND tipo_id = ANY(${sql.param(quitados)}::uuid[])`);
       }
-      await ponerPrecios(
-        temporadaId,
-        cambios.flatMap(({ tipoId, precio }) => (precio ? [{ tipoId, precio }] : [])),
-      );
+      await ponerPrecios(temporadaId, preciosPuestos(cambios));
     },
     eliminarTemporada: (temporadaId) =>
       escribir(sql`DELETE FROM temporadas WHERE ${EN_SEDE} AND id = ${temporadaId}`),

@@ -4529,6 +4529,45 @@
                           "maxLength": 20,
                           "description": "Pesos por noche, con impuestos, en texto",
                           "example": "120000.00"
+                        },
+                        "porPersonas": {
+                          "description": "Cómo cambia el precio según cuántas personas entran; null, precio fijo",
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "una": {
+                              "nullable": true,
+                              "type": "string",
+                              "maxLength": 20,
+                              "description": "Pesos por noche, con impuestos, en texto",
+                              "example": "120000.00"
+                            },
+                            "adicional": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "incluidas": {
+                                  "type": "number"
+                                },
+                                "precio": {
+                                  "type": "string",
+                                  "maxLength": 20,
+                                  "description": "Pesos por noche, con impuestos, en texto",
+                                  "example": "120000.00"
+                                }
+                              },
+                              "required": [
+                                "incluidas",
+                                "precio"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "una",
+                            "adicional"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -4589,7 +4628,7 @@
             }
           },
           "409": {
-            "description": "Tiene varias sedes: debe elegir una",
+            "description": "Cobra según las personas y la petición no lo dice",
             "content": {
               "application/json": {
                 "schema": {
@@ -4689,6 +4728,45 @@
                           "maxLength": 20,
                           "description": "Pesos por noche, con impuestos, en texto",
                           "example": "120000.00"
+                        },
+                        "porPersonas": {
+                          "description": "Cómo cambia el precio según cuántas personas entran; null, precio fijo",
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "una": {
+                              "nullable": true,
+                              "type": "string",
+                              "maxLength": 20,
+                              "description": "Pesos por noche, con impuestos, en texto",
+                              "example": "120000.00"
+                            },
+                            "adicional": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "incluidas": {
+                                  "type": "number"
+                                },
+                                "precio": {
+                                  "type": "string",
+                                  "maxLength": 20,
+                                  "description": "Pesos por noche, con impuestos, en texto",
+                                  "example": "120000.00"
+                                }
+                              },
+                              "required": [
+                                "incluidas",
+                                "precio"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "una",
+                            "adicional"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -4753,7 +4831,7 @@
             }
           },
           "409": {
-            "description": "Se cruza con otra, tope alcanzado o id con otros datos",
+            "description": "Se cruza con otra, tope alcanzado, id con otros datos o falta decir el precio por personas",
             "content": {
               "application/json": {
                 "schema": {
@@ -4857,6 +4935,45 @@
                           "maxLength": 20,
                           "description": "Pesos por noche, con impuestos, en texto",
                           "example": "120000.00"
+                        },
+                        "porPersonas": {
+                          "description": "Cómo cambia el precio según cuántas personas entran; null, precio fijo",
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "una": {
+                              "nullable": true,
+                              "type": "string",
+                              "maxLength": 20,
+                              "description": "Pesos por noche, con impuestos, en texto",
+                              "example": "120000.00"
+                            },
+                            "adicional": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "incluidas": {
+                                  "type": "number"
+                                },
+                                "precio": {
+                                  "type": "string",
+                                  "maxLength": 20,
+                                  "description": "Pesos por noche, con impuestos, en texto",
+                                  "example": "120000.00"
+                                }
+                              },
+                              "required": [
+                                "incluidas",
+                                "precio"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "una",
+                            "adicional"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -4924,7 +5041,7 @@
             }
           },
           "409": {
-            "description": "Se cruza con otra",
+            "description": "Se cruza con otra o falta decir el precio por personas",
             "content": {
               "application/json": {
                 "schema": {
@@ -6196,11 +6313,51 @@
             "type": "string",
             "description": "Pesos por noche, con impuestos, en texto",
             "example": "120000.00"
+          },
+          "porPersonas": {
+            "nullable": true,
+            "description": "null: precio fijo, sin importar cuántas personas entren",
+            "type": "object",
+            "properties": {
+              "una": {
+                "nullable": true,
+                "type": "string",
+                "description": "Pesos por noche, con impuestos, en texto",
+                "example": "120000.00"
+              },
+              "adicional": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "incluidas": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "precio": {
+                    "type": "string",
+                    "description": "Pesos por noche, con impuestos, en texto",
+                    "example": "120000.00"
+                  }
+                },
+                "required": [
+                  "incluidas",
+                  "precio"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "una",
+              "adicional"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "tipoId",
-          "precio"
+          "precio",
+          "porPersonas"
         ],
         "additionalProperties": false
       },

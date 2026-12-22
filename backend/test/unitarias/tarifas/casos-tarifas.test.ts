@@ -25,12 +25,26 @@ describe('tarifas de la sede', () => {
     expect(m.eventos).toHaveLength(1);
     expect(JSON.parse(JSON.stringify(m.eventos[0]?.carga))).toEqual({
       precios: [
-        { tipoId: uuid(1), anterior: '120000.00', precio: '130000.00' },
-        { tipoId: uuid(2), anterior: null, precio: '210000.00' },
+        {
+          tipoId: uuid(1),
+          anterior: '120000.00',
+          precio: '130000.00',
+          porPersonasAnterior: null,
+          porPersonas: null,
+        },
+        {
+          tipoId: uuid(2),
+          anterior: null,
+          precio: '210000.00',
+          porPersonasAnterior: null,
+          porPersonas: null,
+        },
       ],
     });
     const malo = await caso.ejecutar(quien, [{ tipoId: uuid(1), precio: '130' }]);
-    expect(malo).toMatchObject({ error: { codigo: 'tarifa.precio_invalido', filas: [0] } });
+    expect(malo).toMatchObject({
+      error: { codigo: 'tarifa.precio_invalido', campos: ['0.precio'] },
+    });
   });
 
   it('crea, edita y elimina una temporada; lo que no cambia nada no deja evento', async () => {

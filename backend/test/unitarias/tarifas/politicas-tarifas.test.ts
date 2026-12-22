@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { leerPrecio, leerPrecios } from '../../../src/modulos/tarifas/dominio/politica-precios';
+import { leerPrecio } from '../../../src/modulos/tarifas/dominio/leer-precio';
+import { leerPrecios } from '../../../src/modulos/tarifas/dominio/politica-precios';
 import {
   type TemporadaPedida,
   validarCambiosTemporada,
@@ -20,7 +21,7 @@ const crear = (
   cambios: Partial<TemporadaPedida>,
   actuales = [temporada(10, '2026-06-15', '2026-07-15')],
 ) => {
-  const r = validarTemporadaNueva(pedida(cambios), actuales);
+  const r = validarTemporadaNueva(pedida(cambios), actuales, []);
   return r.ok ? (r.valor.repetida ? 'repetida' : 'nueva') : r.error.codigo;
 };
 
@@ -48,7 +49,10 @@ describe('precios', () => {
 
   it('marca todos los malos y no acepta tipos repetidos ni listas vacías', () => {
     const lista = ['5', '180000', 'x'].map((precio, i) => ({ tipoId: uuid(i), precio }));
-    expect(leerPrecios(lista)).toMatchObject({ ok: false, error: { filas: [0, 2] } });
+    expect(leerPrecios(lista)).toMatchObject({
+      ok: false,
+      error: { campos: ['0.precio', '2.precio'] },
+    });
     const repetido = [1, 1].map((n) => ({ tipoId: uuid(n), precio: '180000' }));
     for (const mala of [repetido, []]) {
       expect(leerPrecios(mala)).toMatchObject({ error: { codigo: 'tarifa.precios_invalidos' } });
@@ -58,7 +62,7 @@ describe('precios', () => {
 
 describe('temporadas', () => {
   it('guarda el nombre limpio y reconoce el reintento', () => {
-    const r = validarTemporadaNueva(pedida(), []);
+    const r = validarTemporadaNueva(pedida(), [], []);
     if (!r.ok) throw new Error(r.error.codigo);
     expect(r.valor.temporada.nombre).toBe('Fin de año');
     const ya = [r.valor.temporada];
@@ -107,7 +111,7 @@ describe('temporadas', () => {
       return temporada(100 + i, dia, dia);
     });
     expect(crear({}, llenas)).toBe('temporada.tope_alcanzado');
-    const ultima = validarTemporadaNueva(pedida(), llenas.slice(1));
+    const ultima = validarTemporadaNueva(pedida(), llenas.slice(1), []);
     if (!ultima.ok) throw new Error(ultima.error.codigo);
     expect(crear({}, [...llenas.slice(1), ultima.valor.temporada])).toBe('repetida');
   });
@@ -117,7 +121,7 @@ describe('cambiar una temporada', () => {
   const previa = temporada(10, '2026-06-15', '2026-07-15');
   const otra = temporada(11, '2026-08-01', '2026-08-10');
   const cambiar = (pedidos: Parameters<typeof validarCambiosTemporada>[1], de = previa) =>
-    validarCambiosTemporada(de, pedidos, [de, otra]);
+    validarCambiosTemporada(de, pedidos, [de, otra], []);
 
   it('no choca consigo misma y dice solo lo que cambió', () => {
     const r = cambiar({ nombre: previa.nombre, hasta: '2026-07-31' });

@@ -7,9 +7,11 @@ import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 
 import { contarNoches } from '../dominio/noches';
+import { ajustarACapacidad } from '../dominio/precio-por-personas';
 import type { Temporada, Tipo } from '../dominio/tarifas';
 import { textoNoches, textoRango } from '../dominio/textos-fechas';
 import type { TarifasListas } from './con-tarifas';
+import { paraCuantas } from './textos-personas';
 
 const PRECIOS_A_LA_VISTA = 3;
 
@@ -20,9 +22,13 @@ export interface EnlacesTemporadas {
 }
 
 function textoPrecios({ precios }: Temporada, tipos: readonly Tipo[]): string {
-  const textos = tipos.flatMap(({ tipoId, nombre }) => {
+  const textos = tipos.flatMap(({ tipoId, nombre, capacidad }) => {
     const suyo = precios.find((p) => p.tipoId === tipoId);
-    return suyo ? [`${nombre} ${textoDinero(suyo.precio)}`] : [];
+    return suyo
+      ? [
+          `${nombre} ${textoDinero(ajustarACapacidad(suyo, capacidad).precio)}${paraCuantas(suyo, capacidad)}`,
+        ]
+      : [];
   });
   if (textos.length === 0) return 'Sin precios: se cobra el normal';
   const demas = textos.length - PRECIOS_A_LA_VISTA;

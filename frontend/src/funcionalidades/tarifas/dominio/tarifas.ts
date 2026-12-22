@@ -1,9 +1,10 @@
 import type { Dinero, Fecha } from '@gesthor/dominio';
 
+import type { PorPersonas, PrecioNoche } from './precio-por-personas';
+
 /** Lo que vale la noche de cada tipo en una sede (#71), tal como lo define la API. */
-export interface PrecioDeTipo {
+export interface PrecioDeTipo extends PrecioNoche {
   readonly tipoId: string;
-  readonly precio: Dinero;
 }
 
 /** Noches de `desde` a `hasta`, las dos incluidas, en las que rigen otros precios. */
@@ -25,11 +26,16 @@ export interface Tarifas {
   readonly temporadas: readonly Temporada[];
 }
 
-/** El precio nuevo de un tipo; null lo quita de la temporada. */
+/** El precio nuevo de un tipo; null lo quita de la temporada. Sin `porPersonas`: era fijo y sigue fijo. */
 export interface CambioPrecio {
   readonly tipoId: string;
   readonly precio: Dinero | null;
+  readonly porPersonas?: PorPersonas | null;
 }
+/** Una temporada por crear, con lo que se manda de cada precio. */
+export type TemporadaNueva = Omit<Temporada, 'precios'> & {
+  readonly precios: readonly CambioPrecio[];
+};
 export type CambiosTemporada = Partial<
   Pick<DatosTemporada, 'nombre' | 'desde' | 'hasta'> & { precios: readonly CambioPrecio[] }
 >;
@@ -38,10 +44,20 @@ export type CambiosTemporada = Partial<
 export interface Tipo {
   readonly tipoId: string;
   readonly nombre: string;
+  readonly capacidad: number;
 }
 
-/** Lo escrito en cada campo de precio: solo cifras, por tipo. */
-export type PreciosEscritos = Readonly<Record<string, string>>;
+/** Lo escrito de un tipo: los montos, solo cifras. Al volver a precio fijo, lo demás se guarda por si se arrepiente. */
+export interface PrecioEscrito {
+  readonly capacidad: number;
+  readonly precio: string;
+  readonly segunPersonas: boolean;
+  /** Cuántas cubre el precio, si caben más de dos. */
+  readonly incluidas: number;
+  readonly una: string;
+  readonly adicional: string;
+}
+export type PreciosEscritos = Readonly<Record<string, PrecioEscrito>>;
 
 export type Campos = Readonly<Record<string, string>>;
 export const campoPrecio = (tipoId: string): string => `precio.${tipoId}`;
@@ -55,10 +71,10 @@ export type ErrorTarifas =
   | { readonly tipo: 'sin-conexion' }
   | { readonly tipo: 'inesperado' };
 
-const buscar = (precios: readonly PrecioDeTipo[], tipoId: string): Dinero | null =>
-  precios.find((p) => p.tipoId === tipoId)?.precio ?? null;
+const buscar = (precios: readonly PrecioDeTipo[], tipoId: string): PrecioDeTipo | null =>
+  precios.find((p) => p.tipoId === tipoId) ?? null;
 
-export const precioNormal = (tarifas: Tarifas, tipoId: string): Dinero | null =>
+export const precioNormal = (tarifas: Tarifas, tipoId: string): PrecioDeTipo | null =>
   buscar(tarifas.base, tipoId);
 
 /** Las demás temporadas: una nunca se cruza consigo misma, aunque ya haya quedado guardada. */
@@ -75,5 +91,5 @@ export function precioDeHoy(tarifas: Tarifas, tipoId: string) {
   const normal = precioNormal(tarifas, tipoId);
   const temporada = temporadaDe(tarifas.hoy, tarifas);
   const especial = temporada ? buscar(temporada.precios, tipoId) : null;
-  return { precio: especial ?? normal, normal: especial ? normal : null };
+  return { rige: especial ?? normal, normal: especial ? normal : null };
 }
