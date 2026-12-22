@@ -6,7 +6,6 @@ import {
 } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutor-empresa';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
-import { EscriturasPorSede } from '../../src/compartido/infraestructura/base-datos/escrituras-por-sede';
 import { GestionarPoliticas } from '../../src/modulos/reservas/aplicacion/gestionar-politicas';
 import {
   POLITICA_POR_DEFECTO,
@@ -16,6 +15,7 @@ import {
   fijarPoliticaVigente,
   RepositorioPoliticasPg,
 } from '../../src/modulos/reservas/infraestructura/politicas-pg';
+import { turnoDeReservas } from '../../src/modulos/reservas/infraestructura/turno-de-reservas';
 import { codigo, type Hotel, hotelNuevo, s } from './apoyo-habitaciones';
 
 /** Políticas de la sede sobre la base real (#70), con un hotel nuevo por prueba. */
@@ -40,7 +40,7 @@ const sedeDe = (de: Solicitante) => ({
 });
 /** Como lo hará la reserva (#80): con el turno de reservas de la sede. */
 const fijar = (de: Solicitante) =>
-  new EscriturasPorSede(ejecutor, 'reservas').ejecutar(contextoDe(de), fijarPoliticaVigente);
+  turnoDeReservas(ejecutor).ejecutar(contextoDe(de), fijarPoliticaVigente);
 const versiones = async (de: Solicitante) =>
   (
     await s.admin.pool.query<{ numero: number }>(

@@ -34,7 +34,7 @@ const con = (
 const guardar = () => screen.getByRole('button', { name: 'Guardar' });
 const opcion = (grupo: string, nombre: string) =>
   within(screen.getByRole('group', { name: grupo })).getByRole('radio', { name: nombre });
-const COBRO = '¿Cobras si cancela tarde o no llega?';
+const COBRO = '¿Cobras si el huésped cancela tarde o no llega?';
 
 describe('Políticas de la sede', () => {
   it('desde Inicio, la primera vez se revisan y se guardan; las frases cambian al elegir', async () => {
@@ -46,12 +46,12 @@ describe('Políticas de la sede', () => {
     await usuario.click(await screen.findByRole('link', { name: 'Ver políticas' }));
     expect(await screen.findByText('Revisa estas políticas')).toBeInTheDocument();
     expect(screen.getByText('Puedes cancelar sin costo.')).toBeInTheDocument();
-    expect(screen.queryByText('¿Hasta cuándo cancela gratis?')).not.toBeInTheDocument();
+    expect(screen.queryByText('¿Hasta cuándo puede cancelar gratis?')).not.toBeInTheDocument();
     await usuario.selectOptions(screen.getByLabelText(/Check-in desde/), '14:00');
     await usuario.click(opcion(COBRO, 'Sí, el 20 % del total'));
-    expect(opcion('¿Hasta cuándo cancela gratis?', '1 día antes')).toBeChecked();
-    await usuario.click(opcion('¿Hasta cuándo cancela gratis?', '3 días antes'));
-    await usuario.click(opcion('¿Reciben mascotas?', 'Sí'));
+    expect(opcion('¿Hasta cuándo puede cancelar gratis?', '1 día antes')).toBeChecked();
+    await usuario.click(opcion('¿Hasta cuándo puede cancelar gratis?', '3 días antes'));
+    await usuario.click(opcion('¿Recibes mascotas?', 'Sí'));
     expect(
       screen.getByText(/^Cancelas gratis hasta las 2:00 p\. m\., 3 días antes de tu llegada\./),
     ).toBeInTheDocument();
@@ -91,7 +91,7 @@ describe('Políticas de la sede', () => {
       expect(screen.getByLabelText(/Check-out hasta/)).toHaveFocus();
     });
     expect(screen.getByLabelText(/Check-out hasta/)).toHaveAccessibleDescription(
-      /no puede ser después del check-in/,
+      /a la misma hora del check-in o antes/,
     );
     expect(de(GUARDAR)).toHaveLength(0);
   });
@@ -110,14 +110,14 @@ describe('Políticas de la sede', () => {
     });
     const usuario = userEvent.setup();
     await screen.findByText('Puedes cancelar sin costo.');
-    await usuario.click(opcion('¿Reciben niños?', 'No'));
+    await usuario.click(opcion('¿Recibes niños?', 'No'));
     vigentes = { ...DEFECTO, recibeMascotas: true, version: 2 };
     version = 2;
     await usuario.click(guardar());
     const aviso = await screen.findByRole('alert');
     expect(aviso).toHaveTextContent('Alguien más cambió estas políticas');
     expect(aviso).toHaveTextContent('Recibimos mascotas.');
-    expect(opcion('¿Reciben niños?', 'No')).toBeChecked();
+    expect(opcion('¿Recibes niños?', 'No')).toBeChecked();
     await usuario.click(guardar());
     expect(await screen.findByText('Guardaste las políticas')).toBeInTheDocument();
     expect(de(GUARDAR).at(-1)?.cuerpo).toMatchObject({ version: 2, recibeNinos: false });
@@ -132,13 +132,14 @@ describe('Políticas de la sede', () => {
     });
     const usuario = userEvent.setup();
     await screen.findByText('Puedes cancelar sin costo.');
-    await usuario.click(opcion('¿Reciben niños?', 'No'));
+    await usuario.click(opcion('¿Recibes niños?', 'No'));
     vigentes = { ...DEFECTO, recibeMascotas: true, version: 2 };
     await usuario.click(guardar());
     await usuario.click(await screen.findByRole('button', { name: 'Usar las de ahora' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(opcion('¿Reciben mascotas?', 'Sí')).toBeChecked();
-    expect(opcion('¿Reciben niños?', 'Sí')).toBeChecked();
+    expect(screen.getByText('No tienes que guardar nada más.')).toBeInTheDocument();
+    expect(opcion('¿Recibes mascotas?', 'Sí')).toBeChecked();
+    expect(opcion('¿Recibes niños?', 'Sí')).toBeChecked();
   });
 
   it('sin conexión conserva lo elegido, y pregunta antes de salir con cambios', async () => {
@@ -149,15 +150,32 @@ describe('Políticas de la sede', () => {
     });
     const usuario = userEvent.setup();
     await screen.findByText('Puedes cancelar sin costo.');
-    await usuario.click(opcion('¿Reciben niños?', 'No'));
+    await usuario.click(opcion('¿Recibes niños?', 'No'));
     await usuario.click(guardar());
     expect(await screen.findByText('Lo que elegiste sigue aquí.')).toBeInTheDocument();
-    expect(opcion('¿Reciben niños?', 'No')).toBeChecked();
+    expect(opcion('¿Recibes niños?', 'No')).toBeChecked();
     void enrutador.navigate({ to: '/' });
     await waitFor(() => {
       expect(confirmar).toHaveBeenCalledOnce();
     });
     confirmar.mockRestore();
+  });
+
+  it('si después de guardar falla otro guardado, ya no dice que se guardó', async () => {
+    let falla = false;
+    renderizarApp('/politicas', {
+      ...con(),
+      [GUARDAR]: (cuerpo) => (falla ? error(500) : exito({ ...(cuerpo as object), version: 1 })),
+    });
+    const usuario = userEvent.setup();
+    await screen.findByText('Puedes cancelar sin costo.');
+    await usuario.click(guardar());
+    expect(await screen.findByText('Guardaste las políticas')).toBeInTheDocument();
+    falla = true;
+    await usuario.click(opcion('¿Recibes niños?', 'No'));
+    await usuario.click(guardar());
+    expect(await screen.findByText('Lo que elegiste sigue aquí.')).toBeInTheDocument();
+    expect(screen.queryByText('Guardaste las políticas')).not.toBeInTheDocument();
   });
 
   it('si no cargan, lo dice y reintenta', async () => {

@@ -1,20 +1,20 @@
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
-import { EscriturasPorSede } from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
+import type { EscriturasPorSede } from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
 import { EN_SEDE, LLAVE_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { RepositorioPoliticas } from '../aplicacion/puertos/politicas';
 import { POLITICA_POR_DEFECTO, type PoliticaVigente } from '../dominio/politica-sede';
+import { turnoDeReservas } from './turno-de-reservas';
 
 /** Políticas de la sede en PostgreSQL, con gesthor_app y RLS (ADR-0005): solo se insertan. */
 export class RepositorioPoliticasPg implements RepositorioPoliticas {
   private readonly escrituras: EscriturasPorSede;
 
   constructor(private readonly ejecutor: EjecutorEmpresa) {
-    // El mismo turno que las ventas: una reserva toma la política de antes o la nueva, nunca una a medias.
-    this.escrituras = new EscriturasPorSede(ejecutor, 'reservas');
+    this.escrituras = turnoDeReservas(ejecutor);
   }
 
   leer(contexto: ContextoEmpresa): Promise<PoliticaVigente> {

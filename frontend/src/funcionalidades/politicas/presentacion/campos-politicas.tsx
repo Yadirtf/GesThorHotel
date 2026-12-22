@@ -24,7 +24,7 @@ const SI_NO = [
   { valor: 'no', texto: 'No' },
 ] as const;
 const COBRA = [
-  { valor: 'no', texto: 'No, cancelar es gratis' },
+  { valor: 'no', texto: 'No, no cobro' },
   { valor: 'si', texto: 'Sí, el 20 % del total' },
 ] as const;
 const PLAZOS = [
@@ -41,13 +41,12 @@ export function SeccionHorarios({ elegidas, errores, cambiar, alSalir }: Propied
   const hora = (campo: (typeof DE_HORAS)[number], etiqueta: string) => (
     <CampoSeleccion
       etiqueta={etiqueta}
-      indicacion="Elige la hora"
       opciones={HORAS}
-      required
       value={elegidas[campo]}
       error={errores[campo]}
       onBlur={() => {
-        alSalir(DE_HORAS);
+        // Quien acaba de cambiar el check-in va por el check-out: aún no es un error.
+        if (campo === 'horaSalida') alSalir(DE_HORAS);
       }}
       onChange={(e) => {
         cambiar((previo) => ({ ...previo, [campo]: e.target.value }), DE_HORAS);
@@ -68,7 +67,7 @@ export function SeccionCancelacion({ elegidas, cambiar }: PropiedadesCampos) {
   return (
     <SeccionFormulario titulo="Cancelación">
       <GrupoOpciones
-        titulo="¿Cobras si cancela tarde o no llega?"
+        titulo="¿Cobras si el huésped cancela tarde o no llega?"
         ayuda="La ley permite cobrar el 20 % del valor total de la reserva."
         opciones={COBRA}
         elegida={elegidas.cobra}
@@ -78,7 +77,7 @@ export function SeccionCancelacion({ elegidas, cambiar }: PropiedadesCampos) {
       />
       {elegidas.cobra === 'si' ? (
         <GrupoOpciones
-          titulo="¿Hasta cuándo cancela gratis?"
+          titulo="¿Hasta cuándo puede cancelar gratis?"
           ayuda="Se cuenta desde la hora de check-in del día de llegada."
           opciones={PLAZOS}
           elegida={elegidas.dias}
@@ -95,7 +94,7 @@ export function SeccionNinosYMascotas({ elegidas, cambiar }: PropiedadesCampos) 
   return (
     <SeccionFormulario titulo="Niños y mascotas">
       <GrupoOpciones
-        titulo="¿Reciben niños?"
+        titulo="¿Recibes niños?"
         ayuda="Cada niño cuenta como una persona en el precio."
         opciones={SI_NO}
         elegida={elegidas.ninos}
@@ -104,7 +103,7 @@ export function SeccionNinosYMascotas({ elegidas, cambiar }: PropiedadesCampos) 
         }}
       />
       <GrupoOpciones
-        titulo="¿Reciben mascotas?"
+        titulo="¿Recibes mascotas?"
         ayuda="Los perros guía y de asistencia siempre pueden entrar: lo exige la ley."
         opciones={SI_NO}
         elegida={elegidas.mascotas}

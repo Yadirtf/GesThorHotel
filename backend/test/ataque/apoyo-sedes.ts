@@ -104,6 +104,7 @@ export async function restaurarHoteles(): Promise<void> {
   try {
     // El inventario (#65) apunta a su sede sin borrado en cascada: se va antes que ella.
     for (const tabla of [
+      'politicas_sede',
       'precios_temporada',
       'tarifas_base',
       'temporadas',

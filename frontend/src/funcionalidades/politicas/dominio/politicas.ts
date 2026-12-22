@@ -60,14 +60,8 @@ export const dePoliticasElegidas = (e: PoliticasElegidas): Politicas => ({
   recibeMascotas: e.mascotas === 'si',
 });
 
-export function validarPoliticas({ horaEntrada, horaSalida }: PoliticasElegidas): Campos {
-  const sinHora = {
-    ...(horaEntrada === '' ? { horaEntrada: 'Elige la hora de check-in' } : {}),
-    ...(horaSalida === '' ? { horaSalida: 'Elige la hora de check-out' } : {}),
-  };
-  if (Object.keys(sinHora).length > 0) return sinHora;
-  // «HH:00» se ordena igual como texto que como hora.
-  return horaSalida > horaEntrada
-    ? { horaSalida: 'El check-out no puede ser después del check-in' }
+/** «HH:00» se ordena igual como texto que como hora. */
+export const validarPoliticas = ({ horaEntrada, horaSalida }: PoliticasElegidas): Campos =>
+  horaSalida > horaEntrada
+    ? { horaSalida: 'Elige un check-out a la misma hora del check-in o antes' }
     : {};
-}

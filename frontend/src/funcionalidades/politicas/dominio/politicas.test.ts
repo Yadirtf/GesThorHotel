@@ -19,16 +19,12 @@ describe('políticas elegidas', () => {
     }
   });
 
-  it('pide las dos horas y que la salida no sea después', () => {
+  it('la salida no puede ser después de la entrada', () => {
     const e = aElegidas(BASE);
     expect(validarPoliticas(e)).toEqual({});
     expect(validarPoliticas({ ...e, horaEntrada: '12:00' })).toEqual({});
-    expect(Object.keys(validarPoliticas({ ...e, horaEntrada: '', horaSalida: '' }))).toEqual([
-      'horaEntrada',
-      'horaSalida',
-    ]);
     expect(validarPoliticas({ ...e, horaEntrada: '11:00' })).toEqual({
-      horaSalida: 'El check-out no puede ser después del check-in',
+      horaSalida: 'Elige un check-out a la misma hora del check-in o antes',
     });
   });
 });

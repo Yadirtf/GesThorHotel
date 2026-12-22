@@ -33,7 +33,7 @@ export const POLITICA_POR_DEFECTO: PoliticaSede = {
 };
 
 const MENSAJES = {
-  'politicas.horas_invalidas': 'El check-out no puede ser después del check-in',
+  'politicas.horas_invalidas': 'Elige un check-out a la misma hora del check-in o antes',
   'politicas.version_vieja': 'Alguien más cambió estas políticas. Revísalas antes de guardar',
 } as const;
 
@@ -45,7 +45,7 @@ const errorPoliticas = (codigo: CodigoErrorPoliticas): ErrorPoliticas =>
 
 const CAMPOS = Object.keys(POLITICA_POR_DEFECTO) as readonly (keyof PoliticaSede)[];
 
-export const mismaPolitica = (a: PoliticaSede, b: PoliticaSede): boolean =>
+const mismaPolitica = (a: PoliticaSede, b: PoliticaSede): boolean =>
   CAMPOS.every((campo) => a[campo] === b[campo]);
 
 /**

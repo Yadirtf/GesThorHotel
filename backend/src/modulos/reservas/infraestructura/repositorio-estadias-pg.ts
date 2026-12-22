@@ -8,7 +8,7 @@ import {
 } from '../../../compartido/infraestructura/base-datos/choques';
 import { compartir } from '../../../compartido/infraestructura/base-datos/compartir-transaccion';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
-import { EscriturasPorSede } from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
+import type { EscriturasPorSede } from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
 import { EN_SEDE, LLAVE_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { HabitacionesVendibles } from '../../habitaciones';
@@ -19,6 +19,7 @@ import {
   errorDisponibilidad,
 } from '../dominio/errores-disponibilidad';
 import type { Noches } from '../dominio/noches';
+import { turnoDeReservas } from './turno-de-reservas';
 
 const ESTADIA: Choques<CodigoErrorDisponibilidad> = {
   estadias_sin_cruces: 'disponibilidad.agotada',
@@ -33,7 +34,7 @@ export class RepositorioEstadiasPg implements RepositorioEstadias {
     private readonly ejecutor: EjecutorEmpresa,
     private readonly habitaciones: HabitacionesVendibles,
   ) {
-    this.escrituras = new EscriturasPorSede(ejecutor, 'reservas');
+    this.escrituras = turnoDeReservas(ejecutor);
   }
 
   leer(contexto: ContextoEmpresa, noches: Noches) {

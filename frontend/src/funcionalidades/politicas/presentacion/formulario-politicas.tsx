@@ -2,7 +2,6 @@ import { type SyntheticEvent, useState } from 'react';
 
 import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
-import { ResumenErrores } from '@/compartido/ui/resumen-errores';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { useCamposFormulario } from '@/compartido/ui/use-campos-formulario';
 
@@ -20,12 +19,14 @@ import { useGuardarPoliticas } from './use-politicas';
 interface PropiedadesFormulario {
   readonly vigentes: PoliticasVigentes;
   readonly alPendiente: (pendiente: boolean) => void;
+  /** Lo que se dijo del guardado anterior ya no cuenta. */
+  readonly alEnviar: () => void;
   readonly alGuardar: (nuevas: PoliticasVigentes) => void;
   /** Deja lo elegido y sigue con las que guardó otra persona. */
   readonly alUsarOtras: (otras: PoliticasVigentes) => void;
 }
 
-function useFormulario({ vigentes, alPendiente, alGuardar }: PropiedadesFormulario) {
+function useFormulario({ vigentes, alPendiente, alEnviar, alGuardar }: PropiedadesFormulario) {
   // La que se tiene a la vista: tras un choque, la que mostró el aviso.
   const [version, setVersion] = useState(vigentes.version);
   const { olvidarRevision, marcar, ...formulario } = useCamposFormulario({
@@ -37,6 +38,7 @@ function useFormulario({ vigentes, alPendiente, alGuardar }: PropiedadesFormular
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
     olvidarRevision();
+    alEnviar();
     accion.mutate(
       { version, elegidas: formulario.escrito },
       {
@@ -54,7 +56,6 @@ function useFormulario({ vigentes, alPendiente, alGuardar }: PropiedadesFormular
 export function FormularioPoliticas(propiedades: PropiedadesFormulario) {
   const { refFormulario, escrito, errores, cambiar, alSalir, accion, enviar } =
     useFormulario(propiedades);
-  const mensajes = Object.values(errores);
   const campos = { elegidas: escrito, errores, cambiar, alSalir };
   return (
     <>
@@ -65,9 +66,6 @@ export function FormularioPoliticas(propiedades: PropiedadesFormulario) {
       />
       <Tarjeta aria-label="Políticas" className="pb-0">
         <form ref={refFormulario} noValidate onSubmit={enviar} className="space-y-8">
-          {mensajes.length > 1 ? (
-            <ResumenErrores mensajes={mensajes} formulario={refFormulario} />
-          ) : null}
           <SeccionHorarios {...campos} />
           <SeccionCancelacion {...campos} />
           <SeccionNinosYMascotas {...campos} />

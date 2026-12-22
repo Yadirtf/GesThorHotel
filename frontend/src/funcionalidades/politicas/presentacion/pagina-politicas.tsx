@@ -73,6 +73,20 @@ function ConPoliticas({ sede, alPendiente }: Omit<PropiedadesPaginaPoliticas, 'e
   );
 }
 
+const AVISOS = {
+  guardadas: { titulo: 'Guardaste las políticas', detalle: 'Aplican a las reservas nuevas.' },
+  otras: {
+    titulo: 'Quedaron las políticas que ya estaban guardadas',
+    detalle: 'No tienes que guardar nada más.',
+  },
+} as const;
+
+interface EstadoEditor {
+  readonly vigentes: PoliticasVigentes;
+  readonly vez: number;
+  readonly aviso: keyof typeof AVISOS | null;
+}
+
 /** Al guardar o al tomar las de otra persona, el formulario vuelve a empezar con las vigentes. */
 function Editor({
   cargadas,
@@ -81,20 +95,20 @@ function Editor({
   readonly cargadas: PoliticasVigentes;
   readonly alPendiente: (pendiente: boolean) => void;
 }) {
-  const [{ vigentes, vez, guardadas }, setEstado] = useState({
+  const [{ vigentes, vez, aviso }, setEstado] = useState<EstadoEditor>({
     vigentes: cargadas,
     vez: 0,
-    guardadas: false,
+    aviso: null,
   });
-  const empezarCon = (nuevas: PoliticasVigentes, alGuardar: boolean) => {
-    setEstado((previo) => ({ vigentes: nuevas, vez: previo.vez + 1, guardadas: alGuardar }));
+  const empezarCon = (nuevas: PoliticasVigentes, de: keyof typeof AVISOS) => {
+    setEstado((previo) => ({ vigentes: nuevas, vez: previo.vez + 1, aviso: de }));
   };
   return (
     <>
-      {guardadas ? (
+      {aviso ? (
         <ZonaEnfocada key={vez}>
-          <Aviso tono="exito" titulo="Guardaste las políticas">
-            Aplican a las reservas nuevas.
+          <Aviso tono={aviso === 'guardadas' ? 'exito' : 'info'} titulo={AVISOS[aviso].titulo}>
+            {AVISOS[aviso].detalle}
           </Aviso>
         </ZonaEnfocada>
       ) : vigentes.version === 0 ? (
@@ -106,11 +120,14 @@ function Editor({
         key={`formulario-${vez}`}
         vigentes={vigentes}
         alPendiente={alPendiente}
+        alEnviar={() => {
+          setEstado((previo) => ({ ...previo, aviso: null }));
+        }}
         alGuardar={(nuevas) => {
-          empezarCon(nuevas, true);
+          empezarCon(nuevas, 'guardadas');
         }}
         alUsarOtras={(otras) => {
-          empezarCon(otras, false);
+          empezarCon(otras, 'otras');
         }}
       />
     </>

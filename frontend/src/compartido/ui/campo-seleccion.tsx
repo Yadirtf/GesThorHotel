@@ -15,8 +15,8 @@ export interface PropiedadesCampoSeleccion extends Omit<
 > {
   readonly etiqueta: string;
   readonly opciones: readonly OpcionSeleccion[];
-  /** Primera opción, vacía, que invita a elegir (por ejemplo, "Elige el departamento"). */
-  readonly indicacion: string;
+  /** Primera opción, vacía, que invita a elegir (por ejemplo, "Elige el departamento"). Sin ella, siempre hay algo elegido. */
+  readonly indicacion?: string;
   readonly ayuda?: string | undefined;
   /** Mensaje de error ya validado; si existe, el campo queda marcado como inválido. */
   readonly error?: string | undefined;
@@ -57,7 +57,7 @@ export function CampoSeleccion({
           className={cn(clasesControl(Boolean(error)), 'appearance-none truncate pr-10 pl-3.5')}
           {...resto}
         >
-          <option value="">{indicacion}</option>
+          {indicacion === undefined ? null : <option value="">{indicacion}</option>}
           {opciones.map((opcion) => (
             <option key={opcion.valor} value={opcion.valor}>
               {opcion.texto}
