@@ -19,12 +19,14 @@ function EnlaceMenu({
   texto,
   icono,
   soloLectura = false,
+  pideContrasena = false,
   alNavegar,
 }: {
   readonly ruta: string;
   readonly texto: string;
   readonly icono: NombreIcono;
   readonly soloLectura?: boolean;
+  readonly pideContrasena?: boolean;
   readonly alNavegar: (() => void) | undefined;
 }) {
   return (
@@ -36,7 +38,14 @@ function EnlaceMenu({
     >
       <Icono nombre={icono} />
       <span className="min-w-0 flex-1">{texto}</span>
-      {soloLectura ? <InsigniaEstado tono="neutro">Solo lectura</InsigniaEstado> : null}
+      {pideContrasena ? (
+        <span title="Pide tu contraseña" className="shrink-0 text-texto-suave">
+          <Icono nombre="candado" />
+          <span className="sr-only">, pide tu contraseña</span>
+        </span>
+      ) : soloLectura ? (
+        <InsigniaEstado tono="neutro">Solo lectura</InsigniaEstado>
+      ) : null}
     </Link>
   );
 }

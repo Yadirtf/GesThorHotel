@@ -19,8 +19,8 @@ export interface PropiedadesMenuCuenta {
 }
 
 /**
- * Quién tiene la sesión y «Salir», o el enlace para entrar. Mientras se comprueba la sesión deja el hueco
- * reservado para que el encabezado no salte.
+ * Quién tiene la sesión y «Salir» (o «Cambiar de persona»), o el enlace para entrar. Mientras se comprueba
+ * la sesión deja el hueco reservado para que el encabezado no salte.
  */
 export function MenuCuenta({
   salida,
@@ -37,12 +37,12 @@ export function MenuCuenta({
     <div
       className={cn(
         'flex items-center gap-3 [&>button]:shrink-0',
-        enHoja && 'min-w-0 justify-between',
+        enHoja && 'min-w-0 flex-wrap justify-between',
       )}
     >
       {enlaceCuenta(sesion.perfil)}
       <Boton variante="secundario" aria-disabled={salida.saliendo} onClick={salida.alTocar}>
-        {salida.saliendo ? 'Saliendo…' : 'Salir'}
+        {salida.saliendo ? 'Saliendo…' : salida.boton}
       </Boton>
     </div>
   );
@@ -54,10 +54,10 @@ export function MenuCuenta({
  */
 export function AvisoSalida({
   salida,
-  boton = 'Salir',
+  boton = salida.boton,
 }: {
   readonly salida: Salida;
-  /** Cómo se llama el botón que se tocó. */
+  /** Cómo se llama el botón que hay que volver a tocar. */
   readonly boton?: string;
 }) {
   return salida.fallo ? (

@@ -17,5 +17,6 @@ export const funcionalidad = definirFuncionalidad({
     grupo: 'sede',
     orden: 30,
     permiso: 'reservas.gestionar',
+    conPin: true,
   },
 });

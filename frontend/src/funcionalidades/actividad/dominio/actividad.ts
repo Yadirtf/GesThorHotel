@@ -58,6 +58,10 @@ export const TIPOS = [
   'identidad.codigos-recuperacion-regenerados',
   'identidad.dispositivo-inscrito',
   'identidad.dispositivo-revocado',
+  'identidad.pin-definido',
+  'identidad.pin-quitado',
+  'identidad.pin-bloqueado',
+  'identidad.pin-agotado',
   'otro',
 ] as const;
 export type Tipo = (typeof TIPOS)[number];

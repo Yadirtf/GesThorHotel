@@ -7,6 +7,7 @@ import type { Pestanas } from '../aplicacion/puertos/pestanas';
 import type {
   CodigoVerificacion,
   CredencialesEntrada,
+  DispositivoCompartido,
   ErrorSesion,
   PasoPendiente,
   Perfil,
@@ -55,6 +56,13 @@ export interface ValorSesion {
   ) => Promise<
     Resultado<{ readonly tipo: 'abierta'; readonly perfil: Perfil } | PasoPendiente, ErrorSesion>
   >;
+  readonly pareceCompartido: () => boolean;
+  readonly personas: () => Promise<Resultado<DispositivoCompartido | null, ErrorSesion>>;
+  /** Cambia de persona con su PIN en un dispositivo compartido (#66). */
+  readonly entrarConPin: (
+    miembroId: string,
+    pin: string,
+  ) => Promise<Resultado<Perfil, ErrorSesion>>;
   readonly verificarCodigo: (
     desafio: string,
     codigo: CodigoVerificacion,

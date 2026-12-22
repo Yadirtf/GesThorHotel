@@ -144,14 +144,25 @@ describe('disponibilidad: forma de la consulta', () => {
     expect((await llamar('GET', bien)).json).toEqual(antes.json);
   });
 
-  it('miles de parámetros, porcentajes rotos o una consulta de 60 KB: 4xx sin fuga', async () => {
+  it('miles de parámetros o porcentajes rotos: 4xx sin fuga', async () => {
     const llamar = await como('recepcion');
     const muchos = Array.from({ length: 1500 }, (_, i) => `p${i}=1`).join('&');
-    for (const cola of [muchos, '%', '%ZZ=1', 'entrada=%E0%A4%A', '%C0%AE=1', 'a'.repeat(60_000)]) {
+    for (const cola of [muchos, '%', '%ZZ=1', 'entrada=%E0%A4%A', '%C0%AE=1']) {
       const r = await llamar('GET', `${bien}&${cola}`);
       expect([400, 414, 431], `${cola.slice(0, 40)} → ${r.estado}`).toContain(r.estado);
       expect(r.texto).not.toMatch(FUGA);
     }
+  });
+
+  it('una consulta de 60 KB se rechaza y la API sigue en pie', async () => {
+    const llamar = await como('recepcion');
+    // Node responde 431 y corta sin leer el resto: a veces el corte llega antes que la respuesta.
+    const rechazo = await llamar('GET', `${bien}&${'a'.repeat(60_000)}`).then(
+      (r) => r.estado,
+      (causa: NodeJS.ErrnoException) => causa.code,
+    );
+    expect([431, 'ECONNRESET']).toContain(rechazo);
+    expect((await llamar('GET', bien)).estado).toBe(200);
   });
 
   it('un 400 no repite lo que se envió ni ejecuta HTML', async () => {

@@ -11,6 +11,7 @@ import {
   esquemaSinCuerpo,
   RUTAS_SESION,
 } from './esquemas-sesion';
+import { crearPinHttp } from './pin-http';
 import { crearSegundoFactorHttp, type GuardarToken } from './segundo-factor-http';
 import { traducirErrorSesion } from './traducir-error-sesion';
 
@@ -34,10 +35,8 @@ export function crearServicioSesionHttp(
         esquemaRespuestaInicio,
         CON_COOKIE,
       );
-      if (!r.ok) {
-        token.guardar(null);
-        return fallo(traducirErrorSesion(r.error));
-      }
+      // Un rechazo no toca la sesión que hubiera: con PIN abierto, equivocarse de contraseña no saca a nadie (#66).
+      if (!r.ok) return fallo(traducirErrorSesion(r.error));
       const v = r.valor;
       if (v.estado === 'abierta') {
         const abierta = guardar(exito(v));
@@ -51,6 +50,7 @@ export function crearServicioSesionHttp(
           : { tipo: 'inscribir', desafio: v.desafio, secreto: v.secreto, uri: v.uri };
       return exito(paso);
     },
+    ...crearPinHttp(cliente, guardar),
     ...crearSegundoFactorHttp(cliente, guardar),
     async renovar() {
       const r = guardar(

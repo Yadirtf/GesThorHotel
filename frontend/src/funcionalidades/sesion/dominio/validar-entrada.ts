@@ -2,7 +2,7 @@ import { exito, fallo, type Resultado } from '@gesthor/dominio';
 
 import type { CredencialesEntrada } from './sesion';
 
-export type CampoEntrada = keyof CredencialesEntrada;
+export type CampoEntrada = 'identificador' | 'contrasena';
 export type ErroresEntrada = Partial<Record<CampoEntrada, string>>;
 export const CAMPOS_ENTRADA: readonly CampoEntrada[] = ['identificador', 'contrasena'];
 

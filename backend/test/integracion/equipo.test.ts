@@ -9,7 +9,7 @@ import { AccesosPg } from '../../src/modulos/empresas/infraestructura/accesos-pg
 import { RepositorioEquipoPg } from '../../src/modulos/empresas/infraestructura/repositorio-equipo-pg';
 import { DirectorioCuentasPg } from '../../src/modulos/identidad/infraestructura/directorio-cuentas-pg';
 import { armarSesionesPg } from './apoyo-sesiones';
-import { sembrarMiembro } from './rls/semillas';
+import { CON_CONTRASENA, sembrarMiembro } from './rls/semillas';
 
 /** Equipo y accesos reales (#61, ADR-0013): roles por sede, dueños y baja, con RLS y gesthor_app. */
 const s = armarSesionesPg();
@@ -30,7 +30,11 @@ const miembroDe = async (cuentaId: string) =>
     ])
   ).rows[0]!.id;
 const solicitanteDueno = async () => {
-  const r = await resolver.ejecutar(hotel, hotel.sedeId, 'equipo.gestionar');
+  const r = await resolver.ejecutar(
+    { ...hotel, ...CON_CONTRASENA },
+    hotel.sedeId,
+    'equipo.gestionar',
+  );
   if (!r.ok) throw new Error(r.error.codigo);
   return { ...hotel, acceso: r.valor };
 };
@@ -84,7 +88,7 @@ describe('accesos y equipo en PostgreSQL', () => {
     const otro = await s.registrarCuenta();
     expect(await accesos.leer({ cuentaId: hotel.cuentaId, empresaId: otro.empresaId })).toBeNull();
     const r = await resolver.ejecutar(
-      { cuentaId: otro.cuentaId, empresaId: otro.empresaId },
+      { cuentaId: otro.cuentaId, empresaId: otro.empresaId, ...CON_CONTRASENA },
       hotel.sedeId,
       'equipo.ver',
     );
@@ -105,7 +109,7 @@ describe('accesos y equipo en PostgreSQL', () => {
     const cambiar = new CambiarEquipo(equipo);
     const dueno = await solicitanteDueno();
     const r2 = await resolver.ejecutar(
-      { cuentaId: luisa, empresaId: hotel.empresaId },
+      { cuentaId: luisa, empresaId: hotel.empresaId, ...CON_CONTRASENA },
       hotel.sedeId,
       'equipo.gestionar',
     );

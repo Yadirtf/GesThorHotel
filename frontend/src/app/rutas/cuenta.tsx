@@ -2,9 +2,11 @@ import { createFileRoute, Navigate } from '@tanstack/react-router';
 
 import { EsqueletoTexto } from '@/compartido/ui/esqueleto';
 import { Pagina } from '@/compartido/ui/pagina';
-import { useSesion } from '@/funcionalidades/sesion';
+import { SeccionPin } from '@/funcionalidades/pin';
+import { ConContrasena, useSesion } from '@/funcionalidades/sesion';
 import { PaginaCuenta } from '@/funcionalidades/verificacion';
 
+import { VolverAInicio } from '../componentes/volver-a-inicio';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 
 const AVISO_SALIR =
@@ -19,7 +21,11 @@ function RutaCuenta() {
   return (
     <Pagina ancho="angosta">
       {sesion.estado === 'activa' ? (
-        <PaginaCuenta alPendiente={setPendiente} />
+        <ConContrasena volver={<VolverAInicio />}>
+          <PaginaCuenta alPendiente={setPendiente}>
+            <SeccionPin />
+          </PaginaCuenta>
+        </ConContrasena>
       ) : (
         <EsqueletoTexto lineas={4} />
       )}

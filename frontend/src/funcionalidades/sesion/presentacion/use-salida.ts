@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useSesion } from './contexto-sesion';
 
 export interface Salida {
+  /** Cómo se llama el botón: en un dispositivo compartido alguien más sigue el turno (#66). */
+  readonly boton: 'Salir' | 'Cambiar de persona';
   readonly saliendo: boolean;
   /** El servidor no cerró la sesión: hay que decirlo, porque sigue abierta para el siguiente. */
   readonly fallo: boolean;
@@ -20,7 +22,7 @@ export interface OpcionesSalida {
 
 /** Cerrar la sesión. Vive en la barra y no en el botón: la hoja del celular puede cerrarse antes de la respuesta. */
 export function useSalida({ antes, alSalir }: OpcionesSalida): Salida {
-  const { salir } = useSesion();
+  const { sesion, salir } = useSesion();
   const [saliendo, setSaliendo] = useState(false);
   const [fallo, setFallo] = useState(false);
   const alTocar = () => {
@@ -36,5 +38,6 @@ export function useSalida({ antes, alSalir }: OpcionesSalida): Salida {
   const olvidar = () => {
     setFallo(false);
   };
-  return { saliendo, fallo, alTocar, olvidar };
+  const compartido = sesion.estado === 'activa' && sesion.perfil.dispositivo !== null;
+  return { boton: compartido ? 'Cambiar de persona' : 'Salir', saliendo, fallo, alTocar, olvidar };
 }

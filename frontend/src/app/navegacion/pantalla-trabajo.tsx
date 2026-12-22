@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 
 import { Pagina } from '@/compartido/ui/pagina';
 import { ConAcceso, type AccesoListo } from '@/funcionalidades/acceso';
+import { ConContrasena } from '@/funcionalidades/sesion';
 
+import { VolverAInicio } from '../componentes/volver-a-inicio';
 import { entradasRegistradas } from '../menu/entradas-registradas';
-import { PuertaModulo } from './puerta-modulo';
+import { entradaDe, PuertaModulo } from './puerta-modulo';
 import type { Destino } from './volver';
 
 export interface PropiedadesPantallaTrabajo {
@@ -19,7 +21,8 @@ export interface PropiedadesPantallaTrabajo {
 
 /**
  * Marco de toda pantalla de trabajo: sin sesión lleva a entrar; con varias sedes y ninguna elegida, a elegir y
- * de vuelta aquí; si su módulo está apagado, lo explica. La pantalla recibe ya su sede y sus permisos.
+ * de vuelta aquí; si su módulo está apagado, lo explica; si se entró con PIN y la pantalla no lo admite, pide la
+ * contraseña (#66). La pantalla recibe ya su sede y sus permisos.
  */
 export function PantallaTrabajo({
   volver,
@@ -29,21 +32,26 @@ export function PantallaTrabajo({
 }: PropiedadesPantallaTrabajo) {
   return (
     <Pagina ancho={ancho}>
-      <ConAcceso
-        sinSesion={<Navigate to="/entrar" replace />}
-        elegirSede={<Navigate to="/sede" search={{ volver }} replace />}
+      <ConContrasena
+        volver={<VolverAInicio />}
+        exigir={entradaDe(entradasRegistradas, volver)?.conPin !== true}
       >
-        {(acceso) => (
-          <PuertaModulo
-            entradas={entradasRegistradas}
-            ruta={volver}
-            acceso={acceso}
-            escribe={escribe}
-          >
-            {children(acceso)}
-          </PuertaModulo>
-        )}
-      </ConAcceso>
+        <ConAcceso
+          sinSesion={<Navigate to="/entrar" replace />}
+          elegirSede={<Navigate to="/sede" search={{ volver }} replace />}
+        >
+          {(acceso) => (
+            <PuertaModulo
+              entradas={entradasRegistradas}
+              ruta={volver}
+              acceso={acceso}
+              escribe={escribe}
+            >
+              {children(acceso)}
+            </PuertaModulo>
+          )}
+        </ConAcceso>
+      </ConContrasena>
     </Pagina>
   );
 }

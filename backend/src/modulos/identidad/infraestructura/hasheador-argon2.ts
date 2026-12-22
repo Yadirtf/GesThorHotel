@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Algorithm, hash, verify } from '@node-rs/argon2';
 import type { Semaforo } from '../../../compartido/infraestructura/concurrencia/semaforo';
-import type { Hasheador } from '../aplicacion/puertos/hasheador';
+import type { Comparar, Hasheador } from '../aplicacion/puertos/hasheador';
 
 /** Parámetros mínimos de OWASP para Argon2id (ADR-0012): 19 MiB, 2 iteraciones, paralelismo 1. */
 export const PARAMETROS_ARGON2 = {
@@ -16,6 +16,10 @@ export const PARAMETROS_ARGON2 = {
  * por defecto. Hasta 32 esperan turno, como mucho 2 s; con un cálculo de ~50 ms eso drena de sobra.
  */
 export const LIMITES_ARGON2 = { maximo: 4, enEspera: 32, esperaMs: 2_000 } as const;
+
+/** Un hash mal formado no lanza: no coincide. */
+const comparar = (hashGuardado: string, secreto: string) =>
+  verify(hashGuardado, secreto).catch(() => false);
 
 /**
  * Cada cálculo reserva 19 MiB y ocupa un hilo del pool de libuv. El semáforo limita cuántos corren a la vez
@@ -37,12 +41,25 @@ export class HasheadorArgon2 implements Hasheador {
   }
 
   verificar(hashGuardado: string, contrasena: string): Promise<boolean> {
-    return this.semaforo.ejecutar(() => verify(hashGuardado, contrasena).catch(() => false));
+    return this.semaforo.ejecutar(() => comparar(hashGuardado, contrasena));
+  }
+
+  async conCupo<T>(trabajo: (comparar: Comparar) => Promise<T>): Promise<T> {
+    const ficticio = await this.hashFicticio();
+    return this.semaforo.ejecutar(() =>
+      trabajo(async (hashGuardado, secreto) => {
+        const coincide = await comparar(hashGuardado ?? ficticio, secreto);
+        return hashGuardado !== null && coincide;
+      }),
+    );
   }
 
   async compararSinCuenta(contrasena: string): Promise<void> {
-    // El ficticio se calcula fuera del semáforo una sola vez por proceso; la comparación sí entra.
-    this.ficticio ??= hash(randomBytes(32).toString('base64url'), PARAMETROS_ARGON2);
-    await this.verificar(await this.ficticio, contrasena);
+    await this.verificar(await this.hashFicticio(), contrasena);
+  }
+
+  /** Se calcula fuera del semáforo, una sola vez por proceso; las comparaciones sí entran. */
+  private hashFicticio(): Promise<string> {
+    return (this.ficticio ??= hash(randomBytes(32).toString('base64url'), PARAMETROS_ARGON2));
   }
 }

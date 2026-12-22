@@ -85,6 +85,9 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
         .sort(),
     ).toEqual([
       // Gestionar la verificación propia (#176): lo que cambia algo pide contraseña y código otra vez.
+      'cuenta/pin#definir',
+      'cuenta/pin#estado',
+      'cuenta/pin#quitar',
       'cuenta/segundo-factor#confirmarCambio',
       'cuenta/segundo-factor#estado',
       'cuenta/segundo-factor#iniciarCambio',
@@ -106,6 +109,9 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
       'sesion#cerrarSesion',
       'sesion#entrar',
       'sesion#renovarSesion',
+      // Cambiar de persona (#66): las protege la cookie del dispositivo compartido.
+      'sesion/pin#conPin',
+      'sesion/pin#personas',
       // Segundo paso de entrar (#62): las protege el desafío de un solo uso.
       'sesion/segundo-factor#activarApp',
       'sesion/segundo-factor#verificarCodigo',

@@ -9,7 +9,7 @@ import { AccesosPg } from '../../src/modulos/empresas/infraestructura/accesos-pg
 import { RepositorioEquipoPg } from '../../src/modulos/empresas/infraestructura/repositorio-equipo-pg';
 import { RepositorioSedesPg } from '../../src/modulos/empresas/infraestructura/repositorio-sedes-pg';
 import { armarSesionesPg } from './apoyo-sesiones';
-import { sembrarMiembro } from './rls/semillas';
+import { CON_CONTRASENA, sembrarMiembro } from './rls/semillas';
 
 /** Sedes reales (#63): gesthor_app con RLS, bloqueo de la empresa y acceso que ignora las inactivas. */
 const s = armarSesionesPg();
@@ -22,7 +22,7 @@ const PLAYA = '7a000000-0000-4000-8000-000000000001';
 
 let hotel = { empresaId: '', sedeId: '', cuentaId: '' };
 const solicitante = async (h = hotel) => {
-  const r = await resolver.ejecutar(h, h.sedeId, 'sedes.gestionar');
+  const r = await resolver.ejecutar({ ...h, ...CON_CONTRASENA }, h.sedeId, 'sedes.gestionar');
   if (!r.ok) throw new Error(r.error.codigo);
   return { ...h, acceso: r.valor };
 };
@@ -66,7 +66,11 @@ describe('sedes en PostgreSQL', () => {
       [rosa],
     );
     const equipo = new CambiarEquipo(new RepositorioEquipoPg(ejecutor));
-    const duenoEquipo = await resolver.ejecutar(hotel, hotel.sedeId, 'equipo.gestionar');
+    const duenoEquipo = await resolver.ejecutar(
+      { ...hotel, ...CON_CONTRASENA },
+      hotel.sedeId,
+      'equipo.gestionar',
+    );
     if (!duenoEquipo.ok) throw new Error('sin acceso');
     await equipo.cambiarRoles({ ...hotel, acceso: duenoEquipo.valor }, rows[0]!.id, [
       { sedeId: PLAYA, rol: 'recepcion' },

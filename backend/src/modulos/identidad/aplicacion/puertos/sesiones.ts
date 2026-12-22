@@ -33,6 +33,8 @@ export type ResultadoRotacion =
 export interface SesionEnCurso {
   /** Nombre del dispositivo compartido en el que está abierta; null si no es compartido. */
   readonly dispositivo: string | null;
+  /** La sede de ese dispositivo; null si no es compartido o lo marcó otra empresa. Una sesión de PIN solo vale ahí. */
+  readonly sedeDispositivo: string | null;
 }
 
 /** Sesiones en la base (plataforma.sesiones, solo por funciones de gesthor_identidad). */

@@ -8,6 +8,7 @@ import {
 } from '../../../src/modulos/identidad/presentacion/errores-gestion-http';
 
 const sesion = { cuentaId: 'c', empresaId: 'e', sesionId: 's' };
+const enRecepcion = { ...sesion, dispositivo: 'Recepción', sedeDispositivo: 'x' };
 const respuesta = () => {
   const cabeceras = new Map<string, string>();
   const r = { setHeader: (k: string, v: string) => cabeceras.set(k, v) } as unknown as Response;
@@ -16,10 +17,10 @@ const respuesta = () => {
 
 describe('respuestas HTTP de gestionar la verificación (#176)', () => {
   it('una sesión de PIN no puede ni intentarlo (403), una con contraseña sí', () => {
-    expect(() => ctxConContrasena({ ...sesion, metodo: 'pin', dispositivo: 'Recepción' })).toThrow(
+    expect(() => ctxConContrasena({ ...enRecepcion, metodo: 'pin' })).toThrow(
       expect.objectContaining({ status: 403 }) as Error,
     );
-    expect(ctxConContrasena({ ...sesion, metodo: 'otp', dispositivo: null })).toEqual(sesion);
+    expect(ctxConContrasena({ ...enRecepcion, metodo: 'otp' })).toEqual(sesion);
   });
 
   it('Retry-After solo cuando hay que esperar; nunca 401', () => {

@@ -9,6 +9,7 @@ import type { ErrorSesion, PasoPendiente, Perfil } from '../dominio/sesion';
 import { AvisoEntrada, enfocarPorNombre } from './aviso-entrada';
 import { AvisoSesionTerminada } from './aviso-sesion-terminada';
 import { useSesion } from './contexto-sesion';
+import { avisoDeLaMisma } from './textos-sesion';
 import { RetoEntrada } from './reto-entrada';
 import { useFormularioEntrar } from './use-formulario-entrar';
 
@@ -17,6 +18,8 @@ export interface PropiedadesFormularioEntrar {
   readonly alEntrar: (perfil: Perfil) => void;
   /** La cuenta debe dar el código (#62): la página pasa al paso siguiente. */
   readonly alPedirCodigo: (paso: PasoPendiente, identificador: string) => void;
+  /** Ya se sabe quién es (entró con PIN): solo falta su contraseña, y sigue en el mismo hotel (#66). */
+  readonly fijo?: { readonly empresaId: string };
 }
 
 /** Correo o usuario y contraseña. Pensado para el celular de recepción: dos campos y un botón. */
@@ -24,12 +27,14 @@ export function FormularioEntrar({
   identificadorInicial,
   alEntrar,
   alPedirCodigo,
+  fijo,
 }: PropiedadesFormularioEntrar) {
   const { sesion } = useSesion();
   const { formulario, enlazar, enviar, mutacion, reto } = useFormularioEntrar(
     identificadorInicial,
     alEntrar,
     alPedirCodigo,
+    fijo?.empresaId,
   );
   const error = mutacion.data && !mutacion.data.ok ? mutacion.data.error : null;
   // Si fue la contraseña, el foco va a ella (ya borrada) para reescribirla.
@@ -42,26 +47,27 @@ export function FormularioEntrar({
   return (
     <>
       {error ? (
-        <AvisoEntrada key={mutacion.submittedAt} error={error} enfocarCampo={enfocarCampo} />
+        <AvisoEntrada
+          key={mutacion.submittedAt}
+          error={error}
+          enfocarCampo={enfocarCampo}
+          textos={fijo && avisoDeLaMisma(error)}
+        />
       ) : (
         <AvisoSesionTerminada sesion={sesion} />
       )}
       <Tarjeta aria-label="Entrar">
         <form ref={formulario} noValidate onSubmit={enviar} className="space-y-5">
-          <Campo
-            etiqueta="Correo o usuario"
-            type="text"
-            autoComplete="username"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            autoFocus={identificadorInicial === ''}
-            aria-required
-            {...enlazar('identificador')}
-          />
+          {fijo ? null : (
+            <CampoIdentificador
+              enfocar={identificadorInicial === ''}
+              enlace={enlazar('identificador')}
+            />
+          )}
           <CampoContrasena
             etiqueta="Contraseña"
-            autoComplete="current-password"
+            // Tras un PIN, el navegador compartido no debe ofrecer la contraseña guardada: la puerta no serviría.
+            autoComplete={fijo ? 'off' : 'current-password'}
             autoFocus={identificadorInicial !== ''}
             aria-required
             {...enlazar('contrasena')}
@@ -72,10 +78,38 @@ export function FormularioEntrar({
             className="w-full"
             cargando={mutacion.isPending || reto.reto.esperando}
           >
-            {mutacion.isPending ? 'Entrando…' : reto.reto.esperando ? 'Verificando…' : 'Entrar'}
+            {textoBoton(mutacion.isPending, reto.reto.esperando, fijo !== undefined)}
           </Boton>
         </form>
       </Tarjeta>
     </>
+  );
+}
+
+function textoBoton(entrando: boolean, verificando: boolean, fijo: boolean): string {
+  if (entrando) return 'Entrando…';
+  if (verificando) return 'Verificando…';
+  return fijo ? 'Continuar' : 'Entrar';
+}
+
+function CampoIdentificador({
+  enfocar,
+  enlace,
+}: {
+  readonly enfocar: boolean;
+  readonly enlace: ReturnType<ReturnType<typeof useFormularioEntrar>['enlazar']>;
+}) {
+  return (
+    <Campo
+      etiqueta="Correo o usuario"
+      type="text"
+      autoComplete="username"
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      autoFocus={enfocar}
+      aria-required
+      {...enlace}
+    />
   );
 }

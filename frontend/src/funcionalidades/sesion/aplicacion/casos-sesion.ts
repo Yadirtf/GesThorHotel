@@ -3,6 +3,7 @@ import { exito, fallo, type Resultado } from '@gesthor/dominio';
 import type {
   CodigoVerificacion,
   CredencialesEntrada,
+  DispositivoCompartido,
   ErrorSesion,
   PasoPendiente,
   Perfil,
@@ -22,6 +23,15 @@ export interface CasosSesion {
   readonly entrar: (
     credenciales: CredencialesEntrada,
   ) => Promise<Resultado<ResultadoEntrada, ErrorSesion>>;
+  /** Si alguna vez hubo aquí una sesión de dispositivo compartido: solo entonces vale la pena preguntar por las personas. */
+  readonly pareceCompartido: () => boolean;
+  /** Quiénes entran con PIN; null si no es compartido. */
+  readonly personas: () => Promise<Resultado<DispositivoCompartido | null, ErrorSesion>>;
+  /** Cambia de persona en un dispositivo compartido (#66). */
+  readonly entrarConPin: (
+    miembroId: string,
+    pin: string,
+  ) => Promise<Resultado<SesionActiva, ErrorSesion>>;
   /** Segundo paso con el código de la app o uno de recuperación. */
   readonly verificarCodigo: (
     desafio: string,
@@ -54,21 +64,7 @@ export function crearCasosSesion(
   pestanas: Pestanas,
   esperar: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
 ): CasosSesion {
-  /**
-   * Si otra pestaña acaba de renovar, su cookie nueva ya está en el navegador: basta reintentar. Si aun así la
-   * cookie sigue vieja, alguien más rotó este refresh (quizá uno robado): pasada la gracia, el servidor lo
-   * reconoce como reuso y revoca toda la sesión, también la del ladrón.
-   */
-  const renovar = async () => {
-    const primero = await servicio.renovar();
-    if (primero.ok || primero.error.tipo !== 'reintentar') return primero;
-    await esperar(ESPERA_OTRA_PESTANA_MS);
-    const segundo = await servicio.renovar();
-    if (segundo.ok || segundo.error.tipo !== 'reintentar') return segundo;
-    await esperar(FIN_DE_GRACIA_MS);
-    return servicio.renovar();
-  };
-
+  const renovar = crearRenovar(servicio, esperar);
   const { cerrar, abandonar, olvidada } = crearCierre(servicio, pestanas);
 
   /** Con la sesión ya abierta, trae quién es y conserva lo demás que dijo la API. */
@@ -82,18 +78,30 @@ export function crearCasosSesion(
     return perfil.ok ? exito({ ...abierta.valor, perfil: perfil.valor }) : fallo(perfil.error);
   };
 
+  /** Alguien acaba de entrar: las demás pestañas sueltan lo de quien estaba antes, que la API ya cerró. */
+  const abrir: typeof conPerfil = (abierta) => {
+    if (abierta.ok) pestanas.avisarCierre();
+    return conPerfil(abierta);
+  };
+
   return {
     async entrar(credenciales) {
       const paso = await servicio.entrar(credenciales);
       if (!paso.ok) return paso;
       if (paso.valor.tipo !== 'abierta') return exito(paso.valor);
-      const sesion = await conPerfil(exito({ venceEn: paso.valor.venceEn }));
+      const sesion = await abrir(exito({ venceEn: paso.valor.venceEn }));
       return sesion.ok ? exito({ tipo: 'abierta', sesion: sesion.valor }) : sesion;
     },
+    pareceCompartido: () => pestanas.ultimoUso() !== null,
+    personas: () => servicio.personas(),
+    entrarConPin: async (miembroId, pin) => {
+      const vence = await servicio.entrarConPin(miembroId, pin);
+      return abrir(vence.ok ? exito({ venceEn: vence.valor }) : vence);
+    },
     verificarCodigo: async (desafio, codigo) =>
-      conPerfil(await servicio.verificarCodigo(desafio, codigo)),
+      abrir(await servicio.verificarCodigo(desafio, codigo)),
     activarSegundoFactor: async (desafio, codigo) =>
-      conPerfil(await servicio.activarSegundoFactor(desafio, codigo)),
+      abrir(await servicio.activarSegundoFactor(desafio, codigo)),
     recuperar: async () => {
       if (pestanas.cierrePendiente()) {
         await cerrar();
@@ -113,8 +121,26 @@ export function crearCasosSesion(
     },
     perfil: () => servicio.perfil(),
     abandonar,
-    olvidar: () => {
-      servicio.olvidar();
-    },
+    olvidar: servicio.olvidar,
+  };
+}
+
+/**
+ * Si otra pestaña acaba de renovar, su cookie nueva ya está en el navegador: basta reintentar. Si aun así la
+ * cookie sigue vieja, alguien más rotó este refresh (quizá uno robado): pasada la gracia, el servidor lo
+ * reconoce como reuso y revoca toda la sesión, también la del ladrón.
+ */
+function crearRenovar(
+  servicio: ServicioSesion,
+  esperar: (ms: number) => Promise<void>,
+): ServicioSesion['renovar'] {
+  return async () => {
+    const primero = await servicio.renovar();
+    if (primero.ok || primero.error.tipo !== 'reintentar') return primero;
+    await esperar(ESPERA_OTRA_PESTANA_MS);
+    const segundo = await servicio.renovar();
+    if (segundo.ok || segundo.error.tipo !== 'reintentar') return segundo;
+    await esperar(FIN_DE_GRACIA_MS);
+    return servicio.renovar();
   };
 }

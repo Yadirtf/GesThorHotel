@@ -14,6 +14,7 @@ import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esque
 import { ExcepcionPublica } from '../../../compartido/presentacion/filtros/excepcion-publica';
 import {
   AccesoActual,
+  PermitidoConPin,
   Requiere,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
@@ -39,6 +40,7 @@ export class PoliticasController {
   constructor(@Inject(GestionarPoliticas) private readonly politicas: GestionarPoliticas) {}
 
   @Get()
+  @PermitidoConPin()
   @Requiere('reservas.gestionar')
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({

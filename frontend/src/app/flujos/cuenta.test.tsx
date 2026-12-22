@@ -17,6 +17,7 @@ const ESTADO = {
 
 const API = {
   ...CON_SESION,
+  'GET /api/v1/cuenta/pin': () => exito({ activo: false, disponible: false }),
   'GET /api/v1/cuenta/segundo-factor': () => exito(ESTADO),
   'POST /api/v1/cuenta/segundo-factor/codigos': (cuerpo: unknown) =>
     (cuerpo as { codigo?: string }).codigo === '111111'
@@ -102,6 +103,7 @@ describe('Tu cuenta (#176)', () => {
       ...API,
       'GET /api/v1/cuenta/segundo-factor': () =>
         error(409, 'cuenta.sin_verificacion', 'Tu cuenta no tiene la verificación'),
+      'GET /api/v1/cuenta/pin': () => exito({ activo: false, disponible: true }),
     });
     expect(await screen.findByText('No la usas')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();

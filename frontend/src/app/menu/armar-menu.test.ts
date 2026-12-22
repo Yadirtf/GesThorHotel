@@ -148,3 +148,16 @@ describe('entradas declaradas', () => {
     expect(validarMenu([LAVANDERIA, SERVICIOS])).toHaveLength(2);
   });
 });
+
+describe('Con la sesión abierta con PIN (#66)', () => {
+  const pideContrasena = (conPin: boolean) =>
+    armarMenu(entradasRegistradas, sede('recepcion'), conPin)
+      .filter((e) => e.pideContrasena)
+      .map((e) => e.texto);
+
+  it('marca lo que pedirá la contraseña y deja libre lo que recepción consulta a cada rato', () => {
+    expect(pideContrasena(true)).toContain('Huéspedes');
+    expect(pideContrasena(true)).not.toContain('Políticas');
+    expect(pideContrasena(false)).toEqual([]);
+  });
+});

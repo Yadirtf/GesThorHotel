@@ -11,6 +11,9 @@ const en = (ms: number) => new Date(T0.getTime() + ms);
 function casos(renovar: CasosSesion['renovar']): CasosSesion {
   return {
     entrar: vi.fn(),
+    pareceCompartido: vi.fn(),
+    personas: vi.fn(),
+    entrarConPin: vi.fn(),
     verificarCodigo: vi.fn(),
     activarSegundoFactor: vi.fn(),
     recuperar: vi.fn(),

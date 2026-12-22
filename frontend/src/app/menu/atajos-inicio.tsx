@@ -28,7 +28,7 @@ function Atajos({ sede }: { readonly sede: SedeAcceso }) {
         ¿Qué vas a hacer en {sede.nombre}?
       </h2>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {atajos.map(({ ruta, texto, icono }) => (
+        {atajos.map(({ ruta, texto, icono, pideContrasena }) => (
           <li key={ruta}>
             <Link
               to={ruta}
@@ -37,8 +37,18 @@ function Atajos({ sede }: { readonly sede: SedeAcceso }) {
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-superficie-alterna text-primario">
                 <Icono nombre={icono} className="size-5" />
               </span>
-              <span className="min-w-0 flex-1">{texto}</span>
-              <Icono nombre="flecha" className="text-texto-suave" />
+              <span className="min-w-0 flex-1">
+                {texto}
+                {pideContrasena ? (
+                  <span className="block text-sm font-normal text-texto-suave">
+                    Pide tu contraseña
+                  </span>
+                ) : null}
+              </span>
+              <Icono
+                nombre={pideContrasena ? 'candado' : 'flecha'}
+                className="shrink-0 text-texto-suave"
+              />
             </Link>
           </li>
         ))}

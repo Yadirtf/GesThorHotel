@@ -10,6 +10,7 @@ import { InvitacionesPg } from '../../src/modulos/empresas/infraestructura/invit
 import { PurgaInvitacionesPg } from '../../src/modulos/empresas/infraestructura/purga-invitaciones-pg';
 import { tokensInvitacion } from '../../src/modulos/empresas/infraestructura/tokens-invitacion';
 import type { armarSesionesPg } from './apoyo-sesiones';
+import { CON_CONTRASENA } from './rls/semillas';
 
 type Entorno = ReturnType<typeof armarSesionesPg>;
 export type Hotel = Awaited<ReturnType<Entorno['registrarCuenta']>>;
@@ -27,7 +28,11 @@ export function armarPurgaInvitaciones(s: Entorno) {
   const repositorio = new PurgaInvitacionesPg(identidad);
 
   const dueno = async (hotel: Hotel) => {
-    const r = await resolver.ejecutar(hotel, hotel.sedeId, 'equipo.gestionar');
+    const r = await resolver.ejecutar(
+      { ...hotel, ...CON_CONTRASENA },
+      hotel.sedeId,
+      'equipo.gestionar',
+    );
     if (!r.ok) throw new Error(r.error.codigo);
     return { cuentaId: hotel.cuentaId, empresaId: hotel.empresaId, acceso: r.valor };
   };

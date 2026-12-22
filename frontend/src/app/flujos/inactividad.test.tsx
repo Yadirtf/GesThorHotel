@@ -24,6 +24,12 @@ const usar = () => {
 };
 const aviso = () => screen.queryByRole('dialog', { name: '¿Sigues ahí?' });
 
+/** El del aviso: el encabezado, detrás, tiene otro igual. */
+const tocarCambiarDePersona = () => {
+  const dialogo = screen.getByRole('dialog', { name: '¿Sigues ahí?' });
+  fireEvent.click(within(dialogo).getByRole('button', { name: 'Cambiar de persona' }));
+};
+
 /** Abre la app y espera su pantalla: las rutas se cargan aparte, y eso no lo adelanta el reloj falso. */
 async function abrir(ruta: string, manejadores: Manejadores) {
   const app = renderizarApp(ruta, manejadores);
@@ -133,7 +139,7 @@ describe('Cierre por falta de uso en un dispositivo compartido', () => {
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const { de, enrutador } = await conCambiosSinGuardar();
     await pasar(14 * MINUTO + 1000);
-    fireEvent.click(screen.getByRole('button', { name: 'Cambiar de persona' }));
+    tocarCambiarDePersona();
     await pasar(1000);
     expect(de(CERRAR)).toHaveLength(1);
     expect(enrutador.state.location.pathname).toBe('/entrar');
@@ -177,7 +183,7 @@ describe('Cierre por falta de uso en un dispositivo compartido', () => {
   it('si «Cambiar de persona» falla, nombra ese botón y no lo repite en el aviso siguiente', async () => {
     await abrir('/', compartido('Recepción', { [CERRAR]: () => error(500) }));
     await pasar(14 * MINUTO + 1000);
-    fireEvent.click(screen.getByRole('button', { name: 'Cambiar de persona' }));
+    tocarCambiarDePersona();
     await pasar(100);
     expect(screen.getByText(/vuelve a tocar «Cambiar de persona»/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Seguir trabajando' }));

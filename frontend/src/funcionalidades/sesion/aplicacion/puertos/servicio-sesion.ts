@@ -3,6 +3,7 @@ import type { Resultado } from '@gesthor/dominio';
 import type {
   CodigoVerificacion,
   CredencialesEntrada,
+  DispositivoCompartido,
   ErrorSesion,
   PasoEntrada,
   Perfil,
@@ -26,6 +27,9 @@ export interface ServicioSesion {
   readonly entrar: (
     credenciales: CredencialesEntrada,
   ) => Promise<Resultado<PasoEntrada, ErrorSesion>>;
+  /** Quiénes entran con PIN aquí; null si este navegador no es un dispositivo compartido. */
+  readonly personas: () => Promise<Resultado<DispositivoCompartido | null, ErrorSesion>>;
+  readonly entrarConPin: (miembroId: string, pin: string) => Promise<Resultado<Date, ErrorSesion>>;
   readonly verificarCodigo: (
     desafio: string,
     codigo: CodigoVerificacion,

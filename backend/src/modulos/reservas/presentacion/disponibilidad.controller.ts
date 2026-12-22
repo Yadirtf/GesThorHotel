@@ -5,6 +5,7 @@ import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/err
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
 import {
   AccesoActual,
+  PermitidoConPin,
   Requiere,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
@@ -33,6 +34,7 @@ export class DisponibilidadController {
   ) {}
 
   @Get()
+  @PermitidoConPin()
   @Header('Cache-Control', 'no-store')
   @ApiQuery({ name: 'entrada', type: String, description: 'Primera noche, AAAA-MM-DD' })
   @ApiQuery({ name: 'salida', type: String, description: 'Día de salida: esa noche no se ocupa' })

@@ -52,7 +52,9 @@ import { DispositivosController } from './presentacion/dispositivos.controller';
 import { InvitacionController } from './presentacion/invitacion.controller';
 import { GestionSegundoFactorController } from './presentacion/gestion-segundo-factor.controller';
 import { RestablecerSegundoFactorController } from './presentacion/restablecer-segundo-factor.controller';
+import { MiPinController } from './presentacion/mi-pin.controller';
 import { SegundoFactorController } from './presentacion/segundo-factor.controller';
+import { SesionPinController } from './presentacion/sesion-pin.controller';
 import { SesionController } from './presentacion/sesion.controller';
 
 const secretos = new SecretosNode();
@@ -68,6 +70,8 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
     RestablecerSegundoFactorController,
     InvitacionController,
     DispositivosController,
+    SesionPinController,
+    MiPinController,
   ],
   providers: [
     // Una instancia por proceso: su semáforo limita los cálculos de Argon2 de toda la API (#153).

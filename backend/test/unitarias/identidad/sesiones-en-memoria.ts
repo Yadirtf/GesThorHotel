@@ -2,9 +2,9 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { exito, fallo } from '@gesthor/dominio';
 import type { DependenciasInicio } from '../../../src/modulos/identidad/aplicacion/iniciar-sesion';
 import type { Credencial } from '../../../src/modulos/identidad/aplicacion/puertos/credenciales';
+import { hasheadorFalso } from './hasheador-falso';
 import { topesEnMemoria, verificadorFalso } from './topes-en-memoria';
 import type { RepositorioFrenos } from '../../../src/modulos/identidad/aplicacion/puertos/frenos';
-import type { Hasheador } from '../../../src/modulos/identidad/aplicacion/puertos/hasheador';
 import type { RepositorioPerfil } from '../../../src/modulos/identidad/aplicacion/puertos/perfil';
 import type { RepositorioSesiones } from '../../../src/modulos/identidad/aplicacion/puertos/sesiones';
 import type { MetodoAcceso } from '../../../src/modulos/identidad/dominio/acceso';
@@ -38,20 +38,7 @@ export class RelojFalso {
   }
 }
 
-export const hasheadorFalso = (): Hasheador & { ficticios: number; lleno: boolean } => {
-  const h = {
-    ficticios: 0,
-    lleno: false,
-    saturado: () => h.lleno,
-    hashear: (c: string) => Promise.resolve(`h:${c}`),
-    verificar: (hash: string, c: string) => Promise.resolve(hash === `h:${c}`),
-    compararSinCuenta: () => {
-      h.ficticios += 1;
-      return Promise.resolve();
-    },
-  };
-  return h;
-};
+export { hasheadorFalso };
 
 export const frenosEnMemoria = (): RepositorioFrenos & { mapa: Map<string, EstadoFreno> } => {
   const mapa = new Map<string, EstadoFreno>();
@@ -135,7 +122,9 @@ export const sesionesEnMemoria = (
         (f) =>
           f.sid === r.sesionId && !f.revocada && empresas.get(f.cuentaId)?.includes(r.empresaId),
       );
-      return Promise.resolve(fila ? { dispositivo: fila.dispositivo } : null);
+      return Promise.resolve(
+        fila ? { dispositivo: fila.dispositivo, sedeDispositivo: null } : null,
+      );
     },
   };
   return { repositorio, filas, empresas };

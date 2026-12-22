@@ -11,6 +11,7 @@ import { tokensInvitacion } from '../../src/modulos/empresas/infraestructura/tok
 import { AceptarInvitacion } from '../../src/modulos/identidad/aplicacion/aceptar-invitacion';
 import { VerificarCredencial } from '../../src/modulos/identidad/aplicacion/verificar-credencial';
 import { armarSesionesPg, CONTRASENA, solicitudPara } from './apoyo-sesiones';
+import { CON_CONTRASENA } from './rls/semillas';
 
 /** Invitaciones de punta a punta en PostgreSQL (#61 parte B): invitar, ver, aceptar, reenviar y anular. */
 const s = armarSesionesPg();
@@ -33,7 +34,7 @@ type Hotel = Awaited<ReturnType<typeof s.registrarCuenta>>;
 let hotelA: Hotel;
 let hotelB: Hotel;
 const dueno = async (h: Hotel) => {
-  const r = await resolver.ejecutar(h, h.sedeId, 'equipo.gestionar');
+  const r = await resolver.ejecutar({ ...h, ...CON_CONTRASENA }, h.sedeId, 'equipo.gestionar');
   if (!r.ok) throw new Error(r.error.codigo);
   return { cuentaId: h.cuentaId, empresaId: h.empresaId, acceso: r.valor };
 };

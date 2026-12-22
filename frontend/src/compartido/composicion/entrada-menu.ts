@@ -25,5 +25,7 @@ export interface EntradaMenu {
   readonly permiso: Permiso;
   /** Código del módulo opcional al que pertenece (ADR-0011). Sin él, es del núcleo y siempre está. */
   readonly modulo?: string;
+  /** Se abre también con PIN en un dispositivo compartido (#66). Sin él, pide antes la contraseña, como la API. */
+  readonly conPin?: boolean;
   readonly atajo?: AtajoMenu;
 }

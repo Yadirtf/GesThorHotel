@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 
-import { exito } from '@gesthor/dominio';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
@@ -8,6 +7,7 @@ import type { Pestanas } from '../aplicacion/puertos/pestanas';
 import type { SesionActiva } from '../dominio/sesion';
 import type { Sesion, ValorSesion } from './contexto-sesion';
 import { useCierreSesion } from './use-cierre-sesion';
+import { useEntradas } from './use-entradas';
 import { useRenovacion } from './use-renovacion';
 import { useSegundoFactorSesion } from './use-segundo-factor-sesion';
 
@@ -58,23 +58,22 @@ export function useEstadoSesion(
     [consultas, programar],
   );
 
-  const entrar = useCallback<ValorSesion['entrar']>(
-    async (credenciales) => {
-      const r = await casos.entrar(credenciales);
-      if (!r.ok) return r;
-      if (r.valor.tipo !== 'abierta') return exito(r.valor);
-      iniciar(r.valor.sesion);
-      return exito({ tipo: 'abierta', perfil: r.valor.sesion.perfil });
-    },
-    [casos, iniciar],
-  );
-
+  const { entrar, entrarConPin } = useEntradas(casos, iniciar);
   const { verificarCodigo, activarSegundoFactor } = useSegundoFactorSesion(casos, iniciar);
 
   const cierre = useCierreSesion(casos, pestanas, sesion, setSesion, programar);
 
   return useMemo(
-    () => ({ sesion, entrar, verificarCodigo, activarSegundoFactor, ...cierre }),
-    [sesion, entrar, verificarCodigo, activarSegundoFactor, cierre],
+    () => ({
+      sesion,
+      entrar,
+      pareceCompartido: casos.pareceCompartido,
+      personas: casos.personas,
+      entrarConPin,
+      verificarCodigo,
+      activarSegundoFactor,
+      ...cierre,
+    }),
+    [sesion, casos, entrar, entrarConPin, verificarCodigo, activarSegundoFactor, cierre],
   );
 }

@@ -5,6 +5,7 @@ export { useSesion, type Sesion } from './presentacion/contexto-sesion';
 export { AvisoInactividad } from './presentacion/aviso-inactividad';
 export { AvisoSalida, MenuCuenta } from './presentacion/menu-cuenta';
 export { useSalida, type Salida } from './presentacion/use-salida';
+export { ConContrasena } from './presentacion/con-contrasena';
 export { PaginaEntrar } from './presentacion/pagina-entrar';
 export { RetoEntrada } from './presentacion/reto-entrada';
 export { useRetoEntrada } from './presentacion/use-reto-entrada';

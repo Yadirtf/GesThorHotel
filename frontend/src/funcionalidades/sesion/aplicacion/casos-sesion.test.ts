@@ -7,13 +7,21 @@ import type { ServicioSesion } from './puertos/servicio-sesion';
 import { crearCasosSesion } from './casos-sesion';
 
 const VENCE = new Date('2026-12-15T12:10:00Z');
-const PERFIL = { nombre: 'Ana', correo: 'ana@hotel.co', empresaId: 'e1', dispositivo: null };
+const PERFIL = {
+  nombre: 'Ana',
+  correo: 'ana@hotel.co',
+  empresaId: 'e1',
+  dispositivo: null,
+  conPin: false,
+};
 
 function servicio(cambios: Partial<ServicioSesion> = {}): ServicioSesion {
   return {
     entrar: vi
       .fn<ServicioSesion['entrar']>()
       .mockResolvedValue(exito({ tipo: 'abierta', venceEn: VENCE })),
+    personas: vi.fn<ServicioSesion['personas']>().mockResolvedValue(exito(null)),
+    entrarConPin: vi.fn<ServicioSesion['entrarConPin']>().mockResolvedValue(exito(VENCE)),
     verificarCodigo: vi
       .fn<ServicioSesion['verificarCodigo']>()
       .mockResolvedValue(exito({ venceEn: VENCE, codigosRestantes: 9 })),
@@ -66,6 +74,15 @@ describe('crearCasosSesion', () => {
     await expect(casos.activarSegundoFactor('d', '123456')).resolves.toEqual(
       exito({ perfil: PERFIL, venceEn: VENCE, codigosRecuperacion: ['AAAA-BBBB-CCCC-DDDD'] }),
     );
+  });
+
+  it('al entrar avisa a las demás pestañas; al recuperar la sesión, no (#66)', async () => {
+    const avisos = pestanas();
+    const casos = crearCasosSesion(servicio(), avisos);
+    await casos.recuperar();
+    expect(avisos.avisarCierre).not.toHaveBeenCalled();
+    await casos.entrarConPin('m1', '482915');
+    expect(avisos.avisarCierre).toHaveBeenCalledOnce();
   });
 
   it('si no entra, no pide el perfil', async () => {

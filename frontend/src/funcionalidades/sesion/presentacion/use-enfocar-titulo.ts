@@ -13,7 +13,7 @@ export function useEnfocarTitulo(etapa: string) {
       primera.current = false;
       return;
     }
-    if (etapa === 'codigo' || etapa === 'contrasena') return;
+    if (etapa === 'codigo' || etapa === 'pin' || etapa === 'contrasena') return;
     const titulo = contenedor.current?.querySelector('h1');
     if (!titulo) return;
     titulo.tabIndex = -1;
