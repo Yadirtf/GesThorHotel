@@ -12,6 +12,10 @@ describe('destino al volver de elegir sede', () => {
       '/habitaciones/agregar',
       '/habitaciones/tipos/nuevo',
       '/habitaciones/tipos/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
+      '/tarifas',
+      '/tarifas/precios',
+      '/tarifas/temporadas/nueva',
+      '/tarifas/temporadas/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
     ]) {
       expect(destinoSeguro(ruta)).toBe(ruta);
     }
@@ -35,6 +39,7 @@ describe('destino al volver de elegir sede', () => {
       '/sedes/otra',
       '/sedesx',
       '/habitaciones/tipos',
+      '/tarifas/temporadas',
       42,
       undefined,
     ]) {

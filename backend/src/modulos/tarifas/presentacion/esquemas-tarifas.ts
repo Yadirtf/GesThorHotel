@@ -1,0 +1,86 @@
+import { z } from 'zod';
+import { MAXIMO_PRECIOS, type PrecioTipo, type Temporada } from '../dominio/tarifario';
+
+const MONTO = { description: 'Pesos por noche, con impuestos, en texto', example: '120000.00' };
+const DIA = {
+  description: 'Día del calendario, AAAA-MM-DD',
+  format: 'date',
+  example: '2026-12-15',
+};
+
+/** El dominio valida el contenido y marca el campo; aquí solo la forma y un tope de tamaño. */
+const id = z.uuid({ error: 'Id inválido' }).toLowerCase();
+/** Los montos viajan como texto decimal exacto, nunca como número de JSON. */
+const precio = z
+  .string({ error: 'Escribe el precio' })
+  .max(20, { error: 'Escribe el precio' })
+  .meta(MONTO);
+const fecha = z.string({ error: 'Elige la fecha' }).max(10, { error: 'Elige la fecha' }).meta(DIA);
+const listaDe = <T extends z.ZodType>(monto: T) =>
+  z.array(z.strictObject({ tipoId: id, precio: monto })).max(MAXIMO_PRECIOS, {
+    error: `Hasta ${MAXIMO_PRECIOS} precios por vez`,
+  });
+
+/** Cuerpo de PATCH /api/v1/tarifas: solo los tipos que cambian. */
+export const esquemaCambiarBase = z.strictObject({ precios: listaDe(precio) });
+export type CuerpoCambiarBase = z.output<typeof esquemaCambiarBase>;
+
+const datosTemporada = {
+  nombre: z
+    .string({ error: 'Escribe el nombre de la temporada' })
+    .max(200, { error: 'Escribe el nombre de la temporada' }),
+  desde: fecha,
+  hasta: fecha,
+};
+
+/** Cuerpo de POST /api/v1/temporadas. El id lo genera la app: repetir la petición no crea otra. */
+export const esquemaCrearTemporada = z.strictObject({
+  temporadaId: id,
+  ...datosTemporada,
+  precios: listaDe(precio),
+});
+export type CuerpoCrearTemporada = z.output<typeof esquemaCrearTemporada>;
+
+/** Solo lo que cambia. Un precio null se quita: ese tipo vuelve a cobrar su precio base. */
+export const esquemaEditarTemporada = z
+  .strictObject({ ...datosTemporada, precios: listaDe(precio.nullable()) })
+  .partial();
+export type CuerpoEditarTemporada = z.output<typeof esquemaEditarTemporada>;
+
+const esquemaPrecio = z
+  .object({ tipoId: z.uuid(), precio: z.string().meta(MONTO) })
+  .meta({ id: 'TarifasPrecio' });
+
+export const esquemaBase = z.object({ base: z.array(esquemaPrecio) }).meta({ id: 'TarifasBase' });
+export type RespuestaBase = z.output<typeof esquemaBase>;
+
+export const esquemaTemporada = z
+  .object({
+    temporadaId: z.uuid(),
+    nombre: z.string(),
+    desde: z.string().meta(DIA),
+    hasta: z.string().meta(DIA),
+    precios: z.array(esquemaPrecio),
+  })
+  .meta({ id: 'TarifasTemporada' });
+export type RespuestaTemporada = z.output<typeof esquemaTemporada>;
+
+export const esquemaTarifas = z
+  .object({
+    hoy: z.string().meta(DIA),
+    base: z.array(esquemaPrecio),
+    temporadas: z.array(esquemaTemporada),
+  })
+  .meta({ id: 'Tarifas' });
+export type RespuestaTarifas = z.output<typeof esquemaTarifas>;
+
+export const aPrecios = (precios: readonly PrecioTipo[]) =>
+  precios.map((p) => ({ tipoId: p.tipoId, precio: p.precio.aTexto() }));
+
+export const aTemporada = (t: Temporada): RespuestaTemporada => ({
+  temporadaId: t.temporadaId,
+  nombre: t.nombre,
+  desde: t.desde,
+  hasta: t.hasta,
+  precios: aPrecios(t.precios),
+});

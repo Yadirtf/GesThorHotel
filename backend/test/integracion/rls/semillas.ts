@@ -57,6 +57,30 @@ export async function sembrarTipo(empresaId: string, sedeId: string): Promise<st
   }
 }
 
+/** Una temporada nueva de una noche al azar (no se cruza con las demás), como administrador. */
+export async function sembrarTemporada(empresaId: string, sedeId: string): Promise<string> {
+  const admin = conectarBasePrueba();
+  try {
+    const id = randomUUID();
+    const noche = nocheAlAzar();
+    await admin.pool.query(
+      `INSERT INTO public.temporadas (empresa_id, sede_id, id, nombre, desde, hasta)
+       VALUES ($1, $2, $3, 'De prueba', $4, $4)`,
+      [empresaId, sedeId, id, noche],
+    );
+    return id;
+  } finally {
+    await admin.pool.end();
+  }
+}
+
+let ultimaNoche = Math.floor(Math.random() * 20_000);
+/** Una noche distinta cada vez, entre 2021 y 2099. */
+export function nocheAlAzar(): string {
+  ultimaNoche = (ultimaNoche + 1) % 28_000;
+  return new Date(Date.UTC(2021, 0, 1 + ultimaNoche)).toISOString().slice(0, 10);
+}
+
 /**
  * Un miembro de la empresa con su cuenta, sembrado como administrador sin disparadores (modo réplica): las
  * reglas del registro (solo el dueño fundador, ninguna cuenta suelta) no aplican a las semillas. Devuelve

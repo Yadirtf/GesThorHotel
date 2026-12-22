@@ -8,6 +8,7 @@ import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
 import { TarjetaHabitacionesInicio } from '@/funcionalidades/habitaciones';
 import { TarjetaSedesInicio } from '@/funcionalidades/sedes';
 import { useSesion } from '@/funcionalidades/sesion';
+import { TarjetaTarifasInicio } from '@/funcionalidades/tarifas';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { Portada } from '../componentes/portada';
@@ -40,6 +41,13 @@ function PaginaInicio() {
           enlace={
             <Link to="/habitaciones" className={clasesEnlaceSecundario}>
               Ver habitaciones
+            </Link>
+          }
+        />
+        <TarjetaTarifasInicio
+          enlace={
+            <Link to="/tarifas" className={clasesEnlaceSecundario}>
+              Ver tarifas
             </Link>
           }
         />

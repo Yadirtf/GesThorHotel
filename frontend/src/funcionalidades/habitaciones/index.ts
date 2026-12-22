@@ -7,3 +7,4 @@ export { PaginaHabitaciones } from './presentacion/pagina-habitaciones';
 export { PaginaNuevoTipo } from './presentacion/pagina-nuevo-tipo';
 export { PaginaTipo } from './presentacion/pagina-tipo';
 export { TarjetaHabitacionesInicio } from './presentacion/tarjeta-habitaciones-inicio';
+export { useInventario } from './presentacion/use-inventario';

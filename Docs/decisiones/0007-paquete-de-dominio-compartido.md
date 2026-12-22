@@ -60,6 +60,13 @@ cabecera; un código retirado se mantiene mientras haya filas que lo usen, y la 
 envía el nombre) y se retira en #178. Otros datos de referencia (CIIU, países ISO) pasan por el arquitecto
 con este mismo criterio.
 
+### Precisión (#71): días del calendario
+
+`Fecha` es un día sin hora ni zona, como texto `AAAA-MM-DD` con marca de tipo. Entra al paquete porque tarifas,
+reservas y disponibilidad cuentan noches igual en la API y en la pantalla, y un `Date` se corre un día según la zona.
+Es texto y no una clase: viaja sin convertir en JSON y en una columna `date`, y se ordena con `<`. `fechaEn` recibe la
+zona; la hora de cierre del día hotelero (auditoría nocturna) no va aquí, es una regla de su módulo.
+
 ## Consecuencias
 
 - Un cambio en el dominio compartido corre su propio CI (`ci-paquetes.yml`) y rompe el build de quien lo use mal.

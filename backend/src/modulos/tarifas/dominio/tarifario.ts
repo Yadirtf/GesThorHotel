@@ -1,0 +1,43 @@
+import type { Dinero, Fecha } from '@gesthor/dominio';
+
+/** Lo que vale una noche en un tipo de habitación: precio final al huésped, con impuestos, por habitación. */
+export interface PrecioTipo {
+  readonly tipoId: string;
+  readonly precio: Dinero;
+}
+
+export interface DatosTemporada {
+  readonly nombre: string;
+  /** Primera y última noche, ambas incluidas. */
+  readonly desde: Fecha;
+  readonly hasta: Fecha;
+}
+export interface Temporada extends DatosTemporada {
+  readonly temporadaId: string;
+  /** Un tipo que no está aquí cobra su precio base también en la temporada. */
+  readonly precios: readonly PrecioTipo[];
+}
+
+/** Los precios de una sede (#71). Un tipo sin precio base no tiene precio: nunca vale 0. */
+export interface Tarifario {
+  readonly base: readonly PrecioTipo[];
+  readonly temporadas: readonly Temporada[];
+}
+
+/** Un precio que cambia, con el que había: lo que necesita la auditoría (#67). null: no hay precio. */
+export interface CambioPrecio {
+  readonly tipoId: string;
+  readonly anterior: Dinero | null;
+  readonly precio: Dinero | null;
+}
+
+/** El mínimo ataja el error de escribir «180» por 180.000. */
+export const PRECIO_MINIMO_PESOS = 1_000n;
+export const PRECIO_MAXIMO_PESOS = 100_000_000n;
+/** Uno por tipo de habitación de la sede. */
+export const MAXIMO_PRECIOS = 50;
+export const MAXIMO_TEMPORADAS = 60;
+/** De una temporada y de una estadía. */
+export const MAXIMO_NOCHES = 366;
+export const PRIMERA_FECHA = '2020-01-01';
+export const ULTIMA_FECHA = '2100-12-31';

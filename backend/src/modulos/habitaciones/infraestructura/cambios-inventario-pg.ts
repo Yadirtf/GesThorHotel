@@ -1,26 +1,30 @@
 import { type SQL, sql } from 'drizzle-orm';
+import {
+  type Choques,
+  traducirChoques,
+} from '../../../compartido/infraestructura/base-datos/choques';
+import { LLAVE_SEDE as LLAVE } from '../../../compartido/infraestructura/base-datos/sede-activa';
+import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { CambiosInventario } from '../aplicacion/puertos/inventario';
 import type { CodigoErrorInventario } from '../dominio/errores-inventario';
 import type { TipoHabitacion } from '../dominio/inventario';
-import { type Choques, traducirChoques } from './choques-inventario';
 
-const PISO: Choques = { pisos_nombre_unico: 'piso.nombre_repetido', pisos_pkey: 'piso.id_en_uso' };
-const TIPO: Choques = {
+const PISO: Choques<CodigoErrorInventario> = {
+  pisos_nombre_unico: 'piso.nombre_repetido',
+  pisos_pkey: 'piso.id_en_uso',
+};
+const TIPO: Choques<CodigoErrorInventario> = {
   tipos_habitacion_nombre_unico: 'tipo_habitacion.nombre_repetido',
   tipos_habitacion_pkey: 'tipo_habitacion.id_en_uso',
 };
-const HABITACION: Choques = {
+const HABITACION: Choques<CodigoErrorInventario> = {
   habitaciones_numero_unico: 'habitacion.numero_repetido',
   habitaciones_pkey: 'habitacion.id_en_uso',
   habitaciones_tipo: 'habitacion.tipo_invalido',
   habitaciones_piso: 'habitacion.piso_invalido',
 };
-
-/** La empresa y la sede salen siempre del contexto de la transacción, nunca de lo que llega. */
-const EN_SEDE = sql`empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()`;
-const LLAVE = sql`public.app_empresa_id(), public.app_sede_id()`;
 
 const datosTipo = (t: TipoHabitacion): SQL =>
   sql`${t.nombre}, ${t.capacidad}, ${JSON.stringify(t.camas)}::jsonb, ${sql.param([...t.amenidades])}::text[]`;
@@ -30,7 +34,7 @@ const escribirUna =
   (tx: Transaccion) =>
   async (
     consulta: SQL,
-    choques: Choques = {},
+    choques: Choques<CodigoErrorInventario> = {},
     porHistoria?: CodigoErrorInventario,
   ): Promise<void> => {
     const { rowCount } = await traducirChoques(tx.execute(consulta), choques, porHistoria);

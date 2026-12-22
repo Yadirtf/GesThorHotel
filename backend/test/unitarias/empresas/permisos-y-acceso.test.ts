@@ -62,12 +62,21 @@ describe('resolver el acceso de una petición', () => {
     }
   });
 
+  it('quien pone precios también lee los tipos de habitación a los que se los pone (#71)', () => {
+    for (const rol of ROLES_SEDE) {
+      const permisos = permisosDe(rol);
+      if (permisos.includes('tarifas.gestionar')) {
+        expect(permisos).toContain('habitaciones.gestionar');
+      }
+    }
+  });
+
   it('mi acceso lista sedes con rol y permisos, o nada si no es miembro', async () => {
     const mio = await new ConsultarMiAcceso({
       leer: () => Promise.resolve(recepcionista),
     }).ejecutar(QUIEN);
     expect(mio.sedes.map((s) => s.permisos)).toEqual([
-      ['equipo.ver', 'equipo.gestionar', 'habitaciones.gestionar'],
+      ['equipo.ver', 'equipo.gestionar', 'habitaciones.gestionar', 'tarifas.gestionar'],
       [],
     ]);
     const nada = await new ConsultarMiAcceso({ leer: () => Promise.resolve(null) }).ejecutar(QUIEN);

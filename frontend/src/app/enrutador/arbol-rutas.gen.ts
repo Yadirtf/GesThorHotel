@@ -23,8 +23,12 @@ import { Route as HabitacionesAgregarRouteImport } from './../rutas/habitaciones
 import { Route as SedesIndexRouteImport } from './../rutas/sedes.index';
 import { Route as SedesSedeIdRouteImport } from './../rutas/sedes.$sedeId';
 import { Route as SedesNuevaRouteImport } from './../rutas/sedes.nueva';
+import { Route as TarifasIndexRouteImport } from './../rutas/tarifas.index';
+import { Route as TarifasPreciosRouteImport } from './../rutas/tarifas.precios';
 import { Route as HabitacionesTiposTipoIdRouteImport } from './../rutas/habitaciones.tipos.$tipoId';
 import { Route as HabitacionesTiposNuevoRouteImport } from './../rutas/habitaciones.tipos.nuevo';
+import { Route as TarifasTemporadasTemporadaIdRouteImport } from './../rutas/tarifas.temporadas.$temporadaId';
+import { Route as TarifasTemporadasNuevaRouteImport } from './../rutas/tarifas.temporadas.nueva';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -96,6 +100,16 @@ const SedesNuevaRoute = SedesNuevaRouteImport.update({
   path: '/sedes/nueva',
   getParentRoute: () => rootRouteImport,
 } as any);
+const TarifasIndexRoute = TarifasIndexRouteImport.update({
+  id: '/tarifas/',
+  path: '/tarifas/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TarifasPreciosRoute = TarifasPreciosRouteImport.update({
+  id: '/tarifas/precios',
+  path: '/tarifas/precios',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const HabitacionesTiposTipoIdRoute = HabitacionesTiposTipoIdRouteImport.update({
   id: '/habitaciones/tipos/$tipoId',
   path: '/habitaciones/tipos/$tipoId',
@@ -104,6 +118,17 @@ const HabitacionesTiposTipoIdRoute = HabitacionesTiposTipoIdRouteImport.update({
 const HabitacionesTiposNuevoRoute = HabitacionesTiposNuevoRouteImport.update({
   id: '/habitaciones/tipos/nuevo',
   path: '/habitaciones/tipos/nuevo',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TarifasTemporadasTemporadaIdRoute =
+  TarifasTemporadasTemporadaIdRouteImport.update({
+    id: '/tarifas/temporadas/$temporadaId',
+    path: '/tarifas/temporadas/$temporadaId',
+    getParentRoute: () => rootRouteImport,
+  } as any);
+const TarifasTemporadasNuevaRoute = TarifasTemporadasNuevaRouteImport.update({
+  id: '/tarifas/temporadas/nueva',
+  path: '/tarifas/temporadas/nueva',
   getParentRoute: () => rootRouteImport,
 } as any);
 
@@ -119,11 +144,15 @@ export interface FileRoutesByFullPath {
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
+  '/tarifas/precios': typeof TarifasPreciosRoute;
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
+  '/tarifas/': typeof TarifasIndexRoute;
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
+  '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
+  '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -137,11 +166,15 @@ export interface FileRoutesByTo {
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
+  '/tarifas/precios': typeof TarifasPreciosRoute;
   '/equipo': typeof EquipoIndexRoute;
   '/habitaciones': typeof HabitacionesIndexRoute;
   '/sedes': typeof SedesIndexRoute;
+  '/tarifas': typeof TarifasIndexRoute;
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
+  '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
+  '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -156,11 +189,15 @@ export interface FileRoutesById {
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
+  '/tarifas/precios': typeof TarifasPreciosRoute;
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
+  '/tarifas/': typeof TarifasIndexRoute;
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
+  '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
+  '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -176,11 +213,15 @@ export interface FileRouteTypes {
     | '/habitaciones/agregar'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
+    | '/tarifas/precios'
     | '/equipo/'
     | '/habitaciones/'
     | '/sedes/'
+    | '/tarifas/'
     | '/habitaciones/tipos/$tipoId'
-    | '/habitaciones/tipos/nuevo';
+    | '/habitaciones/tipos/nuevo'
+    | '/tarifas/temporadas/$temporadaId'
+    | '/tarifas/temporadas/nueva';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -194,11 +235,15 @@ export interface FileRouteTypes {
     | '/habitaciones/agregar'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
+    | '/tarifas/precios'
     | '/equipo'
     | '/habitaciones'
     | '/sedes'
+    | '/tarifas'
     | '/habitaciones/tipos/$tipoId'
-    | '/habitaciones/tipos/nuevo';
+    | '/habitaciones/tipos/nuevo'
+    | '/tarifas/temporadas/$temporadaId'
+    | '/tarifas/temporadas/nueva';
   id:
     | '__root__'
     | '/'
@@ -212,11 +257,15 @@ export interface FileRouteTypes {
     | '/habitaciones/agregar'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
+    | '/tarifas/precios'
     | '/equipo/'
     | '/habitaciones/'
     | '/sedes/'
+    | '/tarifas/'
     | '/habitaciones/tipos/$tipoId'
-    | '/habitaciones/tipos/nuevo';
+    | '/habitaciones/tipos/nuevo'
+    | '/tarifas/temporadas/$temporadaId'
+    | '/tarifas/temporadas/nueva';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -231,11 +280,15 @@ export interface RootRouteChildren {
   HabitacionesAgregarRoute: typeof HabitacionesAgregarRoute;
   SedesSedeIdRoute: typeof SedesSedeIdRoute;
   SedesNuevaRoute: typeof SedesNuevaRoute;
+  TarifasPreciosRoute: typeof TarifasPreciosRoute;
   EquipoIndexRoute: typeof EquipoIndexRoute;
   HabitacionesIndexRoute: typeof HabitacionesIndexRoute;
   SedesIndexRoute: typeof SedesIndexRoute;
+  TarifasIndexRoute: typeof TarifasIndexRoute;
   HabitacionesTiposTipoIdRoute: typeof HabitacionesTiposTipoIdRoute;
   HabitacionesTiposNuevoRoute: typeof HabitacionesTiposNuevoRoute;
+  TarifasTemporadasTemporadaIdRoute: typeof TarifasTemporadasTemporadaIdRoute;
+  TarifasTemporadasNuevaRoute: typeof TarifasTemporadasNuevaRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -338,6 +391,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SedesNuevaRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/tarifas/': {
+      id: '/tarifas/';
+      path: '/tarifas';
+      fullPath: '/tarifas/';
+      preLoaderRoute: typeof TarifasIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/tarifas/precios': {
+      id: '/tarifas/precios';
+      path: '/tarifas/precios';
+      fullPath: '/tarifas/precios';
+      preLoaderRoute: typeof TarifasPreciosRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/habitaciones/tipos/$tipoId': {
       id: '/habitaciones/tipos/$tipoId';
       path: '/habitaciones/tipos/$tipoId';
@@ -350,6 +417,20 @@ declare module '@tanstack/react-router' {
       path: '/habitaciones/tipos/nuevo';
       fullPath: '/habitaciones/tipos/nuevo';
       preLoaderRoute: typeof HabitacionesTiposNuevoRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/tarifas/temporadas/$temporadaId': {
+      id: '/tarifas/temporadas/$temporadaId';
+      path: '/tarifas/temporadas/$temporadaId';
+      fullPath: '/tarifas/temporadas/$temporadaId';
+      preLoaderRoute: typeof TarifasTemporadasTemporadaIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/tarifas/temporadas/nueva': {
+      id: '/tarifas/temporadas/nueva';
+      path: '/tarifas/temporadas/nueva';
+      fullPath: '/tarifas/temporadas/nueva';
+      preLoaderRoute: typeof TarifasTemporadasNuevaRouteImport;
       parentRoute: typeof rootRouteImport;
     };
   }
@@ -367,11 +448,15 @@ const rootRouteChildren: RootRouteChildren = {
   HabitacionesAgregarRoute: HabitacionesAgregarRoute,
   SedesSedeIdRoute: SedesSedeIdRoute,
   SedesNuevaRoute: SedesNuevaRoute,
+  TarifasPreciosRoute: TarifasPreciosRoute,
   EquipoIndexRoute: EquipoIndexRoute,
   HabitacionesIndexRoute: HabitacionesIndexRoute,
   SedesIndexRoute: SedesIndexRoute,
+  TarifasIndexRoute: TarifasIndexRoute,
   HabitacionesTiposTipoIdRoute: HabitacionesTiposTipoIdRoute,
   HabitacionesTiposNuevoRoute: HabitacionesTiposNuevoRoute,
+  TarifasTemporadasTemporadaIdRoute: TarifasTemporadasTemporadaIdRoute,
+  TarifasTemporadasNuevaRoute: TarifasTemporadasNuevaRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

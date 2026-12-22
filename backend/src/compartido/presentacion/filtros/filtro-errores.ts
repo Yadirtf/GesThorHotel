@@ -22,7 +22,8 @@ import { MENSAJE_ERROR_INTERNO, mensajePorEstado } from './mensajes-por-estado';
 /** El cuerpo sale del esquema documentado en openapi.json: no pueden divergir. */
 type CuerpoError = CuerpoErrorApi;
 
-const MENSAJE_SATURADO = 'Hay mucha gente entrando ahora mismo. Intenta de nuevo en unos segundos.';
+const MENSAJE_SATURADO =
+  'Hay muchas personas usando el sistema a la vez. Intenta de nuevo en unos segundos.';
 
 /**
  * Convierte cualquier excepción en una respuesta JSON uniforme.

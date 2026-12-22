@@ -15,6 +15,7 @@ import { HabitacionesModule } from './modulos/habitaciones';
 import { IdentidadModule } from './modulos/identidad';
 import { SaludModule } from './modulos/salud';
 import { SuscripcionesModule } from './modulos/suscripciones';
+import { TarifasModule } from './modulos/tarifas';
 
 /** Raíz de la aplicación: solo reúne módulos. Cada módulo de negocio nuevo se agrega aquí. */
 @Module({
@@ -35,6 +36,7 @@ import { SuscripcionesModule } from './modulos/suscripciones';
     // Después de empresas: su guarda de módulos lee el acceso que deja la de autorización (ADR-0011).
     SuscripcionesModule,
     HabitacionesModule,
+    TarifasModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

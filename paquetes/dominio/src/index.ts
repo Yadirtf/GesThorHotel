@@ -18,6 +18,7 @@ export {
   repartirEnPartes,
   repartirProporcional,
 } from './dinero/reparto.js';
+export { type Fecha, diasEntre, fechaEn, leerFecha, sumarDias } from './fecha/fecha.js';
 export { type ErrorNit, Nit, digitoVerificacion } from './nit.js';
 export {
   type Departamento,
