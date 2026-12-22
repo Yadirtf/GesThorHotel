@@ -43,6 +43,18 @@ export const CASOS_DEPENDENCIAS: readonly CasoDependencia[] = [
     desde: `${RESERVAS}/infraestructura/viola-ejecutor-identidad.ts`,
   },
   {
+    regla: 'derechos-sin-otros-caminos',
+    desde: 'src/modulos/suscripciones/presentacion/viola-derechos-sin-otros-caminos.ts',
+  },
+  {
+    regla: 'derechos-sin-otros-caminos',
+    desde: 'src/modulos/suscripciones/presentacion/viola-escritor-derechos.ts',
+  },
+  {
+    regla: 'contexto-solo-por-fabrica',
+    desde: `${RESERVAS}/aplicacion/viola-contexto-solo-por-fabrica.ts`,
+  },
+  {
     regla: 'sentry-solo-en-observabilidad',
     desde: `${RESERVAS}/infraestructura/viola-sentry.ts`,
   },

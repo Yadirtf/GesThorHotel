@@ -3,6 +3,7 @@
   "private": true,
   "description": "Manifiesto de prueba: define qué paquetes son de producción y de desarrollo para dependency-cruiser.",
   "dependencies": {
+    "@gesthor/catalogo": "*",
     "@nestjs/common": "*",
     "@node-rs/argon2": "*",
     "@sentry/node": "*",

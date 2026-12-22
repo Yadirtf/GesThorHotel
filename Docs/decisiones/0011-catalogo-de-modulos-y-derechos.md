@@ -89,7 +89,7 @@ A y II.
   Otros módulos y la guarda lo consultan por su `index.ts`, nunca por sus tablas.
 - **Solo `suscripciones` crea movimientos, y solo desde dos caminos:** un pago aprobado o el token de
   plataforma de la consola. Un `otorgar` con origen `suscripcion` exige `pago_ref`, único por
-  `(empresa_id, pago_ref)`, que apunta a un cobro de Wompi verificado. Ninguna ruta con token de usuario del
+  `(empresa_id, pago_ref)` (ver «Precisiones de #64»), que apunta a un cobro de Wompi verificado. Ninguna ruta con token de usuario del
   hotel crea movimientos (el cambio de plan de #82 crea una orden de cobro, no un derecho); una prueba lo
   verifica. El caso de uso valida el código del módulo contra el catálogo y rechaza los retirados.
 - Tabla `movimientos_derecho`, **dato de sede** según ADR-0005 §4: `empresa_id`, `sede_id not null` con
@@ -130,6 +130,47 @@ A y II.
 - El esquema `plataforma` de ADR-0005 §5 ya no tiene tabla de catálogo. Dónde viven el contrato de
   suscripción y su versión de catálogo lo decide #75.
 
+### Precisiones de #64
+
+- **Hoy nadie enciende módulos.** #64 trae la bitácora, el cálculo, la guarda y el caso de uso `CambiarDerechos`,
+  pero ninguna ruta: los dos caminos llegan con el pago aprobado (#82) y la consola (#112). dependency-cruiser
+  (`derechos-sin-otros-caminos`) impide que una ruta u otro módulo importe ese caso de uso o el puerto que escribe;
+  cada camino nuevo amplía esa lista a la vista de la revisión. `prorrogar`, el segundo operador y la prueba única por
+  NIT son de #74; el tope de días por prueba o regalo ya se aplica al otorgar.
+- **Tramos, no un vencimiento.** Cada `otorgar` abre un tramo `[desde, vence_en)` y nunca acorta otro: pagar enero
+  y marzo no regala febrero. `revocar` corta, en su instante, los tramos de **su origen**; apagar un módulo
+  registra un corte por cada origen vivo. «Nunca acorta un derecho pagado» vale para otorgar y prorrogar, no para
+  revocar. Lo que se revoca antes de empezar cuenta como nunca contratado.
+- **Un pago cubre varios módulos y sedes.** El único es `(empresa_id, pago_ref, sede_id, modulo)`, no
+  `(empresa_id, pago_ref)`. Repetir un pago no hace nada, ni siquiera si el módulo se apagó después: un aviso
+  tardío no lo reenciende. El mismo pago con otras fechas es un error. Que un pago no sirva a dos empresas lo
+  garantiza #76.
+- **Una transacción por sede**, porque RLS solo deja escribir en la sede activa. Quien otorgue en varias (#82)
+  reintenta las que falten. Un bloqueo por empresa y sede ordena los cambios: el orden de `id` es el de
+  confirmación dentro de la sede.
+- **Dependencias.** Al encender, la dependencia debe cubrir sin huecos todo el tiempo pedido de ahora en adelante.
+  Al apagar se miran en todas las versiones del catálogo, así un módulo retirado también se puede apagar. #82
+  decide con qué versión se renueva un módulo retirado que el hotel ya pagó.
+- **Quién actúa** (`actor_id`) lo pone la base desde el contexto de la transacción y `gesthor_app` no puede
+  escribir esa columna. Evita errores del código; no protege de una inyección SQL (ADR-0005, límite conocido).
+- **La guarda exige el módulo del permiso** (`MODULO_DE_PERMISO`, exhaustivo: un permiso nuevo no compila sin
+  decir de qué módulo es) y además los de `@RequiereModulo` en la clase y en el método, para lo que un permiso no alcanza a decir. Un código
+  inventado, retirado o el núcleo impide arrancar. En rutas públicas, de borde o `@SoloSesion` no hay sede: la
+  guarda las rechaza. Las rutas `@SoloBorde`, las colas y los crons llaman a `ConsultarDerechos`.
+- **Alcance por sede.** En una ruta de módulo opcional, las sedes que nunca tuvieron el módulo salen del contexto:
+  una consulta de varias sedes no muestra datos de una que no lo contrató. Al escribir salen también las apagadas,
+  porque RLS comprueba la sede activa en lo que se inserta, pero un `UPDATE` o `DELETE` alcanza las filas de todas
+  las sedes del contexto.
+- **Solo lectura.** La guarda marca `soloLectura` en el acceso y `contextoDe` (`compartido/aplicacion/acceso`) la
+  pasa a la transacción; los módulos no arman el contexto de otra forma (`contexto-solo-por-fabrica`). Si aun así
+  algo intenta escribir, la base lo rechaza y el cliente recibe `403 modulo.solo_lectura`. Un `POST` con
+  `@PermitidoEnSoloLectura` tampoco puede escribir, ni eventos. Ese rechazo de la base se registra y se reporta: es
+  un defecto de la ruta, que deja al hotel sin ver lo suyo.
+- **Reloj.** Los cambios usan la hora de la base y la guarda, la de la API: un cambio puede tardar en verse lo que
+  difieran, normalmente milisegundos. Se acepta.
+- **Pendiente antes de abrir la consola (#74, #112).** Un regalo o una prueba no tiene llave de idempotencia (un
+  reintento tardío después de apagar lo reenciende) y el tope de días es por movimiento, no acumulado.
+
 ## Consecuencias
 
 - Un cambio de precio es un PR revisado, con una versión nueva del catálogo y pruebas de planes de ejemplo.
@@ -137,4 +178,4 @@ A y II.
 - El precio de la landing y el cobrado coinciden por construcción, porque salen de la misma función.
 - Los precios de los módulos opcionales son provisionales hasta #43, y la tasa de IVA lo es hasta que la
   confirme un contador; sin esa confirmación no hay cobro real.
-- Agregar un módulo exige: código nuevo en el catálogo, su épica y, si tiene rutas, `@RequiereModulo`.
+- Agregar un módulo exige: código nuevo en el catálogo, su épica y, si tiene rutas, permisos asociados a él en `MODULO_DE_PERMISO`.

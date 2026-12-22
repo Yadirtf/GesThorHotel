@@ -14,7 +14,11 @@ import {
   validarReenvio,
 } from '../dominio/politica-invitacion';
 import { actorVigente } from '../dominio/politica-equipo';
-import { actorDe, contextoDe, type Solicitante } from './actor-equipo';
+import {
+  contextoDe,
+  type Solicitante,
+} from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
+import { actorDe } from './actor-equipo';
 import type {
   CambiosInvitaciones,
   GeneradorIds,

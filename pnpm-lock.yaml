@@ -18,6 +18,9 @@ importers:
 
   backend:
     dependencies:
+      '@gesthor/catalogo':
+        specifier: workspace:*
+        version: link:../paquetes/catalogo
       '@gesthor/dominio':
         specifier: workspace:*
         version: link:../paquetes/dominio

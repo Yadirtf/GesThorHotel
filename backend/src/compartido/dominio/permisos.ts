@@ -1,3 +1,5 @@
+import { CODIGO_NUCLEO, type CodigoModulo } from '@gesthor/catalogo';
+
 /**
  * Autorización por capacidades (ADR-0013). Las rutas piden un permiso, nunca un rol: cambiar quién puede qué
  * es cambiar esta matriz (con su prueba), no tocar los controladores. Cada historia que agrega una acción
@@ -29,6 +31,17 @@ export const PERMISOS = [
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];
+
+/**
+ * El módulo del catálogo al que pertenece cada permiso (ADR-0011): la guarda de módulos lo exige en la sede. Es
+ * exhaustivo, así que un permiso nuevo no compila hasta decir de qué módulo es.
+ */
+export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
+  'equipo.ver': CODIGO_NUCLEO,
+  'equipo.gestionar': CODIGO_NUCLEO,
+  'equipo.restablecer_verificacion': CODIGO_NUCLEO,
+  'sedes.gestionar': CODIGO_NUCLEO,
+};
 
 const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
   administrador: ['equipo.ver', 'equipo.gestionar'],

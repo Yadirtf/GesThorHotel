@@ -26,6 +26,21 @@ export async function sembrarEmpresas(): Promise<void> {
   }
 }
 
+/** Las sedes fijas de IDS, como administrador. Idempotente. */
+export async function sembrarSedes(): Promise<void> {
+  const admin = conectarBasePrueba();
+  try {
+    await admin.pool.query(
+      `INSERT INTO public.sedes (empresa_id, id, nombre, ciudad)
+       VALUES ($1, $2, 'Sede A1', 'Cali'), ($1, $3, 'Sede A2', 'Cali'), ($4, $5, 'Sede B1', 'Pasto')
+       ON CONFLICT DO NOTHING`,
+      [IDS.empresaA, IDS.sedeA1, IDS.sedeA2, IDS.empresaB, IDS.sedeB1],
+    );
+  } finally {
+    await admin.pool.end();
+  }
+}
+
 /**
  * Un miembro de la empresa con su cuenta, sembrado como administrador sin disparadores (modo réplica): las
  * reglas del registro (solo el dueño fundador, ninguna cuenta suelta) no aplican a las semillas. Devuelve

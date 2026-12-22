@@ -27,6 +27,7 @@ const como = (miembroId: string, esDueno: boolean) => ({
     sedeActivaId: SEDE_1,
     rol: esDueno ? 'dueno' : 'administrador',
     permisos: ['equipo.ver', 'equipo.gestionar'],
+    soloLectura: false,
     sedes: [{ sedeId: SEDE_1, nombre: 'Las Brisas', rol: esDueno ? 'dueno' : 'administrador' }],
   } satisfies AccesoDePeticion,
 });

@@ -11,7 +11,10 @@ import {
   validarCambioDueno,
   validarCambioEstado,
 } from '../dominio/politica-equipo';
-import { contextoDe, type Solicitante } from './actor-equipo';
+import {
+  contextoDe,
+  type Solicitante,
+} from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { CambiosEquipo, RepositorioEquipo } from './puertos/equipo';
 
 /**

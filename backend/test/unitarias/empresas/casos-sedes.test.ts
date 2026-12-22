@@ -17,6 +17,7 @@ const acceso = (miembroId: string): AccesoDePeticion => ({
   sedeActivaId: A,
   rol: 'dueno',
   permisos: ['sedes.gestionar'],
+  soloLectura: false,
   sedes: [{ sedeId: A, nombre: 'Centro', rol: 'dueno' }],
 });
 const como = (miembroId: string) => ({

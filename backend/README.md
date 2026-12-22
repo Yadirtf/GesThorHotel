@@ -54,7 +54,7 @@ test/
 
 ## Reglas que el CI verifica
 
-- `dominio/` no importa nada externo ni otras capas; solo `@gesthor/dominio` (`paquetes/dominio`).
+- `dominio/` no importa nada externo ni otras capas; solo `@gesthor/dominio` y `@gesthor/catalogo` (`paquetes/`).
 - `aplicacion/` solo importa dominio y sus puertos: los casos de uso son clases TypeScript puras,
   se registran en el `*.module.ts` con `useFactory`.
 - `presentacion/` nunca importa `infraestructura/`.

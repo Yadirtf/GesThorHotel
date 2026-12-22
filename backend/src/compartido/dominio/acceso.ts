@@ -18,6 +18,8 @@ export interface AccesoDePeticion {
   readonly rol: RolEfectivo;
   readonly permisos: readonly Permiso[];
   readonly sedes: readonly SedeAccesible[];
+  /** El módulo de la ruta está apagado en la sede activa: la transacción se abre en solo lectura (ADR-0011). */
+  readonly soloLectura: boolean;
 }
 
 export const idsDeSedes = (acceso: AccesoDePeticion): readonly string[] =>

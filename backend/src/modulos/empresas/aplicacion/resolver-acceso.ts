@@ -45,6 +45,7 @@ export class ResolverAcceso {
       rol: sede.rol,
       permisos,
       sedes: miembro.sedes,
+      soloLectura: false,
     });
   }
 }

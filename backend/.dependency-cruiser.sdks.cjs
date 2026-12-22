@@ -42,6 +42,36 @@ module.exports = [
     to: { path: '^src/compartido/infraestructura/base-datos/ejecutor-identidad\\.ts$' },
   },
   {
+    name: 'derechos-sin-otros-caminos',
+    comment:
+      'Solo un pago aprobado o la consola encienden módulos (ADR-0011): el caso de uso y el puerto que escriben derechos no los importa ninguna ruta ni otro módulo. #82 y #112 amplían esta lista al traer su camino.',
+    severity: 'error',
+    from: {
+      pathNot: [
+        '^src/modulos/suscripciones/suscripciones\\.module\\.ts$',
+        '^src/modulos/suscripciones/aplicacion/cambiar-derechos\\.ts$',
+        '^src/modulos/suscripciones/infraestructura/repositorio-derechos-pg\\.ts$',
+      ],
+    },
+    to: {
+      path: '^src/modulos/suscripciones/aplicacion/(cambiar-derechos|puertos/escritor-derechos)\\.ts$',
+    },
+  },
+  {
+    name: 'contexto-solo-por-fabrica',
+    comment:
+      'Los módulos arman el contexto con contextoDe, que respeta la solo lectura de un módulo apagado (ADR-0011), o con contextoDeEvento en las colas, que consultan ConsultarDerechos antes de escribir. El registro es la excepción: crea la empresa y aún no hay sesión.',
+    severity: 'error',
+    from: {
+      path: '^src/modulos/',
+      pathNot: ['^src/modulos/empresas/infraestructura/repositorio-registro-pg\\.ts$'],
+    },
+    to: {
+      path: '^src/compartido/dominio/contexto-empresa\\.ts$',
+      dependencyTypesNot: ['type-only'],
+    },
+  },
+  {
     name: 'colas-solo-en-eventos',
     comment:
       'BullMQ y Redis solo se usan en infraestructura/eventos/, detrás del puerto ColaEventos (ADR-0009): los módulos publican eventos con registrarEventos, nunca encolan directo.',
