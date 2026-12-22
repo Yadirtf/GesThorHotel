@@ -86,6 +86,7 @@ describe('resolver el acceso de una petición', () => {
         'habitaciones.gestionar',
         'tarifas.gestionar',
         'reservas.gestionar',
+        'politicas.gestionar',
         'huespedes.gestionar',
       ],
       ['reservas.gestionar', 'huespedes.gestionar'],
