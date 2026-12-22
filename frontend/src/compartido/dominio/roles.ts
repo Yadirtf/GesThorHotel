@@ -16,8 +16,19 @@ export type RolSede = (typeof ROLES_SEDE)[number];
 /** El rol con que alguien entra a una sede: el dueño entra a todas como dueño. */
 export type RolEfectivo = RolSede | 'dueno';
 
-export type Permiso =
-  'equipo.ver' | 'equipo.gestionar' | 'equipo.restablecer_verificacion' | 'sedes.gestionar';
+export const PERMISOS = [
+  'equipo.ver',
+  'equipo.gestionar',
+  'equipo.restablecer_verificacion',
+  'sedes.gestionar',
+  'habitaciones.gestionar',
+] as const;
+
+export type Permiso = (typeof PERMISOS)[number];
+
+export function esPermiso(valor: string): valor is Permiso {
+  return (PERMISOS as readonly string[]).includes(valor);
+}
 
 export const ETIQUETA_ROL: Readonly<Record<RolEfectivo, string>> = {
   dueno: 'Dueño',
@@ -30,7 +41,7 @@ export const ETIQUETA_ROL: Readonly<Record<RolEfectivo, string>> = {
 
 /** Lo que hace cada rol, en una línea, para elegir sin dudar al invitar o cambiar roles. */
 export const RESUMEN_ROL: Readonly<Record<RolSede, string>> = {
-  administrador: 'Gestiona el equipo y la operación de la sede',
+  administrador: 'Gestiona el equipo, las habitaciones y la operación de la sede',
   recepcion: 'Reservas, llegadas, salidas y cobros',
   'ama-de-llaves': 'Limpieza y estado de las habitaciones',
   mantenimiento: 'Daños y arreglos de las habitaciones',

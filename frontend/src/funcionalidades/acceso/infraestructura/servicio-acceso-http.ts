@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { esPermiso } from '@/compartido/dominio/roles';
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 import { exito, fallo } from '@gesthor/dominio';
 
@@ -21,14 +22,8 @@ export const esquemaMiAcceso = z.object({
         'contador',
         'dueno',
       ]),
-      permisos: z.array(
-        z.enum([
-          'equipo.ver',
-          'equipo.gestionar',
-          'equipo.restablecer_verificacion',
-          'sedes.gestionar',
-        ]),
-      ),
+      // La API se publica antes que la app: un permiso que esta versión no conoce se ignora, no la tumba.
+      permisos: z.array(z.string()).transform((permisos) => permisos.filter(esPermiso)),
     }),
   ),
 });

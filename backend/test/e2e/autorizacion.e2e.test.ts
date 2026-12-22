@@ -84,7 +84,11 @@ describe('autorización por rol y sede', () => {
       miembroId: MIEMBRO,
       esDueno: false,
       sedes: [
-        { ...centro, rol: 'administrador', permisos: ['equipo.ver', 'equipo.gestionar'] },
+        {
+          ...centro,
+          rol: 'administrador',
+          permisos: ['equipo.ver', 'equipo.gestionar', 'habitaciones.gestionar'],
+        },
         { ...playa, rol: 'recepcion', permisos: [] },
       ],
     });

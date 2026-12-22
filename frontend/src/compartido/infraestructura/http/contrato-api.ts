@@ -43,3 +43,7 @@ export type RutaPatch = RutaDe<paths, 'patch'>;
 export type CuerpoPatch<R extends RutaPatch> = CuerpoDe<paths, R, 'patch'>;
 export type RespuestaPatchExito<R extends RutaPatch> = RespuestaExitoDe<paths, R, 'patch'>;
 export type OpcionesPatch<R extends RutaPatch> = OpcionesEnvioDe<paths, R, 'patch'>;
+
+/** Rutas DELETE del contrato: sin cuerpo; responden 204. */
+export type RutaDelete = RutaDe<paths, 'delete'>;
+export type OpcionesDelete<R extends RutaDelete> = OpcionesEnvioDe<paths, R, 'delete'>;

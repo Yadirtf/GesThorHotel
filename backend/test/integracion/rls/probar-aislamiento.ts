@@ -13,7 +13,9 @@ export interface TablaAislada {
    * Columnas obligatorias además de empresa_id y sede_id, con valores válidos. Una función sirve cuando
    * cada fila necesita valores propios (p. ej. una cuenta distinta por un índice único).
    */
-  readonly columnas?: Readonly<Record<string, unknown>> | (() => Promise<Record<string, unknown>>);
+  readonly columnas?:
+    | Readonly<Record<string, unknown>>
+    | ((empresaId: string, sedeId: string) => Promise<Record<string, unknown>>);
   /** true si gesthor_app no tiene DELETE: la fila se desactiva, nunca se borra. */
   readonly sinBorrar?: boolean;
   /** Columna que gesthor_app puede actualizar, para probar que otra empresa no la cambia. */
@@ -47,7 +49,7 @@ export function probarAislamiento({
   const enB = contexto(IDS.empresaB, IDS.sedeB1);
 
   const insertar = async (empresa: string, sede: string): Promise<SQL> => {
-    const propias = typeof columnas === 'function' ? await columnas() : columnas;
+    const propias = typeof columnas === 'function' ? await columnas(empresa, sede) : columnas;
     const valores: Record<string, unknown> = { empresa_id: empresa, ...propias };
     if (conSede) valores.sede_id = sede;
     const nombres = sql.join(
@@ -137,6 +139,25 @@ export function probarAislamiento({
         tx.execute(await insertar(IDS.empresaA, IDS.sedeA2)),
       );
       await expect(otraSede).rejects.toMatchObject({ cause: { code: '42501' } });
+    });
+
+    it('con varias sedes permitidas, no se cambia, se borra ni se trae una fila de otra (#187)', async () => {
+      const enSedeA2 = contexto(IDS.empresaA, IDS.sedeA2, [IDS.sedeA1, IDS.sedeA2]);
+      const id = await crear(enSedeA2, IDS.sedeA2);
+      expect(await contar(duenoA, id)).toBe(1);
+      const cambiar = sql`UPDATE ${t} SET ${editable} = ${editable} WHERE id = ${id}`;
+      expect(await afectar(duenoA, cambiar)).toBe(0);
+      const borrar = afectar(duenoA, sql`DELETE FROM ${t} WHERE id = ${id}`);
+      if (sinBorrar) await expect(borrar).rejects.toMatchObject({ cause: { code: '42501' } });
+      else expect(await borrar).toBe(0);
+      // Sin permiso sobre la columna (42501) o sin alcanzar la fila (0): nunca la mueve.
+      const traer = afectar(
+        duenoA,
+        sql`UPDATE ${t} SET sede_id = ${IDS.sedeA1} WHERE id = ${id}`,
+      ).catch((e: { cause?: { code?: string } }) => e.cause?.code);
+      expect([0, '42501']).toContain(await traer);
+      // La fila sigue en su sede, y desde ella sí se cambia.
+      expect(await afectar(enA2, cambiar)).toBe(1);
     });
   });
 }

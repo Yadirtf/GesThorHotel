@@ -34,7 +34,7 @@ import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuer
 import { CambiarEquipo } from '../aplicacion/cambiar-equipo';
 import { ConsultarEquipo } from '../aplicacion/consultar-equipo';
 import { excepcionDeEquipo, miembroInexistente } from './errores-equipo';
-import { idDeRuta, solicitante } from './solicitud-equipo';
+import { idDeRuta, solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import {
   type CuerpoCambiarDueno,
   type CuerpoCambiarRoles,

@@ -1,68 +1,11 @@
 import { exito, fallo, type Resultado } from '@gesthor/dominio';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { construirRuta } from './construir-ruta';
-import type {
-  CuerpoPatch,
-  CuerpoPost,
-  CuerpoPut,
-  OpcionesEnvio,
-  OpcionesGet,
-  OpcionesPatch,
-  OpcionesPut,
-  RespuestaGet,
-  RespuestaPatchExito,
-  RespuestaPostExito,
-  RespuestaPutExito,
-  RutaGet,
-  RutaPatch,
-  RutaPost,
-  RutaPut,
-} from './contrato-api';
 import type { ErrorHttp } from './error-http';
-import type { EsquemaDelContrato } from './tipos-contrato';
+import type { ClienteHttp } from './puerto-cliente-http';
 
-export interface ClienteHttp {
-  /**
-   * GET a una ruta del contrato. Valida el cuerpo de las respuestas 2xx con `esquema`, que debe
-   * producir exactamente el tipo del contrato; si no lo cumple, el error es `formato`. Los cuerpos
-   * de error llegan sin validar en `ErrorHttp.cuerpo`.
-   */
-  obtener<R extends RutaGet, S extends z.ZodType>(
-    ruta: R,
-    esquema: S & EsquemaDelContrato<S, RespuestaGet<R>>,
-    ...opciones: OpcionesGet<R>
-  ): Promise<Resultado<z.output<S>, ErrorHttp>>;
-
-  /**
-   * POST a una ruta del contrato con el cuerpo que el contrato pide (undefined si no lleva). Valida la
-   * respuesta 2xx con `esquema` (tipo exacto del 201, o del 200, o undefined si es 204). No reintenta:
-   * un POST no es idempotente. Lleva la cabecera anti-CSRF (ADR-0012); la cookie de sesión, solo con
-   * `conCookie` (iniciar, renovar y cerrar sesión). `parametros` es obligatorio si la ruta los tiene.
-   */
-  enviar<R extends RutaPost, S extends z.ZodType>(
-    ruta: R,
-    cuerpo: CuerpoPost<R>,
-    esquema: S & EsquemaDelContrato<S, RespuestaPostExito<R>>,
-    ...opciones: OpcionesEnvio<R>
-  ): Promise<Resultado<z.output<S>, ErrorHttp>>;
-
-  /** PUT a una ruta del contrato: reemplaza el recurso entero. Mismas reglas que `enviar`. */
-  reemplazar<R extends RutaPut, S extends z.ZodType>(
-    ruta: R,
-    cuerpo: CuerpoPut<R>,
-    esquema: S & EsquemaDelContrato<S, RespuestaPutExito<R>>,
-    ...opciones: OpcionesPut<R>
-  ): Promise<Resultado<z.output<S>, ErrorHttp>>;
-
-  /** PATCH a una ruta del contrato: cambia solo lo que viaja en el cuerpo. Mismas reglas que `enviar`. */
-  actualizar<R extends RutaPatch, S extends z.ZodType>(
-    ruta: R,
-    cuerpo: CuerpoPatch<R>,
-    esquema: S & EsquemaDelContrato<S, RespuestaPatchExito<R>>,
-    ...opciones: OpcionesPatch<R>
-  ): Promise<Resultado<z.output<S>, ErrorHttp>>;
-}
+export type { ClienteHttp } from './puerto-cliente-http';
 
 export interface OpcionesClienteHttp {
   readonly urlBase: string;
@@ -77,7 +20,7 @@ export interface OpcionesClienteHttp {
 
 const TIEMPO_LIMITE_POR_DEFECTO_MS = 10_000;
 
-type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH';
+type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 interface OpcionesRuta {
   readonly parametros?: Readonly<Record<string, string | number | boolean>>;
@@ -136,10 +79,7 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
     async enviar(ruta, cuerpo, esquema, ...resto) {
       const { parametros, conCookie, publica } = (resto[0] ?? {}) as OpcionesRuta;
       const destino = construirRuta(ruta, parametros);
-      return validar(
-        await pedirJson('POST', destino, cuerpo, conCookie === true, publica === true),
-        esquema,
-      );
+      return validar(await pedirJson('POST', destino, cuerpo, conCookie, publica), esquema);
     },
     async reemplazar(ruta, cuerpo, esquema, ...resto) {
       const { parametros } = (resto[0] ?? {}) as OpcionesRuta;
@@ -148,6 +88,10 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
     async actualizar(ruta, cuerpo, esquema, ...resto) {
       const { parametros } = (resto[0] ?? {}) as OpcionesRuta;
       return validar(await pedirJson('PATCH', construirRuta(ruta, parametros), cuerpo), esquema);
+    },
+    async eliminar(ruta, ...resto) {
+      const destino = construirRuta(ruta, (resto[0] as OpcionesRuta | undefined)?.parametros);
+      return validar(await pedirJson('DELETE', destino), z.undefined());
     },
   };
 }

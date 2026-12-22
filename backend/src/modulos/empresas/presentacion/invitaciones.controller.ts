@@ -41,7 +41,7 @@ import {
   type RespuestaEnlace,
   type RespuestaInvitaciones,
 } from './esquemas-invitaciones';
-import { idDeRuta, solicitante } from './solicitud-equipo';
+import { idDeRuta, solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 
 const error = (description: string) => ({ description, standardSchema: esquemaErrorApi });
 const idInvitacion = (valor: string) => idDeRuta(valor, invitacionInexistente);

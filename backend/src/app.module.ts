@@ -11,6 +11,7 @@ import { VerificacionHumanaModule } from './compartido/infraestructura/verificac
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
 import { EmpresasModule } from './modulos/empresas';
+import { HabitacionesModule } from './modulos/habitaciones';
 import { IdentidadModule } from './modulos/identidad';
 import { SaludModule } from './modulos/salud';
 import { SuscripcionesModule } from './modulos/suscripciones';
@@ -33,6 +34,7 @@ import { SuscripcionesModule } from './modulos/suscripciones';
     EmpresasModule,
     // Después de empresas: su guarda de módulos lee el acceso que deja la de autorización (ADR-0011).
     SuscripcionesModule,
+    HabitacionesModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

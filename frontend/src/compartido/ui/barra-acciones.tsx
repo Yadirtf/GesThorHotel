@@ -35,8 +35,8 @@ export function BarraAcciones({
         className,
       )}
     >
-      <div className="min-h-5 text-detalle text-texto-suave">{estado}</div>
-      <div className="flex flex-1 flex-wrap justify-end gap-3 sm:flex-none">{children}</div>
+      {estado ? <div className="min-h-5 text-detalle text-texto-suave">{estado}</div> : null}
+      <div className="ml-auto flex flex-1 flex-wrap justify-end gap-3 sm:flex-none">{children}</div>
     </div>
   );
 }

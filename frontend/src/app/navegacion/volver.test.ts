@@ -7,6 +7,14 @@ describe('destino al volver de elegir sede', () => {
     expect(destinoSeguro('/equipo')).toBe('/equipo');
     expect(destinoSeguro('/equipo/invitar')).toBe('/equipo/invitar');
     expect(destinoSeguro('/sedes')).toBe('/sedes');
+    for (const ruta of [
+      '/habitaciones',
+      '/habitaciones/agregar',
+      '/habitaciones/tipos/nuevo',
+      '/habitaciones/tipos/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
+    ]) {
+      expect(destinoSeguro(ruta)).toBe(ruta);
+    }
     expect(destinoSeguro('/sedes/nueva')).toBe('/sedes/nueva');
     expect(destinoSeguro('/sedes/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10')).toBe(
       '/sedes/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
@@ -26,6 +34,7 @@ describe('destino al volver de elegir sede', () => {
       '/equipo?x=1',
       '/sedes/otra',
       '/sedesx',
+      '/habitaciones/tipos',
       42,
       undefined,
     ]) {

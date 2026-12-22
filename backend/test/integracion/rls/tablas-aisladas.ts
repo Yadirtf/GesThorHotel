@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { sembrarTipo } from './semillas';
 import type { TablaAislada } from './probar-aislamiento';
+
+const corto = () => randomUUID().slice(0, 8).toUpperCase();
 
 /**
  * Registro de tablas de negocio. Cada tabla nueva se agrega aquí: aislamiento.test.ts le corre
@@ -26,4 +29,34 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   { tabla: 'invitaciones', conSede: false, pruebaPropia: 'aislamiento-invitaciones.test.ts' },
   // Solo de inserción: sin UPDATE ni DELETE para nadie (ADR-0011).
   { tabla: 'movimientos_derecho', conSede: true, pruebaPropia: 'aislamiento-derechos.test.ts' },
+  // Inventario de la sede (#65).
+  {
+    tabla: 'pisos',
+    conSede: true,
+    columnas: () => Promise.resolve({ id: randomUUID(), nombre: `Piso ${corto()}` }),
+    columnaEditable: 'nombre',
+  },
+  {
+    tabla: 'tipos_habitacion',
+    conSede: true,
+    columnas: () =>
+      Promise.resolve({
+        id: randomUUID(),
+        nombre: `Tipo ${corto()}`,
+        capacidad: 2,
+        camas: '{"doble":1}',
+        amenidades: '{}',
+      }),
+    columnaEditable: 'nombre',
+  },
+  {
+    tabla: 'habitaciones',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      id: randomUUID(),
+      numero: corto(),
+      tipo_id: await sembrarTipo(empresaId, sedeId),
+    }),
+    columnaEditable: 'numero',
+  },
 ];

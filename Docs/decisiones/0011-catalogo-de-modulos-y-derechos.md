@@ -171,6 +171,19 @@ A y II.
 - **Pendiente antes de abrir la consola (#74, #112).** Un regalo o una prueba no tiene llave de idempotencia (un
   reintento tardío después de apagar lo reenciende) y el tope de días es por movimiento, no acumulado.
 
+### Precisiones de #65
+
+- **Qué habitación cuenta.** `public.habitaciones` (módulo `habitaciones`, permiso `habitaciones.gestionar`, del
+  núcleo) guarda el inventario de cada sede. Cuentan las de estado `activa`; una `inactiva` ni se vende ni se cobra y
+  conserva su historia. Sucia, limpia o fuera de servicio por un daño es el estado del día (#81), va aparte y no la
+  saca del cobro.
+- **Eliminar es solo para lo creado por error.** Si otra tabla ya apunta a la habitación (reservas, #73), su llave
+  foránea, sin `CASCADE`, lo impide y la API pide desactivarla.
+- **Pendiente para #90.** Si solo se cuenta lo activo el día del corte, la factura baja con desactivar la víspera y
+  reactivar al día siguiente, o con eliminar una habitación sin historia y volver a crearla. La outbox deja constancia
+  de los cuatro cambios (`habitaciones.creadas`, `eliminada`, `desactivada` y `reactivada`): #90 decide si cobra el
+  máximo del ciclo a partir de ellos.
+
 ## Consecuencias
 
 - Un cambio de precio es un PR revisado, con una versión nueva del catálogo y pruebas de planes de ejemplo.
