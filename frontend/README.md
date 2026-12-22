@@ -33,6 +33,7 @@ src/
   main.tsx              solo monta <App/>
   app/
     composicion/        descubre las funcionalidades (import.meta.glob) y anida sus proveedores
+    hoteles/            página de presentación (/hoteles): HTML hecho al compilar, sin JavaScript en el navegador (plugins/pagina-estatica.ts)
     menu/               arma el menú y los atajos con lo que declara cada composicion.ts (#68)
     rutas/              una ruta por archivo (TanStack Router por archivos); __root.tsx es la disposición
     enrutador/          enrutador y arbol-rutas.gen.ts (generado: no se edita ni se revisa con lint)

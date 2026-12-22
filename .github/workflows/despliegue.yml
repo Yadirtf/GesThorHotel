@@ -175,7 +175,11 @@ jobs:
         if: steps.config.outputs.listo == 'true'
       - name: Build con la URL de la API
         if: steps.config.outputs.listo == 'true'
-        run: pnpm --filter @gesthor/frontend build
+        run: |
+          pnpm --filter @gesthor/frontend build
+          # La página de presentación llega completa y sin scripts; si faltara, la aplicación respondería 200.
+          grep -q '<h1' frontend/dist/hoteles.html
+          ! grep -qi '<script' frontend/dist/hoteles.html || exit 1
       - name: Ajustar la CSP al dominio de la API
         if: steps.config.outputs.listo == 'true'
         run: |

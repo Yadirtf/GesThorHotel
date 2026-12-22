@@ -10,7 +10,7 @@ export function Pilotos() {
       id="primeros"
       fondo="alterna"
       titulo="Sé de los primeros hoteles."
-      entrada="Estamos empezando, por eso aquí no hay historias de clientes. Registra tu hotel y pruébalo con tus propias reservas, o cuéntanos primero cómo trabajas."
+      entrada="Estamos empezando, por eso aquí no hay historias de clientes. Registra tu hotel y pruébalo con una reserva de ejemplo, o cuéntanos primero cómo trabajas."
     >
       <EnlaceWhatsapp className="w-full sm:w-auto" />
     </Seccion>

@@ -27,13 +27,15 @@ export function PortadaHoteles() {
             Mira qué está libre, di el precio y crea la reserva mientras hablas con el huésped.
             Desde el computador o el celular.
           </p>
-          <div className="flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:items-center">
-            <EnlaceRegistro className="w-full sm:w-auto" />
+          <div className="flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:items-start">
+            <div className="space-y-2 max-sm:text-center">
+              <EnlaceRegistro className="w-full sm:w-auto" />
+              <p className="text-detalle text-texto-suave">Gratis hoy. Sin tarjeta.</p>
+            </div>
             <a href="/entrar" className={cn(clasesEnlaceTexto, 'justify-center')}>
               Ya tengo cuenta: entrar
             </a>
           </div>
-          <p className="text-detalle text-texto-suave">Gratis hoy. Sin tarjeta.</p>
           <div className="hidden gap-3 text-primario lg:flex">
             {CASILLERO.map((lleno, i) => (
               <Arco key={i} lleno={lleno} />

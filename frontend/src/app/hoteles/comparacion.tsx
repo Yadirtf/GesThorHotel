@@ -3,11 +3,11 @@ import { Icono } from '@/compartido/ui/iconos';
 import { Seccion } from './piezas';
 import { COMPARACION } from './textos';
 
-const COLUMNAS = 'lg:grid lg:grid-cols-[1fr_1.2fr_1.2fr] lg:items-baseline lg:gap-8';
+const COLUMNAS = 'lg:grid lg:grid-cols-[1fr_1.2fr_1.2fr] lg:items-start lg:gap-8';
 
 export function Comparacion() {
   return (
-    <Seccion id="comparacion" titulo="El cuaderno te trajo hasta aquí." listo>
+    <Seccion id="comparacion" titulo="Del cuaderno a GesThorHotel: qué cambia." listo>
       <ul className="divide-y divide-borde border-y border-borde">
         {COMPARACION.map((c) => (
           <li key={c.tema} className={`space-y-1 py-4 lg:space-y-0 lg:py-5 ${COLUMNAS}`}>

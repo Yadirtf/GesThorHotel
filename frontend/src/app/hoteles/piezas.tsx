@@ -15,7 +15,6 @@ export interface PropiedadesSeccion {
   readonly fondo?: keyof typeof FONDOS;
   /** Destino de la navegación y nombre accesible de la sección. */
   readonly id: string;
-  readonly antetitulo?: string;
   readonly titulo: string;
   readonly entrada?: string;
   /** Si toda la sección habla de algo que ya se puede usar o que está en camino. */
@@ -27,7 +26,6 @@ export interface PropiedadesSeccion {
 export function Seccion({
   fondo = 'fondo',
   id,
-  antetitulo,
   titulo,
   entrada,
   listo,
@@ -42,9 +40,6 @@ export function Seccion({
     >
       <div className="mx-auto max-w-7xl space-y-6 lg:space-y-10">
         <div className="max-w-3xl space-y-3">
-          {antetitulo ? (
-            <p className="text-etiqueta font-semibold text-acento-texto uppercase">{antetitulo}</p>
-          ) : null}
           <h2
             id={`${id}-titulo`}
             className="font-titulo text-titulo font-semibold text-balance lg:text-display"

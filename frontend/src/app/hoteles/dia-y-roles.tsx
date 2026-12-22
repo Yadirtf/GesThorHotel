@@ -3,7 +3,7 @@ import { MOMENTOS, ROLES } from './textos';
 
 export function UnDia() {
   return (
-    <Seccion id="dia" fondo="marca" titulo="Los líos del hotel llegan a la misma hora.">
+    <Seccion id="dia" fondo="marca" titulo="Un día en tu hotel, con menos líos.">
       <ol className="grid gap-6 lg:grid-cols-5 lg:gap-8">
         {MOMENTOS.map((m) => (
           <li key={m.hora} className="flex gap-4 lg:flex-col">

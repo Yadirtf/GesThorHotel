@@ -4,12 +4,16 @@ export const PREGUNTAS: readonly { readonly pregunta: string; readonly respuesta
   {
     pregunta: '¿Qué necesito para registrarme?',
     respuesta:
-      'El NIT y la razón social, el nombre y la ciudad del hotel, y tu nombre, correo y una contraseña. Al entrar por primera vez activas la verificación en dos pasos.',
+      'El NIT y la razón social, el nombre y la ciudad del hotel, y tu nombre, correo y una contraseña. Al entrar por primera vez conectas una app gratuita, como Google Authenticator, que te da un código para entrar.',
   },
   {
     pregunta: '¿Se conecta con Booking?',
     respuesta:
       'Todavía no. Anota esas reservas también aquí para que la disponibilidad sea la real.',
+  },
+  {
+    pregunta: '¿Puedo cancelar una reserva?',
+    respuesta: 'Todavía no. Por ahora puedes crearlas y verlas; cancelarlas viene en camino.',
   },
   {
     pregunta: '¿De quién son los datos?',

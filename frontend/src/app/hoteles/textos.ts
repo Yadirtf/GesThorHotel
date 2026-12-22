@@ -78,8 +78,8 @@ export const ROLES: readonly Rol[] = [
 
 export const PUNTOS_GUIADO: readonly string[] = [
   'Botones que dicen lo que hacen.',
-  'PIN de 6 números en el equipo que comparte el turno.',
-  'Si nadie usa ese equipo en 15 minutos, la sesión se cierra.',
+  'Marcas el equipo de recepción como compartido y cada quien entra con su PIN de 6 números.',
+  'Si nadie usa ese equipo compartido en 15 minutos, la sesión se cierra.',
 ];
 
 export interface GrupoPlan {
@@ -94,7 +94,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
     incluye: [
       'Habitaciones y sedes',
       'Precios y temporadas',
-      'Reservas',
+      'Crear y ver reservas',
       'Huéspedes',
       'Equipo y registro de actividad',
     ],
@@ -102,7 +102,14 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
   },
   {
     titulo: 'Vendrá incluido',
-    incluye: ['Check-in y check-out', 'Cuentas y caja', 'Ama de llaves', 'Reporte de la TRA'],
+    incluye: [
+      'Cancelar reservas',
+      'Calendario de habitaciones',
+      'Check-in y check-out',
+      'Cuentas y caja',
+      'Ama de llaves',
+      'Reporte de huéspedes (TRA)',
+    ],
     listo: false,
   },
   {
@@ -145,7 +152,7 @@ export const COMPARACION: readonly {
   {
     tema: 'Datos del huésped',
     antes: 'Los copias otra vez.',
-    ahora: 'Lo buscas y ya está.',
+    ahora: 'Si ya vino, lo buscas y listo.',
   },
   {
     tema: 'Quién hizo el cambio',

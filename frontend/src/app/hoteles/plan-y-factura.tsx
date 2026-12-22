@@ -20,7 +20,7 @@ export function Plan() {
               <h3 className="text-subtitulo font-semibold">{g.titulo}</h3>
               <Disponible listo={g.listo} />
             </div>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-texto-suave lg:grid-cols-1">
+            <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2 text-texto-suave lg:grid-cols-1">
               {g.incluye.map((cosa) => (
                 <li key={cosa}>{cosa}</li>
               ))}

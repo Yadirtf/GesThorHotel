@@ -31,9 +31,8 @@ export function Guiado() {
     <Seccion
       id="guiado"
       fondo="alterna"
-      antetitulo="Para quien prefiere el papel"
-      titulo="Si puede leerlo, puede usarlo."
-      entrada="Un toque agranda la letra y los botones. Para la noche, hay modo oscuro."
+      titulo="Fácil para quien no es de computadores."
+      entrada="Activa el modo guiado en el menú y crecen la letra y los botones. Para la noche, hay modo oscuro."
       listo
     >
       <div className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-12">
