@@ -88,7 +88,7 @@ describe('inventario: asignación masiva', () => {
     const t = JSON.stringify(tipo());
     const veneno = '"__proto__":{"estado":"inactiva","king":9}';
     for (const [metodo, ruta, crudo] of [
-      ['POST', TIPOS, t.replace('{', `{${veneno},`)],
+      ['POST', TIPOS, `{${veneno},${t.slice(1)}`],
       ['POST', TIPOS, t.replace('"camas":{', `"camas":{${veneno},`)],
       ['PATCH', elTipo(), `{"camas":{${veneno}}}`],
       ['PATCH', habitacion(), `{${veneno}}`],
