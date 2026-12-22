@@ -15,29 +15,40 @@ import { EnvioRechazado } from './envio-rechazado';
 export function AvisoEnvio({
   envio,
   hoy,
+  hayOtra,
   alReintentar,
   alRetomar,
   alDescartar,
 }: {
   readonly envio: Envio;
   readonly hoy: Fecha;
+  /** Hay otra reserva a medio llenar. */
+  readonly hayOtra: boolean;
   readonly alReintentar: () => void;
   readonly alRetomar: () => void;
   readonly alDescartar: () => void;
 }) {
   const { estado, pedido, tipo } = envio;
-  const resumen = (
+  const estadia = (
     <p>
       {tipo} · {textoPersonas(pedido.personas)} · {textoEstadia(pedido, hoy)}
     </p>
   );
   if (estado.fase === 'quedo') {
-    return <Quedo reserva={estado.reserva}>{resumen}</Quedo>;
+    return <Quedo reserva={estado.reserva}>{estadia}</Quedo>;
   }
+  // Con dos en espera, el nombre dice cuál es cuál.
+  const resumen = (
+    <>
+      <p className="font-medium">{envio.borrador.huesped?.nombre ?? 'Sin datos del huésped'}</p>
+      {estadia}
+      <p>Total: {textoDinero(pedido.totalVisto)}</p>
+    </>
+  );
   if (estado.fase === 'rechazada') {
     return (
       <EnvioRechazado
-        {...{ resumen, alRetomar, alDescartar }}
+        {...{ resumen, hayOtra, alRetomar, alDescartar }}
         rechazo={estado.rechazo}
         tipo={envio.tipo}
       />
@@ -52,16 +63,27 @@ export function AvisoEnvio({
     );
   }
   return (
-    <Aviso tono="advertencia" titulo="Todavía no está confirmada">
-      <p>No hay conexión con el hotel. Lo seguimos intentando; no la des por hecha.</p>
+    <SinConfirmar reintentando={estado.fase === 'enviando'} alReintentar={alReintentar}>
       {resumen}
-      <Boton
-        variante="secundario"
-        className="mt-3"
-        cargando={estado.fase === 'enviando'}
-        onClick={alReintentar}
-      >
-        {estado.fase === 'enviando' ? 'Reintentando…' : 'Reintentar ahora'}
+    </SinConfirmar>
+  );
+}
+
+function SinConfirmar({
+  reintentando,
+  alReintentar,
+  children,
+}: {
+  readonly reintentando: boolean;
+  readonly alReintentar: () => void;
+  readonly children: ReactNode;
+}) {
+  return (
+    <Aviso tono="advertencia" titulo="Todavía no está confirmada">
+      <p>Aún no recibimos respuesta. Lo seguimos intentando; no la des por hecha.</p>
+      {children}
+      <Boton variante="secundario" className="mt-3" cargando={reintentando} onClick={alReintentar}>
+        {reintentando ? 'Reintentando…' : 'Reintentar ahora'}
       </Boton>
     </Aviso>
   );

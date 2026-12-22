@@ -1260,7 +1260,7 @@ export interface components {
             salida: string;
             personas: number;
             tipo: string;
-            /** @description null: se reservó sin sus datos */
+            /** @description null: no autorizó sus datos, o retiró el permiso y ya se fue */
             huesped: string | null;
             total: string;
         };
@@ -5652,7 +5652,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description De la última creada a la primera, 20 por página */
+            /** @description De la última creada a la primera, 20 por página. Con PIN, solo las 20 últimas */
             200: {
                 headers: {
                     [name: string]: unknown;

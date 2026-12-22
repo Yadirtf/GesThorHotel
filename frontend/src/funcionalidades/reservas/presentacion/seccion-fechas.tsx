@@ -11,6 +11,7 @@ import {
   MAXIMO_NOCHES,
   MAXIMO_PERSONAS,
   moverEntrada,
+  primeraEntrada,
 } from '../dominio/estadia';
 import { textoEstadia } from '../dominio/textos-reserva';
 
@@ -44,7 +45,7 @@ export function SeccionFechas({
           etiqueta="Entrada"
           aria-required
           autoFocus={conRaton()}
-          min={hoy}
+          min={primeraEntrada(hoy)}
           max={ultimaEntrada}
           value={entrada}
           error={errores.entrada}
@@ -57,7 +58,7 @@ export function SeccionFechas({
           type="date"
           etiqueta="Salida"
           aria-required
-          min={estadia ? sumarDias(estadia.entrada, 1) : sumarDias(hoy, 1)}
+          min={estadia ? sumarDias(estadia.entrada, 1) : hoy}
           max={sumarDias(ultimaEntrada, MAXIMO_NOCHES)}
           value={salida}
           error={errores.salida}

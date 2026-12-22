@@ -7,3 +7,4 @@ export { PaginaContactoDatos } from './presentacion/pagina-contacto-datos';
 export { PaginaCorregirHuesped } from './presentacion/pagina-corregir-huesped';
 export { PaginaHuesped } from './presentacion/pagina-huesped';
 export { PaginaNuevoHuesped } from './presentacion/pagina-nuevo-huesped';
+export { useNumeroBuscado } from './presentacion/use-huespedes';

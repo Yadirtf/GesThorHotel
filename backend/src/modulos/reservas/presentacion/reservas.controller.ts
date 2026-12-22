@@ -27,6 +27,7 @@ import {
   LimitePorCuenta,
   MINUTO,
 } from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
+import { requiereContrasena } from '../../../compartido/presentacion/seguridad/requiere-contrasena';
 import { solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { ConsultarReservas } from '../aplicacion/consultar-reservas';
@@ -93,7 +94,7 @@ export class ReservasController {
   @LimitePorCuenta({ nombre: 'reservas-listar', topes: [[60, MINUTO]] })
   @ApiQuery({ name: 'cursor', type: String, required: false, description: 'De la página anterior' })
   @ApiOkResponse({
-    description: 'De la última creada a la primera, 20 por página',
+    description: 'De la última creada a la primera, 20 por página. Con PIN, solo las 20 últimas',
     standardSchema: esquemaReservas,
   })
   @ApiBadRequestResponse({ description: 'Cursor inválido', standardSchema: esquemaErrorApi })
@@ -102,6 +103,9 @@ export class ReservasController {
     @AccesoActual() acceso: AccesoDePeticion,
     @Query(new CuerpoValidado(esquemaPaginaReservas)) { cursor }: ConsultaPaginaReservas,
   ): Promise<RespuestaReservas> {
+    const conPin = sesion.metodo === 'pin';
+    // Con PIN se comprueba lo recién vendido; recorrer el historial de huéspedes pide la contraseña.
+    if (conPin && cursor !== undefined) throw requiereContrasena();
     const antesDe = cursor === undefined ? null : leerCursor(cursor);
     if (cursor !== undefined && antesDe === null) {
       throw new ExcepcionPublica(HttpStatus.BAD_REQUEST, 'Recarga la página', {
@@ -114,7 +118,7 @@ export class ReservasController {
     );
     return {
       reservas: reservas.map(aRespuestaReserva),
-      siguiente: siguiente === null ? null : escribirCursor(siguiente),
+      siguiente: conPin || siguiente === null ? null : escribirCursor(siguiente),
     };
   }
 }

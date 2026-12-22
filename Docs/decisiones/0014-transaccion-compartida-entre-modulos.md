@@ -49,7 +49,7 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
 
 - Retener la habitación con `HabitacionesVendibles` en la misma transacción, también al mover (#85) o importar: la llave
   foránea no mira si está activa.
-- #80 guarda estadía, reserva y evento (con su autor) en una sola transacción, reutilizando `CambiosEstadias`. Busca
+- #80 guarda estadía, reserva y evento (con su autor) en una sola transacción, con `CambiosReservas`. Busca
   primero la reserva por su id: un reintento de la última habitación debe devolver la venta, no «no quedan».
 - #80 guarda además el número de la política vigente de la sede (#70), con llave foránea a `politicas_sede`: lo da
   `fijarPoliticaVigente`, en esa misma transacción. Esa tabla solo se inserta, así que las condiciones con que se

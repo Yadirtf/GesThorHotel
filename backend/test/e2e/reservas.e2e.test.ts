@@ -1,7 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { fechaEn, sumarDias } from '@gesthor/dominio';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
+import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenticar-acceso';
 import { ConsultarReservas } from '../../src/modulos/reservas/aplicacion/consultar-reservas';
 import { CrearReserva } from '../../src/modulos/reservas/aplicacion/crear-reserva';
 import { esquemaCrearReserva } from '../../src/modulos/reservas/presentacion/esquemas-reservas';
@@ -110,5 +111,33 @@ describe('reservas por HTTP', () => {
     }
     const bueno = await a.con(a.api.get(`${RUTA}?cursor=${de('1001')}`), SEDE_1).expect(200);
     expect(bueno.body).toEqual({ reservas: [], siguiente: null });
+  });
+
+  it('sigue por donde iba con su cursor; con PIN se ven solo las últimas', async () => {
+    conRol('recepcion');
+    const una = sede.reservas[0]!;
+    for (let i = 0; i < 21; i += 1) {
+      const numero = 2000 + i;
+      sede.reservas.push({ ...una, reservaId: uuid(numero), numero });
+    }
+    const numeros = (r: { body: unknown }) =>
+      (r.body as { reservas: { numero: number }[] }).reservas.map(({ numero }) => numero);
+    const primera = await a.con(a.api.get(RUTA), SEDE_1).expect(200);
+    const { siguiente: cursor } = primera.body as { siguiente: string };
+    const segunda = await a.con(a.api.get(RUTA).query({ cursor }), SEDE_1).expect(200);
+    expect(numeros(primera)).toHaveLength(20);
+    expect(numeros(segunda)[0]).toBe(numeros(primera).at(-1)! - 1);
+
+    const autenticar = app.get(AutenticarAcceso);
+    const original = autenticar.ejecutar.bind(autenticar);
+    const conPin = vi.spyOn(autenticar, 'ejecutar').mockImplementation(async (token) => {
+      const sesion = await original(token);
+      return sesion && { ...sesion, metodo: 'pin', dispositivo: 'Caja', sedeDispositivo: SEDE_1 };
+    });
+    const ultimas = await a.con(a.api.get(RUTA), SEDE_1).expect(200);
+    expect(ultimas.body).toEqual({ ...(primera.body as object), siguiente: null });
+    const r = await a.con(a.api.get(RUTA).query({ cursor }), SEDE_1).expect(403);
+    expect(r.body).toMatchObject({ codigo: 'cuenta.requiere_contrasena' });
+    conPin.mockRestore();
   });
 });

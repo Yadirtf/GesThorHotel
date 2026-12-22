@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -73,6 +73,14 @@ describe('Cuando no hay qué ofrecer (#80)', () => {
       [COTIZAR]: (...datos) => (falla ? fallo({ tipo: 'red' }) : cotiza([familiar()])(...datos)),
     });
     expect(await screen.findByText('No pudimos consultar los precios')).toBeInTheDocument();
+    // Crear sin nada que elegir dice por qué no sigue, y lleva allí.
+    await userEvent.click(screen.getByRole('button', { name: 'Crear reserva' }));
+    await waitFor(() => {
+      expect(screen.getByRole('group', { name: 'Habitaciones disponibles' })).toHaveFocus();
+    });
+    expect(
+      screen.getByText('Reintenta la consulta para elegir la habitación.'),
+    ).toBeInTheDocument();
     falla = false;
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByRole('radio', { name: /Familiar/ })).toBeInTheDocument();

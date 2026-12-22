@@ -9,7 +9,7 @@ import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { primeraLibre } from '../dominio/disponibilidad';
 import { errorDisponibilidad } from '../dominio/errores-disponibilidad';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
-import { leerNoches } from '../dominio/noches';
+import { nochesEscritas, vendiblesDesde } from '../dominio/noches';
 import { type DatosReserva, mismaReserva, type Reserva } from '../dominio/reserva';
 import type { RepositorioEstadias } from './puertos/estadias';
 import type { NombresDeHuespedes } from './puertos/nombres';
@@ -43,13 +43,14 @@ export class CrearReserva {
     solicitante: Solicitante,
     { reservaId, totalVisto, ...pedido }: PedidoDeReserva,
   ): Promise<Resultado<VistaReserva, ErrorReserva>> {
-    const noches = leerNoches(pedido, fechaEn(this.reloj.ahora(), ZONA_HOTEL));
+    const noches = nochesEscritas(pedido);
     if (!noches.ok) return noches;
     const datos: DatosReserva = { ...pedido, ...noches.valor };
     const contexto = contextoDe(solicitante);
     // Se lee antes de tomar el turno. Un rechazo espera: si la reserva ya quedó, un reintento la recibe aunque
-    // entretanto haya cambiado el precio.
-    const vendible = await this.comprobar(contexto, datos, totalVisto);
+    // entretanto haya cambiado el precio o el día.
+    const aTiempo = vendiblesDesde(noches.valor, fechaEn(this.reloj.ahora(), ZONA_HOTEL));
+    const vendible = aTiempo.ok ? await this.comprobar(contexto, datos, totalVisto) : aTiempo;
     const creada = await this.reservas.cambiar(contexto, async (cambios) => {
       const previa = await cambios.leer(reservaId);
       if (previa) {

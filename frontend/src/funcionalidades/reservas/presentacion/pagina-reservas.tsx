@@ -55,7 +55,7 @@ function Envios({
   readonly alRetomar: () => void;
 }) {
   const { envios, quitar, reintentar, olvidarConfirmadas } = useBandeja(sedeId);
-  const retomar = useRetomar(sedeId);
+  const { retomar, hayOtra } = useRetomar(sedeId);
   // Al salir de aquí, la que quedó ya se vio.
   useEffect(() => olvidarConfirmadas, [olvidarConfirmadas]);
   return envios.toReversed().map((envio) => (
@@ -64,6 +64,7 @@ function Envios({
       <AvisoEnvio
         envio={envio}
         hoy={hoy}
+        hayOtra={hayOtra}
         alReintentar={reintentar}
         alRetomar={() => {
           retomar(envio);

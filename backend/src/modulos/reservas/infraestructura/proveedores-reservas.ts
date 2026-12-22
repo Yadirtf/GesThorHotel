@@ -62,9 +62,9 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
   },
   {
     provide: NombrarReservas,
-    inject: [NOMBRES_INVENTARIO, NOMBRES_HUESPEDES],
-    useFactory: (inventario: NombresInventario, huespedes: NombresHuespedes) =>
-      new NombrarReservas(inventario, huespedes),
+    inject: [NOMBRES_INVENTARIO, NOMBRES_HUESPEDES, RELOJ],
+    useFactory: (inventario: NombresInventario, huespedes: NombresHuespedes, reloj: Reloj) =>
+      new NombrarReservas(inventario, huespedes, reloj),
   },
   {
     provide: ConsultarReservas,

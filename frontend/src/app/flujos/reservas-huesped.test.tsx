@@ -70,7 +70,7 @@ describe('Huésped nuevo sin salir de la reserva (#80)', () => {
       expect(confirmar).toHaveBeenCalledOnce();
     });
     expect(enrutador.state.location.pathname).toBe('/reservas/nueva');
-    await userEvent.click(boton('No autoriza'));
+    await userEvent.click(screen.getByRole('button', { name: /No autoriza/ }));
     expect(screen.getByText('Sin datos del huésped')).toBeInTheDocument();
     await enrutador.navigate({ to: '/reservas' });
     expect(confirmar).toHaveBeenCalledOnce();

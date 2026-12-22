@@ -65,6 +65,14 @@ export async function vender(de: Sede, habitacionId: string, desde = 10, hasta =
   return estadia!.id;
 }
 
+/** Corre todas las ventas de la sede a otras noches, como superusuario. */
+export const moverVentas = (sedeId: string, desde: number, hasta: number) =>
+  consultar('UPDATE estadias SET entrada = $2, salida = $3 WHERE sede_id = $1', [
+    sedeId,
+    dia(desde),
+    dia(hasta),
+  ]);
+
 /** Todas las estadías y el estado de las habitaciones de los dos hoteles, para comparar antes y después. */
 export const fotoReservas = (): Promise<object[]> => {
   const { hotelA, hotelB } = inject('entorno');

@@ -47,7 +47,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     base: [precio(1, 180_000n), precio(2, 400_000n)],
     temporadas: [] as Temporada[],
   };
-  const estado = { sedeActiva: true, lecturasDeTarifas: 0 };
+  const estado = { ahora, sedeActiva: true, lecturasDeTarifas: 0 };
   const ocupadas = ({ entrada, salida }: { entrada: string; salida: string }) =>
     new Set(
       ocupaciones
@@ -101,11 +101,12 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
         ),
       ),
   };
+  const reloj = { ahora: () => new Date(estado.ahora) };
   const nombrar = new NombrarReservas(
     { leer: () => Promise.resolve(new Map(tipos.map((t) => [t.tipoId, t.nombre]))) },
     huespedes,
+    reloj,
   );
-  const reloj = { ahora: () => new Date(ahora) };
   return {
     ocupaciones,
     reservas,

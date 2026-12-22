@@ -76,6 +76,9 @@ describe('crear una reserva', () => {
     subir(sede);
     sede.estado.sedeActiva = false;
     expect(await codigo(sede, p)).toBe(1001);
+    // Volvió el internet cuando esa noche ya pasó: la venta existe igual.
+    sede.estado.ahora = '2027-02-01T15:00:00Z';
+    expect(await codigo(sede, p)).toBe(1001);
     expect([sede.reservas.length, sede.eventos.length]).toEqual([1, 1]);
   });
 
@@ -121,6 +124,19 @@ describe('crear una reserva', () => {
 });
 
 describe('últimas reservas', () => {
+  it('quien retiró su permiso deja de verse con su nombre al día siguiente de salir', async () => {
+    const sede = sedeEnMemoria();
+    await codigo(sede, pedido({ huespedId: null }));
+    sede.reservas[0] = { ...sede.reservas[0]!, huespedId: RETIRADO };
+    for (const [ahora, huesped] of [
+      ['2027-01-12T15:00:00Z', 'Luis'],
+      ['2027-01-13T15:00:00Z', null],
+    ] as const) {
+      sede.estado.ahora = ahora;
+      expect((await sede.ultimas.ejecutar(quien, null)).reservas[0]?.huesped).toBe(huesped);
+    }
+  });
+
   it('la recién creada va primero, de 20 en 20, sin saltos', async () => {
     const sede = sedeEnMemoria([
       {

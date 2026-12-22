@@ -97,7 +97,9 @@ export function useAccionHuesped<E>(
     gcTime: 0,
     onSuccess: (r) => {
       if (r.ok) {
-        consultas.setQueryData(claveFicha(r.valor.huespedId), r);
+        const clave = claveFicha(r.valor.huespedId);
+        // Si la ficha ya no está abierta (o la sesión se cerró), no se deja guardada para quien entre después.
+        if (consultas.getQueryState(clave)) consultas.setQueryData(clave, r);
         // Aquí y no en quien llama: al cambiar la ficha, ese componente puede ya no estar.
         alLograr?.();
       } else if (r.error.tipo === 'texto-viejo') {

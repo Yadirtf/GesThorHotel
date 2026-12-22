@@ -11,7 +11,9 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 import { ElegirHuesped, type PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
+import { ofrecibles } from '../dominio/cotizacion';
 import { leerEstadia } from '../dominio/estadia';
+import { AvisoCambioPrecio } from './aviso-cambio-precio';
 import { AvisoRetomar } from './aviso-retomar';
 import { SeccionFechas } from './seccion-fechas';
 import { SeccionTipo } from './seccion-tipo';
@@ -54,7 +56,10 @@ export function PaginaNuevaReserva({
           <ResumenErrores mensajes={mensajes} formulario={refPantalla} />
         ) : null}
         {/* Al empezar de nuevo, el buscador también. */}
-        <div key={borrador.reservaId} className="grid items-start gap-6 @4xl:grid-cols-2">
+        <div
+          key={borrador.reservaId}
+          className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @4xl:grid-cols-2"
+        >
           <Tarjeta aria-label="Fechas y habitación" className="space-y-8">
             <SeccionFechas
               {...{ borrador, errores, hoy }}
@@ -76,6 +81,9 @@ export function PaginaNuevaReserva({
             <FrasesDeLaSede sedeId={sede.sedeId} />
           </div>
         </div>
+        {reserva.cambioPrecio ? (
+          <AvisoCambioPrecio cambio={reserva.cambioPrecio} alDecirlo={reserva.yaSeDijo} />
+        ) : null}
         <BarraCrear reserva={reserva} />
       </div>
     </>
@@ -132,9 +140,18 @@ function SeccionHuesped({
   );
 }
 
+/** Por qué todavía no hay un total. */
+function sinPrecio(respuesta: Reserva['cotizacion']['respuesta']): string {
+  if (!respuesta) return 'Elige las fechas';
+  if (!respuesta.ok) return 'No pudimos consultar el precio';
+  return ofrecibles(respuesta.valor).length === 0
+    ? 'No hay qué ofrecer en esas fechas'
+    : 'Elige una habitación';
+}
+
 /** El total que se le dice, siempre a la vista junto al botón. */
 function BarraCrear({
-  reserva: { borrador, hoy, elegido, cotizacion, crear },
+  reserva: { borrador, hoy, elegido, cotizacion, cambioPrecio, registrando, crear },
 }: {
   readonly reserva: Reserva;
 }) {
@@ -142,6 +159,8 @@ function BarraCrear({
   return (
     <BarraAcciones
       fija
+      // Va suelta en la página, no dentro de una tarjeta: no debe salirse de sus márgenes.
+      className="mx-0 px-4"
       estado={
         <p aria-live="polite">
           {elegido ? (
@@ -149,18 +168,22 @@ function BarraCrear({
               <span className="block text-subtitulo font-semibold text-texto tabular-nums">
                 {textoDinero(elegido.total)}
               </span>
-              Total por habitación, con impuestos incluidos.
+              {cambioPrecio
+                ? `Cambió: antes ${textoDinero(cambioPrecio.antes)}`
+                : 'Total por habitación, con impuestos incluidos.'}
             </>
           ) : calculando ? (
             'Calculando el precio…'
           ) : (
-            'Elige una habitación'
+            sinPrecio(cotizacion.respuesta)
           )}
         </p>
       }
     >
       <Boton
         className="flex-1 sm:flex-none"
+        // Mientras se registra al huésped, lo que sigue es guardarlo.
+        variante={registrando ? 'secundario' : 'primario'}
         aria-disabled={calculando || undefined}
         onClick={crear}
       >

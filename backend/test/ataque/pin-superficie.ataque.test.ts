@@ -17,6 +17,7 @@ import {
 import { consultar } from './apoyo-habitaciones';
 import {
   abrirConPin,
+  CON_PIN,
   definirPin,
   fotoPines,
   limpiarPines,
@@ -30,7 +31,6 @@ import { deLaApp, ipNueva, pedir, usarIpsDesde } from './cliente';
 
 /** Hasta dónde llega una sesión de PIN (#66): solo la lista cerrada, solo la sede del dispositivo, y no escala. */
 const { hotelA, hotelB } = inject('entorno');
-const CON_PIN = ['get disponibilidad', 'get mi-acceso', 'get politicas', 'get sesion/yo'];
 let dueno: Sesion;
 let caja: Marcado;
 let luis: Persona;
@@ -58,7 +58,7 @@ afterAll(async () => {
 const codigoDe = (texto: string) => (JSON.parse(texto) as { codigo?: string }).codigo;
 
 describe('la lista cerrada', () => {
-  it('cada ruta con sesión del contrato, salvo cuatro lecturas, pide la contraseña y no hace nada', async () => {
+  it('cada ruta con sesión del contrato, salvo la tarea del turno, pide la contraseña y no hace nada', async () => {
     const { paths } = JSON.parse(readFileSync('openapi.json', 'utf8')) as {
       paths: Record<string, Record<string, { security?: unknown }>>;
     };
@@ -94,7 +94,11 @@ describe('la lista cerrada', () => {
       ['GET', '/api/v1/politicas/../equipo'],
       ['GET', '/api/v1/politicas%2f..%2fequipo'],
       ['PUT', '/api/v1/politicas'],
-      ['POST', '/api/v1/huespedes/busquedas?_method=GET'],
+      ['POST', `/api/v1/huespedes/${randomUUID()}/documento/revelar?_method=GET`],
+      ['GET', `/api/v1/huespedes/busquedas`],
+      ['GET', '/api/v1/huespedes/busquedas/../../equipo'],
+      ['GET', '/api/v1/reservas/../equipo'],
+      ['PATCH', '/api/v1/reservas'],
     ] as const;
     for (const [metodo, ruta] of casos) {
       const r = await pedir(metodo, ruta, { cabeceras, desde: ipNueva() });
@@ -117,11 +121,17 @@ describe('solo la sede del dispositivo', () => {
       `${hotelA.sedeId}' OR 1=1`,
       '',
     ])
-      for (const ruta of ['politicas', 'disponibilidad?desde=2027-01-01&hasta=2027-01-05']) {
+      for (const ruta of [
+        'politicas',
+        'disponibilidad?personas=1',
+        'reservas',
+        'autorizacion-datos',
+      ]) {
         const r = await con(sesion.token, 'GET', `/api/v1/${ruta}`, sede);
         expect(r.estado, `${sede} ${ruta}: ${r.texto}`).toBe(403);
       }
-    expect((await con(sesion.token, 'GET', '/api/v1/politicas', hotelA.sedeId)).estado).toBe(200);
+    for (const ruta of ['politicas', 'disponibilidad?personas=1', 'reservas'])
+      expect((await con(sesion.token, 'GET', `/api/v1/${ruta}`, hotelA.sedeId)).estado).toBe(200);
   });
 
   it('mi-acceso no nombra las demás sedes, ni pidiéndolas', async () => {

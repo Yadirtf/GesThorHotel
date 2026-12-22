@@ -4,11 +4,17 @@ import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { type Confirmacion, DialogoConfirmar } from '@/compartido/ui/dialogo-confirmar';
 
+import { pudoQuedar } from '../dominio/bandeja';
 import type { Rechazo } from '../dominio/reserva';
 import { textoRechazo } from './textos-precio';
 
 /** Volver a llenarla no arregla nada: o ya quedó, o aquí no se puede reservar. */
-const SIN_REMEDIO: ReadonlySet<Rechazo> = new Set(['id-en-uso', 'sede-inactiva', 'sin-permiso']);
+const SIN_REMEDIO: ReadonlySet<Rechazo> = new Set([
+  'id-en-uso',
+  'incierta',
+  'sede-inactiva',
+  'sin-permiso',
+]);
 
 const DESCARTAR: Confirmacion = {
   titulo: '¿Descartar esta reserva?',
@@ -17,43 +23,54 @@ const DESCARTAR: Confirmacion = {
   variante: 'peligro',
 };
 
+const RETOMAR: Confirmacion = {
+  titulo: 'Tienes otra reserva a medias',
+  descripcion: 'Si retomas esta, se borra lo que llevas de la otra.',
+  boton: 'Retomar esta',
+  variante: 'primario',
+};
+
 /** Por qué no quedó, y las dos salidas: arreglarla o descartarla. */
 export function EnvioRechazado({
   resumen,
   rechazo,
   tipo,
+  hayOtra,
   alRetomar,
   alDescartar,
 }: {
   readonly resumen: ReactNode;
   readonly rechazo: Rechazo;
   readonly tipo: string;
+  readonly hayOtra: boolean;
   readonly alRetomar: () => void;
   readonly alDescartar: () => void;
 }) {
-  const [descartando, setDescartando] = useState(false);
+  const [pregunta, setPregunta] = useState<Confirmacion | null>(null);
+  const retomar = () => {
+    if (hayOtra) setPregunta(RETOMAR);
+    else alRetomar();
+  };
   const { titulo, detalle } = textoRechazo(rechazo, tipo);
-  const sinRemedio = SIN_REMEDIO.has(rechazo);
-  const yaQuedo = rechazo === 'id-en-uso';
   return (
     <Aviso
-      tono={yaQuedo ? 'info' : 'peligro'}
-      titulo={yaQuedo ? titulo : `No quedó la reserva. ${titulo}`}
+      tono={rechazo === 'id-en-uso' ? 'info' : pudoQuedar(rechazo) ? 'advertencia' : 'peligro'}
+      titulo={pudoQuedar(rechazo) ? titulo : `No quedó la reserva. ${titulo}`}
     >
       <p>{detalle}</p>
       {resumen}
       <div className="mt-3 flex flex-wrap gap-3">
-        {sinRemedio ? (
+        {SIN_REMEDIO.has(rechazo) ? (
           <Boton variante="secundario" onClick={alDescartar}>
             Entendido
           </Boton>
         ) : (
           <>
-            <Boton onClick={alRetomar}>Retomar</Boton>
+            <Boton onClick={retomar}>Retomar</Boton>
             <Boton
               variante="secundario"
               onClick={() => {
-                setDescartando(true);
+                setPregunta(DESCARTAR);
               }}
             >
               Descartar
@@ -62,11 +79,11 @@ export function EnvioRechazado({
         )}
       </div>
       <DialogoConfirmar
-        confirmacion={descartando ? DESCARTAR : null}
+        confirmacion={pregunta}
         cargando={false}
-        alConfirmar={alDescartar}
+        alConfirmar={pregunta === RETOMAR ? alRetomar : alDescartar}
         alCancelar={() => {
-          setDescartando(false);
+          setPregunta(null);
         }}
       />
     </Aviso>

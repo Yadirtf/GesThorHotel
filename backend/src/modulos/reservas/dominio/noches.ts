@@ -20,11 +20,13 @@ export interface Noches {
   readonly salida: Fecha;
 }
 
-/** `hoy` es el día del calendario en el hotel; la fecha hotelera llega con el cierre del día (#109). */
-export function leerNoches(
-  pedidas: { readonly entrada: string; readonly salida: string },
-  hoy: Fecha,
-): Resultado<Noches, ErrorDisponibilidad> {
+interface NochesEscritas {
+  readonly entrada: string;
+  readonly salida: string;
+}
+
+/** Bien escritas y en orden, sean de cuando sean. */
+export function nochesEscritas(pedidas: NochesEscritas): Resultado<Noches, ErrorDisponibilidad> {
   const entrada = leerFecha(pedidas.entrada);
   const salida = leerFecha(pedidas.salida);
   if (!entrada || !salida) return fallo(errorDisponibilidad('disponibilidad.fechas_invalidas'));
@@ -32,6 +34,15 @@ export function leerNoches(
   if (noches < 1 || noches > MAXIMO_NOCHES) {
     return fallo(errorDisponibilidad('disponibilidad.fechas_invalidas'));
   }
+  return exito({ entrada, salida });
+}
+
+/**
+ * Si a esas noches todavía se les puede vender. `hoy` es el día del calendario en el hotel; la fecha hotelera llega
+ * con el cierre del día (#109).
+ */
+export function vendiblesDesde(noches: Noches, hoy: Fecha): Resultado<Noches, ErrorDisponibilidad> {
+  const { entrada } = noches;
   // Desde ayer: quien llega pasada la medianoche ocupa la noche anterior.
   if (entrada < sumarDias(hoy, -1)) {
     return fallo(errorDisponibilidad('disponibilidad.entrada_pasada'));
@@ -39,5 +50,13 @@ export function leerNoches(
   if (diasEntre(hoy, entrada) > MAXIMO_DIAS_DE_ANTICIPACION) {
     return fallo(errorDisponibilidad('disponibilidad.muy_lejana'));
   }
-  return exito({ entrada, salida });
+  return exito(noches);
+}
+
+export function leerNoches(
+  pedidas: NochesEscritas,
+  hoy: Fecha,
+): Resultado<Noches, ErrorDisponibilidad> {
+  const noches = nochesEscritas(pedidas);
+  return noches.ok ? vendiblesDesde(noches.valor, hoy) : noches;
 }

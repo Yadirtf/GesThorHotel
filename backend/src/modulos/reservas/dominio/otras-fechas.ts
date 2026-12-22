@@ -1,5 +1,5 @@
 import { diasEntre, type Fecha, sumarDias } from '@gesthor/dominio';
-import type { Noches } from './noches';
+import { type Noches, vendiblesDesde } from './noches';
 
 /** Cuántos días antes y después se busca. */
 export const DIAS_CERCANOS = 15;
@@ -38,7 +38,7 @@ export function otrasFechas(
         entrada: sumarDias(pedidas.entrada, sentido * dias),
         salida: sumarDias(pedidas.salida, sentido * dias),
       };
-      if (corridas.entrada < hoy) return [];
+      if (corridas.entrada < hoy || !vendiblesDesde(corridas, hoy).ok) return [];
       if (hayLibre(corridas)) return [corridas];
     }
     return [];

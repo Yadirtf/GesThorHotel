@@ -2,6 +2,7 @@ import type { Fecha } from '@gesthor/dominio';
 import { useRef, useState } from 'react';
 
 import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
+import { useNumeroBuscado } from '@/funcionalidades/huespedes';
 
 import { type Envio, nuevoEnvio } from '../dominio/bandeja';
 import {
@@ -15,6 +16,7 @@ import { elegir, ofrecibles } from '../dominio/cotizacion';
 import { hoyEnElHotel, leerEstadia, validarFechas } from '../dominio/estadia';
 import { useBandeja } from './use-bandeja';
 import { useEnMemoria } from './use-en-memoria';
+import { usePrecioDicho } from './use-precio-dicho';
 import { useCotizacion } from './use-reservas';
 
 const MINUTOS_BORRADOR = 15;
@@ -37,6 +39,18 @@ function empezado({ huesped, sinDatos, tipoId, rechazo, ...resto }: Borrador): b
   );
 }
 
+/** Lo que se le puede ofrecer con lo que va escrito, y lo elegido con su precio. */
+function useCotizado(sedeId: string, borrador: Borrador) {
+  // Hasta que la API diga qué día es en el hotel, el de Colombia.
+  const [hoyLocal] = useState(hoyEnElHotel);
+  const cotizacion = useCotizacion(sedeId, leerEstadia(borrador, hoyLocal), borrador.personas);
+  const { respuesta } = cotizacion;
+  const hoy: Fecha = respuesta?.ok ? respuesta.valor.hoy : hoyLocal;
+  const elegido = respuesta?.ok ? elegir(ofrecibles(respuesta.valor), borrador.tipoId) : null;
+  const { cambio: cambioPrecio, yaSeDijo } = usePrecioDicho(borrador, elegido);
+  return { hoy, elegido, cotizacion, cambioPrecio, yaSeDijo };
+}
+
 /** Lo que se llena para reservar. Cambiar de pantalla no lo borra; al crearla sigue en la bandeja. */
 export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const refPantalla = useRef<HTMLDivElement>(null);
@@ -46,12 +60,8 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const [fechasRevisadas, setFechasRevisadas] = useState(false);
   const [registrando, setRegistrando] = useState(false);
   const { agregar } = useBandeja(sedeId);
-  // Hasta que la API diga qué día es en el hotel, el de Colombia.
-  const [hoyLocal] = useState(hoyEnElHotel);
-  const cotizacion = useCotizacion(sedeId, leerEstadia(borrador, hoyLocal), borrador.personas);
-  const { respuesta } = cotizacion;
-  const hoy: Fecha = respuesta?.ok ? respuesta.valor.hoy : hoyLocal;
-  const elegido = respuesta?.ok ? elegir(ofrecibles(respuesta.valor), borrador.tipoId) : null;
+  const buscado = useNumeroBuscado();
+  const { hoy, elegido, cotizacion, cambioPrecio, yaSeDijo } = useCotizado(sedeId, borrador);
   const errores: ErroresBorrador = intentada
     ? validarBorrador(borrador, { hoy, elegido, registrando })
     : fechasRevisadas
@@ -63,6 +73,7 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
     cambiarBorrador((previo) => ({ ...previo, ...cambio }));
   };
   const vaciar = () => {
+    buscado.poner('');
     cambiarBorrador(nuevo);
     setIntentada(false);
     setFechasRevisadas(false);
@@ -76,6 +87,9 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
     hoy,
     elegido,
     cotizacion,
+    registrando,
+    cambioPrecio,
+    yaSeDijo,
     cambiar,
     vaciar,
     setRegistrando,
@@ -84,9 +98,9 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
     },
     crear: () => {
       // Aún no se sabe el precio: no hay qué confirmar.
-      if (!respuesta && leerEstadia(borrador, hoy)) return;
+      if (!cotizacion.respuesta && leerEstadia(borrador, hoy)) return;
       const pedido = pedidoDe(borrador, elegido, hoy);
-      if (!pedido || !elegido) {
+      if (!pedido || !elegido || cambioPrecio) {
         setIntentada(true);
         enfocarPrimerError(refPantalla.current);
         return;
@@ -100,9 +114,9 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
 
 /** Volver a una que no quedó, con todo lo que se había llenado y por qué no quedó. */
 export function useRetomar(sedeId: string) {
-  const [, cambiarBorrador] = useBorrador(sedeId);
+  const [actual, cambiarBorrador] = useBorrador(sedeId);
   const { quitar } = useBandeja(sedeId);
-  return ({ borrador, pedido, tipo, estado }: Envio) => {
+  const retomar = ({ borrador, pedido, tipo, estado }: Envio) => {
     if (estado.fase !== 'rechazada') return;
     const sinHuesped = estado.rechazo === 'huesped-no-disponible';
     cambiarBorrador(() => ({
@@ -113,4 +127,6 @@ export function useRetomar(sedeId: string) {
     }));
     quitar(pedido.reservaId);
   };
+  /** Hay otra a medio llenar: retomar esta la borraría. */
+  return { retomar, hayOtra: empezado({ ...actual, rechazo: null }) };
 }

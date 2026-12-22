@@ -5,6 +5,7 @@ import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
+import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 import { OpcionesDetalladas } from '@/compartido/ui/opciones-detalladas';
 import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
@@ -43,18 +44,39 @@ function Contenido({ cotizacion, conFechas, ...datos }: PropiedadesSeccionTipo) 
   if (!respuesta) return <CargandoFichas etiqueta="Buscando qué hay libre" cantidad={2} />;
   if (!respuesta.ok) {
     return (
-      <Aviso tono="peligro" titulo="No pudimos consultar los precios">
-        <p>{detalleFallo(respuesta.error)} Lo que elegiste sigue aquí.</p>
-        <Boton variante="secundario" className="mt-3" cargando={cargando} onClick={reintentar}>
-          Reintentar
-        </Boton>
-      </Aviso>
+      <SinOpciones error={datos.error && 'Reintenta la consulta para elegir la habitación.'}>
+        <Aviso tono="peligro" titulo="No pudimos consultar los precios">
+          <p>{detalleFallo(respuesta.error)} Lo que elegiste sigue aquí.</p>
+          <Boton variante="secundario" className="mt-3" cargando={cargando} onClick={reintentar}>
+            Reintentar
+          </Boton>
+        </Aviso>
+      </SinOpciones>
     );
   }
   const disponibles = ofrecibles(respuesta.valor);
   if (disponibles.length === 0)
-    return <NoHay {...datos} cotizacion={respuesta.valor} personas={datos.borrador.personas} />;
+    return (
+      <SinOpciones error={datos.error && 'No hay ninguna habitación que reservar.'}>
+        <NoHay {...datos} cotizacion={respuesta.valor} personas={datos.borrador.personas} />
+      </SinOpciones>
+    );
   return <Opciones {...datos} disponibles={disponibles} cotizacion={respuesta.valor} />;
+}
+
+/** No hay qué elegir, pero al tocar «Crear reserva» también se dice por qué no sigue, y recibe el foco. */
+function SinOpciones({
+  error,
+  children,
+}: {
+  readonly error: string | undefined;
+  readonly children: ReactNode;
+}) {
+  return (
+    <GrupoCampos titulo="Habitaciones disponibles" tituloOculto error={error}>
+      {children}
+    </GrupoCampos>
+  );
 }
 
 type ConCotizacion = Omit<PropiedadesSeccionTipo, 'cotizacion' | 'conFechas'> & {

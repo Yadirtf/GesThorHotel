@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Solicitante } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import { contextoDe } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
+import { reservas } from '../../src/modulos/reservas/infraestructura/leer-reservas-pg';
 import { pedido as huespedNuevo } from '../unitarias/huespedes/huespedes-en-memoria';
 import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
 import { casos, documento, hotelConContacto } from './apoyo-huespedes';
@@ -144,13 +145,15 @@ describe('leer', () => {
   it('la lista usa el índice del número y las otras fechas salen de lo ocupado', async () => {
     const plan = await ejecutor.ejecutar(contextoDe(hotel.centro), async (tx) => {
       await tx.execute(sql`SET LOCAL enable_seqscan = off`);
-      const { rows } = await tx.execute(sql`EXPLAIN SELECT 1 FROM reservas r
-        WHERE r.empresa_id = public.app_empresa_id() AND r.sede_id = public.app_sede_id()
-        ORDER BY r.numero DESC LIMIT 21`);
+      const { rows } = await tx.execute(
+        sql`EXPLAIN ${reservas(sql`ORDER BY numero DESC LIMIT 21`)}`,
+      );
       return JSON.stringify(rows);
     });
-    expect(plan).toContain('reservas_numero_unico');
-    expect(plan).not.toContain('Sort');
+    // Las reservas salen ya en orden y solo las de la página: ordenar esas pocas al final no cuesta.
+    expect(plan).toMatch(
+      /CTE r[^>]*->\s+Limit[^>]*->\s+Index Scan Backward using reservas_numero_unico/,
+    );
     const { playa } = await hotelNuevo();
     const { ids } = await tipoCon(1, playa);
     await insertar(ids[0]!, dia(10), dia(12), playa.empresaId);

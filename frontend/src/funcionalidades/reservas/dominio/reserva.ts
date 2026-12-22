@@ -57,7 +57,7 @@ export interface Pedido extends Estadia {
   readonly totalVisto: Dinero;
 }
 
-/** La API dijo que no: la reserva no existe y hay algo que decidir. */
+/** La API dijo que no y hay algo que decidir. */
 export type Rechazo =
   | 'agotada'
   | 'precio-cambio'
@@ -66,7 +66,9 @@ export type Rechazo =
   | 'id-en-uso'
   | 'sede-inactiva'
   | 'sin-permiso'
-  | 'datos';
+  | 'datos'
+  /** Un intento anterior no tuvo respuesta y este se rechazó sin mirar si aquel quedó. */
+  | 'incierta';
 
 export type ErrorReservas =
   | { readonly tipo: 'sin-conexion' | 'inesperado' }

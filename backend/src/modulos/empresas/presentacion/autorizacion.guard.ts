@@ -10,6 +10,7 @@ import type { Request } from 'express';
 import type { AccesoDePeticion } from '../../../compartido/dominio/acceso';
 import type { Permiso } from '../../../compartido/dominio/permisos';
 import { ExcepcionPublica } from '../../../compartido/presentacion/filtros/excepcion-publica';
+import { requiereContrasena } from '../../../compartido/presentacion/seguridad/requiere-contrasena';
 import {
   CABECERA_SEDE,
   RUTA_CON_PIN,
@@ -29,11 +30,6 @@ type Peticion = Request & { sesion?: SesionDePeticion; acceso?: AccesoDePeticion
 const denegado = (codigo = 'acceso.denegado'): ExcepcionPublica =>
   new ExcepcionPublica(HttpStatus.FORBIDDEN, 'Tu rol en esta sede no te permite hacer esto', {
     codigo,
-  });
-
-const requiereContrasena = (): ExcepcionPublica =>
-  new ExcepcionPublica(HttpStatus.FORBIDDEN, 'Para hacer esto, escribe tu contraseña', {
-    codigo: 'cuenta.requiere_contrasena',
   });
 
 /**

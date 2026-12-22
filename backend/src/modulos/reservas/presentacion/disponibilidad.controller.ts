@@ -12,6 +12,10 @@ import {
   type SesionDePeticion,
   SesionActual,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
+import {
+  LimitePorCuenta,
+  MINUTO,
+} from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
 import { solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad';
@@ -36,6 +40,7 @@ export class DisponibilidadController {
   @Get()
   @PermitidoConPin()
   @Header('Cache-Control', 'no-store')
+  @LimitePorCuenta({ nombre: 'disponibilidad', topes: [[60, MINUTO]] })
   @ApiQuery({
     name: 'entrada',
     type: String,

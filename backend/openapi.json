@@ -6123,7 +6123,7 @@
         ],
         "responses": {
           "200": {
-            "description": "De la última creada a la primera, 20 por página",
+            "description": "De la última creada a la primera, 20 por página. Con PIN, solo las 20 últimas",
             "content": {
               "application/json": {
                 "schema": {
@@ -9166,7 +9166,7 @@
           },
           "huesped": {
             "nullable": true,
-            "description": "null: se reservó sin sus datos",
+            "description": "null: no autorizó sus datos, o retiró el permiso y ya se fue",
             "type": "string"
           },
           "total": {

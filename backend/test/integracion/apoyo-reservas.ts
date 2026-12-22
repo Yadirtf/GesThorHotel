@@ -37,7 +37,7 @@ export const dia = (n: number) => sumarDias(HOY, n);
 const estadias = new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
 const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
 const huespedes = new NombresHuespedesPg(ejecutor);
-const nombrar = new NombrarReservas(new NombresInventarioPg(ejecutor), huespedes);
+const nombrar = new NombrarReservas(new NombresInventarioPg(ejecutor), huespedes, reloj);
 const reservas = () => new RepositorioReservasPg(ejecutor, habitacionesVendiblesPg, sedeVendiblePg);
 /** Cada una tiene sus propios turnos en memoria, como dos procesos de la API. */
 const instancia = () => new CrearReserva(reservas(), estadias, precios, huespedes, nombrar, reloj);

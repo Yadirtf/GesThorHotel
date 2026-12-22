@@ -14,18 +14,25 @@ interface FilaReserva extends Record<string, unknown> {
   readonly total: string;
 }
 
-/** El total es la suma de sus noches; como texto, para no pasar por number. */
-const reservas = (resto: SQL): SQL => sql`
+/**
+ * Primero se eligen las reservas y solo a esas se les suman las noches: una sede con años de historia no se lee
+ * entera. El total va como texto, para no pasar por number.
+ */
+export const reservas = (resto: SQL): SQL => sql`
+  WITH r AS MATERIALIZED (
+    SELECT * FROM reservas
+     WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id() ${resto}
+  )
   SELECT r.id AS "reservaId", r.numero, r.tipo_id AS "tipoId", r.personas, r.huesped_id AS "huespedId",
          e.entrada::text, e.salida::text,
          (SELECT sum(n.precio)::text FROM noches_reserva n
            WHERE n.empresa_id = r.empresa_id AND n.sede_id = r.sede_id AND n.reserva_id = r.id) AS total
-    FROM reservas r
+    FROM r
     JOIN estadias e ON e.empresa_id = r.empresa_id AND e.sede_id = r.sede_id AND e.reserva_id = r.id
-   WHERE r.empresa_id = public.app_empresa_id() AND r.sede_id = public.app_sede_id() ${resto}`;
+   ORDER BY r.numero DESC`;
 
 export async function leerReserva(tx: Transaccion, reservaId: string): Promise<Reserva | null> {
-  const { rows } = await tx.execute<FilaReserva>(reservas(sql`AND r.id = ${reservaId}`));
+  const { rows } = await tx.execute<FilaReserva>(reservas(sql`AND id = ${reservaId}`));
   return rows[0] ? aReserva(rows[0]) : null;
 }
 
@@ -35,9 +42,9 @@ export async function leerUltimas(
   antesDe: number | null,
   maximo: number,
 ): Promise<readonly Reserva[]> {
-  const desde = antesDe === null ? sql`` : sql`AND r.numero < ${antesDe}`;
+  const desde = antesDe === null ? sql`` : sql`AND numero < ${antesDe}`;
   const { rows } = await tx.execute<FilaReserva>(
-    reservas(sql`${desde} ORDER BY r.numero DESC LIMIT ${maximo}`),
+    reservas(sql`${desde} ORDER BY numero DESC LIMIT ${maximo}`),
   );
   return rows.map(aReserva);
 }

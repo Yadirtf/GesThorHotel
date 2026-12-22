@@ -25,7 +25,7 @@ export function OpcionesDetalladas({
   const nombre = useId();
   return (
     <GrupoCampos {...grupo}>
-      <div className="grid gap-3">
+      <div className="@container grid gap-3">
         {opciones.map(({ valor, titulo, detalle, dato, detalleDato }) => (
           <label
             key={valor}
@@ -41,12 +41,12 @@ export function OpcionesDetalladas({
                 alElegir(valor);
               }}
             />
-            <span className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4 gap-y-1">
+            <span className="flex min-w-0 flex-1 flex-col justify-between gap-x-4 gap-y-1 @md:flex-row">
               <span className="min-w-0">
                 <span className="block font-semibold break-words">{titulo}</span>
                 {detalle ? <span className="block text-texto-suave">{detalle}</span> : null}
               </span>
-              <span className="sm:text-right">
+              <span className="@md:text-right">
                 <span className="block font-semibold tabular-nums">{dato}</span>
                 {detalleDato ? (
                   <span className="block text-detalle text-texto-suave">{detalleDato}</span>

@@ -5,12 +5,17 @@ import { fecha, monto, personas } from './esquemas-disponibilidad';
 export const esquemaCrearReserva = z.strictObject({
   reservaId: z
     .uuid('Falta el identificador')
+    .toLowerCase()
     .describe('Lo genera la app: repetirlo no vende dos veces'),
-  tipoId: z.uuid('Elige la habitación'),
+  tipoId: z.uuid('Elige la habitación').toLowerCase(),
   entrada: fecha,
   salida: fecha,
   personas,
-  huespedId: z.uuid('Elige al huésped').nullable().describe('null: se reserva sin sus datos'),
+  huespedId: z
+    .uuid('Elige al huésped')
+    .toLowerCase()
+    .nullable()
+    .describe('null: se reserva sin sus datos'),
   totalVisto: monto.describe('El que se le dijo a quien llama. Si ya no es ese, no se reserva'),
 });
 export type CuerpoCrearReserva = z.output<typeof esquemaCrearReserva>;
@@ -23,7 +28,10 @@ export const esquemaReserva = z
     salida: z.iso.date(),
     personas,
     tipo: z.string(),
-    huesped: z.string().nullable().describe('null: se reservó sin sus datos'),
+    huesped: z
+      .string()
+      .nullable()
+      .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue'),
     total: monto,
   })
   .meta({ id: 'Reserva' });

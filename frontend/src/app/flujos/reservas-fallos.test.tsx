@@ -1,6 +1,6 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { exito, fallo } from '@gesthor/dominio';
 
@@ -108,6 +108,33 @@ describe('Una reserva que no se confirma (#80)', () => {
     expect(screen.queryByText(/No quedó la reserva/)).not.toBeInTheDocument();
   });
 
+  it('sin respuesta y luego un rechazo que no miró si existía: no dice que no quedó', async () => {
+    let primera = true;
+    await pedir({
+      [RESERVAR]: () => {
+        if (!primera) return error(403, 'permiso.insuficiente');
+        primera = false;
+        return sinSenal();
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Reintentar ahora' }));
+    expect(await screen.findByText('No sabemos si quedó')).toBeInTheDocument();
+    expect(screen.queryByText(/No quedó/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retomar' })).not.toBeInTheDocument();
+  });
+
+  it('retomar una no borra la otra que se está llenando sin preguntar', async () => {
+    const { enrutador } = await pedir({ [RESERVAR]: () => error(409, 'disponibilidad.agotada') });
+    await screen.findByRole('button', { name: 'Retomar' });
+    await enrutador.navigate({ to: '/reservas/nueva' });
+    await userEvent.click(await screen.findByRole('radio', { name: /Familiar/ }));
+    await enrutador.navigate({ to: '/reservas' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Retomar' }));
+    const dialogo = screen.getByRole('dialog', { name: 'Tienes otra reserva a medias' });
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Retomar esta' }));
+    expect(await screen.findByRole('radio', { name: /Doble/ })).toBeChecked();
+  });
+
   it('si ya había quedado con otros datos no deja retomarla', async () => {
     await pedir({ [RESERVAR]: () => error(409, 'reserva.id_en_uso') });
     expect(await screen.findByText('Ya había quedado')).toBeInTheDocument();
@@ -134,36 +161,5 @@ describe('Una reserva que no se confirma (#80)', () => {
     await enrutador.navigate({ to: '/reservas' });
     await screen.findByRole('list', { name: 'Últimas reservas' });
     expect(screen.queryByText('Quedó la reserva 1042')).not.toBeInTheDocument();
-  });
-});
-
-describe('Reintentos solos', () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it('insiste a los 2, 5 y 15 segundos, y después espera a la persona', async () => {
-    const usuario = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
-    const { de } = renderizarApp('/reservas/nueva', { ...conReservas(), [RESERVAR]: sinSenal });
-    await usuario.click(await screen.findByRole('radio', { name: /Doble/ }));
-    await usuario.click(boton('Reservar sin sus datos'));
-    await usuario.click(boton('Crear reserva'));
-    await screen.findByText('Todavía no está confirmada');
-    for (const [ms, veces] of [
-      [2_000, 2],
-      [5_000, 3],
-      [15_000, 4],
-      [120_000, 4],
-    ] as const) {
-      await act(() => vi.advanceTimersByTimeAsync(ms));
-      expect(de(RESERVAR)).toHaveLength(veces);
-    }
-    await usuario.click(boton('Reintentar ahora'));
-    await waitFor(() => {
-      expect(de(RESERVAR)).toHaveLength(5);
-    });
   });
 });

@@ -64,6 +64,10 @@ export function textoRechazo(motivo: Rechazo, tipo: string): TextoAviso {
       titulo: 'No tienes permiso para reservar',
       detalle: 'Pídele al dueño que revise tu rol.',
     },
+    incierta: {
+      titulo: 'No sabemos si quedó',
+      detalle: 'Búscala en la lista antes de volver a crearla.',
+    },
     datos: {
       titulo: 'Revisa la reserva',
       detalle: 'Algo de lo elegido ya no es válido. Vuelve a elegir las fechas y la habitación.',

@@ -15,6 +15,8 @@ export interface FechasEscritas {
   readonly salida: string;
 }
 
+export const primeraEntrada = (hoy: Fecha): Fecha => sumarDias(hoy, -1);
+
 export type ErroresFechas = Partial<Readonly<Record<'entrada' | 'salida', string>>>;
 
 export const nochesDe = ({ entrada, salida }: Estadia): number => diasEntre(entrada, salida);
@@ -23,7 +25,8 @@ export function validarFechas({ entrada, salida }: FechasEscritas, hoy: Fecha): 
   const desde = leerFecha(entrada);
   const hasta = leerFecha(salida);
   if (!desde) return { entrada: 'Elige la fecha de entrada.' };
-  if (desde < hoy) return { entrada: 'Esa entrada ya pasó. Elige otra fecha.' };
+  // Pasada la medianoche todavía llega gente a dormir la noche de ayer.
+  if (desde < primeraEntrada(hoy)) return { entrada: 'Esa entrada ya pasó. Elige otra fecha.' };
   if (diasEntre(hoy, desde) > MAXIMO_DIAS_DE_ANTICIPACION) {
     return { entrada: 'Puedes reservar hasta con dos años de anticipación.' };
   }

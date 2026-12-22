@@ -12,7 +12,7 @@ const de = (entrada: string, salida: string) => ({ entrada, salida });
 describe('fechas de una reserva', () => {
   it.each([
     [de('', '2026-12-23'), { entrada: 'Elige la fecha de entrada.' }],
-    [de('2026-12-21', '2026-12-23'), { entrada: 'Esa entrada ya pasó. Elige otra fecha.' }],
+    [de('2026-12-20', '2026-12-23'), { entrada: 'Esa entrada ya pasó. Elige otra fecha.' }],
     [
       de('2028-12-22', '2028-12-23'),
       { entrada: 'Puedes reservar hasta con dos años de anticipación.' },
@@ -21,6 +21,7 @@ describe('fechas de una reserva', () => {
     [de('2026-12-22', ''), { salida: 'La salida va después de la entrada.' }],
     [de('2026-12-22', '2027-12-24'), { salida: 'Una reserva puede tener hasta 366 noches.' }],
     [de('2026-12-22', '2027-12-23'), {}],
+    [de('2026-12-21', '2026-12-22'), {}],
   ])('%o', (fechas, errores) => {
     expect(validarFechas(fechas, HOY)).toEqual(errores);
     expect(leerEstadia(fechas, HOY) === null).toBe(Object.keys(errores).length > 0);

@@ -1,15 +1,13 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import { nombreCompleto } from '../dominio/huespedes';
+import { BuscarParaElegir } from './buscar-para-elegir';
 import { ConAutorizacion } from './con-autorizacion';
-import { FormularioBusqueda } from './formulario-busqueda';
-import { RegistroEnSitio } from './registro-en-sitio';
-import { ResultadosBusqueda } from './resultados-busqueda';
-import { useBusqueda } from './use-busqueda';
+import { type EstadoRegistro, RegistroEnSitio } from './registro-en-sitio';
 import { useNumeroBuscado } from './use-huespedes';
 
 export interface HuespedElegido {
@@ -101,31 +99,21 @@ function Buscar({
     alSeguirSinDatos();
   };
   if (registrando) {
-    const volver = () => {
-      alHacerAlgo();
-      setRegistrando(false);
-    };
     return (
-      <div className="space-y-5">
-        <ConAutorizacion enlaceContacto={enlaceContacto}>
-          {(autorizacion) => (
-            <RegistroEnSitio
-              {...{ autorizacion, claseEnlace, alPendiente }}
-              alNoAutorizar={seguirSinDatos}
-              alBuscar={volver}
-              alGuardar={(h) => {
-                elegir({ huespedId: h.huespedId, nombre: nombreCompleto(h) });
-              }}
-            />
-          )}
-        </ConAutorizacion>
-        <Salidas alVolver={volver} alSeguirSinDatos={seguirSinDatos} />
-      </div>
+      <Registrar
+        {...{ enlaceContacto, claseEnlace, alPendiente }}
+        alElegir={elegir}
+        alSeguirSinDatos={seguirSinDatos}
+        alVolver={() => {
+          alHacerAlgo();
+          setRegistrando(false);
+        }}
+      />
     );
   }
   return (
     <div className="space-y-5">
-      <Buscador
+      <BuscarParaElegir
         enfocar={enfocar}
         alElegir={elegir}
         alRegistrar={() => {
@@ -137,69 +125,82 @@ function Buscar({
   );
 }
 
-function Salidas({
-  alVolver,
+const PREGUNTA = 'Se borrará lo que escribiste de este huésped. ¿Buscar otro?';
+
+function Registrar({
+  enlaceContacto,
+  claseEnlace,
+  alPendiente,
+  alElegir,
   alSeguirSinDatos,
-}: {
-  readonly alVolver?: () => void;
-  readonly alSeguirSinDatos: () => void;
+  alVolver,
+}: Omit<PropiedadesElegirHuesped, 'elegido' | 'sinDatos' | 'alElegir'> & {
+  readonly alElegir: (huesped: HuespedElegido) => void;
+  readonly alVolver: () => void;
 }) {
+  const [estado, setEstado] = useState<EstadoRegistro>('cerrado');
+  const [pendiente, setPendiente] = useState(false);
+  const avisar = useCallback(
+    (hay: boolean) => {
+      setPendiente(hay);
+      alPendiente(hay);
+    },
+    [alPendiente],
+  );
   return (
-    <div className="flex flex-wrap gap-3">
-      {alVolver ? (
-        <Boton variante="fantasma" onClick={alVolver}>
-          Buscar otro huésped
-        </Boton>
-      ) : null}
-      <Boton variante="fantasma" onClick={alSeguirSinDatos}>
-        Reservar sin sus datos
-      </Boton>
+    <div className="space-y-5">
+      <ConAutorizacion enlaceContacto={enlaceContacto}>
+        {(autorizacion) => (
+          <RegistroEnSitio
+            {...{ autorizacion, claseEnlace }}
+            alPendiente={avisar}
+            alNoAutorizar={alSeguirSinDatos}
+            alBuscar={alVolver}
+            alEstado={setEstado}
+            alGuardar={(h) => {
+              alElegir({ huespedId: h.huespedId, nombre: nombreCompleto(h) });
+            }}
+          />
+        )}
+      </ConAutorizacion>
+      <Salidas
+        ocupado={estado === 'guardando'}
+        alVolver={() => {
+          if (!pendiente || window.confirm(PREGUNTA)) alVolver();
+        }}
+        // Con el formulario a la vista, esa salida es su «No autoriza».
+        alSeguirSinDatos={estado === 'cerrado' ? alSeguirSinDatos : undefined}
+      />
     </div>
   );
 }
 
-function Buscador({
-  enfocar,
-  alElegir,
-  alRegistrar,
+function Salidas({
+  ocupado = false,
+  alVolver,
+  alSeguirSinDatos,
 }: {
-  readonly enfocar: boolean;
-  readonly alElegir: (huesped: HuespedElegido) => void;
-  readonly alRegistrar: () => void;
+  readonly ocupado?: boolean;
+  readonly alVolver?: () => void;
+  readonly alSeguirSinDatos: (() => void) | undefined;
 }) {
-  const busqueda = useBusqueda({
-    sirve: ({ estado }) => estado === 'otorgada',
-    alEncontrar: (h) => {
-      alElegir({ huespedId: h.huespedId, nombre: nombreCompleto(h) });
-    },
-  });
   return (
-    <>
-      <FormularioBusqueda busqueda={busqueda} autoFocus={enfocar} secundario />
-      {busqueda.encontrados ? (
-        <ResultadosBusqueda
-          key={busqueda.envio}
-          encontrados={busqueda.encontrados}
-          enlaceNuevo={(texto) => (
-            <Boton variante="secundario" onClick={alRegistrar}>
-              {texto}
-            </Boton>
-          )}
-          enlaceFicha={(huespedId, nombre, estado) =>
-            estado === 'otorgada' ? (
-              <Boton
-                variante="secundario"
-                aria-label={`Es esta persona: ${nombre}`}
-                onClick={() => {
-                  alElegir({ huespedId, nombre });
-                }}
-              >
-                Es esta persona
-              </Boton>
-            ) : null
-          }
-        />
+    <div className="flex flex-wrap gap-3">
+      {alVolver ? (
+        <Boton variante="fantasma" disabled={ocupado} onClick={alVolver}>
+          Buscar otro huésped
+        </Boton>
       ) : null}
-    </>
+      {alSeguirSinDatos ? (
+        <Boton
+          variante="fantasma"
+          className="h-auto max-w-full whitespace-normal"
+          disabled={ocupado}
+          onClick={alSeguirSinDatos}
+        >
+          Reservar sin sus datos
+        </Boton>
+      ) : null}
+    </div>
   );
 }
