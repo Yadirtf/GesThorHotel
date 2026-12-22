@@ -52,7 +52,7 @@ describe('Precio según las personas', () => {
       '4 personas$ 290.000',
     ]);
     await usuario.click(
-      screen.getByRole('button', { name: 'Agregar: Personas incluidas en ese precio' }),
+      screen.getByRole('button', { name: 'Agregar: Personas incluidas' }),
     );
     expect(filas('Así se cobra: Familiar')).toEqual([
       '1 persona$ 150.000',

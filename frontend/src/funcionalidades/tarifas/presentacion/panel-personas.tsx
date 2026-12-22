@@ -76,7 +76,7 @@ export function PanelPersonas({ nombre, ...resto }: PropiedadesPanel) {
       >
         {caben > 2 ? (
           <Contador
-            etiqueta="Personas incluidas en ese precio"
+            etiqueta="Personas incluidas"
             cantidad={cubreEscrito(escrito)}
             minimo={1}
             maximo={caben - 1}
