@@ -2,7 +2,7 @@ import { CODIGO_NUCLEO, type CodigoModulo } from '@gesthor/catalogo';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { type EstadoDerecho, estadoEn, tramosDe, unir } from '../dominio/vigencia';
-import type { RepositorioDerechos } from './puertos/derechos';
+import type { LectorDerechos } from './puertos/lector-derechos';
 
 /** Estado de un módulo en una sede del contexto. Lo que no se consultó sale `sin-contratar`. */
 export type EstadoPorSede = (sedeId: string, modulo: CodigoModulo) => EstadoDerecho;
@@ -14,7 +14,7 @@ export type EstadoPorSede = (sedeId: string, modulo: CodigoModulo) => EstadoDere
  */
 export class ConsultarDerechos {
   constructor(
-    private readonly derechos: RepositorioDerechos,
+    private readonly derechos: LectorDerechos,
     private readonly reloj: Reloj,
   ) {}
 

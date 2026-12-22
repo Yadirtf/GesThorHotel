@@ -44,15 +44,23 @@ module.exports = [
   {
     name: 'derechos-sin-otros-caminos',
     comment:
-      'Solo un pago aprobado o la consola encienden módulos (ADR-0011): el caso de uso que escribe derechos lo importa solo la composición de suscripciones. #76, #82 y #112 amplían esta lista al traer su camino.',
+      'Solo un pago aprobado o la consola encienden módulos (ADR-0011): el caso de uso y el puerto que escriben derechos no los importa ninguna ruta ni otro módulo. #82 y #112 amplían esta lista al traer su camino.',
     severity: 'error',
-    from: { pathNot: ['^src/modulos/suscripciones/suscripciones\\.module\\.ts$'] },
-    to: { path: '^src/modulos/suscripciones/aplicacion/cambiar-derechos\\.ts$' },
+    from: {
+      pathNot: [
+        '^src/modulos/suscripciones/suscripciones\\.module\\.ts$',
+        '^src/modulos/suscripciones/aplicacion/cambiar-derechos\\.ts$',
+        '^src/modulos/suscripciones/infraestructura/repositorio-derechos-pg\\.ts$',
+      ],
+    },
+    to: {
+      path: '^src/modulos/suscripciones/aplicacion/(cambiar-derechos|puertos/escritor-derechos)\\.ts$',
+    },
   },
   {
     name: 'contexto-solo-por-fabrica',
     comment:
-      'Los módulos arman el contexto con contextoDe (o contextoDeEvento), que respeta la solo lectura de un módulo apagado (ADR-0011). El registro es la excepción: crea la empresa y aún no hay sesión.',
+      'Los módulos arman el contexto con contextoDe, que respeta la solo lectura de un módulo apagado (ADR-0011), o con contextoDeEvento en las colas, que consultan ConsultarDerechos antes de escribir. El registro es la excepción: crea la empresa y aún no hay sesión.',
     severity: 'error',
     from: {
       path: '^src/modulos/',

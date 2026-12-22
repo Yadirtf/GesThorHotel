@@ -12,7 +12,7 @@ import {
   PermitidoEnSoloLectura,
   RequiereModulo,
 } from '../../src/compartido/presentacion/seguridad/requiere-modulo.decorador';
-import { REPOSITORIO_DERECHOS } from '../../src/modulos/suscripciones/aplicacion/puertos/derechos';
+import { LECTOR_DERECHOS } from '../../src/modulos/suscripciones/aplicacion/puertos/lector-derechos';
 import { SEDE_1, SEDE_2 } from '../unitarias/empresas/equipo-en-memoria';
 import { derechosEnMemoria, otorgar } from '../unitarias/suscripciones/derechos-en-memoria';
 import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
@@ -64,7 +64,7 @@ let app: INestApplication;
 const derechos = derechosEnMemoria(() => new Date());
 beforeAll(async () => {
   a = await armarAutorizacion([LavanderiaDePrueba, MalArmada], () => [
-    { provide: REPOSITORIO_DERECHOS, useValue: derechos.repositorio },
+    { provide: LECTOR_DERECHOS, useValue: derechos.repositorio },
   ]);
   app = a.app;
 });

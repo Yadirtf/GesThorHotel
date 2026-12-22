@@ -18,3 +18,12 @@ export interface MovimientoNuevo {
 
 /** Lo que hace falta de la bitácora para calcular el estado, en orden de registro. */
 export type Movimiento = Omit<MovimientoNuevo, 'motivo'>;
+
+/** La bitácora de una sede y el instante en que se decide un cambio. */
+export interface Situacion {
+  readonly movimientos: readonly Movimiento[];
+  readonly ahora: Date;
+}
+
+export const motivoValido = (motivo: string | null): boolean =>
+  motivo !== null && motivo.length >= 1 && motivo.length <= 500;

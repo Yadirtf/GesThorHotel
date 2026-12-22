@@ -83,6 +83,12 @@ describe('aislamiento de derechos', () => {
     expect(rows).toEqual([]);
   });
 
+  it('la base no deja otorgar dos veces con el mismo pago en una sede; en otra sede sí', async () => {
+    const pago = await pagar(enA, IDS.empresaA, IDS.sedeA1);
+    await expect(pagar(enA, IDS.empresaA, IDS.sedeA1, pago)).rejects.toMatchObject(falla('23505'));
+    await expect(pagar(enA2, IDS.empresaA, IDS.sedeA2, pago)).resolves.toBe(pago);
+  });
+
   it('la base rechaza movimientos imposibles', async () => {
     const insertar = (valores: string) =>
       admin.pool.query(`INSERT INTO movimientos_derecho

@@ -1,7 +1,7 @@
 import { CODIGO_NUCLEO, type Catalogo, type CodigoModulo } from '@gesthor/catalogo';
 import { type Resultado, exito, fallo } from '@gesthor/dominio';
 import { type CodigoErrorDerecho, type ErrorDerecho, errorDerecho } from './errores-derecho';
-import type { Movimiento, MovimientoNuevo } from './movimiento';
+import { motivoValido, type Movimiento, type MovimientoNuevo, type Situacion } from './movimiento';
 import { cubren, type Tramo, tramosDe, unir } from './vigencia';
 
 /** Encender módulos de una sede: por un pago aprobado, o de prueba o regalo con motivo y vencimiento. */
@@ -19,11 +19,6 @@ export type PeticionEncender = { readonly modulos: readonly CodigoModulo[] } & (
       readonly venceEn: Date;
     }
 );
-
-export interface Situacion {
-  readonly movimientos: readonly Movimiento[];
-  readonly ahora: Date;
-}
 
 const MS_DIA = 86_400_000;
 
@@ -78,9 +73,6 @@ function problemaDeForma(nuevo: MovimientoNuevo, ahora: Date): CodigoErrorDerech
   if (!motivoValido(nuevo.motivo)) return 'derecho.motivo_invalido';
   return nuevo.venceEn !== null && nuevo.venceEn > ahora ? null : 'derecho.vigencia_invalida';
 }
-
-export const motivoValido = (motivo: string | null): boolean =>
-  motivo !== null && motivo.length >= 1 && motivo.length <= 500;
 
 /**
  * Un pago ya registrado no vuelve a otorgar, aunque después se haya revocado: un aviso tardío de Wompi no

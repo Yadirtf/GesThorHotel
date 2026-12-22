@@ -8,7 +8,8 @@ import {
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import { CambiarDerechos } from './aplicacion/cambiar-derechos';
 import { ConsultarDerechos } from './aplicacion/consultar-derechos';
-import { REPOSITORIO_DERECHOS, type RepositorioDerechos } from './aplicacion/puertos/derechos';
+import { ESCRITOR_DERECHOS, type EscritorDerechos } from './aplicacion/puertos/escritor-derechos';
+import { LECTOR_DERECHOS, type LectorDerechos } from './aplicacion/puertos/lector-derechos';
 import { RepositorioDerechosPg } from './infraestructura/repositorio-derechos-pg';
 import { ModulosGuard } from './presentacion/modulos.guard';
 
@@ -22,21 +23,27 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
 @Module({
   providers: [
     {
-      provide: REPOSITORIO_DERECHOS,
+      provide: LECTOR_DERECHOS,
       inject: [EJECUTOR_EMPRESA],
-      useFactory: (ejecutor: EjecutorEmpresa | null): RepositorioDerechos =>
-        ejecutor ? new RepositorioDerechosPg(ejecutor) : { leer: sinBase, cambiar: sinBase },
+      useFactory: (ejecutor: EjecutorEmpresa | null): LectorDerechos =>
+        ejecutor ? new RepositorioDerechosPg(ejecutor) : { leer: sinBase },
+    },
+    {
+      provide: ESCRITOR_DERECHOS,
+      inject: [EJECUTOR_EMPRESA],
+      useFactory: (ejecutor: EjecutorEmpresa | null): EscritorDerechos =>
+        ejecutor ? new RepositorioDerechosPg(ejecutor) : { cambiar: sinBase },
     },
     {
       provide: ConsultarDerechos,
-      inject: [REPOSITORIO_DERECHOS, RELOJ],
-      useFactory: (derechos: RepositorioDerechos, reloj: Reloj) =>
+      inject: [LECTOR_DERECHOS, RELOJ],
+      useFactory: (derechos: LectorDerechos, reloj: Reloj) =>
         new ConsultarDerechos(derechos, reloj),
     },
     {
       provide: CambiarDerechos,
-      inject: [REPOSITORIO_DERECHOS],
-      useFactory: (derechos: RepositorioDerechos) =>
+      inject: [ESCRITOR_DERECHOS],
+      useFactory: (derechos: EscritorDerechos) =>
         new CambiarDerechos(derechos, { vigenteEn: catalogoVigenteEn, versiones: VERSIONES }),
     },
     { provide: APP_GUARD, useClass: ModulosGuard },

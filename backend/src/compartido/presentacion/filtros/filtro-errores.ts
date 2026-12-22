@@ -40,12 +40,20 @@ export class FiltroErrores implements ExceptionFilter {
     if (excepcion instanceof ServicioSaturado) {
       respuesta.setHeader('Retry-After', String(excepcion.segundosReintento));
     }
-    const cuerpo = this.construirCuerpo(
-      esEscrituraEnSoloLectura(excepcion, host.switchToHttp().getRequest<Request>())
-        ? moduloEnSoloLectura()
-        : excepcion,
-    );
+    const cuerpo = this.construirCuerpo(this.traducir(excepcion, host));
     respuesta.status(cuerpo.estado).json(cuerpo);
+  }
+
+  /**
+   * Una ruta de lectura que intentó escribir con el módulo apagado: el hotel recibe el 403 del módulo, pero es un
+   * defecto nuestro (no puede ver lo suyo), así que se registra y se reporta.
+   */
+  private traducir(excepcion: unknown, host: ArgumentsHost): unknown {
+    const peticion = host.switchToHttp().getRequest<Request>();
+    if (!esEscrituraEnSoloLectura(excepcion, peticion)) return excepcion;
+    this.registro.error(resumirError(excepcion));
+    this.reportador.reportarError(excepcion);
+    return moduloEnSoloLectura();
   }
 
   private construirCuerpo(excepcion: unknown): CuerpoError {

@@ -58,7 +58,7 @@ describe('FiltroErrores', () => {
     expect(JSON.stringify(json.mock.calls)).not.toMatch(/secretos/);
   });
 
-  it('una escritura rechazada con el módulo apagado es un 403 claro y no se reporta', () => {
+  it('una escritura rechazada con el módulo apagado es un 403 claro y se reporta como defecto', () => {
     const { host, status, json } = crearHost({ acceso: { soloLectura: true } });
     const propio = { reportarError: vi.fn(), reportarAlerta: vi.fn() };
     new FiltroErrores(propio).catch(Object.assign(new Error('UPDATE'), { code: '25006' }), host);
@@ -66,7 +66,7 @@ describe('FiltroErrores', () => {
     expect(json).toHaveBeenCalledWith(
       expect.objectContaining({ codigo: 'modulo.solo_lectura', estado: 403 }),
     );
-    expect(propio.reportarError).not.toHaveBeenCalled();
+    expect(propio.reportarError).toHaveBeenCalledTimes(1);
   });
 
   it('reporta solo los errores no controlados, no los HTTP esperables', () => {

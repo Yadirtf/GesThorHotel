@@ -5,11 +5,8 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
-import type {
-  CambiosDerechos,
-  MovimientoDeSede,
-  RepositorioDerechos,
-} from '../aplicacion/puertos/derechos';
+import type { CambiosDerechos, EscritorDerechos } from '../aplicacion/puertos/escritor-derechos';
+import type { LectorDerechos, MovimientoDeSede } from '../aplicacion/puertos/lector-derechos';
 import type { ErrorDerecho } from '../dominio/errores-derecho';
 import type { MovimientoNuevo } from '../dominio/movimiento';
 
@@ -34,7 +31,7 @@ const aMovimiento = (f: Fila): MovimientoDeSede => ({
 });
 
 /** Bitácora de derechos en PostgreSQL, con gesthor_app y RLS por empresa y sede (ADR-0005, ADR-0011). */
-export class RepositorioDerechosPg implements RepositorioDerechos {
+export class RepositorioDerechosPg implements LectorDerechos, EscritorDerechos {
   constructor(private readonly ejecutor: EjecutorEmpresa) {}
 
   leer(

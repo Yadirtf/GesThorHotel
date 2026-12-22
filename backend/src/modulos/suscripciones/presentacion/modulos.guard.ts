@@ -53,20 +53,23 @@ export class ModulosGuard implements CanActivate {
       this.reflector.getAllAndOverride<T | undefined>(clave, destinos);
     const peticion = contexto.switchToHttp().getRequest<Peticion>();
     const { acceso, sesion } = peticion;
-    const propio = de<CodigoModulo>(RUTA_MODULO);
+    // Suma los de la clase y el método: ninguno reemplaza al otro.
+    const propios = this.reflector
+      .getAll<(CodigoModulo | undefined)[]>(RUTA_MODULO, destinos)
+      .filter((modulo) => modulo !== undefined);
     const sinSede =
       de(RUTA_PUBLICA) === true ||
       de(EMISORES_BORDE) !== undefined ||
       de(RUTA_SOLO_SESION) === true;
-    if (sinSede && propio === undefined) return true;
+    if (sinSede && propios.length === 0) return true;
     const permiso = de<Permiso>(RUTA_PERMISO);
     // Sin sede resuelta no se puede saber qué módulos tiene: nunca se deja pasar a ciegas.
     if (sinSede || !acceso || !sesion || permiso === undefined) {
       throw prohibido('acceso.sin_politica', 'No puedes hacer esto');
     }
-    const modulos = [MODULO_DE_PERMISO[permiso], propio].filter(
-      (modulo) => modulo !== undefined && modulo !== CODIGO_NUCLEO,
-    ) as CodigoModulo[];
+    const modulos = [MODULO_DE_PERMISO[permiso], ...propios].filter(
+      (modulo) => modulo !== CODIGO_NUCLEO,
+    );
     if (modulos.length === 0) return true;
 
     const estadoDe = await this.consultar.ejecutar(contextoDe({ ...sesion, acceso }), modulos);
@@ -83,8 +86,12 @@ export class ModulosGuard implements CanActivate {
     peticion.acceso = {
       ...acceso,
       soloLectura,
-      // Una sede que nunca tuvo el módulo no se cuela en las consultas de varias sedes.
-      sedes: acceso.sedes.filter((s) => estadoEnSede(s.sedeId) !== 'sin-contratar'),
+      // Las demás sedes entran según su propio estado: al leer, las que lo tienen o lo tuvieron; al escribir,
+      // solo las activas, para que una sede apagada no se cambie a través de otra encendida.
+      sedes: acceso.sedes.filter((s) => {
+        const suyo = estadoEnSede(s.sedeId);
+        return suyo === 'activo' || (lee && suyo === 'solo-lectura');
+      }),
     };
     return true;
   }

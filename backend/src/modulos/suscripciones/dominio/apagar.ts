@@ -1,8 +1,7 @@
 import { CODIGO_NUCLEO, type Catalogo, type CodigoModulo } from '@gesthor/catalogo';
 import { type Resultado, exito, fallo } from '@gesthor/dominio';
-import { motivoValido, type Situacion } from './encender';
 import { type ErrorDerecho, errorDerecho } from './errores-derecho';
-import type { MovimientoNuevo } from './movimiento';
+import { motivoValido, type MovimientoNuevo, type Situacion } from './movimiento';
 import { sigueVivo, tramosDe, unir } from './vigencia';
 
 export interface PeticionApagar {

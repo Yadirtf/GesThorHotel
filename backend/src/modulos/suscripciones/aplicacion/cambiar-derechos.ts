@@ -4,7 +4,11 @@ import { type PeticionApagar, validarApagar } from '../dominio/apagar';
 import { type PeticionEncender, validarEncender } from '../dominio/encender';
 import type { ErrorDerecho } from '../dominio/errores-derecho';
 import type { MovimientoNuevo } from '../dominio/movimiento';
-import type { CambiosDerechos, FuenteCatalogo, RepositorioDerechos } from './puertos/derechos';
+import type {
+  CambiosDerechos,
+  EscritorDerechos,
+  FuenteCatalogo,
+} from './puertos/escritor-derechos';
 
 const MS_HORA = 3_600_000;
 /** Fecha de Colombia (UTC-5 todo el año) en la que se elige la versión del catálogo. */
@@ -19,7 +23,7 @@ const fechaEnColombia = (instante: Date): string =>
  */
 export class CambiarDerechos {
   constructor(
-    private readonly derechos: RepositorioDerechos,
+    private readonly derechos: EscritorDerechos,
     private readonly catalogo: FuenteCatalogo,
   ) {}
 

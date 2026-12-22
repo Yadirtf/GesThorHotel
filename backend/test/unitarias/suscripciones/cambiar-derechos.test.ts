@@ -1,7 +1,7 @@
 import { CATALOGO_VIGENTE } from '@gesthor/catalogo';
 import { describe, expect, it } from 'vitest';
 import { CambiarDerechos } from '../../../src/modulos/suscripciones/aplicacion/cambiar-derechos';
-import type { FuenteCatalogo } from '../../../src/modulos/suscripciones/aplicacion/puertos/derechos';
+import type { FuenteCatalogo } from '../../../src/modulos/suscripciones/aplicacion/puertos/escritor-derechos';
 import type { PeticionEncender } from '../../../src/modulos/suscripciones/dominio/encender';
 import { contexto, IDS } from '../../integracion/rls/conexion-como-app';
 import { derechosEnMemoria, dia, FUENTE } from './derechos-en-memoria';

@@ -1,10 +1,13 @@
 import { CATALOGO_VIGENTE, type Catalogo } from '@gesthor/catalogo';
 import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
 import type {
+  EscritorDerechos,
   FuenteCatalogo,
+} from '../../../src/modulos/suscripciones/aplicacion/puertos/escritor-derechos';
+import type {
+  LectorDerechos,
   MovimientoDeSede,
-  RepositorioDerechos,
-} from '../../../src/modulos/suscripciones/aplicacion/puertos/derechos';
+} from '../../../src/modulos/suscripciones/aplicacion/puertos/lector-derechos';
 import type {
   Movimiento,
   MovimientoNuevo,
@@ -61,7 +64,7 @@ export function derechosEnMemoria(ahora: () => Date, iniciales: readonly Movimie
   const movimientos: (MovimientoDeSede & Partial<MovimientoNuevo>)[] = [...iniciales];
   const eventos: EventoDominio[] = [];
   let lecturas = 0;
-  const repositorio: RepositorioDerechos = {
+  const repositorio: LectorDerechos & EscritorDerechos = {
     leer: (contexto, modulos) => {
       lecturas += 1;
       return Promise.resolve(

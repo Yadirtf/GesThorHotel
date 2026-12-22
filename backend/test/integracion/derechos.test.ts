@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { exito } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { ContextoEmpresa } from '../../src/compartido/dominio/contexto-empresa';
@@ -117,6 +118,39 @@ describe('derechos por módulo y sede', () => {
       const estado = await consultar.ejecutar(ctx, ['servicios', 'lavanderia']);
       if (estado(sede, 'lavanderia') === 'activo') expect(estado(sede, 'servicios')).toBe('activo');
     }
+  });
+
+  it('la bitácora guarda el motivo y quién apagó', async () => {
+    await cambiar.encender(en1, pago(['servicios']));
+    await cambiar.apagar(en1, { modulos: ['servicios'], motivo: ' No lo usa ' });
+    const { rows } = await admin.pool.query(
+      `SELECT motivo, actor_id, vence_en, pago_ref FROM movimientos_derecho
+        WHERE sede_id = $1 AND tipo = 'revocar'`,
+      [sede1],
+    );
+    expect(rows).toEqual([
+      { motivo: 'No lo usa', actor_id: en1.usuarioId, vence_en: null, pago_ref: null },
+    ]);
+  });
+
+  it('si falla el evento, tampoco queda el movimiento', async () => {
+    const fallido = repositorio.cambiar(en1, async (c) => {
+      await c.agregar([
+        {
+          modulo: 'servicios',
+          tipo: 'otorgar',
+          origen: 'suscripcion',
+          desde,
+          venceEn: null,
+          motivo: null,
+          pagoRef: 'pago-fallido',
+        },
+      ]);
+      await c.registrar([{ tipo: null as never, ocurridoEn: c.ahora, carga: {} }]);
+      return exito(null);
+    });
+    await expect(fallido).rejects.toMatchObject({ cause: { code: '23502' } });
+    expect(await filas()).toEqual([]);
   });
 
   it('la consulta de la guarda usa el índice por módulo', async () => {
