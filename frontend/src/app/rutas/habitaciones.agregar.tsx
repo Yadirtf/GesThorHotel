@@ -30,7 +30,7 @@ function RutaAgregarHabitaciones() {
           }
         >
           <PaginaAgregarHabitaciones
-            key={`${acceso.sede.sedeId}-${tipo ?? ''}`}
+            key={acceso.sede.sedeId}
             sede={acceso.sede}
             tipoId={tipo}
             creandoTipo={paso === 'tipo'}

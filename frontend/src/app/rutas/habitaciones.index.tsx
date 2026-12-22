@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useRouterState } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 
 import { ConPermisoHabitaciones, PaginaHabitaciones } from '@/funcionalidades/habitaciones';
 
@@ -13,7 +14,14 @@ declare module '@tanstack/react-router' {
 }
 
 function RutaHabitaciones() {
-  const hecho = useRouterState({ select: (s) => s.location.state.habitacionesHecho });
+  const enHistorial = useRouterState({ select: (s) => s.location.state.habitacionesHecho });
+  const [hecho] = useState(enHistorial);
+  const navegar = useNavigate();
+  // Se muestra una vez: al recargar o volver atrás ya no es noticia.
+  useEffect(() => {
+    if (enHistorial === undefined) return;
+    void navegar({ to: '/habitaciones', replace: true, state: {}, resetScroll: false });
+  }, [enHistorial, navegar]);
   return (
     <PantallaTrabajo volver="/habitaciones">
       {(acceso) => (

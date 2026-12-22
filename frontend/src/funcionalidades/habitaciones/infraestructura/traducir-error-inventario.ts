@@ -5,7 +5,7 @@ import type { ErrorInventario } from '../dominio/inventario';
 
 /** Campos de los formularios y posiciones de un lote: nada más de lo que mande la API llega a la pantalla. */
 const CAMPO =
-  /^(?:nombre|capacidad|camas|amenidades|numero|tipoId|pisoId|habitaciones\.\d{1,2}\.numero)$/;
+  /^(?:nombre|capacidad|camas|amenidades|numero|tipoId|pisoId|piso\.(?:nombre|pisoId)|habitaciones\.\d{1,2}\.numero)$/;
 /** Códigos del inventario: su mensaje ya está escrito para quien usa la app. */
 const PROPIO = /^(?:habitacion|piso|tipo_habitacion)\./;
 

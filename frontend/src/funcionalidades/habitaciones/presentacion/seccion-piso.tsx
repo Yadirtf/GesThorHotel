@@ -47,7 +47,7 @@ export function SeccionPiso({
       </div>
       {habitaciones.length === 0 ? (
         <p className="text-texto-suave">
-          Este piso no tiene habitaciones. Agrégale o elimínalo desde «Editar».
+          Este piso no tiene habitaciones. Si ya no lo usas, elimínalo desde «Editar».
         </p>
       ) : (
         <RejillaFichas etiqueta={`Habitaciones: ${nombre}`}>

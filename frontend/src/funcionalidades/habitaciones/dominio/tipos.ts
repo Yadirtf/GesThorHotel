@@ -60,7 +60,8 @@ export function validarTipo(datos: DatosTipo): Resultado<DatosTipo, ErroresTipo>
     ...(largo < 2 || largo > 60 ? { nombre: 'Escribe el nombre, entre 2 y 60 caracteres.' } : {}),
     ...(camas < 1 ? { camas: 'Agrega al menos una cama.' } : {}),
     ...(camas > MAXIMO_CAMAS ? { camas: `Son demasiadas camas: máximo ${MAXIMO_CAMAS}.` } : {}),
-    ...(datos.capacidad < 1 ? { capacidad: 'Debe caber al menos una persona.' } : {}),
+    // Sin camas la capacidad da cero: basta con pedir las camas.
+    ...(camas > 0 && datos.capacidad < 1 ? { capacidad: 'Debe caber al menos una persona.' } : {}),
   };
   return Object.keys(errores).length > 0 ? fallo(errores) : exito({ ...datos, nombre });
 }

@@ -25,7 +25,11 @@ export interface PropiedadesPaginaTipo {
 /** Cambiar un tipo: vale para todas sus habitaciones. */
 export function PaginaTipo(propiedades: PropiedadesPaginaTipo) {
   return (
-    <ConInventario sedeId={propiedades.sedeId}>
+    <ConInventario
+      sedeId={propiedades.sedeId}
+      titulo="Tipo de habitación"
+      enlaceVolver={propiedades.enlaceVolver}
+    >
       {(inventario) => <Contenido {...propiedades} inventario={inventario} />}
     </ConInventario>
   );

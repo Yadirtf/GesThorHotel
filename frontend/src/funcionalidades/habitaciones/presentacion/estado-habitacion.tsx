@@ -59,12 +59,12 @@ export function EstadoHabitacion({
 export function ConfirmarEliminar({
   sedeId,
   habitacion: { habitacionId, numero },
-  alEliminar,
+  alQuitar,
   alCancelar,
 }: {
   readonly sedeId: string;
   readonly habitacion: Habitacion;
-  readonly alEliminar: (hecho: string) => void;
+  readonly alQuitar: (hecho: string) => void;
   readonly alCancelar: () => void;
 }) {
   const casos = useCasosInventario();
@@ -83,7 +83,7 @@ export function ConfirmarEliminar({
       alConfirmar={() => {
         eliminar.mutate(undefined, {
           onSuccess: (r) => {
-            if (r.ok) alEliminar(`Eliminaste la habitación ${numero}`);
+            if (r.ok) alQuitar(`Eliminaste la habitación ${numero}`);
           },
         });
       }}

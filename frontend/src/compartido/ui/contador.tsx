@@ -35,7 +35,7 @@ export function Contador({
         onClick={() => {
           if (!enLimite) alCambiar(nuevo);
         }}
-        className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border border-borde-control bg-superficie text-texto transition-colors hover:bg-superficie-alterna aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
+        className="grid size-(--altura-control) shrink-0 cursor-pointer place-items-center rounded-control border border-borde-control bg-superficie text-texto transition-colors hover:bg-superficie-alterna aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
       >
         <Icono nombre={icono} />
       </button>

@@ -87,6 +87,38 @@ describe('Agregar habitaciones', () => {
     expect(de(AGREGAR)).toHaveLength(0);
   });
 
+  it('avisa del rango al salir del campo, sin esperar a enviar', async () => {
+    renderizarApp('/habitaciones/agregar', sedeViva(CENTRO));
+    const usuario = userEvent.setup();
+    await usuario.selectOptions(await screen.findByRole('combobox', { name: /^Piso/ }), PISO_1);
+    await usuario.type(caja(/Hasta/), '1');
+    expect(caja(/Hasta/)).toBeValid();
+    await usuario.tab();
+    expect(caja(/Hasta/)).toBeInvalid();
+    expect(screen.getByText('Corrige el rango para ver las habitaciones.')).toBeInTheDocument();
+  });
+
+  it('crear un tipo a mitad de camino no pierde lo escrito', async () => {
+    renderizarApp('/habitaciones/agregar', sedeViva(CENTRO));
+    const usuario = userEvent.setup();
+    await usuario.selectOptions(await screen.findByRole('combobox', { name: /^Piso/ }), 'nuevo');
+    await usuario.clear(caja(/Nombre del piso/));
+    await usuario.type(caja(/Nombre del piso/), 'Terraza');
+    await usuario.clear(caja(/Desde/));
+    await usuario.type(caja(/Desde/), 'T1');
+    await usuario.type(caja(/Hasta/), 'T4');
+    await usuario.click(screen.getByRole('checkbox', { name: 'T3' }));
+    await usuario.click(screen.getByRole('link', { name: 'Son de un tipo nuevo' }));
+    await usuario.click(await screen.findByRole('button', { name: /Familiar/ }));
+    await usuario.click(screen.getByRole('button', { name: 'Guardar y seguir' }));
+    expect(await screen.findByText('Paso 2 de 2')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Familiar', selected: true })).toBeInTheDocument();
+    expect(caja(/Nombre del piso/)).toHaveValue('Terraza');
+    expect(caja(/Desde/)).toHaveValue('T1');
+    expect(caja(/Hasta/)).toHaveValue('T4');
+    expect(screen.getByRole('checkbox', { name: 'T3' })).not.toBeChecked();
+  });
+
   it('sin internet conserva lo escrito y reintenta con los mismos ids', async () => {
     let caido = true;
     const viva = sedeViva(CENTRO);

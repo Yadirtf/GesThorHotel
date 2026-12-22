@@ -36,7 +36,7 @@ function DisposicionRaiz() {
         Saltar al contenido
       </a>
       <header className="sticky top-0 z-20 border-b border-borde/70 bg-fondo/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1 px-2 py-2 sm:gap-3 sm:px-6">
           <Marca />
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             {ruta === '/sede' ? null : (

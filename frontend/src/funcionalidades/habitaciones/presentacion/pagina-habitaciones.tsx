@@ -17,7 +17,7 @@ export interface PropiedadesPaginaHabitaciones extends Omit<
 export function PaginaHabitaciones(propiedades: PropiedadesPaginaHabitaciones) {
   const { sede, hecho } = propiedades;
   return (
-    <ConInventario sedeId={sede.sedeId}>
+    <ConInventario sedeId={sede.sedeId} titulo="Habitaciones">
       {(inventario) => (
         <>
           {hecho ? (

@@ -1,6 +1,7 @@
 import type { Resultado } from '@gesthor/dominio';
 import { useRef, type SyntheticEvent } from 'react';
 
+import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { Contador } from '@/compartido/ui/contador';
@@ -73,9 +74,11 @@ export function FormularioTipo({
         />
         <CamasYPersonas formulario={formulario} resultado={accion.data} />
         <Incluye formulario={formulario} />
-        <Boton type="submit" className="w-full sm:w-auto" cargando={accion.isPending}>
-          {accion.isPending ? 'Guardando…' : textoBoton}
-        </Boton>
+        <BarraAcciones fija>
+          <Boton type="submit" className="flex-1 sm:flex-none" cargando={accion.isPending}>
+            {accion.isPending ? 'Guardando…' : textoBoton}
+          </Boton>
+        </BarraAcciones>
       </form>
     </Tarjeta>
   );

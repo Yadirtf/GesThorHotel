@@ -1,5 +1,5 @@
 import type { Resultado } from '@gesthor/dominio';
-import { useRef, useState, type SyntheticEvent } from 'react';
+import { type Dispatch, type SetStateAction, type SyntheticEvent, useRef, useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
@@ -25,13 +25,15 @@ export interface PropiedadesDialogoHabitacion {
   readonly alCerrar: () => void;
   /** Guardada o con otro estado: sigue en la lista. */
   readonly alGuardar: (hecho: string) => void;
-  /** Ya no está en la lista. */
-  readonly alEliminar: (hecho: string) => void;
+  /** Ya no está donde estaba: se eliminó o pasó a otro piso. El foco no puede volver a su ficha. */
+  readonly alQuitar: (hecho: string) => void;
 }
 
 /** Cambiar una habitación sin salir de la lista. Eliminar pide confirmación; desactivar se deshace igual. */
 export function DialogoHabitacion(propiedades: PropiedadesDialogoHabitacion) {
   const [eliminando, setEliminando] = useState(false);
+  // Aquí y no en el formulario: cancelar la eliminación no pierde lo editado.
+  const [datos, setDatos] = useState<DatosHabitacion>(propiedades.habitacion);
   return eliminando ? (
     <ConfirmarEliminar
       {...propiedades}
@@ -42,11 +44,18 @@ export function DialogoHabitacion(propiedades: PropiedadesDialogoHabitacion) {
   ) : (
     <EditarHabitacion
       {...propiedades}
+      datos={datos}
+      setDatos={setDatos}
       pedirEliminar={() => {
         setEliminando(true);
       }}
     />
   );
+}
+
+function textoMovida({ numero, pisoId }: Habitacion, pisos: Inventario['pisos']): string {
+  const piso = pisos.find((p) => p.pisoId === pisoId);
+  return `La habitación ${numero} quedó ${piso ? `en ${piso.nombre}` : 'sin piso'}`;
 }
 
 function EditarHabitacion({
@@ -55,11 +64,17 @@ function EditarHabitacion({
   inventario,
   alCerrar,
   alGuardar,
+  alQuitar,
   pedirEliminar,
-}: PropiedadesDialogoHabitacion & { readonly pedirEliminar: () => void }) {
+  datos,
+  setDatos,
+}: PropiedadesDialogoHabitacion & {
+  readonly pedirEliminar: () => void;
+  readonly datos: DatosHabitacion;
+  readonly setDatos: Dispatch<SetStateAction<DatosHabitacion>>;
+}) {
   const casos = useCasosInventario();
   const refFormulario = useRef<HTMLFormElement>(null);
-  const [datos, setDatos] = useState<DatosHabitacion>(habitacion);
   const guardar = useAccionInventario(sedeId, (d: DatosHabitacion) =>
     casos.editarHabitacion(habitacion, d),
   );
@@ -67,8 +82,12 @@ function EditarHabitacion({
     evento.preventDefault();
     guardar.mutate(datos, {
       onSuccess: (r) => {
-        if (r.ok) alGuardar(`Guardaste la habitación ${r.valor.numero}`);
-        else enfocarPrimerError(refFormulario.current);
+        if (!r.ok) enfocarPrimerError(refFormulario.current);
+        else if (r.valor.pisoId === habitacion.pisoId) {
+          alGuardar(`Guardaste la habitación ${r.valor.numero}`);
+        } else {
+          alQuitar(textoMovida(r.valor, inventario.pisos));
+        }
       },
     });
   };
@@ -115,6 +134,7 @@ function CamposHabitacion({
       <Campo
         etiqueta="Número"
         autoComplete="off"
+        autoCapitalize="characters"
         maxLength={20}
         value={datos.numero}
         error={errorDe(resultado, 'numero')}

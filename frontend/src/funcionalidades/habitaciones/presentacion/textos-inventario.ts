@@ -33,7 +33,7 @@ export const ETIQUETA_AMENIDAD: Readonly<Record<Amenidad, string>> = {
   cocineta: 'Cocineta',
   'caja-fuerte': 'Caja fuerte',
   balcon: 'Balcón',
-  vista: 'Vista',
+  vista: 'Buena vista',
   jacuzzi: 'Jacuzzi',
   accesible: 'Accesible en silla de ruedas',
 };

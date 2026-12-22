@@ -35,7 +35,7 @@ export function InventarioSede({
   enlaceTipo,
 }: PropiedadesInventarioSede) {
   const [abierto, setAbierto] = useState<Abierto>(null);
-  const [eliminado, setEliminado] = useState<{ clave: number; texto: string }>();
+  const [avisado, setAvisado] = useState<{ clave: number; texto: string }>();
   const [guardado, setGuardado] = useState('');
   const vacia = inventario.habitaciones.length === 0;
   return (
@@ -46,9 +46,9 @@ export function InventarioSede({
         descripcion={vacia ? undefined : resumen(inventario)}
         acciones={vacia ? undefined : enlaceAgregar('Agregar habitaciones')}
       />
-      {eliminado ? (
-        <ZonaEnfocada key={eliminado.clave}>
-          <Aviso tono="exito" titulo={eliminado.texto} />
+      {avisado ? (
+        <ZonaEnfocada key={avisado.clave}>
+          <Aviso tono="exito" titulo={avisado.texto} />
         </ZonaEnfocada>
       ) : null}
       <p role="status" className="sr-only">
@@ -74,11 +74,12 @@ export function InventarioSede({
         // La ficha sigue en su sitio y ya muestra el cambio: el foco vuelve a ella y solo se anuncia.
         alGuardar={(hecho) => {
           setAbierto(null);
+          setAvisado(undefined);
           setGuardado(hecho);
         }}
-        alEliminar={(texto) => {
+        alQuitar={(texto) => {
           setAbierto(null);
-          setEliminado((previo) => ({ clave: (previo?.clave ?? 0) + 1, texto }));
+          setAvisado((previo) => ({ clave: (previo?.clave ?? 0) + 1, texto }));
         }}
       />
     </>
@@ -137,7 +138,7 @@ function DialogoAbierto({
   readonly sedeId: string;
   readonly alCerrar: () => void;
   readonly alGuardar: (hecho: string) => void;
-  readonly alEliminar: (hecho: string) => void;
+  readonly alQuitar: (hecho: string) => void;
 }) {
   if (!abierto) return null;
   if ('habitacion' in abierto) {

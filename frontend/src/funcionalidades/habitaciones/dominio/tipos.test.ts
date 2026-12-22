@@ -23,7 +23,7 @@ describe('tipos de habitación', () => {
 
   it('marca todo lo que falta de una vez', () => {
     const r = validarTipo({ nombre: ' ', capacidad: 0, camas: {}, amenidades: [] });
-    expect(r.ok ? [] : Object.keys(r.error)).toEqual(['nombre', 'camas', 'capacidad']);
+    expect(r.ok ? [] : Object.keys(r.error)).toEqual(['nombre', 'camas']);
     expect(validarTipo({ ...tipo, camas: { doble: 10, king: 10, queen: 1 } }).ok).toBe(false);
     expect(validarTipo({ ...tipo, nombre: '  Doble   grande ' })).toMatchObject({
       valor: { nombre: 'Doble grande' },

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
 
 import type { Inventario, Lote } from '../dominio/inventario';
 import { type ErroresRango, expandirRango, type LoteHecho, sugerirDesde } from '../dominio/numeros';
@@ -66,25 +66,48 @@ function crearIds() {
   };
 }
 
+/** Lo llenado hasta ahora. En null, lo que nadie ha escrito: se sugiere. */
+export interface Borrador {
+  readonly tipoId: string;
+  readonly piso: string;
+  readonly nombrePiso: string | null;
+  readonly desde: string | null;
+  readonly hasta: string;
+  readonly quitadas: readonly string[];
+}
+
+export const crearBorrador = (
+  inventario: Inventario,
+  tipoId: string,
+  propuesto: LoteHecho | null,
+): Borrador => ({
+  tipoId,
+  piso: pisoInicial(inventario, propuesto),
+  nombrePiso: propuesto?.nombrePiso ?? null,
+  desde: propuesto?.desde ?? null,
+  hasta: propuesto?.hasta ?? '',
+  quitadas: [],
+});
+
 /**
  * Lo que se llena al agregar habitaciones. Lo sugerido (nombre del piso, desde) se recalcula mientras nadie lo
- * escriba; lo escrito nunca se pisa.
+ * escriba; lo escrito nunca se pisa. El borrador vive en la página: ir a crear un tipo no lo pierde.
  */
 export function useAgregar(
   inventario: Inventario,
-  tipoInicial: string,
-  propuesto: LoteHecho | null,
+  borrador: Borrador,
+  setBorrador: Dispatch<SetStateAction<Borrador>>,
 ) {
-  const [tipoId, setTipoId] = useState(tipoInicial);
-  const [piso, setPiso] = useState(() => pisoInicial(inventario, propuesto));
-  const [nombreEscrito, setNombrePiso] = useState(propuesto?.nombrePiso ?? null);
-  const [desdeEscrito, setDesde] = useState(propuesto?.desde ?? null);
-  const [hasta, setHasta] = useState(propuesto?.hasta ?? '');
-  const [quitadas, setQuitadas] = useState<readonly string[]>([]);
   const [ids] = useState(crearIds);
-
-  const nombrePiso = nombreEscrito ?? siguienteNombre(inventario.pisos.map((p) => p.nombre));
-  const desde = desdeEscrito ?? sugeridoEn(inventario, piso, nombrePiso);
+  const poner =
+    (campo: 'tipoId' | 'piso' | 'nombrePiso' | 'desde' | 'hasta') => (texto: string) => {
+      setBorrador((previo) => ({ ...previo, [campo]: texto }));
+    };
+  const { piso, hasta, quitadas } = borrador;
+  // Un tipo que ya no está en la lista se vuelve a pedir.
+  const tipoId = inventario.tipos.find((t) => t.tipoId === borrador.tipoId)?.tipoId ?? '';
+  const nombrePiso = borrador.nombrePiso ?? siguienteNombre(inventario.pisos.map((p) => p.nombre));
+  const desde = borrador.desde ?? sugeridoEn(inventario, piso, nombrePiso);
   const rango = expandirRango(desde, hasta);
   const numeros = verNumeros(inventario, rango.ok ? rango.valor : [], quitadas);
   const elegidas = numeros.filter((n) => n.elegida).map((n) => n.numero);
@@ -102,15 +125,18 @@ export function useAgregar(
     errorRango,
     /** Cómo se nombra el lugar en la confirmación: «Piso 1», o vacío sin pisos. */
     lugar: existente?.nombre ?? (piso === PISO_NUEVO ? nombrePiso.trim() : ''),
-    setTipoId,
-    setPiso,
-    setNombrePiso,
-    setDesde,
-    setHasta,
+    setTipoId: poner('tipoId'),
+    setPiso: poner('piso'),
+    setNombrePiso: poner('nombrePiso'),
+    setDesde: poner('desde'),
+    setHasta: poner('hasta'),
     alternar: (numero: string) => {
-      setQuitadas((previas) =>
-        previas.includes(numero) ? previas.filter((n) => n !== numero) : [...previas, numero],
-      );
+      setBorrador((previo) => ({
+        ...previo,
+        quitadas: previo.quitadas.includes(numero)
+          ? previo.quitadas.filter((n) => n !== numero)
+          : [...previo.quitadas, numero],
+      }));
     },
     lote: (): Lote => ({
       tipoId,

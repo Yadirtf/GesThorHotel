@@ -17,7 +17,7 @@ export interface PropiedadesDialogoPiso {
   readonly ocupadoPor: string;
   readonly alCerrar: () => void;
   readonly alGuardar: (hecho: string) => void;
-  readonly alEliminar: (hecho: string) => void;
+  readonly alQuitar: (hecho: string) => void;
 }
 
 /** Cambiar el nombre de un piso o quitarlo si ya no tiene habitaciones (no se pierde nada: sin confirmación). */
@@ -27,7 +27,7 @@ export function DialogoPiso({
   ocupadoPor,
   alCerrar,
   alGuardar,
-  alEliminar,
+  alQuitar,
 }: PropiedadesDialogoPiso) {
   const casos = useCasosInventario();
   const refFormulario = useRef<HTMLFormElement>(null);
@@ -66,7 +66,7 @@ export function DialogoPiso({
           Para eliminar este piso, primero pasa a otro sus habitaciones ({ocupadoPor}).
         </p>
       ) : (
-        <EliminarPiso sedeId={sedeId} piso={piso} alEliminar={alEliminar} />
+        <EliminarPiso sedeId={sedeId} piso={piso} alQuitar={alQuitar} />
       )}
     </Dialogo>
   );
@@ -75,8 +75,8 @@ export function DialogoPiso({
 function EliminarPiso({
   sedeId,
   piso,
-  alEliminar,
-}: Pick<PropiedadesDialogoPiso, 'sedeId' | 'piso' | 'alEliminar'>) {
+  alQuitar,
+}: Pick<PropiedadesDialogoPiso, 'sedeId' | 'piso' | 'alQuitar'>) {
   const casos = useCasosInventario();
   const eliminar = useAccionInventario(sedeId, () => casos.eliminarPiso(piso.pisoId));
   return (
@@ -89,7 +89,7 @@ function EliminarPiso({
         onClick={() => {
           eliminar.mutate(undefined, {
             onSuccess: (r) => {
-              if (r.ok) alEliminar(`Eliminaste ${piso.nombre}`);
+              if (r.ok) alQuitar(`Eliminaste ${piso.nombre}`);
             },
           });
         }}

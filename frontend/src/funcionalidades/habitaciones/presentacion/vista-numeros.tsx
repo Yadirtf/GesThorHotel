@@ -7,9 +7,11 @@ import type { NumeroVista } from './use-agregar';
 /** Las habitaciones del rango antes de crearlas: se quita la que no existe (la 113) con un toque. */
 export function VistaNumeros({
   numeros,
+  conError,
   alAlternar,
 }: {
   readonly numeros: readonly NumeroVista[];
+  readonly conError: boolean;
   readonly alAlternar: (numero: string) => void;
 }) {
   const elegidas = numeros.filter((n) => n.elegida).length;
@@ -18,7 +20,9 @@ export function VistaNumeros({
     <>
       <p role="status" className="text-detalle text-texto-suave">
         {numeros.length === 0
-          ? 'Aquí verás las habitaciones antes de agregarlas.'
+          ? conError
+            ? 'Corrige el rango para ver las habitaciones.'
+            : 'Aquí verás las habitaciones antes de agregarlas.'
           : `Se ${elegidas === 1 ? 'agregará' : 'agregarán'} ${textoHabitaciones(elegidas)}.${
               existentes > 0
                 ? ` ${existentes === 1 ? '1 ya existe' : `${existentes} ya existen`} y no se ${existentes === 1 ? 'toca' : 'tocan'}.`

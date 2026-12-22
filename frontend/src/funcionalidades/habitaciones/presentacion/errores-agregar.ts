@@ -29,6 +29,14 @@ export function erroresLocales(vivo: AgregarVivo): ErroresAgregar {
   };
 }
 
+/** Al salir de «Desde» o «Hasta»: solo lo que ya se escribió mal, no lo que falta por escribir. */
+export function erroresDeRango({ desde, hasta, errorRango }: AgregarVivo): ErroresAgregar {
+  return {
+    ...(desde.trim() && errorRango.desde ? { desde: errorRango.desde } : {}),
+    ...(hasta.trim() && errorRango.hasta ? { hasta: errorRango.hasta } : {}),
+  };
+}
+
 /** Los campos que marcó la API, en los del formulario. Las habitaciones del lote se nombran por su número. */
 export function erroresDeApi(error: ErrorInventario, enviados: readonly string[]): ErroresAgregar {
   if (error.tipo !== 'datos') return {};
@@ -41,8 +49,8 @@ export function erroresDeApi(error: ErrorInventario, enviados: readonly string[]
   const [primera] = filas;
   return {
     ...(campos.tipoId ? { tipo: campos.tipoId } : {}),
-    ...(campos.pisoId ? { piso: campos.pisoId } : {}),
-    ...(campos.nombre ? { nombrePiso: campos.nombre } : {}),
+    ...(campos['piso.pisoId'] ? { piso: campos['piso.pisoId'] } : {}),
+    ...(campos['piso.nombre'] ? { nombrePiso: campos['piso.nombre'] } : {}),
     ...(primera ? { desde: `${filas.map((f) => f.numero).join(', ')}: ${primera.mensaje}.` } : {}),
   };
 }

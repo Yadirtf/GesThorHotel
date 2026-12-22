@@ -26,7 +26,7 @@ export function Casilla({ etiqueta, className, ...resto }: PropiedadesCasilla) {
         className="size-5 shrink-0 cursor-pointer rounded accent-primario"
         {...resto}
       />
-      <span>{etiqueta}</span>
+      <span className="min-w-0 break-words">{etiqueta}</span>
     </label>
   );
 }

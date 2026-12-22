@@ -54,14 +54,21 @@ export function CamposLugar({
   );
 }
 
-export function CamposRango({ vivo, errores, alCambiar }: PropiedadesCamposAgregar) {
+export function CamposRango({
+  vivo,
+  errores,
+  alCambiar,
+  alSalir,
+}: PropiedadesCamposAgregar & { readonly alSalir: () => void }) {
   return (
     <FilaCampos>
       <Campo
         etiqueta="Desde"
         ayuda="El número de la puerta: 101, A1, Cabaña 3."
         autoComplete="off"
+        autoCapitalize="characters"
         maxLength={20}
+        onBlur={alSalir}
         aria-required
         value={vivo.desde}
         error={errores.desde}
@@ -71,7 +78,9 @@ export function CamposRango({ vivo, errores, alCambiar }: PropiedadesCamposAgreg
         etiqueta="Hasta (opcional)"
         ayuda="Déjalo vacío si es una sola."
         autoComplete="off"
+        autoCapitalize="characters"
         maxLength={20}
+        onBlur={alSalir}
         value={vivo.hasta}
         error={errores.hasta}
         onChange={alCambiar(vivo.setHasta, 'desde', 'hasta')}

@@ -68,7 +68,7 @@ export function CasillaFicha({ className, ...resto }: PropiedadesCasilla) {
     <li className="flex min-w-0">
       <Casilla
         className={cn(
-          'w-full border border-borde-control bg-superficie px-3 py-2 has-checked:border-primario has-checked:bg-superficie-alterna has-disabled:cursor-not-allowed has-disabled:opacity-60',
+          'w-full border border-borde-control bg-superficie gap-2 px-2 py-2 sm:gap-3 sm:px-3 has-checked:border-primario has-checked:bg-superficie-alterna has-disabled:cursor-not-allowed has-disabled:opacity-60',
           className,
         )}
         {...resto}
