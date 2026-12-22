@@ -53,6 +53,7 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST temporadas': 'tarifas.temporada-creada',
   'PATCH temporadas/{temporadaId}': 'tarifas.temporada-actualizada',
   'DELETE temporadas/{temporadaId}': 'tarifas.temporada-eliminada',
+  'POST reservas': 'reservas.reserva-creada',
   'PUT politicas': 'reservas.politicas-definidas',
   'POST huespedes': 'huespedes.huesped-registrado',
   'PATCH huespedes/{huespedId}': 'huespedes.huesped-actualizado',

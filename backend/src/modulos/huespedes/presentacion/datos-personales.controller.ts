@@ -24,6 +24,7 @@ import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
 import {
   AccesoActual,
+  PermitidoConPin,
   Requiere,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
@@ -68,6 +69,7 @@ export class DatosPersonalesController {
   ) {}
 
   @Get('autorizacion-datos')
+  @PermitidoConPin()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({
     description: 'El texto que se le lee hoy al huésped, con los datos del hotel',

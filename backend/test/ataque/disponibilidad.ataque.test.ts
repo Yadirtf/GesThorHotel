@@ -6,12 +6,14 @@ import {
   fotoReservas,
   FUGA_RESERVAS,
   libres,
+  moverVentas,
   sinFuga,
   tipoCon,
   type TipoSembrado,
   vender,
 } from './apoyo-disponibilidad';
 import { consultar, estados, FUGA, registroDesde } from './apoyo-habitaciones';
+import { despedir, recepcionistas } from './apoyo-reservas';
 import { como, restaurarHoteles, SEDES, tokenDe } from './apoyo-sedes';
 import { deLaApp, ipNueva, pedir, usarIpsDesde } from './cliente';
 
@@ -40,7 +42,10 @@ beforeAll(async () => {
     await vender(enB, ajeno.ids[2]!),
   ];
 });
-afterAll(restaurarHoteles);
+afterAll(async () => {
+  await despedir();
+  await restaurarHoteles();
+});
 
 describe('disponibilidad: sesión, rol y sede', () => {
   it('sin token, falsificado, sin firma o en la consulta: 401', async () => {
@@ -97,12 +102,25 @@ describe('disponibilidad: sesión, rol y sede', () => {
   it('una sede inactiva no da disponibilidad ni al dueño', async () => {
     const enLaSede = await como('dueno', 'hotelA', hotelA.sedeSinRol);
     const dueno = await como('dueno');
-    expect((await dueno('POST', `${SEDES}/${hotelA.sedeSinRol}/desactivar`)).estado).toBe(204);
-    sinFuga(await enLaSede('GET', enDias()), 403, 'inactiva');
-    expect((await dueno('POST', `${SEDES}/${hotelA.sedeSinRol}/reactivar`)).estado).toBe(204);
+    const apagar = () => dueno('POST', `${SEDES}/${hotelA.sedeSinRol}/desactivar`);
+    // Con noches vendidas desde hoy no se apaga (#80); cuando ya pasaron, sí.
+    const vendida = await apagar();
+    sinFuga(vendida, 409, 'con noches vendidas');
+    expect(vendida.json?.codigo).toBe('sede.con_reservas');
+    sinFuga(await enLaSede('GET', enDias()), 200, 'sigue activa');
+    try {
+      await moverVentas(hotelA.sedeSinRol, -3, 0);
+      expect((await apagar()).estado).toBe(204);
+      sinFuga(await enLaSede('GET', enDias()), 403, 'inactiva');
+      expect((await dueno('POST', `${SEDES}/${hotelA.sedeSinRol}/reactivar`)).estado).toBe(204);
+    } finally {
+      await moverVentas(hotelA.sedeSinRol, 10, 12);
+    }
     sinFuga(await enLaSede('GET', enDias()), 200, 'reactivada');
   });
 });
+
+const SIN_TIPOS = { hoy: dia(0), entrada: dia(10), salida: dia(12), otrasFechas: [] };
 
 describe('disponibilidad: cada sede cuenta solo lo suyo', () => {
   it('los conteos no se mueven con tipos, habitaciones ni estadías de otra sede o empresa', async () => {
@@ -116,7 +134,11 @@ describe('disponibilidad: cada sede cuenta solo lo suyo', () => {
       sinFuga(r, 200, propio.nombre);
       // Igualdad exacta: ni un campo de más (habitaciones, fechas, sede o empresa).
       const { tipoId, nombre } = propio;
-      expect(r.json).toEqual({ tipos: [{ tipoId, nombre, libres: cuantas }] });
+      const sinPrecio = { problema: 'sin-precio', total: null, tramos: [] };
+      expect(r.json).toEqual({
+        ...SIN_TIPOS,
+        tipos: [{ tipoId, nombre, capacidad: 2, libres: cuantas, ...sinPrecio }],
+      });
       expect(r.cabeceras['cache-control']).toBe('no-store');
       for (const otro of otros) expect(r.texto).not.toContain(otro.nombre);
       for (const id of [...propio.ids, ...estadias]) expect(r.texto).not.toContain(id);
@@ -126,7 +148,7 @@ describe('disponibilidad: cada sede cuenta solo lo suyo', () => {
   it('una sede sin inventario responde vacío, no lo de las demás', async () => {
     const r = await (await como('dueno', 'hotelB', hotelB.sedeSinRol))('GET', enDias());
     sinFuga(r, 200, 'vacía');
-    expect(r.json).toEqual({ tipos: [] });
+    expect(r.json).toEqual({ ...SIN_TIPOS, tipos: [] });
   });
 
   it('tocar el borde de las noches: ni la de salida ni la anterior cuentan como ocupadas', async () => {
@@ -145,11 +167,17 @@ describe('disponibilidad: cada sede cuenta solo lo suyo', () => {
 });
 
 describe('disponibilidad: sin escritura y bajo ráfaga', () => {
-  it('ningún verbo ni ruta de reservas escribe: 404 y nada cambia', async () => {
+  it('solo POST /reservas escribe, y con otro cuerpo no: 404 o 400 y nada cambia', async () => {
     const antes = await fotoReservas();
     const llamar = await como('dueno');
     const cuerpo = { habitacionId: centro.ids[1], entrada: dia(20), salida: dia(21) };
-    const rutas = ['estadias', 'reservas', 'ocupar', 'disponibilidad/ocupar', 'reservas/estadias'];
+    const rutas = [
+      `reservas/${estadias[0]}`,
+      'estadias',
+      'ocupar',
+      'disponibilidad/ocupar',
+      'reservas/estadias',
+    ];
     const urls = [
       enDias(),
       DISPONIBILIDAD,
@@ -159,27 +187,25 @@ describe('disponibilidad: sin escritura y bajo ráfaga', () => {
     for (const metodo of ['POST', 'PUT', 'PATCH', 'DELETE']) {
       for (const url of urls) sinFuga(await llamar(metodo, url, cuerpo), 404, `${metodo} ${url}`);
     }
+    for (const metodo of ['PUT', 'PATCH', 'DELETE'])
+      sinFuga(await llamar(metodo, '/api/v1/reservas', cuerpo), 404, `${metodo} reservas`);
+    sinFuga(await llamar('POST', '/api/v1/reservas', cuerpo), 400, 'sin lo que pide la reserva');
     const cabeza = await llamar('HEAD', enDias());
     expect([cabeza.estado, cabeza.texto]).toEqual([200, '']);
     expect(await fotoReservas()).toEqual(antes);
   });
 
-  it('cien consultas a la vez desde varias IPs: todas iguales; desde una sola, el límite responde 429', async () => {
-    const varios = await Promise.all(Array.from({ length: 5 }, () => como('recepcion')));
+  it('cien consultas a la vez de varias personas: todas iguales; de una sola, el límite responde 429', async () => {
+    const varios = (await recepcionistas(5)).map(({ llamar }) => llamar);
     const rs = await Promise.all(
       Array.from({ length: 100 }, (_, i) => varios[i % 5]!('GET', enDias(-1, 365))),
     );
-    expect(estados(rs)).toEqual({ 200: 100 });
-    expect(new Set(rs.map((r) => r.texto)).size).toBe(1);
-    // Una IP que no usa nadie más: queda bloqueada un minuto.
-    usarIpsDesde(143);
+    expect([estados(rs), new Set(rs.map((r) => r.texto)).size]).toEqual([{ 200: 100 }, 1]);
+    usarIpsDesde(253); // Una IP que no usa nadie más: queda bloqueada un minuto.
     const uno = await como('recepcion');
-    const abuso = [];
-    for (let i = 0; i < 8; i += 1) {
-      abuso.push(...(await Promise.all(Array.from({ length: 50 }, () => uno('GET', enDias())))));
-    }
-    expect(Object.keys(estados(abuso))).toEqual(['200', '429']);
-    for (const r of abuso) expect(r.texto).not.toMatch(FUGA);
+    const abuso = await Promise.all(Array.from({ length: 200 }, () => uno('GET', enDias())));
+    expect(estados(abuso)[200]).toBeLessThanOrEqual(60);
+    expect(abuso.map((r) => r.texto).join()).not.toMatch(FUGA);
   });
 
   it('nada de lo anterior dejó un 500 ni algo interno en el registro', () => {

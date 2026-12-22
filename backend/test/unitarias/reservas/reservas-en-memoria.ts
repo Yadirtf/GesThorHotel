@@ -1,0 +1,121 @@
+import { Dinero, fallo, errorDominio } from '@gesthor/dominio';
+import type { Solicitante } from '../../../src/compartido/aplicacion/acceso/contexto-de-peticion';
+import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
+import { ConsultarDisponibilidad } from '../../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
+import { ConsultarReservas } from '../../../src/modulos/reservas/aplicacion/consultar-reservas';
+import { CrearReserva } from '../../../src/modulos/reservas/aplicacion/crear-reserva';
+import type { RepositorioEstadias } from '../../../src/modulos/reservas/aplicacion/puertos/estadias';
+import type {
+  HuespedConocido,
+  NombresDeHuespedes,
+} from '../../../src/modulos/reservas/aplicacion/puertos/nombres';
+import type { RepositorioReservas } from '../../../src/modulos/reservas/aplicacion/puertos/reservas';
+import { NombrarReservas } from '../../../src/modulos/reservas/aplicacion/vista-reserva';
+import type { TipoConHabitaciones } from '../../../src/modulos/reservas/dominio/disponibilidad';
+import type { Ocupacion } from '../../../src/modulos/reservas/dominio/otras-fechas';
+import type { Reserva } from '../../../src/modulos/reservas/dominio/reserva';
+import { CotizarEstadias } from '../../../src/modulos/tarifas/aplicacion/cotizar-estadias';
+import type { RepositorioTarifas } from '../../../src/modulos/tarifas/aplicacion/puertos/tarifario';
+import type { PrecioTipo, Temporada } from '../../../src/modulos/tarifas/dominio/tarifario';
+
+export const uuid = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+export const [ANA, RETIRADO] = [uuid(301), uuid(302)] as const;
+export const quien = {
+  empresaId: uuid(90),
+  cuentaId: uuid(91),
+  acceso: { sedeActivaId: uuid(92), sedes: [{ sedeId: uuid(92) }] },
+} as unknown as Solicitante;
+
+/** Doble para 2 con dos habitaciones, Suite para 4 con una, y Nueva sin precio. */
+export const TIPOS: readonly TipoConHabitaciones[] = [
+  { tipoId: uuid(1), nombre: 'Doble', capacidad: 2, habitaciones: [uuid(101), uuid(102)] },
+  { tipoId: uuid(2), nombre: 'Suite', capacidad: 4, habitaciones: [uuid(201)] },
+  { tipoId: uuid(3), nombre: 'Nueva', capacidad: 2, habitaciones: [uuid(301)] },
+];
+const precio = (tipo: number, pesos: bigint): PrecioTipo => ({
+  tipoId: uuid(tipo),
+  precio: Dinero.dePesos(pesos),
+  porPersonas: null,
+});
+
+/** La sede entera en memoria: inventario, tarifas, huéspedes y reservas. */
+export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
+  const ocupaciones: Ocupacion[] = [];
+  const reservas: Reserva[] = [];
+  const eventos: EventoDominio[] = [];
+  const tarifas = {
+    base: [precio(1, 180_000n), precio(2, 400_000n)],
+    temporadas: [] as Temporada[],
+  };
+  const estado = { ahora, sedeActiva: true, lecturasDeTarifas: 0 };
+  const ocupadas = ({ entrada, salida }: { entrada: string; salida: string }) =>
+    new Set(
+      ocupaciones
+        .filter((o) => o.salida > entrada && o.entrada < salida)
+        .map((o) => o.habitacionId),
+    );
+  const estadias: RepositorioEstadias = {
+    leer: (_, noches) => Promise.resolve({ tipos, ocupadas: ocupadas(noches) }),
+    ocupaciones: () => Promise.resolve(ocupaciones),
+  };
+  const repositorio: RepositorioReservas = {
+    ultimas: (_, antesDe, maximo) =>
+      Promise.resolve(
+        reservas
+          .filter((r) => antesDe === null || r.numero < antesDe)
+          .sort((a, b) => b.numero - a.numero)
+          .slice(0, maximo),
+      ),
+    cambiar: (_, trabajo) =>
+      trabajo({
+        leer: (id) => Promise.resolve(reservas.find((r) => r.reservaId === id) ?? null),
+        retenerSede: () => Promise.resolve(estado.sedeActiva),
+        retenerActivas: (tipoId) =>
+          Promise.resolve(tipos.find((t) => t.tipoId === tipoId)?.habitaciones ?? []),
+        ocupadas: (noches) => Promise.resolve(ocupadas(noches)),
+        crear: ({ habitacionId, noches, ...datos }) => {
+          const numero = 1001 + reservas.length;
+          const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());
+          ocupaciones.push({ habitacionId, entrada: datos.entrada, salida: datos.salida });
+          reservas.push({ ...datos, numero, total });
+          return Promise.resolve({ numero, politica: 1 });
+        },
+        registrar: (evento) => Promise.resolve(void eventos.push(evento)),
+      }),
+  };
+  const precios = new CotizarEstadias({
+    leer: () => {
+      estado.lecturasDeTarifas += 1;
+      return Promise.resolve(tarifas);
+    },
+    cambiar: () => Promise.resolve(fallo(errorDominio('x', 'x'))),
+  } as unknown as RepositorioTarifas);
+  const huespedes: NombresDeHuespedes = {
+    leer: (_, ids) =>
+      Promise.resolve(
+        new Map<string, HuespedConocido>(
+          [
+            [ANA, { nombre: 'Ana Pérez', autoriza: true }] as const,
+            [RETIRADO, { nombre: 'Luis', autoriza: false }] as const,
+          ].filter(([id]) => ids.includes(id)),
+        ),
+      ),
+  };
+  const reloj = { ahora: () => new Date(estado.ahora) };
+  const nombrar = new NombrarReservas(
+    { leer: () => Promise.resolve(new Map(tipos.map((t) => [t.tipoId, t.nombre]))) },
+    huespedes,
+    reloj,
+  );
+  return {
+    ocupaciones,
+    reservas,
+    eventos,
+    tarifas,
+    estado,
+    estadias,
+    cotizar: new ConsultarDisponibilidad(estadias, precios, reloj),
+    crear: new CrearReserva(repositorio, estadias, precios, huespedes, nombrar, reloj),
+    ultimas: new ConsultarReservas(repositorio, nombrar),
+  };
+}

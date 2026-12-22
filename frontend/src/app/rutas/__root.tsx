@@ -8,6 +8,7 @@ import { BarraSuperior } from '../menu/barra-superior';
 import { ListaMenu } from '../menu/lista-menu';
 import { useFocoAlNavegar } from '../menu/use-foco-al-navegar';
 import { useMenu } from '../menu/use-menu';
+import { BandejaReservas } from '../navegacion/bandeja-reservas';
 import { CierrePorInactividad } from '../navegacion/cierre-por-inactividad';
 import { ProveedorPendientes } from '../navegacion/pendientes';
 import { ProveedorPreferencias } from '../preferencias/proveedor-preferencias';
@@ -50,6 +51,7 @@ function DisposicionRaiz() {
               </div>
             ) : null}
             <main id="contenido" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
+              <BandejaReservas ruta={ruta} />
               <Outlet />
             </main>
           </div>

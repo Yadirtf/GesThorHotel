@@ -1,0 +1,38 @@
+import type { ErrorDominio, Resultado } from '@gesthor/dominio';
+import { HttpStatus } from '@nestjs/common';
+import { ExcepcionPublica } from '../../../compartido/presentacion/filtros/excepcion-publica';
+import type { CodigoErrorReserva } from '../dominio/errores-reserva';
+
+/** Estado HTTP y campos que se marcan. */
+const RESPUESTAS: Readonly<
+  Record<CodigoErrorReserva, { readonly estado: HttpStatus; readonly campos: readonly string[] }>
+> = {
+  'disponibilidad.fechas_invalidas': {
+    estado: HttpStatus.BAD_REQUEST,
+    campos: ['entrada', 'salida'],
+  },
+  'disponibilidad.entrada_pasada': { estado: HttpStatus.BAD_REQUEST, campos: ['entrada'] },
+  'disponibilidad.muy_lejana': { estado: HttpStatus.BAD_REQUEST, campos: ['entrada'] },
+  'disponibilidad.agotada': { estado: HttpStatus.CONFLICT, campos: [] },
+  'estadia.fechas_invalidas': { estado: HttpStatus.BAD_REQUEST, campos: ['entrada', 'salida'] },
+  'estadia.muy_larga': { estado: HttpStatus.BAD_REQUEST, campos: ['salida'] },
+  'estadia.personas_invalidas': { estado: HttpStatus.BAD_REQUEST, campos: ['personas'] },
+  'estadia.no_caben': { estado: HttpStatus.BAD_REQUEST, campos: ['personas'] },
+  'estadia.sin_precio': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.precio_cambio': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.huesped_no_disponible': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.sede_inactiva': { estado: HttpStatus.CONFLICT, campos: [] },
+};
+
+export function valorDe<T>(resultado: Resultado<T, ErrorDominio<CodigoErrorReserva>>): T {
+  if (resultado.ok) return resultado.valor;
+  const { codigo, mensaje } = resultado.error;
+  const { estado, campos } = RESPUESTAS[codigo];
+  throw new ExcepcionPublica(estado, mensaje, {
+    codigo,
+    ...(campos.length > 0
+      ? { campos: Object.fromEntries(campos.map((campo) => [campo, mensaje])) }
+      : {}),
+  });
+}

@@ -2,9 +2,9 @@ import type { INestApplication } from '@nestjs/common';
 import { fechaEn, sumarDias } from '@gesthor/dominio';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
-import { REPOSITORIO_ESTADIAS } from '../../src/modulos/reservas/aplicacion/puertos/estadias';
+import { ConsultarDisponibilidad } from '../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
-import { estadiasEnMemoria, uuid } from '../unitarias/reservas/estadias-en-memoria';
+import { sedeEnMemoria, TIPOS, uuid } from '../unitarias/reservas/reservas-en-memoria';
 import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
 
 /** GET /disponibilidad sobre HTTP (#73), con la sede en memoria. */
@@ -20,13 +20,11 @@ const conRol = (rol: Rol) =>
     esDueno: false,
     sedes: [{ sedeId: SEDE_1, nombre: 'Centro', rol }],
   });
-const pedir = (consulta: string) => a.con(a.api.get(`${RUTA}?${consulta}`), SEDE_1);
+const pedir = (consulta: string) => a.con(a.api.get(`${RUTA}?personas=2&${consulta}`), SEDE_1);
 
 beforeAll(async () => {
-  const { repositorio } = estadiasEnMemoria([
-    { tipoId: uuid(1), nombre: 'Doble', habitaciones: [uuid(101), uuid(102)] },
-  ]);
-  a = await armarAutorizacion([], () => [{ provide: REPOSITORIO_ESTADIAS, useValue: repositorio }]);
+  const { cotizar } = sedeEnMemoria(TIPOS.slice(0, 1), new Date().toISOString());
+  a = await armarAutorizacion([], () => [{ provide: ConsultarDisponibilidad, useValue: cotizar }]);
   app = a.app;
 });
 afterAll(() => app.close());
@@ -36,7 +34,23 @@ describe('disponibilidad por HTTP', () => {
     for (const rol of ['administrador', 'recepcion'] as const) {
       conRol(rol);
       const r = await pedir(`entrada=${entrada}&salida=${salida}`).expect(200);
-      expect(r.body).toEqual({ tipos: [{ tipoId: uuid(1), nombre: 'Doble', libres: 2 }] });
+      expect(r.body).toEqual({
+        hoy,
+        entrada,
+        salida,
+        tipos: [
+          {
+            tipoId: uuid(1),
+            nombre: 'Doble',
+            capacidad: 2,
+            libres: 2,
+            problema: null,
+            total: '360000.00',
+            tramos: [{ desde: entrada, noches: 2, precio: '180000.00' }],
+          },
+        ],
+        otrasFechas: [],
+      });
       expect(r.headers['cache-control']).toContain('no-store');
     }
     for (const rol of ['ama-de-llaves', 'mantenimiento', 'contador'] as const) {
@@ -64,7 +78,9 @@ describe('disponibilidad por HTTP', () => {
     conRol('recepcion');
     const buena = `entrada=${entrada}&salida=${salida}`;
     for (const mala of [
-      '',
+      `${buena}&personas=3`,
+      `entrada=&salida=${salida}`,
+      'entrada=&salida=',
       `entrada=${entrada}`,
       `${buena}&sedeId=${uuid(5)}`,
       `${buena}&entrada=${entrada}`,
@@ -76,7 +92,24 @@ describe('disponibilidad por HTTP', () => {
     }
   });
 
-  it('todavía no hay forma de ocupar una habitación desde fuera', async () => {
+  it('las personas son obligatorias, de 1 a 20 y en dígitos; sin fechas cotiza esta noche', async () => {
+    conRol('recepcion');
+    for (const mala of [
+      '',
+      'personas=',
+      'personas=0',
+      'personas=21',
+      'personas=2.5',
+      'personas=1e1',
+    ]) {
+      const r = await a.con(a.api.get(`${RUTA}?${mala}`), SEDE_1).expect(400);
+      expect(r.body).toHaveProperty('campos.personas');
+    }
+    const r = await pedir('').expect(200);
+    expect(r.body).toMatchObject({ entrada: hoy, salida: sumarDias(hoy, 1) });
+  });
+
+  it('desde aquí no hay forma de ocupar una habitación desde fuera', async () => {
     conRol('administrador');
     for (const metodo of ['post', 'put', 'patch', 'delete'] as const) {
       await a.con(a.api[metodo](RUTA), SEDE_1).send({}).expect(404);

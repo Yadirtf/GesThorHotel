@@ -1,5 +1,7 @@
 import { Dinero, exito, fallo, formatearDinero, type Resultado } from '@gesthor/dominio';
 
+import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
+
 import { ajustarACapacidad, mismoPrecio, type PrecioNoche } from './precio-por-personas';
 import {
   campoPrecio,
@@ -31,8 +33,6 @@ function leerMonto(cifras: string, textos: typeof PRINCIPAL): Monto {
   if (monto.esMenorQue(MINIMO)) return { monto: null, error: textos.bajo };
   return monto.esMayorQue(MAXIMO) ? { monto: null, error: textos.alto } : { monto };
 }
-
-export const textoPersonas = (n: number): string => (n === 1 ? '1 persona' : `${n} personas`);
 
 /** Cuántas personas cubre el precio principal mientras se escribe. */
 export const cubreEscrito = ({ capacidad, incluidas }: PrecioEscrito): number =>

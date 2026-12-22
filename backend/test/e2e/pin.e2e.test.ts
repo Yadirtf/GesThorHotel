@@ -23,7 +23,17 @@ const RUTA = '/api/v1/sesion/pin';
 const deLaApp = { Origin: 'http://localhost:5173', 'X-Gesthor-Csrf': '1' };
 const cookie = { Cookie: `__Host-gesthor_dispositivo=${COOKIE}` };
 /** Lo único que acepta una sesión de PIN. Agregar una ruta aquí es una decisión de seguridad (ADR-0012). */
-const CON_PIN = ['disponibilidad', 'mi-acceso', 'politicas', 'sesion/yo'];
+const CON_PIN = [
+  'autorizacion-datos',
+  'disponibilidad',
+  'mi-acceso',
+  'politicas',
+  'post huespedes',
+  'post huespedes/busquedas',
+  'post reservas',
+  'reservas',
+  'sesion/yo',
+];
 
 type Metodo = 'get' | 'post' | 'put' | 'patch' | 'delete';
 

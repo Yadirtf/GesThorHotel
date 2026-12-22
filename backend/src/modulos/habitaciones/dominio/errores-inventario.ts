@@ -24,6 +24,7 @@ const MENSAJES = {
   'tipo_habitacion.no_encontrado': 'Ese tipo no existe en esta sede',
   'tipo_habitacion.con_habitaciones':
     'Hay habitaciones de este tipo. Cámbialas de tipo antes de eliminarlo',
+  'tipo_habitacion.con_reservas': 'Este tipo ya tiene reservas: no se puede eliminar',
   'habitacion.numero_invalido':
     'Escribe el número con letras, números, espacios o guiones, hasta 20 caracteres',
   'habitacion.numero_repetido': 'Ya hay una habitación con ese número en esta sede',

@@ -3,6 +3,8 @@ import type { TransaccionAbierta } from '../../../../compartido/aplicacion/puert
 export interface TipoVendible {
   readonly tipoId: string;
   readonly nombre: string;
+  /** Cuántas personas caben en cada una. */
+  readonly capacidad: number;
   /** Ids de sus habitaciones activas, sin orden; nunca vacío. */
   readonly habitaciones: readonly string[];
 }

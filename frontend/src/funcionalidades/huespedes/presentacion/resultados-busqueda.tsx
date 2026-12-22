@@ -21,7 +21,12 @@ export function ResultadosBusqueda({
 }: {
   readonly encontrados: Encontrados;
   readonly enlaceNuevo: (texto: string, principal: boolean) => ReactNode;
-  readonly enlaceFicha: (huespedId: string, nombre: string) => ReactNode;
+  /** null: con esa ficha no hay nada que hacer aquí. */
+  readonly enlaceFicha: (
+    huespedId: string,
+    nombre: string,
+    estado: Encontrado['estado'],
+  ) => ReactNode;
 }) {
   if (huespedes.length === 0) {
     return (
@@ -59,7 +64,7 @@ export function ResultadosBusqueda({
               ) : null
             }
             detalles={detallesDe(h)}
-            accion={enlaceFicha(h.huespedId, nombreCompleto(h))}
+            accion={enlaceFicha(h.huespedId, nombreCompleto(h), h.estado)}
           />
         ))}
       </ListaFichas>

@@ -60,6 +60,8 @@ import { DIRECTORIO_EMPRESA } from './aplicacion/puertos/directorio-empresa';
 import { PROVEEDOR_DIRECTORIO } from './infraestructura/directorio-empresa-pg';
 import { PROVEEDORES_DATOS_LEGALES } from './infraestructura/proveedores-datos-legales';
 import { PROVEEDORES_SEDES } from './infraestructura/proveedores-sedes';
+import { SEDE_VENDIBLE } from './aplicacion/puertos/sede-vendible';
+import { PROVEEDOR_SEDE_VENDIBLE } from './infraestructura/sede-vendible-pg';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
@@ -154,8 +156,9 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     ...PROVEEDORES_SEDES,
     ...PROVEEDORES_DATOS_LEGALES,
     PROVEEDOR_DIRECTORIO,
+    PROVEEDOR_SEDE_VENDIBLE,
     { provide: APP_GUARD, useClass: AutorizacionGuard },
   ],
-  exports: [DATOS_LEGALES_EMPRESA, DIRECTORIO_EMPRESA],
+  exports: [DATOS_LEGALES_EMPRESA, DIRECTORIO_EMPRESA, SEDE_VENDIBLE],
 })
 export class EmpresasModule {}

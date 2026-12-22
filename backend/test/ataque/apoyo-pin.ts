@@ -16,6 +16,19 @@ export const MI_PIN = '/api/v1/cuenta/pin';
 export const FUGA_PIN =
   /argon2id|frenos_pin|plataforma\.|hash_token|contar_intento|personas_con_pin|abrir_sesion_pin|guardar_mi_pin|plpgsql|\bat \w+ \(|node_modules/;
 
+/** Cotizar, reservar, ver las últimas y buscar o registrar al huésped (ADR-0017, punto 8). Nada más. */
+export const CON_PIN = [
+  'get autorizacion-datos',
+  'get disponibilidad',
+  'get mi-acceso',
+  'get politicas',
+  'get reservas',
+  'get sesion/yo',
+  'post huespedes',
+  'post huespedes/busquedas',
+  'post reservas',
+];
+
 export function pinNuevo(distintoDe?: string): string {
   for (;;) {
     const pin = String(randomInt(1_000_000)).padStart(6, '0');

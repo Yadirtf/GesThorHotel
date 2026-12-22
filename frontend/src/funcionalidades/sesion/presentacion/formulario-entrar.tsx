@@ -11,7 +11,7 @@ import { AvisoSesionTerminada } from './aviso-sesion-terminada';
 import { useSesion } from './contexto-sesion';
 import { avisoDeLaMisma } from './textos-sesion';
 import { RetoEntrada } from './reto-entrada';
-import { useFormularioEntrar } from './use-formulario-entrar';
+import { type EntradaFija, useFormularioEntrar } from './use-formulario-entrar';
 
 export interface PropiedadesFormularioEntrar {
   readonly identificadorInicial: string;
@@ -19,7 +19,7 @@ export interface PropiedadesFormularioEntrar {
   /** La cuenta debe dar el código (#62): la página pasa al paso siguiente. */
   readonly alPedirCodigo: (paso: PasoPendiente, identificador: string) => void;
   /** Ya se sabe quién es (entró con PIN): solo falta su contraseña, y sigue en el mismo hotel (#66). */
-  readonly fijo?: { readonly empresaId: string };
+  readonly fijo?: EntradaFija;
 }
 
 /** Correo o usuario y contraseña. Pensado para el celular de recepción: dos campos y un botón. */
@@ -34,7 +34,7 @@ export function FormularioEntrar({
     identificadorInicial,
     alEntrar,
     alPedirCodigo,
-    fijo?.empresaId,
+    fijo,
   );
   const error = mutacion.data && !mutacion.data.ok ? mutacion.data.error : null;
   // Si fue la contraseña, el foco va a ella (ya borrada) para reescribirla.

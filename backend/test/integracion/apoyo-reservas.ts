@@ -5,10 +5,19 @@ import type { Solicitante } from '../../src/compartido/aplicacion/acceso/context
 import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
 import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutor-empresa';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
+import { sedeVendiblePg } from '../../src/modulos/empresas/infraestructura/sede-vendible-pg';
+import { NombresHuespedesPg } from '../../src/modulos/huespedes/infraestructura/nombres-huespedes-pg';
+import { NombresInventarioPg } from '../../src/modulos/habitaciones/infraestructura/nombres-inventario-pg';
 import { habitacionesVendiblesPg } from '../../src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg';
 import { ConsultarDisponibilidad } from '../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
-import { OcuparHabitacion } from '../../src/modulos/reservas/aplicacion/ocupar-habitacion';
+import { ConsultarReservas } from '../../src/modulos/reservas/aplicacion/consultar-reservas';
+import { CrearReserva } from '../../src/modulos/reservas/aplicacion/crear-reserva';
+import { NombrarReservas } from '../../src/modulos/reservas/aplicacion/vista-reserva';
 import { RepositorioEstadiasPg } from '../../src/modulos/reservas/infraestructura/repositorio-estadias-pg';
+import { RepositorioReservasPg } from '../../src/modulos/reservas/infraestructura/repositorio-reservas-pg';
+import { CotizarEstadias } from '../../src/modulos/tarifas/aplicacion/cotizar-estadias';
+import { RepositorioTarifasPg } from '../../src/modulos/tarifas/infraestructura/repositorio-tarifas-pg';
+import { SEMBRAR_ESTADIA } from './rls/sembrar-estadia';
 import {
   codigo,
   habitaciones,
@@ -20,24 +29,29 @@ import {
   tipos,
 } from './apoyo-habitaciones';
 
-/** Casos de uso de reservas (#73) sobre la base real, con un hotel nuevo por archivo de prueba. */
+/** Casos de uso de reservas (#73, #80) sobre la base real, con un hotel nuevo por archivo de prueba. */
 export const ejecutor: EjecutorEmpresa = { ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t) };
 const reloj = { ahora: () => new Date() };
 const HOY = fechaEn(new Date(), ZONA_HOTEL);
 export const dia = (n: number) => sumarDias(HOY, n);
+const estadias = new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
+const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
+const huespedes = new NombresHuespedesPg(ejecutor);
+const nombrar = new NombrarReservas(new NombresInventarioPg(ejecutor), huespedes, reloj);
+const reservas = () => new RepositorioReservasPg(ejecutor, habitacionesVendiblesPg, sedeVendiblePg);
 /** Cada una tiene sus propios turnos en memoria, como dos procesos de la API. */
-const instancia = () => new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
-const repositorio = instancia();
-export const ocupar = new OcuparHabitacion(repositorio, reloj);
-export const otraInstancia = new OcuparHabitacion(instancia(), reloj);
-const consultar = new ConsultarDisponibilidad(repositorio, reloj);
+const instancia = () => new CrearReserva(reservas(), estadias, precios, huespedes, nombrar, reloj);
+export const crear = instancia();
+export const otraInstancia = instancia();
+export const cotizar = new ConsultarDisponibilidad(estadias, precios, reloj);
+export const ultimas = new ConsultarReservas(reservas(), nombrar);
 
 export let hotel: Hotel;
 beforeAll(async () => {
   hotel = await hotelNuevo();
 });
 
-/** Un tipo con sus habitaciones, ids en orden de número. */
+/** Un tipo para dos, a $ 120.000 la noche, con sus habitaciones; ids en orden de número. */
 export async function tipoCon(cuantas: number, en: Solicitante = hotel.centro) {
   const t = tipoNuevo();
   expect(codigo(await tipos.crear(en, t))).toBe('ok');
@@ -45,24 +59,35 @@ export async function tipoCon(cuantas: number, en: Solicitante = hotel.centro) {
   const numeros = Array.from({ length: cuantas }, (_, i) => `${prefijo}-${10 + i}`);
   const l = lote(t.tipoId, numeros);
   expect(codigo(await habitaciones.agregar(en, l))).toBe('ok');
+  await s.admin.pool.query(
+    'INSERT INTO tarifas_base (empresa_id, sede_id, tipo_id, precio) VALUES ($1, $2, $3, 120000)',
+    [en.empresaId, en.acceso.sedeActivaId, t.tipoId],
+  );
   return { ...t, ids: l.habitaciones.map((h) => h.habitacionId) };
 }
 export const pedido = (tipoId: string, desde = 10, hasta = 12) => ({
-  estadiaId: randomUUID() as string,
+  reservaId: randomUUID() as string,
   tipoId,
-  entrada: dia(desde),
-  salida: dia(hasta),
+  entrada: dia(desde) as string,
+  salida: dia(hasta) as string,
+  personas: 2,
+  huespedId: null as string | null,
+  totalVisto: `${(hasta - desde) * 120_000}.00`,
 });
-export const libres = async (tipoId: string, desde = 10, hasta = 12, quien = hotel.centro) => {
-  const r = await consultar.ejecutar(quien, { entrada: dia(desde), salida: dia(hasta) });
-  return r.ok ? r.valor.find((t) => t.tipoId === tipoId)?.libres : r.error.codigo;
+export const cotizacion = async (desde = 10, hasta = 12, quien = hotel.centro, personas = 2) => {
+  const fechas = { entrada: dia(desde), salida: dia(hasta) };
+  const r = await cotizar.ejecutar(quien, { fechas, personas });
+  if (!r.ok) throw new Error(r.error.codigo);
+  return r.valor;
 };
-export const insertar = (habitacionId: string, desde: string, hasta: string) =>
-  s.admin.pool.query(
-    `INSERT INTO estadias SELECT empresa_id, sede_id, gen_random_uuid(), id, $2, $3
-       FROM habitaciones WHERE id = $1`,
-    [habitacionId, desde, hasta],
-  );
+export const libres = async (tipoId: string, desde = 10, hasta = 12, quien = hotel.centro) =>
+  (await cotizacion(desde, hasta, quien)).tipos.find((t) => t.tipoId === tipoId)?.libres;
+export const insertar = (
+  habitacionId: string,
+  desde: string,
+  hasta: string,
+  empresaId = hotel.empresaId,
+) => s.admin.pool.query(SEMBRAR_ESTADIA, [empresaId, habitacionId, desde, hasta]);
 export const estadiasDe = async (ids: readonly string[]) =>
   (
     await s.admin.pool.query<{ habitacion_id: string }>(

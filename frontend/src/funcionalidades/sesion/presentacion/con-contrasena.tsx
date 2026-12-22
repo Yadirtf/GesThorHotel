@@ -14,6 +14,8 @@ export interface PropiedadesConContrasena {
   readonly exigir?: boolean;
   /** Enlace para dejarlo y volver a lo que sí se abre con PIN; lo pone la ruta. */
   readonly volver: ReactNode;
+  /** false: hay algo sin terminar que se perdería al cambiar de sesión, y prefiere quedarse. */
+  readonly confirmar?: () => boolean;
   readonly children: ReactNode;
 }
 
@@ -21,7 +23,12 @@ export interface PropiedadesConContrasena {
  * Puerta de lo que no se hace con un PIN (#66): seis cifras no bastan para precios, huéspedes o el equipo. Pide solo la
  * contraseña y, al acertar, abre la misma pantalla. La API lo exige igual; aquí se evita el rechazo.
  */
-export function ConContrasena({ exigir = true, volver, children }: PropiedadesConContrasena) {
+export function ConContrasena({
+  exigir = true,
+  volver,
+  confirmar,
+  children,
+}: PropiedadesConContrasena) {
   const { sesion } = useSesion();
   const [daCodigo, setDaCodigo] = useState(false);
   if (!exigir || sesion.estado !== 'activa' || !sesion.perfil.conPin) return children;
@@ -38,7 +45,7 @@ export function ConContrasena({ exigir = true, volver, children }: PropiedadesCo
       ) : (
         <FormularioEntrar
           identificadorInicial={correo}
-          fijo={{ empresaId }}
+          fijo={{ empresaId, ...(confirmar ? { confirmar } : {}) }}
           // La pantalla aparece sola: la sesión deja de ser de PIN.
           alEntrar={() => undefined}
           alPedirCodigo={() => {

@@ -1,7 +1,6 @@
 import { type ReactNode, useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
-import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
@@ -9,7 +8,8 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
-import type { ErrorPoliticas, PoliticasVigentes } from '../dominio/politicas';
+import type { PoliticasVigentes } from '../dominio/politicas';
+import { CargaFallida } from './carga-fallida';
 import { FormularioPoliticas } from './formulario-politicas';
 import { FrasesHuesped } from './frases-huesped';
 import { usePoliticas } from './use-politicas';
@@ -131,28 +131,5 @@ function Editor({
         }}
       />
     </>
-  );
-}
-
-function CargaFallida({
-  error,
-  cargando,
-  alReintentar,
-}: {
-  readonly error: ErrorPoliticas;
-  readonly cargando: boolean;
-  readonly alReintentar: () => void;
-}) {
-  return (
-    <Aviso tono="peligro" titulo="No pudimos cargar las políticas">
-      <p>
-        {error.tipo === 'sin-conexion'
-          ? 'Revisa tu internet y vuelve a intentarlo.'
-          : 'Algo salió mal de nuestro lado. Vuelve a intentarlo en un momento.'}
-      </p>
-      <Boton variante="secundario" className="mt-3" cargando={cargando} onClick={alReintentar}>
-        Reintentar
-      </Boton>
-    </Aviso>
   );
 }

@@ -1,8 +1,8 @@
+import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
 import { ajustarACapacidad } from '../dominio/precio-por-personas';
 import type { PrecioNoche, Tramo } from '../dominio/precio-por-personas';
-import { textoPersonas } from '../dominio/precios-escritos';
 
 /** «2 personas», «De 2 a 4 personas». */
 export const textoTramo = ({ desde, hasta }: Pick<Tramo, 'desde' | 'hasta'>): string =>

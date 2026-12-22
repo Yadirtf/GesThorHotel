@@ -6,6 +6,7 @@ import {
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import { CambiarTarifasBase } from './aplicacion/cambiar-tarifas-base';
 import { ConsultarTarifas } from './aplicacion/consultar-tarifas';
+import { CotizarEstadias } from './aplicacion/cotizar-estadias';
 import { GestionarTemporadas } from './aplicacion/gestionar-temporadas';
 import { REPOSITORIO_TARIFAS, type RepositorioTarifas } from './aplicacion/puertos/tarifario';
 import { RepositorioTarifasPg } from './infraestructura/repositorio-tarifas-pg';
@@ -29,6 +30,12 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       inject: [REPOSITORIO_TARIFAS, RELOJ],
       useFactory: (tarifas: RepositorioTarifas, reloj: Reloj) => new Caso(tarifas, reloj),
     })),
+    {
+      provide: CotizarEstadias,
+      inject: [REPOSITORIO_TARIFAS],
+      useFactory: (tarifas: RepositorioTarifas) => new CotizarEstadias(tarifas),
+    },
   ],
+  exports: [CotizarEstadias],
 })
 export class TarifasModule {}

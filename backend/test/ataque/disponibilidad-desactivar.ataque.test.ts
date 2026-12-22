@@ -120,10 +120,14 @@ describe('habitación vendida', () => {
     let respuesta: Promise<Respuesta> | undefined;
     await comoRol({ empresaId: hotelA.empresaId, activa: hotelA.sedeId }, async (c) => {
       await c.query('SELECT id FROM habitaciones WHERE id = $1 FOR SHARE', [id]);
+      // Otra reserva de la sede: cada una ocupa una sola habitación. La política ya la puso la primera venta.
       await c.query(
-        `INSERT INTO estadias (empresa_id, sede_id, id, habitacion_id, entrada, salida)
-         VALUES ($1, $2, gen_random_uuid(), $3, $4, $5)`,
-        [hotelA.empresaId, hotelA.sedeId, id, dia(0), dia(1)],
+        `WITH r AS (
+           INSERT INTO reservas (empresa_id, sede_id, id, numero, tipo_id, personas, politica)
+           VALUES ($1, $2, gen_random_uuid(), 1001, $6, 1, 1) RETURNING id)
+         INSERT INTO estadias (empresa_id, sede_id, id, habitacion_id, entrada, salida, reserva_id)
+         SELECT $1, $2, gen_random_uuid(), $3, $4, $5, id FROM r`,
+        [hotelA.empresaId, hotelA.sedeId, id, dia(0), dia(1), mio.tipoId],
       );
       respuesta = llamar('POST', apagar(id));
       await new Promise((seguir) => setTimeout(seguir, 500));

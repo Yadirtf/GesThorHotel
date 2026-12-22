@@ -88,14 +88,16 @@ module.exports = [
   {
     name: 'transaccion-compartida-solo-con-adr',
     comment:
-      'Pasar la transacción abierta a otro módulo es la excepción (ADR-0014): cada par se autoriza aquí. Hoy, reservas → habitaciones.',
+      'Pasar la transacción abierta a otro módulo es la excepción (ADR-0014): cada par se autoriza aquí. Hoy, reservas → habitaciones y reservas → empresas.',
     severity: 'error',
     from: {
       pathNot: [
         '^src/compartido/infraestructura/base-datos/compartir-transaccion\\.ts$',
         '^src/modulos/habitaciones/aplicacion/puertos/habitaciones-vendibles\\.ts$',
         '^src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg\\.ts$',
-        '^src/modulos/reservas/infraestructura/repositorio-estadias-pg\\.ts$',
+        '^src/modulos/empresas/aplicacion/puertos/sede-vendible\\.ts$',
+        '^src/modulos/empresas/infraestructura/sede-vendible-pg\\.ts$',
+        '^src/modulos/reservas/infraestructura/repositorio-(estadias|reservas)-pg\\.ts$',
       ],
     },
     to: {

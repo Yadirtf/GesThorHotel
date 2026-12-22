@@ -7,6 +7,7 @@ import { ConContrasena } from '@/funcionalidades/sesion';
 
 import { VolverAInicio } from '../componentes/volver-a-inicio';
 import { entradasRegistradas } from '../menu/entradas-registradas';
+import { usePendientes } from './pendientes';
 import { entradaDe, PuertaModulo } from './puerta-modulo';
 import type { Destino } from './volver';
 
@@ -30,10 +31,12 @@ export function PantallaTrabajo({
   escribe = false,
   children,
 }: PropiedadesPantallaTrabajo) {
+  const { confirmar } = usePendientes();
   return (
     <Pagina ancho={ancho}>
       <ConContrasena
         volver={<VolverAInicio />}
+        confirmar={confirmar}
         exigir={entradaDe(entradasRegistradas, volver)?.conPin !== true}
       >
         <ConAcceso

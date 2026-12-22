@@ -34,8 +34,8 @@ beforeAll(async () => {
 });
 afterAll(restaurarHoteles);
 
-const INSERTAR = `INSERT INTO estadias (empresa_id, sede_id, id, habitacion_id, entrada, salida)
-                  VALUES ($1, $2, $3, $4, $5, $6)`;
+const INSERTAR = `INSERT INTO estadias (empresa_id, sede_id, id, habitacion_id, entrada, salida, reserva_id)
+                  VALUES ($1, $2, $3, $4, $5, $6, $3)`;
 const fila = (empresa: string, sede: string, habitacion: string, desde = 40, hasta = 41) => [
   empresa,
   sede,

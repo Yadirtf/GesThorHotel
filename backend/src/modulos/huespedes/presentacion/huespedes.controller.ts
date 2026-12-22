@@ -25,6 +25,7 @@ import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
 import {
   AccesoActual,
+  PermitidoConPin,
   Requiere,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
@@ -74,6 +75,7 @@ export class HuespedesController {
 
   /** POST: el número de documento no puede quedar en la dirección, el historial ni los registros. */
   @Post('busquedas')
+  @PermitidoConPin()
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({
@@ -102,6 +104,7 @@ export class HuespedesController {
   }
 
   @Post()
+  @PermitidoConPin()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({
     nombre: 'huespedes-crear',

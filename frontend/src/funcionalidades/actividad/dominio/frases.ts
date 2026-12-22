@@ -83,6 +83,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'tarifas.temporada-creada': temporada('creó'),
   'tarifas.temporada-actualizada': temporada('cambió'),
   'tarifas.temporada-eliminada': temporada('eliminó'),
+  'reservas.reserva-creada': con('creó', 'la reserva', 'una reserva'),
   'reservas.politicas-definidas': fijo('cambió las políticas'),
   'huespedes.huesped-registrado': fijo('registró un huésped'),
   'huespedes.huesped-actualizado': fijo('corrigió los datos de un huésped'),

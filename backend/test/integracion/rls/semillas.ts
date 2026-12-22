@@ -170,3 +170,36 @@ export async function sembrarMiembro(
     await admin.pool.end();
   }
 }
+
+/** La política 1 de la sede, como administrador: toda reserva guarda con cuál se hizo. Idempotente. */
+export async function sembrarPolitica(empresaId: string, sedeId: string): Promise<number> {
+  const admin = conectarBasePrueba();
+  try {
+    await admin.pool.query(
+      `INSERT INTO public.politicas_sede (empresa_id, sede_id, numero, hora_entrada, hora_salida, recibe_ninos, recibe_mascotas)
+       VALUES ($1, $2, 1, '15:00', '12:00', true, false) ON CONFLICT DO NOTHING`,
+      [empresaId, sedeId],
+    );
+    return 1;
+  } finally {
+    await admin.pool.end();
+  }
+}
+
+/** Una reserva sin estadía ni noches, como administrador: de ella cuelgan las dos. */
+export async function sembrarReserva(empresaId: string, sedeId: string): Promise<string> {
+  const politica = await sembrarPolitica(empresaId, sedeId);
+  const tipoId = await sembrarTipo(empresaId, sedeId);
+  const admin = conectarBasePrueba();
+  try {
+    const id = randomUUID();
+    await admin.pool.query(
+      `INSERT INTO public.reservas (empresa_id, sede_id, id, numero, tipo_id, personas, politica)
+       VALUES ($1, $2, $3, 1000000 + floor(random() * 1e9)::int, $4, 2, $5)`,
+      [empresaId, sedeId, id, tipoId, politica],
+    );
+    return id;
+  } finally {
+    await admin.pool.end();
+  }
+}

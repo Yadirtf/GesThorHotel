@@ -1,3 +1,5 @@
+import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
+
 import {
   type Amenidad,
   type Camas,
@@ -51,7 +53,6 @@ export const textoCamas = (camas: Camas): string =>
     }),
   );
 
-export const textoPersonas = (n: number): string => (n === 1 ? '1 persona' : `${n} personas`);
 export const textoHabitaciones = (n: number): string =>
   n === 1 ? '1 habitación' : `${n} habitaciones`;
 

@@ -72,15 +72,19 @@ export class RepositorioSedesPg implements RepositorioSedes {
 }
 
 const CHOQUES: Readonly<Record<string, CodigoErrorSede>> = {
+  // Disparador que pone el módulo de reservas (migración 0025, ADR-0014): no se desactiva con noches vendidas.
+  sedes_con_noches_vendidas: 'sede.con_reservas',
   sedes_nombre_unico: 'sede.nombre_repetido',
   sedes_rnt_unico: 'sede.rnt_repetido',
   sedes_pkey: 'sede.id_en_uso',
 };
 
-/** La base es la última palabra en unicidad: su choque se traduce al error que ya conoce la pantalla. */
+const CODIGOS: readonly unknown[] = ['23505', '23503'];
+
+/** La base es la última palabra: su choque se traduce al error que ya conoce la pantalla. */
 function choqueConocido(causa: unknown): CodigoErrorSede | null {
   const origen = (causa as { cause?: { code?: unknown; constraint?: unknown } }).cause;
-  if (origen?.code !== '23505' || typeof origen.constraint !== 'string') return null;
+  if (!CODIGOS.includes(origen?.code) || typeof origen?.constraint !== 'string') return null;
   return CHOQUES[origen.constraint] ?? null;
 }
 

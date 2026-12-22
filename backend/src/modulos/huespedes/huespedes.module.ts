@@ -20,6 +20,8 @@ import {
 } from './aplicacion/puertos/protector-documentos';
 import { RegistrarHuesped } from './aplicacion/registrar-huesped';
 import { RevelarDocumento } from './aplicacion/revelar-documento';
+import { PROVEEDOR_NOMBRES } from './infraestructura/nombres-huespedes-pg';
+import { NOMBRES_HUESPEDES } from './aplicacion/puertos/nombres-huespedes';
 import { ProtectorDocumentosNode } from './infraestructura/protector-documentos-node';
 import { RepositorioHuespedesPg } from './infraestructura/repositorio-huespedes-pg';
 import { DatosPersonalesController } from './presentacion/datos-personales.controller';
@@ -32,6 +34,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   imports: [EmpresasModule],
   controllers: [HuespedesController, DatosPersonalesController],
   providers: [
+    PROVEEDOR_NOMBRES,
     {
       provide: REPOSITORIO_HUESPEDES,
       inject: [EJECUTOR_EMPRESA],
@@ -82,5 +85,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       ) => new Caso(huespedes, protector, reloj),
     })),
   ],
+  exports: [NOMBRES_HUESPEDES],
 })
 export class HuespedesModule {}

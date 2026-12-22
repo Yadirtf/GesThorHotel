@@ -2,22 +2,23 @@ import { randomUUID } from 'node:crypto';
 import { fechaEn, sumarDias } from '@gesthor/dominio';
 import type { PoolClient } from 'pg';
 import { expect, inject } from 'vitest';
+import { SEMBRAR_ESTADIA } from '../integracion/rls/sembrar-estadia';
 import { conectarComoApp } from '../integracion/rls/conexion-como-app';
 import { consultar, HABITACIONES, limpio, lote, tipo, TIPOS } from './apoyo-habitaciones';
 import type { Llamar } from './apoyo-invitaciones';
 import type { Respuesta } from './cliente';
 
-/** Apoyo de los ataques a la disponibilidad (#73): estadías sembradas en la base, porque aún no tienen ruta. */
+/** Apoyo de los ataques a la disponibilidad (#73): estadías sembradas en la base. */
 export const DISPONIBILIDAD = '/api/v1/disponibilidad';
 
 /** Tablas, restricciones y el disparador de reservas: ni en una respuesta ni en el registro. */
 export const FUGA_RESERVAS =
-  /estadias|habitacion_sin_noches|con_noches_vendidas|noches vendidas|ocupadas|exclusion constraint|23P01|23503|daterange|plpgsql/;
+  /estadias|noches_reserva|reservas_|sede_sin_noches|habitacion_sin_noches|con_noches_vendidas|noches vendidas|ocupadas|exclusion constraint|23P01|23503|daterange|plpgsql/;
 
 const HOY = fechaEn(new Date(), 'America/Bogota');
 export const dia = (n: number): string => sumarDias(HOY, n);
 export const buscar = (entrada: string, salida: string): string =>
-  `${DISPONIBILIDAD}?${new URLSearchParams({ entrada, salida }).toString()}`;
+  `${DISPONIBILIDAD}?${new URLSearchParams({ entrada, salida, personas: '1' }).toString()}`;
 export const enDias = (desde = 10, hasta = 12): string => buscar(dia(desde), dia(hasta));
 
 export interface Sede {
@@ -55,13 +56,22 @@ export async function tipoCon(
 
 /** Vende noches directo en la base, como superusuario, y devuelve el id de la estadía. */
 export async function vender(de: Sede, habitacionId: string, desde = 10, hasta = 12) {
-  const id = randomUUID();
-  await consultar(
-    'INSERT INTO estadias (empresa_id, sede_id, id, habitacion_id, entrada, salida) VALUES ($1, $2, $3, $4, $5, $6)',
-    [de.empresaId, de.sedeId, id, habitacionId, dia(desde), dia(hasta)],
-  );
-  return id;
+  const [estadia] = await consultar<{ id: string }>(SEMBRAR_ESTADIA, [
+    de.empresaId,
+    habitacionId,
+    dia(desde),
+    dia(hasta),
+  ]);
+  return estadia!.id;
 }
+
+/** Corre todas las ventas de la sede a otras noches, como superusuario. */
+export const moverVentas = (sedeId: string, desde: number, hasta: number) =>
+  consultar('UPDATE estadias SET entrada = $2, salida = $3 WHERE sede_id = $1', [
+    sedeId,
+    dia(desde),
+    dia(hasta),
+  ]);
 
 /** Todas las estadías y el estado de las habitaciones de los dos hoteles, para comparar antes y después. */
 export const fotoReservas = (): Promise<object[]> => {

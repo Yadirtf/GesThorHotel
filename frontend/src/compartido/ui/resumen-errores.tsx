@@ -5,11 +5,11 @@ import { Aviso } from './aviso';
 export interface PropiedadesResumenErrores {
   /** Los mensajes, tal como se ven en cada campo. */
   readonly mensajes: readonly string[];
-  readonly formulario: RefObject<HTMLFormElement | null>;
+  readonly formulario: RefObject<HTMLElement | null>;
 }
 
 /** El campo que muestra ese error: lo enlaza con `aria-describedby`. */
-const campoCon = (formulario: HTMLFormElement | null, mensaje: string): HTMLElement | undefined =>
+const campoCon = (formulario: HTMLElement | null, mensaje: string): HTMLElement | undefined =>
   [...(formulario?.querySelectorAll<HTMLElement>('[aria-describedby]') ?? [])].find((campo) =>
     (campo.getAttribute('aria-describedby') ?? '')
       .split(' ')
