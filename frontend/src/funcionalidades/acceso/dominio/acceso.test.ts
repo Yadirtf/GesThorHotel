@@ -7,6 +7,7 @@ const sede = (sedeId: string, permisos: SedeAcceso['permisos'] = []): SedeAcceso
   nombre: sedeId,
   rol: 'recepcion',
   permisos,
+  modulos: [],
 });
 
 describe('sede en la que se trabaja', () => {

@@ -51,6 +51,10 @@ export const esquemaMiAcceso = z
         nombre: z.string(),
         rol: rolEfectivo,
         permisos: z.array(z.enum(PERMISOS)),
+        // Solo los opcionales que su rol puede usar; uno que falta no está contratado en esa sede (#68).
+        modulos: z.array(
+          z.object({ codigo: z.string().max(50), estado: z.enum(['activo', 'solo-lectura']) }),
+        ),
       }),
     ),
   })

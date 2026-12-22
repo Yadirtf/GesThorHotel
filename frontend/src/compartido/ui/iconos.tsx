@@ -38,6 +38,7 @@ const TRAZOS = {
   compartir: 'M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
   mas: 'M12 5v14M5 12h14',
   menos: 'M5 12h14',
+  menu: 'M4 7h16M4 12h16M4 17h16',
   etiqueta: 'M4 4h8l8.4 8.4a2 2 0 0 1 0 2.8l-5.2 5.2a2 2 0 0 1-2.8 0L4 12V4zM8 8v.01',
   calendario:
     'M5 5.5h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1zM4 10h16M8 3.5v4M16 3.5v4',

@@ -4,6 +4,7 @@ import { esPermiso } from '@/compartido/dominio/roles';
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 import { exito, fallo } from '@gesthor/dominio';
 
+import type { ModuloSede } from '../dominio/acceso';
 import type { ServicioAcceso } from '../aplicacion/puertos/servicio-acceso';
 
 /** MiAcceso del contrato: el cliente exige que coincida exactamente. */
@@ -24,6 +25,15 @@ export const esquemaMiAcceso = z.object({
       ]),
       // La API se publica antes que la app: un permiso que esta versión no conoce se ignora, no la tumba.
       permisos: z.array(z.string()).transform((permisos) => permisos.filter(esPermiso)),
+      // Por lo mismo, `modulos` puede faltar si la app se publica antes que la API: entonces no hay opcionales.
+      modulos: z
+        .array(z.object({ codigo: z.string(), estado: z.string() }))
+        .default([])
+        .transform((modulos) =>
+          modulos.flatMap<{ codigo: string; estado: ModuloSede['estado'] }>(({ codigo, estado }) =>
+            estado === 'activo' || estado === 'solo-lectura' ? [{ codigo, estado }] : [],
+          ),
+        ),
     }),
   ),
 });

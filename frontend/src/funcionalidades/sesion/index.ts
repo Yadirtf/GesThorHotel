@@ -2,7 +2,8 @@
 // La infraestructura se expone solo en composicion.ts, para app/.
 export type { Perfil } from './dominio/sesion';
 export { useSesion, type Sesion } from './presentacion/contexto-sesion';
-export { MenuCuenta } from './presentacion/menu-cuenta';
+export { AvisoSalida, MenuCuenta } from './presentacion/menu-cuenta';
+export { useSalida, type Salida } from './presentacion/use-salida';
 export { PaginaEntrar } from './presentacion/pagina-entrar';
 export { RetoEntrada } from './presentacion/reto-entrada';
 export { useRetoEntrada } from './presentacion/use-reto-entrada';

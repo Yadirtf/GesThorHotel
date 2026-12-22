@@ -60,7 +60,7 @@ describe('Tus sedes', () => {
     );
   });
 
-  it('a quien no es dueño no le ofrece la tarjeta en Inicio', async () => {
+  it('a quien no es dueño no le ofrece Sedes en el menú', async () => {
     const administrador = {
       miembroId: ANA,
       esDueno: false,
@@ -74,8 +74,8 @@ describe('Tus sedes', () => {
       ],
     };
     renderizarApp('/', { ...API, 'GET /api/v1/mi-acceso': () => exito(administrador) });
-    expect(await screen.findByRole('heading', { name: 'Tu equipo' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Tus sedes' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Equipo' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sedes' })).not.toBeInTheDocument();
   });
 });
 

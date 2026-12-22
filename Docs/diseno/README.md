@@ -56,6 +56,7 @@ no se improvisa dentro de una funcionalidad.
 | `Aviso`, `InsigniaEstado` | Mensajes y estados con icono y texto, nunca solo color |
 | `EstadoVacio`, `Esqueleto`, `EsqueletoTexto` | Sin datos e información en camino |
 | `Tabla`, `Dialogo` | Listas y confirmaciones |
+| `HojaInferior` | Opciones en el celular, al alcance del pulgar; se cierra con «Cerrar», Escape o tocando fuera |
 
 ## 4. Redacción
 

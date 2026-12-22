@@ -19,13 +19,20 @@ export class MiAccesoController {
   @SoloSesion()
   @Get()
   @Header('Cache-Control', 'no-store')
-  @ApiOkResponse({ description: 'Sedes, roles y permisos', standardSchema: esquemaMiAcceso })
+  @ApiOkResponse({
+    description: 'Sedes, roles, permisos y módulos',
+    standardSchema: esquemaMiAcceso,
+  })
   async miAcceso(@SesionActual() sesion: SesionDePeticion): Promise<RespuestaMiAcceso> {
     const acceso = await this.consultar.ejecutar(sesion);
     return {
       miembroId: acceso.miembroId,
       esDueno: acceso.esDueno,
-      sedes: acceso.sedes.map((s) => ({ ...s, permisos: [...s.permisos] })),
+      sedes: acceso.sedes.map((s) => ({
+        ...s,
+        permisos: [...s.permisos],
+        modulos: [...s.modulos],
+      })),
     };
   }
 }

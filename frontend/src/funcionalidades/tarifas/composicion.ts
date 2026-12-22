@@ -10,4 +10,13 @@ export const funcionalidad = definirFuncionalidad({
   nombre: 'tarifas',
   fabrica: ({ clienteHttp }) => crearCasosTarifas(crearServicioTarifasHttp(clienteHttp)),
   Proveedor: ProveedorTarifas,
+  menu: {
+    ruta: '/tarifas',
+    texto: 'Tarifas',
+    icono: 'etiqueta',
+    grupo: 'sede',
+    orden: 20,
+    permiso: 'tarifas.gestionar',
+    atajo: { ruta: '/tarifas/precios', texto: 'Cambiar precios' },
+  },
 });

@@ -1,20 +1,13 @@
-import { BotonAlternar } from './boton-alternar';
-import { useAtributoDocumento } from './use-atributo-documento';
+import { BotonAlternar, type ConTexto } from './boton-alternar';
+import { usePreferencias } from './proveedor-preferencias';
 
-type Tema = 'claro' | 'oscuro';
-
-/** Arranca con el tema del sistema operativo; el usuario puede cambiarlo para el turno de noche. */
-function temaDelSistema(): Tema {
-  // jsdom y navegadores muy viejos no tienen matchMedia.
-  if (typeof globalThis.matchMedia !== 'function') return 'claro';
-  return globalThis.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
-}
-
-export function SelectorTema() {
-  const [tema, setTema] = useAtributoDocumento<Tema>('tema', temaDelSistema);
+/** Alterna entre el modo claro y el oscuro. */
+export function SelectorTema(props: ConTexto) {
+  const { tema, setTema } = usePreferencias();
   const oscuro = tema === 'oscuro';
   return (
     <BotonAlternar
+      {...props}
       activo={oscuro}
       icono={oscuro ? 'luna' : 'sol'}
       alAlternar={() => {

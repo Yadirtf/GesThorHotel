@@ -10,4 +10,12 @@ export const funcionalidad = definirFuncionalidad({
   nombre: 'sedes',
   fabrica: ({ clienteHttp }) => crearCasosSedes(crearServicioSedesHttp(clienteHttp)),
   Proveedor: ProveedorSedes,
+  menu: {
+    ruta: '/sedes',
+    texto: 'Sedes',
+    icono: 'sede',
+    grupo: 'administracion',
+    orden: 20,
+    permiso: 'sedes.gestionar',
+  },
 });

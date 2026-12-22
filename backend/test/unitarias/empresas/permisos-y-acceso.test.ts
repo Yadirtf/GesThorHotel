@@ -23,6 +23,11 @@ const recepcionista: AccesosMiembro = {
   ],
 };
 
+/** Hoy ningún permiso es de un módulo opcional: mi acceso no debe gastar una lectura en ellos. */
+const SIN_LEER_MODULOS = {
+  ejecutar: () => Promise.reject(new Error('no debía leer los módulos')),
+};
+
 describe('matriz de permisos', () => {
   it('el dueño tiene todos; cada rol de sede, exactamente los suyos', () => {
     expect(permisosDe('dueno')).toEqual(PERMISOS);
@@ -76,9 +81,10 @@ describe('resolver el acceso de una petición', () => {
   });
 
   it('mi acceso lista sedes con rol y permisos, o nada si no es miembro', async () => {
-    const mio = await new ConsultarMiAcceso({
-      leer: () => Promise.resolve(recepcionista),
-    }).ejecutar(QUIEN);
+    const mio = await new ConsultarMiAcceso(
+      { leer: () => Promise.resolve(recepcionista) },
+      SIN_LEER_MODULOS,
+    ).ejecutar(QUIEN);
     expect(mio.sedes.map((s) => s.permisos)).toEqual([
       [
         'equipo.ver',
@@ -91,7 +97,10 @@ describe('resolver el acceso de una petición', () => {
       ],
       ['reservas.gestionar', 'huespedes.gestionar'],
     ]);
-    const nada = await new ConsultarMiAcceso({ leer: () => Promise.resolve(null) }).ejecutar(QUIEN);
+    const nada = await new ConsultarMiAcceso(
+      { leer: () => Promise.resolve(null) },
+      SIN_LEER_MODULOS,
+    ).ejecutar(QUIEN);
     expect(mio.miembroId).toBe('m');
     expect(nada).toEqual({ miembroId: null, esDueno: false, sedes: [] });
   });

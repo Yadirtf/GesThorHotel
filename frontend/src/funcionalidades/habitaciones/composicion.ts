@@ -10,4 +10,13 @@ export const funcionalidad = definirFuncionalidad({
   nombre: 'habitaciones',
   fabrica: ({ clienteHttp }) => crearCasosInventario(crearServicioInventarioHttp(clienteHttp)),
   Proveedor: ProveedorInventario,
+  menu: {
+    ruta: '/habitaciones',
+    texto: 'Habitaciones',
+    icono: 'cama',
+    grupo: 'sede',
+    orden: 10,
+    permiso: 'habitaciones.gestionar',
+    atajo: { ruta: '/habitaciones/agregar', texto: 'Agregar habitaciones' },
+  },
 });

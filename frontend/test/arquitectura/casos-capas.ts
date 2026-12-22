@@ -67,6 +67,11 @@ export const CASOS_CAPAS: readonly CasoRegla[] = [
   },
   {
     regla: DEPENDENCIAS,
+    archivo: 'src/compartido/composicion/viola-composicion-usa-componentes.ts',
+    mensaje: /"compartido-composicion" no puede depender de "compartido-ui"/,
+  },
+  {
+    regla: DEPENDENCIAS,
     archivo: `${RESERVAS}/presentacion/viola-presentacion-usa-composicion.ts`,
     mensaje: /"presentacion" no puede depender de "compartido-composicion"/,
   },

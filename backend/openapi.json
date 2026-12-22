@@ -2417,7 +2417,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Sedes, roles y permisos",
+            "description": "Sedes, roles, permisos y módulos",
             "content": {
               "application/json": {
                 "schema": {
@@ -7364,13 +7364,38 @@
                       "huespedes.configurar"
                     ]
                   }
+                },
+                "modulos": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "codigo": {
+                        "type": "string",
+                        "maxLength": 50
+                      },
+                      "estado": {
+                        "type": "string",
+                        "enum": [
+                          "activo",
+                          "solo-lectura"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "codigo",
+                      "estado"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
                 "sedeId",
                 "nombre",
                 "rol",
-                "permisos"
+                "permisos",
+                "modulos"
               ],
               "additionalProperties": false
             }

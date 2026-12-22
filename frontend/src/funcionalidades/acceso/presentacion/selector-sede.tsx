@@ -15,7 +15,7 @@ export function SelectorSede({ alCambiar }: { readonly alCambiar: () => void }) 
       type="button"
       onClick={alCambiar}
       aria-label={nombre ? `Cambiar de sede. Sede actual: ${nombre}` : 'Elegir sede'}
-      className="inline-flex min-h-(--altura-control) max-w-32 items-center gap-2 sm:max-w-48 rounded-control px-2 font-semibold text-texto transition-colors hover:bg-superficie-alterna"
+      className="inline-flex min-h-(--altura-control) min-w-0 max-w-44 items-center gap-2 sm:max-w-48 rounded-control px-2 font-semibold text-texto transition-colors hover:bg-superficie-alterna"
     >
       <Icono nombre="sede" className="shrink-0 text-primario" />
       <span className="truncate">{nombre ?? 'Elegir sede'}</span>

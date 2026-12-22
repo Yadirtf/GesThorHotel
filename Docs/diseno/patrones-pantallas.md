@@ -3,7 +3,8 @@
 ## Anatomía de una pantalla de trabajo
 
 ```
-Barra superior (marca · preferencias · cuenta)       fija, translúcida
+Barra superior (marca · sede · preferencias · cuenta) fija, translúcida
+Menú                 a la izquierda desde 1024 px; en pantallas menores, el botón «Menú» abre una hoja
 Pagina
   EncabezadoPagina   antetítulo · h1 · frase · [acción principal]
   Contenido          tarjetas, tabla o formulario
@@ -15,6 +16,16 @@ Pagina
 - El ancho sigue al contenido: formularios y lectura en `angosta`, tableros y tablas en `ancha`.
 - En el celular, la acción principal queda al alcance del pulgar (abajo) y nada exige zoom ni
   desplazamiento horizontal a 320 px.
+
+## Menú e Inicio
+
+- Cada funcionalidad declara su entrada en `composicion.ts`: un sustantivo corto («Tarifas»), su grupo y su permiso.
+  Los títulos de grupo solo salen con cinco opciones o más.
+- La persona ve lo que su rol permite y su hotel tiene. Lo que no contrató no aparece ni se anuncia; lo que se apagó
+  sigue en su lugar con «Solo lectura».
+- Inicio pregunta qué va a hacer y ofrece hasta cuatro tareas, con verbo («Cambiar precios»). No repite el menú.
+- Una dirección de un módulo apagado explica qué pasa y qué hacer; nunca un error ni una pantalla vacía.
+- Sin menú en entrar, registro, invitación, elegir sede y la portada.
 
 ## Acceso (registro, entrar, recuperar)
 

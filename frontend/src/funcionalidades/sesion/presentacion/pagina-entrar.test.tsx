@@ -10,7 +10,8 @@ import type { EventosReto, RetoHumano } from '@/compartido/dominio/reto-humano';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
 import { ProveedorSesion } from './contexto-sesion';
-import { MenuCuenta } from './menu-cuenta';
+import { AvisoSalida, MenuCuenta } from './menu-cuenta';
+import { useSalida } from './use-salida';
 import { PaginaEntrar } from './pagina-entrar';
 
 const PERFIL = { nombre: 'Ana Gómez', correo: 'ana@hotel.co', empresaId: 'e1' };
@@ -30,6 +31,20 @@ function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
   };
 }
 
+function Encabezado({ alSalir }: { readonly alSalir: () => void }) {
+  const salida = useSalida({ alSalir });
+  return (
+    <>
+      <MenuCuenta
+        salida={salida}
+        enlaceEntrar={<a href="/entrar">Entrar</a>}
+        enlaceCuenta={(perfil) => <span>{perfil.nombre}</span>}
+      />
+      <AvisoSalida salida={salida} />
+    </>
+  );
+}
+
 function renderizar(casos: CasosSesion, correoInicial = '', retoHumano: RetoHumano | null = null) {
   const alEntrar = vi.fn();
   const alSalir = vi.fn();
@@ -37,7 +52,7 @@ function renderizar(casos: CasosSesion, correoInicial = '', retoHumano: RetoHuma
     <QueryClientProvider client={new QueryClient()}>
       <ProveedorSesion dependencias={{ casos, retoHumano }}>
         <header>
-          <MenuCuenta enlaceEntrar={<a href="/entrar">Entrar</a>} alSalir={alSalir} />
+          <Encabezado alSalir={alSalir} />
         </header>
         <main>
           <PaginaEntrar
