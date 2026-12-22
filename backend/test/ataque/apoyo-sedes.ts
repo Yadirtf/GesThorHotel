@@ -107,6 +107,7 @@ export async function restaurarHoteles(): Promise<void> {
       'precios_temporada',
       'tarifas_base',
       'temporadas',
+      'estadias',
       'habitaciones',
       'tipos_habitacion',
       'pisos',

@@ -18,6 +18,8 @@ export interface TablaAislada {
     | ((empresaId: string, sedeId: string) => Promise<Record<string, unknown>>);
   /** true si gesthor_app no tiene DELETE: la fila se desactiva, nunca se borra. */
   readonly sinBorrar?: boolean;
+  /** true si gesthor_app tampoco tiene UPDATE. */
+  readonly sinCambiar?: boolean;
   /** Columna que identifica la fila en estas pruebas, si la tabla no tiene `id`. */
   readonly columnaId?: string;
   /** Columna que gesthor_app puede actualizar, para probar que otra empresa no la cambia. */
@@ -39,6 +41,7 @@ export function probarAislamiento({
   columnas = {},
   columnaEditable = 'empresa_id',
   sinBorrar = false,
+  sinCambiar = false,
   columnaId = 'id',
 }: TablaAislada): void {
   const app = conectarComoApp();
@@ -81,6 +84,12 @@ export function probarAislamiento({
   const afectar = (ctx: typeof enA, consulta: SQL) =>
     ejecutarEnEmpresa(app, ctx, async (tx) => (await tx.execute(consulta)).rowCount);
 
+  /** Sin el permiso sobre la tabla, la base rechaza antes de mirar filas. */
+  const sinEfecto = async (intento: Promise<number | null>, sinPermiso: boolean) => {
+    if (sinPermiso) await expect(intento).rejects.toMatchObject({ cause: { code: '42501' } });
+    else expect(await intento).toBe(0);
+  };
+
   describe(`aislamiento de ${tabla}`, () => {
     it('la empresa dueña ve su fila y otra empresa no', async () => {
       const id = await crear(enA, IDS.sedeA1);
@@ -90,12 +99,9 @@ export function probarAislamiento({
 
     it('otra empresa no puede actualizar ni borrar filas ajenas', async () => {
       const id = await crear(enA, IDS.sedeA1);
-      expect(
-        await afectar(enB, sql`UPDATE ${t} SET ${editable} = ${editable} WHERE ${llave} = ${id}`),
-      ).toBe(0);
-      const borrar = afectar(enB, sql`DELETE FROM ${t} WHERE ${llave} = ${id}`);
-      if (sinBorrar) await expect(borrar).rejects.toMatchObject({ cause: { code: '42501' } });
-      else expect(await borrar).toBe(0);
+      const cambiar = sql`UPDATE ${t} SET ${editable} = ${editable} WHERE ${llave} = ${id}`;
+      await sinEfecto(afectar(enB, cambiar), sinCambiar);
+      await sinEfecto(afectar(enB, sql`DELETE FROM ${t} WHERE ${llave} = ${id}`), sinBorrar);
       expect(await contar(enA, id)).toBe(1);
     });
 
@@ -150,10 +156,8 @@ export function probarAislamiento({
       const id = await crear(enSedeA2, IDS.sedeA2);
       expect(await contar(duenoA, id)).toBe(1);
       const cambiar = sql`UPDATE ${t} SET ${editable} = ${editable} WHERE ${llave} = ${id}`;
-      expect(await afectar(duenoA, cambiar)).toBe(0);
-      const borrar = afectar(duenoA, sql`DELETE FROM ${t} WHERE ${llave} = ${id}`);
-      if (sinBorrar) await expect(borrar).rejects.toMatchObject({ cause: { code: '42501' } });
-      else expect(await borrar).toBe(0);
+      await sinEfecto(afectar(duenoA, cambiar), sinCambiar);
+      await sinEfecto(afectar(duenoA, sql`DELETE FROM ${t} WHERE ${llave} = ${id}`), sinBorrar);
       // Sin permiso sobre la columna (42501) o sin alcanzar la fila (0): nunca la mueve.
       const traer = afectar(
         duenoA,
@@ -161,7 +165,7 @@ export function probarAislamiento({
       ).catch((e: { cause?: { code?: string } }) => e.cause?.code);
       expect([0, '42501']).toContain(await traer);
       // La fila sigue en su sede, y desde ella sí se cambia.
-      expect(await afectar(enA2, cambiar)).toBe(1);
+      if (!sinCambiar) expect(await afectar(enA2, cambiar)).toBe(1);
     });
   });
 }

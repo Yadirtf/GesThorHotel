@@ -1,46 +1,162 @@
-import type { PoolClient } from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { conectarBasePrueba } from './base-datos-prueba';
+import { sql } from 'drizzle-orm';
+import { describe, expect, it } from 'vitest';
+import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutor-empresa';
+import { codigo, habitaciones, s } from './apoyo-habitaciones';
+import {
+  dia,
+  ejecutor,
+  estadiasDe,
+  hotel,
+  insertar,
+  libres,
+  ocupar,
+  otraInstancia,
+  pedido,
+  tipoCon,
+} from './apoyo-reservas';
 
-const conexion = conectarBasePrueba();
-let cliente: PoolClient;
-
-// Demuestra que btree_gist permite la restricción de exclusión que impedirá la sobreventa (EH-09).
-beforeAll(async () => {
-  cliente = await conexion.pool.connect();
-  await cliente.query(`
-    CREATE TEMP TABLE estadia_prueba (
-      habitacion_id int NOT NULL,
-      noches daterange NOT NULL,
-      EXCLUDE USING gist (habitacion_id WITH =, noches WITH &&)
-    )`);
-});
-
-afterAll(async () => {
-  cliente.release();
-  await conexion.pool.end();
-});
-
-const insertar = (habitacion: number, desde: string, hasta: string) =>
-  cliente.query('INSERT INTO estadia_prueba VALUES ($1, daterange($2, $3))', [
-    habitacion,
-    desde,
-    hasta,
-  ]);
-
-describe('restricción de exclusión por rango de fechas', () => {
-  it('permite estadías seguidas en la misma habitación (salida = llegada)', async () => {
-    await insertar(204, '2027-01-10', '2027-01-12');
-    await expect(insertar(204, '2027-01-12', '2027-01-14')).resolves.toBeDefined();
+/** Disponibilidad sobre la base real (#73): exclusión, ventas a la vez y choques con el inventario. */
+describe('una habitación nunca se vende dos veces', () => {
+  it('dos a la vez por la última, en la misma o en otra instancia: una la recibe', async () => {
+    for (const otra of [ocupar, otraInstancia]) {
+      const { tipoId, ids } = await tipoCon(1);
+      const r = await Promise.all(
+        [ocupar, otra].map((caso) => caso.ejecutar(hotel.centro, pedido(tipoId))),
+      );
+      expect(r.map(codigo).sort()).toEqual(['disponibilidad.agotada', 'ok']);
+      expect(await estadiasDe(ids)).toEqual(ids);
+      expect(await libres(tipoId)).toBe(0);
+    }
   });
 
-  it('rechaza estadías que se cruzan en la misma habitación', async () => {
-    await expect(insertar(204, '2027-01-11', '2027-01-13')).rejects.toMatchObject({
-      code: '23P01',
+  it('quince a la vez sobre diez: se venden las diez, ninguna repetida', async () => {
+    const { tipoId, ids } = await tipoCon(10);
+    const r = await Promise.all(
+      Array.from({ length: 15 }, (_, i) =>
+        (i % 2 ? ocupar : otraInstancia).ejecutar(hotel.centro, pedido(tipoId)),
+      ),
+    );
+    const codigos = r.map(codigo);
+    expect(codigos.filter((c) => c === 'ok')).toHaveLength(10);
+    expect(codigos.filter((c) => c === 'disponibilidad.agotada')).toHaveLength(5);
+    expect((await estadiasDe(ids)).sort()).toEqual([...ids].sort());
+  });
+
+  it('la base lo impide aunque se escriba por fuera de la aplicación', async () => {
+    const { ids } = await tipoCon(1);
+    const id = ids[0]!;
+    const r = await Promise.allSettled([
+      insertar(id, '2027-05-01', '2027-05-05'),
+      insertar(id, '2027-05-04', '2027-05-06'),
+    ]);
+    const rechazo = r.find((x) => x.status === 'rejected')?.reason as { code: string };
+    expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
+    expect(['23P01', '40P01']).toContain(rechazo.code);
+    await insertar(id, '2027-05-06', '2027-05-08');
+    await expect(insertar(id, '2027-05-07', '2027-05-08')).rejects.toMatchObject({
+      constraint: 'estadias_sin_cruces',
     });
+    for (const [desde, hasta] of [
+      ['2027-06-01', '2027-06-01'],
+      ['2027-06-01', '2028-06-02'],
+      ['2027-06-01', 'infinity'],
+      ['2019-12-31', '2020-01-02'],
+    ] as const) {
+      await expect(insertar(id, desde, hasta)).rejects.toMatchObject({
+        constraint: 'estadias_fechas',
+      });
+    }
   });
 
-  it('permite las mismas fechas en otra habitación', async () => {
-    await expect(insertar(206, '2027-01-11', '2027-01-13')).resolves.toBeDefined();
+  it('el mismo id dos veces no ocupa una segunda habitación', async () => {
+    const { tipoId, ids } = await tipoCon(2);
+    const p = pedido(tipoId);
+    const r = await Promise.all([1, 2].map(() => ocupar.ejecutar(hotel.centro, p)));
+    expect(r.map(codigo).sort()).toEqual(['estadia.id_en_uso', 'ok']);
+    expect(await estadiasDe(ids)).toHaveLength(1);
+  });
+});
+
+describe('disponibilidad en PostgreSQL', () => {
+  it('cuenta por tipo las que están libres todas las noches; no cuenta inactivas ni otras sedes', async () => {
+    const { tipoId, ids } = await tipoCon(3);
+    expect(codigo(await ocupar.ejecutar(hotel.centro, pedido(tipoId, 10, 12)))).toBe('ok');
+    expect(await libres(tipoId, 12, 14)).toBe(3);
+    expect(await libres(tipoId, 8, 10)).toBe(3);
+    expect(await libres(tipoId, 11, 13)).toBe(2);
+    expect(await libres(tipoId, 1, 40)).toBe(2);
+    expect(codigo(await habitaciones.cambiarEstado(hotel.centro, ids[2]!, 'inactiva'))).toBe('ok');
+    expect(await libres(tipoId)).toBe(1);
+    expect(await libres(tipoId, 10, 12, hotel.playa)).toBeUndefined();
+    const ajena = await ocupar.ejecutar(hotel.playa, pedido(tipoId, 20, 21));
+    expect(codigo(ajena)).toBe('disponibilidad.agotada');
+  });
+
+  it('la consulta usa el índice de salida con RLS puesto', async () => {
+    const { centro } = hotel;
+    // Un año de ventas y estadísticas al día: con la tabla casi vacía, el plan depende del azar.
+    const { ids } = await tipoCon(20);
+    await s.admin.pool.query(
+      `INSERT INTO estadias SELECT h.empresa_id, h.sede_id, gen_random_uuid(), h.id, $2::date + 2 * g, $2::date + 2 * g + 2
+         FROM habitaciones h, generate_series(1, 180) g WHERE h.id = ANY($1)`,
+      [ids, dia(-300)],
+    );
+    await s.admin.pool.query('ANALYZE estadias');
+    const plan = await ejecutor.ejecutar(
+      {
+        empresaId: hotel.empresaId,
+        sedeActivaId: centro.acceso.sedeActivaId,
+        sedesPermitidas: [centro.acceso.sedeActivaId],
+        usuarioId: centro.cuentaId,
+      } as unknown as Parameters<EjecutorEmpresa['ejecutar']>[0],
+      async (tx) => {
+        const { rows } = await tx.execute(sql`EXPLAIN SELECT DISTINCT habitacion_id FROM estadias
+          WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()
+            AND salida > ${dia(30)} AND entrada < ${dia(32)}`);
+        return JSON.stringify(rows);
+      },
+    );
+    expect(plan).toContain('estadias_por_salida');
+    expect(plan).toMatch(/Index Cond: [^"]*salida >/);
+  });
+});
+
+describe('vender contra cambiar el inventario', () => {
+  it('desactivar a la vez que se vende: nunca queda inactiva y vendida', async () => {
+    for (let vuelta = 0; vuelta < 6; vuelta += 1) {
+      const { tipoId, ids } = await tipoCon(1);
+      const id = ids[0]!;
+      const vender = () => ocupar.ejecutar(hotel.centro, pedido(tipoId));
+      const apagar = () => habitaciones.cambiarEstado(hotel.centro, id, 'inactiva');
+      const r = await Promise.all(vuelta % 2 ? [vender(), apagar()] : [apagar(), vender()]);
+      const codigos = r.map(codigo).sort();
+      expect([
+        ['habitacion.con_reservas', 'ok'],
+        ['disponibilidad.agotada', 'ok'],
+      ]).toContainEqual(codigos);
+    }
+  });
+
+  it('una con noches desde hoy no se desactiva; con solo noches pasadas sí, pero no se elimina', async () => {
+    const { ids } = await tipoCon(2);
+    const [vendida, usada] = [ids[0]!, ids[1]!];
+    await insertar(vendida, dia(-1), dia(1));
+    await insertar(usada, dia(-2), dia(0));
+    const estado = (id: string) => habitaciones.cambiarEstado(hotel.centro, id, 'inactiva');
+    expect(codigo(await estado(vendida))).toBe('habitacion.con_reservas');
+    expect(codigo(await estado(usada))).toBe('ok');
+    expect(codigo(await habitaciones.eliminar(hotel.centro, usada))).toBe(
+      'habitacion.con_historia',
+    );
+  });
+
+  it('cambiar de tipo una vendida la sigue contando ocupada, en el tipo nuevo', async () => {
+    const [uno, dos] = [await tipoCon(1), await tipoCon(1)];
+    expect(codigo(await ocupar.ejecutar(hotel.centro, pedido(uno.tipoId)))).toBe('ok');
+    const cambio = await habitaciones.editar(hotel.centro, uno.ids[0]!, { tipoId: dos.tipoId });
+    expect(codigo(cambio)).toBe('ok');
+    expect(await libres(uno.tipoId)).toBeUndefined();
+    expect(await libres(dos.tipoId)).toBe(1);
+    expect(await libres(dos.tipoId, 20, 22)).toBe(2);
   });
 });

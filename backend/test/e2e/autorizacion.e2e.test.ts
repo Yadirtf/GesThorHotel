@@ -92,9 +92,10 @@ describe('autorización por rol y sede', () => {
             'equipo.gestionar',
             'habitaciones.gestionar',
             'tarifas.gestionar',
+            'reservas.gestionar',
           ],
         },
-        { ...playa, rol: 'recepcion', permisos: [] },
+        { ...playa, rol: 'recepcion', permisos: ['reservas.gestionar'] },
       ],
     });
     expect(r.headers['cache-control']).toContain('no-store');

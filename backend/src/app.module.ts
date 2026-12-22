@@ -13,6 +13,7 @@ import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.m
 import { EmpresasModule } from './modulos/empresas';
 import { HabitacionesModule } from './modulos/habitaciones';
 import { IdentidadModule } from './modulos/identidad';
+import { ReservasModule } from './modulos/reservas';
 import { SaludModule } from './modulos/salud';
 import { SuscripcionesModule } from './modulos/suscripciones';
 import { TarifasModule } from './modulos/tarifas';
@@ -37,6 +38,7 @@ import { TarifasModule } from './modulos/tarifas';
     SuscripcionesModule,
     HabitacionesModule,
     TarifasModule,
+    ReservasModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

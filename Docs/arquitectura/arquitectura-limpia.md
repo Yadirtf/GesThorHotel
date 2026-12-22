@@ -53,6 +53,7 @@ transversales, los descubre y anida sus proveedores ([ADR-0006](../decisiones/00
 | Archivos ≤ 200 líneas, funciones ≤ 60 | ESLint `max-lines` | ESLint |
 | Los derechos por módulo solo los cambia `suscripciones` | `derechos-sin-otros-caminos` | — |
 | El contexto se arma con `contextoDe` | `contexto-solo-por-fabrica` | — |
+| Compartir una transacción entre módulos se autoriza por par | `transaccion-compartida-solo-con-adr` | — |
 | Dinero sin `number` ni `parseFloat` | ESLint `no-restricted-syntax` | `Dinero` en bigint |
 
 Las reglas también se prueban: `test/arquitectura/` de cada paquete corre dependency-cruiser y ESLint
@@ -86,9 +87,10 @@ workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + compos
 | Situación | Patrón |
 | --- | --- |
 | Caso de uso que cambia estado | Comando → valida → carga agregado → regla de dominio → guarda en una transacción → eventos al outbox |
-| Comunicación entre módulos | Eventos de dominio por outbox transaccional (`registrarEventos` con la `tx` de `ejecutarEnEmpresa`) y manejadores idempotentes por id de evento ([ADR-0009](../decisiones/0009-outbox-y-colas.md)); nunca el repositorio de otro módulo |
+| Comunicación entre módulos | Eventos de dominio por outbox transaccional (`registrarEventos` con la `tx` de `ejecutarEnEmpresa`) y manejadores idempotentes por id de evento ([ADR-0009](../decisiones/0009-outbox-y-colas.md)); nunca el repositorio de otro módulo. Única excepción: la fila siguiente |
+| Regla atómica entre dos módulos | Puerto en el `index.ts` del dueño que recibe `TransaccionAbierta`; solo lo llama la infraestructura y cada par se autoriza en dependency-cruiser ([ADR-0014](../decisiones/0014-transaccion-compartida-entre-modulos.md)) |
 | Multi-empresa | `ContextoEmpresa` en cada caso de uso; la infraestructura fija `app.empresa_id` y `app.sede_id` con `set_config` por transacción para RLS |
-| Sobreventa | Restricción de exclusión con `daterange` y `btree_gist` por habitación |
+| Sobreventa | Tabla `estadias`: restricción de exclusión con `daterange` y `btree_gist` por habitación, y un turno por sede para elegir la habitación |
 | Módulo opcional | Cada permiso declara su módulo (`MODULO_DE_PERMISO`) y la guarda exige que esté encendido en la sede; colas, crons y rutas `@SoloBorde` consultan `ConsultarDerechos` antes de escribir ([ADR-0011](../decisiones/0011-catalogo-de-modulos-y-derechos.md)) |
 | Fecha hotelera | Cambia en el cierre del día, no a medianoche; cada sede guarda su zona horaria (hoy solo America/Bogota, fijada por CHECK en la migración 0014) |
 | Folio | Inmutable: un cargo se anula con un cargo inverso auditado |

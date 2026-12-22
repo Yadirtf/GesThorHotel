@@ -57,7 +57,13 @@ export function pedir(metodo: string, ruta: string, opciones: Opciones = {}): Pr
         path: ruta,
         localAddress: `127.0.0.${opciones.desde ?? 2}`,
         headers: {
-          ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+          // Con la longitud: Node no la pone en un DELETE con cuerpo y la conexión se corta a veces.
+          ...(cuerpo === undefined
+            ? {}
+            : {
+                'Content-Type': 'application/json',
+                'Content-Length': String(Buffer.byteLength(cuerpo)),
+              }),
           ...opciones.cabeceras,
         },
       },

@@ -8,10 +8,12 @@ import { ConsultarInventario } from './aplicacion/consultar-inventario';
 import { GestionarHabitaciones } from './aplicacion/gestionar-habitaciones';
 import { GestionarPisos } from './aplicacion/gestionar-pisos';
 import { GestionarTipos } from './aplicacion/gestionar-tipos';
+import { HABITACIONES_VENDIBLES } from './aplicacion/puertos/habitaciones-vendibles';
 import {
   REPOSITORIO_INVENTARIO,
   type RepositorioInventario,
 } from './aplicacion/puertos/inventario';
+import { habitacionesVendiblesPg } from './infraestructura/habitaciones-vendibles-pg';
 import { RepositorioInventarioPg } from './infraestructura/repositorio-inventario-pg';
 import { HabitacionesController } from './presentacion/habitaciones.controller';
 import { PisosController } from './presentacion/pisos.controller';
@@ -23,6 +25,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
 @Module({
   controllers: [HabitacionesController, PisosController, TiposHabitacionController],
   providers: [
+    { provide: HABITACIONES_VENDIBLES, useValue: habitacionesVendiblesPg },
     {
       provide: REPOSITORIO_INVENTARIO,
       inject: [EJECUTOR_EMPRESA],
@@ -40,5 +43,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (inventario: RepositorioInventario, reloj: Reloj) => new Caso(inventario, reloj),
     })),
   ],
+  exports: [HABITACIONES_VENDIBLES],
 })
 export class HabitacionesModule {}

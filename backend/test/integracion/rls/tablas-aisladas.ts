@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { nocheAlAzar, sembrarTemporada, sembrarTipo } from './semillas';
+import { nocheAlAzar, sembrarHabitacion, sembrarTemporada, sembrarTipo } from './semillas';
 import type { TablaAislada } from './probar-aislamiento';
 
 const corto = () => randomUUID().slice(0, 8).toUpperCase();
@@ -90,5 +90,19 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     }),
     columnaId: 'tipo_id',
     columnaEditable: 'precio',
+  },
+  // Noches ocupadas (#73): hoy solo se insertan.
+  {
+    tabla: 'estadias',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      id: randomUUID(),
+      habitacion_id: await sembrarHabitacion(empresaId, sedeId),
+      entrada: '2027-01-10',
+      salida: '2027-01-12',
+    }),
+    columnaEditable: 'salida',
+    sinCambiar: true,
+    sinBorrar: true,
   },
 ];

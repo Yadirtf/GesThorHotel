@@ -127,6 +127,13 @@
       "when": 1797940000000,
       "tag": "0017_tarifas",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797950000000,
+      "tag": "0018_estadias",
+      "breakpoints": true
     }
   ]
 }

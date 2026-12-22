@@ -26,6 +26,11 @@ const HABITACION: Choques<CodigoErrorInventario> = {
   habitaciones_piso: 'habitacion.piso_invalido',
 };
 
+/** Disparador que pone el módulo de reservas (migración 0018, ADR-0014): no se desactiva lo ya vendido. */
+const ESTADO: Choques<CodigoErrorInventario> = {
+  habitaciones_con_noches_vendidas: 'habitacion.con_reservas',
+};
+
 const datosTipo = (t: TipoHabitacion): SQL =>
   sql`${t.nombre}, ${t.capacidad}, ${JSON.stringify(t.camas)}::jsonb, ${sql.param([...t.amenidades])}::text[]`;
 
@@ -107,6 +112,7 @@ function enHabitaciones(tx: Transaccion) {
     cambiarEstado: (habitacionId, estado) =>
       unaFila(
         sql`UPDATE habitaciones SET estado = ${estado} WHERE ${EN_SEDE} AND id = ${habitacionId}`,
+        ESTADO,
       ),
     eliminarHabitacion: (habitacionId) =>
       unaFila(
