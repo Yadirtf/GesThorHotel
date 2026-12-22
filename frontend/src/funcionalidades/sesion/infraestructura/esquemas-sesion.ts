@@ -45,6 +45,7 @@ export const esquemaPerfil = z.object({
   nombre: z.string(),
   correo: z.string(),
   empresaId: z.string(),
+  dispositivo: z.string().nullable(),
 });
 
 /** Cerrar sesión responde 204 sin cuerpo. */

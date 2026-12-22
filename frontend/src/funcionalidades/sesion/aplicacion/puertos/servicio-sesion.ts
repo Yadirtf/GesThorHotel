@@ -39,4 +39,6 @@ export interface ServicioSesion {
   readonly perfil: () => Promise<Resultado<Perfil, ErrorSesion>>;
   /** Cierra la sesión en el servidor. Si la API no lo confirma, falla y la sesión sigue abierta. */
   readonly cerrar: () => Promise<Resultado<void, ErrorSesion>>;
+  /** Olvida la sesión en esta pestaña, sin decirle nada a la API. */
+  readonly olvidar: () => void;
 }

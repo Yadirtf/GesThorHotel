@@ -1,6 +1,7 @@
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { EjecutorIdentidad } from '../../../compartido/infraestructura/base-datos/ejecutor-identidad';
 import type { RepositorioCredenciales } from '../aplicacion/puertos/credenciales';
+import type { RepositorioDispositivos } from '../aplicacion/puertos/dispositivos';
 import type { FirmadorTokens } from '../aplicacion/puertos/firmador';
 import type { InvitacionesPublicas } from '../aplicacion/puertos/invitaciones-publicas';
 import type { RepositorioFrenos } from '../aplicacion/puertos/frenos';
@@ -11,6 +12,7 @@ import type { RepositorioSegundoFactor } from '../aplicacion/puertos/segundo-fac
 import type { RepositorioSesiones } from '../aplicacion/puertos/sesiones';
 import type { RepositorioTopes } from '../aplicacion/puertos/topes';
 import { CredencialesPg } from './credenciales-pg';
+import { DispositivosPg } from './dispositivos-pg';
 import { FirmadorJose } from './firmador-jose';
 import { FrenosPg } from './frenos-pg';
 import { GestionSegundoFactorPg } from './gestion-segundo-factor-pg';
@@ -31,6 +33,7 @@ export interface RepositoriosIdentidad {
   readonly invitaciones: InvitacionesPublicas;
   readonly segundoFactor: RepositorioSegundoFactor;
   readonly gestion: RepositorioGestionSegundoFactor;
+  readonly dispositivos: RepositorioDispositivos;
 }
 
 const sinBase = (): never => {
@@ -42,7 +45,7 @@ const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
   credenciales: { leer: sinBase },
   frenos: { leer: sinBase, contarIntento: sinBase, limpiar: sinBase },
   topes: { contar: sinBase, descontar: sinBase },
-  sesiones: { abrir: sinBase, rotar: sinBase, cerrar: sinBase, vigente: sinBase },
+  sesiones: { abrir: sinBase, rotar: sinBase, cerrar: sinBase, enCurso: sinBase },
   perfil: { leer: sinBase },
   invitaciones: { ver: sinBase, aceptar: sinBase },
   segundoFactor: {
@@ -63,6 +66,7 @@ const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
     confirmarCambio: sinBase,
     restablecer: sinBase,
   },
+  dispositivos: { inscribir: sinBase, deSede: sinBase, revocar: sinBase },
 };
 
 /** Las dos conexiones de identidad: gesthor_sesion emite sesiones; gesthor_app solo las consulta. */
@@ -98,6 +102,7 @@ export const componerSesiones = {
       invitaciones: new InvitacionesPublicasPg(sesion),
       segundoFactor: new SegundoFactorPg(sesion),
       gestion: new GestionSegundoFactorPg(sesion),
+      dispositivos: new DispositivosPg(sesion),
     };
   },
 

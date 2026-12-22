@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { RetoHumano } from '@/compartido/dominio/reto-humano';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
+import type { Pestanas } from '../aplicacion/puertos/pestanas';
 import type {
   CodigoVerificacion,
   CredencialesEntrada,
@@ -18,6 +19,7 @@ export interface DependenciasSesion {
   readonly casos: CasosSesion;
   /** Turnstile para el tope suave por correo (#153); null sin clave de sitio. */
   readonly retoHumano: RetoHumano | null;
+  readonly pestanas: Pestanas;
 }
 
 /**
@@ -27,7 +29,13 @@ export interface DependenciasSesion {
  */
 export type Sesion =
   | { readonly estado: 'comprobando' }
-  | { readonly estado: 'anonima'; readonly terminada: boolean }
+  | {
+      readonly estado: 'anonima';
+      /** Terminó sin que la persona tocara «Salir». */
+      readonly terminada: boolean;
+      /** Solo si se cerró por falta de uso en un dispositivo compartido: si se perdió algo sin guardar. */
+      readonly faltaDeUso?: { readonly perdioCambios: boolean };
+    }
   | { readonly estado: 'activa'; readonly perfil: Perfil };
 
 /**
@@ -60,6 +68,10 @@ export interface ValorSesion {
     Resultado<SesionPorAbrir & { readonly codigosRecuperacion: readonly string[] }, ErrorSesion>
   >;
   readonly salir: () => Promise<Resultado<void, ErrorSesion>>;
+  /** Vuelve a pedir quién es y si está en un dispositivo compartido; false si no se pudo. Cuenta como uso. */
+  readonly actualizarPerfil: () => Promise<boolean>;
+  readonly cerrarPorFaltaDeUso: (perdioCambios: boolean) => void;
+  readonly pestanas: Pestanas;
   readonly retoHumano: RetoHumano | null;
 }
 
@@ -72,10 +84,10 @@ export interface PropiedadesProveedorSesion {
 
 /** Punto de inyección y dueño del estado de la sesión de toda la app. */
 export function ProveedorSesion({ dependencias, children }: PropiedadesProveedorSesion) {
-  const estado = useEstadoSesion(dependencias.casos);
+  const estado = useEstadoSesion(dependencias.casos, dependencias.pestanas);
   const valor = useMemo(
-    () => ({ ...estado, retoHumano: dependencias.retoHumano }),
-    [estado, dependencias.retoHumano],
+    () => ({ ...estado, retoHumano: dependencias.retoHumano, pestanas: dependencias.pestanas }),
+    [estado, dependencias.retoHumano, dependencias.pestanas],
   );
   return <ContextoSesion value={valor}>{children}</ContextoSesion>;
 }

@@ -7,6 +7,8 @@ export interface Salida {
   /** El servidor no cerró la sesión: hay que decirlo, porque sigue abierta para el siguiente. */
   readonly fallo: boolean;
   readonly alTocar: () => void;
+  /** Deja de decir que falló: la persona decidió quedarse. */
+  readonly olvidar: () => void;
 }
 
 export interface OpcionesSalida {
@@ -31,5 +33,8 @@ export function useSalida({ antes, alSalir }: OpcionesSalida): Salida {
       else setFallo(true);
     });
   };
-  return { saliendo, fallo, alTocar };
+  const olvidar = () => {
+    setFallo(false);
+  };
+  return { saliendo, fallo, alTocar, olvidar };
 }

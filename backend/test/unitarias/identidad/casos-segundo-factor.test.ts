@@ -17,9 +17,10 @@ const solicitud = {
   ipCliente: '203.0.113.7',
   verificacionHumana: null,
   agente: 'Prueba',
+  dispositivo: null,
   refreshAnterior: null,
 };
-const red = { ip: '203.0.113.0/24', agente: 'Prueba' };
+const red = { ip: '203.0.113.0/24', agente: 'Prueba', dispositivo: null };
 const codigo = (r: { ok: boolean; error?: { codigo: string } }) =>
   r.ok ? 'ok' : (r.error?.codigo ?? '');
 

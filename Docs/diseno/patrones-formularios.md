@@ -57,3 +57,5 @@ validar todo: el frontend ayuda, el backend decide.
 - Sin conexión o error del servicio: `Aviso` que toma el foco, lo escrito intacto y reintento posible.
 - Éxito: se reemplaza el formulario por la confirmación con el siguiente paso, o se vuelve a la lista
   con un aviso. Nunca un formulario vacío sin explicación.
+- Excepción: en un dispositivo compartido, tras 15 minutos sin uso la sesión se cierra y lo que no se guardó se pierde a
+  propósito (ADR-0012). Se avisa un minuto antes y se dice al volver a entrar.

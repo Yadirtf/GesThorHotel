@@ -4,8 +4,10 @@ import { exito } from '@gesthor/dominio';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
+import type { Pestanas } from '../aplicacion/puertos/pestanas';
 import type { SesionActiva } from '../dominio/sesion';
 import type { Sesion, ValorSesion } from './contexto-sesion';
+import { useCierreSesion } from './use-cierre-sesion';
 import { useRenovacion } from './use-renovacion';
 import { useSegundoFactorSesion } from './use-segundo-factor-sesion';
 
@@ -15,12 +17,18 @@ import { useSegundoFactorSesion } from './use-segundo-factor-sesion';
  * persona se vacía el caché de consultas: en el equipo de recepción, quien entra después no ve lo que
  * consultó quien salió.
  */
-export function useEstadoSesion(casos: CasosSesion): Omit<ValorSesion, 'retoHumano'> {
+export function useEstadoSesion(
+  casos: CasosSesion,
+  pestanas: Pestanas,
+): Omit<ValorSesion, 'retoHumano' | 'pestanas'> {
   const [sesion, setSesion] = useState<Sesion>({ estado: 'comprobando' });
   const consultas = useQueryClient();
   const alTerminar = useCallback(() => {
     consultas.clear();
-    setSesion({ estado: 'anonima', terminada: true });
+    // Si ya se cerró por falta de uso, esta respuesta llega tarde: vale el motivo que ya se dijo.
+    setSesion((previa) =>
+      previa.estado === 'anonima' ? previa : { estado: 'anonima', terminada: true },
+    );
   }, [consultas]);
   const programar = useRenovacion(casos, alTerminar);
 
@@ -63,19 +71,10 @@ export function useEstadoSesion(casos: CasosSesion): Omit<ValorSesion, 'retoHuma
 
   const { verificarCodigo, activarSegundoFactor } = useSegundoFactorSesion(casos, iniciar);
 
-  /** Solo da la sesión por cerrada cuando el servidor lo confirma: en un equipo compartido importa. */
-  const salir = useCallback<ValorSesion['salir']>(async () => {
-    const r = await casos.salir();
-    if (r.ok) {
-      programar(null);
-      consultas.clear();
-      setSesion({ estado: 'anonima', terminada: false });
-    }
-    return r;
-  }, [casos, programar, consultas]);
+  const cierre = useCierreSesion(casos, pestanas, sesion, setSesion, programar);
 
   return useMemo(
-    () => ({ sesion, entrar, verificarCodigo, activarSegundoFactor, salir }),
-    [sesion, entrar, verificarCodigo, activarSegundoFactor, salir],
+    () => ({ sesion, entrar, verificarCodigo, activarSegundoFactor, ...cierre }),
+    [sesion, entrar, verificarCodigo, activarSegundoFactor, cierre],
   );
 }

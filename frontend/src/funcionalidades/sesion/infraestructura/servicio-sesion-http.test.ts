@@ -27,7 +27,7 @@ describe('crearServicioSesionHttp', () => {
   it('entrar guarda el token en memoria y el cliente lo usa como Bearer en /yo', async () => {
     const { fetch, token, servicio } = armar(
       json({ estado: 'abierta', tokenAcceso: 'a.b.c', venceEn: VENCE }),
-      json({ nombre: 'Ana', correo: 'ana@hotel.co', empresaId: 'e1' }),
+      json({ nombre: 'Ana', correo: 'ana@hotel.co', empresaId: 'e1', dispositivo: null }),
     );
     await expect(
       servicio.entrar({ identificador: 'ana@hotel.co', contrasena: 'x' }),

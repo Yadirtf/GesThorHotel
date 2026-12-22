@@ -41,6 +41,7 @@ describe('IniciarSesion con el tope por correo', () => {
     ipCliente: `198.51.100.${i}`,
     verificacionHumana: null,
     agente: 'Prueba',
+    dispositivo: null,
     refreshAnterior: null,
     ...cambios,
   });
@@ -108,6 +109,7 @@ describe('IniciarSesion sin Turnstile (producción sin secreto) y con Argon2 sat
     ipCliente: `198.51.100.${i}`,
     verificacionHumana: null,
     agente: 'Prueba',
+    dispositivo: null,
     refreshAnterior: null,
   });
 

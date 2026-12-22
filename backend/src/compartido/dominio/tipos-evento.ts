@@ -54,6 +54,8 @@ export const GRUPO_DE_EVENTO = {
   'identidad.segundo-factor-restablecido': 'equipo',
   'identidad.codigo-recuperacion-usado': 'equipo',
   'identidad.codigos-recuperacion-regenerados': 'equipo',
+  'identidad.dispositivo-inscrito': 'equipo',
+  'identidad.dispositivo-revocado': 'equipo',
 } as const satisfies Readonly<Record<string, GrupoEvento>>;
 
 export type TipoEvento = keyof typeof GRUPO_DE_EVENTO;

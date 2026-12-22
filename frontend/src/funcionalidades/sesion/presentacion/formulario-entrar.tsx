@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 
-import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
@@ -8,6 +7,7 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { ErrorSesion, PasoPendiente, Perfil } from '../dominio/sesion';
 import { AvisoEntrada, enfocarPorNombre } from './aviso-entrada';
+import { AvisoSesionTerminada } from './aviso-sesion-terminada';
 import { useSesion } from './contexto-sesion';
 import { RetoEntrada } from './reto-entrada';
 import { useFormularioEntrar } from './use-formulario-entrar';
@@ -32,7 +32,6 @@ export function FormularioEntrar({
     alPedirCodigo,
   );
   const error = mutacion.data && !mutacion.data.ok ? mutacion.data.error : null;
-  const terminada = sesion.estado === 'anonima' && sesion.terminada;
   // Si fue la contraseña, el foco va a ella (ya borrada) para reescribirla.
   const enfocarCampo = useCallback(
     (e: ErrorSesion) =>
@@ -44,11 +43,9 @@ export function FormularioEntrar({
     <>
       {error ? (
         <AvisoEntrada key={mutacion.submittedAt} error={error} enfocarCampo={enfocarCampo} />
-      ) : terminada ? (
-        <Aviso tono="info" titulo="Tu sesión terminó">
-          <p>Por seguridad, vuelve a entrar.</p>
-        </Aviso>
-      ) : null}
+      ) : (
+        <AvisoSesionTerminada sesion={sesion} />
+      )}
       <Tarjeta aria-label="Entrar">
         <form ref={formulario} noValidate onSubmit={enviar} className="space-y-5">
           <Campo

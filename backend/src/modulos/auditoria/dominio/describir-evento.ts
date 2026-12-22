@@ -117,6 +117,8 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'huespedes.autorizacion-otorgada': huesped,
   'huespedes.autorizacion-revocada': huesped,
   'identidad.segundo-factor-restablecido': nombrado('miembroId'),
+  'identidad.dispositivo-inscrito': nombrado('dispositivoId'),
+  'identidad.dispositivo-revocado': nombrado('dispositivoId'),
 };
 
 /** Lo que se puede contar de un hecho con los nombres de hoy. */

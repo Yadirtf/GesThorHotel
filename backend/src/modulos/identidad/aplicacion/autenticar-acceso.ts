@@ -1,6 +1,6 @@
 import type { ReclamosAcceso } from '../dominio/acceso';
 import type { FirmadorTokens } from './puertos/firmador';
-import type { RepositorioSesiones } from './puertos/sesiones';
+import type { RepositorioSesiones, SesionEnCurso } from './puertos/sesiones';
 
 /**
  * Lo que hace la guarda en cada petición: el token debe ser auténtico y su sesión seguir viva, con la cuenta
@@ -12,9 +12,10 @@ export class AutenticarAcceso {
     private readonly sesiones: RepositorioSesiones,
   ) {}
 
-  async ejecutar(token: string): Promise<ReclamosAcceso | null> {
+  async ejecutar(token: string): Promise<(ReclamosAcceso & SesionEnCurso) | null> {
     const reclamos = this.firmador ? await this.firmador.verificar(token) : null;
     if (reclamos === null) return null;
-    return (await this.sesiones.vigente(reclamos)) ? reclamos : null;
+    const enCurso = await this.sesiones.enCurso(reclamos);
+    return enCurso && { ...reclamos, ...enCurso };
   }
 }

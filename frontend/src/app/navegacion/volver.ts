@@ -3,7 +3,7 @@
  * (//otro.sitio, javascript:, /\otro) nunca saca a la persona de la app.
  */
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-const EQUIPO = `equipo(?:/invitar|/${UUID})?`;
+const EQUIPO = `equipo(?:/invitar|/dispositivos|/${UUID})?`;
 const SEDES = `sedes(?:/nueva|/${UUID})?`;
 const HABITACIONES = `habitaciones(?:/agregar|/tipos/nuevo|/tipos/${UUID})?`;
 const TARIFAS = `tarifas(?:/precios|/temporadas/nueva|/temporadas/${UUID})?`;

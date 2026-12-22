@@ -58,7 +58,12 @@ export function Dialogo({
           </p>
         ) : null}
         {children}
-        {acciones ? <div className="flex flex-wrap justify-end gap-3">{acciones}</div> : null}
+        {acciones ? (
+          // En modo guiado a 320 px un botón largo parte su texto en vez de salirse del diálogo.
+          <div className="flex flex-wrap justify-end gap-3 *:max-w-full *:whitespace-normal">
+            {acciones}
+          </div>
+        ) : null}
       </div>
     </dialog>
   );

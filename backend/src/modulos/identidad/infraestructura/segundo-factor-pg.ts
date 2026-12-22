@@ -10,6 +10,7 @@ import type {
   TipoDesafio,
 } from '../aplicacion/puertos/segundo-factor';
 import type { SecretoCifrado } from '../aplicacion/puertos/totp';
+import { atarSesion } from './atar-sesion';
 import { huella } from './huella';
 import { esRechazoDe } from './rechazo';
 
@@ -94,7 +95,8 @@ export class SegundoFactorPg implements RepositorioSegundoFactor {
   async consumir(
     datos: SesionPorCodigo & { secreto: SecretoCifrado; paso: number },
   ): Promise<SesionConCodigo | null> {
-    const fila = await this.fila<FilaSesion>(
+    const fila = await this.abrir(
+      datos.dispositivo,
       sql`SELECT sid, empresa FROM plataforma.consumir_desafio(${huella(datos.desafio)},
         ${Buffer.from(datos.secreto.cifrado)}, ${datos.paso}::bigint, ${huella(datos.refresh)},
         ${datos.ip}, ${datos.agente})`,
@@ -105,7 +107,8 @@ export class SegundoFactorPg implements RepositorioSegundoFactor {
   async usarCodigoRecuperacion(
     datos: SesionPorCodigo & { cuentaId: string; codigo: string },
   ): Promise<(SesionConCodigo & { restantes: number }) | null> {
-    const fila = await this.fila<FilaSesion>(
+    const fila = await this.abrir(
+      datos.dispositivo,
       sql`SELECT sid, empresa, restantes FROM plataforma.usar_codigo_recuperacion(
         ${huella(datos.desafio)}, ${huellaCodigo(datos.cuentaId, datos.codigo)},
         ${huella(datos.refresh)}, ${datos.ip}, ${datos.agente})`,
@@ -124,7 +127,8 @@ export class SegundoFactorPg implements RepositorioSegundoFactor {
   ): Promise<SesionConCodigo | 'ya-activo' | null> {
     const hashes = datos.codigos.map((codigo) => huellaCodigo(datos.cuentaId, codigo));
     try {
-      const fila = await this.fila<FilaSesion>(
+      const fila = await this.abrir(
+        datos.dispositivo,
         sql`SELECT sid, empresa FROM plataforma.activar_segundo_factor(${huella(datos.desafio)},
           ${Buffer.from(datos.secreto.cifrado)}, ${datos.paso}::bigint,
           ARRAY[${sql.join(
@@ -138,6 +142,18 @@ export class SegundoFactorPg implements RepositorioSegundoFactor {
       if (codigoDe(causa) === YA_ACTIVO) return 'ya-activo';
       throw causa;
     }
+  }
+
+  /** La sesión que abre la función, atada en la misma transacción al dispositivo compartido si lo hay. */
+  private abrir(
+    dispositivo: string | null,
+    consulta: ReturnType<typeof sql>,
+  ): Promise<FilaSesion | undefined> {
+    return this.sesion.ejecutar(SIN_CONTEXTO, async (tx) => {
+      const { rows } = await tx.execute<FilaSesion>(consulta);
+      await atarSesion(tx, rows[0]?.sid ?? null, dispositivo);
+      return rows[0];
+    });
   }
 
   private fila<T extends Record<string, unknown>>(

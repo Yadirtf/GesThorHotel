@@ -33,7 +33,12 @@ export type Manejadores = Record<
 export const error = (estado: number, codigo?: string, mensaje = 'Mensaje de la API'): Respuesta =>
   fallo({ tipo: 'respuesta', estado, cuerpo: { estado, mensaje, ...(codigo ? { codigo } : {}) } });
 
-export const PERFIL = { nombre: 'Ana Gómez', correo: 'ana@hotel.co', empresaId: 'e1' };
+export const PERFIL = {
+  nombre: 'Ana Gómez',
+  correo: 'ana@hotel.co',
+  empresaId: 'e1',
+  dispositivo: null as string | null,
+};
 
 /** La sesión se recupera sola con la cookie, como al abrir la app con una sesión viva. */
 export const CON_SESION: Manejadores = {

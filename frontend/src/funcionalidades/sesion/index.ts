@@ -2,6 +2,7 @@
 // La infraestructura se expone solo en composicion.ts, para app/.
 export type { Perfil } from './dominio/sesion';
 export { useSesion, type Sesion } from './presentacion/contexto-sesion';
+export { AvisoInactividad } from './presentacion/aviso-inactividad';
 export { AvisoSalida, MenuCuenta } from './presentacion/menu-cuenta';
 export { useSalida, type Salida } from './presentacion/use-salida';
 export { PaginaEntrar } from './presentacion/pagina-entrar';

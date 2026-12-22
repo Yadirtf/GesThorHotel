@@ -29,6 +29,7 @@ import { Publica } from '../../../compartido/presentacion/seguridad/con-sesion.d
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { ActivarSegundoFactor } from '../aplicacion/activar-segundo-factor';
 import { VerificarSegundoFactor } from '../aplicacion/verificar-segundo-factor';
+import { leerCookieDispositivo } from './cookie-dispositivo';
 import { entregarSesion, exigirExito } from './entregar-sesion';
 import {
   type CuerpoActivacion,
@@ -84,6 +85,7 @@ export class SegundoFactorController {
           : { tipo: 'app', codigo: cuerpo.codigo ?? '' },
       ip: prefijoIp(peticion.ip ?? '', 'guardar'),
       agente: peticion.headers['user-agent'] ?? '',
+      dispositivo: leerCookieDispositivo(peticion),
     });
     const sesion = exigirExito(resultado, respuesta);
     return { ...entregarSesion(sesion, respuesta), codigosRestantes: sesion.codigosRestantes };
@@ -113,6 +115,7 @@ export class SegundoFactorController {
       codigo: cuerpo.codigo,
       ip: prefijoIp(peticion.ip ?? '', 'guardar'),
       agente: peticion.headers['user-agent'] ?? '',
+      dispositivo: leerCookieDispositivo(peticion),
     });
     const activado = exigirExito(resultado, respuesta);
     return {

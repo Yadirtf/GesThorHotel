@@ -27,6 +27,7 @@ export const PERMISOS = [
   'equipo.ver',
   'equipo.gestionar',
   'equipo.restablecer_verificacion',
+  'dispositivos.gestionar',
   'sedes.gestionar',
   'habitaciones.gestionar',
   'tarifas.gestionar',
@@ -47,6 +48,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'equipo.ver': CODIGO_NUCLEO,
   'equipo.gestionar': CODIGO_NUCLEO,
   'equipo.restablecer_verificacion': CODIGO_NUCLEO,
+  'dispositivos.gestionar': CODIGO_NUCLEO,
   'sedes.gestionar': CODIGO_NUCLEO,
   'habitaciones.gestionar': CODIGO_NUCLEO,
   'tarifas.gestionar': CODIGO_NUCLEO,
@@ -61,6 +63,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
   administrador: [
     'equipo.ver',
     'equipo.gestionar',
+    'dispositivos.gestionar',
     'habitaciones.gestionar',
     'tarifas.gestionar',
     'reservas.gestionar',

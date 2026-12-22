@@ -11,6 +11,8 @@ export interface SolicitudActivacion {
   readonly codigo: string;
   readonly ip: string;
   readonly agente: string;
+  /** Cookie del dispositivo compartido (#203). */
+  readonly dispositivo: string | null;
 }
 
 /** La sesión y los códigos de recuperación, que la persona ve esta única vez. */
@@ -43,6 +45,7 @@ export class ActivarSegundoFactor {
       refresh,
       ip: s.ip,
       agente: s.agente,
+      dispositivo: s.dispositivo,
       cuentaId: intento.cuentaId,
       secreto: intento.secreto,
       paso,

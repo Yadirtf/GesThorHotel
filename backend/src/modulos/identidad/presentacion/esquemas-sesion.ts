@@ -59,7 +59,13 @@ export const esquemaRespuestaInicio = z
 export type RespuestaInicioSesion = z.output<typeof esquemaRespuestaInicio>;
 
 export const esquemaPerfil = z
-  .object({ nombre: z.string(), correo: z.string(), empresaId: z.uuid() })
+  .object({
+    nombre: z.string(),
+    correo: z.string(),
+    empresaId: z.uuid(),
+    /** El dispositivo compartido en el que está abierta: la app la cierra tras 15 minutos sin uso (#203). */
+    dispositivo: z.string().nullable(),
+  })
   .meta({ id: 'PerfilSesion' });
 
 export type RespuestaPerfil = z.output<typeof esquemaPerfil>;

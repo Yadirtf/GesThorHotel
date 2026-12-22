@@ -70,6 +70,9 @@ export function crearServicioSesionHttp(
       token.guardar(null);
       return exito(undefined);
     },
+    olvidar() {
+      token.guardar(null);
+    },
   };
 }
 

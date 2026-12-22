@@ -5,8 +5,11 @@ import type {
   CredencialesEntrada,
   ErrorSesion,
   PasoPendiente,
+  Perfil,
   SesionActiva,
 } from '../dominio/sesion';
+import type { Pestanas } from './puertos/pestanas';
+import { crearCierre } from './cierre';
 import type { ServicioSesion } from './puertos/servicio-sesion';
 
 /** Tras la contraseña: la sesión ya abierta, o el paso del código (#62). */
@@ -34,6 +37,12 @@ export interface CasosSesion {
   /** Renueva el token antes de que venza; devuelve el nuevo vencimiento. */
   readonly renovar: () => Promise<Resultado<Date, ErrorSesion>>;
   readonly salir: () => Promise<Resultado<void, ErrorSesion>>;
+  /** Quién es ahora mismo. Pedirlo cuenta como uso en un dispositivo compartido (#203). */
+  readonly perfil: () => Promise<Resultado<Perfil, ErrorSesion>>;
+  /** Cierra por falta de uso. La persona ya no está para reintentar: si la API no confirma, queda pendiente. */
+  readonly abandonar: () => void;
+  /** Otra pestaña la cerró: esta la olvida sin pedir nada, porque la cookie ya puede ser de otra persona. */
+  readonly olvidar: () => void;
 }
 
 const ESPERA_OTRA_PESTANA_MS = 400;
@@ -42,6 +51,7 @@ const FIN_DE_GRACIA_MS = 31_000;
 
 export function crearCasosSesion(
   servicio: ServicioSesion,
+  pestanas: Pestanas,
   esperar: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
 ): CasosSesion {
   /**
@@ -59,11 +69,15 @@ export function crearCasosSesion(
     return servicio.renovar();
   };
 
+  const { cerrar, abandonar, olvidada } = crearCierre(servicio, pestanas);
+
   /** Con la sesión ya abierta, trae quién es y conserva lo demás que dijo la API. */
   const conPerfil = async <T extends { venceEn: Date }>(
     abierta: Resultado<T, ErrorSesion>,
   ): Promise<Resultado<T & SesionActiva, ErrorSesion>> => {
     if (!abierta.ok) return abierta;
+    // La cookie ya es de quien acaba de entrar: un cierre viejo sin confirmar no debe tocarla.
+    pestanas.fijarCierrePendiente(false);
     const perfil = await servicio.perfil();
     return perfil.ok ? exito({ ...abierta.valor, perfil: perfil.valor }) : fallo(perfil.error);
   };
@@ -81,10 +95,26 @@ export function crearCasosSesion(
     activarSegundoFactor: async (desafio, codigo) =>
       conPerfil(await servicio.activarSegundoFactor(desafio, codigo)),
     recuperar: async () => {
+      if (pestanas.cierrePendiente()) {
+        await cerrar();
+        return fallo({ tipo: 'terminada' });
+      }
       const vence = await renovar();
-      return conPerfil(vence.ok ? exito({ venceEn: vence.valor }) : vence);
+      const r = await conPerfil(vence.ok ? exito({ venceEn: vence.valor }) : vence);
+      if (!r.ok || r.valor.perfil.dispositivo === null || !olvidada()) return r;
+      abandonar();
+      return fallo({ tipo: 'terminada' });
     },
     renovar,
-    salir: () => servicio.cerrar(),
+    salir: async () => {
+      const r = await servicio.cerrar();
+      if (r.ok) pestanas.avisarCierre();
+      return r;
+    },
+    perfil: () => servicio.perfil(),
+    abandonar,
+    olvidar: () => {
+      servicio.olvidar();
+    },
   };
 }

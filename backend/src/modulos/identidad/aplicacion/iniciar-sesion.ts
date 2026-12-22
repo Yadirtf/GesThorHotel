@@ -19,6 +19,8 @@ export interface SolicitudInicio extends IntentoCredencial {
   readonly agente: string;
   /** Refresh de la cookie que ya traía el navegador: esa sesión se cierra al abrir la nueva. */
   readonly refreshAnterior: string | null;
+  /** Cookie del dispositivo compartido (#203). */
+  readonly dispositivo: string | null;
 }
 
 /** Sesión recién abierta: el token va en la respuesta y el refresh en la cookie. */
@@ -64,6 +66,7 @@ export class IniciarSesion {
       metodo: 'pwd',
       ip: solicitud.ipAproximada,
       agente: solicitud.agente,
+      dispositivo: solicitud.dispositivo,
     });
     if (!abierta.ok && abierta.error === 'segundo-factor') {
       return this.d.desafios.ejecutar({

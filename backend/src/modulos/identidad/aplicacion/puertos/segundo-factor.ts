@@ -25,6 +25,8 @@ export interface SesionPorCodigo {
   readonly refresh: string;
   readonly ip: string;
   readonly agente: string;
+  /** Cookie del dispositivo compartido (#203): la sesión queda atada a él. */
+  readonly dispositivo: string | null;
 }
 
 /** Sesión abierta con código; sin sesionId si la cuenta perdió el acceso a la empresa entre tanto. */

@@ -11,6 +11,8 @@ export interface DatosSesionNueva {
   /** IP aproximada que se guarda (IPv4 /24, IPv6 /48): solo para que la persona reconozca sus sesiones. */
   readonly ip: string;
   readonly agente: string;
+  /** Cookie del dispositivo compartido (#203), si el navegador la trae: la sesión queda atada a él. */
+  readonly dispositivo: string | null;
 }
 
 export interface SesionAbierta {
@@ -28,6 +30,11 @@ export type ResultadoRotacion =
   | { readonly tipo: 'rotada'; readonly sesion: ReclamosAcceso }
   | { readonly tipo: 'gracia' | 'reuso' | 'invalida' };
 
+export interface SesionEnCurso {
+  /** Nombre del dispositivo compartido en el que está abierta; null si no es compartido. */
+  readonly dispositivo: string | null;
+}
+
 /** Sesiones en la base (plataforma.sesiones, solo por funciones de gesthor_identidad). */
 export interface RepositorioSesiones {
   /** 'segundo-factor': la cuenta debe dar el código para entrar a esa empresa (#62). */
@@ -36,8 +43,11 @@ export interface RepositorioSesiones {
   ): Promise<Resultado<SesionAbierta, 'sin-acceso' | 'elegir-empresa' | 'segundo-factor'>>;
   rotar(refreshActual: string, refreshNuevo: string): Promise<ResultadoRotacion>;
   cerrar(refresh: string): Promise<void>;
-  /** La sesión del token sigue viva y su cuenta es miembro activo de su empresa. */
-  vigente(reclamos: ReclamosAcceso): Promise<boolean>;
+  /**
+   * La sesión del token sigue viva y su cuenta es miembro activo de su empresa; null si no. Cuenta como uso: en
+   * un dispositivo compartido, 15 minutos sin ninguna petición la terminan (#203).
+   */
+  enCurso(reclamos: ReclamosAcceso): Promise<SesionEnCurso | null>;
 }
 
 export const REPOSITORIO_SESIONES = Symbol('RepositorioSesiones');

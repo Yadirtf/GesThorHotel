@@ -52,6 +52,7 @@ describe('quién puede emitir sesiones', () => {
       metodo: 'pwd',
       ip: 'x',
       agente: 'x',
+      dispositivo: null,
     });
     expect(ajena).toEqual({ ok: false, error: 'sin-acceso' });
   });

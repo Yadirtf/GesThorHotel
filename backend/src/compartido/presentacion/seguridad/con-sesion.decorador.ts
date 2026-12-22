@@ -25,6 +25,8 @@ export interface SesionDePeticion {
   readonly empresaId: string;
   readonly sesionId: string;
   readonly metodo: 'pwd' | 'otp' | 'pin';
+  /** Nombre del dispositivo compartido en el que está abierta (#203); null si no es compartido. */
+  readonly dispositivo: string | null;
 }
 
 /** Ruta con sesión (lo es por defecto): lo declara y lo documenta en el contrato. Sin token, 401. */

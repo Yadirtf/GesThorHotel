@@ -21,6 +21,7 @@ const solicitud = (cambios: Partial<Parameters<IniciarSesion['ejecutar']>[0]> = 
   ipCliente: '203.0.113.7',
   verificacionHumana: null,
   agente: 'Prueba',
+  dispositivo: null,
   refreshAnterior: null,
   ...cambios,
 });
