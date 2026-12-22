@@ -17,12 +17,14 @@ import type { HabitacionesVendibles } from '../../habitaciones';
 import type {
   CambiosReservas,
   RepositorioReservas,
+  ReservaConCondiciones,
   ReservaNueva,
 } from '../aplicacion/puertos/reservas';
 import { errorDisponibilidad } from '../dominio/errores-disponibilidad';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { Reserva } from '../dominio/reserva';
-import { leerReserva, leerUltimas } from './leer-reservas-pg';
+import { cancelar } from './cancelar-pg';
+import { leerParaCancelar, leerPorNumero, leerReserva, leerUltimas } from './leer-reservas-pg';
 import { fijarPoliticaVigente } from './politicas-pg';
 import { ocupadasEn } from './repositorio-estadias-pg';
 import { turnoDeReservas } from './turno-de-reservas';
@@ -61,6 +63,21 @@ export class RepositorioReservasPg implements RepositorioReservas {
     );
   }
 
+  porNumero(contexto: ContextoEmpresa, numero: number): Promise<Reserva | null> {
+    return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
+      leerPorNumero(tx, numero),
+    );
+  }
+
+  paraCancelar(
+    contexto: ContextoEmpresa,
+    reservaId: string,
+  ): Promise<ReservaConCondiciones | null> {
+    return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
+      leerParaCancelar(tx, reservaId),
+    );
+  }
+
   async cambiar<T>(
     contexto: ContextoEmpresa,
     trabajo: (cambios: CambiosReservas) => Promise<Resultado<T, ErrorReserva>>,
@@ -76,6 +93,8 @@ export class RepositorioReservasPg implements RepositorioReservas {
   private cambiosEn(tx: Transaccion): CambiosReservas {
     return {
       leer: (reservaId) => leerReserva(tx, reservaId),
+      paraCancelar: (reservaId) => leerParaCancelar(tx, reservaId),
+      cancelar: (reservaId, cancelacion) => cancelar(tx, reservaId, cancelacion),
       retenerSede: () => this.sede.retenerActiva(compartir(tx)),
       retenerActivas: (tipoId) => this.habitaciones.retenerActivas(compartir(tx), tipoId),
       ocupadas: (noches) => ocupadasEn(tx, noches),

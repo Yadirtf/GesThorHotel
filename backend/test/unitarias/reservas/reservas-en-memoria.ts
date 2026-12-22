@@ -1,6 +1,7 @@
 import { Dinero, fallo, errorDominio } from '@gesthor/dominio';
 import type { Solicitante } from '../../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
+import { CancelarReserva } from '../../../src/modulos/reservas/aplicacion/cancelar-reserva';
 import { ConsultarDisponibilidad } from '../../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../../../src/modulos/reservas/aplicacion/consultar-reservas';
 import { CrearReserva } from '../../../src/modulos/reservas/aplicacion/crear-reserva';
@@ -11,6 +12,7 @@ import type {
 } from '../../../src/modulos/reservas/aplicacion/puertos/nombres';
 import type { RepositorioReservas } from '../../../src/modulos/reservas/aplicacion/puertos/reservas';
 import { NombrarReservas } from '../../../src/modulos/reservas/aplicacion/vista-reserva';
+import type { Condiciones } from '../../../src/modulos/reservas/dominio/cancelacion';
 import type { TipoConHabitaciones } from '../../../src/modulos/reservas/dominio/disponibilidad';
 import type { Ocupacion } from '../../../src/modulos/reservas/dominio/otras-fechas';
 import type { Reserva } from '../../../src/modulos/reservas/dominio/reserva';
@@ -48,6 +50,10 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     temporadas: [] as Temporada[],
   };
   const estado = { ahora, sedeActiva: true, lecturasDeTarifas: 0 };
+  const condiciones: { -readonly [K in keyof Condiciones]: Condiciones[K] } = {
+    horaEntrada: '15:00',
+    diasCancelacionGratis: 1,
+  };
   const ocupadas = ({ entrada, salida }: { entrada: string; salida: string }) =>
     new Set(
       ocupaciones
@@ -58,7 +64,15 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     leer: (_, noches) => Promise.resolve({ tipos, ocupadas: ocupadas(noches) }),
     ocupaciones: () => Promise.resolve(ocupaciones),
   };
+  const paraCancelar = (id: string) => {
+    const reserva = reservas.find((r) => r.reservaId === id);
+    return Promise.resolve(
+      reserva ? { reserva, politica: 1, condiciones: { ...condiciones } } : null,
+    );
+  };
   const repositorio: RepositorioReservas = {
+    porNumero: (_, numero) => Promise.resolve(reservas.find((r) => r.numero === numero) ?? null),
+    paraCancelar: (_, id) => paraCancelar(id),
     ultimas: (_, antesDe, maximo) =>
       Promise.resolve(
         reservas
@@ -69,6 +83,14 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     cambiar: (_, trabajo) =>
       trabajo({
         leer: (id) => Promise.resolve(reservas.find((r) => r.reservaId === id) ?? null),
+        paraCancelar,
+        cancelar: (id, cancelacion) => {
+          const i = reservas.findIndex((r) => r.reservaId === id);
+          reservas[i] = { ...reservas[i]!, cancelacion };
+          // Las ocupaciones van en el mismo orden que las reservas.
+          ocupaciones[i] = { ...ocupaciones[i]!, habitacionId: 'libre' };
+          return Promise.resolve();
+        },
         retenerSede: () => Promise.resolve(estado.sedeActiva),
         retenerActivas: (tipoId) =>
           Promise.resolve(tipos.find((t) => t.tipoId === tipoId)?.habitaciones ?? []),
@@ -77,7 +99,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
           const numero = 1001 + reservas.length;
           const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());
           ocupaciones.push({ habitacionId, entrada: datos.entrada, salida: datos.salida });
-          reservas.push({ ...datos, numero, total });
+          reservas.push({ ...datos, numero, total, cancelacion: null });
           return Promise.resolve({ numero, politica: 1 });
         },
         registrar: (evento) => Promise.resolve(void eventos.push(evento)),
@@ -114,8 +136,10 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     tarifas,
     estado,
     estadias,
+    condiciones,
     cotizar: new ConsultarDisponibilidad(estadias, precios, reloj),
     crear: new CrearReserva(repositorio, estadias, precios, huespedes, nombrar, reloj),
-    ultimas: new ConsultarReservas(repositorio, nombrar),
+    ultimas: new ConsultarReservas(repositorio, nombrar, reloj),
+    cancelar: new CancelarReserva(repositorio, nombrar, reloj),
   };
 }

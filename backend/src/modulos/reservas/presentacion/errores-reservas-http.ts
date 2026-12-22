@@ -23,6 +23,10 @@ const RESPUESTAS: Readonly<
   'reserva.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.huesped_no_disponible': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.sede_inactiva': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.no_encontrada': { estado: HttpStatus.NOT_FOUND, campos: [] },
+  'reserva.ya_cancelada': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.penalidad_cambio': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.no_se_puede_cancelar': { estado: HttpStatus.CONFLICT, campos: [] },
 };
 
 export function valorDe<T>(resultado: Resultado<T, ErrorDominio<CodigoErrorReserva>>): T {

@@ -1,6 +1,8 @@
 import { Dinero, type Fecha } from '@gesthor/dominio';
 import { type SQL, sql } from 'drizzle-orm';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
+import type { ReservaConCondiciones } from '../aplicacion/puertos/reservas';
+import type { Condiciones, Motivo } from '../dominio/cancelacion';
 import type { Reserva } from '../dominio/reserva';
 
 interface FilaReserva extends Record<string, unknown> {
@@ -12,6 +14,8 @@ interface FilaReserva extends Record<string, unknown> {
   readonly entrada: Fecha;
   readonly salida: Fecha;
   readonly total: string;
+  readonly motivo: Motivo | null;
+  readonly penalidad: string | null;
 }
 
 /**
@@ -24,16 +28,44 @@ export const reservas = (resto: SQL): SQL => sql`
      WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id() ${resto}
   )
   SELECT r.id AS "reservaId", r.numero, r.tipo_id AS "tipoId", r.personas, r.huesped_id AS "huespedId",
-         e.entrada::text, e.salida::text,
+         e.entrada::text, e.salida::text, c.motivo, c.penalidad::text,
          (SELECT sum(n.precio)::text FROM noches_reserva n
            WHERE n.empresa_id = r.empresa_id AND n.sede_id = r.sede_id AND n.reserva_id = r.id) AS total
     FROM r
     JOIN estadias e ON e.empresa_id = r.empresa_id AND e.sede_id = r.sede_id AND e.reserva_id = r.id
+   LEFT JOIN cancelaciones c
+     ON c.empresa_id = r.empresa_id AND c.sede_id = r.sede_id AND c.reserva_id = r.id
    ORDER BY r.numero DESC`;
 
 export async function leerReserva(tx: Transaccion, reservaId: string): Promise<Reserva | null> {
   const { rows } = await tx.execute<FilaReserva>(reservas(sql`AND id = ${reservaId}`));
   return rows[0] ? aReserva(rows[0]) : null;
+}
+
+export async function leerPorNumero(tx: Transaccion, numero: number): Promise<Reserva | null> {
+  const { rows } = await tx.execute<FilaReserva>(reservas(sql`AND numero = ${numero}`));
+  return rows[0] ? aReserva(rows[0]) : null;
+}
+
+/** La reserva con las condiciones de su propia política (#95), no de la vigente. */
+export async function leerParaCancelar(
+  tx: Transaccion,
+  reservaId: string,
+): Promise<ReservaConCondiciones | null> {
+  const reserva = await leerReserva(tx, reservaId);
+  if (!reserva) return null;
+  const { rows } = await tx.execute<Condiciones & { numero: number } & Record<string, unknown>>(sql`
+    SELECT p.numero, to_char(p.hora_entrada, 'HH24:MI') AS "horaEntrada",
+           p.dias_cancelacion_gratis AS "diasCancelacionGratis"
+      FROM reservas r
+      JOIN politicas_sede p
+        ON p.empresa_id = r.empresa_id AND p.sede_id = r.sede_id AND p.numero = r.politica
+     WHERE r.empresa_id = public.app_empresa_id() AND r.sede_id = public.app_sede_id()
+       AND r.id = ${reservaId}`);
+  const [fila] = rows;
+  if (!fila) throw new Error('La reserva no tiene su política');
+  const { numero: politica, ...condiciones } = fila;
+  return { reserva, politica, condiciones };
 }
 
 /** Sin la condición del cursor en la primera página: comparar con null no usaría bien el índice. */
@@ -49,8 +81,17 @@ export async function leerUltimas(
   return rows.map(aReserva);
 }
 
-function aReserva({ total, ...fila }: FilaReserva): Reserva {
-  const leido = Dinero.deTexto(total);
-  if (!leido.ok) throw new Error('La base devolvió un total ilegible');
-  return { ...fila, total: leido.valor };
+function aReserva({ total, motivo, penalidad, ...fila }: FilaReserva): Reserva {
+  return {
+    ...fila,
+    total: aDinero(total),
+    cancelacion:
+      motivo === null || penalidad === null ? null : { motivo, penalidad: aDinero(penalidad) },
+  };
+}
+
+function aDinero(texto: string): Dinero {
+  const leido = Dinero.deTexto(texto);
+  if (!leido.ok) throw new Error('La base devolvió un monto ilegible');
+  return leido.valor;
 }

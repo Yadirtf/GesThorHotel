@@ -110,6 +110,6 @@ export class CrearReserva {
       ocurridoEn: this.reloj.ahora(),
       carga: { reservaId, numero, ...datos, habitacionId, politica, total },
     });
-    return exito({ ...datos, reservaId, numero, total });
+    return exito({ ...datos, reservaId, numero, total, cancelacion: null });
   }
 }

@@ -6203,6 +6203,357 @@
         ]
       }
     },
+    "/api/v1/reservas/numero/{numero}": {
+      "get": {
+        "operationId": "CancelacionesController_porNumero_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "numero",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La de ese número. Con PIN, solo si sigue en pie y no ha terminado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/cancelacion": {
+      "get": {
+        "operationId": "CancelacionesController_costo_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lo que corresponde cobrar si se cancela en este momento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostoDeCancelar"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya estaba cancelada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      },
+      "post": {
+        "operationId": "CancelacionesController_cancelarla_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "huesped",
+                      "hotel",
+                      "no-show"
+                    ],
+                    "description": "huesped: lo pidió; hotel: error o no puede recibirlo, sin costo; no-show: no llegó"
+                  },
+                  "penalidadVista": {
+                    "type": "string",
+                    "pattern": "^\\d{1,16}\\.\\d{2}$",
+                    "description": "Lo que se le dijo a quien llama. Si ya no es eso, no se cancela"
+                  }
+                },
+                "required": [
+                  "motivo",
+                  "penalidadVista"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó. El mismo pedido repetido devuelve lo mismo. No se deshace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya estaba cancelada, cambió lo que se cobra o hoy no se puede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
     "/api/v1/politicas": {
       "get": {
         "operationId": "PoliticasController_vigentes_v1",
@@ -9166,12 +9517,51 @@
           },
           "huesped": {
             "nullable": true,
-            "description": "null: no autorizó sus datos, o retiró el permiso y ya se fue",
+            "description": "null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló",
             "type": "string"
           },
           "total": {
             "type": "string",
             "pattern": "^\\d{1,16}\\.\\d{2}$"
+          },
+          "cancelacion": {
+            "nullable": true,
+            "description": "null: sigue en pie",
+            "type": "object",
+            "properties": {
+              "motivo": {
+                "type": "string",
+                "enum": [
+                  "huesped",
+                  "hotel",
+                  "no-show"
+                ],
+                "description": "huesped: lo pidió; hotel: error o no puede recibirlo, sin costo; no-show: no llegó"
+              },
+              "penalidad": {
+                "type": "string",
+                "pattern": "^\\d{1,16}\\.\\d{2}$",
+                "description": "Lo que corresponde cobrar; no dice si se cobró"
+              }
+            },
+            "required": [
+              "motivo",
+              "penalidad"
+            ],
+            "additionalProperties": false
+          },
+          "cancelable": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "huesped",
+                "hotel",
+                "no-show"
+              ],
+              "description": "huesped: lo pidió; hotel: error o no puede recibirlo, sin costo; no-show: no llegó"
+            },
+            "description": "Con qué motivos se puede cancelar hoy"
           }
         },
         "required": [
@@ -9182,7 +9572,9 @@
           "personas",
           "tipo",
           "huesped",
-          "total"
+          "total",
+          "cancelacion",
+          "cancelable"
         ],
         "additionalProperties": false
       },
@@ -9203,6 +9595,62 @@
         "required": [
           "reservas",
           "siguiente"
+        ],
+        "additionalProperties": false
+      },
+      "CostoDeCancelar": {
+        "type": "object",
+        "properties": {
+          "gratisHasta": {
+            "nullable": true,
+            "description": "Hora del hotel, incluida. null: cancelar nunca cuesta",
+            "type": "object",
+            "properties": {
+              "fecha": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "hora": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fecha",
+              "hora"
+            ],
+            "additionalProperties": false
+          },
+          "opciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "motivo": {
+                  "type": "string",
+                  "enum": [
+                    "huesped",
+                    "hotel",
+                    "no-show"
+                  ],
+                  "description": "huesped: lo pidió; hotel: error o no puede recibirlo, sin costo; no-show: no llegó"
+                },
+                "penalidad": {
+                  "type": "string",
+                  "pattern": "^\\d{1,16}\\.\\d{2}$"
+                }
+              },
+              "required": [
+                "motivo",
+                "penalidad"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "gratisHasta",
+          "opciones"
         ],
         "additionalProperties": false
       },
@@ -9555,6 +10003,8 @@
                     "tarifas.temporada-actualizada",
                     "tarifas.temporada-eliminada",
                     "reservas.reserva-creada",
+                    "reservas.reserva-cancelada",
+                    "reservas.no-show-marcado",
                     "reservas.politicas-definidas",
                     "huespedes.huesped-registrado",
                     "huespedes.huesped-actualizado",
@@ -9624,7 +10074,8 @@
                       "enum": [
                         "dado",
                         "quitado",
-                        "vencida"
+                        "vencida",
+                        "por-el-hotel"
                       ]
                     },
                     "huespedId": {
@@ -9685,7 +10136,8 @@
                               "horaSalida",
                               "diasCancelacionGratis",
                               "recibeNinos",
-                              "recibeMascotas"
+                              "recibeMascotas",
+                              "penalidad"
                             ]
                           },
                           "de": {

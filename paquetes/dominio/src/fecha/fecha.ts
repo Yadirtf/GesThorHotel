@@ -31,6 +31,15 @@ export const sumarDias = (fecha: Fecha, dias: number): Fecha =>
 export const diasEntre = (desde: Fecha, hasta: Fecha): number =>
   Math.round((aMs(hasta) - aMs(desde)) / MS_POR_DIA);
 
+/** Qué hora es en una zona horaria en ese instante, «HH:MM» de 00:00 a 23:59: como texto se ordena bien. */
+export const horaEn = (instante: Date, zona: string): string =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: zona,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(instante);
+
 /** Qué día es en una zona horaria (`America/Bogota`) en ese instante. */
 export function fechaEn(instante: Date, zona: string): Fecha {
   const partes = new Intl.DateTimeFormat('en-US', {

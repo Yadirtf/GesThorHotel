@@ -41,11 +41,12 @@ export const CAMPOS_CAMBIADOS = [
   'diasCancelacionGratis',
   'recibeNinos',
   'recibeMascotas',
+  'penalidad',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 
 /** Lo que cambia la frase de un mismo tipo de hecho. */
-export const VARIANTES = ['dado', 'quitado', 'vencida'] as const;
+export const VARIANTES = ['dado', 'quitado', 'vencida', 'por-el-hotel'] as const;
 export type Variante = (typeof VARIANTES)[number];
 
 /** Lo que la pantalla necesita para contar el hecho. Nunca lleva datos de un huésped: solo su id. */

@@ -46,6 +46,8 @@ export const GRUPO_DE_EVENTO = {
   'tarifas.temporada-actualizada': 'precios',
   'tarifas.temporada-eliminada': 'precios',
   'reservas.reserva-creada': 'reservas',
+  'reservas.reserva-cancelada': 'reservas',
+  'reservas.no-show-marcado': 'reservas',
   'reservas.politicas-definidas': 'hotel',
   'huespedes.huesped-registrado': 'huespedes',
   'huespedes.huesped-actualizado': 'huespedes',

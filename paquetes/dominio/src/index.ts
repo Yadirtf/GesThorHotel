@@ -18,7 +18,7 @@ export {
   repartirEnPartes,
   repartirProporcional,
 } from './dinero/reparto.js';
-export { type Fecha, diasEntre, fechaEn, leerFecha, sumarDias } from './fecha/fecha.js';
+export { type Fecha, diasEntre, fechaEn, horaEn, leerFecha, sumarDias } from './fecha/fecha.js';
 export {
   type Documento,
   documentosPosibles,

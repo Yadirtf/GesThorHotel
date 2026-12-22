@@ -9,6 +9,7 @@ import { sedeVendiblePg } from '../../src/modulos/empresas/infraestructura/sede-
 import { NombresHuespedesPg } from '../../src/modulos/huespedes/infraestructura/nombres-huespedes-pg';
 import { NombresInventarioPg } from '../../src/modulos/habitaciones/infraestructura/nombres-inventario-pg';
 import { habitacionesVendiblesPg } from '../../src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg';
+import { CancelarReserva } from '../../src/modulos/reservas/aplicacion/cancelar-reserva';
 import { ConsultarDisponibilidad } from '../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../../src/modulos/reservas/aplicacion/consultar-reservas';
 import { CrearReserva } from '../../src/modulos/reservas/aplicacion/crear-reserva';
@@ -44,7 +45,11 @@ const instancia = () => new CrearReserva(reservas(), estadias, precios, huespede
 export const crear = instancia();
 export const otraInstancia = instancia();
 export const cotizar = new ConsultarDisponibilidad(estadias, precios, reloj);
-export const ultimas = new ConsultarReservas(reservas(), nombrar);
+export const ultimas = new ConsultarReservas(reservas(), nombrar, reloj);
+export const cancelar = new CancelarReserva(reservas(), nombrar, reloj);
+/** La misma, con el reloj donde haga falta. */
+export const cancelarEn = (ahora: Date) =>
+  new CancelarReserva(reservas(), nombrar, { ahora: () => ahora });
 
 export let hotel: Hotel;
 beforeAll(async () => {

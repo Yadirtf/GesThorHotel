@@ -1,7 +1,11 @@
+import { exito, fallo, fechaEn, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
+import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
+import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { RepositorioReservas } from './puertos/reservas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
@@ -12,6 +16,7 @@ export class ConsultarReservas {
   constructor(
     private readonly reservas: RepositorioReservas,
     private readonly nombrar: NombrarReservas,
+    private readonly reloj: Reloj,
   ) {}
 
   async ejecutar(
@@ -25,5 +30,23 @@ export class ConsultarReservas {
       reservas: await this.nombrar.ejecutar(contexto, pagina),
       siguiente: leidas.length > POR_PAGINA ? (pagina.at(-1)?.numero ?? null) : null,
     };
+  }
+
+  /**
+   * La que dicta quien llama (#95). `soloEnPie` deja fuera las canceladas y las que ya terminaron: responde igual que
+   * si no existieran.
+   */
+  async porNumero(
+    solicitante: Solicitante,
+    numero: number,
+    soloEnPie: boolean,
+  ): Promise<Resultado<VistaReserva, ErrorReserva>> {
+    const contexto = contextoDe(solicitante);
+    const reserva = await this.reservas.porNumero(contexto, numero);
+    const enPie =
+      reserva?.cancelacion === null && reserva.salida >= fechaEn(this.reloj.ahora(), ZONA_HOTEL);
+    const [vista] =
+      reserva && (enPie || !soloEnPie) ? await this.nombrar.ejecutar(contexto, [reserva]) : [];
+    return vista ? exito(vista) : fallo(errorReserva('reserva.no_encontrada'));
   }
 }

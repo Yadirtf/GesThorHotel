@@ -6,8 +6,11 @@ export const escribirCursor = (numero: number): string =>
   Buffer.from(String(numero)).toString('base64url');
 
 /** null si no es uno nuestro. */
-export function leerCursor(cursor: string): number | null {
-  const texto = Buffer.from(cursor, 'base64url').toString('utf8');
+export const leerCursor = (cursor: string): number | null =>
+  leerNumeroDeReserva(Buffer.from(cursor, 'base64url').toString('utf8'));
+
+/** null si no puede ser el número de una reserva. */
+export function leerNumeroDeReserva(texto: string): number | null {
   if (!NUMERO.test(texto) || Number(texto) > MAXIMO) return null;
   return Number(texto);
 }

@@ -33,8 +33,9 @@ export class RepositorioEstadiasPg implements RepositorioEstadias {
   }
 }
 
-/** Sin el operador &&: con RLS no usaría el índice (ver la migración 0018). */
-const enNoches = ({ entrada, salida }: Noches) => sql`salida > ${entrada} AND entrada < ${salida}`;
+/** Ocupan de verdad: no las soltó una cancelación (#95). Sin &&: con RLS no usaría el índice (0018). */
+const enNoches = ({ entrada, salida }: Noches) =>
+  sql`salida > ${entrada} AND entrada < ${salida} AND liberada_por IS NULL`;
 
 export async function ocupadasEn(tx: Transaccion, noches: Noches): Promise<ReadonlySet<string>> {
   const { rows } = await tx.execute<{ id: string }>(sql`

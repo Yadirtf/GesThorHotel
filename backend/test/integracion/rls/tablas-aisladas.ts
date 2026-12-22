@@ -103,7 +103,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     columnaId: 'tipo_id',
     columnaEditable: 'precio',
   },
-  // Noches ocupadas (#73): hoy solo se insertan.
+  // Noches ocupadas (#73): solo cambia `liberada_por`, al cancelar (#95).
   {
     tabla: 'estadias',
     conSede: true,
@@ -143,6 +143,20 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     }),
     columnaId: 'reserva_id',
     columnaEditable: 'precio',
+    sinCambiar: true,
+    sinBorrar: true,
+  },
+  // Cancelaciones (#95): una por reserva, y no se tocan.
+  {
+    tabla: 'cancelaciones',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      reserva_id: await sembrarReserva(empresaId, sedeId),
+      motivo: 'huesped',
+      penalidad: '24000',
+    }),
+    columnaId: 'reserva_id',
+    columnaEditable: 'penalidad',
     sinCambiar: true,
     sinBorrar: true,
   },
