@@ -54,9 +54,13 @@ CREATE TABLE IF NOT EXISTS public.autorizaciones_huesped (
   version_texto text NOT NULL CHECK (version_texto ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'),
   responsable integer NOT NULL,
   canal text NOT NULL CHECK (canal IN ('presencial', 'telefono', 'whatsapp')),
+  -- A qué número se le envió el texto: ese chat es el soporte, aunque después cambie el celular de la ficha.
+  telefono text CHECK (telefono ~ '^\+[1-9][0-9]{6,14}$'),
   tomada_por uuid NOT NULL DEFAULT nullif(current_setting('app.usuario_id', true), '')::uuid,
   registrada_en timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (empresa_id, huesped_id, numero),
+  CONSTRAINT autorizaciones_soporte CHECK (
+    (telefono IS NOT NULL) = (canal = 'whatsapp' AND decision = 'otorgada')),
   CONSTRAINT autorizaciones_primera CHECK (numero > 1 OR decision = 'otorgada'),
   CONSTRAINT autorizaciones_huesped_perfil FOREIGN KEY (empresa_id, huesped_id)
     REFERENCES public.huespedes (empresa_id, id),
@@ -104,5 +108,5 @@ GRANT SELECT,
   UPDATE (nombres, apellidos, telefono, documento_tipo, documento_cifrado, documento_indice, documento_llave, version)
   ON public.huespedes TO gesthor_app;
 --> statement-breakpoint
-GRANT SELECT, INSERT (empresa_id, huesped_id, numero, decision, version_texto, responsable, canal)
+GRANT SELECT, INSERT (empresa_id, huesped_id, numero, decision, version_texto, responsable, canal, telefono)
   ON public.autorizaciones_huesped TO gesthor_app;

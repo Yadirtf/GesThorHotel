@@ -1084,6 +1084,7 @@ export interface components {
             } | null;
             version: number;
             autorizacion: {
+                numero: number;
                 /** @enum {string} */
                 estado: "otorgada" | "revocada";
                 versionTexto: string;
@@ -5411,6 +5412,7 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     decision: "otorgada";
+                    previa: number;
                     versionTexto: string;
                     responsable: number;
                     /** @enum {string} */

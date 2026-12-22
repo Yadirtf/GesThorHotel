@@ -175,6 +175,9 @@ describe('cargarConfiguracion', () => {
         CLAVE_DATOS_HUESPEDES_ANTERIOR: anterior,
       }),
     ).toMatchObject({ huespedesAbiertos: true, llavesDatosHuespedes: [vigente, anterior] });
+    // Si se borra la vigente, la anterior no la reemplaza: mejor un 503 que seguir guardando con ella.
+    const sinVigente = { ...produccion, CLAVE_DATOS_HUESPEDES_ANTERIOR: anterior };
+    expect(cargarConfiguracion(sinVigente).llavesDatosHuespedes).toEqual([]);
     const local = cargarConfiguracion({});
     expect(local.huespedesAbiertos).toBe(true);
     expect(local.llavesDatosHuespedes).toHaveLength(1);

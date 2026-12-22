@@ -105,7 +105,7 @@ export function armar(
     registrar: new RegistrarHuesped(repositorio, protector, reloj, abierto),
     editar: new EditarHuesped(repositorio, protector, reloj),
     buscar: new BuscarHuespedes(repositorio, protector),
-    autorizacion: new CambiarAutorizacion(repositorio, protector, reloj),
+    autorizacion: new CambiarAutorizacion(repositorio, protector, reloj, abierto),
     revelar: new RevelarDocumento(repositorio, protector, reloj),
   };
 }

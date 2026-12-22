@@ -23,6 +23,8 @@ const MENSAJES = {
     'El dueño debe poner el contacto para datos personales antes de registrar huéspedes',
   'autorizacion.version_vieja':
     'El texto de la autorización cambió. Léele el nuevo antes de guardar',
+  'autorizacion.cambio_reciente':
+    'Alguien cambió esta autorización hace un momento. Revisa la ficha antes de seguir',
   'autorizacion.falta_telefono': 'Escribe el celular al que le envías la autorización',
   'contacto.correo_invalido': 'Escribe un correo válido y sin tildes, como datos@hotel.com',
   'contacto.telefono_invalido': 'Escribe los 10 números del teléfono, con el 60 si es fijo',

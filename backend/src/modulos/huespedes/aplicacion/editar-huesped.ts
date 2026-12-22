@@ -41,6 +41,10 @@ export class EditarHuesped {
       const previo = await c.leer(huespedId);
       if (!previo) return fallo(errorHuespedes('huesped.no_encontrado'));
       if (estaBloqueado(previo)) return fallo(errorHuespedes('huesped.sin_autorizacion'));
+      // Antes de comparar: si no, un 200 o un 409 dirían si el número escrito es el guardado.
+      if (version !== previo.version && version !== previo.version - 1) {
+        return fallo(errorHuespedes('huesped.version_vieja'));
+      }
       const { nuevo, campos } = this.aplicar(previo, leidos.valor, empresaId);
       // Antes que la versión: repetir un cambio ya guardado no es un choque.
       if (campos.length === 0) return exito(previo);

@@ -28,6 +28,7 @@ const RESPUESTAS: Readonly<Record<CodigoErrorHuespedes, readonly [HttpStatus, ..
   'huesped.cifrado_no_disponible': [SERVICE_UNAVAILABLE],
   'autorizacion.sin_contacto': [CONFLICT],
   'autorizacion.version_vieja': [CONFLICT],
+  'autorizacion.cambio_reciente': [CONFLICT],
   'autorizacion.falta_telefono': [BAD_REQUEST, 'telefono'],
   'contacto.correo_invalido': [BAD_REQUEST, 'correo'],
   'contacto.telefono_invalido': [BAD_REQUEST, 'telefono'],

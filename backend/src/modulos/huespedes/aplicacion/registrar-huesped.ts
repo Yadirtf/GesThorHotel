@@ -4,7 +4,7 @@ import {
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
-import { type AutorizacionPedida, otorgar } from '../dominio/autorizacion';
+import { type AutorizacionPedida, esLaMisma, otorgar } from '../dominio/autorizacion';
 import { errorHuespedes, type ErrorHuespedes } from '../dominio/errores-huespedes';
 import {
   type DatosEscritos,
@@ -47,7 +47,7 @@ export class RegistrarHuesped {
     const { empresaId } = solicitante;
     const guardado = await this.huespedes.cambiar(contextoDe(solicitante), async (c) => {
       const previo = await c.leer(huespedId);
-      if (previo) return this.repetido(previo, datos.valor, empresaId);
+      if (previo) return this.repetido(previo, datos.valor, autorizacion, empresaId);
       const sitio = { telefono: datos.valor.telefono, numero: 1 };
       const nueva = otorgar(autorizacion, await c.responsable(), sitio);
       if (!nueva.ok) return nueva;
@@ -65,7 +65,7 @@ export class RegistrarHuesped {
       if (!(await c.crear(perfil))) {
         // Otra petición ganó: si fue esta misma repetida, vale; si no, el documento ya es de otra ficha.
         const ganador = await c.leer(huespedId);
-        if (ganador) return this.repetido(ganador, datos.valor, empresaId);
+        if (ganador) return this.repetido(ganador, datos.valor, autorizacion, empresaId);
         return fallo(errorHuespedes('huesped.documento_en_uso'));
       }
       await c.autorizar(huespedId, nueva.valor);
@@ -78,9 +78,14 @@ export class RegistrarHuesped {
   private repetido(
     previo: Huesped,
     datos: DatosLeidos,
+    pedida: AutorizacionPedida,
     empresaId: string,
   ): Resultado<Huesped, ErrorHuespedes> {
+    const vigente = previo.autorizacion;
+    const mismaRespuesta =
+      vigente.numero > 1 || esLaMisma(vigente, { ...pedida, numero: 1, decision: 'otorgada' });
     const mismo =
+      mismaRespuesta &&
       previo.nombres === datos.nombres &&
       previo.apellidos === datos.apellidos &&
       previo.telefono === datos.telefono &&

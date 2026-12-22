@@ -34,6 +34,12 @@ export function cambiosEn(tx: Transaccion): CambiosHuespedes {
       return leerHuesped(tx, huespedId);
     },
     async esDeOtro(indices, huespedId) {
+      // Un turno por documento, siempre en el mismo orden: mientras se rota la llave hay dos huellas del mismo número y
+      // la restricción única no ve que son iguales; además, dos fichas que se cruzan el documento no se traban.
+      const turnos = indices.map((i) => Buffer.from(i).readBigInt64BE().toString()).sort();
+      for (const turno of turnos) {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(${turno}::bigint)`);
+      }
       const { rows } = await tx.execute(sql`SELECT 1 FROM huespedes
         WHERE ${EN_EMPRESA} AND documento_indice = ANY(${sql.param(indices)}::bytea[]) AND id <> ${huespedId} LIMIT 1`);
       return rows.length > 0;
@@ -47,11 +53,11 @@ export function cambiosEn(tx: Transaccion): CambiosHuespedes {
         ON CONFLICT DO NOTHING`);
       return rowCount === 1;
     },
-    autorizar: (huespedId, { numero, decision, versionTexto, responsable, canal }) =>
+    autorizar: (huespedId, { numero, decision, versionTexto, responsable, canal, telefono }) =>
       escribirUna(sql`INSERT INTO autorizaciones_huesped
-          (empresa_id, huesped_id, numero, decision, version_texto, responsable, canal)
+          (empresa_id, huesped_id, numero, decision, version_texto, responsable, canal, telefono)
         VALUES (public.app_empresa_id(), ${huespedId}, ${numero}, ${decision}, ${versionTexto}, ${responsable},
-                ${canal})`),
+                ${canal}, ${telefono})`),
     actualizar: ({ huespedId, nombres, apellidos, telefono, documento: d }) =>
       escribirUna(sql`UPDATE huespedes
           SET nombres = ${nombres}, apellidos = ${apellidos}, telefono = ${telefono},

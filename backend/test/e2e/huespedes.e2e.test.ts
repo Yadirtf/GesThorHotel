@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { REPOSITORIO_HUESPEDES } from '../../src/modulos/huespedes/aplicacion/puertos/huespedes';
-import { EMPRESA_RESPONSABLE } from '../../src/modulos/empresas';
+import { DATOS_LEGALES_EMPRESA } from '../../src/modulos/empresas';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
 import { CONTACTO, huespedesEnMemoria, pedido } from '../unitarias/huespedes/huespedes-en-memoria';
 import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
@@ -31,7 +31,7 @@ beforeAll(async () => {
   a = await armarAutorizacion([], () => [
     { provide: REPOSITORIO_HUESPEDES, useValue: huespedesEnMemoria().repositorio },
     {
-      provide: EMPRESA_RESPONSABLE,
+      provide: DATOS_LEGALES_EMPRESA,
       useValue: { leer: () => Promise.resolve({ razonSocial: 'Hotel Sol', nit: '900373913' }) },
     },
   ]);

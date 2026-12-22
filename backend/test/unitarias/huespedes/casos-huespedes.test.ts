@@ -1,19 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { armar, codigo, CONTACTO, leido, pedido, recepcion } from './huespedes-en-memoria';
-
-async function hotel(...opciones: Parameters<typeof armar>) {
-  const h = armar(...opciones);
-  expect(codigo(await h.contacto.definir(recepcion, CONTACTO))).toBe('ok');
-  return h;
-}
-/** Un hotel con Ana registrada. */
-async function conAna() {
-  const h = await hotel();
-  const ana = pedido();
-  expect(codigo(await h.registrar.ejecutar(recepcion, ana))).toBe('ok');
-  return { h, ana, id: ana.huespedId };
-}
+import { armar, codigo, conAna, hotel, leido, pedido, recepcion } from './hotel-con-ana';
 
 describe('registrar un huésped', () => {
   it('guarda el perfil con su autorización y muestra solo el final del documento', async () => {
@@ -61,7 +48,10 @@ describe('registrar un huésped', () => {
     expect(h.eventos.filter((e) => e.tipo.endsWith('registrado'))).toHaveLength(1);
     expect(h.decisiones.get(ana.huespedId)).toHaveLength(1);
     const otra = { ...ana, documento: { tipo: 'cc', numero: '999' } as const };
-    expect(codigo(await h.registrar.ejecutar(recepcion, otra))).toBe('huesped.id_en_uso');
+    const otroCanal = { ...ana, autorizacion: leido('telefono') };
+    for (const distinta of [otra, otroCanal]) {
+      expect(codigo(await h.registrar.ejecutar(recepcion, distinta))).toBe('huesped.id_en_uso');
+    }
   });
 
   it('un documento no se registra dos veces, aunque se escriba distinto; otro tipo sí', async () => {
@@ -141,6 +131,14 @@ describe('corregir', () => {
     );
   });
 
+  it('con una versión que no es la suya no dice si el número escrito es el guardado', async () => {
+    const { h, ana, id } = await conAna();
+    for (const documento of [ana.documento, { tipo: 'cc', numero: '555' } as const]) {
+      const r = await h.editar.ejecutar(recepcion, id, { version: 2_147_483_647, documento });
+      expect(codigo(r)).toBe('huesped.version_vieja');
+    }
+  });
+
   it('no deja a nadie sin documento ni celular, y una ficha ajena no existe', async () => {
     const { h, id } = await conAna();
     expect(codigo(await h.editar.ejecutar(recepcion, id, { version: 1, documento: null }))).toBe(
@@ -152,62 +150,5 @@ describe('corregir', () => {
     expect(codigo(await h.editar.ejecutar(recepcion, randomUUID(), { version: 1 }))).toBe(
       'huesped.no_encontrado',
     );
-  });
-});
-
-describe('autorización y documento completo', () => {
-  it('al retirarla se bloquea: sin celular, sin cambios y sin ver el número; puede volver a darla', async () => {
-    const { h, id } = await conAna();
-    const retirar = { decision: 'revocada', canal: 'telefono' } as const;
-    for (let i = 0; i < 2; i += 1) {
-      expect(await h.autorizacion.ejecutar(recepcion, id, retirar)).toMatchObject({
-        ok: true,
-        valor: { telefono: null, autorizacion: { numero: 2, decision: 'revocada' } },
-      });
-    }
-    const bloqueada = 'huesped.sin_autorizacion';
-    expect(codigo(await h.editar.ejecutar(recepcion, id, { version: 1, nombres: 'Eva' }))).toBe(
-      bloqueada,
-    );
-    expect(codigo(await h.revelar.ejecutar(recepcion, id))).toBe(bloqueada);
-    const volver = { decision: 'otorgada', ...leido('whatsapp') } as const;
-    expect(await h.autorizacion.ejecutar(recepcion, id, volver)).toMatchObject({
-      valor: { telefono: '+573001234567', autorizacion: { numero: 3, decision: 'otorgada' } },
-    });
-    expect(h.eventos.slice(-2).map((e) => e.tipo)).toEqual([
-      'huespedes.autorizacion-revocada',
-      'huespedes.autorizacion-otorgada',
-    ]);
-  });
-
-  it('ver el número completo deja constancia, sin el número', async () => {
-    const { h, id } = await conAna();
-    expect(await h.revelar.ejecutar(recepcion, id)).toEqual({
-      ok: true,
-      valor: { tipo: 'cc', numero: '1082345678' },
-    });
-    expect(h.eventos.at(-1)).toMatchObject({
-      tipo: 'huespedes.documento-revelado',
-      carga: { huespedId: id },
-    });
-    const sinDocumento = pedido({ documento: null });
-    await h.registrar.ejecutar(recepcion, sinDocumento);
-    expect(codigo(await h.revelar.ejecutar(recepcion, sinDocumento.huespedId))).toBe(
-      'huesped.sin_documento',
-    );
-    expect(codigo(await h.revelar.ejecutar(recepcion, randomUUID()))).toBe('huesped.no_encontrado');
-  });
-
-  it('cambiar el contacto pide leer el texto nuevo; repetir el mismo no', async () => {
-    const h = await hotel();
-    await h.contacto.definir(recepcion, CONTACTO);
-    expect((await h.contacto.consultar(recepcion)).responsable?.numero).toBe(1);
-    await h.contacto.definir(recepcion, { ...CONTACTO, correo: 'otro@hotel.com' });
-    expect((await h.contacto.consultar(recepcion)).texto).toContain('otro@hotel.com');
-    expect(codigo(await h.registrar.ejecutar(recepcion, pedido()))).toBe(
-      'autorizacion.version_vieja',
-    );
-    const conNuevo = pedido({ autorizacion: leido('presencial', 2) });
-    expect(codigo(await h.registrar.ejecutar(recepcion, conNuevo))).toBe('ok');
   });
 });

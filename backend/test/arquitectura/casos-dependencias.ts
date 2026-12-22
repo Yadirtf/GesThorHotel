@@ -31,6 +31,10 @@ export const CASOS_DEPENDENCIAS: readonly CasoDependencia[] = [
     desde: `${RESERVAS}/infraestructura/viola-eventos-internos.ts`,
   },
   {
+    regla: 'cifrado-solo-tras-puerto',
+    desde: `${RESERVAS}/infraestructura/viola-cifrado.ts`,
+  },
+  {
     regla: 'argon2-solo-en-identidad',
     desde: `${RESERVAS}/infraestructura/viola-argon2.ts`,
   },

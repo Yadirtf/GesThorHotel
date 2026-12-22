@@ -13,10 +13,15 @@ import { ThrottlerStorage } from '@nestjs/throttler';
 import { ExcepcionPublica } from '../filtros/excepcion-publica';
 import type { SesionDePeticion } from './con-sesion.decorador';
 
+/** Cuántas peticiones y en cuánto tiempo, en milisegundos. */
+type Tope = readonly [maximo: number, ventana: number];
+export const MINUTO = 60_000;
+export const HORA = 60 * MINUTO;
 interface Limite {
   readonly nombre: string;
-  readonly maximo: number;
-  readonly segundos: number;
+  readonly topes: readonly Tope[];
+  /** Qué peticiones cuentan, según el cuerpo sin validar. Sin esto, todas. */
+  readonly si?: (cuerpo: unknown) => boolean;
 }
 const LIMITE = Symbol('LimitePorCuenta');
 
@@ -30,18 +35,24 @@ export class LimitePorCuentaGuard implements CanActivate {
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
     const limite = this.reflector.get<Limite>(LIMITE, contexto.getHandler());
-    const { sesion } = contexto.switchToHttp().getRequest<{ sesion?: SesionDePeticion }>();
+    const { sesion, body } = contexto
+      .switchToHttp()
+      .getRequest<{ sesion?: SesionDePeticion; body?: unknown }>();
     if (!sesion) throw new Error('LimitePorCuenta en una ruta sin sesión');
-    const { nombre, maximo, segundos } = limite;
-    const ventana = segundos * 1000;
-    const { isBlocked } = await this.conteos.increment(
-      `cuenta:${nombre}:${sesion.cuentaId}`,
-      ventana,
-      maximo,
-      ventana,
-      nombre,
+    const { nombre, topes, si } = limite;
+    if (si && !si(body)) return true;
+    const conteos = await Promise.all(
+      topes.map(([maximo, ventana]) =>
+        this.conteos.increment(
+          `cuenta:${nombre}:${ventana}:${sesion.cuentaId}`,
+          ventana,
+          maximo,
+          ventana,
+          nombre,
+        ),
+      ),
     );
-    if (isBlocked) {
+    if (conteos.some(({ isBlocked }) => isBlocked)) {
       throw new ExcepcionPublica(
         HttpStatus.TOO_MANY_REQUESTS,
         'Hiciste esto muchas veces seguidas. Espera un momento e intenta de nuevo',
@@ -53,8 +64,5 @@ export class LimitePorCuentaGuard implements CanActivate {
 }
 
 /** Frena a una cuenta que recorre datos personales, aunque cambie de red (#72). */
-export const LimitePorCuenta = (nombre: string, maximo: number, segundos: number) =>
-  applyDecorators(
-    SetMetadata(LIMITE, { nombre, maximo, segundos } satisfies Limite),
-    UseGuards(LimitePorCuentaGuard),
-  );
+export const LimitePorCuenta = (limite: Limite) =>
+  applyDecorators(SetMetadata(LIMITE, limite), UseGuards(LimitePorCuentaGuard));

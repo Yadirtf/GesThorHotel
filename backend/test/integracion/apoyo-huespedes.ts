@@ -1,7 +1,7 @@
 import type { Solicitante } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutor-empresa';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
-import { EmpresaResponsablePg } from '../../src/modulos/empresas/infraestructura/empresa-responsable-pg';
+import { DatosLegalesEmpresaPg } from '../../src/modulos/empresas/infraestructura/datos-legales-empresa-pg';
 import { BuscarHuespedes } from '../../src/modulos/huespedes/aplicacion/buscar-huespedes';
 import { CambiarAutorizacion } from '../../src/modulos/huespedes/aplicacion/cambiar-autorizacion';
 import { EditarHuesped } from '../../src/modulos/huespedes/aplicacion/editar-huesped';
@@ -19,7 +19,7 @@ const ejecutor: EjecutorEmpresa = { ejecutar: (ctx, t) => ejecutarEnEmpresa(s.ap
 const reloj = { ahora: () => new Date() };
 export const [VIEJA, NUEVA] = ['ab'.repeat(32), 'cd'.repeat(32)] as const;
 export const repositorio = new RepositorioHuespedesPg(ejecutor);
-const empresa = new EmpresaResponsablePg(ejecutor);
+const empresa = new DatosLegalesEmpresaPg(ejecutor);
 
 export function casos(llaves: readonly string[] = [VIEJA]) {
   const protector = new ProtectorDocumentosNode(llaves);
@@ -28,7 +28,7 @@ export function casos(llaves: readonly string[] = [VIEJA]) {
     registrar: new RegistrarHuesped(repositorio, protector, reloj, true),
     editar: new EditarHuesped(repositorio, protector, reloj),
     buscar: new BuscarHuespedes(repositorio, protector),
-    autorizacion: new CambiarAutorizacion(repositorio, protector, reloj),
+    autorizacion: new CambiarAutorizacion(repositorio, protector, reloj, true),
     revelar: new RevelarDocumento(repositorio, protector, reloj),
   };
 }
@@ -46,3 +46,7 @@ export async function hotelConContacto(): Promise<{
 }
 export const filas = async <T extends object>(sql: string, valores: unknown[]): Promise<T[]> =>
   (await s.admin.pool.query<T>(sql, valores)).rows;
+
+let cedula = 1_000_000_000 + Math.floor(Math.random() * 900) * 1_000_000;
+/** Una cédula distinta cada vez. */
+export const documento = () => ({ tipo: 'cc', numero: String((cedula += 1)) }) as const;

@@ -26,13 +26,17 @@ una copia de la base no debe entregar los documentos.
 3. **Se busca por huella**: HMAC-SHA256 de empresa, tipo y número. La misma cédula en dos hoteles no se relaciona, y la
    restricción única impide registrarla dos veces en uno.
 4. **Llave propia**, `CLAVE_DATOS_HUESPEDES`, con una subllave HKDF para cifrar y otra para la huella. La crea el
-   despliegue. Al rotarla, la anterior se queda: se busca con ambas y, antes de guardar, se comprueba que ninguna ficha
-   tenga ese documento con la anterior, que la restricción única no detecta.
+   despliegue. Al rotarla, la anterior se queda: se busca con ambas y, antes de guardar, se toma un turno por cada
+   huella y se comprueba que ninguna ficha tenga ese documento, porque la restricción única no ve que dos huellas son
+   del mismo número. Se rota en dos despliegues, para que ninguna instancia desconozca la llave de la otra. No se rota
+   por segunda vez hasta volver a cifrar lo guardado con la primera: esa tarea es una historia aparte.
 5. **El número completo no sale** en la ficha ni en la búsqueda, solo su final. Verlo es una acción aparte, con tope por
-   cuenta, que deja un evento antes de responder. Buscar es `POST`: el número no queda en direcciones ni registros. Los
+   cuenta, que deja un evento antes de responder. Buscar, registrar y corregir el documento también tienen tope: su
+   respuesta confirma si un número está en el hotel. Buscar es `POST`: el número no queda en direcciones ni registros. Los
    eventos no llevan datos personales.
 6. **La autorización se guarda con el perfil o no se guarda nada.** Es una fila que no cambia: decisión, versión del
-   texto, responsable que se le leyó, canal, quién y cuándo. Retirarla agrega otra y bloquea la ficha.
+   texto, responsable que se le leyó, canal, quién y cuándo; por WhatsApp, también a qué celular se envió. Retirarla
+   agrega otra y bloquea la ficha. Volver a darla cita la decisión que se veía: un sí que llega tarde no vale.
 7. **Los textos viven en el código, por fecha.** Uno publicado no se edita; una prueba guarda su huella. El contacto del
    hotel está en `responsables_datos`, también sin edición: cada autorización cita el que se leyó.
 
@@ -42,4 +46,11 @@ una copia de la base no debe entregar los documentos.
 - No hay búsqueda por parte del número. Por nombre llega con #84.
 - El celular va sin cifrar: se usa para contactar y hay que listarlo. Lo protegen RLS y los permisos.
 - Registrar huéspedes está cerrado en producción (`HUESPEDES_ABIERTO`) hasta aprobar el texto.
+- `huespedes.documento-revelado` es la constancia de quién vio un número. La retención de la outbox (#190) no puede
+  purgarlo hasta que la auditoría (#67) lo haya copiado.
+- Los topes por cuenta se cuentan en la memoria de la API: se reinician con cada despliegue y valen por instancia. Antes
+  de tener más de una hay que contarlos en Redis.
+- «Enviar por WhatsApp» abre un enlace con el celular del huésped, que queda en el historial del navegador de recepción.
+  Se acepta: sin él habría que buscar el contacto a mano, y el enlace no lleva nombre ni documento.
+- La razón social y el NIT se leen del módulo `empresas` por su puerto `DATOS_LEGALES_EMPRESA`.
 - Falta suprimir los datos a pedido del huésped: va en su propia historia, con lo que la ley obliga a conservar.

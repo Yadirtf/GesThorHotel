@@ -16,11 +16,11 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
   }
   const entorno = resultado.data;
   const enProduccion = entorno.NODE_ENV === 'production';
-  /** Vigente primero. Fuera de producción, sin variable, una al azar por arranque. */
-  const llaves = (vigente: string | undefined, anterior: string | undefined): readonly string[] =>
-    [vigente ?? (enProduccion ? undefined : randomBytes(32).toString('hex')), anterior].filter(
-      (llave): llave is string => llave !== undefined,
-    );
+  /** Vigente primero. Sin vigente en producción, ninguna: la anterior sirve para leer, no para seguir escribiendo. */
+  const llaves = (
+    vigente = enProduccion ? undefined : randomBytes(32).toString('hex'),
+    anterior?: string,
+  ): readonly string[] => (vigente ? [vigente, ...(anterior ? [anterior] : [])] : []);
   /** Lo que en producción se abre a propósito está cerrado si nadie lo dice. */
   const abierto = (valor: 'si' | 'no' | undefined): boolean =>
     (valor ?? (enProduccion ? 'no' : 'si')) === 'si';

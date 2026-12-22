@@ -30,7 +30,10 @@ import {
   type SesionDePeticion,
   SesionActual,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
-import { LimitePorCuenta } from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
+import {
+  HORA,
+  LimitePorCuenta,
+} from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
 import { idDeRuta, solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { CambiarAutorizacion } from '../aplicacion/cambiar-autorizacion';
@@ -121,7 +124,7 @@ export class DatosPersonalesController {
   @Post('huespedes/:huespedId/documento/revelar')
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
-  @LimitePorCuenta('huespedes-revelar', 60, 3600)
+  @LimitePorCuenta({ nombre: 'huespedes-revelar', topes: [[60, HORA]] })
   @ApiOkResponse({ description: 'El número completo', standardSchema: esquemaDocumento })
   @ApiNotFoundResponse(respuestaError('No existe en esta empresa o no tiene documento'))
   @ApiConflictResponse(respuestaError('Retiró su autorización'))

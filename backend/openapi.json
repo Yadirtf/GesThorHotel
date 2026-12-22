@@ -6152,6 +6152,11 @@
                           "otorgada"
                         ]
                       },
+                      "previa": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
                       "versionTexto": {
                         "type": "string",
                         "maxLength": 10
@@ -6172,6 +6177,7 @@
                     },
                     "required": [
                       "decision",
+                      "previa",
                       "versionTexto",
                       "responsable",
                       "canal"
@@ -7710,6 +7716,11 @@
           "autorizacion": {
             "type": "object",
             "properties": {
+              "numero": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
               "estado": {
                 "type": "string",
                 "enum": [
@@ -7735,6 +7746,7 @@
               }
             },
             "required": [
+              "numero",
               "estado",
               "versionTexto",
               "canal",

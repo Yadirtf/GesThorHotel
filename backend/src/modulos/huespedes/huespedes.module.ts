@@ -8,7 +8,7 @@ import {
   CONFIGURACION,
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
-import { EMPRESA_RESPONSABLE, type EmpresaResponsable, EmpresasModule } from '../empresas';
+import { DATOS_LEGALES_EMPRESA, type DatosLegalesEmpresa, EmpresasModule } from '../empresas';
 import { BuscarHuespedes } from './aplicacion/buscar-huespedes';
 import { CambiarAutorizacion } from './aplicacion/cambiar-autorizacion';
 import { EditarHuesped } from './aplicacion/editar-huesped';
@@ -54,25 +54,25 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     },
     {
       provide: GestionarContacto,
-      inject: [REPOSITORIO_HUESPEDES, EMPRESA_RESPONSABLE, RELOJ, CONFIGURACION],
+      inject: [REPOSITORIO_HUESPEDES, DATOS_LEGALES_EMPRESA, RELOJ, CONFIGURACION],
       useFactory: (
         huespedes: RepositorioHuespedes,
-        empresa: EmpresaResponsable,
+        empresa: DatosLegalesEmpresa,
         reloj: Reloj,
         { huespedesAbiertos }: Configuracion,
       ) => new GestionarContacto(huespedes, (c) => empresa.leer(c), reloj, huespedesAbiertos),
     },
-    {
-      provide: RegistrarHuesped,
+    ...[RegistrarHuesped, CambiarAutorizacion].map((Caso) => ({
+      provide: Caso,
       inject: [REPOSITORIO_HUESPEDES, PROTECTOR_DOCUMENTOS, RELOJ, CONFIGURACION],
       useFactory: (
         huespedes: RepositorioHuespedes,
         protector: ProtectorDocumentos | null,
         reloj: Reloj,
         { huespedesAbiertos }: Configuracion,
-      ) => new RegistrarHuesped(huespedes, protector, reloj, huespedesAbiertos),
-    },
-    ...[BuscarHuespedes, EditarHuesped, CambiarAutorizacion, RevelarDocumento].map((Caso) => ({
+      ) => new Caso(huespedes, protector, reloj, huespedesAbiertos),
+    })),
+    ...[BuscarHuespedes, EditarHuesped, RevelarDocumento].map((Caso) => ({
       provide: Caso,
       inject: [REPOSITORIO_HUESPEDES, PROTECTOR_DOCUMENTOS, RELOJ],
       useFactory: (

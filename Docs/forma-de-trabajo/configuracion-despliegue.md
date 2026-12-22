@@ -125,9 +125,16 @@ error y quien debe dar el código recibe 503.
 
 El flujo Despliegue también crea en Render `CLAVE_DATOS_HUESPEDES` (64 hex) si no existe. Cifra los números de
 documento de los huéspedes. **Nunca se reemplaza**: si se pierde, los documentos guardados quedan ilegibles y no se
-encuentran al buscarlos. Copia su valor a tu gestor de contraseñas apenas exista. Rotarla: copia el valor a
-`CLAVE_DATOS_HUESPEDES_ANTERIOR` y pon uno nuevo; la anterior debe quedarse, porque los documentos ya guardados la
-siguen usando (ADR-0015).
+encuentran al buscarlos. Copia su valor a tu gestor de contraseñas apenas exista.
+
+Rotarla, en dos despliegues (ADR-0015), para que ninguna instancia desconozca la llave de la otra y registre dos veces
+la misma cédula:
+
+1. Pon la llave **nueva** en `CLAVE_DATOS_HUESPEDES_ANTERIOR`, corre Despliegue y espera a que termine.
+2. Intercambia los dos valores: la nueva queda en `CLAVE_DATOS_HUESPEDES` y la vieja en `_ANTERIOR`. Corre Despliegue.
+
+La vieja **nunca se borra**: los documentos ya guardados la siguen usando. No rotes una segunda vez hasta que exista la
+tarea que vuelve a cifrar lo guardado: solo caben dos llaves y los primeros documentos quedarían ilegibles.
 
 Registrar huéspedes está cerrado en producción hasta aprobar el texto de la autorización de datos (Ley 1581). Para
 abrirlo pon `HUESPEDES_ABIERTO=si` en Render. Después, el dueño de cada hotel escribe su contacto para datos

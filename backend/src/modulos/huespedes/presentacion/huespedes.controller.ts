@@ -31,7 +31,11 @@ import {
   type SesionDePeticion,
   SesionActual,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
-import { LimitePorCuenta } from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
+import {
+  HORA,
+  LimitePorCuenta,
+  MINUTO,
+} from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
 import { idDeRuta, solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { BuscarHuespedes } from '../aplicacion/buscar-huespedes';
@@ -53,6 +57,9 @@ import {
   type RespuestaHuesped,
 } from './esquemas-huespedes';
 
+const traeDocumento = (cuerpo: unknown): boolean =>
+  typeof cuerpo === 'object' && cuerpo !== null && 'documento' in cuerpo;
+
 /** Los huéspedes de la empresa, en todas sus sedes (#72). El documento completo nunca sale por estas rutas. */
 @ApiTags('huespedes')
 @ApiErroresComunes()
@@ -69,7 +76,13 @@ export class HuespedesController {
   @Post('busquedas')
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
-  @LimitePorCuenta('huespedes-buscar', 30, 60)
+  @LimitePorCuenta({
+    nombre: 'huespedes-buscar',
+    topes: [
+      [30, MINUTO],
+      [300, HORA],
+    ],
+  })
   @ApiBody({ schema: cuerpoOpenApi(esquemaBuscar) })
   @ApiOkResponse({
     description: 'Los que tienen ese documento o ese celular exactos, hasta 10',
@@ -90,7 +103,13 @@ export class HuespedesController {
 
   @Post()
   @Header('Cache-Control', 'no-store')
-  @LimitePorCuenta('huespedes-crear', 30, 60)
+  @LimitePorCuenta({
+    nombre: 'huespedes-crear',
+    topes: [
+      [30, MINUTO],
+      [120, HORA],
+    ],
+  })
   @ApiBody({ schema: cuerpoOpenApi(esquemaRegistrar) })
   @ApiCreatedResponse({ description: 'La ficha creada', standardSchema: esquemaHuesped })
   @ApiBadRequestResponse(respuestaError('Datos inválidos'))
@@ -122,7 +141,9 @@ export class HuespedesController {
     return aHuesped(valorDe(await this.buscar.consultar(solicitante(sesion, acceso), id)));
   }
 
+  /** Con documento tiene tope: la respuesta dice si ese número ya está en el hotel. */
   @Patch(':huespedId')
+  @LimitePorCuenta({ nombre: 'huespedes-corregir', topes: [[60, HORA]], si: traeDocumento })
   @Header('Cache-Control', 'no-store')
   @ApiBody({ schema: cuerpoOpenApi(esquemaEditar) })
   @ApiOkResponse({ description: 'La ficha corregida', standardSchema: esquemaHuesped })

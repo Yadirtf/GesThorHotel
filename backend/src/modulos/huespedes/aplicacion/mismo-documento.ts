@@ -11,13 +11,15 @@ export function esElDocumento(
   protector: ProtectorDocumentos | null,
 ): boolean {
   if (!guardado || !escrito) return !guardado && !escrito;
-  const huella = Buffer.from(guardado.indice);
-  return (protector?.indices(escrito, empresaId) ?? []).some((i) => huella.equals(i));
+  return (protector?.indices(escrito, empresaId) ?? []).some((i) => iguales(i, guardado.indice));
 }
 
+const iguales = (a: Uint8Array, b: Uint8Array): boolean =>
+  a.length === b.length && a.every((byte, n) => byte === b[n]);
+
 /**
- * Si el documento ya es de otra ficha guardada con una llave anterior. La base solo impide repetir la huella de la
- * vigente: tras rotar la llave, la misma cédula tendría otra y se registraría dos veces.
+ * Si el documento ya es de otra ficha, con cualquiera de las llaves en uso. La base solo impide repetir una huella:
+ * tras rotar la llave, la misma cédula tendría otra y se registraría dos veces.
  */
 export async function esDeOtraFicha(
   c: CambiosHuespedes,
@@ -25,6 +27,6 @@ export async function esDeOtraFicha(
   { empresaId, huespedId }: Titular,
   protector: ProtectorDocumentos | null,
 ): Promise<boolean> {
-  const anteriores = (documento && protector?.indices(documento, empresaId).slice(1)) ?? [];
-  return anteriores.length > 0 && c.esDeOtro(anteriores, huespedId);
+  const indices = (documento && protector?.indices(documento, empresaId)) ?? [];
+  return indices.length > 0 && c.esDeOtro(indices, huespedId);
 }

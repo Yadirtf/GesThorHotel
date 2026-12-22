@@ -87,7 +87,8 @@ workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + compos
 | Situación | Patrón |
 | --- | --- |
 | Caso de uso que cambia estado | Comando → valida → carga agregado → regla de dominio → guarda en una transacción → eventos al outbox |
-| Comunicación entre módulos | Eventos de dominio por outbox transaccional (`registrarEventos` con la `tx` de `ejecutarEnEmpresa`) y manejadores idempotentes por id de evento ([ADR-0009](../decisiones/0009-outbox-y-colas.md)); nunca el repositorio de otro módulo. Única excepción: la fila siguiente |
+| Comunicación entre módulos | Eventos de dominio por outbox transaccional (`registrarEventos` con la `tx` de `ejecutarEnEmpresa`) y manejadores idempotentes por id de evento ([ADR-0009](../decisiones/0009-outbox-y-colas.md)); nunca el repositorio de otro módulo. Excepciones: las dos filas siguientes |
+| Consulta de solo lectura a otro módulo | Puerto en el `index.ts` del dueño, que lee sus tablas en su propia transacción, conectado en el `*.module.ts` ([ADR-0015](../decisiones/0015-datos-personales-del-huesped.md)). Si la regla exige atomicidad, la fila siguiente |
 | Regla atómica entre dos módulos | Puerto en el `index.ts` del dueño que recibe `TransaccionAbierta`; solo lo llama la infraestructura y cada par se autoriza en dependency-cruiser ([ADR-0014](../decisiones/0014-transaccion-compartida-entre-modulos.md)) |
 | Multi-empresa | `ContextoEmpresa` en cada caso de uso; la infraestructura fija `app.empresa_id` y `app.sede_id` con `set_config` por transacción para RLS |
 | Sobreventa | Tabla `estadias`: restricción de exclusión con `daterange` y `btree_gist` por habitación, y un turno por sede para elegir la habitación |

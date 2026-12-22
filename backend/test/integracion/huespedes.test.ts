@@ -5,7 +5,7 @@ import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-dat
 import type { Transaccion } from '../../src/compartido/infraestructura/base-datos/transaccion';
 import { buscarHuespedes } from '../../src/modulos/huespedes/infraestructura/leer-huespedes-pg';
 import { codigo, CONTACTO, leido, pedido } from '../unitarias/huespedes/huespedes-en-memoria';
-import { casos, filas, hotelConContacto, NUEVA, s, VIEJA } from './apoyo-huespedes';
+import { casos, documento, filas, hotelConContacto, s } from './apoyo-huespedes';
 import { contexto } from './rls/conexion-como-app';
 
 const c = casos();
@@ -15,8 +15,6 @@ beforeAll(async () => {
   hotel = await hotelConContacto();
   ajeno = await hotelConContacto();
 });
-let cedula = 1_000_000_000;
-const documento = () => ({ tipo: 'cc', numero: String((cedula += 1)) }) as const;
 const nuevo = async (quien: Solicitante = hotel.centro) => {
   const h = pedido({ documento: documento() });
   expect(codigo(await c.registrar.ejecutar(quien, h))).toBe('ok');
@@ -123,21 +121,6 @@ describe('huéspedes sobre la base real', () => {
       );
       expect(decisiones).toHaveLength(2);
     }
-  });
-
-  it('tras rotar la llave se encuentra y se lee lo anterior, y no se duplica', async () => {
-    const h = await nuevo();
-    const rotada = casos([NUEVA, VIEJA]);
-    const { numero } = h.documento!;
-    expect(await encontrados(hotel.centro, numero, rotada)).toEqual([h.huespedId]);
-    expect(await rotada.revelar.ejecutar(hotel.centro, h.huespedId)).toMatchObject({
-      valor: { numero },
-    });
-    expect(codigo(await rotada.registrar.ejecutar(hotel.centro, h))).toBe('ok');
-    const otra = pedido({ documento: h.documento });
-    expect(codigo(await rotada.registrar.ejecutar(hotel.centro, otra))).toBe(
-      'huesped.documento_en_uso',
-    );
   });
 
   it('si no se puede dejar constancia, el número no se muestra', async () => {

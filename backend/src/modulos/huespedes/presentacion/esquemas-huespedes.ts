@@ -49,8 +49,10 @@ export const esquemaBuscar = z.strictObject({
 });
 export type CuerpoBuscar = z.output<typeof esquemaBuscar>;
 
+/** La decisión que se veía en la ficha: si ya no es la última, 409. */
+const previa = z.int({ error: 'Falta la decisión anterior' }).min(1).max(2_147_483_647);
 export const esquemaDecidir = z.discriminatedUnion('decision', [
-  z.strictObject({ decision: z.literal('otorgada'), ...leido }),
+  z.strictObject({ decision: z.literal('otorgada'), previa, ...leido }),
   z.strictObject({ decision: z.literal('revocada'), canal }),
 ]);
 export type CuerpoDecidir = z.output<typeof esquemaDecidir>;
@@ -78,6 +80,7 @@ export const esquemaHuesped = z
     documento: documentoVisto,
     version: z.int(),
     autorizacion: z.object({
+      numero: z.int(),
       estado,
       versionTexto: z.string(),
       canal: z.enum(CANALES),
@@ -124,16 +127,16 @@ export const esquemaAutorizacion = z
 export type RespuestaAutorizacion = z.output<typeof esquemaAutorizacion>;
 
 export function aHuesped({ autorizacion, ...ficha }: VistaHuesped): RespuestaHuesped {
-  const { decision, versionTexto, canal: medio, registradaEn } = autorizacion;
-  const { huespedId, version: numero } = ficha;
+  const { numero, decision, versionTexto, canal: medio, registradaEn } = autorizacion;
   return {
-    huespedId,
+    huespedId: ficha.huespedId,
     nombres: ficha.nombres,
     apellidos: ficha.apellidos,
     telefono: ficha.telefono,
     documento: ficha.documento,
-    version: numero,
+    version: ficha.version,
     autorizacion: {
+      numero,
       estado: decision,
       versionTexto,
       canal: medio,

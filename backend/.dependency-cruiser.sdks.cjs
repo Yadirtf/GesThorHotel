@@ -4,6 +4,20 @@
  */
 module.exports = [
   {
+    name: 'cifrado-solo-tras-puerto',
+    comment:
+      'Cifrar datos guardados pasa por un puerto del módulo dueño: solo estos dos adaptadores usan el cifrado compartido (ADR-0012, ADR-0015).',
+    severity: 'error',
+    from: {
+      pathNot: [
+        '^src/compartido/infraestructura/cifrado/',
+        '^src/modulos/identidad/infraestructura/cifrador-aes-gcm\\.ts$',
+        '^src/modulos/huespedes/infraestructura/protector-documentos-node\\.ts$',
+      ],
+    },
+    to: { path: '^src/compartido/infraestructura/cifrado/' },
+  },
+  {
     name: 'sentry-solo-en-observabilidad',
     comment:
       'El SDK de Sentry solo se usa en observabilidad/, detrás del puerto ReportadorErrores, que limpia datos personales antes de enviar.',

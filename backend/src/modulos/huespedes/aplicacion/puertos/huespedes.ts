@@ -15,7 +15,7 @@ export interface CambiosHuespedes {
   definirResponsable(responsable: Responsable): Promise<void>;
   /** Con la fila bloqueada: dos cambios al mismo huésped van uno tras otro. */
   leer(huespedId: string): Promise<Huesped | null>;
-  /** Si otra ficha ya tiene una de esas huellas. */
+  /** Si otra ficha ya tiene una de esas huellas. Nadie más puede tomar ese documento hasta terminar. */
   esDeOtro(indices: readonly Uint8Array[], huespedId: string): Promise<boolean>;
   /** Crea el perfil. false si ya había uno con ese id o ese documento. */
   crear(huesped: HuespedNuevo): Promise<boolean>;

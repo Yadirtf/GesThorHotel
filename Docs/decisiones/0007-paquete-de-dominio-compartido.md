@@ -67,6 +67,12 @@ reservas y disponibilidad cuentan noches igual en la API y en la pantalla, y un 
 Es texto y no una clase: viaja sin convertir en JSON y en una columna `date`, y se ordena con `<`. `fechaEn` recibe la
 zona; la hora de cierre del día hotelero (auditoría nocturna) no va aquí, es una regla de su módulo.
 
+### Precisión (#72): documento y teléfono
+
+`Documento` y `leerTelefono` entran al paquete porque la API y la pantalla deben normalizar igual: con el número
+normalizado se calcula la huella que encuentra al huésped (ADR-0015). Por eso **cambiar cómo `leerDocumento` normaliza un
+número deja fichas sin encontrar**: exige recalcular las huellas guardadas en la misma entrega.
+
 ## Consecuencias
 
 - Un cambio en el dominio compartido corre su propio CI (`ci-paquetes.yml`) y rompe el build de quien lo use mal.
