@@ -1,12 +1,13 @@
 import { type Fecha, leerFecha, sumarDias } from '@gesthor/dominio';
 
+import { textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 import { Campo } from '@/compartido/ui/campo';
 import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 import { FilaCampos } from '@/compartido/ui/seccion-formulario';
 
 import { contarNoches, ULTIMA_FECHA } from '../dominio/noches';
 import type { Campos } from '../dominio/tarifas';
-import { textoDiaSemana, textoNoches } from '../dominio/textos-fechas';
+import { textoNoches } from '../dominio/textos-fechas';
 
 /** Repite lo elegido en palabras: quien confunde la última noche con el día de salida lo ve aquí. */
 function resumen(desde: Fecha | null, hasta: Fecha | null, hoy: Fecha): string {

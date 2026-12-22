@@ -17,14 +17,17 @@ export interface Llamada {
   readonly clave: string;
   readonly cuerpo: unknown;
   readonly parametros: Readonly<Record<string, string>> | undefined;
+  /** Lo que va en la dirección después de «?». */
+  readonly consulta: Readonly<Record<string, string>> | undefined;
   readonly sede: string | null;
 }
 
 type Respuesta = Resultado<unknown, ErrorHttp>;
-/** Responde a «MÉTODO /ruta/{param}» según el cuerpo y los parámetros. */
+type Textos = Readonly<Record<string, string>> | undefined;
+/** Responde a «MÉTODO /ruta/{param}» según el cuerpo, los parámetros y la consulta. */
 export type Manejadores = Record<
   string,
-  (cuerpo: unknown, parametros: Readonly<Record<string, string>> | undefined) => Respuesta
+  (cuerpo: unknown, parametros: Textos, consulta: Textos) => Respuesta
 >;
 
 export const error = (estado: number, codigo?: string, mensaje = 'Mensaje de la API'): Respuesta =>
@@ -58,12 +61,11 @@ export function renderizarApp(
   globalThis.localStorage.clear();
   const sedeActiva = crearAlmacenSedeActiva();
   const responder = (metodo: string, ruta: string, cuerpo: unknown, opciones: unknown) => {
-    const parametros = (opciones as { parametros?: Record<string, string> } | undefined)
-      ?.parametros;
+    const { parametros, consulta } = (opciones ?? {}) as { parametros?: Textos; consulta?: Textos };
     const clave = `${metodo} ${ruta}`;
-    llamadas.push({ clave, cuerpo, parametros, sede: sedeActiva.leer() });
+    llamadas.push({ clave, cuerpo, parametros, consulta, sede: sedeActiva.leer() });
     const manejador = manejadores[clave];
-    return Promise.resolve(manejador ? manejador(cuerpo, parametros) : error(404));
+    return Promise.resolve(manejador ? manejador(cuerpo, parametros, consulta) : error(404));
   };
   const clienteHttp = {
     obtener: (r: string, _e: unknown, opciones?: unknown) =>

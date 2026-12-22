@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+
+import { type Cambio, TIPOS } from './actividad';
+import { detallesDe } from './detalles';
+import { movimientoDe } from './ejemplos';
+import { contar } from './frases';
+import { hoyEnColombia, porDia } from './por-dia';
+
+const HOY = hoyEnColombia(new Date('2026-12-22T15:00:00Z'));
+type Parcial = Parameters<typeof movimientoDe>[0];
+const frase = (m: Parcial) => {
+  const { quien, que } = contar(movimientoDe(m));
+  return [quien, que].filter(Boolean).join(' ');
+};
+const detalle = (cambios: readonly Cambio[], campos: readonly string[] = []) =>
+  detallesDe(movimientoDe({ detalle: { cambios, campos } }), HOY).map((l) =>
+    l.replace(/\u00a0/g, ' '),
+  );
+
+describe('frases de la actividad', () => {
+  it.each(TIPOS)('%s se cuenta con y sin nombre, sin huecos ni datos internos', (tipo) => {
+    for (const referencia of ['Suite', null]) {
+      const texto = frase({ tipo, detalle: { referencia } });
+      expect(texto).toMatch(/^Luis Pérez \p{Ll}/u);
+      expect(texto).not.toMatch(/null|undefined| {2}|-/);
+      expect(frase({ tipo, autor: null, detalle: { referencia } })).toMatch(/^\p{Lu}/u);
+    }
+  });
+
+  it.each<[string, Parcial]>([
+    [
+      'Luis Pérez agregó las habitaciones 201 a 208',
+      { tipo: 'habitaciones.creadas', detalle: { referencia: '201 a 208' } },
+    ],
+    [
+      'Luis Pérez agregó la habitación 201',
+      { tipo: 'habitaciones.creadas', detalle: { referencia: '201' } },
+    ],
+    [
+      'Luis Pérez dejó a Marta como Recepción en Centro y Administrador en Playa',
+      {
+        tipo: 'empresas.roles-cambiados',
+        detalle: {
+          referencia: 'Marta',
+          roles: [
+            { sede: 'Centro', rol: 'recepcion' },
+            { sede: 'Playa', rol: 'administrador' },
+          ],
+        },
+      },
+    ],
+    [
+      'Luis Pérez dejó a Marta sin sedes',
+      { tipo: 'empresas.roles-cambiados', detalle: { referencia: 'Marta' } },
+    ],
+    [
+      'Luis Pérez dio el acceso de dueño a Marta',
+      { tipo: 'empresas.dueno-cambiado', detalle: { referencia: 'Marta', variante: 'dado' } },
+    ],
+    [
+      'La invitación de Rosa venció y se retiró',
+      {
+        tipo: 'empresas.invitacion-anulada',
+        autor: null,
+        detalle: { referencia: 'Rosa', variante: 'vencida' },
+      },
+    ],
+    [
+      'Se encendió el módulo Restaurante',
+      {
+        tipo: 'suscripciones.modulo-encendido',
+        autor: null,
+        detalle: { referencia: 'Restaurante' },
+      },
+    ],
+  ])('%s', (esperada, movimiento) => {
+    expect(frase(movimiento)).toBe(esperada);
+  });
+
+  it('el precio dice de qué tipo es, o de cuántos', () => {
+    const de = (nombre: string): Cambio => ({
+      campo: 'precio',
+      de: nombre,
+      antes: '1.00',
+      despues: '2.00',
+    });
+    const con = (...cambios: Cambio[]) =>
+      contar(movimientoDe({ tipo: 'tarifas.base-cambiada', detalle: { cambios } })).que;
+    expect(con(de('Suite'))).toBe('cambió el precio normal de Suite');
+    expect(con(de('Suite'), de('Doble'))).toBe('cambió el precio normal de 2 tipos de habitación');
+  });
+});
+
+describe('qué cambió', () => {
+  it('muestra antes y después como se leen en la app', () => {
+    expect(
+      detalle([
+        { campo: 'precio', de: 'Suite', antes: '180000.00', despues: '200000.00' },
+        { campo: 'precioAdicional', de: 'Suite', antes: null, despues: '30000.00' },
+        { campo: 'horaEntrada', de: null, antes: '15:00', despues: '14:00' },
+        { campo: 'recibeMascotas', de: null, antes: 'false', despues: 'true' },
+        { campo: 'diasCancelacionGratis', de: null, antes: null, despues: '3' },
+      ]),
+    ).toEqual([
+      'Suite: de $ 180.000 a $ 200.000',
+      'Suite, Persona adicional: de sin costo a $ 30.000',
+      'Check-in: de 3:00 p. m. a 2:00 p. m.',
+      'Mascotas: de no a sí',
+      'Cancelación gratis: de siempre a 3 días antes',
+    ]);
+  });
+
+  it('lo que se crea o se elimina entero no tiene un antes y un después', () => {
+    const fecha = (antes: string | null, despues: string | null): Cambio[] => [
+      { campo: 'desde', de: null, antes, despues },
+      { campo: 'precio', de: 'Suite', antes: antes && '1000.00', despues: despues && '1000.00' },
+    ];
+    expect(detalle(fecha(null, '2026-12-28'))).toEqual([
+      'Primera noche: 28 de diciembre',
+      'Suite: $ 1.000',
+    ]);
+    expect(detalle(fecha('2026-12-28', null))).toEqual([
+      'Primera noche: 28 de diciembre',
+      'Suite: $ 1.000',
+    ]);
+  });
+
+  it('con un solo tipo no repite cuál es', () => {
+    const cambios: Cambio[] = [
+      { campo: 'precio', de: 'Suite', antes: '1000.00', despues: '2000.00' },
+      { campo: 'personasIncluidas', de: 'Suite', antes: '1', despues: '2' },
+    ];
+    const lineas = detallesDe(
+      movimientoDe({ tipo: 'tarifas.base-cambiada', detalle: { cambios } }),
+      HOY,
+    );
+    expect(lineas.map((l) => l.replace(/\u00a0/g, ' '))).toEqual([
+      'De $ 1.000 a $ 2.000',
+      'El precio cubre a: de 1 persona a 2 personas',
+    ]);
+  });
+
+  it('nombra los datos cambiados y calla los que no conoce', () => {
+    expect(detalle([], ['telefono', 'apellidos', 'algoNuevo'])).toEqual([
+      'Cambió el celular y los apellidos',
+    ]);
+    expect(detalle([], ['algoNuevo'])).toEqual([]);
+  });
+});
+
+describe('por día', () => {
+  it('agrupa por el día de Colombia, no por el de UTC', () => {
+    const dias = porDia(
+      [
+        movimientoDe({ id: 'a', ocurridoEn: '2026-12-22T05:00:00.000Z' }),
+        movimientoDe({ id: 'b', ocurridoEn: '2026-12-22T04:59:00.000Z' }),
+        movimientoDe({ id: 'c', ocurridoEn: '2026-12-20T15:00:00.000Z' }),
+      ],
+      HOY,
+    );
+    expect(dias.map((d) => [d.titulo, d.movimientos.map((m) => m.id)])).toEqual([
+      ['Hoy, martes 22 de diciembre', ['a']],
+      ['Ayer, lunes 21 de diciembre', ['b']],
+      ['Domingo 20 de diciembre', ['c']],
+    ]);
+  });
+});

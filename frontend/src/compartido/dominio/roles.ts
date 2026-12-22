@@ -27,6 +27,7 @@ export const PERMISOS = [
   'politicas.gestionar',
   'huespedes.gestionar',
   'huespedes.configurar',
+  'auditoria.ver',
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];

@@ -1,8 +1,8 @@
+import { textoHora } from '@/compartido/dominio/textos-tiempo';
 import { CampoSeleccion } from '@/compartido/ui/campo-seleccion';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 import { FilaCampos, SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
-import { textoHora } from '../dominio/frases-politicas';
 import type { Campos, PoliticasElegidas } from '../dominio/politicas';
 
 interface PropiedadesCampos {

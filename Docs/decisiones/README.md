@@ -20,3 +20,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0013](0013-autorizacion-por-rol-y-sede.md) | Autorización por rol y sede: permisos como capacidades y roles leídos en cada petición | Aceptada |
 | [0014](0014-transaccion-compartida-entre-modulos.md) | Transacción compartida entre módulos cuando una regla exige atomicidad | Aceptada |
 | [0015](0015-datos-personales-del-huesped.md) | Datos personales del huésped: documento cifrado, huella para buscarlo y autorización versionada | Aceptada |
+| [0016](0016-registro-de-actividad.md) | Registro de actividad que nadie edita, copiado de la outbox por disparadores | Aceptada |

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { frasesPoliticas, textoHora } from './frases-politicas';
+import { textoHora } from '@/compartido/dominio/textos-tiempo';
+
+import { frasesPoliticas } from './frases-politicas';
 import { aElegidas, dePoliticasElegidas, type Politicas, validarPoliticas } from './politicas';
 
 const BASE: Politicas = {
