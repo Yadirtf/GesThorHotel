@@ -70,7 +70,8 @@ export function CampoPrecioTipo({
             alCambiar({ precio }, [campo, `${campo}.una`]);
           }}
           onBlur={() => {
-            if (escrito.precio) alSalir([campo, `${campo}.una`]);
+            // Lo de las personas viene después: no se reclama antes de llegar.
+            if (escrito.precio) alSalir([campo, ...(escrito.una ? [`${campo}.una`] : [])]);
           }}
         />
         {capacidad > 1 ? (

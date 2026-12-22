@@ -1,3 +1,5 @@
+import type { Dinero } from '@gesthor/dominio';
+
 import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { Contador } from '@/compartido/ui/contador';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
@@ -21,6 +23,12 @@ interface PropiedadesPanel {
   readonly alSalir: (campos: readonly string[]) => void;
 }
 
+/** Lo que se cobra normalmente o, si no hay con qué comparar, qué pasa al dejarlo vacío. */
+function ayudaDe(normal: Dinero | null | undefined, salida: string, vacio: string | false) {
+  if (normal) return { ayuda: `Normal: ${textoDinero(normal)}.${salida}` };
+  return vacio ? { ayuda: vacio } : {};
+}
+
 /** Los dos montos que cambian el precio. */
 function Montos({
   campo,
@@ -31,8 +39,8 @@ function Montos({
   alSalir,
 }: Omit<PropiedadesPanel, 'nombre'>) {
   const personas = cubreEscrito(escrito);
-  const antes = (monto: PrecioNoche['precio'] | null | undefined) =>
-    monto ? `Normal: ${textoDinero(monto)}. ` : '';
+  const caben = escrito.capacidad;
+  const { una: normalUna, adicional: normalAdicional } = normal?.porPersonas ?? {};
   const monto = (clave: 'una' | 'adicional') => ({
     cifras: escrito[clave],
     error: errores[`${campo}.${clave}`],
@@ -48,14 +56,18 @@ function Montos({
       {personas > 1 ? (
         <CampoDinero
           etiqueta="Si entra una sola persona"
-          ayuda={`${antes(normal?.porPersonas?.una)}Vacío: paga lo mismo que ${personas}.`}
+          {...ayudaDe(normalUna, '', caben > 2 && `Vacío: paga lo mismo que ${personas}.`)}
           {...monto('una')}
         />
       ) : null}
-      {escrito.capacidad > 2 ? (
+      {caben > 2 ? (
         <CampoDinero
           etiqueta="Por cada persona adicional"
-          ayuda={`${antes(normal?.porPersonas?.adicional?.precio)}Vacío: no se cobra más.`}
+          {...ayudaDe(
+            normalAdicional?.precio,
+            ' Con 0 no se cobra.',
+            personas > 1 && 'Vacío: no se cobra más.',
+          )}
           {...monto('adicional')}
         />
       ) : null}
@@ -71,12 +83,13 @@ export function PanelPersonas({ nombre, ...resto }: PropiedadesPanel) {
     <div className="rounded-control bg-superficie-alterna p-4">
       <GrupoCampos
         titulo={`${nombre} según las personas`}
+        tituloOculto
         error={errores[`${campo}.incluidas`]}
         className="space-y-4"
       >
         {caben > 2 ? (
           <Contador
-            etiqueta="Personas incluidas"
+            etiqueta="Personas que cubre el precio"
             cantidad={cubreEscrito(escrito)}
             minimo={1}
             maximo={caben - 1}

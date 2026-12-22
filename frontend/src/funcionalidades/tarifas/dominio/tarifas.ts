@@ -55,7 +55,10 @@ export interface PrecioEscrito {
   /** Cuántas cubre el precio, si caben más de dos. */
   readonly incluidas: number;
   readonly una: string;
+  /** «0» dice que no se cobra. */
   readonly adicional: string;
+  /** En una temporada, lo que el normal cobra en esos dos campos; vacío si no lo cobra. */
+  readonly normal: { readonly una: string; readonly adicional: string };
 }
 export type PreciosEscritos = Readonly<Record<string, PrecioEscrito>>;
 

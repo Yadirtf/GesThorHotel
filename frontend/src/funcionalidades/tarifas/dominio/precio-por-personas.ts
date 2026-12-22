@@ -58,10 +58,6 @@ export function ajustarACapacidad(noche: PrecioNoche, capacidad: number): Precio
   return { precio: noche.precio, porPersonas: una ? { una, adicional: null } : null };
 }
 
-/** Hasta cuántas personas cubre el precio principal. */
-export const personasCubiertas = ({ porPersonas }: PrecioNoche, capacidad: number): number =>
-  porPersonas?.adicional?.incluidas ?? capacidad;
-
 export function mismoPrecio(a: PrecioNoche | null, b: PrecioNoche | null): boolean {
   if (!a || !b) return a === b;
   const [x, y] = [a.porPersonas, b.porPersonas];

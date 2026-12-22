@@ -1,6 +1,6 @@
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
-import { ajustarACapacidad, personasCubiertas } from '../dominio/precio-por-personas';
+import { ajustarACapacidad } from '../dominio/precio-por-personas';
 import type { PrecioNoche, Tramo } from '../dominio/precio-por-personas';
 import { textoPersonas } from '../dominio/precios-escritos';
 
@@ -8,19 +8,16 @@ import { textoPersonas } from '../dominio/precios-escritos';
 export const textoTramo = ({ desde, hasta }: Pick<Tramo, 'desde' | 'hasta'>): string =>
   desde === hasta ? textoPersonas(desde) : `De ${desde} a ${textoPersonas(hasta)}`;
 
-/** Para la lista de hoy: a cuántas cubre el precio grande y qué cambia. Nada si es fijo. */
-export function resumenPersonas(guardada: PrecioNoche, capacidad: number): string | null {
+/** Para la lista de hoy, un dato por renglón: a cuántas cubre el precio grande y qué cambia. Nada si es fijo. */
+export function renglonesPersonas(guardada: PrecioNoche, capacidad: number): readonly string[] {
   const noche = ajustarACapacidad(guardada, capacidad);
-  if (!noche.porPersonas) return null;
+  if (!noche.porPersonas) return [];
   const { una, adicional } = noche.porPersonas;
-  const hasta = personasCubiertas(noche, capacidad);
   return [
-    una || hasta === 1
-      ? textoTramo({ desde: una ? 2 : 1, hasta })
-      : `Hasta ${textoPersonas(hasta)}`,
-    ...(una ? [`Una sola:\u00a0${textoDinero(una)}`] : []),
-    ...(adicional ? [`Adicional:\u00a0${textoDinero(adicional.precio)}`] : []),
-  ].join(' · ');
+    paraCuantas(noche, capacidad).trim().replace(/^p/, 'P'),
+    ...(una ? [`Una sola persona: ${textoDinero(una)}`] : []),
+    ...(adicional ? [`Cada adicional: ${textoDinero(adicional.precio)}`] : []),
+  ];
 }
 
 /** « para 2 personas» tras un monto que cambia según las personas; vacío si es fijo. */

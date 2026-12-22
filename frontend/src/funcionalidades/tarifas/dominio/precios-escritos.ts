@@ -1,11 +1,6 @@
 import { Dinero, exito, fallo, formatearDinero, type Resultado } from '@gesthor/dominio';
 
-import {
-  ajustarACapacidad,
-  mismoPrecio,
-  type PorPersonas,
-  type PrecioNoche,
-} from './precio-por-personas';
+import { ajustarACapacidad, mismoPrecio, type PrecioNoche } from './precio-por-personas';
 import {
   campoPrecio,
   type Campos,
@@ -50,13 +45,47 @@ export interface NocheLeida {
   readonly errores: Partial<Readonly<Record<'' | '.una' | '.adicional', string>>>;
 }
 
+const enPesos = (cifras: string): string => formatearDinero(Dinero.dePesos(BigInt(cifras)));
+
+/**
+ * Lo que falta decir de las personas. En una temporada, un valor que el normal sí cobra no se deja vacío: quien solo
+ * sube el precio principal dejaría de cobrarlo sin darse cuenta.
+ */
+function faltantes(escrito: PrecioEscrito, pide: { una: boolean; adicional: boolean }) {
+  const { precio, una, adicional, normal } = escrito;
+  const vacia = pide.una && una === '';
+  const vacio = pide.adicional && adicional === '';
+  if (precio === '' || !(vacia || vacio)) return {};
+  if (!normal.una && !normal.adicional) {
+    const nada = (vacia || !pide.una) && (vacio || !pide.adicional);
+    const falta = 'Escribe cuánto cambia, o desmarca «Cambia según las personas».';
+    return nada ? { [pide.una ? 'una' : 'adicional']: falta } : {};
+  }
+  return {
+    ...(vacia && normal.una
+      ? {
+          una: `Normalmente una sola paga ${enPesos(normal.una)}. Escribe cuánto en esta temporada, o ${enPesos(precio)} si paga lo mismo.`,
+        }
+      : {}),
+    ...(vacio && normal.adicional
+      ? {
+          adicional: `Normalmente cobras ${enPesos(normal.adicional)}. Escribe cuánto en esta temporada, o 0 si no se cobra.`,
+        }
+      : {}),
+  };
+}
+
 /** Lo escrito para un tipo. Lo que está oculto en pantalla no cuenta. */
 export function leerEscrito(escrito: PrecioEscrito, alFaltar = ''): NocheLeida {
   const principal = leerMonto(escrito.precio, PRINCIPAL);
   const personas = cubreEscrito(escrito);
   const { segunPersonas, capacidad } = escrito;
-  const una = leerMonto(segunPersonas && personas > 1 ? escrito.una : '', OTRO);
-  const adicional = leerMonto(segunPersonas && capacidad > 2 ? escrito.adicional : '', OTRO);
+  const pide = { una: segunPersonas && personas > 1, adicional: segunPersonas && capacidad > 2 };
+  const una = leerMonto(pide.una ? escrito.una : '', OTRO);
+  const adicional = leerMonto(
+    pide.adicional && escrito.adicional !== '0' ? escrito.adicional : '',
+    OTRO,
+  );
   const hayOtros = [una, adicional].some((m) => m.monto ?? m.error);
   const falta =
     escrito.precio === '' && hayOtros
@@ -66,23 +95,30 @@ export function leerEscrito(escrito: PrecioEscrito, alFaltar = ''): NocheLeida {
     principal.monto && una.monto?.esMayorQue(principal.monto)
       ? `Una sola persona no puede pagar más que ${personas} (${formatearDinero(principal.monto)}).`
       : undefined;
+  const faltan: { una?: string; adicional?: string } = faltantes(escrito, pide);
   const errores = {
     '': principal.error ?? falta,
-    '.una': una.error ?? carisima,
-    '.adicional': adicional.error,
+    '.una': una.error ?? carisima ?? faltan.una,
+    '.adicional': adicional.error ?? faltan.adicional,
   };
-  const { monto: precio } = principal;
-  const menor = precio && una.monto?.esMenorQue(precio) ? una.monto : null;
-  const porPersonas: PorPersonas | null =
-    menor || adicional.monto
-      ? {
-          una: menor,
-          adicional: adicional.monto ? { incluidas: personas, precio: adicional.monto } : null,
-        }
-      : null;
   return {
-    noche: precio ? { precio, porPersonas } : null,
+    noche: principal.monto && armarNoche(principal.monto, una.monto, adicional.monto, personas),
     errores: Object.fromEntries(Object.entries(errores).filter(([, error]) => error)),
+  };
+}
+
+/** Una sola que paga lo mismo que las demás no es un precio aparte. */
+function armarNoche(
+  precio: Dinero,
+  una: Dinero | null,
+  adicional: Dinero | null,
+  incluidas: number,
+): PrecioNoche {
+  const menor = una?.esMenorQue(precio) ? una : null;
+  if (!menor && !adicional) return { precio, porPersonas: null };
+  return {
+    precio,
+    porPersonas: { una: menor, adicional: adicional && { incluidas, precio: adicional } },
   };
 }
 

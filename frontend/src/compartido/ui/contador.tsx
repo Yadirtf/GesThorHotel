@@ -45,7 +45,10 @@ export function Contador({
     <div
       role="group"
       aria-labelledby={id}
-      className={cn('flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1', className)}
+      className={cn(
+        'flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1',
+        className,
+      )}
     >
       <span id={id} className="min-w-28 flex-1 text-texto">
         {etiqueta}

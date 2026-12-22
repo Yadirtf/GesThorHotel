@@ -27,16 +27,16 @@ const cobra = (n: PrecioNoche, hasta: number) =>
   Array.from({ length: hasta }, (_, i) => miles(precioPara(i + 1, n)));
 
 describe('precio según las personas', () => {
-  // Los mismos casos que prueba la API: si una de las dos cuentas cambia, se nota.
+  // 1, 2, 3, 4 y 20 personas. Los mismos casos que prueba la API: si una de las dos cuentas cambia, se nota.
   it.each<[string, PrecioNoche, number[]]>([
-    ['fijo', noche(120), [120, 120, 120, 120]],
-    ['una y pareja', noche(120, 90), [90, 120, 120, 120]],
-    ['pareja y adicional', noche(120, null, 2, 40), [120, 120, 160, 200]],
-    ['una, pareja y adicional', noche(120, 90, 2, 40), [90, 120, 160, 200]],
-    ['familiar hasta 4', noche(250, null, 4, 50), [250, 250, 250, 250]],
-    ['por persona', noche(50, null, 1, 50), [50, 100, 150, 200]],
+    ['fijo', noche(120), [120, 120, 120, 120, 120]],
+    ['una y pareja', noche(120, 90), [90, 120, 120, 120, 120]],
+    ['pareja y adicional', noche(120, null, 2, 40), [120, 120, 160, 200, 840]],
+    ['una, pareja y adicional', noche(120, 90, 2, 40), [90, 120, 160, 200, 840]],
+    ['familiar hasta 4', noche(250, null, 4, 50), [250, 250, 250, 250, 1050]],
+    ['por persona', noche(50, null, 1, 50), [50, 100, 150, 200, 1000]],
   ])('%s', (_, n, esperado) => {
-    expect(cobra(n, 4)).toEqual(esperado);
+    expect([1, 2, 3, 4, 20].map((p) => miles(precioPara(p, n)))).toEqual(esperado);
   });
 
   it('junta los que valen igual', () => {
@@ -74,6 +74,7 @@ const escrito = (cambios: Partial<PrecioEscrito> = {}): PrecioEscrito => ({
   incluidas: 2,
   una: '',
   adicional: '',
+  normal: { una: '', adicional: '' },
   ...cambios,
 });
 
@@ -84,8 +85,11 @@ describe('leer lo escrito', () => {
       noche: fijo,
       errores: {},
     });
-    expect(leerEscrito(escrito({ incluidas: 1, una: '5' }))).toEqual({ noche: fijo, errores: {} });
-    expect(leerEscrito(escrito({ capacidad: 2, adicional: '5' }))).toEqual({
+    expect(leerEscrito(escrito({ incluidas: 1, una: '5', adicional: '0' }))).toEqual({
+      noche: fijo,
+      errores: {},
+    });
+    expect(leerEscrito(escrito({ capacidad: 2, una: '120000', adicional: '5' }))).toEqual({
       noche: fijo,
       errores: {},
     });

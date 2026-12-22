@@ -16,13 +16,15 @@ const precio = z
   .max(20, { error: 'Escribe el precio' })
   .meta(MONTO);
 const fecha = z.string({ error: 'Elige la fecha' }).max(10, { error: 'Elige la fecha' }).meta(DIA);
+/** Solo documenta: el límite lo aplica el dominio, con su propio mensaje. */
+const INCLUIDAS = { type: 'integer', minimum: 1, maximum: 19 } as const;
 /** null: precio fijo. Sin este campo, el precio tiene que ser fijo ya: si cobra por personas, 409. */
 const porPersonas = z
   .strictObject({
     una: precio.nullable(),
     adicional: z
       .strictObject({
-        incluidas: z.number({ error: 'Elige cuántas personas cubre el precio' }),
+        incluidas: z.number({ error: 'Elige cuántas personas cubre el precio' }).meta(INCLUIDAS),
         precio,
       })
       .nullable(),
@@ -69,7 +71,7 @@ const esquemaPrecio = z
       .object({
         una: z.string().meta(MONTO).nullable(),
         adicional: z
-          .object({ incluidas: z.number().int(), precio: z.string().meta(MONTO) })
+          .object({ incluidas: z.number().meta(INCLUIDAS), precio: z.string().meta(MONTO) })
           .nullable(),
       })
       .nullable()

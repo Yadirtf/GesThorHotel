@@ -6,7 +6,7 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { ajustarACapacidad } from '../dominio/precio-por-personas';
 import { precioDeHoy, type Tarifas, type Tipo } from '../dominio/tarifas';
 import type { TarifasListas } from './con-tarifas';
-import { paraCuantas, resumenPersonas } from './textos-personas';
+import { paraCuantas, renglonesPersonas } from './textos-personas';
 
 function PrecioDeHoy({
   tarifas,
@@ -16,7 +16,7 @@ function PrecioDeHoy({
   readonly tipo: Tipo;
 }) {
   const { rige, normal } = precioDeHoy(tarifas, tipoId);
-  const resumen = rige && resumenPersonas(rige, capacidad);
+  const renglones = rige ? renglonesPersonas(rige, capacidad) : [];
   return (
     <li className="py-3">
       <div className="flex items-baseline justify-between gap-4">
@@ -29,7 +29,11 @@ function PrecioDeHoy({
           <span className="shrink-0 text-texto-suave">Sin precio</span>
         )}
       </div>
-      {resumen ? <p className="text-detalle text-texto-suave tabular-nums">{resumen}</p> : null}
+      {renglones.map((renglon) => (
+        <p key={renglon} className="text-detalle text-texto-suave tabular-nums">
+          {renglon}
+        </p>
+      ))}
       {normal ? (
         <p className="text-detalle text-texto-suave tabular-nums">
           Normal: {textoDinero(ajustarACapacidad(normal, capacidad).precio)}

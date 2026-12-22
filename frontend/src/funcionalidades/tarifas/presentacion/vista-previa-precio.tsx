@@ -4,11 +4,29 @@ import { type PrecioNoche, type Tramo, tramosDe } from '../dominio/precio-por-pe
 import type { NocheLeida } from '../dominio/precios-escritos';
 import { textoTramo } from './textos-personas';
 
-const FILAS = 5;
+const FILAS = 8;
 
-/** Todas si son pocas; si no, las primeras y la habitación llena. */
-const aLaVista = (tramos: readonly Tramo[]): readonly Tramo[] =>
-  tramos.length <= FILAS ? tramos : [...tramos.slice(0, FILAS - 1), ...tramos.slice(-1)];
+interface Fila {
+  readonly texto: string;
+  readonly valor: string;
+}
+const aFila = (tramo: Tramo): Fila => ({
+  texto: textoTramo(tramo),
+  valor: textoDinero(tramo.precio),
+});
+
+/** Todas si son pocas; si no, las primeras, cuánto sube por persona y la habitación llena. */
+function filasDe(tramos: readonly Tramo[], { porPersonas }: PrecioNoche): readonly Fila[] {
+  const adicional = porPersonas?.adicional;
+  if (tramos.length <= FILAS || !adicional) return tramos.map(aFila);
+  const [vistas, resto] = [tramos.slice(0, FILAS - 3), tramos.slice(FILAS - 3, -1)];
+  const medio = { desde: resto[0]?.desde ?? 0, hasta: resto.at(-1)?.hasta ?? 0 };
+  return [
+    ...vistas.map(aFila),
+    { texto: textoTramo(medio), valor: `+ ${textoDinero(adicional.precio)} por cada una` },
+    ...tramos.slice(-1).map(aFila),
+  ];
+}
 
 /** La cuenta ya hecha, para no descubrir en el mostrador que se configuró otra cosa. */
 export function VistaPreviaPrecio({
@@ -28,7 +46,9 @@ export function VistaPreviaPrecio({
   if (!mostrada || incompleta) {
     return (
       <p className="text-detalle text-texto-suave">
-        {incompleta ? 'Completa los valores' : 'Escribe el precio'} y aquí verás cuánto se cobra.
+        {incompleta
+          ? 'Con los valores completos, aquí verás cuánto se cobra.'
+          : 'Escribe el precio y aquí verás cuánto se cobra.'}
       </p>
     );
   }
@@ -45,10 +65,10 @@ export function VistaPreviaPrecio({
     <div className="space-y-1 border-t border-borde pt-3">
       <p className="text-detalle font-medium">{titulo}</p>
       <ul aria-label={`${titulo}: ${nombre}`} className="text-detalle">
-        {aLaVista(tramos).map((tramo) => (
-          <li key={tramo.desde} className="flex items-baseline justify-between gap-4 py-0.5">
-            <span className="min-w-0 text-texto-suave">{textoTramo(tramo)}</span>
-            <span className="shrink-0 font-semibold tabular-nums">{textoDinero(tramo.precio)}</span>
+        {filasDe(tramos, mostrada).map(({ texto, valor }) => (
+          <li key={texto} className="flex items-baseline justify-between gap-2 py-0.5">
+            <span className="min-w-0 text-texto-suave">{texto}</span>
+            <span className="shrink-0 font-semibold tabular-nums">{valor}</span>
           </li>
         ))}
       </ul>

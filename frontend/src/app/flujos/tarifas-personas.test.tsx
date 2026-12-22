@@ -42,7 +42,9 @@ describe('Precio según las personas', () => {
     expect(await casilla('Matrimonial')).not.toBeChecked();
     await usuario.click(await casilla('Familiar'));
     expect(await campo('Familiar, para 2 personas')).toHaveValue('210.000');
-    expect(screen.getByText('Por ahora cuesta lo mismo con 1 o más personas.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Con los valores completos, aquí verás cuánto se cobra.'),
+    ).toBeInTheDocument();
     await usuario.type(await campo('Si entra una sola persona'), '150000');
     await usuario.type(await campo('Por cada persona adicional'), '40000');
     expect(filas('Así se cobra: Familiar')).toEqual([
@@ -52,7 +54,7 @@ describe('Precio según las personas', () => {
       '4 personas$ 290.000',
     ]);
     await usuario.click(
-      screen.getByRole('button', { name: 'Agregar: Personas incluidas' }),
+      screen.getByRole('button', { name: 'Agregar: Personas que cubre el precio' }),
     );
     expect(filas('Así se cobra: Familiar')).toEqual([
       '1 persona$ 150.000',
@@ -151,7 +153,7 @@ describe('Precio según las personas', () => {
     await screen.findByText(/rige la temporada/);
     const precios = screen.getByRole('region', { name: 'Precio de esta noche' });
     expect(within(precios).getAllByRole('listitem')[1]).toHaveTextContent(
-      /^Familiar\$\s210\.0002 personas · Una sola: \$\s150\.000 · Adicional: \$\s40\.000$/,
+      /^Familiar\$\s210\.000Para 2 personasUna sola persona: \$\s150\.000Cada adicional: \$\s40\.000$/,
     );
   });
 

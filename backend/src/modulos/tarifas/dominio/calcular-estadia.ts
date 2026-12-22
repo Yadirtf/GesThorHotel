@@ -50,8 +50,8 @@ export interface ErrorEstadia extends ErrorDominio<
 
 /**
  * Cuánto vale una estadía, noche por noche (#71). En cada noche rige el precio de su temporada y, si la temporada no
- * cambia ese tipo o no hay temporada, el base; cada uno con su propia regla por personas (#194). Si a una sola noche le falta precio no hay total: nunca se
- * cobra 0 ni un total a medias.
+ * cambia ese tipo o no hay temporada, el base; cada uno con su propia regla por personas (#194). Si a una sola noche le
+ * falta precio no hay total: nunca se cobra 0 ni un total a medias.
  */
 export function calcularEstadia(
   { tipoId, personas, capacidad, entrada, salida }: PedidoEstadia,

@@ -4547,7 +4547,9 @@
                               "type": "object",
                               "properties": {
                                 "incluidas": {
-                                  "type": "number"
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 19
                                 },
                                 "precio": {
                                   "type": "string",
@@ -4746,7 +4748,9 @@
                               "type": "object",
                               "properties": {
                                 "incluidas": {
-                                  "type": "number"
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 19
                                 },
                                 "precio": {
                                   "type": "string",
@@ -4953,7 +4957,9 @@
                               "type": "object",
                               "properties": {
                                 "incluidas": {
-                                  "type": "number"
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 19
                                 },
                                 "precio": {
                                   "type": "string",
@@ -6331,8 +6337,8 @@
                 "properties": {
                   "incluidas": {
                     "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "minimum": 1,
+                    "maximum": 19
                   },
                   "precio": {
                     "type": "string",
