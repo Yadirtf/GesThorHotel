@@ -38,6 +38,7 @@ const contexto = {
     enviar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     reemplazar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
     actualizar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
+    eliminar: () => Promise.resolve(fallo({ tipo: 'red' as const })),
   },
   tokenAcceso: crearAlmacenTokenAcceso(),
   sedeActiva: crearAlmacenSedeActiva(null),

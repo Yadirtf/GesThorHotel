@@ -93,6 +93,22 @@ describe('cliente HTTP: PUT, parámetros en POST y sede activa', () => {
     expect(fetchSimulado.mock.calls[0]?.[0]).toBe(`${URL_BASE}/api/v1/equipo/m1/desactivar`);
   });
 
+  it('eliminar hace DELETE sin cuerpo, con la cabecera anti-CSRF, y entrega el error tal cual', async () => {
+    const fetchSimulado = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(respuesta(null, 204))
+      .mockResolvedValueOnce(respuesta({ estado: 409 }, 409));
+    const cliente = crearClienteHttp({ urlBase: URL_BASE, fetch: fetchSimulado });
+    const eliminar = () =>
+      cliente.eliminar('/api/v1/pisos/{pisoId}', { parametros: { pisoId: 'p1' } });
+    expect(await eliminar()).toEqual({ ok: true, valor: undefined });
+    const [url, opciones] = fetchSimulado.mock.calls[0] ?? [];
+    expect([url, opciones?.method]).toEqual([`${URL_BASE}/api/v1/pisos/p1`, 'DELETE']);
+    expect(opciones).not.toHaveProperty('body');
+    expect(cabeceras(fetchSimulado.mock.calls[0])['X-Gesthor-Csrf']).toBe('1');
+    expect(await eliminar()).toMatchObject({ ok: false, error: { estado: 409 } });
+  });
+
   it('manda la sede activa solo si hay una elegida y hay sesión', async () => {
     let sede: string | null = null;
     const fetchSimulado = vi

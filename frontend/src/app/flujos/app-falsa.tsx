@@ -74,6 +74,7 @@ export function renderizarApp(
       responder('PUT', r, c, opciones),
     actualizar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
       responder('PATCH', r, c, opciones),
+    eliminar: (r: string, opciones?: unknown) => responder('DELETE', r, undefined, opciones),
   } as unknown as ClienteHttp;
   const historial = createMemoryHistory({ initialEntries: ['/'] });
   historial.replace(ruta, estado);

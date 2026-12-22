@@ -1,0 +1,61 @@
+import { createFileRoute, Link, useRouterState } from '@tanstack/react-router';
+
+import { ConPermisoHabitaciones, PaginaHabitaciones } from '@/funcionalidades/habitaciones';
+
+import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
+
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    /** Lo que se acaba de hacer con un tipo de habitación. Va en el historial, nunca en la URL. */
+    habitacionesHecho?: string;
+  }
+}
+
+function RutaHabitaciones() {
+  const hecho = useRouterState({ select: (s) => s.location.state.habitacionesHecho });
+  return (
+    <PantallaTrabajo volver="/habitaciones">
+      {(acceso) => (
+        <ConPermisoHabitaciones
+          acceso={acceso}
+          enlaceInicio={
+            <Link to="/" className={clasesEnlaceSecundario}>
+              Ir a Inicio
+            </Link>
+          }
+        >
+          <PaginaHabitaciones
+            key={acceso.sede.sedeId}
+            sede={acceso.sede}
+            hecho={typeof hecho === 'string' && hecho.length <= 200 ? hecho : undefined}
+            enlaceAgregar={(texto) => (
+              <Link to="/habitaciones/agregar" className={clasesEnlaceBoton}>
+                {texto}
+              </Link>
+            )}
+            enlaceNuevoTipo={
+              <Link to="/habitaciones/tipos/nuevo" className={clasesEnlaceSecundario}>
+                Crear un tipo
+              </Link>
+            }
+            enlaceTipo={(tipo) => (
+              <Link
+                to="/habitaciones/tipos/$tipoId"
+                params={{ tipoId: tipo.tipoId }}
+                className={clasesEnlaceSecundario}
+                aria-label={`Editar el tipo ${tipo.nombre}`}
+              >
+                Editar
+              </Link>
+            )}
+          />
+        </ConPermisoHabitaciones>
+      )}
+    </PantallaTrabajo>
+  );
+}
+
+export const Route = createFileRoute('/habitaciones/')({
+  component: RutaHabitaciones,
+});

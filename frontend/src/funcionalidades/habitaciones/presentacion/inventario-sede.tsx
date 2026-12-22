@@ -1,0 +1,151 @@
+import { useState, type ReactNode } from 'react';
+
+import { Aviso } from '@/compartido/ui/aviso';
+import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
+import { EstadoVacio } from '@/compartido/ui/estado-vacio';
+import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
+
+import type { Habitacion, Inventario, Piso, TipoHabitacion } from '../dominio/inventario';
+import { DialogoHabitacion } from './dialogo-habitacion';
+import { DialogoPiso } from './dialogo-piso';
+import { ListaTipos } from './lista-tipos';
+import { SeccionPiso } from './seccion-piso';
+import { enLista, textoHabitaciones } from './textos-inventario';
+
+export interface PropiedadesInventarioSede {
+  readonly sede: { readonly sedeId: string; readonly nombre: string };
+  readonly inventario: Inventario;
+  /** A «Agregar habitaciones», con el texto que toque (lo pone la ruta). */
+  readonly enlaceAgregar: (texto: string) => ReactNode;
+  readonly enlaceNuevoTipo: ReactNode;
+  readonly enlaceTipo: (tipo: TipoHabitacion) => ReactNode;
+}
+
+type Abierto =
+  | { readonly habitacion: Habitacion }
+  | { readonly piso: Piso; readonly numeros: readonly string[] }
+  | null;
+
+/** Una sede con al menos un tipo: sus pisos, sus habitaciones y sus tipos. */
+export function InventarioSede({
+  sede,
+  inventario,
+  enlaceAgregar,
+  enlaceNuevoTipo,
+  enlaceTipo,
+}: PropiedadesInventarioSede) {
+  const [abierto, setAbierto] = useState<Abierto>(null);
+  const [eliminado, setEliminado] = useState<{ clave: number; texto: string }>();
+  const [guardado, setGuardado] = useState('');
+  const vacia = inventario.habitaciones.length === 0;
+  return (
+    <>
+      <EncabezadoPagina
+        antetitulo={sede.nombre}
+        titulo="Habitaciones"
+        descripcion={vacia ? undefined : resumen(inventario)}
+        acciones={vacia ? undefined : enlaceAgregar('Agregar habitaciones')}
+      />
+      {eliminado ? (
+        <ZonaEnfocada key={eliminado.clave}>
+          <Aviso tono="exito" titulo={eliminado.texto} />
+        </ZonaEnfocada>
+      ) : null}
+      <p role="status" className="sr-only">
+        {guardado}
+      </p>
+      {vacia ? (
+        <EstadoVacio
+          icono="cama"
+          titulo="Ya tienes tipos, faltan las habitaciones"
+          descripcion="Agrégalas por rango: de la 101 a la 110 en un solo paso."
+          accion={enlaceAgregar('Agregar habitaciones')}
+        />
+      ) : null}
+      <Pisos inventario={inventario} alAbrir={setAbierto} />
+      <ListaTipos {...inventario} enlaceNuevo={enlaceNuevoTipo} enlaceTipo={enlaceTipo} />
+      <DialogoAbierto
+        abierto={abierto}
+        sedeId={sede.sedeId}
+        inventario={inventario}
+        alCerrar={() => {
+          setAbierto(null);
+        }}
+        // La ficha sigue en su sitio y ya muestra el cambio: el foco vuelve a ella y solo se anuncia.
+        alGuardar={(hecho) => {
+          setAbierto(null);
+          setGuardado(hecho);
+        }}
+        alEliminar={(texto) => {
+          setAbierto(null);
+          setEliminado((previo) => ({ clave: (previo?.clave ?? 0) + 1, texto }));
+        }}
+      />
+    </>
+  );
+}
+
+/** «24 habitaciones en 3 pisos. 2 están inactivas.» */
+function resumen({ habitaciones, pisos }: Inventario): string {
+  const inactivas = habitaciones.filter((h) => h.estado === 'inactiva').length;
+  const enPisos =
+    pisos.length === 0 ? '' : ` en ${pisos.length === 1 ? '1 piso' : `${pisos.length} pisos`}`;
+  const aparte =
+    inactivas === 0 ? '' : inactivas === 1 ? ' 1 está inactiva.' : ` ${inactivas} están inactivas.`;
+  return `${textoHabitaciones(habitaciones.length)}${enPisos}.${aparte} Toca una para cambiarla.`;
+}
+
+function Pisos({
+  inventario: { pisos, tipos, habitaciones },
+  alAbrir,
+}: {
+  readonly inventario: Inventario;
+  readonly alAbrir: (que: Abierto) => void;
+}) {
+  const sinPiso = habitaciones.filter((h) => h.pisoId === null);
+  const grupos = [
+    ...pisos.map((piso) => ({
+      piso,
+      suyas: habitaciones.filter((h) => h.pisoId === piso.pisoId),
+    })),
+    ...(sinPiso.length > 0 ? [{ piso: null, suyas: sinPiso }] : []),
+  ];
+  return grupos.map(({ piso, suyas }) => (
+    <SeccionPiso
+      key={piso?.pisoId ?? 'sin-piso'}
+      piso={piso}
+      solo={pisos.length === 0}
+      habitaciones={suyas}
+      tipos={tipos}
+      alAbrir={(habitacion) => {
+        alAbrir({ habitacion });
+      }}
+      alEditarPiso={(p) => {
+        alAbrir({ piso: p, numeros: suyas.map((h) => h.numero) });
+      }}
+    />
+  ));
+}
+
+function DialogoAbierto({
+  abierto,
+  inventario,
+  ...comunes
+}: {
+  readonly abierto: Abierto;
+  readonly inventario: Inventario;
+  readonly sedeId: string;
+  readonly alCerrar: () => void;
+  readonly alGuardar: (hecho: string) => void;
+  readonly alEliminar: (hecho: string) => void;
+}) {
+  if (!abierto) return null;
+  if ('habitacion' in abierto) {
+    return (
+      <DialogoHabitacion {...comunes} habitacion={abierto.habitacion} inventario={inventario} />
+    );
+  }
+  const { piso, numeros } = abierto;
+  const algunas = enLista([...numeros.slice(0, 4), ...(numeros.length > 4 ? ['otras'] : [])]);
+  return <DialogoPiso {...comunes} piso={piso} ocupadoPor={algunas} />;
+}
