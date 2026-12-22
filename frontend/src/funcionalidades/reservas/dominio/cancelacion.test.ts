@@ -15,7 +15,7 @@ const costo = (...motivos: CostoDeCancelar['opciones'][number]['motivo'][]): Cos
 describe('qué se puede hacer con una reserva', () => {
   it('ofrece cada botón solo cuando su motivo se puede hoy', () => {
     expect(accionesDe(['huesped', 'hotel'])).toEqual(['cancelar']);
-    expect(accionesDe(['hotel', 'no-show'])).toEqual(['cancelar', 'no-llego']);
+    expect(accionesDe(['hotel', 'no-show'])).toEqual(['no-llego', 'cancelar']);
     expect(accionesDe(['no-show'])).toEqual(['no-llego']);
     expect(accionesDe([])).toEqual([]);
   });

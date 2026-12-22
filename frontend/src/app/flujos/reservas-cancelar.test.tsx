@@ -45,7 +45,9 @@ describe('Cancelar una reserva (#95)', () => {
     expect(await screen.findByText(/Corresponde cobrar \$\s36\.000/)).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toHaveTextContent(/Es el 20\s% del total \(\$\s180\.000\)/);
     await userEvent.click(
-      screen.getByRole('checkbox', { name: 'Fue un error del hotel: cancelar sin cobro' }),
+      screen.getByRole('checkbox', {
+        name: 'Fue por un error o problema del hotel: cancelar sin cobro',
+      }),
     );
     expect(screen.getByText('No se cobra nada')).toBeInTheDocument();
     await tocar('Cancelar la reserva');
@@ -96,7 +98,7 @@ describe('Cancelar una reserva (#95)', () => {
     vigente = COBRO;
     await tocar('Cancelar la reserva');
     expect(await screen.findByText(/Ahora corresponde cobrar \$\s36\.000/)).toBeInTheDocument();
-    const seguir = screen.getByRole('button', { name: 'Ya se lo dije, seguir' });
+    const seguir = screen.getByRole('button', { name: 'Ya se lo dije: cancelar' });
     await userEvent.click(seguir);
     // Ese toque llegó tan rápido que iba para el botón anterior.
     expect(de(CANCELAR)).toHaveLength(1);
@@ -117,7 +119,9 @@ describe('Cancelar una reserva (#95)', () => {
     await tocar('Volver');
     expect(await screen.findByText('Revisa la reserva 1042')).toBeInTheDocument();
     await tocar('Actualizar la lista');
-    expect(screen.queryByText('Revisa la reserva 1042')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText('Revisa la reserva 1042')).not.toBeInTheDocument();
+    });
     hayRed = true;
     await abrirPregunta();
     await tocar('Cancelar la reserva');

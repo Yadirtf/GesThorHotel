@@ -57,7 +57,7 @@ export function PaginaReservas({
       <Envios sedeId={sedeId} hoy={hoy} alRetomar={alRetomar} />
       {cancelar.porRevisar.map((envio) => (
         <ZonaEnfocada key={`${envio.reserva.reservaId}-${envio.error ?? ''}`}>
-          <AvisoPorRevisar envio={envio} alActualizar={cancelar.actualizar} />
+          <AvisoPorRevisar envio={envio} conPin={conPin} alActualizar={cancelar.actualizar} />
         </ZonaEnfocada>
       ))}
       {hecha ? (
@@ -65,7 +65,7 @@ export function PaginaReservas({
           <AvisoHecha reserva={hecha} />
         </ZonaEnfocada>
       ) : null}
-      <BuscarReserva sedeId={sedeId} conPin={conPin} ficha={ficha}>
+      <BuscarReserva sedeId={sedeId} conPin={conPin} ficha={ficha} alBuscar={cancelar.olvidarHecha}>
         <UltimasReservas sedeId={sedeId} ficha={ficha} enlaceNueva={enlaceNueva} />
       </BuscarReserva>
       {pregunta ? (

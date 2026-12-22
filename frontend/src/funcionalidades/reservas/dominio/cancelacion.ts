@@ -27,10 +27,10 @@ export interface CostoDeCancelar {
 export type Accion = 'cancelar' | 'no-llego';
 
 export function accionesDe(cancelable: readonly Motivo[]): readonly Accion[] {
-  const cancelar = cancelable.some((motivo) => motivo !== 'no-show');
+  // Pasada la entrada, lo normal es que no haya llegado: va primero.
   return [
-    ...(cancelar ? (['cancelar'] as const) : []),
     ...(cancelable.includes('no-show') ? (['no-llego'] as const) : []),
+    ...(cancelable.some((motivo) => motivo !== 'no-show') ? (['cancelar'] as const) : []),
   ];
 }
 

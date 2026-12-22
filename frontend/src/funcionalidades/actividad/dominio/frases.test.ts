@@ -201,7 +201,7 @@ describe('reservas canceladas (#95)', () => {
       'Luis Pérez canceló la reserva 1042',
     );
     expect(frase({ tipo: cancelada, detalle: { referencia, variante: 'por-el-hotel' } })).toBe(
-      'Luis Pérez canceló la reserva 1042 por decisión del hotel, sin cobro',
+      'Luis Pérez canceló la reserva 1042 por un error o problema del hotel, sin cobro',
     );
     expect(frase({ tipo: 'reservas.no-show-marcado', detalle: { referencia } })).toBe(
       'Luis Pérez marcó que no llegó el huésped de la reserva 1042',

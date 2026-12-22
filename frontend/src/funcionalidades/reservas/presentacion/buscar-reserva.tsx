@@ -16,15 +16,21 @@ export function BuscarReserva({
   sedeId,
   conPin,
   ficha,
+  alBuscar,
   children,
 }: {
   readonly sedeId: string;
   readonly conPin: boolean;
   readonly ficha: (reserva: Reserva) => ReactNode;
+  /** Lo que se contaba de otra reserva ya no viene al caso. */
+  readonly alBuscar: () => void;
   /** Lo que se ve si no se está buscando. */
   readonly children: ReactNode;
 }) {
-  const { texto, setTexto, buscado, error, data, isFetching, buscar, dejar } = useBuscar(sedeId);
+  const { texto, setTexto, buscado, error, data, isFetching, buscar, dejar } = useBuscar(
+    sedeId,
+    alBuscar,
+  );
   return (
     <>
       <form noValidate role="search" onSubmit={buscar}>
@@ -64,15 +70,17 @@ export function BuscarReserva({
   );
 }
 
-function useBuscar(sedeId: string) {
+function useBuscar(sedeId: string, alBuscar: () => void) {
   const [texto, setTexto] = useState('');
   const [buscado, setBuscado] = useState<number | null>(null);
   const [error, setError] = useState<string>();
   const { data, isFetching, refetch } = useReservaPorNumero(sedeId, buscado);
-  const buscar = (evento: SyntheticEvent) => {
+  const buscar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const numero = leerNumero(texto);
     setError(numero === null ? 'Escribe el número de la reserva, por ejemplo 1042.' : undefined);
+    if (numero === null) evento.currentTarget.querySelector('input')?.focus();
+    else alBuscar();
     if (numero !== null && numero === buscado) void refetch();
     setBuscado(numero);
   };

@@ -86,7 +86,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'tarifas.temporada-eliminada': temporada('eliminó'),
   'reservas.reserva-creada': reserva('creó'),
   'reservas.reserva-cancelada': (d) =>
-    `${reserva('canceló')(d)}${d.variante === 'por-el-hotel' ? ' por decisión del hotel, sin cobro' : ''}`,
+    `${reserva('canceló')(d)}${d.variante === 'por-el-hotel' ? ' por un error o problema del hotel, sin cobro' : ''}`,
   'reservas.no-show-marcado': ({ referencia }) =>
     `marcó que no llegó el huésped de ${referencia ? `la reserva ${referencia}` : 'una reserva'}`,
   'reservas.politicas-definidas': fijo('cambió las políticas'),

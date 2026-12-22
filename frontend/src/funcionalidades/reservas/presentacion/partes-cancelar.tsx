@@ -11,6 +11,7 @@ import {
   esIncierto,
   sinSalida,
 } from '../dominio/cancelacion';
+import type { Reserva } from '../dominio/reserva';
 import { textoFalloCancelar } from './textos-cancelar';
 import type { TextoAviso } from './textos-precio';
 
@@ -25,16 +26,26 @@ export function Cobro({
   readonly cambio: boolean;
 }) {
   const cobra = !opcion.penalidad.esCero();
+  const esperaRespuesta = opcion.motivo !== 'no-show';
   const aviso = (
     <Aviso
       tono={cobra ? 'advertencia' : 'info'}
       titulo={cambio ? `Ahora ${titulo.charAt(0).toLowerCase()}${titulo.slice(1)}` : titulo}
     >
       {cambio ? (
-        <p>El cobro cambió mientras hablaban. La reserva sigue activa: díselo antes de seguir.</p>
+        <p>
+          {esperaRespuesta
+            ? 'El cobro cambió mientras hablaban. La reserva sigue activa: díselo antes de seguir.'
+            : 'El cobro cambió. La reserva sigue activa: revisa el valor antes de seguir.'}
+        </p>
       ) : null}
       <p>{detalle}</p>
-      {cobra ? <p>Díselo antes de confirmar. Aquí solo queda anotado: no se cobra ahora.</p> : null}
+      {cobra ? (
+        <p>
+          {esperaRespuesta && !cambio ? 'Díselo antes de confirmar. ' : ''}
+          Aquí solo queda anotado: no se cobra ahora.
+        </p>
+      ) : null}
     </Aviso>
   );
   return cambio ? <ZonaEnfocada>{aviso}</ZonaEnfocada> : aviso;
@@ -54,7 +65,7 @@ export function ErrorDelHotel({
   if (!cobra || !opciones.some((o) => o.motivo === 'hotel')) return null;
   return (
     <Casilla
-      etiqueta="Fue un error del hotel: cancelar sin cobro"
+      etiqueta="Fue por un error o problema del hotel: cancelar sin cobro"
       checked={marcado}
       onChange={(e) => {
         alMarcar(e.target.checked);
@@ -95,11 +106,11 @@ export function FalloCosto({
 export function FalloEnvio({
   error,
   accion,
-  numero,
+  reserva: { numero, cancelable },
 }: {
   readonly error: ErrorCancelar;
   readonly accion: Accion;
-  readonly numero: number;
+  readonly reserva: Reserva;
 }) {
   if (esIncierto(error)) {
     const hecha = accion === 'cancelar' ? 'cancelada' : 'marcada';
@@ -113,6 +124,9 @@ export function FalloEnvio({
   return (
     <Aviso tono="advertencia" titulo={titulo}>
       <p>{detalle}</p>
+      {error === 'pide-contrasena' && cancelable.includes('no-show') ? (
+        <p>Si el huésped no llegó, vuelve y usa «No llegó».</p>
+      ) : null}
     </Aviso>
   );
 }

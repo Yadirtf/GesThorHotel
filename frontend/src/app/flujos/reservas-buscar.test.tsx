@@ -34,6 +34,7 @@ describe('Buscar una reserva por su número (#95)', () => {
     expect(
       screen.getByText('Escribe el número de la reserva, por ejemplo 1042.'),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText('Número de reserva')).toHaveFocus();
     expect(de(POR_NUMERO)).toHaveLength(0);
   });
 

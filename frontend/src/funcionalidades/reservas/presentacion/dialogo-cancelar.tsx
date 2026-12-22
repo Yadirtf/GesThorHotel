@@ -73,7 +73,7 @@ export function DialogoCancelar({
       ) : null}
       {fallo ? (
         <ZonaEnfocada key={fallo}>
-          <FalloEnvio error={fallo} accion={accion} numero={reserva.numero} />
+          <FalloEnvio {...{ error: fallo, accion, reserva }} />
         </ZonaEnfocada>
       ) : null}
       {elegida ? <p className="text-texto-suave">{textosDe(accion, reserva).pie}</p> : null}
@@ -120,7 +120,7 @@ function Confirmar({
   }, [cambio]);
   const texto = () => {
     if (enviando) return textos.enviando;
-    if (cambio) return 'Ya se lo dije, seguir';
+    if (cambio && accion === 'cancelar') return 'Ya se lo dije: cancelar';
     return envio?.error && esIncierto(envio.error) ? 'Reintentar' : textos.boton;
   };
   return (

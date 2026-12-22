@@ -42,6 +42,16 @@ export function useCancelar(sedeId: string) {
     setEnvios((previos) => alFallar(previos, reservaId, r.error));
   };
 
+  const actualizar = async () => {
+    setHecha(null);
+    const queryKey = ['reservas'];
+    await consultas.invalidateQueries({ queryKey });
+    const vistas = consultas.getQueryCache().findAll({ queryKey, type: 'active' });
+    // Si no se pudo volver a mirar, la duda sigue: es la única señal de que esa reserva hay que revisarla.
+    if (vistas.some(({ state }) => state.status === 'error')) return;
+    setEnvios((previos) => previos.filter(({ error }) => error === null));
+  };
+
   return {
     pregunta,
     envio: envioDe(envios, abierta),
@@ -60,11 +70,10 @@ export function useCancelar(sedeId: string) {
     enviar: (cancelacion: Cancelacion) => {
       if (pregunta) void enviar(pregunta, cancelacion);
     },
-    actualizar: () => {
+    olvidarHecha: () => {
       setHecha(null);
-      setEnvios((previos) => previos.filter(({ error }) => error === null));
-      void consultas.invalidateQueries({ queryKey: ['reservas'] });
     },
+    actualizar: () => void actualizar(),
   };
 }
 

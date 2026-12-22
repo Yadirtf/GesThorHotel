@@ -49,18 +49,20 @@ export function FichaReserva({
           <p className="font-semibold tabular-nums">
             {cancelacion ? textoPorCobrar(cancelacion) : textoDinero(total)}
           </p>
-          {accionesDe(cancelable).map((accion) => (
-            <Boton
-              key={accion}
-              variante="secundario"
-              aria-label={`${TEXTO_ACCION[accion].boton}${TEXTO_ACCION[accion].de}${numero}, ${nombre}`}
-              onClick={() => {
-                alPedir({ reserva, accion });
-              }}
-            >
-              {TEXTO_ACCION[accion].boton}
-            </Boton>
-          ))}
+          <div className="flex max-w-full flex-wrap justify-end gap-2 *:max-w-full *:whitespace-normal sm:flex-col sm:items-end">
+            {accionesDe(cancelable).map((accion) => (
+              <Boton
+                key={accion}
+                variante="secundario"
+                aria-label={`${TEXTO_ACCION[accion].boton}${TEXTO_ACCION[accion].de}${numero}, ${nombre}`}
+                onClick={() => {
+                  alPedir({ reserva, accion });
+                }}
+              >
+                {TEXTO_ACCION[accion].boton}
+              </Boton>
+            ))}
+          </div>
         </div>
       }
     />

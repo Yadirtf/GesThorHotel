@@ -10,14 +10,22 @@ import { textoFalloCancelar } from './textos-cancelar';
 /** Lo que se mandó y no tiene un sí: sobre la lista, cuando su pregunta ya se cerró. */
 export function AvisoPorRevisar({
   envio: { reserva, error },
+  conPin,
   alActualizar,
 }: {
   readonly envio: EnvioCancelar;
+  readonly conPin: boolean;
   readonly alActualizar: () => void;
 }) {
+  const dondeVerla = conPin
+    ? 'Si ya no aparece, entra con tu contraseña para confirmarlo.'
+    : 'Si no la ves, búscala por su número.';
   const { titulo, detalle } =
     error === null || esIncierto(error)
-      ? { titulo: `Revisa la reserva ${reserva.numero}`, detalle: 'No sabemos si quedó el cambio.' }
+      ? {
+          titulo: `Revisa la reserva ${reserva.numero}`,
+          detalle: `No sabemos si quedó el cambio. Actualiza y mira si dice «Cancelada» o «No llegó». ${dondeVerla}`,
+        }
       : textoFalloCancelar(error, reserva.numero);
   return (
     <Aviso tono="advertencia" titulo={titulo}>

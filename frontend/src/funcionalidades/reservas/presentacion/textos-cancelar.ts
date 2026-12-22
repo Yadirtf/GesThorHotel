@@ -57,11 +57,11 @@ export function textoCobro(
   const titulo = 'No se cobra nada';
   if (motivo === 'hotel') {
     return opciones.some((opcion) => opcion.motivo === 'huesped')
-      ? { titulo, detalle: 'Un error del hotel no se le cobra al huésped.' }
+      ? { titulo, detalle: 'Si es por el hotel, no se le cobra al huésped.' }
       : {
           titulo,
           detalle:
-            'El día de entrada ya pasó: cancélala solo si fue un error del hotel. Si el huésped no llegó, usa «No llegó».',
+            'El día de entrada ya pasó: cancélala solo si fue por un error o problema del hotel. Si el huésped no llegó, usa «No llegó».',
         };
   }
   if (motivo === 'huesped' && limite) {
@@ -92,7 +92,7 @@ export function textoFalloCancelar(error: ErrorCancelar, numero: number): TextoA
     'pide-contrasena': {
       titulo: 'Esto se hace con contraseña',
       detalle:
-        'Cancelar sin cobro por un error del hotel no se puede con PIN. Entra con tu contraseña.',
+        'Cancelar sin cobro por un error o problema del hotel no se puede con PIN. Entra con tu contraseña.',
     },
     'sin-permiso': {
       titulo: 'No tienes permiso para cancelar reservas',
