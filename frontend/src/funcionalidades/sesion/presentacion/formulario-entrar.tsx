@@ -58,14 +58,16 @@ export function FormularioEntrar({
       )}
       <Tarjeta aria-label="Entrar">
         <form ref={formulario} noValidate onSubmit={enviar} className="space-y-5">
-          <CampoIdentificador
-            valorFijo={fijo ? identificadorInicial : null}
-            enfocar={identificadorInicial === ''}
-            enlace={enlazar('identificador')}
-          />
+          {fijo ? null : (
+            <CampoIdentificador
+              enfocar={identificadorInicial === ''}
+              enlace={enlazar('identificador')}
+            />
+          )}
           <CampoContrasena
             etiqueta="Contraseña"
-            autoComplete="current-password"
+            // Tras un PIN, el navegador compartido no debe ofrecer la contraseña guardada: la puerta no serviría.
+            autoComplete={fijo ? 'off' : 'current-password'}
             autoFocus={identificadorInicial !== ''}
             aria-required
             {...enlazar('contrasena')}
@@ -91,27 +93,12 @@ function textoBoton(entrando: boolean, verificando: boolean, fijo: boolean): str
 }
 
 function CampoIdentificador({
-  valorFijo,
   enfocar,
   enlace,
 }: {
-  readonly valorFijo: string | null;
   readonly enfocar: boolean;
   readonly enlace: ReturnType<ReturnType<typeof useFormularioEntrar>['enlazar']>;
 }) {
-  if (valorFijo !== null) {
-    // Oculto, para que el gestor de contraseñas sepa de quién es la que llena.
-    return (
-      <input
-        type="text"
-        name="identificador"
-        autoComplete="username"
-        value={valorFijo}
-        readOnly
-        hidden
-      />
-    );
-  }
   return (
     <Campo
       etiqueta="Correo o usuario"

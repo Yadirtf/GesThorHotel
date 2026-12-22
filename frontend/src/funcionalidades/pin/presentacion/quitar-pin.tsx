@@ -29,6 +29,8 @@ export function QuitarPin({
       alCancelar={alCerrar}
     >
       <AvisoErrorPin
+        key={quitar.submittedAt}
+        enfocado
         error={quitar.data?.ok === false ? quitar.data.error : null}
         titulo="No se quitó tu PIN"
       />

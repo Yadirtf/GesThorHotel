@@ -56,7 +56,16 @@ describe('un PIN nuevo', () => {
     for (const malo of ['48291', '4829150', '48 915', 'abcdef', '４８２９１５', '482915\n']) {
       expect(codigo(leerPinNuevo(malo)), malo).toBe('pin.invalido');
     }
-    for (const obvio of ['000000', '777777', '123456', '012345', '567890', '654321', '098765']) {
+    for (const obvio of [
+      '000000',
+      '777777',
+      '123456',
+      '012345',
+      '567890',
+      '654321',
+      '098765',
+      '121212',
+    ]) {
       expect(codigo(leerPinNuevo(obvio)), obvio).toBe('pin.invalido');
     }
   });
@@ -109,6 +118,7 @@ describe('entrar con PIN', () => {
     a.hasheador.lleno = true;
     await expect(a.con(PIN)).rejects.toBeInstanceOf(ServicioSaturado);
     expect(a.estado.fallos).toBe(0);
+    await expect(a.mio.definir(ctx, '590318', 'no')).rejects.toBeInstanceOf(ServicioSaturado);
   });
 
   it('la lista de personas existe solo con la cookie de un dispositivo compartido', async () => {

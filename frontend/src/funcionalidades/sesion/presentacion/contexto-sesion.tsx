@@ -57,7 +57,7 @@ export interface ValorSesion {
     Resultado<{ readonly tipo: 'abierta'; readonly perfil: Perfil } | PasoPendiente, ErrorSesion>
   >;
   readonly pareceCompartido: () => boolean;
-  readonly personas: () => Promise<DispositivoCompartido | null>;
+  readonly personas: () => Promise<Resultado<DispositivoCompartido | null, ErrorSesion>>;
   /** Cambia de persona con su PIN en un dispositivo compartido (#66). */
   readonly entrarConPin: (
     miembroId: string,

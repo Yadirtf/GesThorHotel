@@ -31,16 +31,17 @@ const abierta = () =>
     tokenAcceso: 't',
     venceEn: new Date(Date.now() + 600_000).toISOString(),
   });
+const lista: Manejadores[string] = () =>
+  exito({
+    compartido: {
+      dispositivo: 'Recepción',
+      sede: 'Centro',
+      personas: [{ miembroId: LUIS, nombre: 'Luis Pérez' }],
+    },
+  });
 const TURNO: Manejadores = {
   ...SIN_SESION,
-  [PERSONAS]: () =>
-    exito({
-      compartido: {
-        dispositivo: 'Recepción',
-        sede: 'Centro',
-        personas: [{ miembroId: LUIS, nombre: 'Luis Pérez' }],
-      },
-    }),
+  [PERSONAS]: lista,
   [YO]: () => exito(LUIS_CON_PIN),
   'GET /api/v1/mi-acceso': () => exito(accesoRecepcion),
 };
@@ -97,9 +98,32 @@ describe('Entrar con PIN en un dispositivo compartido (#66)', () => {
     expect(de(PERSONAS)).toHaveLength(0);
   });
 
-  it('si no se sabe quiénes son, queda la contraseña', async () => {
-    enCompartido('/entrar', { ...TURNO, [PERSONAS]: () => error(500) });
-    expect(await screen.findByRole('textbox', { name: /Correo o usuario/ })).toBeInTheDocument();
+  it('sin internet lo dice y deja reintentar; la contraseña sigue a la mano y nada cambia solo', async () => {
+    let falla = true;
+    const { de } = enCompartido('/entrar', {
+      ...TURNO,
+      [PERSONAS]: (...a) => (falla ? error(500) : lista(...a)),
+    });
+    const usuario = userEvent.setup();
+    expect(await screen.findByText('No pudimos cargar la lista del turno')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Entrar con contraseña' }));
+    await usuario.type(screen.getByRole('textbox', { name: /Correo o usuario/ }), 'luis');
+    window.dispatchEvent(new Event('focus'));
+    expect(screen.getByRole('textbox', { name: /Correo o usuario/ })).toHaveValue('luis');
+    expect(de(PERSONAS)).toHaveLength(1);
+    await usuario.click(screen.getByRole('button', { name: 'Entrar con PIN' }));
+    falla = false;
+    await usuario.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByRole('button', { name: 'Luis Pérez' })).toBeInTheDocument();
+  });
+
+  it('si nadie tiene PIN aún, cuenta cómo crearlo en lugar de ofrecer registrar un hotel', async () => {
+    enCompartido('/entrar', {
+      ...TURNO,
+      [PERSONAS]: () =>
+        exito({ compartido: { dispositivo: 'Recepción', sede: 'Centro', personas: [] } }),
+    });
+    expect(await screen.findByText(/crea tu PIN en Tu cuenta/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Entrar con PIN' })).toBeNull();
   });
 });
@@ -134,6 +158,24 @@ describe('Lo que pide contraseña tras entrar con PIN (#66)', () => {
       identificador: 'luis.centro',
       contrasena: 'una frase segura',
       empresaId: 'e1',
+    });
+  });
+
+  it('si ahora su rol entra con código, lo dice antes de cerrar la sesión', async () => {
+    const { de, enrutador } = renderizarApp('/cuenta', {
+      ...TURNO,
+      ...CON_SESION,
+      [YO]: () => exito(LUIS_CON_PIN),
+      'POST /api/v1/sesion': () => exito({ estado: 'segundo-factor', desafio: 'D'.repeat(43) }),
+      'POST /api/v1/sesion/cerrar': () => exito(undefined),
+    });
+    const usuario = userEvent.setup();
+    await usuario.type(await screen.findByLabelText(/^Contraseña/), 'una frase segura{Enter}');
+    expect(await screen.findByText(/entra con un código de tu celular/)).toBeInTheDocument();
+    expect(de('POST /api/v1/sesion/cerrar')).toHaveLength(0);
+    await usuario.click(screen.getByRole('button', { name: 'Entrar de nuevo' }));
+    await waitFor(() => {
+      expect(enrutador.state.location.pathname).toBe('/entrar');
     });
   });
 });

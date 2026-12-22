@@ -46,7 +46,8 @@ export function avisoEntrada(error: ErrorSesion, contexto: ContextoCodigo = 'app
     case 'pin-incorrecto':
       return {
         titulo: 'El PIN no coincide',
-        detalle: 'Escríbelo de nuevo. Al quinto intento te pediremos la contraseña.',
+        detalle:
+          'Escríbelo de nuevo. Si lo olvidaste, entra con tu contraseña y cámbialo en Tu cuenta.',
       };
     case 'pide-contrasena':
       return { titulo: 'Entra con tu contraseña', detalle: error.mensaje };

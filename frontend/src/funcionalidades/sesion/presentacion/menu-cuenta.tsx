@@ -52,10 +52,17 @@ export function MenuCuenta({
  * No se pudo cerrar la sesión en el servidor: en un equipo compartido, creer que se salió sin haberlo hecho deja
  * la cuenta abierta al siguiente.
  */
-export function AvisoSalida({ salida }: { readonly salida: Salida }) {
+export function AvisoSalida({
+  salida,
+  boton = salida.boton,
+}: {
+  readonly salida: Salida;
+  /** Cómo se llama el botón que hay que volver a tocar. */
+  readonly boton?: string;
+}) {
   return salida.fallo ? (
     <Aviso tono="peligro" titulo="No pudimos cerrar tu sesión">
-      <p>Revisa tu internet y vuelve a tocar «{salida.boton}».</p>
+      <p>Revisa tu internet y vuelve a tocar «{boton}».</p>
     </Aviso>
   ) : null;
 }

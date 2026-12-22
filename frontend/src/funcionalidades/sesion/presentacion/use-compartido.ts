@@ -11,6 +11,16 @@ export function useCompartido() {
     enabled: pareceCompartido(),
     // Alguien pudo crear su PIN hace un momento: la lista se pide cada vez que se llega.
     gcTime: 0,
+    // Sola no se repite: cambiaría la pantalla mientras alguien escribe.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
-  return { compartido: consulta.data ?? null, cargando: consulta.isLoading };
+  const { data } = consulta;
+  return {
+    compartido: data?.ok ? data.valor : null,
+    cargando: consulta.isLoading,
+    fallo: data?.ok === false && !consulta.isFetching,
+    reintentando: consulta.isRefetching,
+    reintentar: () => void consulta.refetch(),
+  };
 }

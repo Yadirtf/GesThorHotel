@@ -67,7 +67,7 @@ export function PasoPin({
         </Boton>
         {pideContrasena ? null : (
           <Boton variante="fantasma" onClick={alUsarContrasena}>
-            Entrar con contraseña
+            Olvidé mi PIN
           </Boton>
         )}
       </div>

@@ -21,8 +21,8 @@ export function usePasoPin(miembroId: string, alEntrar: (perfil: Perfil) => void
         alEntrar(r.valor);
         return;
       }
-      // Sin conexión se conserva, para reintentar con «Entrar»; en lo demás ya no sirve.
-      if (r.error.tipo !== 'sin-conexion' && r.error.tipo !== 'saturado') setPin('');
+      // Si no fue el PIN lo que falló, se conserva para reintentar con «Entrar».
+      if (r.error.tipo === 'pin-incorrecto' || r.error.tipo === 'pide-contrasena') setPin('');
       setIntento(false);
     },
   });

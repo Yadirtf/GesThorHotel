@@ -141,11 +141,17 @@ Precisiones al implementarlo (2026-12-16):
   para que no quede abierta para la siguiente persona.
 - PIN de 6 cifras por persona y hotel, con hash Argon2id. Lo que lo protege es el bloqueo y el dispositivo
   inscrito, no el hash. Cada persona lo crea en «Tu cuenta» con su contraseña; nadie lo asigna ni lo ve.
-  Se rechazan las seis cifras repetidas o seguidas.
+  Se rechazan los que se prueban primero: seguidas, repetidas, parejas o bloques de tres (`esPinObvio`).
 - Dueños, administradores y quien tenga conectada la app de códigos no usan PIN: siempre dan el segundo factor.
 - Cinco fallos en 24 horas bloquean el PIN de esa persona en ese dispositivo; veinte, el PIN de todos en ese
-  dispositivo. El intento se cuenta antes de comparar, para que una ráfaga no pase del tope, y un acierto
-  devuelve solo el suyo. La persona se desbloquea entrando ahí con su contraseña o creando un PIN nuevo.
+  dispositivo. El intento se cuenta antes de comparar, para que una ráfaga no pase del tope, y con el cupo de
+  Argon2 ya tomado, para que un 503 no gaste ninguno; un acierto devuelve solo el suyo. Los dos bloqueos quedan
+  en la actividad. La persona se desbloquea entrando ahí con su contraseña o creando un PIN nuevo.
+- Quien sube a administrador deja de entrar con PIN en el acto, también con la sesión abierta. Si vuelve a su rol sin
+  haber conectado la app, su mismo PIN sirve otra vez: es suyo y lo creó con su contraseña. Dejar el hotel o
+  conectar la app sí lo borran.
+- Riesgo aceptado: volver a marcar el dispositivo empieza sus topes de cero. Solo puede el dueño o el
+  administrador, y queda en la actividad.
 - Crear un PIN tiene su propio freno de contraseñas equivocadas: quien encuentra una sesión abierta no la
   puede usar para adivinar la contraseña. Cambiarlo, quitarlo o dejar el hotel cierra las sesiones con PIN.
 - El token con `amr=pin` se rechaza por defecto con 403 `cuenta.requiere_contrasena`: solo pasa por las rutas

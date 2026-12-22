@@ -43,18 +43,29 @@ export function DialogoPin({ cambia, alCerrar, alGuardar }: PropiedadesDialogoPi
         onSubmit={enviar}
         className="space-y-4 [&_input[inputmode]]:font-mono [&_input[inputmode]]:tracking-widest"
       >
-        <AvisoErrorPin error={error} titulo="No se guardó tu PIN" />
-        {(['pin', 'repetido'] as const).map((campo) => (
-          <Campo
-            key={campo}
-            etiqueta={campo === 'pin' ? 'PIN nuevo' : 'Repite el PIN'}
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            aria-required
-            {...enlazar(campo)}
-          />
-        ))}
+        <AvisoErrorPin
+          key={guardar.submittedAt}
+          enfocado
+          error={error}
+          titulo="No se guardó tu PIN"
+        />
+        <CampoContrasena
+          etiqueta="PIN nuevo"
+          secreto="PIN"
+          inputMode="numeric"
+          // Así el navegador no ofrece guardarlo como contraseña.
+          autoComplete="one-time-code"
+          aria-required
+          {...enlazar('pin')}
+        />
+        <Campo
+          etiqueta="Repite el PIN"
+          type="password"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          aria-required
+          {...enlazar('repetido')}
+        />
         <CampoContrasena
           etiqueta="Tu contraseña"
           autoComplete="current-password"

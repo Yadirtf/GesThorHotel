@@ -120,6 +120,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'identidad.dispositivo-inscrito': nombrado('dispositivoId'),
   'identidad.dispositivo-revocado': nombrado('dispositivoId'),
   'identidad.pin-bloqueado': nombrado('dispositivoId'),
+  'identidad.pin-agotado': nombrado('dispositivoId'),
 };
 
 /** Lo que se puede contar de un hecho con los nombres de hoy. */

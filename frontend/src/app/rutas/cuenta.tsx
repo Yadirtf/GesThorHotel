@@ -6,6 +6,7 @@ import { SeccionPin } from '@/funcionalidades/pin';
 import { ConContrasena, useSesion } from '@/funcionalidades/sesion';
 import { PaginaCuenta } from '@/funcionalidades/verificacion';
 
+import { VolverAInicio } from '../componentes/volver-a-inicio';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 
 const AVISO_SALIR =
@@ -20,7 +21,7 @@ function RutaCuenta() {
   return (
     <Pagina ancho="angosta">
       {sesion.estado === 'activa' ? (
-        <ConContrasena>
+        <ConContrasena volver={<VolverAInicio />}>
           <PaginaCuenta alPendiente={setPendiente}>
             <SeccionPin />
           </PaginaCuenta>

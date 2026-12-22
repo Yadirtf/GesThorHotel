@@ -25,8 +25,8 @@ export interface CasosSesion {
   ) => Promise<Resultado<ResultadoEntrada, ErrorSesion>>;
   /** Si alguna vez hubo aquí una sesión de dispositivo compartido: solo entonces vale la pena preguntar por las personas. */
   readonly pareceCompartido: () => boolean;
-  /** Quiénes entran con PIN; null si no es compartido o no se pudo saber: queda la contraseña, que siempre sirve. */
-  readonly personas: () => Promise<DispositivoCompartido | null>;
+  /** Quiénes entran con PIN; null si no es compartido. */
+  readonly personas: () => Promise<Resultado<DispositivoCompartido | null, ErrorSesion>>;
   /** Cambia de persona en un dispositivo compartido (#66). */
   readonly entrarConPin: (
     miembroId: string,
@@ -78,27 +78,30 @@ export function crearCasosSesion(
     return perfil.ok ? exito({ ...abierta.valor, perfil: perfil.valor }) : fallo(perfil.error);
   };
 
+  /** Alguien acaba de entrar: las demás pestañas sueltan lo de quien estaba antes, que la API ya cerró. */
+  const abrir: typeof conPerfil = (abierta) => {
+    if (abierta.ok) pestanas.avisarCierre();
+    return conPerfil(abierta);
+  };
+
   return {
     async entrar(credenciales) {
       const paso = await servicio.entrar(credenciales);
       if (!paso.ok) return paso;
       if (paso.valor.tipo !== 'abierta') return exito(paso.valor);
-      const sesion = await conPerfil(exito({ venceEn: paso.valor.venceEn }));
+      const sesion = await abrir(exito({ venceEn: paso.valor.venceEn }));
       return sesion.ok ? exito({ tipo: 'abierta', sesion: sesion.valor }) : sesion;
     },
     pareceCompartido: () => pestanas.ultimoUso() !== null,
-    personas: async () => {
-      const r = await servicio.personas();
-      return r.ok ? r.valor : null;
-    },
+    personas: () => servicio.personas(),
     entrarConPin: async (miembroId, pin) => {
       const vence = await servicio.entrarConPin(miembroId, pin);
-      return conPerfil(vence.ok ? exito({ venceEn: vence.valor }) : vence);
+      return abrir(vence.ok ? exito({ venceEn: vence.valor }) : vence);
     },
     verificarCodigo: async (desafio, codigo) =>
-      conPerfil(await servicio.verificarCodigo(desafio, codigo)),
+      abrir(await servicio.verificarCodigo(desafio, codigo)),
     activarSegundoFactor: async (desafio, codigo) =>
-      conPerfil(await servicio.activarSegundoFactor(desafio, codigo)),
+      abrir(await servicio.activarSegundoFactor(desafio, codigo)),
     recuperar: async () => {
       if (pestanas.cierrePendiente()) {
         await cerrar();
@@ -118,9 +121,7 @@ export function crearCasosSesion(
     },
     perfil: () => servicio.perfil(),
     abandonar,
-    olvidar: () => {
-      servicio.olvidar();
-    },
+    olvidar: servicio.olvidar,
   };
 }
 

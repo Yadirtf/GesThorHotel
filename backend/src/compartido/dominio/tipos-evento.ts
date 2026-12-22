@@ -59,6 +59,7 @@ export const GRUPO_DE_EVENTO = {
   'identidad.pin-definido': 'equipo',
   'identidad.pin-quitado': 'equipo',
   'identidad.pin-bloqueado': 'equipo',
+  'identidad.pin-agotado': 'equipo',
 } as const satisfies Readonly<Record<string, GrupoEvento>>;
 
 export type TipoEvento = keyof typeof GRUPO_DE_EVENTO;

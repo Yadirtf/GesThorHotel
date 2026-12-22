@@ -1,5 +1,4 @@
 import { type Resultado, exito, fallo } from '@gesthor/dominio';
-import { ServicioSaturado } from '../../../compartido/aplicacion/concurrencia/servicio-saturado';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { type ErrorPin, erroresPin } from './errores-pin';
 import type { SesionIniciada } from './iniciar-sesion';
@@ -7,7 +6,7 @@ import type { FirmadorTokens } from './puertos/firmador';
 import type { Hasheador } from './puertos/hasheador';
 import type { PersonasDelDispositivo, RepositorioPines } from './puertos/pines';
 import type { GeneradorSecretos } from './puertos/secretos';
-import { SEGUNDOS_REINTENTO, segundosHasta } from './verificar-credencial';
+import { segundosHasta } from './verificar-credencial';
 
 export interface SolicitudPin {
   /** Cookie del dispositivo compartido: sin ella no hay PIN que valga. */
@@ -41,28 +40,32 @@ export class EntrarConPin {
   }
 
   async ejecutar(s: SolicitudPin): Promise<Resultado<SesionIniciada, ErrorPin>> {
-    const { firmador, pines, hasheador } = this.d;
+    const { firmador, pines } = this.d;
     if (firmador === null) return fallo(erroresPin.noConfigurado());
     if (s.dispositivo === null) return fallo(erroresPin.sinDispositivo());
-    // Sin cupo de Argon2, 503 antes de contar: una ola de intentos no le gasta a nadie sus cinco.
-    if (hasheador.saturado()) throw new ServicioSaturado(SEGUNDOS_REINTENTO);
-    const intento = await pines.contarIntento(s.dispositivo, s.miembroId);
+    // Con una cookie que no sirve no se toma cupo: nadie de fuera frena a quien entra.
+    if ((await pines.personas(s.dispositivo)) === null) return fallo(erroresPin.sinDispositivo());
+    const intento = await this.comprobar(s.dispositivo, s);
     if (intento.estado === 'sin-dispositivo') return fallo(erroresPin.sinDispositivo());
     if (intento.estado === 'pide-contrasena') return fallo(erroresPin.bloqueado());
     if (intento.estado === 'dispositivo-bloqueado') {
       const segundos = segundosHasta(intento.hasta, this.d.reloj.ahora());
       return fallo(erroresPin.dispositivoBloqueado(segundos));
     }
-    const { hash } = intento;
-    if (hash === null) {
-      await hasheador.compararSinCuenta(s.pin);
-      return fallo(erroresPin.incorrecto());
-    }
-    if (!(await hasheador.verificar(hash, s.pin))) {
+    if (intento.hash === null || !intento.coincide) {
       const bloqueado = await pines.registrarFallo(s.dispositivo, s.miembroId);
       return fallo(bloqueado ? erroresPin.bloqueado() : erroresPin.incorrecto());
     }
-    return this.abrir(firmador, s, s.dispositivo, hash);
+    return this.abrir(firmador, s, s.dispositivo, intento.hash);
+  }
+
+  /** Cuenta y compara con el cupo de Argon2 ya tomado: sin él es un 503 que no le gasta un intento a nadie. */
+  private comprobar(dispositivo: string, { miembroId, pin }: SolicitudPin) {
+    return this.d.hasheador.conCupo(async (comparar) => {
+      const intento = await this.d.pines.contarIntento(dispositivo, miembroId);
+      if (intento.estado !== 'admitido') return intento;
+      return { ...intento, coincide: await comparar(intento.hash, pin) };
+    });
   }
 
   private async abrir(

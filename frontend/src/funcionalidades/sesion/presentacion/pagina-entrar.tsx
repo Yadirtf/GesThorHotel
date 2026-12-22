@@ -7,7 +7,7 @@ import type { Perfil } from '../dominio/sesion';
 import { EtapasCodigo } from './etapas-codigo';
 import { FormularioEntrar } from './formulario-entrar';
 import { useEnfocarTitulo } from './use-enfocar-titulo';
-import { PasoPersonas } from './paso-personas';
+import { CREAR_PIN, PasoPersonas } from './paso-personas';
 import { PasoPin } from './paso-pin';
 import { useCompartido } from './use-compartido';
 import { useEtapasEntrar } from './use-etapas-entrar';
@@ -30,11 +30,11 @@ export function PaginaEntrar({
   alEntrar,
   pie,
 }: PropiedadesPaginaEntrar) {
-  const { compartido, cargando } = useCompartido();
+  const { compartido, cargando, fallo, reintentar, reintentando } = useCompartido();
   // Quien llega con su correo ya escrito (del registro o de una invitación) aún no tiene PIN.
   const etapas = useEtapasEntrar(alEntrar, identificadorInicial === '');
   const { volver, pedirCodigo } = etapas;
-  const hayPersonas = cargando || (compartido?.personas.length ?? 0) > 0;
+  const hayPersonas = cargando || fallo || reintentando || (compartido?.personas.length ?? 0) > 0;
   const etapa =
     etapas.etapa.tipo === 'personas' && !hayPersonas
       ? ({ tipo: 'contrasena', cuenta: '' } as const)
@@ -45,6 +45,8 @@ export function PaginaEntrar({
       {etapa.tipo === 'personas' ? (
         <PasoPersonas
           compartido={compartido}
+          fallo={fallo}
+          alReintentar={reintentar}
           alElegir={etapas.pedirPin}
           alUsarContrasena={volver}
         />
@@ -67,6 +69,10 @@ export function PaginaEntrar({
               <Boton variante="fantasma" className="w-full" onClick={etapas.elegirPersona}>
                 Entrar con PIN
               </Boton>
+            ) : compartido ? (
+              <p className="text-center text-texto-suave">
+                Aquí también se entra con PIN. {CREAR_PIN}
+              </p>
             ) : (
               pie
             )

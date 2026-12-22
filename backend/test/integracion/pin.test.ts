@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GestionarDispositivos } from '../../src/modulos/identidad/aplicacion/gestionar-dispositivos';
 import { apoyoPin, PIN } from './apoyo-pin';
@@ -99,10 +100,17 @@ describe('entrar con PIN', () => {
     const { id, token } = await compartido('Agotado');
     const p = await recepcionista();
     await sql(
-      'UPDATE plataforma.dispositivos SET fallos = 20, fallos_desde = now() WHERE id = $1',
+      'UPDATE plataforma.dispositivos SET fallos = 18, fallos_desde = now() WHERE id = $1',
       [id],
     );
+    // Personas inventadas también lo agotan, y el aviso sale una sola vez.
+    const nadie = { miembroId: randomUUID() };
+    for (let i = 0; i < 2; i += 1)
+      expect(codigo(await conPin(token, nadie))).toBe('pin.incorrecto');
     expect(codigo(await conPin(token, p))).toBe('pin.dispositivo_bloqueado');
+    expect(await eventos('identidad.pin-agotado', id)).toEqual([
+      { carga: { dispositivoId: id, sedeId: hotel.sedeId, nombre: 'Agotado' } },
+    ]);
     await sql(
       `UPDATE plataforma.dispositivos SET fallos_desde = now() - interval '25 hours' WHERE id = $1`,
       [id],

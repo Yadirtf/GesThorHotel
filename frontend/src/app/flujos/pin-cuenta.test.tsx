@@ -37,7 +37,9 @@ describe('Tu PIN en Tu cuenta (#66)', () => {
       dialogo.getByLabelText(n),
     ) as [HTMLElement, HTMLElement, HTMLElement];
     const guardar = dialogo.getByRole('button', { name: 'Guardar PIN' });
-    expect(nuevo).toHaveFocus();
+    await waitFor(() => {
+      expect(nuevo).toHaveFocus();
+    });
     await usuario.type(nuevo, '123456');
     await usuario.type(repetido, '123456');
     await usuario.type(contrasena, 'otra');
@@ -46,11 +48,14 @@ describe('Tu PIN en Tu cuenta (#66)', () => {
     expect(de('PUT /api/v1/cuenta/pin')).toHaveLength(0);
     await usuario.clear(nuevo);
     await usuario.type(nuevo, '482915');
+    expect(dialogo.queryByText(/Es muy fácil de adivinar/)).toBeNull();
     await usuario.clear(repetido);
     await usuario.type(repetido, '482915');
     await usuario.click(guardar);
     expect(await dialogo.findByText('La contraseña no coincide')).toBeInTheDocument();
-    expect(contrasena).toHaveFocus();
+    await waitFor(() => {
+      expect(contrasena).toHaveFocus();
+    });
     await usuario.clear(contrasena);
     await usuario.type(contrasena, 'una frase segura');
     await usuario.click(guardar);

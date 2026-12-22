@@ -5,6 +5,7 @@ import { Pagina } from '@/compartido/ui/pagina';
 import { ConAcceso, type AccesoListo } from '@/funcionalidades/acceso';
 import { ConContrasena } from '@/funcionalidades/sesion';
 
+import { VolverAInicio } from '../componentes/volver-a-inicio';
 import { entradasRegistradas } from '../menu/entradas-registradas';
 import { entradaDe, PuertaModulo } from './puerta-modulo';
 import type { Destino } from './volver';
@@ -31,7 +32,10 @@ export function PantallaTrabajo({
 }: PropiedadesPantallaTrabajo) {
   return (
     <Pagina ancho={ancho}>
-      <ConContrasena exigir={entradaDe(entradasRegistradas, volver)?.conPin !== true}>
+      <ConContrasena
+        volver={<VolverAInicio />}
+        exigir={entradaDe(entradasRegistradas, volver)?.conPin !== true}
+      >
         <ConAcceso
           sinSesion={<Navigate to="/entrar" replace />}
           elegirSede={<Navigate to="/sede" search={{ volver }} replace />}

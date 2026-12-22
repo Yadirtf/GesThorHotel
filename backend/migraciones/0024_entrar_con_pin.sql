@@ -3,15 +3,20 @@
 -- gesthor_sesion. Compatible con la API anterior: solo agrega.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
--- Primero sesiones, como la API: abrir o cerrar una toca sesiones y después lo demás (véase 0022).
-LOCK TABLE plataforma.sesiones IN ACCESS EXCLUSIVE MODE;
+-- En el orden de la API en marcha (aceptar una invitación, dar de baja, activar la app, revocar un dispositivo), o se
+-- bloquean entre sí. Sesiones no se altera: tomarla aquí es justo lo que chocaría.
+LOCK TABLE plataforma.cuentas, plataforma.pertenencias, plataforma.segundos_factores IN SHARE ROW EXCLUSIVE MODE;
+--> statement-breakpoint
+LOCK TABLE plataforma.dispositivos IN ACCESS EXCLUSIVE MODE;
 --> statement-breakpoint
 GRANT gesthor_identidad TO CURRENT_USER;
 --> statement-breakpoint
 -- Fallos de PIN en el dispositivo, de cualquier persona, en su ventana de 24 horas.
 ALTER TABLE plataforma.dispositivos
   ADD COLUMN IF NOT EXISTS fallos smallint NOT NULL DEFAULT 0 CHECK (fallos BETWEEN 0 AND 20),
-  ADD COLUMN IF NOT EXISTS fallos_desde timestamptz NOT NULL DEFAULT now();
+  ADD COLUMN IF NOT EXISTS fallos_desde timestamptz NOT NULL DEFAULT now(),
+  -- Cuándo se avisó que se agotaron: una vez por ventana.
+  ADD COLUMN IF NOT EXISTS agotado_en timestamptz;
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS plataforma.pines (
   cuenta_id uuid NOT NULL,
@@ -145,7 +150,8 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- El PIN no era (el intento ya se contó). true si con este quedó bloqueado; el evento sale una sola vez.
+-- El PIN no era (el intento ya se contó). true si con este la persona quedó bloqueada. Cada bloqueo, el de la persona y
+-- el del dispositivo, deja un solo evento; el del dispositivo no es de nadie: va a nombre del propio dispositivo.
 CREATE OR REPLACE FUNCTION plataforma.registrar_fallo_pin(p_token bytea, p_miembro uuid) RETURNS boolean
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
   AS $$
@@ -155,6 +161,12 @@ DECLARE
 BEGIN
   SELECT * INTO d FROM plataforma.dispositivos x WHERE x.hash_token = p_token FOR UPDATE;
   IF NOT FOUND OR p_miembro IS NULL THEN RETURN false; END IF;
+  IF d.fallos >= 20 AND (d.agotado_en IS NULL OR d.agotado_en < d.fallos_desde) THEN
+    UPDATE plataforma.dispositivos x SET agotado_en = now() WHERE x.id = d.id;
+    PERFORM set_config('app.empresa_id', d.empresa_id::text, true), set_config('app.usuario_id', d.id::text, true);
+    PERFORM plataforma.evento_dispositivo('identidad.pin-agotado', d.id, d.sede_id, d.nombre);
+    PERFORM set_config('app.empresa_id', '', true), set_config('app.usuario_id', '', true);
+  END IF;
   SELECT p.cuenta INTO v_cuenta FROM plataforma.personas_con_pin(d.empresa_id, d.sede_id, p_miembro) p;
   UPDATE plataforma.frenos_pin f SET bloqueado_en = now()
    WHERE f.dispositivo_id = d.id AND f.cuenta_id = v_cuenta AND f.fallos >= 5 AND f.bloqueado_en IS NULL;
@@ -264,12 +276,12 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
--- Quien conecta la app de códigos deja de tener PIN: si luego se la restablecen o baja de rol, no revive uno viejo.
+-- Quien conecta la app de códigos deja de tener PIN, y al restablecérsela tampoco revive uno que creara a la vez.
 CREATE OR REPLACE FUNCTION plataforma.borrar_pin_con_codigo() RETURNS trigger
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
   AS $$
 BEGIN
-  DELETE FROM plataforma.pines WHERE cuenta_id = NEW.cuenta_id;
+  DELETE FROM plataforma.pines WHERE cuenta_id = coalesce(NEW.cuenta_id, OLD.cuenta_id);
   RETURN NULL;
 END
 $$;
@@ -295,7 +307,7 @@ GRANT EXECUTE ON FUNCTION plataforma.personas_del_dispositivo(bytea), plataforma
 --> statement-breakpoint
 DROP TRIGGER IF EXISTS borrar_pin_con_codigo ON plataforma.segundos_factores;
 --> statement-breakpoint
-CREATE TRIGGER borrar_pin_con_codigo AFTER INSERT ON plataforma.segundos_factores
+CREATE TRIGGER borrar_pin_con_codigo AFTER INSERT OR DELETE ON plataforma.segundos_factores
   FOR EACH ROW EXECUTE FUNCTION plataforma.borrar_pin_con_codigo();
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA plataforma FROM gesthor_identidad;

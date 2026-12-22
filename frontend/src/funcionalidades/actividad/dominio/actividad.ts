@@ -61,6 +61,7 @@ export const TIPOS = [
   'identidad.pin-definido',
   'identidad.pin-quitado',
   'identidad.pin-bloqueado',
+  'identidad.pin-agotado',
   'otro',
 ] as const;
 export type Tipo = (typeof TIPOS)[number];

@@ -107,6 +107,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'identidad.pin-quitado': fijo('quitó su PIN'),
   'identidad.pin-bloqueado': ({ referencia }) =>
     `falló cinco veces su PIN${referencia ? ` en «${referencia}»` : ''} y deberá usar su contraseña`,
+  'identidad.pin-agotado': fijo('agotó los intentos de PIN de un dispositivo compartido'),
   otro: fijo('hizo un cambio'),
 };
 
@@ -115,6 +116,9 @@ function sinAutor({ tipo, detalle }: Movimiento): string | null {
   const { referencia, variante } = detalle;
   if (tipo === 'empresas.invitacion-anulada' && variante === 'vencida') {
     return `La invitación de ${referencia ?? 'alguien'} venció y se retiró`;
+  }
+  if (tipo === 'identidad.pin-agotado') {
+    return `Hubo muchos PIN equivocados${referencia ? ` en «${referencia}»` : ''}: por un día solo acepta contraseña`;
   }
   const estado = {
     'suscripciones.modulo-encendido': 'encendió',

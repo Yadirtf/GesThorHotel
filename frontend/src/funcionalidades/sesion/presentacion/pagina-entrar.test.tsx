@@ -34,7 +34,7 @@ function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
       .fn<CasosSesion['entrar']>()
       .mockResolvedValue(exito({ tipo: 'abierta', sesion: { perfil: PERFIL, venceEn: VENCE } })),
     pareceCompartido: () => false,
-    personas: vi.fn<CasosSesion['personas']>().mockResolvedValue(null),
+    personas: vi.fn<CasosSesion['personas']>().mockResolvedValue(exito(null)),
     entrarConPin: vi.fn<CasosSesion['entrarConPin']>(),
     verificarCodigo: vi.fn<CasosSesion['verificarCodigo']>(),
     activarSegundoFactor: vi.fn<CasosSesion['activarSegundoFactor']>(),

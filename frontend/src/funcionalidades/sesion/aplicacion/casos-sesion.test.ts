@@ -76,6 +76,15 @@ describe('crearCasosSesion', () => {
     );
   });
 
+  it('al entrar avisa a las demás pestañas; al recuperar la sesión, no (#66)', async () => {
+    const avisos = pestanas();
+    const casos = crearCasosSesion(servicio(), avisos);
+    await casos.recuperar();
+    expect(avisos.avisarCierre).not.toHaveBeenCalled();
+    await casos.entrarConPin('m1', '482915');
+    expect(avisos.avisarCierre).toHaveBeenCalledOnce();
+  });
+
   it('si no entra, no pide el perfil', async () => {
     const s = servicio({ entrar: vi.fn().mockResolvedValue(fallo({ tipo: 'credenciales' })) });
     const casos = crearCasosSesion(s, pestanas(), sinEspera);

@@ -20,7 +20,10 @@ export interface ErrorPin extends ErrorDominio<CodigoErrorPin> {
 export const erroresPin = {
   incorrecto: (): ErrorPin => errorDominio('pin.incorrecto', 'El PIN no coincide'),
   bloqueado: (): ErrorPin =>
-    errorDominio('pin.bloqueado', 'Fueron varios intentos. Entra con tu contraseña'),
+    errorDominio(
+      'pin.bloqueado',
+      'Fueron varios intentos. Entra con tu contraseña y tu PIN volverá a servir. Si lo olvidaste, cámbialo en Tu cuenta',
+    ),
   dispositivoBloqueado: (segundos: number): ErrorPin => ({
     ...errorDominio(
       'pin.dispositivo_bloqueado',

@@ -40,13 +40,14 @@ const MAXIMO_ATAJOS = 4;
 
 export interface AtajoVisible extends AtajoMenu {
   readonly icono: EntradaMenu['icono'];
+  readonly pideContrasena: boolean;
 }
 
 /** Las tareas más usadas de lo que se ve en el menú. Con el módulo apagado no hay nada que hacer, solo consultar. */
 export function atajosDe(menu: readonly EntradaVisible[]): readonly AtajoVisible[] {
   return menu
-    .flatMap(({ atajo, icono, soloLectura }) =>
-      atajo && !soloLectura ? [{ ...atajo, icono }] : [],
+    .flatMap(({ atajo, icono, soloLectura, pideContrasena }) =>
+      atajo && !soloLectura ? [{ ...atajo, icono, pideContrasena }] : [],
     )
     .slice(0, MAXIMO_ATAJOS);
 }

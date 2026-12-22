@@ -9137,6 +9137,7 @@
                     "identidad.pin-definido",
                     "identidad.pin-quitado",
                     "identidad.pin-bloqueado",
+                    "identidad.pin-agotado",
                     "otro"
                   ]
                 },
