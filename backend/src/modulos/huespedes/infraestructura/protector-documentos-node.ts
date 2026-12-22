@@ -1,10 +1,10 @@
+import type { Documento, TipoDocumento } from '@gesthor/dominio';
 import { createHmac } from 'node:crypto';
 import {
   AesGcmConLlaves,
   derivarLlave,
 } from '../../../compartido/infraestructura/cifrado/aes-gcm-con-llaves';
 import type { ProtectorDocumentos, Titular } from '../aplicacion/puertos/protector-documentos';
-import type { Documento, TipoDocumento } from '../dominio/documento';
 import type { DocumentoProtegido } from '../dominio/huesped';
 
 /**

@@ -1,10 +1,9 @@
-import { exito, fallo, type Resultado } from '@gesthor/dominio';
+import { type Documento, exito, fallo, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
-import type { Documento } from '../dominio/documento';
 import { errorHuespedes, type ErrorHuespedes } from '../dominio/errores-huespedes';
 import { estaBloqueado } from '../dominio/huesped';
 import type { RepositorioHuespedes } from './puertos/huespedes';

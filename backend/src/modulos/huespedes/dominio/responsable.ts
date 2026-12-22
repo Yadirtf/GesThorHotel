@@ -1,6 +1,5 @@
-import { exito, fallo, type Resultado } from '@gesthor/dominio';
+import { exito, fallo, leerTelefono, type Resultado } from '@gesthor/dominio';
 import { errorHuespedes, type ErrorHuespedes } from './errores-huespedes';
-import { leerTelefono } from './telefono';
 
 export interface ContactoDatos {
   readonly correo: string;

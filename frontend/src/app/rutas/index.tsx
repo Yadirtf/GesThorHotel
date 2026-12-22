@@ -6,6 +6,7 @@ import { Pagina } from '@/compartido/ui/pagina';
 import { TarjetaEquipoInicio } from '@/funcionalidades/equipo';
 import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
 import { TarjetaHabitacionesInicio } from '@/funcionalidades/habitaciones';
+import { TarjetaHuespedesInicio } from '@/funcionalidades/huespedes';
 import { TarjetaSedesInicio } from '@/funcionalidades/sedes';
 import { useSesion } from '@/funcionalidades/sesion';
 import { TarjetaTarifasInicio } from '@/funcionalidades/tarifas';
@@ -37,6 +38,13 @@ function PaginaInicio() {
     <Pagina>
       <Bienvenida />
       <div className="grid gap-4 empty:hidden lg:grid-cols-2 lg:[&>:first-child:nth-last-child(odd)]:col-span-2">
+        <TarjetaHuespedesInicio
+          enlace={
+            <Link to="/huespedes" className={clasesEnlaceSecundario}>
+              Buscar huésped
+            </Link>
+          }
+        />
         <TarjetaHabitacionesInicio
           enlace={
             <Link to="/habitaciones" className={clasesEnlaceSecundario}>

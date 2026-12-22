@@ -7,13 +7,19 @@ const EQUIPO = `equipo(?:/invitar|/${UUID})?`;
 const SEDES = `sedes(?:/nueva|/${UUID})?`;
 const HABITACIONES = `habitaciones(?:/agregar|/tipos/nuevo|/tipos/${UUID})?`;
 const TARIFAS = `tarifas(?:/precios|/temporadas/nueva|/temporadas/${UUID})?`;
-const DESTINOS = new RegExp(`^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS})?$`);
+const HUESPEDES = `huespedes(?:/nuevo|/autorizacion|/${UUID}(?:/corregir)?)?`;
+const DESTINOS = new RegExp(`^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES})?$`);
 
 export type Destino =
-  '/' | `/equipo${string}` | `/sedes${string}` | `/habitaciones${string}` | `/tarifas${string}`;
+  | '/'
+  | `/equipo${string}`
+  | `/sedes${string}`
+  | `/habitaciones${string}`
+  | `/tarifas${string}`
+  | `/huespedes${string}`;
 
 export function destinoSeguro(valor: unknown): Destino {
-  return typeof valor === 'string' && valor.length <= 60 && DESTINOS.test(valor)
+  return typeof valor === 'string' && valor.length <= 70 && DESTINOS.test(valor)
     ? (valor as Destino)
     : '/';
 }

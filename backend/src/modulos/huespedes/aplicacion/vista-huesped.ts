@@ -1,5 +1,5 @@
+import { finalDe, type TipoDocumento } from '@gesthor/dominio';
 import type { Autorizacion } from '../dominio/autorizacion';
-import { finalDe, type TipoDocumento } from '../dominio/documento';
 import { estaBloqueado, type Huesped } from '../dominio/huesped';
 import type { ProtectorDocumentos } from './puertos/protector-documentos';
 

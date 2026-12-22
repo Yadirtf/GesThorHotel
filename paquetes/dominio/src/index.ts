@@ -19,6 +19,15 @@ export {
   repartirProporcional,
 } from './dinero/reparto.js';
 export { type Fecha, diasEntre, fechaEn, leerFecha, sumarDias } from './fecha/fecha.js';
+export {
+  type Documento,
+  documentosPosibles,
+  finalDe,
+  leerDocumento,
+  TIPOS_DOCUMENTO,
+  type TipoDocumento,
+} from './documento-persona.js';
+export { leerTelefono } from './telefono.js';
 export { type ErrorNit, Nit, digitoVerificacion } from './nit.js';
 export {
   type Departamento,

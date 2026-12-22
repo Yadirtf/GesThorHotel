@@ -1,8 +1,8 @@
+import { TIPOS_DOCUMENTO } from '@gesthor/dominio';
 import { z } from 'zod';
 import type { AutorizacionVigente } from '../aplicacion/gestionar-contacto';
 import type { VistaHuesped } from '../aplicacion/vista-huesped';
 import { CANALES } from '../dominio/autorizacion';
-import { TIPOS_DOCUMENTO } from '../dominio/documento';
 
 /** El dominio valida el contenido y marca el campo; aquí solo la forma y un tope de tamaño. */
 const texto = (maximo: number, error: string) => z.string({ error }).max(maximo, { error });

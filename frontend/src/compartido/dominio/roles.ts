@@ -24,6 +24,8 @@ export const PERMISOS = [
   'habitaciones.gestionar',
   'tarifas.gestionar',
   'reservas.gestionar',
+  'huespedes.gestionar',
+  'huespedes.configurar',
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];

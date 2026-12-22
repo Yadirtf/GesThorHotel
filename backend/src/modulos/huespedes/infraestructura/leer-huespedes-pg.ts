@@ -1,8 +1,8 @@
+import type { TipoDocumento } from '@gesthor/dominio';
 import { type SQL, sql } from 'drizzle-orm';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { CriterioBusqueda } from '../aplicacion/puertos/huespedes';
 import type { Autorizacion, Canal } from '../dominio/autorizacion';
-import type { TipoDocumento } from '../dominio/documento';
 import type { Huesped } from '../dominio/huesped';
 import type { Responsable } from '../dominio/responsable';
 

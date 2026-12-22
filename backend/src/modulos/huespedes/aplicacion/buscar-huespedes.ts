@@ -1,11 +1,9 @@
-import { exito, fallo, type Resultado } from '@gesthor/dominio';
+import { documentosPosibles, exito, fallo, leerTelefono, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
-import { documentosPosibles } from '../dominio/documento';
 import { errorHuespedes, type ErrorHuespedes } from '../dominio/errores-huespedes';
-import { leerTelefono } from '../dominio/telefono';
 import type { RepositorioHuespedes } from './puertos/huespedes';
 import type { ProtectorDocumentos } from './puertos/protector-documentos';
 import { aVista, type VistaHuesped } from './vista-huesped';

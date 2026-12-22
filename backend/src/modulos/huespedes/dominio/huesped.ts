@@ -1,9 +1,15 @@
-import { exito, fallo, type Resultado } from '@gesthor/dominio';
+import {
+  type Documento,
+  exito,
+  fallo,
+  leerDocumento,
+  leerTelefono,
+  type Resultado,
+  type TipoDocumento,
+} from '@gesthor/dominio';
 import { leerTextoVisible } from '../../../compartido/dominio/nombre-persona';
 import type { Autorizacion } from './autorizacion';
-import { type Documento, leerDocumento, type TipoDocumento } from './documento';
 import { errorHuespedes, type ErrorHuespedes } from './errores-huespedes';
-import { leerTelefono } from './telefono';
 
 /** El documento como se guarda: cifrado, con la huella por la que se busca. */
 export interface DocumentoProtegido {

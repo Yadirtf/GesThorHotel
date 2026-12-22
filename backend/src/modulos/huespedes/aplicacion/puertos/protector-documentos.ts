@@ -1,4 +1,4 @@
-import type { Documento } from '../../dominio/documento';
+import type { Documento } from '@gesthor/dominio';
 import type { DocumentoProtegido } from '../../dominio/huesped';
 
 /** De quién es el documento: cifrado para uno, no sirve en la ficha de otro. */

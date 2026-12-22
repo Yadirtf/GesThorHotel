@@ -1,4 +1,4 @@
-import type { Documento } from '../dominio/documento';
+import type { Documento } from '@gesthor/dominio';
 import type { DocumentoProtegido } from '../dominio/huesped';
 import type { CambiosHuespedes } from './puertos/huespedes';
 import type { ProtectorDocumentos, Titular } from './puertos/protector-documentos';
