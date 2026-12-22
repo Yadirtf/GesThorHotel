@@ -1,12 +1,13 @@
 import { useId } from 'react';
 
+import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { Casilla } from '@/compartido/ui/casilla';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { AyudaCampo } from '@/compartido/ui/partes-campo';
 
 import { ajustarACapacidad } from '../dominio/precio-por-personas';
-import { cubreEscrito, leerEscrito, textoPersonas } from '../dominio/precios-escritos';
+import { cubreEscrito, leerEscrito } from '../dominio/precios-escritos';
 import {
   campoPrecio,
   type Campos,

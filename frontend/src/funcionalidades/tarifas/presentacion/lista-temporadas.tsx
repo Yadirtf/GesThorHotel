@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { textoNoches } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { Icono } from '@/compartido/ui/iconos';
@@ -9,7 +10,7 @@ import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 import { contarNoches } from '../dominio/noches';
 import { ajustarACapacidad } from '../dominio/precio-por-personas';
 import type { Temporada, Tipo } from '../dominio/tarifas';
-import { textoNoches, textoRango } from '../dominio/textos-fechas';
+import { textoRango } from '../dominio/textos-fechas';
 import type { TarifasListas } from './con-tarifas';
 import { paraCuantas } from './textos-personas';
 

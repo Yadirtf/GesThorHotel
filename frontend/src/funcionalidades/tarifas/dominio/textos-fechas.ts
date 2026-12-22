@@ -2,8 +2,6 @@ import type { Fecha } from '@gesthor/dominio';
 
 import { textoDia } from '@/compartido/dominio/textos-tiempo';
 
-export const textoNoches = (n: number): string => (n === 1 ? '1 noche' : `${n} noches`);
-
 const mismoAno = (una: Fecha, otra: Fecha) => una.slice(0, 4) === otra.slice(0, 4);
 
 /** «Del 15 de diciembre al 15 de enero de 2027»: el año se dice una vez si es el mismo en las dos. */

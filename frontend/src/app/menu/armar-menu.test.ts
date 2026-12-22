@@ -63,10 +63,19 @@ describe('menú según el rol', () => {
   it.each([
     [
       'dueno',
-      ['Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo', 'Sedes', 'Actividad'],
+      [
+        'Reservas',
+        'Huéspedes',
+        'Habitaciones',
+        'Tarifas',
+        'Políticas',
+        'Equipo',
+        'Sedes',
+        'Actividad',
+      ],
     ],
-    ['administrador', ['Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo']],
-    ['recepcion', ['Huéspedes', 'Políticas']],
+    ['administrador', ['Reservas', 'Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo']],
+    ['recepcion', ['Reservas', 'Huéspedes', 'Políticas']],
     ['ama-de-llaves', []],
     ['mantenimiento', []],
     ['contador', []],
@@ -76,10 +85,10 @@ describe('menú según el rol', () => {
 
   it('a Inicio van como mucho cuatro tareas', () => {
     expect(textos(atajosDe(armarMenu(entradasRegistradas, sede('dueno'))))).toEqual([
+      'Crear una reserva',
       'Buscar o registrar huésped',
       'Agregar habitaciones',
       'Cambiar precios',
-      'Invitar a alguien',
     ]);
     const activos = [
       { codigo: 'servicios', estado: 'activo' },

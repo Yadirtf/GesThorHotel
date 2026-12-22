@@ -1,0 +1,81 @@
+import type { Dinero } from '@gesthor/dominio';
+
+import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { textoDinero } from '@/compartido/ui/dinero-escrito';
+
+import type { ErrorReservas, Rechazo, TipoCotizado, Tramo } from '../dominio/reserva';
+
+/** De dónde sale el total: una frase, aunque las noches valgan distinto. */
+export function textoPorNoche(tramos: readonly Tramo[]): string {
+  const [uno, dos, ...otros] = tramos;
+  if (!uno) return '';
+  if (!dos) return `${textoDinero(uno.precio)} por noche`;
+  if (otros.length === 0) {
+    return `${textoNoches(uno.noches)} de ${textoDinero(uno.precio)} y ${dos.noches} de ${textoDinero(dos.precio)}`;
+  }
+  const precios = tramos.map(({ precio }) => precio).toSorted((a, b) => a.compararCon(b));
+  const [menor, mayor] = [precios[0], precios.at(-1)] as [Dinero, Dinero];
+  return `Entre ${textoDinero(menor)} y ${textoDinero(mayor)} por noche`;
+}
+
+export const textoLibres = (libres: number): string =>
+  libres === 1 ? 'Queda 1' : `Quedan ${libres}`;
+
+export function porQueNoSeOfrece({ capacidad, problema }: TipoCotizado): string {
+  if (problema === 'no-caben') {
+    return capacidad === 1 ? 'Cabe hasta 1 persona' : `Caben hasta ${textoPersonas(capacidad)}`;
+  }
+  return problema === 'sin-precio' ? 'Sin precio para esas noches' : 'Llena en esas fechas';
+}
+
+export interface TextoAviso {
+  readonly titulo: string;
+  readonly detalle: string;
+}
+
+/** Por qué no quedó y qué hacer. */
+export function textoRechazo(motivo: Rechazo, tipo: string): TextoAviso {
+  const TEXTOS: Readonly<Record<Rechazo, TextoAviso>> = {
+    agotada: {
+      titulo: `Se acaba de llenar: ${tipo}`,
+      detalle: 'Ofrécele otra habitación u otras fechas.',
+    },
+    'precio-cambio': {
+      titulo: 'El precio cambió',
+      detalle: 'Díselo antes de crearla.',
+    },
+    'sin-precio': {
+      titulo: 'Falta un precio para esas noches',
+      detalle: 'Pídele al administrador que lo ponga, u ofrécele otra habitación.',
+    },
+    'huesped-no-disponible': {
+      titulo: 'Retiró su autorización',
+      detalle: 'No podemos usar sus datos. Elige a otra persona o reserva sin ellos.',
+    },
+    'id-en-uso': {
+      titulo: 'Ya había quedado',
+      detalle: 'Se guardó con los primeros datos. Mírala en la lista.',
+    },
+    'sede-inactiva': {
+      titulo: 'Esta sede está desactivada',
+      detalle: 'No recibe reservas hasta que el dueño la reactive.',
+    },
+    'sin-permiso': {
+      titulo: 'No tienes permiso para reservar',
+      detalle: 'Pídele al dueño que revise tu rol.',
+    },
+    datos: {
+      titulo: 'Revisa la reserva',
+      detalle: 'Algo de lo elegido ya no es válido. Vuelve a elegir las fechas y la habitación.',
+    },
+  };
+  return TEXTOS[motivo];
+}
+
+/** Por qué no se pudo consultar. */
+export const detalleFallo = (error: ErrorReservas): string =>
+  error.tipo === 'rechazada'
+    ? textoRechazo(error.rechazo, '').detalle
+    : error.tipo === 'sin-conexion'
+      ? 'Revisa tu internet.'
+      : 'Algo salió mal de nuestro lado. Vuelve a intentarlo en un momento.';

@@ -1,0 +1,75 @@
+import type { Dinero, Fecha, Resultado } from '@gesthor/dominio';
+
+/** De qué día a qué día. La noche de la salida no se ocupa. */
+export interface Estadia {
+  readonly entrada: Fecha;
+  readonly salida: Fecha;
+}
+
+/** Noches seguidas que valen lo mismo. */
+export interface Tramo {
+  readonly desde: Fecha;
+  readonly noches: number;
+  readonly precio: Dinero;
+}
+
+export interface TipoCotizado {
+  readonly tipoId: string;
+  readonly nombre: string;
+  readonly capacidad: number;
+  readonly libres: number;
+  /** Por qué no se le puede ofrecer a esas personas, aunque esté libre. */
+  readonly problema: 'no-caben' | 'sin-precio' | null;
+  readonly total: Dinero | null;
+  readonly tramos: readonly Tramo[];
+}
+
+export interface Cotizacion extends Estadia {
+  readonly hoy: Fecha;
+  readonly tipos: readonly TipoCotizado[];
+  /** Solo si no se puede vender nada: las mismas noches, lo más cerca posible. */
+  readonly otrasFechas: readonly Estadia[];
+}
+
+export interface Reserva extends Estadia {
+  readonly reservaId: string;
+  /** El que se dicta por teléfono. */
+  readonly numero: number;
+  readonly personas: number;
+  readonly tipo: string;
+  /** null: se reservó sin sus datos. */
+  readonly huesped: string | null;
+  readonly total: Dinero;
+}
+
+export interface PaginaReservas {
+  readonly reservas: readonly Reserva[];
+  readonly siguiente: string | null;
+}
+
+export interface Pedido extends Estadia {
+  /** Lo genera la app: repetirlo no reserva dos veces. */
+  readonly reservaId: string;
+  readonly tipoId: string;
+  readonly personas: number;
+  readonly huespedId: string | null;
+  /** El que se le dijo a quien llama: si ya no es ese, no se reserva. */
+  readonly totalVisto: Dinero;
+}
+
+/** La API dijo que no: la reserva no existe y hay algo que decidir. */
+export type Rechazo =
+  | 'agotada'
+  | 'precio-cambio'
+  | 'sin-precio'
+  | 'huesped-no-disponible'
+  | 'id-en-uso'
+  | 'sede-inactiva'
+  | 'sin-permiso'
+  | 'datos';
+
+export type ErrorReservas =
+  | { readonly tipo: 'sin-conexion' | 'inesperado' }
+  | { readonly tipo: 'rechazada'; readonly rechazo: Rechazo };
+
+export type Respuesta<T> = Promise<Resultado<T, ErrorReservas>>;

@@ -2,7 +2,14 @@ import type { Resultado } from '@gesthor/dominio';
 
 import type { RolSede } from '@/compartido/dominio/roles';
 
-export const GRUPOS = ['precios', 'habitaciones', 'huespedes', 'equipo', 'hotel'] as const;
+export const GRUPOS = [
+  'reservas',
+  'precios',
+  'habitaciones',
+  'huespedes',
+  'equipo',
+  'hotel',
+] as const;
 export type Grupo = (typeof GRUPOS)[number];
 
 /**
@@ -40,6 +47,7 @@ export const TIPOS = [
   'tarifas.temporada-creada',
   'tarifas.temporada-actualizada',
   'tarifas.temporada-eliminada',
+  'reservas.reserva-creada',
   'reservas.politicas-definidas',
   'huespedes.huesped-registrado',
   'huespedes.huesped-actualizado',
