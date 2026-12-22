@@ -140,6 +140,8 @@ describe('la lista y su cursor', () => {
       'tipo',
       'huesped',
       'total',
+      'cancelacion',
+      'cancelable',
     ];
     expect(Object.keys(una!).sort()).toEqual(campos.sort());
   });

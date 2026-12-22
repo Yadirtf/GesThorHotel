@@ -23,10 +23,13 @@ export const CON_PIN = [
   'get mi-acceso',
   'get politicas',
   'get reservas',
+  'get reservas/numero/{numero}',
+  'get reservas/{reservaId}/cancelacion',
   'get sesion/yo',
   'post huespedes',
   'post huespedes/busquedas',
   'post reservas',
+  'post reservas/{reservaId}/cancelacion',
 ];
 
 export function pinNuevo(distintoDe?: string): string {

@@ -2,24 +2,23 @@ import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
+import { esIncierto } from '../dominio/cancelacion';
+import type { EnvioCancelar } from '../dominio/envio-cancelar';
 import type { Reserva } from '../dominio/reserva';
 import { textoFalloCancelar } from './textos-cancelar';
-import type { Desenlace } from './use-cancelar';
 
-/** Cómo terminó: sobre la lista, donde se ve al cerrarse la pregunta. */
-export function AvisoDesenlace({
-  desenlace,
+/** Lo que se mandó y no tiene un sí: sobre la lista, cuando su pregunta ya se cerró. */
+export function AvisoPorRevisar({
+  envio: { reserva, error },
   alActualizar,
 }: {
-  readonly desenlace: Desenlace;
+  readonly envio: EnvioCancelar;
   readonly alActualizar: () => void;
 }) {
-  const { numero } = desenlace.reserva;
-  if (desenlace.fase === 'quedo') return <Quedo reserva={desenlace.reserva} />;
-  const noQuedo = desenlace.fase === 'no-quedo';
-  const { titulo, detalle } = noQuedo
-    ? textoFalloCancelar(desenlace.error, numero)
-    : { titulo: `Revisa la reserva ${numero}`, detalle: 'No sabemos si quedó el cambio.' };
+  const { titulo, detalle } =
+    error === null || esIncierto(error)
+      ? { titulo: `Revisa la reserva ${reserva.numero}`, detalle: 'No sabemos si quedó el cambio.' }
+      : textoFalloCancelar(error, reserva.numero);
   return (
     <Aviso tono="advertencia" titulo={titulo}>
       <p>{detalle}</p>
@@ -30,7 +29,12 @@ export function AvisoDesenlace({
   );
 }
 
-function Quedo({ reserva: { numero, huesped, cancelacion } }: { readonly reserva: Reserva }) {
+/** Quedó cancelada, o anotado que no llegó. */
+export function AvisoHecha({
+  reserva: { numero, huesped, cancelacion },
+}: {
+  readonly reserva: Reserva;
+}) {
   if (!cancelacion) return null;
   const { motivo, penalidad } = cancelacion;
   const cobro = penalidad.esCero()

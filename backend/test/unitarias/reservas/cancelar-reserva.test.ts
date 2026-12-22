@@ -76,6 +76,31 @@ describe('cancelar una reserva', () => {
     expect(sede.eventos[1]?.tipo).toBe('reservas.no-show-marcado');
   });
 
+  it('por el hotel no cuesta, y el dueño puede ver lo que se dejó de cobrar', async () => {
+    const porElHotel = { motivo: 'hotel', penalidadVista: '0.00' } as const;
+    sede.estado.ahora = '2027-01-11T15:00:00Z';
+    expect(await cancelar(porElHotel)).toEqual({ motivo: 'hotel', penalidad: '0.00' });
+    const carga = JSON.parse(JSON.stringify(sede.eventos[1]?.carga)) as object;
+    expect(carga).toMatchObject({ penalidad: '0.00', penalidadPerdonada: '72000.00' });
+  });
+
+  it('por el hotel y a tiempo no hay nada perdonado', async () => {
+    await cancelar({ motivo: 'hotel' });
+    expect(sede.eventos[1]?.carga).toMatchObject({ penalidadPerdonada: null });
+  });
+
+  it('solo vigentes: una que ya terminó responde como si no existiera', async () => {
+    const pedido = { reservaId: ID, motivo: 'no-show', penalidadVista: '72000.00' } as const;
+    const con = async (soloVigentes: boolean) => {
+      const c = await sede.cancelar.consultar(quien, ID, soloVigentes);
+      const r = await sede.cancelar.ejecutar(quien, pedido, soloVigentes);
+      return [c, r].map((x) => (x.ok ? 'ok' : x.error.codigo));
+    };
+    sede.estado.ahora = '2027-01-13T15:00:00Z';
+    expect(await con(true)).toEqual(['reserva.no_encontrada', 'reserva.no_encontrada']);
+    expect(await con(false)).toEqual(['ok', 'ok']);
+  });
+
   it('una que no existe', async () => {
     expect(await costo(uuid(9))).toBe('reserva.no_encontrada');
     expect(await cancelar({ reservaId: uuid(9) })).toBe('reserva.no_encontrada');

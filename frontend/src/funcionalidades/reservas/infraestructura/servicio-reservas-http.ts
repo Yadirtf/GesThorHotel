@@ -6,7 +6,7 @@ import type { ServicioReservas } from '../aplicacion/puertos/servicio-reservas';
 import type { Cotizacion } from '../dominio/reserva';
 import { aReserva, convertirCon, dinero, esquemaReserva, estadia, fecha } from './leer-reserva';
 import { crearCancelacionesHttp } from './cancelaciones-http';
-import { traducirErrorReservas } from './traducir-error-reservas';
+import { traducirErrorBuscar, traducirErrorReservas } from './traducir-error-reservas';
 
 /** Esquemas del contrato: el cliente HTTP exige que coincidan exactamente con los tipos generados. */
 const esquemaCotizacion = z.object({
@@ -46,6 +46,7 @@ const aCotizacion = (c: z.infer<typeof esquemaCotizacion>): Cotizacion => ({
   otrasFechas: c.otrasFechas.map(estadia),
 });
 const convertir = convertirCon(traducirErrorReservas);
+const convertirBusqueda = convertirCon(traducirErrorBuscar);
 const RUTA = '/api/v1/reservas';
 
 export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReservas => ({
@@ -65,6 +66,13 @@ export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReserva
     convertir(
       cliente.obtener(RUTA, esquemaReservas, { consulta: cursor ? { cursor } : {} }),
       ({ reservas, siguiente }) => ({ reservas: reservas.map(aReserva), siguiente }),
+    ),
+  porNumero: (numero) =>
+    convertirBusqueda(
+      cliente.obtener('/api/v1/reservas/numero/{numero}', esquemaReserva, {
+        parametros: { numero: String(numero) },
+      }),
+      aReserva,
     ),
   ...crearCancelacionesHttp(cliente),
 });

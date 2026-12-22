@@ -44,15 +44,19 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
 11. **La app manda lo que se dijo** (`penalidadVista`), como al reservar: si cambió, no se cancela y se vuelve a decir.
 12. **Solo queda anotado.** `cancelaciones` guarda motivo y penalidad y solo se inserta. El cobro es un cargo de la cuenta
     (#86). No se deshace: la habitación pudo venderse otra vez. El mismo pedido repetido devuelve lo que quedó.
-13. **Un solo caso de uso.** El no-show automático del cierre del día (#109) llamará a `CancelarReserva` con la fecha
-    hotelera, no a otro camino.
+13. **El no-show automático** llega con el cierre del día (#109): usará estas mismas reglas y este mismo guardado, y le
+    agregará la fecha hotelera y un camino sin `penalidadVista`, porque nadie está al teléfono.
 14. **Con PIN** se busca una reserva por su número, si sigue en pie y no ha terminado, y se cancela o se marca que no
-    llegó. Cancelar por el hotel pide la contraseña: es la forma de no cobrar.
+    llegó. Una que ya terminó responde como si no existiera. Cancelar por el hotel pide la contraseña: es la forma de no
+    cobrar.
 
 ## Consecuencias
 
 - Recepción, con su contraseña, puede quitar un cobro diciendo que fue error del hotel. Se acepta: queda en la actividad
-  con su nombre, y el dueño lo ve.
+  con su nombre y lo que dejó de cobrarse.
+- Hasta #98 la app no sabe si el huésped está alojado: marcar «No llegó» por error suelta sus noches. #98 debe impedirlo.
+- La base no compara la penalidad con el total ni exige que cada cancelación suelte su estadía: lo cuidan el caso de uso y
+  sus pruebas. #86, que la cobrará, debe volver a calcular ese máximo.
 - La base no comprueba que `noches_reserva` tenga las mismas noches que `estadias`: lo cuidan el caso de uso y sus pruebas.
   #85 debe cambiar las dos en la misma transacción.
 - Con PIN se podrían ocupar muchas noches de mala fe. Se acepta: hay tope por cuenta (120 ventas por hora), el PIN solo

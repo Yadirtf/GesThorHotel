@@ -119,7 +119,8 @@ export async function cruces(): Promise<number> {
   const [r] = await consultar<{ n: number }>(
     `SELECT count(*)::int AS n FROM estadias a JOIN estadias b
        ON a.empresa_id = b.empresa_id AND a.habitacion_id = b.habitacion_id AND a.id < b.id
-      AND a.entrada < b.salida AND b.entrada < a.salida`,
+      AND a.entrada < b.salida AND b.entrada < a.salida
+      AND a.liberada_por IS NULL AND b.liberada_por IS NULL`,
     [],
   );
   return r!.n;

@@ -90,6 +90,7 @@ export const CAMPOS = [
   'recibeNinos',
   'recibeMascotas',
   'penalidad',
+  'penalidadPerdonada',
 ] as const;
 
 export const VARIANTES = ['dado', 'quitado', 'vencida', 'por-el-hotel'] as const;

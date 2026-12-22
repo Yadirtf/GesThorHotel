@@ -10137,7 +10137,8 @@
                               "diasCancelacionGratis",
                               "recibeNinos",
                               "recibeMascotas",
-                              "penalidad"
+                              "penalidad",
+                              "penalidadPerdonada"
                             ]
                           },
                           "de": {

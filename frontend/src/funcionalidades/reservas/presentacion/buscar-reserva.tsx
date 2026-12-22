@@ -6,10 +6,9 @@ import { Campo } from '@/compartido/ui/campo';
 import { ListaFichas } from '@/compartido/ui/lista-fichas';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
-import type { ErrorCancelar } from '../dominio/cancelacion';
 import { leerNumero } from '../dominio/numero-reserva';
-import type { Reserva } from '../dominio/reserva';
-import { textoFalloCancelar } from './textos-cancelar';
+import type { ErrorBuscar, Reserva } from '../dominio/reserva';
+import type { TextoAviso } from './textos-precio';
 import { useReservaPorNumero } from './use-reservas';
 
 /** Encontrar una reserva por el número que dicta el huésped. Mientras se ve una, no estorban las demás. */
@@ -84,31 +83,46 @@ function useBuscar(sedeId: string) {
   return { texto, setTexto, buscado, error, data, isFetching, buscar, dejar };
 }
 
+const POR_QUE: Readonly<Record<Exclude<ErrorBuscar, 'no-encontrada'>, TextoAviso>> = {
+  'muy-seguido': {
+    titulo: 'Buscaste muchas veces seguidas',
+    detalle: 'Espera un minuto y vuelve a buscar.',
+  },
+  'sin-permiso': {
+    titulo: 'No tienes permiso para ver reservas',
+    detalle: 'Pídele al dueño que revise tu rol.',
+  },
+  'sin-conexion': {
+    titulo: 'No pudimos buscarla',
+    detalle: 'Revisa tu internet y vuelve a buscar.',
+  },
+  inesperado: {
+    titulo: 'No pudimos buscarla',
+    detalle: 'Algo salió mal de nuestro lado. Vuelve a buscar en un momento.',
+  },
+};
+
 function NoSeEncontro({
   error,
   numero,
   conPin,
 }: {
-  readonly error: ErrorCancelar;
+  readonly error: ErrorBuscar;
   readonly numero: number;
   readonly conPin: boolean;
 }) {
-  const { titulo, detalle } = textoFalloCancelar(error, numero);
   if (error === 'no-encontrada') {
     return (
-      <Aviso tono="info" titulo={titulo}>
-        <p>{detalle}</p>
+      <Aviso tono="info" titulo={`No encontramos la reserva ${numero}`}>
+        <p>Revisa el número con el huésped.</p>
         {conPin ? <p>Si ya terminó o se canceló, entra con tu contraseña para verla.</p> : null}
       </Aviso>
     );
   }
-  const muySeguido = error === 'muy-seguido';
+  const { titulo, detalle } = POR_QUE[error];
   return (
-    <Aviso
-      tono="peligro"
-      titulo={muySeguido ? 'Buscaste muchas veces seguidas' : 'No pudimos buscarla'}
-    >
-      <p>{muySeguido ? 'Espera un minuto y vuelve a buscar.' : detalle}</p>
+    <Aviso tono="peligro" titulo={titulo}>
+      <p>{detalle}</p>
     </Aviso>
   );
 }

@@ -59,7 +59,7 @@ const reserva = (c: Carga) => ({
 });
 const reservaCancelada = (c: Carga) => ({
   ...reserva(c),
-  cambios: diferencias(['penalidad'], {}, c),
+  cambios: diferencias(['penalidad', 'penalidadPerdonada'], {}, c),
 });
 const temporada =
   (hecho: 'creada' | 'eliminada'): Describir =>

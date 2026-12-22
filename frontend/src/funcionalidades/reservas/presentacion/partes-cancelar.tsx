@@ -26,7 +26,10 @@ export function Cobro({
 }) {
   const cobra = !opcion.penalidad.esCero();
   const aviso = (
-    <Aviso tono={cobra ? 'advertencia' : 'info'} titulo={cambio ? `Ahora: ${titulo}` : titulo}>
+    <Aviso
+      tono={cobra ? 'advertencia' : 'info'}
+      titulo={cambio ? `Ahora ${titulo.charAt(0).toLowerCase()}${titulo.slice(1)}` : titulo}
+    >
       {cambio ? (
         <p>El cobro cambió mientras hablaban. La reserva sigue activa: díselo antes de seguir.</p>
       ) : null}

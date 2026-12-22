@@ -81,3 +81,7 @@ export type ErrorReservas =
   | { readonly tipo: 'rechazada'; readonly rechazo: Rechazo };
 
 export type Respuesta<T> = Promise<Resultado<T, ErrorReservas>>;
+
+export type ErrorBuscar =
+  'no-encontrada' | 'muy-seguido' | 'sin-permiso' | 'sin-conexion' | 'inesperado';
+export type RespuestaBuscar = Promise<Resultado<Reserva, ErrorBuscar>>;

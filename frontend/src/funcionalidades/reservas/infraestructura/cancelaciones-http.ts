@@ -46,14 +46,7 @@ const RUTA = '/api/v1/reservas/{reservaId}/cancelacion';
 
 export const crearCancelacionesHttp = (
   cliente: ClienteHttp,
-): Pick<ServicioReservas, 'porNumero' | 'costoDeCancelar' | 'cancelar'> => ({
-  porNumero: (numero) =>
-    convertir(
-      cliente.obtener('/api/v1/reservas/numero/{numero}', esquemaReserva, {
-        parametros: { numero: String(numero) },
-      }),
-      aReserva,
-    ),
+): Pick<ServicioReservas, 'costoDeCancelar' | 'cancelar'> => ({
   costoDeCancelar: (reservaId) =>
     convertir(
       cliente.obtener(RUTA, esquemaCosto, { parametros: { reservaId } }),

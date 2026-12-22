@@ -95,7 +95,7 @@ describe('Cancelar una reserva (#95)', () => {
     await screen.findByText('No se cobra nada');
     vigente = COBRO;
     await tocar('Cancelar la reserva');
-    expect(await screen.findByText(/Ahora: Corresponde cobrar \$\s36\.000/)).toBeInTheDocument();
+    expect(await screen.findByText(/Ahora corresponde cobrar \$\s36\.000/)).toBeInTheDocument();
     const seguir = screen.getByRole('button', { name: 'Ya se lo dije, seguir' });
     await userEvent.click(seguir);
     // Ese toque llegó tan rápido que iba para el botón anterior.

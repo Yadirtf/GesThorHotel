@@ -7,10 +7,10 @@ import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import { Ficha } from '@/compartido/ui/lista-fichas';
 
 import { type Accion, accionesDe } from '../dominio/cancelacion';
+import type { Pregunta } from '../dominio/envio-cancelar';
 import type { Reserva } from '../dominio/reserva';
 import { textoEstadia } from '../dominio/textos-reserva';
 import { textoPorCobrar } from './textos-cancelar';
-import type { Pregunta } from './use-cancelar';
 
 const TEXTO_ACCION: Readonly<Record<Accion, { readonly boton: string; readonly de: string }>> = {
   cancelar: { boton: 'Cancelar reserva', de: ' ' },

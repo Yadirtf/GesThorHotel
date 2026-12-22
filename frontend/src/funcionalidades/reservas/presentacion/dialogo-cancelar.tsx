@@ -13,9 +13,10 @@ import {
   opcionDe,
   sinSalida,
 } from '../dominio/cancelacion';
+import type { Pregunta } from '../dominio/envio-cancelar';
 import { Cobro, ErrorDelHotel, FalloCosto, FalloEnvio } from './partes-cancelar';
 import { descripcionDe, textoCobro, textosDe } from './textos-cancelar';
-import { type Pregunta, type useCancelar, useCostoDeCancelar } from './use-cancelar';
+import { type useCancelar, useCostoDeCancelar } from './use-cancelar';
 
 /** Cuánto se cobra y, sabiéndolo, si se cancela o se marca que no llegó (#95). */
 export function DialogoCancelar({

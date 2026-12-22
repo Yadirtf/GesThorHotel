@@ -1,7 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { fechaEn, sumarDias } from '@gesthor/dominio';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
+import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenticar-acceso';
 import { CancelarReserva } from '../../src/modulos/reservas/aplicacion/cancelar-reserva';
 import { ConsultarReservas } from '../../src/modulos/reservas/aplicacion/consultar-reservas';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
@@ -95,6 +96,22 @@ describe('cancelar por HTTP', () => {
     ]) {
       await cancelar(LEJANA, cuerpo).expect(400);
     }
+  });
+
+  it('con PIN se cancela lo del huésped, pero no sin cobro, y no se ve lo ya cancelado', async () => {
+    const autenticar = app.get(AutenticarAcceso);
+    const original = autenticar.ejecutar.bind(autenticar);
+    const conPin = vi.spyOn(autenticar, 'ejecutar').mockImplementation(async (token) => {
+      const sesion = await original(token);
+      return sesion && { ...sesion, metodo: 'pin', dispositivo: 'Caja', sedeDispositivo: SEDE_1 };
+    });
+    const r = await cancelar(LEJANA, { motivo: 'hotel', penalidadVista: '0.00' }).expect(403);
+    expect(r.body).toMatchObject({ codigo: 'cuenta.requiere_contrasena' });
+    expect((await buscar('1001').expect(200)).body).toMatchObject({ cancelacion: null });
+    await cancelar(LEJANA, { motivo: 'huesped', penalidadVista: '0.00' }).expect(200);
+    await buscar('1001').expect(404);
+    conPin.mockRestore();
+    await buscar('1001').expect(200);
   });
 
   it('los demás roles, no', async () => {

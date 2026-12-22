@@ -9,6 +9,13 @@ export interface Cancelacion {
   readonly penalidad: Dinero;
 }
 
+export interface PedidoDeCancelar {
+  readonly reservaId: string;
+  readonly motivo: Motivo;
+  /** Lo que se le dijo al huésped: si ya no es eso, no se cancela. */
+  readonly penalidadVista: Dinero;
+}
+
 export interface CostoDeCancelar {
   /** El último minuto gratis, en la hora del hotel; null: cancelar nunca cuesta. */
   readonly gratisHasta: { readonly fecha: Fecha; readonly hora: string } | null;

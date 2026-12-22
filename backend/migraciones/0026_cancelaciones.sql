@@ -3,6 +3,9 @@
 -- ocupado lo que se suelte: puede negar una venta, nunca vender dos veces.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
+-- Antes que nada: una venta en curso toma estadias y luego reservas. En el otro orden, las dos se bloquearían.
+LOCK TABLE public.estadias IN ACCESS EXCLUSIVE MODE;
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS public.cancelaciones (
   empresa_id uuid NOT NULL,
   sede_id uuid NOT NULL,

@@ -6,16 +6,17 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import { vistaDe } from '../dominio/bandeja';
+import type { Pregunta } from '../dominio/envio-cancelar';
 import { hoyEnElHotel } from '../dominio/estadia';
 import type { Reserva } from '../dominio/reserva';
-import { AvisoDesenlace } from './aviso-desenlace';
+import { AvisoHecha, AvisoPorRevisar } from './aviso-desenlace';
 import { AvisoEnvio } from './aviso-envio';
 import { BuscarReserva } from './buscar-reserva';
 import { DialogoCancelar } from './dialogo-cancelar';
 import { FichaReserva } from './ficha-reserva';
 import { UltimasReservas } from './ultimas-reservas';
 import { useBandeja } from './use-bandeja';
-import { type Pregunta, useCancelar } from './use-cancelar';
+import { useCancelar } from './use-cancelar';
 import { useRetomar } from './use-nueva-reserva';
 
 export interface PropiedadesPaginaReservas {
@@ -36,7 +37,7 @@ export function PaginaReservas({
   const [hoy] = useState(hoyEnElHotel);
   const cancelar = useCancelar(sedeId);
   const { olvidarConfirmadas } = useBandeja(sedeId);
-  const { pregunta, desenlace } = cancelar;
+  const { pregunta, hecha } = cancelar;
   const abrir = (nueva: Pregunta) => {
     // «Quedó la reserva» no puede seguir a la vista encima de la misma cancelada.
     olvidarConfirmadas();
@@ -54,9 +55,14 @@ export function PaginaReservas({
         acciones={enlaceNueva('Crear una reserva')}
       />
       <Envios sedeId={sedeId} hoy={hoy} alRetomar={alRetomar} />
-      {desenlace ? (
-        <ZonaEnfocada key={`${desenlace.reserva.reservaId}-${desenlace.fase}`}>
-          <AvisoDesenlace desenlace={desenlace} alActualizar={cancelar.actualizar} />
+      {cancelar.porRevisar.map((envio) => (
+        <ZonaEnfocada key={`${envio.reserva.reservaId}-${envio.error ?? ''}`}>
+          <AvisoPorRevisar envio={envio} alActualizar={cancelar.actualizar} />
+        </ZonaEnfocada>
+      ))}
+      {hecha ? (
+        <ZonaEnfocada key={hecha.reservaId}>
+          <AvisoHecha reserva={hecha} />
         </ZonaEnfocada>
       ) : null}
       <BuscarReserva sedeId={sedeId} conPin={conPin} ficha={ficha}>

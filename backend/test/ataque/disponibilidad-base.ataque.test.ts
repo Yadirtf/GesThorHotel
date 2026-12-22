@@ -62,7 +62,8 @@ describe('estadías: permisos de la base', () => {
           'UPDATE public.estadias SET sede_id = sede_id',
           'DELETE FROM public.estadias',
           'TRUNCATE public.estadias',
-          'SELECT 1 FROM public.estadias FOR UPDATE',
+          // La API sí: puede soltar una estadía al cancelar (#95), y nada más.
+          ...(rol === 'gesthor_app' ? [] : ['SELECT 1 FROM public.estadias FOR UPDATE']),
           'ALTER TABLE public.estadias DISABLE ROW LEVEL SECURITY',
           'DROP TABLE public.estadias',
           'SELECT public.habitacion_sin_noches_vendidas()',

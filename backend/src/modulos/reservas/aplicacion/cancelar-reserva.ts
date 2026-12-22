@@ -1,4 +1,4 @@
-import { exito, fallo, fechaEn, horaEn, type Resultado } from '@gesthor/dominio';
+import { type Dinero, exito, fallo, fechaEn, horaEn, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
@@ -7,7 +7,6 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import {
   type Cancelacion,
-  type Condiciones,
   gratisHasta,
   type Momento,
   type Motivo,
@@ -16,7 +15,7 @@ import {
 } from '../dominio/cancelacion';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { Reserva } from '../dominio/reserva';
-import type { RepositorioReservas } from './puertos/reservas';
+import type { RepositorioReservas, ReservaConCondiciones } from './puertos/reservas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
 export interface PedidoDeCancelacion {
@@ -52,12 +51,14 @@ export class CancelarReserva {
   async consultar(
     solicitante: Solicitante,
     reservaId: string,
+    soloVigentes = false,
   ): Promise<Resultado<CostoDeCancelar, ErrorReserva>> {
     const leida = await this.reservas.paraCancelar(contextoDe(solicitante), reservaId);
-    if (!leida) return fallo(errorReserva('reserva.no_encontrada'));
+    const ahora = momento(this.reloj.ahora());
+    if (!leida || (soloVigentes && yaTermino(leida.reserva, ahora)))
+      return fallo(errorReserva('reserva.no_encontrada'));
     const { reserva, condiciones } = leida;
     if (reserva.cancelacion) return fallo(errorReserva('reserva.ya_cancelada'));
-    const ahora = momento(this.reloj.ahora());
     return exito({
       gratisHasta: gratisHasta(reserva, condiciones),
       opciones: motivosPosibles(reserva, ahora.fecha).map((motivo) => ({
@@ -67,14 +68,20 @@ export class CancelarReserva {
     });
   }
 
+  /** `soloVigentes`: una que ya terminó responde igual que si no existiera. */
   async ejecutar(
     solicitante: Solicitante,
     { reservaId, motivo, penalidadVista }: PedidoDeCancelacion,
+    soloVigentes = false,
   ): Promise<Resultado<VistaReserva, ErrorReserva>> {
     const contexto = contextoDe(solicitante);
     const cancelada = await this.reservas.cambiar<Reserva>(contexto, async (cambios) => {
       const leida = await cambios.paraCancelar(reservaId);
-      if (!leida) return fallo(errorReserva('reserva.no_encontrada'));
+      // Con el turno tomado: el plazo se mira en el instante en que se cancela, no cuando se pidió.
+      const instante = this.reloj.ahora();
+      const ahora = momento(instante);
+      if (!leida || (soloVigentes && yaTermino(leida.reserva, ahora)))
+        return fallo(errorReserva('reserva.no_encontrada'));
       const { reserva, condiciones, politica } = leida;
       if (reserva.cancelacion) {
         // El mismo pedido otra vez recibe lo que quedó, aunque entretanto haya vencido el plazo.
@@ -82,17 +89,18 @@ export class CancelarReserva {
           ? exito(reserva)
           : fallo(errorReserva('reserva.ya_cancelada'));
       }
-      const decidida = this.decidir(reserva, condiciones, motivo, penalidadVista);
+      const decidida = decidir(leida, motivo, penalidadVista, ahora);
       if (!decidida.ok) return decidida;
       const { penalidad } = decidida.valor;
       await cambios.cancelar(reservaId, decidida.valor);
       await cambios.registrar({
         tipo: motivo === 'no-show' ? 'reservas.no-show-marcado' : 'reservas.reserva-cancelada',
-        ocurridoEn: this.reloj.ahora(),
+        ocurridoEn: instante,
         carga: {
           ...{ reservaId, numero: reserva.numero, motivo, penalidad, politica },
           ...{ entrada: reserva.entrada, salida: reserva.salida, total: reserva.total },
           gratisHasta: gratisHasta(reserva, condiciones),
+          penalidadPerdonada: perdonada(leida, motivo, ahora),
           huespedId: reserva.huespedId,
         },
       });
@@ -103,21 +111,31 @@ export class CancelarReserva {
     if (!vista) throw new Error('La reserva cancelada no se pudo mostrar');
     return exito(vista);
   }
+}
 
-  /** Con el turno tomado: el plazo se mira en el instante en que se cancela, no cuando se pidió. */
-  private decidir(
-    reserva: Reserva,
-    condiciones: Condiciones,
-    motivo: Motivo,
-    penalidadVista: string,
-  ): Resultado<Cancelacion, ErrorReserva> {
-    const ahora = momento(this.reloj.ahora());
-    if (!motivosPosibles(reserva, ahora.fecha).includes(motivo)) {
-      return fallo(errorReserva('reserva.no_se_puede_cancelar'));
-    }
-    const penalidad = penalidadDe(motivo, reserva, condiciones, ahora);
-    return penalidad.aTexto() === penalidadVista
-      ? exito({ motivo, penalidad })
-      : fallo(errorReserva('reserva.penalidad_cambio'));
+const yaTermino = ({ salida }: Reserva, { fecha }: Momento): boolean => salida < fecha;
+
+/** Lo que habría costado si no fuera por el hotel: el dueño ve qué se dejó de cobrar. */
+function perdonada(
+  { reserva, condiciones }: ReservaConCondiciones,
+  motivo: Motivo,
+  ahora: Momento,
+): Dinero | null {
+  const costaba = penalidadDe('huesped', reserva, condiciones, ahora);
+  return motivo === 'hotel' && !costaba.esCero() ? costaba : null;
+}
+
+function decidir(
+  { reserva, condiciones }: ReservaConCondiciones,
+  motivo: Motivo,
+  penalidadVista: string,
+  ahora: Momento,
+): Resultado<Cancelacion, ErrorReserva> {
+  if (!motivosPosibles(reserva, ahora.fecha).includes(motivo)) {
+    return fallo(errorReserva('reserva.no_se_puede_cancelar'));
   }
+  const penalidad = penalidadDe(motivo, reserva, condiciones, ahora);
+  return penalidad.aTexto() === penalidadVista
+    ? exito({ motivo, penalidad })
+    : fallo(errorReserva('reserva.penalidad_cambio'));
 }

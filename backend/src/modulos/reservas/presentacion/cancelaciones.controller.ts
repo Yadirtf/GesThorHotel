@@ -41,7 +41,7 @@ import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuer
 import { CancelarReserva } from '../aplicacion/cancelar-reserva';
 import { ConsultarReservas } from '../aplicacion/consultar-reservas';
 import { errorReserva } from '../dominio/errores-reserva';
-import { leerNumeroDeReserva } from './cursor';
+import { leerNumeroDeReserva } from './numero-de-reserva';
 import { valorDe } from './errores-reservas-http';
 import {
   aRespuestaReserva,
@@ -115,7 +115,11 @@ export class CancelacionesController {
     @Param('reservaId') reservaId: string,
   ): Promise<RespuestaCostoCancelar> {
     const { gratisHasta, opciones } = valorDe(
-      await this.cancelar.consultar(solicitante(sesion, acceso), idDeRuta(reservaId, noEncontrada)),
+      await this.cancelar.consultar(
+        solicitante(sesion, acceso),
+        idDeRuta(reservaId, noEncontrada),
+        sesion.metodo === 'pin',
+      ),
     );
     return {
       gratisHasta,
@@ -158,7 +162,11 @@ export class CancelacionesController {
     const id = idDeRuta(reservaId, noEncontrada);
     return aRespuestaReserva(
       valorDe(
-        await this.cancelar.ejecutar(solicitante(sesion, acceso), { ...cuerpo, reservaId: id }),
+        await this.cancelar.ejecutar(
+          solicitante(sesion, acceso),
+          { ...cuerpo, reservaId: id },
+          sesion.metodo === 'pin',
+        ),
       ),
     );
   }

@@ -14,7 +14,7 @@ import { noOfrecibles, ofrecibles, type TipoOfrecible } from '../dominio/cotizac
 import type { Cotizacion } from '../dominio/reserva';
 import { NoDisponibles, NoHay } from './no-hay-habitacion';
 import { detalleFallo, porQueNoSeOfrece, textoLibres, textoPorNoche } from './textos-precio';
-import type { useCotizacion } from './use-reservas';
+import type { useCotizacion } from './use-cotizacion';
 
 export interface PropiedadesSeccionTipo {
   readonly borrador: Borrador;

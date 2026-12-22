@@ -1,7 +1,7 @@
 import { esquemaErrorApi } from '@/compartido/infraestructura/http/error-api';
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
-import type { ErrorReservas, Rechazo } from '../dominio/reserva';
+import type { ErrorBuscar, ErrorReservas, Rechazo } from '../dominio/reserva';
 
 const RECHAZOS: Readonly<Record<string, Rechazo>> = {
   'disponibilidad.agotada': 'agotada',
@@ -24,4 +24,14 @@ export function traducirErrorReservas(error: ErrorHttp): ErrorReservas {
   const cuerpo = esquemaErrorApi.safeParse(error.cuerpo);
   const rechazo = cuerpo.success ? RECHAZOS[cuerpo.data.codigo ?? ''] : undefined;
   return { tipo: 'rechazada', rechazo: rechazo ?? 'datos' };
+}
+
+const AL_BUSCAR: Readonly<Record<number, ErrorBuscar>> = {
+  403: 'sin-permiso',
+  404: 'no-encontrada',
+  429: 'muy-seguido',
+};
+export function traducirErrorBuscar(error: ErrorHttp): ErrorBuscar {
+  if (error.tipo === 'red' || error.tipo === 'tiempo-agotado') return 'sin-conexion';
+  return (error.tipo === 'respuesta' && AL_BUSCAR[error.estado]) || 'inesperado';
 }

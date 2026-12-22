@@ -1,88 +1,68 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { Cancelacion } from '../dominio/cancelacion';
 import {
-  type Accion,
-  type Cancelacion,
-  type ErrorCancelar,
-  esIncierto,
-} from '../dominio/cancelacion';
+  alCerrar,
+  alEnviar,
+  alFallar,
+  type EnvioCancelar,
+  envioDe,
+  type Pregunta,
+  sinEnvio,
+} from '../dominio/envio-cancelar';
 import type { Reserva } from '../dominio/reserva';
 import { useServicioReservas } from './contexto-reservas';
 import { useAnotarReserva } from './use-reservas';
 
-export interface Pregunta {
-  readonly reserva: Reserva;
-  readonly accion: Accion;
-}
-
-/** Lo que se cuenta sobre la lista cuando la pregunta ya se cerró. */
-export type Desenlace =
-  | { readonly fase: 'quedo'; readonly reserva: Reserva }
-  | (Pregunta & { readonly fase: 'incierta' })
-  | (Pregunta & { readonly fase: 'no-quedo'; readonly error: ErrorCancelar });
-
-interface Envio {
-  readonly reservaId: string;
-  /** null: esperando la respuesta. */
-  readonly error: ErrorCancelar | null;
-}
-
-/** La pregunta abierta, el envío y cómo terminó. Cerrar la pregunta no detiene lo que ya se mandó. */
+/** La pregunta abierta, lo que se ha mandado y cómo terminó. */
 export function useCancelar(sedeId: string) {
   const servicio = useServicioReservas();
   const consultas = useQueryClient();
   const anotar = useAnotarReserva(sedeId);
   const [pregunta, setPregunta] = useState<Pregunta | null>(null);
-  const [envio, setEnvio] = useState<Envio | null>(null);
-  const [desenlace, setDesenlace] = useState<Desenlace | null>(null);
+  const [envios, setEnvios] = useState<readonly EnvioCancelar[]>([]);
+  const [hecha, setHecha] = useState<Reserva | null>(null);
+  const abierta = pregunta?.reserva.reservaId ?? '';
 
-  const enviar = async ({ motivo, penalidad }: Cancelacion) => {
-    if (!pregunta) return;
-    const { reservaId } = pregunta.reserva;
-    const esta = (id: string | undefined) => id === reservaId;
-    setEnvio({ reservaId, error: null });
+  const enviar = async (que: Pregunta, { motivo, penalidad }: Cancelacion) => {
+    const { reservaId } = que.reserva;
+    setEnvios((previos) => alEnviar(previos, que));
     const r = await servicio.cancelar({ reservaId, motivo, penalidadVista: penalidad });
     if (r.ok) {
       anotar(r.valor);
-      setPregunta((previa) => (esta(previa?.reserva.reservaId) ? null : previa));
-      setEnvio((previo) => (esta(previo?.reservaId) ? null : previo));
-      setDesenlace({ fase: 'quedo', reserva: r.valor });
+      setEnvios((previos) => sinEnvio(previos, reservaId));
+      setPregunta((previa) => (previa?.reserva.reservaId === reservaId ? null : previa));
+      setHecha(r.valor);
       return;
     }
-    const { error } = r;
-    if (error === 'cobro-cambio') {
+    if (r.error === 'cobro-cambio') {
       void consultas.invalidateQueries({ queryKey: claveCosto(sedeId, reservaId) });
     }
-    setEnvio((previo) => (esta(previo?.reservaId) ? { reservaId, error } : previo));
-    // Si ya se había cerrado, el aviso de la lista deja de decir «no sabemos».
-    setDesenlace((previo) =>
-      previo?.fase === 'incierta' && esta(previo.reserva.reservaId) && !esIncierto(error)
-        ? { ...pregunta, fase: 'no-quedo', error }
-        : previo,
-    );
+    setEnvios((previos) => alFallar(previos, reservaId, r.error));
   };
 
   return {
     pregunta,
-    envio: envio && envio.reservaId === pregunta?.reserva.reservaId ? envio : null,
-    desenlace,
+    envio: envioDe(envios, abierta),
+    /** Las que siguen sin un sí y ya no tienen su pregunta abierta. */
+    porRevisar: sinEnvio(envios, abierta),
+    hecha,
     abrir: (nueva: Pregunta) => {
-      setDesenlace(null);
-      setEnvio((previo) => (previo?.error ? null : previo));
+      setHecha(null);
+      setEnvios((previos) => alCerrar(previos, nueva.reserva.reservaId));
       setPregunta(nueva);
     },
     cerrar: () => {
-      const propio = envio?.reservaId === pregunta?.reserva.reservaId ? envio : null;
+      setEnvios((previos) => alCerrar(previos, abierta));
       setPregunta(null);
-      if (!pregunta || !propio) return;
-      if (propio.error === null || esIncierto(propio.error)) {
-        setDesenlace({ ...pregunta, fase: 'incierta' });
-      }
     },
-    enviar: (cancelacion: Cancelacion) => void enviar(cancelacion),
+    enviar: (cancelacion: Cancelacion) => {
+      if (pregunta) void enviar(pregunta, cancelacion);
+    },
     actualizar: () => {
-      setDesenlace(null);
+      setHecha(null);
+      setEnvios((previos) => previos.filter(({ error }) => error === null));
       void consultas.invalidateQueries({ queryKey: ['reservas'] });
     },
   };
