@@ -18,5 +18,6 @@ export interface NombresDeEmpresa {
 
 /** Pisos y tipos de habitación: los da habitaciones (su NombresInventario). */
 export interface NombresDeInventario {
-  leer(contexto: ContextoEmpresa): Promise<ReadonlyMap<string, string>>;
+  /** De todas esas sedes, también las desactivadas: su historial sigue siendo del hotel. */
+  leer(contexto: ContextoEmpresa, sedes: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }

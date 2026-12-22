@@ -10,6 +10,14 @@ import type { ServicioActividad } from '../aplicacion/puertos/servicio-actividad
 import { CAMPOS, type ErrorActividad, TIPOS } from '../dominio/actividad';
 
 const texto = z.string().nullable();
+const SIN_DETALLE = {
+  referencia: null,
+  variante: null,
+  huespedId: null,
+  roles: [],
+  campos: [],
+  cambios: [],
+};
 
 /** El cliente HTTP exige que coincida exactamente con el contrato generado. */
 const esquemaActividad = z.object({
@@ -17,21 +25,23 @@ const esquemaActividad = z.object({
     z.object({
       id: z.string(),
       ocurridoEn: z.string(),
-      // La API se publica antes que la app: un hecho más nuevo que esta versión no puede tumbar la lista.
+      // La API se publica antes que la app: un hecho más nuevo que esta versión no puede tumbar la lista. Lo mismo su detalle.
       tipo: z.enum(TIPOS).catch('otro'),
       autor: z.object({ miembroId: z.string(), nombre: z.string() }).nullable(),
       sede: texto,
       dispositivo: z.enum(['celular', 'computador']).nullable(),
-      detalle: z.object({
-        referencia: texto,
-        variante: z.enum(['dado', 'quitado', 'vencida']).nullable(),
-        huespedId: texto,
-        roles: z.array(z.object({ sede: texto, rol: z.enum(ROLES_SEDE) })),
-        campos: z.array(z.string()),
-        cambios: z.array(
-          z.object({ campo: z.enum(CAMPOS), de: texto, antes: texto, despues: texto }),
-        ),
-      }),
+      detalle: z
+        .object({
+          referencia: texto,
+          variante: z.enum(['dado', 'quitado', 'vencida']).nullable(),
+          huespedId: texto,
+          roles: z.array(z.object({ sede: texto, rol: z.enum(ROLES_SEDE) })),
+          campos: z.array(z.string()),
+          cambios: z.array(
+            z.object({ campo: z.enum(CAMPOS), de: texto, antes: texto, despues: texto }),
+          ),
+        })
+        .catch(SIN_DETALLE),
     }),
   ),
   siguiente: texto,

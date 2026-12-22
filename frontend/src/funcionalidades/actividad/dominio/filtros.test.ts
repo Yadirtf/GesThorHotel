@@ -11,9 +11,9 @@ describe('filtros de la actividad', () => {
   });
 
   it('ignora lo que no entiende de la dirección', () => {
-    expect(
-      leerFiltros({ periodo: 'siglo', tipo: ['precios'], persona: 'x'.repeat(40), desde: 1 }),
-    ).toEqual({});
+    expect(leerFiltros({ periodo: 'siglo', tipo: ['precios'], persona: 'x', desde: 1 })).toEqual(
+      {},
+    );
     expect(leerFiltros({ periodo: 'semana', desde: '2026-01-01' })).toEqual({});
   });
 

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { type Fecha, leerFecha } from '@gesthor/dominio';
 
 import { textoDia } from '@/compartido/dominio/textos-tiempo';
@@ -82,6 +84,9 @@ export function CamposFiltros({
   );
 }
 
+/** Lo que dura un toque: un error que aparece antes mueve el botón y el toque se pierde. */
+const ESPERA_MS = 250;
+
 function DosFechas({
   filtros,
   hoy,
@@ -91,15 +96,32 @@ function DosFechas({
   readonly hoy: Fecha;
   readonly alCambiar: (cambio: Partial<Filtros>) => void;
 }) {
+  // Mientras se escribe con el teclado la fecha pasa por valores sin sentido: se avisa al terminar.
+  const [escribiendo, setEscribiendo] = useState(false);
+  const error = escribiendo ? undefined : errorDeFechas(filtros);
+  const cambiar = (cambio: Partial<Filtros>) => {
+    setEscribiendo(true);
+    alCambiar(cambio);
+  };
   return (
-    <div className="grid gap-4 sm:col-span-3 sm:grid-cols-3">
+    <div
+      className="grid gap-4 sm:col-span-3 sm:grid-cols-3"
+      onBlur={() => {
+        window.setTimeout(() => {
+          setEscribiendo(false);
+        }, ESPERA_MS);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') setEscribiendo(false);
+      }}
+    >
       <Campo
         type="date"
         etiqueta="Desde"
         max={hoy}
         value={filtros.desde ?? ''}
         onChange={(e) => {
-          alCambiar({ desde: e.target.value });
+          cambiar({ desde: e.target.value });
         }}
       />
       <Campo
@@ -107,9 +129,9 @@ function DosFechas({
         etiqueta="Hasta"
         max={hoy}
         value={filtros.hasta ?? ''}
-        error={errorDeFechas(filtros)}
+        error={error}
         onChange={(e) => {
-          alCambiar({ hasta: e.target.value });
+          cambiar({ hasta: e.target.value });
         }}
       />
     </div>

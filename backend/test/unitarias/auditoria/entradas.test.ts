@@ -42,6 +42,8 @@ describe('cursor', () => {
     'null',
     crudo(null),
     crudo({ e: '2026-12-22', i: posicion.id }),
+    crudo({ e: '0000-01-01T00:00:00.000Z', i: posicion.id }),
+    crudo({ e: '9999-01-01T00:00:00.000Z', i: posicion.id }),
     crudo({ e: '2026-12-22T10:00:00.123Z', i: "' OR 1=1" }),
     crudo({ e: '2026-12-22T10:00:00.123Z', i: posicion.id, x: 1 }),
   ])('uno ajeno o alterado (%s) no vale', (cursor) => {

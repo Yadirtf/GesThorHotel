@@ -1,15 +1,16 @@
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 
+import { Aviso } from '@/compartido/ui/aviso';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 import { useMiembros } from '@/funcionalidades/equipo';
 
-import { aConsulta, type Filtros, hayFiltros } from '../dominio/filtros';
-import { hoyEnColombia } from '../dominio/por-dia';
+import { aConsulta, errorDeFechas, type Filtros, hayFiltros } from '../dominio/filtros';
 import { FiltrosActividad } from './filtros-actividad';
-import type { EnlaceFicha } from './lista-actividad';
+import type { EnlaceFicha } from './fila-actividad';
 import { ResultadosActividad } from './resultados-actividad';
+import { useHoy } from './use-hoy';
 
 export interface PropiedadesPaginaActividad {
   readonly acceso: AccesoListo;
@@ -41,7 +42,7 @@ function Contenido({
   alFiltrar,
   enlaceFicha,
 }: Omit<PropiedadesPaginaActividad, 'enlaceInicio'>) {
-  const [hoy] = useState(() => hoyEnColombia());
+  const hoy = useHoy();
   // Sin el equipo solo falta un filtro: la actividad se ve igual.
   const equipo = useMiembros(acceso.sede.sedeId).data;
   const consulta = aConsulta(filtros, hoy);
@@ -62,11 +63,19 @@ function Contenido({
           key={JSON.stringify(consulta)}
           consulta={consulta}
           filtrada={hayFiltros(filtros)}
+          alVerMes={() => {
+            alFiltrar({ periodo: 'mes' });
+          }}
           hoy={hoy}
           variasSedes={acceso.acceso.sedes.length > 1}
           enlaceFicha={enlaceFicha}
         />
-      ) : null}
+      ) : (
+        // En el computador el error ya está bajo la fecha; en el celular los campos están en la hoja.
+        <Aviso tono="info" titulo="Revisa las fechas" className="sm:hidden">
+          {errorDeFechas(filtros)}
+        </Aviso>
+      )}
     </>
   );
 }

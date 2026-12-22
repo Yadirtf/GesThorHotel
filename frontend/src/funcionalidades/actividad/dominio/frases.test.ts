@@ -102,12 +102,22 @@ describe('qué cambió', () => {
         { campo: 'diasCancelacionGratis', de: null, antes: null, despues: '3' },
       ]),
     ).toEqual([
-      'Suite: de $ 180.000 a $ 200.000',
-      'Suite, Persona adicional: de sin costo a $ 30.000',
-      'Check-in: de 3:00 p. m. a 2:00 p. m.',
-      'Mascotas: de no a sí',
-      'Cancelación gratis: de siempre a 3 días antes',
+      'Suite: antes $ 180.000, ahora $ 200.000',
+      'Suite, Persona adicional: antes sin costo, ahora $ 30.000',
+      'Check-in: antes 3:00 p. m., ahora 2:00 p. m.',
+      'Mascotas: antes no, ahora sí',
+      'Cancelación gratis: antes siempre, ahora 3 días antes',
     ]);
+  });
+
+  it('la primera vez que se dice algo no hay un antes', () => {
+    expect(
+      detalle([
+        { campo: 'precio', de: 'un tipo eliminado', antes: null, despues: '1000.00' },
+        { campo: 'horaEntrada', de: null, antes: null, despues: '15:00' },
+        { campo: 'recibeNinos', de: null, antes: null, despues: 'true' },
+      ]),
+    ).toEqual(['Un tipo eliminado: $ 1.000', 'Check-in: 3:00 p. m.', 'Niños: sí']);
   });
 
   it('lo que se crea o se elimina entero no tiene un antes y un después', () => {
@@ -135,8 +145,8 @@ describe('qué cambió', () => {
       HOY,
     );
     expect(lineas.map((l) => l.replace(/\u00a0/g, ' '))).toEqual([
-      'De $ 1.000 a $ 2.000',
-      'El precio cubre a: de 1 persona a 2 personas',
+      'Antes $ 1.000, ahora $ 2.000',
+      'El precio cubre a: antes 1 persona, ahora 2 personas',
     ]);
   });
 
@@ -158,10 +168,27 @@ describe('por día', () => {
       ],
       HOY,
     );
-    expect(dias.map((d) => [d.titulo, d.movimientos.map((m) => m.id)])).toEqual([
+    expect(dias.map((d) => [d.titulo, d.filas.flat().map((m) => m.id)])).toEqual([
       ['Hoy, martes 22 de diciembre', ['a']],
       ['Ayer, lunes 21 de diciembre', ['b']],
       ['Domingo 20 de diciembre', ['c']],
     ]);
+  });
+
+  it('junta tres o más entradas y salidas seguidas, y nada más', () => {
+    const tipos = [
+      'sesion-abierta',
+      'sesion-cerrada',
+      'sesion-abierta',
+      'sesion-reusada',
+      'sesion-abierta',
+      'sesion-cerrada',
+      'codigo-recuperacion-usado',
+    ] as const;
+    const [dia] = porDia(
+      tipos.map((t, i) => movimientoDe({ id: String(i), tipo: `identidad.${t}` })),
+      HOY,
+    );
+    expect(dia?.filas.map((f) => f.length)).toEqual([3, 1, 1, 1, 1]);
   });
 });

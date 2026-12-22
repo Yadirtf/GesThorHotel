@@ -19,7 +19,24 @@ export const horaDe = (instante: string): string => HORA.format(new Date(instant
 export interface Dia {
   readonly fecha: Fecha;
   readonly titulo: string;
-  readonly movimientos: readonly Movimiento[];
+  /** Casi siempre de a uno; las entradas y salidas seguidas van juntas para no tapar los cambios. */
+  readonly filas: readonly (readonly Movimiento[])[];
+}
+
+const MINIMO_JUNTAS = 3;
+const esDeRutina = ({ tipo }: Movimiento): boolean =>
+  tipo === 'identidad.sesion-abierta' || tipo === 'identidad.sesion-cerrada';
+
+function juntarRutina(movimientos: readonly Movimiento[]): Dia['filas'] {
+  const tandas: Movimiento[][] = [];
+  for (const movimiento of movimientos) {
+    const ultima = tandas.at(-1);
+    if (ultima?.[0] && esDeRutina(ultima[0]) && esDeRutina(movimiento)) ultima.push(movimiento);
+    else tandas.push([movimiento]);
+  }
+  return tandas.flatMap((tanda) =>
+    tanda.length >= MINIMO_JUNTAS ? [tanda] : tanda.map((movimiento) => [movimiento]),
+  );
 }
 
 function tituloDe(fecha: Fecha, hoy: Fecha): string {
@@ -39,6 +56,6 @@ export function porDia(movimientos: readonly Movimiento[], hoy: Fecha): readonly
   return [...dias].map(([fecha, propios]) => ({
     fecha,
     titulo: tituloDe(fecha, hoy),
-    movimientos: propios,
+    filas: juntarRutina(propios),
   }));
 }

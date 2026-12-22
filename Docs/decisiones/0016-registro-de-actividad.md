@@ -21,11 +21,12 @@ podrá purgar (#190). El registro debe durar más y no debe poder cambiarlo ni l
 ## Decisión
 
 1. **Tabla `auditoria` rellenada por disparadores** sobre la outbox y sobre las sesiones. Pertenecen a un rol propio,
-   `gesthor_auditoria`. La API solo puede leerla, y un disparador rechaza `UPDATE`, `DELETE` y `TRUNCATE`.
+   `gesthor_auditoria`. La API solo puede leerla, y un disparador rechaza `UPDATE`, `DELETE` y `TRUNCATE`,
+   también en modo réplica. `registrado_en` es la hora de la base y delata un hecho anotado con otra fecha.
 2. **De la empresa.** RLS filtra por `empresa_id`; la sede es un dato del hecho. La consulta exige `auditoria.ver`, que
    solo tiene el dueño, porque también muestra lo que hacen los administradores.
 3. **Tipos de evento cerrados** en `TipoEvento`, cada uno con su grupo. Una prueba exige que toda ruta que cambia algo
-   diga qué evento deja, o por qué ninguno. El frontend no compila si a un tipo le falta su frase.
+   declare qué evento deja, o por qué ninguno; que de verdad lo deje lo prueba cada módulo. El frontend no compila si a un tipo le falta su frase.
 4. **Se guardan ids; los nombres se leen al consultar.** El registro no lleva datos personales del huésped ni valores
    del documento. De lo que ya no existe queda el nombre que llevaba su evento o un texto genérico.
 5. **Del equipo se guarda solo «celular» o «computador».** Ni la dirección de red ni el navegador: sirven para vigilar a
@@ -43,4 +44,8 @@ podrá purgar (#190). El registro debe durar más y no debe poder cambiarlo ni l
 - Lo ocurrido antes de esta historia no tiene dispositivo, y de las sesiones solo se registra desde ahora.
 - La tabla crece sin límite. Cuánto tiempo guardarla es una decisión del negocio que queda pendiente; borrar lo viejo
   exigirá otro ADR, porque hoy el disparador lo impide a propósito.
+- Guardar un cambio o entrar depende de poder escribir en `auditoria`: si falla, el cambio tampoco se guarda. Una
+  migración que la bloquee detiene los inicios de sesión; sus índices nuevos van con `CONCURRENTLY`.
+- Quien lograra ejecutar SQL con el rol de la API no puede cambiar ni borrar hechos, ni fabricar los de identidad, pero sí
+  agregar otros a su nombre dentro de su empresa.
 - Quien administra la base puede quitar el disparador. Protege de la aplicación, no de quien tiene esa llave.

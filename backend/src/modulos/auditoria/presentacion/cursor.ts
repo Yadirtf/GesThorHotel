@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import type { Posicion } from '../aplicacion/puertos/registro-actividad';
+import { PRIMERA_FECHA, ULTIMA_FECHA } from '../dominio/periodo';
 
-const contenido = z.strictObject({ e: z.iso.datetime({ precision: 3 }), i: z.uuid() });
+// Fuera de las fechas que se consultan no hay cursor nuestro, y PostgreSQL no admite el año 0.
+const instante = z.iso
+  .datetime({ precision: 3 })
+  .refine((e) => e >= PRIMERA_FECHA && e.slice(0, 10) <= ULTIMA_FECHA);
+const contenido = z.strictObject({ e: instante, i: z.uuid() });
 
 /** Opaco para quien lo recibe, sin firma: solo dice por dónde seguir, y RLS decide qué se ve (ADR-0016). */
 export const escribirCursor = ({ ocurridoEn, id }: Posicion): string =>

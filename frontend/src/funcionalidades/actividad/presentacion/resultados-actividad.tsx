@@ -8,17 +8,20 @@ import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 
 import type { Consulta } from '../dominio/actividad';
-import { type EnlaceFicha, ListaActividad } from './lista-actividad';
+import type { EnlaceFicha } from './fila-actividad';
+import { ListaActividad } from './lista-actividad';
 import { FalloActividad, useActividad } from './use-actividad';
 
 /** Lo que trae una consulta. Con otros filtros vuelve a empezar (la página le pone otra `key`). */
 export function ResultadosActividad({
   consulta,
   filtrada,
+  alVerMes,
   ...lista
 }: {
   readonly consulta: Consulta;
   readonly filtrada: boolean;
+  readonly alVerMes: () => void;
   readonly hoy: Fecha;
   readonly variasSedes: boolean;
   readonly enlaceFicha: EnlaceFicha;
@@ -43,7 +46,7 @@ export function ResultadosActividad({
       <CargandoFichas etiqueta="Cargando la actividad" />
     );
   }
-  if (movimientos.length === 0) return <SinActividad filtrada={filtrada} />;
+  if (movimientos.length === 0) return <SinActividad filtrada={filtrada} alVerMes={alVerMes} />;
   return (
     <>
       <ListaActividad
@@ -73,11 +76,6 @@ function VerMas({
 }) {
   return (
     <>
-      {actividad.isFetchNextPageError ? (
-        <Aviso tono="peligro" titulo="No pudimos traer más">
-          Lo que ya ves sigue aquí.
-        </Aviso>
-      ) : null}
       {actividad.hasNextPage ? (
         <Boton
           variante="secundario"
@@ -88,27 +86,47 @@ function VerMas({
             void actividad.fetchNextPage();
           }}
         >
-          {actividad.isFetchingNextPage ? 'Cargando…' : 'Ver más'}
+          {actividad.isFetchingNextPage
+            ? 'Cargando…'
+            : actividad.isFetchNextPageError
+              ? 'Reintentar'
+              : 'Ver más'}
         </Boton>
       ) : (
         <p className="text-center text-texto-suave">No hay más actividad en estas fechas.</p>
       )}
+      {actividad.isFetchNextPageError ? (
+        <Aviso tono="peligro" titulo="No pudimos traer más">
+          Lo que ya ves sigue aquí.
+        </Aviso>
+      ) : null}
     </>
   );
 }
 
-function SinActividad({ filtrada }: { readonly filtrada: boolean }) {
+function SinActividad({
+  filtrada,
+  alVerMes,
+}: {
+  readonly filtrada: boolean;
+  readonly alVerMes: () => void;
+}) {
   return filtrada ? (
     <EstadoVacio
       icono="buscar"
-      titulo="Nada en estas fechas"
+      titulo="Nada con estos filtros"
       descripcion="Prueba con más días o quita los filtros."
     />
   ) : (
     <EstadoVacio
       icono="reloj"
       titulo="No hay actividad en los últimos 7 días"
-      descripcion="Cuando tú o tu equipo cambien algo, lo verás aquí. Para ver lo de antes, elige más días."
+      descripcion="Cuando tú o tu equipo cambien algo, lo verás aquí."
+      accion={
+        <Boton variante="secundario" onClick={alVerMes}>
+          Ver últimos 30 días
+        </Boton>
+      }
     />
   );
 }

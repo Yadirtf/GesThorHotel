@@ -14,8 +14,8 @@ import {
 export const MAXIMO_DIAS = 92;
 /** Colombia no cambia de hora: el día empieza a las 05:00 UTC todo el año. */
 const INICIO_DEL_DIA = 'T00:00:00.000-05:00';
-const PRIMERA_FECHA = '2020-01-01';
-const ULTIMA_FECHA = '2100-12-31';
+export const PRIMERA_FECHA = '2020-01-01';
+export const ULTIMA_FECHA = '2100-12-31';
 
 const MENSAJES = {
   'auditoria.fechas_invalidas': 'La fecha final debe ser igual o posterior a la inicial',

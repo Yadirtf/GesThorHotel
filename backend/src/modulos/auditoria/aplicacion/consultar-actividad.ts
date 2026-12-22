@@ -77,10 +77,11 @@ export class ConsultarActividad {
   ): Promise<readonly Movimiento[]> {
     if (hechos.length === 0) return [];
     const contexto = contextoDe(solicitante);
-    const [{ personas, sedes, invitaciones }, inventario] = await Promise.all([
-      this.empresa.leer(contexto, invitacionesDe(hechos.map((h) => h.carga))),
-      this.inventario.leer(contexto),
-    ]);
+    const { personas, sedes, invitaciones } = await this.empresa.leer(
+      contexto,
+      invitacionesDe(hechos.map((h) => h.carga)),
+    );
+    const inventario = await this.inventario.leer(contexto, [...sedes.keys()]);
     const autores = new Map(
       personas.map(({ cuentaId, miembroId, nombre }) => [cuentaId, { miembroId, nombre }]),
     );

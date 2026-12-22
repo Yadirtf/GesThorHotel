@@ -26,6 +26,19 @@ describe('describir un hecho', () => {
     ]);
   });
 
+  it('de un tipo que ya no existe lo dice, y no confunde a dos', () => {
+    const de = (...ids: string[]) =>
+      describir('tarifas.base-cambiada', {
+        precios: ids.map((tipoId) => ({ tipoId, anterior: '1.00', precio: '2.00' })),
+      }).cambios.map((c) => c.de);
+    expect(de('x')).toEqual(['un tipo eliminado']);
+    expect(de('x', ALGO.tipoId, 'y')).toEqual([
+      'un tipo eliminado (1)',
+      'Matrimonial',
+      'un tipo eliminado (2)',
+    ]);
+  });
+
   it('lo que cambia por personas, sin repetir el precio que sigue igual', () => {
     const precios = [
       {

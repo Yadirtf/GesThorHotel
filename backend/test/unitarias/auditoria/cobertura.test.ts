@@ -69,16 +69,15 @@ describe('cobertura del registro de actividad', () => {
     expect(rutas.sort()).toEqual([...Object.keys(REGISTRO), ...Object.keys(SIN_REGISTRO)].sort());
   });
 
+  const modulos = [...new Set(TIPOS_EVENTO.map((tipo) => tipo.split('.')[0]))].join('|');
+  const DE_UN_MODULO = new RegExp(`'((?:${modulos})\\.[a-z-]+)'`, 'g');
+
   it('los eventos que escribe la base están en la lista de tipos', () => {
     const carpeta = join(RAIZ, 'migraciones');
     const enSql = readdirSync(carpeta)
       .filter((archivo) => archivo.endsWith('.sql'))
       .flatMap((archivo) =>
-        [
-          ...readFileSync(join(carpeta, archivo), 'utf8').matchAll(
-            /'((?:identidad|empresas)\.[a-z-]+)'/g,
-          ),
-        ].map((m) => m[1]!),
+        [...readFileSync(join(carpeta, archivo), 'utf8').matchAll(DE_UN_MODULO)].map((m) => m[1]!),
       );
     expect(enSql.length).toBeGreaterThan(5);
     expect(enSql.filter((tipo) => !(TIPOS_EVENTO as readonly string[]).includes(tipo))).toEqual([]);

@@ -36,35 +36,36 @@ const cancelacion = (dias: string): string =>
 const personas = (n: string): string => (n === '1' ? '1 persona' : `${n} personas`);
 
 type Mostrar = (valor: string) => string;
-/** Cómo se llama cada dato, cómo se lee su valor y qué significa que no haya. */
+/** Cómo se llama cada dato, cómo se lee su valor y qué significa que no haya (null: que aún no se había dicho). */
 const LECTURA: Readonly<
-  Record<Cambio['campo'], readonly [nombre: string, (hoy: Fecha) => Mostrar, nada: string]>
+  Record<Cambio['campo'], readonly [nombre: string, (hoy: Fecha) => Mostrar, nada: string | null]>
 > = {
-  precio: ['Precio', () => pesos, 'sin precio'],
+  precio: ['Precio', () => pesos, null],
   precioUnaPersona: ['Una sola persona', () => pesos, 'el mismo precio'],
   precioAdicional: ['Persona adicional', () => pesos, 'sin costo'],
   personasIncluidas: ['El precio cubre a', () => personas, 'todas'],
-  nombre: ['Nombre', () => (v) => v, 'sin nombre'],
-  desde: ['Primera noche', dia, 'sin fecha'],
-  hasta: ['Última noche', dia, 'sin fecha'],
-  horaEntrada: ['Check-in', () => textoHora, 'sin hora'],
-  horaSalida: ['Check-out', () => textoHora, 'sin hora'],
+  nombre: ['Nombre', () => (v) => v, null],
+  desde: ['Primera noche', dia, null],
+  hasta: ['Última noche', dia, null],
+  horaEntrada: ['Check-in', () => textoHora, null],
+  horaSalida: ['Check-out', () => textoHora, null],
   diasCancelacionGratis: ['Cancelación gratis', () => cancelacion, 'siempre'],
-  recibeNinos: ['Niños', () => siNo, 'sin decir'],
-  recibeMascotas: ['Mascotas', () => siNo, 'sin decir'],
+  recibeNinos: ['Niños', () => siNo, null],
+  recibeMascotas: ['Mascotas', () => siNo, null],
 };
 
 const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
-/** Una línea por dato: «Matrimonial: de $ 180.000 a $ 200.000». */
+/** Una línea por dato: «Matrimonial: antes $ 180.000, ahora $ 200.000». */
 function lineaDe({ campo, de, antes, despues }: Cambio, hoy: Fecha, alcance: Alcance): string {
   const [nombre, leer, nada] = LECTURA[campo];
   const mostrar = (valor: string | null) => (valor === null ? nada : leer(hoy)(valor));
+  const [previo, nuevo] = [mostrar(antes), mostrar(despues)];
   const que = [de, campo === 'precio' ? null : nombre].filter(Boolean).join(', ');
-  if (alcance === 'todo-nuevo') return `${que}: ${mostrar(despues)}`;
-  if (alcance === 'todo-quitado') return `${que}: ${mostrar(antes)}`;
-  const paso = `de ${mostrar(antes)} a ${mostrar(despues)}`;
-  return que ? `${que}: ${paso}` : mayuscula(paso);
+  const con = (valor: string) => mayuscula(que ? `${que}: ${valor}` : valor);
+  if (alcance === 'todo-nuevo' || previo === null) return con(nuevo ?? 'sin definir');
+  if (alcance === 'todo-quitado' || nuevo === null) return con(previo);
+  return con(`antes ${previo}, ahora ${nuevo}`);
 }
 
 /** Lo que se crea o se elimina entero no tiene un antes y un después: se dice cómo era. */

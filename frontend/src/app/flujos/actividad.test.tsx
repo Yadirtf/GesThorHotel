@@ -1,34 +1,15 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { exito } from '@gesthor/dominio';
 
 import { CON_SESION, error, type Manejadores, renderizarApp } from './app-falsa';
-import { ANA, equipo, LUIS, SEDE_A, SEDE_B } from './datos-equipo';
+import { movimiento, PRECIO } from './datos-actividad';
+import { ANA, equipo, SEDE_A, SEDE_B } from './datos-equipo';
 
 /** Registro de actividad (#67): el dueño ve quién hizo qué. */
 const LEER = 'GET /api/v1/auditoria';
-const NADA = {
-  referencia: null,
-  variante: null,
-  huespedId: null,
-  roles: [],
-  campos: [],
-  cambios: [],
-};
-const movimiento = (id: string, tipo: string, detalle: object = {}) => ({
-  id,
-  ocurridoEn: new Date().toISOString(),
-  tipo,
-  autor: { miembroId: LUIS, nombre: 'Luis Pérez' },
-  sede: 'Centro',
-  dispositivo: 'celular',
-  detalle: { ...NADA, ...detalle },
-});
-const PRECIO = movimiento('m1', 'tarifas.base-cambiada', {
-  cambios: [{ campo: 'precio', de: 'Suite', antes: '180000.00', despues: '200000.00' }],
-});
 const con = (
   leer: Manejadores[string],
   { permisos = ['equipo.ver', 'auditoria.ver'], sedes = 1 } = {},
@@ -62,7 +43,7 @@ describe('Actividad', () => {
     const dia = await screen.findByRole('region', { name: /^Hoy, / });
     const [fila] = within(dia).getAllByRole('listitem');
     expect(fila).toHaveTextContent('Luis Pérez cambió el precio normal de Suite');
-    expect(fila).toHaveTextContent(/De \$\s180\.000 a \$\s200\.000/);
+    expect(fila).toHaveTextContent(/Antes \$\s180\.000, ahora \$\s200\.000/);
     expect(fila).toHaveTextContent('desde un celular');
     expect(fila).not.toHaveTextContent('Centro');
     expect(screen.getByText('No hay más actividad en estas fechas.')).toBeInTheDocument();
@@ -91,7 +72,7 @@ describe('Actividad', () => {
     await screen.findByText(/cambió el precio normal/);
     await usuario.selectOptions(filtro('Persona'), 'Marta Ruiz (sin acceso)');
     await usuario.selectOptions(filtro('Tipo'), 'Huéspedes');
-    expect(await screen.findByText('Nada en estas fechas')).toBeInTheDocument();
+    expect(await screen.findByText('Nada con estos filtros')).toBeInTheDocument();
     expect(de(LEER).at(-1)?.consulta).toMatchObject({
       grupo: 'huespedes',
       miembroId: equipo.miembros[0]?.miembroId,
@@ -107,8 +88,42 @@ describe('Actividad', () => {
       '/actividad?periodo=elegir&desde=2026-12-10&hasta=2026-12-01',
       con(() => pagina([PRECIO])),
     );
-    expect(await screen.findByText(/debe ser igual o posterior/)).toBeInTheDocument();
+    // Bajo la fecha y, en el celular, donde iría la lista.
+    expect(await screen.findAllByText(/debe ser igual o posterior/)).toHaveLength(2);
     expect(de(LEER)).toHaveLength(0);
+  });
+
+  it('una fecha a medio escribir no se aplica ni borra la lista; el error sale al terminar', async () => {
+    const { de } = renderizarApp(
+      '/actividad?periodo=elegir&desde=2026-12-01&hasta=2026-12-20',
+      con(() => pagina([PRECIO])),
+    );
+    await screen.findByText(/cambió el precio normal/);
+    fireEvent.change(filtro('Desde'), { target: { value: '0002-12-10' } });
+    expect(filtro('Desde')).toHaveValue('0002-12-10');
+    expect(screen.getByText(/cambió el precio normal/)).toBeInTheDocument();
+    expect(screen.queryByText(/Elige hasta/)).not.toBeInTheDocument();
+    fireEvent.blur(filtro('Desde'));
+    expect(await screen.findByText('Elige hasta 92 días.')).toBeInTheDocument();
+    expect(de(LEER)).toHaveLength(1);
+    fireEvent.change(filtro('Desde'), { target: { value: '2026-12-10' } });
+    await waitFor(() => {
+      expect(de(LEER).at(-1)?.consulta).toMatchObject({ desde: '2026-12-10' });
+    });
+  });
+
+  it('sin nada en la semana ofrece ver el mes', async () => {
+    const { de } = renderizarApp(
+      '/actividad',
+      con(() => pagina([])),
+    );
+    await userEvent
+      .setup()
+      .click(await screen.findByRole('button', { name: 'Ver últimos 30 días' }));
+    await waitFor(() => {
+      expect(de(LEER)).toHaveLength(2);
+    });
+    expect(await screen.findByText('Nada con estos filtros')).toBeInTheDocument();
   });
 
   it('«Ver más» sigue desde el cursor, lleva el foco a lo nuevo y si falla no borra lo visto', async () => {
@@ -127,7 +142,7 @@ describe('Actividad', () => {
     expect(await screen.findByText('No pudimos traer más')).toBeInTheDocument();
     expect(screen.getByText(/cambió el precio normal/)).toBeInTheDocument();
     falla = false;
-    await usuario.click(screen.getByRole('button', { name: 'Ver más' }));
+    await usuario.click(screen.getByRole('button', { name: 'Reintentar' }));
     const nueva = (await screen.findByText(/eliminó la habitación 204/)).closest('li');
     await waitFor(() => {
       expect(nueva).toHaveFocus();

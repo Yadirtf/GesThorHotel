@@ -15,7 +15,8 @@ $$;
 GRANT gesthor_auditoria, gesthor_identidad TO CURRENT_USER;
 --> statement-breakpoint
 -- Ningún evento entra entre el relleno y el disparador: quien esté escribiendo termina antes, y los demás esperan.
-LOCK TABLE plataforma.outbox IN SHARE ROW EXCLUSIVE MODE;
+-- Primero sesiones, como la API: activar el segundo factor o dar de baja toca sesiones y después la outbox.
+LOCK TABLE plataforma.sesiones, plataforma.outbox IN SHARE ROW EXCLUSIVE MODE;
 --> statement-breakpoint
 -- Se crea y se rellena con lo que ya hay en la outbox una sola vez, antes de activar RLS.
 DO $$
@@ -35,13 +36,16 @@ BEGIN
     carga jsonb NOT NULL,
     -- Con milisegundos: es la llave de paginación y viaja por JavaScript.
     ocurrido_en timestamptz(3) NOT NULL,
+    -- La hora de la base: delata un hecho anotado con otra fecha.
+    registrado_en timestamptz NOT NULL,
     -- Desde dónde, sin guardar la red ni el navegador. NULL: no se sabe o no fue desde la app.
     dispositivo text CHECK (dispositivo IN ('celular', 'computador')),
     PRIMARY KEY (empresa_id, id)
   );
-  INSERT INTO public.auditoria (empresa_id, id, sede_id, usuario_id, tipo, version, carga, ocurrido_en)
+  INSERT INTO public.auditoria (empresa_id, id, sede_id, usuario_id, tipo, version, carga, ocurrido_en,
+                                registrado_en)
   SELECT o.empresa_id, o.id, CASE WHEN o.tipo LIKE 'identidad.%' THEN NULL ELSE o.sede_id END, o.usuario_id,
-         o.tipo, o.version, o.carga, o.ocurrido_en
+         o.tipo, o.version, o.carga, o.ocurrido_en, o.registrado_en
     FROM plataforma.outbox o;
 END
 $$;
@@ -85,6 +89,32 @@ DROP TRIGGER IF EXISTS auditoria_inmutable ON public.auditoria;
 CREATE TRIGGER auditoria_inmutable BEFORE UPDATE OR DELETE OR TRUNCATE ON public.auditoria
   FOR EACH STATEMENT EXECUTE FUNCTION public.auditoria_inmutable();
 --> statement-breakpoint
+-- También en una sesión en modo réplica, que se salta los disparadores normales.
+ALTER TABLE public.auditoria ENABLE ALWAYS TRIGGER auditoria_inmutable;
+--> statement-breakpoint
+-- Entrar, salir o cambiar la verificación solo lo anota identidad: el rol de la API no puede fabricarlo.
+CREATE OR REPLACE FUNCTION plataforma.outbox_fijar_contexto() RETURNS trigger
+  LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog
+  AS $$
+BEGIN
+  IF NEW.tipo LIKE 'identidad.%' AND current_user = 'gesthor_app' THEN
+    RAISE EXCEPTION 'outbox: los eventos de identidad los escribe identidad' USING ERRCODE = '42501';
+  END IF;
+  NEW.empresa_id := public.app_empresa_id();
+  NEW.sede_id := public.app_sede_id();
+  NEW.usuario_id := nullif(current_setting('app.usuario_id', true), '')::uuid;
+  IF NEW.empresa_id IS NULL OR NEW.sede_id IS NULL OR NEW.usuario_id IS NULL THEN
+    RAISE EXCEPTION 'outbox: el evento se registra dentro de ejecutarEnEmpresa';
+  END IF;
+  NEW.registrado_en := now();
+  NEW.publicado_en := NULL;
+  NEW.intentos_publicacion := 0;
+  NEW.siguiente_intento_en := now();
+  NEW.ultimo_error := NULL;
+  RETURN NEW;
+END
+$$;
+--> statement-breakpoint
 GRANT CREATE ON SCHEMA plataforma TO gesthor_auditoria, gesthor_identidad;
 --> statement-breakpoint
 -- Mínima a propósito: si falla, falla el cambio que se está guardando.
@@ -95,9 +125,9 @@ DECLARE
   v_dispositivo text := current_setting('app.dispositivo', true);
 BEGIN
   INSERT INTO public.auditoria
-    (empresa_id, id, sede_id, usuario_id, tipo, version, carga, ocurrido_en, dispositivo)
+    (empresa_id, id, sede_id, usuario_id, tipo, version, carga, ocurrido_en, registrado_en, dispositivo)
   VALUES (NEW.empresa_id, NEW.id, CASE WHEN NEW.tipo LIKE 'identidad.%' THEN NULL ELSE NEW.sede_id END,
-          NEW.usuario_id, NEW.tipo, NEW.version, NEW.carga, NEW.ocurrido_en,
+          NEW.usuario_id, NEW.tipo, NEW.version, NEW.carga, NEW.ocurrido_en, NEW.registrado_en,
           CASE WHEN v_dispositivo IN ('celular', 'computador') THEN v_dispositivo END);
   RETURN NULL;
 END

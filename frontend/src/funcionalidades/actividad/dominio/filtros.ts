@@ -21,15 +21,20 @@ const DIAS_ATRAS = { hoy: 0, semana: 6, mes: 29 } as const;
 
 const uno = <T extends string>(valor: unknown, posibles: readonly T[]): T | undefined =>
   posibles.find((p) => p === valor);
-const corto = (valor: unknown, largo: number): string | undefined =>
-  typeof valor === 'string' && valor !== '' && valor.length <= largo ? valor : undefined;
+const FORMA_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const FORMA_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const conForma = (valor: unknown, forma: RegExp): string | undefined =>
+  typeof valor === 'string' && forma.test(valor) ? valor : undefined;
 
 /** La dirección la puede escribir cualquiera: lo que no se entiende se ignora. */
 export function leerFiltros(busqueda: Readonly<Record<string, unknown>>): Filtros {
   const periodo = uno(busqueda.periodo, PERIODOS);
-  const persona = corto(busqueda.persona, 36);
+  const persona = conForma(busqueda.persona, FORMA_ID);
   const tipo = uno(busqueda.tipo, GRUPOS);
-  const [desde, hasta] = [corto(busqueda.desde, 10), corto(busqueda.hasta, 10)];
+  const [desde, hasta] = [
+    conForma(busqueda.desde, FORMA_FECHA),
+    conForma(busqueda.hasta, FORMA_FECHA),
+  ];
   return limpiar({ periodo, persona, tipo, ...(periodo === 'elegir' ? { desde, hasta } : {}) });
 }
 

@@ -11,17 +11,15 @@ export class FalloActividad extends Error {
 }
 
 /**
- * Se pide al abrir y no se guarda: el registro cambia solo. Tampoco se vuelve a pedir con la pantalla abierta, porque
- * movería la lista mientras se lee.
+ * Se pide cada vez que se abre, porque el registro cambia solo; lo ya traído se guarda unos minutos para que al volver
+ * de una ficha la lista siga donde estaba. Con la pantalla abierta no se vuelve a pedir: se movería mientras se lee.
  */
-export function useActividad(consulta: Consulta | null) {
+export function useActividad(consulta: Consulta) {
   const servicio = useServicioActividad();
   return useInfiniteQuery({
     queryKey: ['actividad', consulta],
-    enabled: consulta !== null,
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }) => {
-      if (!consulta) throw new FalloActividad({ tipo: 'inesperado' });
       const r = await servicio.consultar({
         ...consulta,
         ...(pageParam ? { cursor: pageParam } : {}),
@@ -31,7 +29,7 @@ export function useActividad(consulta: Consulta | null) {
     },
     getNextPageParam: (ultima) => ultima.siguiente ?? undefined,
     retry: false,
-    gcTime: 0,
+    gcTime: 5 * 60_000,
     refetchOnMount: 'always',
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
