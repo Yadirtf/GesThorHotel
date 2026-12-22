@@ -158,7 +158,7 @@ function Incluye({ formulario }: { readonly formulario: FormularioTipoVivo }) {
     >
       <RejillaFichas
         etiqueta="Lo que incluye"
-        className="grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]"
+        className="grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]"
       >
         {AMENIDADES.map((amenidad) => (
           <CasillaFicha
