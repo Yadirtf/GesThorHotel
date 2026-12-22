@@ -12,6 +12,10 @@
   --font-titulo: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
   /* Escala tipográfica: pocas tallas, siempre las mismas. */
+  /* Solo el título de la página de presentación, en escritorio. */
+  --text-portada: 4rem;
+  --text-portada--line-height: 1.02;
+  --text-portada--letter-spacing: -0.025em;
   --text-display: 2.75rem;
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.02em;

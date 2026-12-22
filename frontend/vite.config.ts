@@ -5,6 +5,8 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+import { paginaEstatica } from './plugins/pagina-estatica';
+
 export default defineConfig({
   plugins: [
     // Rutas por archivo: cada archivo de src/app/rutas/ es una ruta y el árbol se genera solo.
@@ -19,6 +21,7 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
+    paginaEstatica(),
   ],
   resolve: {
     alias: {
@@ -32,6 +35,8 @@ export default defineConfig({
     // permite fuentes e imágenes del propio dominio, y una fuente incrustada se bloquearía sin aviso.
     assetsInlineLimit: 0,
     target: 'es2023',
+    // Dos páginas: la aplicación y la de presentación (/hoteles), que sale como HTML sin JavaScript.
+    rolldownOptions: { input: ['index.html', 'hoteles.html'] },
   },
   test: {
     projects: [

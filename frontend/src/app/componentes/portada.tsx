@@ -18,8 +18,7 @@ export function Portada() {
           {LEMA}
         </h1>
         <p className="max-w-2xl text-subtitulo text-pretty text-texto-suave">
-          Reservas, recepción, caja y facturación electrónica en un solo lugar, pensado para el
-          ritmo de un hotel pequeño o mediano.
+          Mira qué está libre, di el precio y crea la reserva mientras hablas con el huésped.
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link to="/registro" className={clasesEnlaceBoton}>
@@ -29,6 +28,10 @@ export function Portada() {
           <Link to="/entrar" className={clasesEnlaceTexto}>
             Ya tengo cuenta: entrar
           </Link>
+          {/* Página estática aparte: un enlace normal, no una ruta de la aplicación. */}
+          <a href="/hoteles" className={clasesEnlaceTexto}>
+            Conocer GesThorHotel
+          </a>
         </div>
       </section>
       <ul className="grid gap-4 sm:grid-cols-3">
