@@ -15,6 +15,11 @@ const RESPUESTAS: Readonly<
   'tarifa.precio_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['precios'] },
   'tarifa.precios_invalidos': { estado: HttpStatus.BAD_REQUEST, campos: ['precios'] },
   'tarifa.tipo_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['precios'] },
+  'tarifa.una_no_menor': { estado: HttpStatus.BAD_REQUEST },
+  'tarifa.una_repetida': { estado: HttpStatus.BAD_REQUEST },
+  'tarifa.incluidas_invalidas': { estado: HttpStatus.BAD_REQUEST },
+  'tarifa.personas_vacias': { estado: HttpStatus.BAD_REQUEST },
+  'tarifa.cobra_por_personas': { estado: HttpStatus.CONFLICT },
   'temporada.nombre_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['nombre'] },
   'temporada.fechas_invalidas': { estado: HttpStatus.BAD_REQUEST, campos: ['desde', 'hasta'] },
   'temporada.cruzada': { estado: HttpStatus.CONFLICT, campos: ['desde', 'hasta'] },
@@ -25,7 +30,7 @@ const RESPUESTAS: Readonly<
 
 function excepcionDeTarifas(error: ErrorTarifas): ExcepcionPublica {
   const { estado, campos = [] } = RESPUESTAS[error.codigo];
-  const marcados = error.filas?.map((i) => `precios.${i}.precio`) ?? campos;
+  const marcados = error.campos?.map((ruta) => `precios.${ruta}`) ?? campos;
   return new ExcepcionPublica(estado, error.mensaje, {
     codigo: error.codigo,
     ...(marcados.length > 0

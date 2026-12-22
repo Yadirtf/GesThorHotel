@@ -26,21 +26,21 @@ export const finDeAno = {
   nombre: 'Fin de año',
   desde: '2026-12-15',
   hasta: '2027-01-15',
-  precios: [{ tipoId: DOBLE, precio: '180000.00' }],
+  precios: [{ tipoId: DOBLE, precio: '180000.00', porPersonas: null }],
 };
 export const pasada = {
   temporadaId: PASADA,
   nombre: 'Semana Santa',
   desde: '2025-03-29',
   hasta: '2025-04-05',
-  precios: [{ tipoId: DOBLE, precio: '150000.00' }],
+  precios: [{ tipoId: DOBLE, precio: '150000.00', porPersonas: null }],
 };
 export const SIN_TARIFAS = { hoy: '2026-12-22', base: [], temporadas: [] };
 export const TARIFAS = {
   hoy: '2026-12-22',
   base: [
-    { tipoId: DOBLE, precio: '120000.00' },
-    { tipoId: FAMILIAR, precio: '210000.00' },
+    { tipoId: DOBLE, precio: '120000.00', porPersonas: null },
+    { tipoId: FAMILIAR, precio: '210000.00', porPersonas: null },
   ],
   temporadas: [pasada, finDeAno],
 };

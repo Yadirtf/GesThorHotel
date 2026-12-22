@@ -66,7 +66,7 @@ function Contenido({
           nombre: previa.nombre,
           desde: previa.desde,
           hasta: previa.hasta,
-          precios: escribirPrecios(tipos, previa.precios),
+          precios: escribirPrecios(tipos, previa.precios, tarifas.base),
         })}
         textoBoton="Guardar cambios"
         guardar={(escrita) => casos.editarTemporada(previa, escrita, tarifas)}

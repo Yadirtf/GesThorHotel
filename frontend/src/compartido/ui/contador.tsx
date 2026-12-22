@@ -45,12 +45,15 @@ export function Contador({
     <div
       role="group"
       aria-labelledby={id}
-      className={cn('flex min-h-11 items-center justify-between gap-3', className)}
+      className={cn(
+        'flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1',
+        className,
+      )}
     >
-      <span id={id} className="min-w-0 text-texto">
+      <span id={id} className="min-w-28 flex-1 text-texto">
         {etiqueta}
       </span>
-      <span className="flex items-center gap-1">
+      <span className="ml-auto flex items-center gap-1">
         {boton('menos', 'Quitar', cantidad - 1)}
         <output
           aria-live="polite"

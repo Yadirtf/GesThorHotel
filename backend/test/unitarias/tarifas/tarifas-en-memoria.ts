@@ -5,7 +5,12 @@ import type {
   RepositorioTarifas,
 } from '../../../src/modulos/tarifas/aplicacion/puertos/tarifario';
 import { aplicarCambios } from '../../../src/modulos/tarifas/dominio/politica-precios';
-import type { Tarifario, Temporada } from '../../../src/modulos/tarifas/dominio/tarifario';
+import type {
+  PorPersonas,
+  PrecioTipo,
+  Tarifario,
+  Temporada,
+} from '../../../src/modulos/tarifas/dominio/tarifario';
 
 export const uuid = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 export const fecha = (texto: string): Fecha => {
@@ -13,9 +18,18 @@ export const fecha = (texto: string): Fecha => {
   if (!leida) throw new Error(texto);
   return leida;
 };
-export const precio = (tipo: number, pesos: bigint) => ({
-  tipoId: uuid(tipo),
-  precio: Dinero.dePesos(pesos),
+export const precio = (
+  tipo: number,
+  pesos: bigint,
+  porPersonas: PorPersonas | null = null,
+): PrecioTipo => ({ tipoId: uuid(tipo), precio: Dinero.dePesos(pesos), porPersonas });
+/** Una sola persona paga `una`; cada una sobre `incluidas` suma `adicional`. */
+export const segun = (una: bigint | null, incluidas?: number, adicional?: bigint): PorPersonas => ({
+  una: una === null ? null : Dinero.dePesos(una),
+  adicional:
+    incluidas === undefined || adicional === undefined
+      ? null
+      : { incluidas, precio: Dinero.dePesos(adicional) },
 });
 export const temporada = (
   n: number,

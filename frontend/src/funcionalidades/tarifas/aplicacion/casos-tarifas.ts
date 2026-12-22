@@ -29,7 +29,13 @@ export interface CasosTarifas extends Pick<ServicioTarifas, 'consultar' | 'elimi
   ) => Respuesta<Temporada>;
 }
 
-const DE_LISTA = /^precios\.(\d+)\.precio$/;
+const DE_LISTA = /^precios\.(\d+)\.(.+)$/;
+/** De la ruta en la API al campo del tipo; lo demás se marca en el precio principal. */
+const CAMPO_DE_TIPO: Readonly<Record<string, string>> = {
+  'porPersonas.una': '.una',
+  'porPersonas.adicional.precio': '.adicional',
+  'porPersonas.adicional.incluidas': '.incluidas',
+};
 
 /** La API marca los precios por su posición en lo enviado; la pantalla los conoce por tipo. */
 function porTipo<T>(
@@ -38,8 +44,10 @@ function porTipo<T>(
 ): Resultado<T, ErrorTarifas> {
   if (respuesta.ok || respuesta.error.tipo !== 'datos') return respuesta;
   const campos = Object.entries(respuesta.error.campos).map(([campo, mensaje]) => {
-    const enviado = enviados[Number(DE_LISTA.exec(campo)?.[1] ?? -1)];
-    return [enviado ? campoPrecio(enviado.tipoId) : campo, mensaje] as const;
+    const [, fila = '-1', ruta = ''] = DE_LISTA.exec(campo) ?? [];
+    const enviado = enviados[Number(fila)];
+    const suyo = enviado && `${campoPrecio(enviado.tipoId)}${CAMPO_DE_TIPO[ruta] ?? ''}`;
+    return [suyo ?? campo, mensaje] as const;
   });
   return fallo({ tipo: 'datos', campos: Object.fromEntries(campos) });
 }
@@ -50,11 +58,9 @@ export function crearCasosTarifas(servicio: ServicioTarifas): CasosTarifas {
     consultar: servicio.consultar,
     eliminarTemporada: servicio.eliminarTemporada,
     async guardarNormales({ base }, escritos) {
-      const leidos = leerPreciosEscritos(
-        base,
-        escritos,
-        'Escribe un precio: el normal se cambia, pero no se quita.',
-      );
+      const leidos = leerPreciosEscritos(base, escritos, {
+        alVaciar: 'Escribe un precio: el normal se cambia, pero no se quita.',
+      });
       if (!leidos.ok) return fallo({ tipo: 'datos', campos: leidos.error });
       const { cambios } = leidos.valor;
       if (cambios.length === 0) return exito(0);

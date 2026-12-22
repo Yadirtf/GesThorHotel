@@ -13,7 +13,13 @@ const TARIFARIO: Tarifario = {
 };
 const estadia = (entrada: string, salida: string, tipo = 1, tarifario = TARIFARIO) =>
   calcularEstadia(
-    { tipoId: uuid(tipo), entrada: fecha(entrada), salida: fecha(salida) },
+    {
+      tipoId: uuid(tipo),
+      personas: 2,
+      capacidad: 2,
+      entrada: fecha(entrada),
+      salida: fecha(salida),
+    },
     tarifario,
   );
 const pesos = (r: ReturnType<typeof estadia>) =>

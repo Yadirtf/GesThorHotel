@@ -61,7 +61,7 @@ function Contenido({
   }
   const inicial = (): TemporadaEscrita => ({
     ...(modelo ? repetirTemporada(modelo, tarifas.hoy) : { nombre: '', desde: '', hasta: '' }),
-    precios: escribirPrecios(tipos, modelo?.precios ?? []),
+    precios: escribirPrecios(tipos, modelo?.precios ?? [], tarifas.base),
   });
   return (
     <>

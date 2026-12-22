@@ -1,44 +1,59 @@
-import { CampoDinero } from '@/compartido/ui/campo-dinero';
-import { FilaCampos } from '@/compartido/ui/seccion-formulario';
+import type {
+  Campos,
+  PrecioDeTipo,
+  PrecioEscrito,
+  PreciosEscritos,
+  Tipo,
+} from '../dominio/tarifas';
+import { CampoPrecioTipo } from './campo-precio-tipo';
 
-import { campoPrecio, type Campos, type PreciosEscritos, type Tipo } from '../dominio/tarifas';
-
-/** Un precio por tipo de habitación, en el mismo orden en que se ven en Habitaciones. */
+/** El precio de cada tipo de habitación, en el mismo orden en que se ven en Habitaciones. */
 export function CamposPrecios({
   tipos,
   escritos,
   errores,
-  ayuda,
+  normalDe,
   alCambiar,
   alSalir,
 }: {
   readonly tipos: readonly Tipo[];
   readonly escritos: PreciosEscritos;
   readonly errores: Campos;
-  readonly ayuda?: (tipoId: string) => string | undefined;
-  readonly alCambiar: (tipoId: string, cifras: string) => void;
+  /** Solo en una temporada: el precio normal de cada tipo. */
+  readonly normalDe?: (tipoId: string) => PrecioDeTipo | null;
+  /** Recibe cómo quedan los precios y los campos cuyo error ya no aplica. */
+  readonly alCambiar: (
+    siguiente: (antes: PreciosEscritos) => PreciosEscritos,
+    campos: readonly string[],
+  ) => void;
   readonly alSalir: (campos: readonly string[]) => void;
 }) {
   return (
-    <FilaCampos>
-      {tipos.map(({ tipoId, nombre }) => {
-        const suAyuda = ayuda?.(tipoId);
+    <ul className="divide-y divide-borde">
+      {tipos.map((tipo) => {
+        const escrito = escritos[tipo.tipoId];
+        if (!escrito) return null;
         return (
-          <CampoDinero
-            key={tipoId}
-            etiqueta={nombre}
-            {...(suAyuda ? { ayuda: suAyuda } : {})}
-            cifras={escritos[tipoId] ?? ''}
-            error={errores[campoPrecio(tipoId)]}
-            alCambiar={(cifras) => {
-              alCambiar(tipoId, cifras);
+          <CampoPrecioTipo
+            key={tipo.tipoId}
+            tipo={tipo}
+            escrito={escrito}
+            errores={errores}
+            normal={normalDe?.(tipo.tipoId)}
+            alCambiar={(cambio, campos) => {
+              const { tipoId } = tipo;
+              alCambiar(
+                (antes) => ({
+                  ...antes,
+                  [tipoId]: { ...(antes[tipoId] ?? escrito), ...cambio } satisfies PrecioEscrito,
+                }),
+                [...campos, 'precios'],
+              );
             }}
-            onBlur={() => {
-              if (escritos[tipoId]) alSalir([campoPrecio(tipoId)]);
-            }}
+            alSalir={alSalir}
           />
         );
       })}
-    </FilaCampos>
+    </ul>
   );
 }

@@ -7,6 +7,7 @@ import type {
   PrecioDeTipo,
   Tarifas,
   Temporada,
+  TemporadaNueva,
 } from '../../dominio/tarifas';
 
 type Respuesta<T> = Promise<Resultado<T, ErrorTarifas>>;
@@ -15,7 +16,7 @@ type Respuesta<T> = Promise<Resultado<T, ErrorTarifas>>;
 export interface ServicioTarifas {
   readonly consultar: () => Respuesta<Tarifas>;
   readonly cambiarBase: (cambios: readonly CambioPrecio[]) => Respuesta<readonly PrecioDeTipo[]>;
-  readonly crearTemporada: (temporada: Temporada) => Respuesta<Temporada>;
+  readonly crearTemporada: (temporada: TemporadaNueva) => Respuesta<Temporada>;
   readonly editarTemporada: (
     temporadaId: string,
     cambios: CambiosTemporada,

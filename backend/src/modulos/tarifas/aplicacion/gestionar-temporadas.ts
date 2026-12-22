@@ -28,8 +28,8 @@ export class GestionarTemporadas {
     solicitante: Solicitante,
     pedida: TemporadaPedida,
   ): Promise<Resultado<Temporada, ErrorTarifas>> {
-    return this.tarifas.cambiar(contextoDe(solicitante), async (c, { temporadas }) => {
-      const valida = validarTemporadaNueva(pedida, temporadas);
+    return this.tarifas.cambiar(contextoDe(solicitante), async (c, { temporadas, base }) => {
+      const valida = validarTemporadaNueva(pedida, temporadas, base);
       if (!valida.ok) return valida;
       const { temporada, repetida } = valida.valor;
       if (repetida) return exito(temporada);
@@ -44,10 +44,10 @@ export class GestionarTemporadas {
     temporadaId: string,
     pedidos: CambiosPedidos,
   ): Promise<Resultado<Temporada, ErrorTarifas>> {
-    return this.tarifas.cambiar(contextoDe(solicitante), async (c, { temporadas }) => {
+    return this.tarifas.cambiar(contextoDe(solicitante), async (c, { temporadas, base }) => {
       const previa = temporadas.find((t) => t.temporadaId === temporadaId);
       if (!previa) return fallo(errorTarifas('temporada.no_encontrada'));
-      const valida = validarCambiosTemporada(previa, pedidos, temporadas);
+      const valida = validarCambiosTemporada(previa, pedidos, temporadas, base);
       if (!valida.ok) return valida;
       const { temporada, campos, precios } = valida.valor;
       if (campos.length === 0 && precios.length === 0) return exito(previa);

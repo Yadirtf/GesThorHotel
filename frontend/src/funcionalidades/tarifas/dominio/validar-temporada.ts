@@ -5,10 +5,10 @@ import { leerPreciosEscritos } from './precios-escritos';
 import type {
   CambiosTemporada,
   Campos,
-  DatosTemporada,
   PreciosEscritos,
   Tarifas,
   Temporada,
+  TemporadaNueva,
 } from './tarifas';
 import { textoDia, textoRango } from './textos-fechas';
 
@@ -21,7 +21,7 @@ export interface TemporadaEscrita {
 }
 
 export interface TemporadaLeida {
-  readonly datos: DatosTemporada;
+  readonly datos: Omit<TemporadaNueva, 'temporadaId'>;
   /** Lo que cambió frente a la guardada. */
   readonly cambios: CambiosTemporada;
 }
@@ -72,7 +72,10 @@ export function validarTemporada(
 ): Resultado<TemporadaLeida, Campos> {
   const nombre = escrita.nombre.trim().replace(/\s+/g, ' ');
   const noches = validarNoches(escrita, previa, tarifas);
-  const precios = leerPreciosEscritos(previa?.precios ?? [], escrita.precios);
+  const precios = leerPreciosEscritos(previa?.precios ?? [], escrita.precios, {
+    base: tarifas.base,
+    alFaltar: ' o borra los otros valores para seguir el normal',
+  });
   // Si se eliminó el único tipo que tenía precio, la temporada quedó sin ninguno y aún se puede corregir.
   const yaEstabaVacia = previa?.precios.length === 0;
   const sinPrecios = precios.ok && precios.valor.quedan.length === 0 && !yaEstabaVacia;

@@ -1,9 +1,19 @@
 import type { Dinero, Fecha } from '@gesthor/dominio';
 
+/** Cómo cambia el precio según cuántas personas entran (#194). Al menos uno de los dos no es null. */
+export interface PorPersonas {
+  /** Si entra una sola: siempre menos que `precio`. */
+  readonly una: Dinero | null;
+  /** `precio` cubre a `incluidas` personas; cada una de más suma esto. Sin él, cubre a todas las que caben. */
+  readonly adicional: { readonly incluidas: number; readonly precio: Dinero } | null;
+}
+
 /** Lo que vale una noche en un tipo de habitación: precio final al huésped, con impuestos, por habitación. */
 export interface PrecioTipo {
   readonly tipoId: string;
   readonly precio: Dinero;
+  /** null: precio fijo, sin importar cuántas personas entren. */
+  readonly porPersonas: PorPersonas | null;
 }
 
 export interface DatosTemporada {
@@ -14,7 +24,7 @@ export interface DatosTemporada {
 }
 export interface Temporada extends DatosTemporada {
   readonly temporadaId: string;
-  /** Un tipo que no está aquí cobra su precio base también en la temporada. */
+  /** Un tipo que no está aquí cobra su precio base; uno que está lo reemplaza entero, también el de por personas. */
   readonly precios: readonly PrecioTipo[];
 }
 
@@ -29,6 +39,8 @@ export interface CambioPrecio {
   readonly tipoId: string;
   readonly anterior: Dinero | null;
   readonly precio: Dinero | null;
+  readonly porPersonasAnterior: PorPersonas | null;
+  readonly porPersonas: PorPersonas | null;
 }
 
 /** El mínimo ataja el error de escribir «180» por 180.000. */

@@ -16,8 +16,24 @@ const precio = z
   .max(20, { error: 'Escribe el precio' })
   .meta(MONTO);
 const fecha = z.string({ error: 'Elige la fecha' }).max(10, { error: 'Elige la fecha' }).meta(DIA);
+/** Solo documenta: el límite lo aplica el dominio, con su propio mensaje. */
+const INCLUIDAS = { type: 'integer', minimum: 1, maximum: 19 } as const;
+/** null: precio fijo. Sin este campo, el precio tiene que ser fijo ya: si cobra por personas, 409. */
+const porPersonas = z
+  .strictObject({
+    una: precio.nullable(),
+    adicional: z
+      .strictObject({
+        incluidas: z.number({ error: 'Elige cuántas personas cubre el precio' }).meta(INCLUIDAS),
+        precio,
+      })
+      .nullable(),
+  })
+  .nullable()
+  .optional()
+  .meta({ description: 'Cómo cambia el precio según cuántas personas entran; null, precio fijo' });
 const listaDe = <T extends z.ZodType>(monto: T) =>
-  z.array(z.strictObject({ tipoId: id, precio: monto })).max(MAXIMO_PRECIOS, {
+  z.array(z.strictObject({ tipoId: id, precio: monto, porPersonas })).max(MAXIMO_PRECIOS, {
     error: `Hasta ${MAXIMO_PRECIOS} precios por vez`,
   });
 
@@ -48,7 +64,19 @@ export const esquemaEditarTemporada = z
 export type CuerpoEditarTemporada = z.output<typeof esquemaEditarTemporada>;
 
 const esquemaPrecio = z
-  .object({ tipoId: z.uuid(), precio: z.string().meta(MONTO) })
+  .object({
+    tipoId: z.uuid(),
+    precio: z.string().meta(MONTO),
+    porPersonas: z
+      .object({
+        una: z.string().meta(MONTO).nullable(),
+        adicional: z
+          .object({ incluidas: z.number().meta(INCLUIDAS), precio: z.string().meta(MONTO) })
+          .nullable(),
+      })
+      .nullable()
+      .meta({ description: 'null: precio fijo, sin importar cuántas personas entren' }),
+  })
   .meta({ id: 'TarifasPrecio' });
 
 export const esquemaBase = z.object({ base: z.array(esquemaPrecio) }).meta({ id: 'TarifasBase' });
@@ -75,7 +103,17 @@ export const esquemaTarifas = z
 export type RespuestaTarifas = z.output<typeof esquemaTarifas>;
 
 export const aPrecios = (precios: readonly PrecioTipo[]) =>
-  precios.map((p) => ({ tipoId: p.tipoId, precio: p.precio.aTexto() }));
+  precios.map(({ tipoId, precio, porPersonas: esquema }) => ({
+    tipoId,
+    precio: precio.aTexto(),
+    porPersonas: esquema && {
+      una: esquema.una?.aTexto() ?? null,
+      adicional: esquema.adicional && {
+        incluidas: esquema.adicional.incluidas,
+        precio: esquema.adicional.precio.aTexto(),
+      },
+    },
+  }));
 
 export const aTemporada = (t: Temporada): RespuestaTemporada => ({
   temporadaId: t.temporadaId,

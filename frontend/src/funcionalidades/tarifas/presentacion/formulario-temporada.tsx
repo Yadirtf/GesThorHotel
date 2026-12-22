@@ -1,16 +1,9 @@
 import type { Resultado } from '@gesthor/dominio';
 
 import { Campo } from '@/compartido/ui/campo';
-import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 
-import {
-  campoPrecio,
-  type ErrorTarifas,
-  precioNormal,
-  type Tarifas,
-  type Temporada,
-} from '../dominio/tarifas';
+import { type ErrorTarifas, precioNormal, type Temporada } from '../dominio/tarifas';
 import { type TemporadaEscrita, validarTemporada } from '../dominio/validar-temporada';
 import { CamposNoches } from './campos-noches';
 import { CamposPrecios } from './campos-precios';
@@ -30,11 +23,6 @@ export interface PropiedadesFormularioTemporada extends TarifasListas {
 }
 
 const NOCHES = ['desde', 'hasta'];
-
-const textoNormal = (tarifas: Tarifas, tipoId: string): string => {
-  const normal = precioNormal(tarifas, tipoId);
-  return normal ? `Normal: ${textoDinero(normal)}` : 'Aún sin precio normal';
-};
 
 /** Una temporada: cómo se llama, qué noches son y cuánto vale la noche de cada tipo. */
 export function FormularioTemporada({
@@ -116,12 +104,9 @@ function PreciosTemporada({
         tipos={tipos}
         escritos={escrito.precios}
         errores={errores}
-        ayuda={(tipoId) => textoNormal(tarifas, tipoId)}
-        alCambiar={(tipoId, cifras) => {
-          cambiar(
-            (antes) => ({ ...antes, precios: { ...antes.precios, [tipoId]: cifras } }),
-            [campoPrecio(tipoId), 'precios'],
-          );
+        normalDe={(tipoId) => precioNormal(tarifas, tipoId)}
+        alCambiar={(siguiente, campos) => {
+          cambiar((antes) => ({ ...antes, precios: siguiente(antes.precios) }), campos);
         }}
         alSalir={alSalir}
       />

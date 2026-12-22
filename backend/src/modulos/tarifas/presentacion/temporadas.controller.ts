@@ -62,7 +62,11 @@ export class TemporadasController {
     standardSchema: esquemaTemporada,
   })
   @ApiBadRequestResponse(respuestaError('Nombre, fechas, precios o tipos inválidos'))
-  @ApiConflictResponse(respuestaError('Se cruza con otra, tope alcanzado o id con otros datos'))
+  @ApiConflictResponse(
+    respuestaError(
+      'Se cruza con otra, tope alcanzado, id con otros datos o falta decir el precio por personas',
+    ),
+  )
   async crear(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,
@@ -76,7 +80,7 @@ export class TemporadasController {
   @ApiOkResponse({ description: 'La temporada como quedó', standardSchema: esquemaTemporada })
   @ApiBadRequestResponse(respuestaError('Nombre, fechas, precios o tipos inválidos'))
   @ApiNotFoundResponse(respuestaError('No es una temporada de la sede'))
-  @ApiConflictResponse(respuestaError('Se cruza con otra'))
+  @ApiConflictResponse(respuestaError('Se cruza con otra o falta decir el precio por personas'))
   async editar(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,

@@ -5,6 +5,7 @@ import {
   aplicarCambios,
   cambiosDePrecio,
   leerPrecios,
+  olvidaPersonas,
   type PrecioPedido,
 } from './politica-precios';
 import {
@@ -12,6 +13,7 @@ import {
   type DatosTemporada,
   MAXIMO_NOCHES,
   MAXIMO_TEMPORADAS,
+  type PrecioTipo,
   PRIMERA_FECHA,
   type Temporada,
   ULTIMA_FECHA,
@@ -33,6 +35,7 @@ export type CambiosPedidos = Partial<DatosPedidos & Pick<TemporadaPedida, 'preci
 export function validarTemporadaNueva(
   pedida: TemporadaPedida,
   actuales: readonly Temporada[],
+  base: readonly PrecioTipo[],
 ): Resultado<{ readonly temporada: Temporada; readonly repetida: boolean }, ErrorTarifas> {
   const datos = leerDatos(pedida);
   if (!datos.ok) return datos;
@@ -47,6 +50,8 @@ export function validarTemporadaNueva(
       ? exito({ temporada: previa, repetida: true })
       : fallo(errorTarifas('temporada.id_en_uso'));
   }
+  const olvido = olvidaPersonas(leidos.valor, base);
+  if (olvido) return fallo(olvido);
   if (actuales.some((t) => seCruzan(t, temporada))) return fallo(errorTarifas('temporada.cruzada'));
   if (actuales.length >= MAXIMO_TEMPORADAS) return fallo(errorTarifas('temporada.tope_alcanzado'));
   return exito({ temporada, repetida: false });
@@ -57,6 +62,7 @@ export function validarCambiosTemporada(
   previa: Temporada,
   pedidos: CambiosPedidos,
   actuales: readonly Temporada[],
+  base: readonly PrecioTipo[],
 ): Resultado<
   {
     readonly temporada: Temporada;
@@ -70,6 +76,8 @@ export function validarCambiosTemporada(
   if (!datos.ok) return datos;
   const leidos = pedidos.precios ? leerPrecios(pedidos.precios) : exito([]);
   if (!leidos.ok) return leidos;
+  const olvido = olvidaPersonas(leidos.valor, previa.precios, base);
+  if (olvido) return fallo(olvido);
   const cambios = cambiosDePrecio(leidos.valor, previa.precios);
   const precios = aplicarCambios(previa.precios, cambios);
   // Puede haber quedado sin precios al eliminarse un tipo: eso no impide cambiarle el nombre o las fechas.
@@ -109,4 +117,7 @@ const camposDistintos = (a: DatosTemporada, b: DatosTemporada): readonly (keyof 
 const sonIguales = (a: Temporada, b: Temporada): boolean =>
   camposDistintos(a, b).length === 0 &&
   a.precios.length === b.precios.length &&
-  cambiosDePrecio(b.precios, a.precios).length === 0;
+  cambiosDePrecio(
+    b.precios.map((p) => ({ ...p, sinDecirPersonas: false })),
+    a.precios,
+  ).length === 0;
