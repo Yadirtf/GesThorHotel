@@ -186,9 +186,7 @@ describe('ids y forma del cuerpo', () => {
         ['['.repeat(20_000)],
         [`${bien.slice(0, -1)},"x":"${'a'.repeat(2_000_000)}"}`],
         [
-          bien
-            .replace('{', '{"__proto__":{"totalVisto":"240000.00"},')
-            .replace('"personas":2,', ''),
+          `{"__proto__":{"totalVisto":"240000.00"},${JSON.stringify(pedido(tipo.tipoId, { personas: undefined })).slice(1)}`,
         ],
         [bien, 'text/plain'],
         [bien, 'application/x-www-form-urlencoded'],
