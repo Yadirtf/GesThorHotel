@@ -66,7 +66,10 @@ describe('resolver el acceso de una petición', () => {
     const mio = await new ConsultarMiAcceso({
       leer: () => Promise.resolve(recepcionista),
     }).ejecutar(QUIEN);
-    expect(mio.sedes.map((s) => s.permisos)).toEqual([['equipo.ver', 'equipo.gestionar'], []]);
+    expect(mio.sedes.map((s) => s.permisos)).toEqual([
+      ['equipo.ver', 'equipo.gestionar', 'habitaciones.gestionar'],
+      [],
+    ]);
     const nada = await new ConsultarMiAcceso({ leer: () => Promise.resolve(null) }).ejecutar(QUIEN);
     expect(mio.miembroId).toBe('m');
     expect(nada).toEqual({ miembroId: null, esDueno: false, sedes: [] });

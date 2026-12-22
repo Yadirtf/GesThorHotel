@@ -98,6 +98,16 @@ Condición de sede: `sede_id = ANY(string_to_array(nullif(current_setting('app.s
 Así un recepcionista de la sede A no ve los folios de la sede B, el dueño con todas las sedes en `app.sedes`
 ve el consolidado, y un huésped es uno solo para toda la cadena.
 
+**Tablas de sede que se cambian o se borran (#187).** El `WITH CHECK` de la política permisiva mira cómo queda la
+fila, no de qué sede era, y no se aplica al borrar. Con varias sedes en `app.sedes`, eso dejaría cambiar o borrar
+filas de otra sede permitida. Por eso, si `gesthor_app`, `gesthor_worker` o `gesthor_lectura` tienen `UPDATE` (aun de
+una sola columna) o `DELETE`, la tabla lleva además una política `AS RESTRICTIVE` por comando, para los tres roles,
+con `USING (sede_id = public.app_sede_id())`. La primera migración que lo hace es la 0016. Dos consecuencias:
+
+- `SELECT … FOR UPDATE` y `FOR SHARE` también exigen la política de `UPDATE`: solo bloquean filas de la sede activa.
+- Una consulta que solo debe ver la sede activa filtra `sede_id = public.app_sede_id()`: la lectura de RLS alcanza
+  todas las sedes de la persona, a propósito, para los consolidados.
+
 ### 5. Tablas sin empresa
 
 Las tablas de la plataforma (catálogo de módulos, planes, eventos crudos de Wompi, outbox) viven en el esquema
@@ -113,7 +123,8 @@ en su migración. El esquema de negocio es `public`.
 - **De catálogo**: una prueba recorre todos los esquemas que no son del sistema y falla si:
   - una tabla de negocio no tiene `empresa_id`, RLS habilitada y forzada, y exactamente una política permisiva;
   - una vista no tiene `security_invoker = true` o una función es `SECURITY DEFINER` sin excepción registrada;
-  - un índice único de negocio no empieza por `empresa_id`.
+  - un índice único de negocio no empieza por `empresa_id`;
+  - una tabla de sede que se puede cambiar o borrar no tiene las políticas restrictivas de la sección 4.
 - **De roles**: `gesthor_app`, `gesthor_worker` y `gesthor_lectura` no tienen `BYPASSRLS`, no pertenecen a
   `neon_superuser`, no son dueños de ninguna tabla ni tienen `CREATE` en ningún esquema. Otra prueba lista sus
   permisos exactos en `plataforma` y falla si aparece uno nuevo.

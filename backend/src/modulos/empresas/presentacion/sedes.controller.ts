@@ -46,7 +46,7 @@ import {
   type RespuestaSede,
   type RespuestaSedes,
 } from './esquemas-sedes';
-import { idDeRuta, solicitante } from './solicitud-equipo';
+import { idDeRuta, solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 
 const idSede = (valor: string): string => idDeRuta(valor, sedeInexistente);
 const error = (description: string) => ({ description, standardSchema: esquemaErrorApi });

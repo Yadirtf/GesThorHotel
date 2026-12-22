@@ -41,6 +41,22 @@ export async function sembrarSedes(): Promise<void> {
   }
 }
 
+/** Un tipo de habitación nuevo en la sede, como administrador: de él cuelgan las habitaciones. */
+export async function sembrarTipo(empresaId: string, sedeId: string): Promise<string> {
+  const admin = conectarBasePrueba();
+  try {
+    const id = randomUUID();
+    await admin.pool.query(
+      `INSERT INTO public.tipos_habitacion (empresa_id, sede_id, id, nombre, capacidad, camas, amenidades)
+       VALUES ($1, $2, $3, $4, 2, '{"doble":1}', '{}')`,
+      [empresaId, sedeId, id, `Tipo ${id.slice(0, 8)}`],
+    );
+    return id;
+  } finally {
+    await admin.pool.end();
+  }
+}
+
 /**
  * Un miembro de la empresa con su cuenta, sembrado como administrador sin disparadores (modo réplica): las
  * reglas del registro (solo el dueño fundador, ninguna cuenta suelta) no aplican a las semillas. Devuelve

@@ -17,6 +17,27 @@ const ESQUEMAS_FUERA = `('pg_catalog', 'information_schema', 'pg_toast', 'drizzl
 const SIN_FILTRO_DE_SEDE = `('roles_sede')`;
 const DE_NEGOCIO = `n.nspname NOT IN ${ESQUEMAS_FUERA} AND n.nspname NOT LIKE 'pg_temp%' AND n.nspname NOT LIKE 'pg_toast_temp%'`;
 
+/**
+ * Tablas de sede que un rol puede cambiar o borrar (también por columna) sin una política RESTRICTIVE de ese
+ * comando y para ese rol que lo limite a la sede activa (#187): WITH CHECK no cubre DELETE, ni mira de qué sede
+ * era la fila que cambia un UPDATE.
+ */
+const EDITABLES_SIN_LIMITE = `
+  SELECT c.relname || ' ' || r.rolname || ' ' || o.comando AS falta
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    CROSS JOIN pg_roles r
+    CROSS JOIN (VALUES ('UPDATE', 'w'), ('DELETE', 'd')) AS o (comando, letra)
+   WHERE c.relkind IN ('r', 'p') AND ${DE_NEGOCIO} AND c.relname NOT IN ${SIN_FILTRO_DE_SEDE}
+     AND r.rolname IN ('gesthor_app', 'gesthor_worker', 'gesthor_lectura')
+     AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'sede_id' AND NOT a.attisdropped)
+     AND CASE o.comando WHEN 'UPDATE' THEN has_any_column_privilege(r.oid, c.oid, 'UPDATE')
+                        ELSE has_table_privilege(r.oid, c.oid, 'DELETE') END
+     AND NOT EXISTS (SELECT 1 FROM pg_policy p
+                      WHERE p.polrelid = c.oid AND NOT p.polpermissive AND p.polcmd::text = o.letra
+                        AND r.oid = ANY (p.polroles)
+                        AND pg_get_expr(p.polqual, p.polrelid) = '(sede_id = app_sede_id())')
+   ORDER BY 1`;
+
 describe('catálogo de la base', () => {
   it('cada tabla de negocio tiene empresa_id, RLS forzada y una sola política permisiva', async () => {
     const { rows } = await admin.pool.query<{ tabla: string }>(`
@@ -35,7 +56,7 @@ describe('catálogo de la base', () => {
       SELECT c.relname AS tabla
         FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid
         JOIN pg_namespace n ON n.oid = c.relnamespace
-       WHERE ${DE_NEGOCIO} AND (
+       WHERE ${DE_NEGOCIO} AND p.polpermissive AND (
              p.polcmd <> '*' OR 0 = ANY (p.polroles)
           OR coalesce(pg_get_expr(p.polqual, p.polrelid), '') NOT LIKE '%empresa_id = app_empresa_id()%'
           OR coalesce(pg_get_expr(p.polwithcheck, p.polrelid), '') NOT LIKE '%empresa_id = app_empresa_id()%'
@@ -44,6 +65,29 @@ describe('catálogo de la base', () => {
               AND (coalesce(pg_get_expr(p.polqual, p.polrelid), '') NOT LIKE '%sede_id = ANY (app_sedes())%'
                 OR coalesce(pg_get_expr(p.polwithcheck, p.polrelid), '') NOT LIKE '%sede_id = app_sede_id()%')))`);
     expect(rows.map((r) => r.tabla)).toEqual([]);
+  });
+
+  it('una tabla de sede editable solo se cambia y se borra en la sede activa', async () => {
+    const { rows } = await admin.pool.query<{ falta: string }>(EDITABLES_SIN_LIMITE);
+    expect(rows.map((r) => r.falta)).toEqual([]);
+  });
+
+  it('y la regla de verdad detecta una tabla que las olvidó', async () => {
+    const cliente = await admin.pool.connect();
+    try {
+      await cliente.query('BEGIN');
+      await cliente.query(`
+        CREATE TABLE public.prueba_olvidada (empresa_id uuid, sede_id uuid, nombre text);
+        GRANT UPDATE (nombre), DELETE ON public.prueba_olvidada TO gesthor_app;`);
+      const { rows } = await cliente.query<{ falta: string }>(EDITABLES_SIN_LIMITE);
+      expect(rows.map((r) => r.falta)).toEqual([
+        'prueba_olvidada gesthor_app DELETE',
+        'prueba_olvidada gesthor_app UPDATE',
+      ]);
+    } finally {
+      await cliente.query('ROLLBACK');
+      cliente.release();
+    }
   });
 
   it('cada tabla de negocio está registrada en TABLAS_AISLADAS y tiene su prueba de aislamiento', async () => {

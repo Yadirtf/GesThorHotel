@@ -1,0 +1,114 @@
+import { type SQL, sql } from 'drizzle-orm';
+import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
+import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
+import type { CambiosInventario } from '../aplicacion/puertos/inventario';
+import type { CodigoErrorInventario } from '../dominio/errores-inventario';
+import type { TipoHabitacion } from '../dominio/inventario';
+import { type Choques, traducirChoques } from './choques-inventario';
+
+const PISO: Choques = { pisos_nombre_unico: 'piso.nombre_repetido', pisos_pkey: 'piso.id_en_uso' };
+const TIPO: Choques = {
+  tipos_habitacion_nombre_unico: 'tipo_habitacion.nombre_repetido',
+  tipos_habitacion_pkey: 'tipo_habitacion.id_en_uso',
+};
+const HABITACION: Choques = {
+  habitaciones_numero_unico: 'habitacion.numero_repetido',
+  habitaciones_pkey: 'habitacion.id_en_uso',
+  habitaciones_tipo: 'habitacion.tipo_invalido',
+  habitaciones_piso: 'habitacion.piso_invalido',
+};
+
+/** La empresa y la sede salen siempre del contexto de la transacción, nunca de lo que llega. */
+const EN_SEDE = sql`empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()`;
+const LLAVE = sql`public.app_empresa_id(), public.app_sede_id()`;
+
+const datosTipo = (t: TipoHabitacion): SQL =>
+  sql`${t.nombre}, ${t.capacidad}, ${JSON.stringify(t.camas)}::jsonb, ${sql.param([...t.amenidades])}::text[]`;
+
+/** El dominio ya vio la fila con el bloqueo tomado: si no toca exactamente una, algo va mal y no se confirma. */
+const escribirUna =
+  (tx: Transaccion) =>
+  async (
+    consulta: SQL,
+    choques: Choques = {},
+    porHistoria?: CodigoErrorInventario,
+  ): Promise<void> => {
+    const { rowCount } = await traducirChoques(tx.execute(consulta), choques, porHistoria);
+    if (rowCount !== 1) throw new Error(`Se esperaba cambiar una fila, no ${rowCount ?? 0}`);
+  };
+
+/** Escrituras del inventario (#65) con gesthor_app: la base solo las deja en la sede activa (#187). */
+export const cambiosEn = (tx: Transaccion): CambiosInventario => ({
+  ...enPisosYTipos(tx),
+  ...enHabitaciones(tx),
+  registrar: (evento) => registrarEventos(tx, [evento]),
+});
+
+function enPisosYTipos(tx: Transaccion) {
+  const unaFila = escribirUna(tx);
+  return {
+    crearPiso: ({ pisoId, nombre }) =>
+      unaFila(
+        sql`INSERT INTO pisos (empresa_id, sede_id, id, nombre) VALUES (${LLAVE}, ${pisoId}, ${nombre})`,
+        PISO,
+      ),
+    renombrarPiso: ({ pisoId, nombre }) =>
+      unaFila(sql`UPDATE pisos SET nombre = ${nombre} WHERE ${EN_SEDE} AND id = ${pisoId}`, PISO),
+    eliminarPiso: (pisoId) =>
+      unaFila(
+        sql`DELETE FROM pisos WHERE ${EN_SEDE} AND id = ${pisoId}`,
+        {},
+        'piso.con_habitaciones',
+      ),
+    crearTipo: (tipo) =>
+      unaFila(
+        sql`INSERT INTO tipos_habitacion (empresa_id, sede_id, id, nombre, capacidad, camas, amenidades)
+            VALUES (${LLAVE}, ${tipo.tipoId}, ${datosTipo(tipo)})`,
+        TIPO,
+      ),
+    actualizarTipo: (tipo) =>
+      unaFila(
+        sql`UPDATE tipos_habitacion SET (nombre, capacidad, camas, amenidades) = ROW(${datosTipo(tipo)})
+             WHERE ${EN_SEDE} AND id = ${tipo.tipoId}`,
+        TIPO,
+      ),
+    eliminarTipo: (tipoId) =>
+      unaFila(
+        sql`DELETE FROM tipos_habitacion WHERE ${EN_SEDE} AND id = ${tipoId}`,
+        {},
+        'tipo_habitacion.con_habitaciones',
+      ),
+  } satisfies Partial<CambiosInventario>;
+}
+
+function enHabitaciones(tx: Transaccion) {
+  const unaFila = escribirUna(tx);
+  return {
+    async crearHabitaciones(habitaciones) {
+      const filas = habitaciones.map(
+        (h) => sql`(${LLAVE}, ${h.habitacionId}, ${h.numero}, ${h.tipoId}, ${h.pisoId})`,
+      );
+      await traducirChoques(
+        tx.execute(sql`INSERT INTO habitaciones (empresa_id, sede_id, id, numero, tipo_id, piso_id)
+                       VALUES ${sql.join(filas, sql`, `)}`),
+        HABITACION,
+      );
+    },
+    actualizarHabitacion: (h) =>
+      unaFila(
+        sql`UPDATE habitaciones SET numero = ${h.numero}, tipo_id = ${h.tipoId}, piso_id = ${h.pisoId}
+             WHERE ${EN_SEDE} AND id = ${h.habitacionId}`,
+        HABITACION,
+      ),
+    cambiarEstado: (habitacionId, estado) =>
+      unaFila(
+        sql`UPDATE habitaciones SET estado = ${estado} WHERE ${EN_SEDE} AND id = ${habitacionId}`,
+      ),
+    eliminarHabitacion: (habitacionId) =>
+      unaFila(
+        sql`DELETE FROM habitaciones WHERE ${EN_SEDE} AND id = ${habitacionId}`,
+        {},
+        'habitacion.con_historia',
+      ),
+  } satisfies Partial<CambiosInventario>;
+}

@@ -1,6 +1,6 @@
-import type { AccesoDePeticion } from '../../../compartido/dominio/acceso';
-import type { SesionDePeticion } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
-import type { Solicitante } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
+import type { AccesoDePeticion } from '../../dominio/acceso';
+import type { SesionDePeticion } from './con-sesion.decorador';
+import type { Solicitante } from '../../aplicacion/acceso/contexto-de-peticion';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

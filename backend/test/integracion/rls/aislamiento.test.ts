@@ -1,7 +1,7 @@
 import { afterAll, beforeAll } from 'vitest';
 import { conectarBasePrueba } from '../base-datos-prueba';
 import { probarAislamiento } from './probar-aislamiento';
-import { sembrarEmpresas } from './semillas';
+import { sembrarEmpresas, sembrarSedes } from './semillas';
 import { TABLAS_AISLADAS } from './tablas-aisladas';
 
 /**
@@ -9,6 +9,16 @@ import { TABLAS_AISLADAS } from './tablas-aisladas';
  * (una de empresa y una de sede) que se crean y se borran aquí.
  */
 const admin = conectarBasePrueba();
+
+/** Cambiar y borrar, solo en la sede activa (#187). */
+const restrictivas = (nombre: string) =>
+  ['UPDATE', 'DELETE']
+    .map(
+      (comando) => `CREATE POLICY en_sede_activa_${comando.toLowerCase()} ON public.${nombre}
+        AS RESTRICTIVE FOR ${comando} TO gesthor_app, gesthor_worker, gesthor_lectura
+        USING (sede_id = public.app_sede_id());`,
+    )
+    .join('\n');
 
 const crearTabla = (nombre: string, conSede: boolean) => {
   const sede = conSede ? 'sede_id uuid NOT NULL,' : '';
@@ -27,11 +37,13 @@ const crearTabla = (nombre: string, conSede: boolean) => {
       TO gesthor_app, gesthor_worker, gesthor_lectura
       USING (empresa_id = public.app_empresa_id() ${lectura})
       WITH CHECK (empresa_id = public.app_empresa_id() ${escritura});
+    ${conSede ? restrictivas(nombre) : ''}
     GRANT SELECT, INSERT, UPDATE, DELETE ON public.${nombre} TO gesthor_app;`;
 };
 
 beforeAll(async () => {
   await sembrarEmpresas();
+  await sembrarSedes();
   await admin.pool.query(
     `DROP TABLE IF EXISTS public.prueba_empresa, public.prueba_sede;
      ${crearTabla('prueba_empresa', false)} ${crearTabla('prueba_sede', true)}`,
