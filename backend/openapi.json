@@ -5295,6 +5295,1123 @@
           "disponibilidad"
         ]
       }
+    },
+    "/api/v1/huespedes/busquedas": {
+      "post": {
+        "operationId": "HuespedesController_encontrar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texto": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "texto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Los que tienen ese documento o ese celular exactos, hasta 10",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuespedesEncontrados"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No es un documento ni un celular",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se pueden buscar documentos ahora",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "huespedes"
+        ]
+      }
+    },
+    "/api/v1/huespedes": {
+      "post": {
+        "operationId": "HuespedesController_crear_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "huespedId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "nombres": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "apellidos": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "telefono": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "documento": {
+                    "nullable": true,
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "cc",
+                          "ce",
+                          "ppt",
+                          "pasaporte"
+                        ]
+                      },
+                      "numero": {
+                        "type": "string",
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "numero"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "autorizacion": {
+                    "type": "object",
+                    "properties": {
+                      "versionTexto": {
+                        "type": "string",
+                        "maxLength": 10
+                      },
+                      "responsable": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      "canal": {
+                        "type": "string",
+                        "enum": [
+                          "presencial",
+                          "telefono",
+                          "whatsapp"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "versionTexto",
+                      "responsable",
+                      "canal"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "huespedId",
+                  "nombres",
+                  "apellidos",
+                  "telefono",
+                  "documento",
+                  "autorizacion"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "La ficha creada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Huesped"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Documento ya registrado, o el texto leído ya no es el vigente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El registro de huéspedes no está disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "huespedes"
+        ]
+      }
+    },
+    "/api/v1/huespedes/{huespedId}": {
+      "get": {
+        "operationId": "HuespedesController_ficha_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "huespedId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La ficha, con el documento oculto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Huesped"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en esta empresa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "huespedes"
+        ]
+      },
+      "patch": {
+        "operationId": "HuespedesController_corregir_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "huespedId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "nombres": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "apellidos": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "telefono": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "documento": {
+                    "nullable": true,
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "cc",
+                          "ce",
+                          "ppt",
+                          "pasaporte"
+                        ]
+                      },
+                      "numero": {
+                        "type": "string",
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "numero"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La ficha corregida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Huesped"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en esta empresa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Otra persona la cambió, está bloqueada o el documento es de otra ficha",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se pueden guardar documentos ahora",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "huespedes"
+        ]
+      }
+    },
+    "/api/v1/autorizacion-datos": {
+      "get": {
+        "operationId": "DatosPersonalesController_vigente_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El texto que se le lee hoy al huésped, con los datos del hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuespedesAutorizacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "huespedes"
+        ]
+      }
+    },
+    "/api/v1/autorizacion-datos/contacto": {
+      "put": {
+        "operationId": "DatosPersonalesController_definirContacto_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "correo": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "telefono": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "correo",
+                  "telefono"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "El texto con el contacto puesto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuespedesAutorizacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Correo o teléfono inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Otra persona lo cambió a la vez\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "huespedes"
+        ]
+      }
+    },
+    "/api/v1/huespedes/{huespedId}/autorizaciones": {
+      "post": {
+        "operationId": "DatosPersonalesController_decidir_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "huespedId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "decision": {
+                        "type": "string",
+                        "enum": [
+                          "otorgada"
+                        ]
+                      },
+                      "versionTexto": {
+                        "type": "string",
+                        "maxLength": 10
+                      },
+                      "responsable": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      "canal": {
+                        "type": "string",
+                        "enum": [
+                          "presencial",
+                          "telefono",
+                          "whatsapp"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "decision",
+                      "versionTexto",
+                      "responsable",
+                      "canal"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "decision": {
+                        "type": "string",
+                        "enum": [
+                          "revocada"
+                        ]
+                      },
+                      "canal": {
+                        "type": "string",
+                        "enum": [
+                          "presencial",
+                          "telefono",
+                          "whatsapp"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "decision",
+                      "canal"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La ficha con la decisión del huésped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Huesped"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en esta empresa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El texto leído ya no es el vigente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "huespedes"
+        ]
+      }
+    },
+    "/api/v1/huespedes/{huespedId}/documento/revelar": {
+      "post": {
+        "operationId": "DatosPersonalesController_revelar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "huespedId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El número completo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuespedDocumento"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en esta empresa o no tiene documento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Retiró su autorización",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se puede leer ahora",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "huespedes"
+        ]
+      }
     }
   },
   "info": {
@@ -6004,7 +7121,9 @@
                       "sedes.gestionar",
                       "habitaciones.gestionar",
                       "tarifas.gestionar",
-                      "reservas.gestionar"
+                      "reservas.gestionar",
+                      "huespedes.gestionar",
+                      "huespedes.configurar"
                     ]
                   }
                 }
@@ -6454,6 +7573,253 @@
         },
         "required": [
           "tipos"
+        ],
+        "additionalProperties": false
+      },
+      "HuespedesEncontrados": {
+        "type": "object",
+        "properties": {
+          "huespedes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HuespedEncontrado"
+            }
+          },
+          "hayMas": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "huespedes",
+          "hayMas"
+        ],
+        "additionalProperties": false
+      },
+      "HuespedEncontrado": {
+        "type": "object",
+        "properties": {
+          "huespedId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "nombres": {
+            "type": "string"
+          },
+          "apellidos": {
+            "nullable": true,
+            "type": "string"
+          },
+          "telefonoTerminaEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "documento": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "cc",
+                  "ce",
+                  "ppt",
+                  "pasaporte"
+                ]
+              },
+              "terminaEn": {
+                "nullable": true,
+                "description": "null: no se puede leer ahora",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tipo",
+              "terminaEn"
+            ],
+            "additionalProperties": false
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "otorgada",
+              "revocada"
+            ]
+          }
+        },
+        "required": [
+          "huespedId",
+          "nombres",
+          "apellidos",
+          "telefonoTerminaEn",
+          "documento",
+          "estado"
+        ],
+        "additionalProperties": false
+      },
+      "Huesped": {
+        "type": "object",
+        "properties": {
+          "huespedId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "nombres": {
+            "type": "string"
+          },
+          "apellidos": {
+            "nullable": true,
+            "type": "string"
+          },
+          "telefono": {
+            "nullable": true,
+            "description": "E.164. null también si está bloqueada",
+            "type": "string"
+          },
+          "documento": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "cc",
+                  "ce",
+                  "ppt",
+                  "pasaporte"
+                ]
+              },
+              "terminaEn": {
+                "nullable": true,
+                "description": "null: no se puede leer ahora",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tipo",
+              "terminaEn"
+            ],
+            "additionalProperties": false
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "autorizacion": {
+            "type": "object",
+            "properties": {
+              "estado": {
+                "type": "string",
+                "enum": [
+                  "otorgada",
+                  "revocada"
+                ]
+              },
+              "versionTexto": {
+                "type": "string"
+              },
+              "canal": {
+                "type": "string",
+                "enum": [
+                  "presencial",
+                  "telefono",
+                  "whatsapp"
+                ]
+              },
+              "registradaEn": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "estado",
+              "versionTexto",
+              "canal",
+              "registradaEn"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "huespedId",
+          "nombres",
+          "apellidos",
+          "telefono",
+          "documento",
+          "version",
+          "autorizacion"
+        ],
+        "additionalProperties": false
+      },
+      "HuespedesAutorizacion": {
+        "type": "object",
+        "properties": {
+          "abierta": {
+            "type": "boolean",
+            "description": "Si ya se pueden registrar huéspedes"
+          },
+          "versionTexto": {
+            "type": "string"
+          },
+          "texto": {
+            "nullable": true,
+            "description": "null: falta el contacto del hotel",
+            "type": "string"
+          },
+          "contacto": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "responsable": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "correo": {
+                "type": "string"
+              },
+              "telefono": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "responsable",
+              "correo",
+              "telefono"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "abierta",
+          "versionTexto",
+          "texto",
+          "contacto"
+        ],
+        "additionalProperties": false
+      },
+      "HuespedDocumento": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "cc",
+              "ce",
+              "ppt",
+              "pasaporte"
+            ]
+          },
+          "numero": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "numero"
         ],
         "additionalProperties": false
       }

@@ -1,6 +1,6 @@
 """Render falso para probar los scripts de despliegue.
 ESCENARIO de despliegue: creado | en_cola | relanzado | fallido | sin_rastro.
-LECTURA=falla: Render responde 500 al leer una variable (y acepta el PUT).
+LECTURA=falla: Render responde 500 al leer una variable (y acepta el PUT). ESCRITURA=falla: 500 en el PUT.
 SECRETO_EN_RENDER: valor inicial de la variable VARIABLE_EN_RENDER, por defecto SECRETO_BORDE (vacío: no existe).
 Cada PUT de variable se anota en el archivo PUTS, si se da."""
 import json
@@ -39,6 +39,8 @@ class Manejador(BaseHTTPRequestHandler):
     def do_PUT(self):
         if not self._autorizado():
             return self._json(401, {"message": "unauthorized"})
+        if os.environ.get("ESCRITURA") == "falla":
+            return self._json(500, {"message": "internal"})
         clave = self.path.rsplit("/", 1)[-1]
         VARIABLES[clave] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["value"]
         if os.environ.get("PUTS"):

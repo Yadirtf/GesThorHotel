@@ -29,6 +29,13 @@ export interface Configuracion {
    * sin variable, una al azar por arranque (lo inscrito antes de reiniciar deja de servir).
    */
   readonly llavesCifradoIdentidad: readonly string[];
+  /**
+   * Llaves de los documentos de los huéspedes, vigente primero (#72, ADR-0015). Vacío en producción sin
+   * CLAVE_DATOS_HUESPEDES: entonces no se guardan ni se buscan documentos (503).
+   */
+  readonly llavesDatosHuespedes: readonly string[];
+  /** Si se pueden registrar huéspedes (#72). En producción se abre con el texto de la autorización aprobado. */
+  readonly huespedesAbiertos: boolean;
   /** Si se aceptan registros de hoteles nuevos (#58). En producción se abre con Turnstile (ADR-0012). */
   readonly registroAbierto: boolean;
   /**

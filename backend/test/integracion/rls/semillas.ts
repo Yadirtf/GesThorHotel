@@ -91,6 +91,37 @@ export async function sembrarTemporada(empresaId: string, sedeId: string): Promi
   }
 }
 
+/** Un huésped nuevo, como administrador: de él cuelgan sus autorizaciones. */
+export async function sembrarHuesped(empresaId: string): Promise<string> {
+  const admin = conectarBasePrueba();
+  try {
+    const id = randomUUID();
+    await admin.pool.query(
+      `INSERT INTO public.huespedes (empresa_id, id, nombres, telefono) VALUES ($1, $2, 'Ana', '+573001234567')`,
+      [empresaId, id],
+    );
+    return id;
+  } finally {
+    await admin.pool.end();
+  }
+}
+
+/** El contacto del hotel que cita una autorización, como administrador. */
+export async function sembrarResponsable(empresaId: string, numero: number): Promise<number> {
+  const admin = conectarBasePrueba();
+  try {
+    await admin.pool.query(
+      `INSERT INTO public.responsables_datos
+         (empresa_id, numero, razon_social, nit, correo, telefono, definido_por)
+       VALUES ($1, $2, 'Hotel de prueba', '900000001', 'datos@hotel.test', '+573001112233', $1)`,
+      [empresaId, numero],
+    );
+    return numero;
+  } finally {
+    await admin.pool.end();
+  }
+}
+
 let ultimaNoche = Math.floor(Math.random() * 20_000);
 /** Una noche distinta cada vez, entre 2021 y 2099. */
 export function nocheAlAzar(): string {

@@ -1,0 +1,48 @@
+import type { Solicitante } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
+import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutor-empresa';
+import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
+import { EmpresaResponsablePg } from '../../src/modulos/empresas/infraestructura/empresa-responsable-pg';
+import { BuscarHuespedes } from '../../src/modulos/huespedes/aplicacion/buscar-huespedes';
+import { CambiarAutorizacion } from '../../src/modulos/huespedes/aplicacion/cambiar-autorizacion';
+import { EditarHuesped } from '../../src/modulos/huespedes/aplicacion/editar-huesped';
+import { GestionarContacto } from '../../src/modulos/huespedes/aplicacion/gestionar-contacto';
+import { RegistrarHuesped } from '../../src/modulos/huespedes/aplicacion/registrar-huesped';
+import { RevelarDocumento } from '../../src/modulos/huespedes/aplicacion/revelar-documento';
+import { ProtectorDocumentosNode } from '../../src/modulos/huespedes/infraestructura/protector-documentos-node';
+import { RepositorioHuespedesPg } from '../../src/modulos/huespedes/infraestructura/repositorio-huespedes-pg';
+import { CONTACTO } from '../unitarias/huespedes/huespedes-en-memoria';
+import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
+
+/** Casos de uso de huéspedes (#72) sobre la base real: gesthor_app con RLS por empresa. */
+export { s };
+const ejecutor: EjecutorEmpresa = { ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t) };
+const reloj = { ahora: () => new Date() };
+export const [VIEJA, NUEVA] = ['ab'.repeat(32), 'cd'.repeat(32)] as const;
+export const repositorio = new RepositorioHuespedesPg(ejecutor);
+const empresa = new EmpresaResponsablePg(ejecutor);
+
+export function casos(llaves: readonly string[] = [VIEJA]) {
+  const protector = new ProtectorDocumentosNode(llaves);
+  return {
+    contacto: new GestionarContacto(repositorio, (c) => empresa.leer(c), reloj, true),
+    registrar: new RegistrarHuesped(repositorio, protector, reloj, true),
+    editar: new EditarHuesped(repositorio, protector, reloj),
+    buscar: new BuscarHuespedes(repositorio, protector),
+    autorizacion: new CambiarAutorizacion(repositorio, protector, reloj),
+    revelar: new RevelarDocumento(repositorio, protector, reloj),
+  };
+}
+
+/** Un hotel con dos sedes y el contacto para datos personales ya puesto. */
+export async function hotelConContacto(): Promise<{
+  empresaId: string;
+  centro: Solicitante;
+  playa: Solicitante;
+}> {
+  const hotel = await hotelNuevo();
+  const r = await casos().contacto.definir(hotel.centro, CONTACTO);
+  if (codigo(r) !== 'ok') throw new Error('No se pudo poner el contacto');
+  return hotel;
+}
+export const filas = async <T extends object>(sql: string, valores: unknown[]): Promise<T[]> =>
+  (await s.admin.pool.query<T>(sql, valores)).rows;

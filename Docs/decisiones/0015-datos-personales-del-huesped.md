@@ -1,0 +1,45 @@
+# ADR-0015: Datos personales del huésped
+
+- Estado: aceptada (2026-12-22, con la aprobación general para implementar el backlog).
+- Historia: #72. Precisa ADR-0005 y ADR-0012.
+
+## Contexto
+
+El perfil del huésped guarda nombre, celular y documento de personas que no usan el sistema. La Ley 1581 exige su
+autorización previa y que el hotel pueda demostrarla. Recepción debe encontrar a quien ya vino con solo su número, y
+una copia de la base no debe entregar los documentos.
+
+## Alternativas
+
+| Opción | Resultado |
+| --- | --- |
+| **Cifrado en la API y huella HMAC para buscar (elegida)** | La base nunca ve el número; solo se busca exacto |
+| Cifrado de Neon en disco | No protege de una consulta, una copia ni una fuga de la conexión |
+| `pgcrypto` | El número y la llave viajan en cada consulta y pueden quedar en registros |
+| SHA-256 sin llave | Se revierte probando todas las cédulas en minutos |
+
+## Decisión
+
+1. **De la empresa, no de la sede.** Un huésped es uno para toda la cadena; RLS filtra solo por `empresa_id`.
+2. **Documento cifrado** con AES-256-GCM. El dato asociado incluye empresa, huésped y tipo: copiarlo a otra ficha lo
+   vuelve ilegible.
+3. **Se busca por huella**: HMAC-SHA256 de empresa, tipo y número. La misma cédula en dos hoteles no se relaciona, y la
+   restricción única impide registrarla dos veces en uno.
+4. **Llave propia**, `CLAVE_DATOS_HUESPEDES`, con una subllave HKDF para cifrar y otra para la huella. La crea el
+   despliegue. Al rotarla, la anterior se queda: se busca con ambas y, antes de guardar, se comprueba que ninguna ficha
+   tenga ese documento con la anterior, que la restricción única no detecta.
+5. **El número completo no sale** en la ficha ni en la búsqueda, solo su final. Verlo es una acción aparte, con tope por
+   cuenta, que deja un evento antes de responder. Buscar es `POST`: el número no queda en direcciones ni registros. Los
+   eventos no llevan datos personales.
+6. **La autorización se guarda con el perfil o no se guarda nada.** Es una fila que no cambia: decisión, versión del
+   texto, responsable que se le leyó, canal, quién y cuándo. Retirarla agrega otra y bloquea la ficha.
+7. **Los textos viven en el código, por fecha.** Uno publicado no se edita; una prueba guarda su huella. El contacto del
+   hotel está en `responsables_datos`, también sin edición: cada autorización cita el que se leyó.
+
+## Consecuencias
+
+- Si se pierde la llave, los documentos guardados quedan ilegibles. Hay que guardar una copia fuera de Render.
+- No hay búsqueda por parte del número. Por nombre llega con #84.
+- El celular va sin cifrar: se usa para contactar y hay que listarlo. Lo protegen RLS y los permisos.
+- Registrar huéspedes está cerrado en producción (`HUESPEDES_ABIERTO`) hasta aprobar el texto.
+- Falta suprimir los datos a pedido del huésped: va en su propia historia, con lo que la ley obliga a conservar.

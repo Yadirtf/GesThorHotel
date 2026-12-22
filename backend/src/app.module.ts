@@ -12,6 +12,7 @@ import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores'
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
 import { EmpresasModule } from './modulos/empresas';
 import { HabitacionesModule } from './modulos/habitaciones';
+import { HuespedesModule } from './modulos/huespedes';
 import { IdentidadModule } from './modulos/identidad';
 import { ReservasModule } from './modulos/reservas';
 import { SaludModule } from './modulos/salud';
@@ -39,6 +40,7 @@ import { TarifasModule } from './modulos/tarifas';
     HabitacionesModule,
     TarifasModule,
     ReservasModule,
+    HuespedesModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

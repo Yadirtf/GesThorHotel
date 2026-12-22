@@ -44,6 +44,13 @@ services:
       # CLAVE_CIFRADO_IDENTIDAD_ANTERIOR antes de poner la nueva.
       - key: CLAVE_CIFRADO_IDENTIDAD
         sync: false
+      # Cifra los documentos de los huéspedes (#72, ADR-0015). La crea el flujo Despliegue y nunca la reemplaza: si se
+      # pierde, los documentos guardados quedan ilegibles. Se rota igual, con CLAVE_DATOS_HUESPEDES_ANTERIOR.
+      - key: CLAVE_DATOS_HUESPEDES
+        sync: false
+      # Registro de huéspedes: cerrado (no) hasta aprobar el texto de la autorización. Lo abre la persona a mano.
+      - key: HUESPEDES_ABIERTO
+        sync: false
       # Secreto compartido con los Workers de borde (ADR-0010). Lo crea el flujo Despliegue la primera vez.
       - key: SECRETO_BORDE
         sync: false

@@ -77,6 +77,11 @@ export const esquemaEntorno = z
     // Cifra los secretos de la verificación en dos pasos (#62). El despliegue la crea y nunca la reemplaza.
     CLAVE_CIFRADO_IDENTIDAD: llaveCifrado,
     CLAVE_CIFRADO_IDENTIDAD_ANTERIOR: llaveCifrado,
+    // Cifra los documentos de los huéspedes (#72). El despliegue la crea y nunca la reemplaza.
+    CLAVE_DATOS_HUESPEDES: llaveCifrado,
+    CLAVE_DATOS_HUESPEDES_ANTERIOR: llaveCifrado,
+    // Registro de huéspedes (#72). Cerrado en producción hasta aprobar el texto de la autorización.
+    HUESPEDES_ABIERTO: z.enum(['si', 'no']).optional(),
     // Registro público de hoteles (#58). Por defecto: cerrado en producción y abierto en lo demás.
     REGISTRO_ABIERTO: z.enum(['si', 'no']).optional(),
     // Verificación humana del registro y del tope suave del inicio de sesión (#153). Obligatoria en

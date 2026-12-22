@@ -53,6 +53,8 @@ import { InvitacionesController } from './presentacion/invitaciones.controller';
 import { MiAccesoController } from './presentacion/mi-acceso.controller';
 import { REGISTRAR_EMPRESA, RegistroController } from './presentacion/registro.controller';
 import { SedesController } from './presentacion/sedes.controller';
+import { EMPRESA_RESPONSABLE } from './aplicacion/puertos/empresa-responsable';
+import { PROVEEDOR_EMPRESA_RESPONSABLE } from './infraestructura/empresa-responsable-pg';
 import { PROVEEDORES_SEDES } from './infraestructura/proveedores-sedes';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
@@ -144,7 +146,9 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         ),
     },
     ...PROVEEDORES_SEDES,
+    PROVEEDOR_EMPRESA_RESPONSABLE,
     { provide: APP_GUARD, useClass: AutorizacionGuard },
   ],
+  exports: [EMPRESA_RESPONSABLE],
 })
 export class EmpresasModule {}

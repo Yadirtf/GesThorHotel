@@ -70,6 +70,12 @@ verificar 'una CLAVE_CIFRADO_IDENTIDAD válida no se toca' '[ $codigo = 0 ] && [
 limpiar; LECTURA=falla con_render "$FUERTE" "${CIFRADO[@]}" bash .github/scripts/activar-secreto-render.sh
 verificar 'si Render falla al leer, la llave de cifrado no se reemplaza y el paso falla' '[ $codigo = 1 ] && [ ! -e "$TMP/puts" ]'
 
+limpiar; ESCRITURA=falla con_render '' "${CIFRADO[@]}" bash .github/scripts/activar-secreto-render.sh
+verificar 'si Render no guarda la llave de cifrado, el paso falla' '[ $codigo = 1 ] && [ ! -e "$TMP/puts" ]'
+
+limpiar; ESCRITURA=falla con_render '' bash .github/scripts/activar-secreto-render.sh
+verificar 'si Render no guarda SECRETO_BORDE, solo avisa' '[ $codigo = 0 ] && [ ! -e "$TMP/puts" ]'
+
 limpiar; LECTURA=falla con_render "$FUERTE" bash .github/scripts/activar-secreto-render.sh
 verificar 'si Render falla al leer, SECRETO_BORDE tampoco se reemplaza' '[ $codigo = 0 ] && [ ! -e "$TMP/puts" ]'
 
