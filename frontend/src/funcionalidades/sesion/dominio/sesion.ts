@@ -3,6 +3,8 @@ export interface Perfil {
   readonly nombre: string;
   readonly correo: string;
   readonly empresaId: string;
+  /** Nombre del dispositivo compartido en el que está abierta (#203); null si no es compartido. */
+  readonly dispositivo: string | null;
 }
 
 /** Sesión activa: quién es y hasta cuándo vale su token de acceso (luego se renueva solo). */

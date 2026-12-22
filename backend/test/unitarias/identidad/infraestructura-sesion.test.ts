@@ -48,7 +48,7 @@ describe('piezas de infraestructura de la sesión', () => {
     const r = componerSesiones.repositorios({ sesion: null, app: ejecutorFalso });
     expect(() => r.credenciales.leer('a@b.co')).toThrow(/DATABASE_URL/);
     expect(() =>
-      r.sesiones.vigente({ cuentaId: '', empresaId: '', sesionId: '', metodo: 'pwd' }),
+      r.sesiones.enCurso({ cuentaId: '', empresaId: '', sesionId: '', metodo: 'pwd' }),
     ).toThrow();
     expect(
       componerSesiones.repositorios({ sesion: ejecutorFalso, app: ejecutorFalso }).sesiones,

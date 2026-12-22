@@ -8,6 +8,7 @@ import { BarraSuperior } from '../menu/barra-superior';
 import { ListaMenu } from '../menu/lista-menu';
 import { useFocoAlNavegar } from '../menu/use-foco-al-navegar';
 import { useMenu } from '../menu/use-menu';
+import { CierrePorInactividad } from '../navegacion/cierre-por-inactividad';
 import { ProveedorPendientes } from '../navegacion/pendientes';
 import { ProveedorPreferencias } from '../preferencias/proveedor-preferencias';
 
@@ -53,6 +54,7 @@ function DisposicionRaiz() {
             </main>
           </div>
         </div>
+        <CierrePorInactividad />
       </ProveedorPendientes>
     </ProveedorPreferencias>
   );

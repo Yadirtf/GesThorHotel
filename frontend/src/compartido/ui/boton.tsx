@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
 
 import { cn } from './cn';
 import { Icono } from './iconos';
@@ -7,6 +7,8 @@ export type VarianteBoton = 'primario' | 'secundario' | 'peligro' | 'fantasma';
 
 export interface PropiedadesBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly variante?: VarianteBoton;
+  /** Para darle el foco desde quien lo muestra. */
+  readonly ref?: Ref<HTMLButtonElement>;
   /**
    * Muestra un indicador giratorio e ignora nuevos toques (ni onClick ni envío del formulario) sin quitar el
    * foco (aria-disabled, no disabled):

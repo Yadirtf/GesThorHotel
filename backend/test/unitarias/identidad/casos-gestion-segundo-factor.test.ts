@@ -88,6 +88,7 @@ describe('cambiar de celular (#176)', () => {
       empresaId: EMPRESA,
       refresh: randomUUID(),
       metodo: 'otp' as const,
+      dispositivo: null,
       revocada: false,
     });
     const otra = fila(randomUUID());

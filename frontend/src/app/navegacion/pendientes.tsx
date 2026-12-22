@@ -5,6 +5,8 @@ interface Pendientes {
   readonly fijar: (pregunta: string | null) => void;
   /** true si puede irse: no hay nada sin guardar o aceptó perderlo. */
   readonly confirmar: () => boolean;
+  /** true si hay algo sin guardar, sin preguntar nada. */
+  readonly hay: () => boolean;
 }
 
 const ContextoPendientes = createContext<Pendientes | null>(null);
@@ -18,6 +20,7 @@ export function ProveedorPendientes({ children }: { readonly children: ReactNode
         pregunta.current = nueva;
       },
       confirmar: () => pregunta.current === null || window.confirm(pregunta.current),
+      hay: () => pregunta.current !== null,
     }),
     [],
   );

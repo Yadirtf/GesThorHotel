@@ -14,11 +14,11 @@ cómo vive la sesión entre la app (Cloudflare) y la API (Render), y cómo se co
 
 ## Alternativas
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| **A** | **Módulo propio: Argon2id, token de acceso corto y refresh rotativo en cookie httpOnly** | **Sin otro servicio que operar ni pagar; PIN del modo guiado y textos en español a la medida; encaja con RLS y `ejecutarEnEmpresa`** | **Somos responsables del código sensible: exige pruebas de ataque y revisión de seguridad en cada cambio** |
-| B | Keycloak autoalojado | Completo (2FA, SSO, políticas) | Otro servicio Java con base propia en Render; pantallas difíciles de adaptar; el PIN por dispositivo no existe |
-| C | Zitadel u otro servicio gestionado | Menos operación | Costo por usuario activo; datos de identidad fuera; el PIN tampoco existe; dependencia en el camino crítico de cada recepción |
+|       | Opción                                                                                   | A favor                                                                                                                              | En contra                                                                                                                     |
+| ----- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| **A** | **Módulo propio: Argon2id, token de acceso corto y refresh rotativo en cookie httpOnly** | **Sin otro servicio que operar ni pagar; PIN del modo guiado y textos en español a la medida; encaja con RLS y `ejecutarEnEmpresa`** | **Somos responsables del código sensible: exige pruebas de ataque y revisión de seguridad en cada cambio**                    |
+| B     | Keycloak autoalojado                                                                     | Completo (2FA, SSO, políticas)                                                                                                       | Otro servicio Java con base propia en Render; pantallas difíciles de adaptar; el PIN por dispositivo no existe                |
+| C     | Zitadel u otro servicio gestionado                                                       | Menos operación                                                                                                                      | Costo por usuario activo; datos de identidad fuera; el PIN tampoco existe; dependencia en el camino crítico de cada recepción |
 
 ## Decisión
 
@@ -239,6 +239,26 @@ Precisiones al implementarlo (2026-12-16):
   orden de `cuenta_id`, igual que 0012, para que un inicio de sesión en curso no se trabe con ellas.
 - **Límite conocido.** La comprobación en la base protege contra carreras y reuso de códigos, no contra la
   conexión `gesthor_sesion` comprometida: esa conexión ya lee hashes y fija `app.usuario_id`.
+
+### Dispositivos compartidos (#203)
+
+- **Qué es.** El computador, la tableta o el celular que usan varias personas del turno. Lo marca un dueño o quien
+  administra la sede, desde el propio dispositivo, por 90 días y con tope de 20 por sede. Queda atado por la cookie
+  `__Host-gesthor_dispositivo` (`HttpOnly`, `SameSite=Strict`); la base guarda solo su hash.
+- **La cookie no abre nada.** Solo hace más corta la sesión que se abra ahí. Perderla o borrarla deja la sesión con los
+  plazos de siempre; por eso el PIN (#66) solo servirá con ella.
+- **Se cierra a los 15 minutos sin uso.** El límite lo hace cumplir la base: `sesion_vigente` y `rotar_sesion` comparan
+  `sesiones.activa_en`. En la base son 16, porque el uso se anota a lo sumo una vez por minuto y no debe cortar
+  antes de lo que la app promete. Renovar el token no cuenta como uso, o la pestaña olvidada se mantendría abierta sola.
+- **La app lo dice antes.** Cuenta tocar, escribir o desplazarse, entre todas las pestañas; avisa en el último minuto y
+  cierra. Como se puede escribir mucho rato sin pedir nada, si hubo uso le pregunta a la API quién es cada minuto. Lo
+  que no se guardó se pierde a propósito: la pantalla puede tener datos de huéspedes.
+- **Entre pestañas.** Cerrar en una olvida lo cargado en las demás, porque la cookie ya puede ser de otra persona. Si la
+  API no confirmó un cierre, o el dispositivo llevaba más de 15 minutos quieto, abrir la app cierra en vez de recuperar.
+- **Quitarlo** cierra las sesiones de esa empresa abiertas en él, menos la de quien lo quita. Marcar uno que ya lo era
+  reemplaza al anterior, aunque sea de otra sede que esa persona no administra: tiene el dispositivo en la mano.
+- **De otra empresa.** Quien trabaja en dos hoteles puede entrar al otro desde ahí: el límite vale igual, pero no se dice
+  el nombre que le puso el primero.
 
 ### Excepciones y precisiones a ADR-0005
 

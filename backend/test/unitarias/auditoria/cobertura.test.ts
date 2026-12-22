@@ -21,6 +21,8 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST cuenta/segundo-factor/codigos': 'identidad.codigos-recuperacion-regenerados',
   'POST cuenta/segundo-factor/cambio/confirmar': 'identidad.segundo-factor-cambiado',
   'POST equipo/{miembroId}/segundo-factor/restablecer': 'identidad.segundo-factor-restablecido',
+  'POST dispositivos': 'identidad.dispositivo-inscrito',
+  'POST dispositivos/{dispositivoId}/revocar': 'identidad.dispositivo-revocado',
   'POST invitaciones/aceptar': 'empresas.invitacion-aceptada',
   'POST empresas/registro': 'empresas.empresa-registrada',
   'PUT equipo/{miembroId}/roles': 'empresas.roles-cambiados',

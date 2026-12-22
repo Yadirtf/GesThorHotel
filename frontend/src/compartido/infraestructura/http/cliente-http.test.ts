@@ -37,6 +37,19 @@ describe('crearClienteHttp', () => {
     );
   });
 
+  it('al leer, las cookies solo viajan si se piden', async () => {
+    const fetchSimulado = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() => Promise.resolve(respuestaJson({ estado: 'ok' })));
+    const cliente = crearClienteHttp({ urlBase: URL_BASE, fetch: fetchSimulado });
+    await cliente.obtener(VIVO, esquemaVivo);
+    await cliente.obtener(VIVO, esquemaVivo, { conCookie: true });
+    expect(fetchSimulado.mock.calls.map(([, opciones]) => opciones?.credentials)).toEqual([
+      'same-origin',
+      'include',
+    ]);
+  });
+
   it('devuelve fallo de formato si el JSON no cumple el esquema del contrato', async () => {
     const cliente = crearClienteHttp({
       urlBase: URL_BASE,

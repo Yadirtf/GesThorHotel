@@ -4,7 +4,7 @@ import { codigoTotp } from '../../src/modulos/identidad/infraestructura/totp-nod
 import { type armarSesionesPg, solicitudPara } from './apoyo-sesiones';
 
 type Entorno = ReturnType<typeof armarSesionesPg>;
-export const RED = { ip: '203.0.113.0/24', agente: 'Prueba' };
+export const RED = { ip: '203.0.113.0/24', agente: 'Prueba', dispositivo: null };
 
 /** Base32 → bytes, para calcular el código como lo haría el teléfono. */
 export function bytesDe(texto: string): Buffer {

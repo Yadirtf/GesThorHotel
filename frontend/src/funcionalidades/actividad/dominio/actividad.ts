@@ -56,6 +56,8 @@ export const TIPOS = [
   'identidad.segundo-factor-restablecido',
   'identidad.codigo-recuperacion-usado',
   'identidad.codigos-recuperacion-regenerados',
+  'identidad.dispositivo-inscrito',
+  'identidad.dispositivo-revocado',
   'otro',
 ] as const;
 export type Tipo = (typeof TIPOS)[number];

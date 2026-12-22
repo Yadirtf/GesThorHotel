@@ -31,6 +31,11 @@ export type ParametrosConsultaDe<P extends Rutas, R extends RutaGetDe<P>> = Para
   'query'
 >;
 
+/** La API está en otro origen: sus cookies solo viajan si se pide (hoy, la del dispositivo compartido). */
+interface ConCookie {
+  readonly conCookie?: boolean;
+}
+
 /**
  * Argumentos opcionales de `obtener`: obligatorios si la ruta tiene parámetros, prohibidos si no
  * tiene ninguno. Así no se puede llamar a `/reservas/{id}` sin el id.
@@ -39,10 +44,10 @@ export type OpcionesGetDe<P extends Rutas, R extends RutaGetDe<P>> = [
   ParametrosRutaDe<P, R>,
 ] extends [never]
   ? [ParametrosConsultaDe<P, R>] extends [never]
-    ? []
-    : [opciones?: { readonly consulta?: ParametrosConsultaDe<P, R> }]
+    ? [opciones?: ConCookie]
+    : [opciones?: ConCookie & { readonly consulta?: ParametrosConsultaDe<P, R> }]
   : [
-      opciones: {
+      opciones: ConCookie & {
         readonly parametros: ParametrosRutaDe<P, R>;
         readonly consulta?: ParametrosConsultaDe<P, R>;
       },

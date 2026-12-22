@@ -16,10 +16,10 @@ const respuesta = () => {
 
 describe('respuestas HTTP de gestionar la verificación (#176)', () => {
   it('una sesión de PIN no puede ni intentarlo (403), una con contraseña sí', () => {
-    expect(() => ctxConContrasena({ ...sesion, metodo: 'pin' })).toThrow(
+    expect(() => ctxConContrasena({ ...sesion, metodo: 'pin', dispositivo: 'Recepción' })).toThrow(
       expect.objectContaining({ status: 403 }) as Error,
     );
-    expect(ctxConContrasena({ ...sesion, metodo: 'otp' })).toEqual(sesion);
+    expect(ctxConContrasena({ ...sesion, metodo: 'otp', dispositivo: null })).toEqual(sesion);
   });
 
   it('Retry-After solo cuando hay que esperar; nunca 401', () => {

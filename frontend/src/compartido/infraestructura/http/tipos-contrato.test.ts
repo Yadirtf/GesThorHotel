@@ -54,10 +54,14 @@ describe('Tipos del cliente por contrato', () => {
   });
 
   it('exige los parámetros de ruta y los prohíbe donde no hay', () => {
-    expectTypeOf<OpcionesGetDe<Contrato, '/salud'>>().toEqualTypeOf<[]>();
+    expectTypeOf<OpcionesGetDe<Contrato, '/salud'>>().toEqualTypeOf<
+      [opciones?: { readonly conCookie?: boolean }]
+    >();
     expectTypeOf<OpcionesGetDe<Contrato, '/reservas/{id}'>>().toEqualTypeOf<
       [
         opciones: {
+          readonly conCookie?: boolean;
+        } & {
           readonly parametros: { id: string };
           readonly consulta?: { detalle?: boolean };
         },

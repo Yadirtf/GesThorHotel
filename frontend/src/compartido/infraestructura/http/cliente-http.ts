@@ -56,7 +56,7 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
         method: metodo,
         headers: cabeceras(metodo, token, sede, cuerpo !== undefined),
         ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
-        // La cookie del refresh solo viaja a las rutas de sesión que la piden, no en cada POST.
+        // Las cookies (sesión y dispositivo compartido) solo viajan a las rutas que las piden.
         credentials: conCookie ? 'include' : 'same-origin',
         signal: controlador.signal,
       });
@@ -72,9 +72,9 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
 
   return {
     async obtener(ruta, esquema, ...resto) {
-      const { parametros, consulta } = (resto[0] ?? {}) as OpcionesRuta;
-      const respuesta = await pedirJson('GET', construirRuta(ruta, parametros, consulta));
-      return validar(respuesta, esquema);
+      const { parametros, consulta, conCookie } = (resto[0] ?? {}) as OpcionesRuta;
+      const destino = construirRuta(ruta, parametros, consulta);
+      return validar(await pedirJson('GET', destino, undefined, conCookie), esquema);
     },
     async enviar(ruta, cuerpo, esquema, ...resto) {
       const { parametros, conCookie, publica } = (resto[0] ?? {}) as OpcionesRuta;

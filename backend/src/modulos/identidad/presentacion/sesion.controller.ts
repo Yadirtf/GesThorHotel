@@ -40,6 +40,7 @@ import { CerrarSesion } from '../aplicacion/cerrar-sesion';
 import { IniciarSesion, type InicioSesion } from '../aplicacion/iniciar-sesion';
 import { REPOSITORIO_PERFIL, type RepositorioPerfil } from '../aplicacion/puertos/perfil';
 import { RenovarSesion } from '../aplicacion/renovar-sesion';
+import { leerCookieDispositivo } from './cookie-dispositivo';
 import { borrarCookieSesion, leerCookieSesion } from './cookie-sesion';
 import { entregarSesion, exigirExito } from './entregar-sesion';
 import { excepcionDeSesion } from './errores-sesion-http';
@@ -107,6 +108,7 @@ export class SesionController {
       verificacionHumana: cuerpo.verificacionHumana ?? null,
       agente: peticion.headers['user-agent'] ?? '',
       refreshAnterior: leerCookieSesion(peticion),
+      dispositivo: leerCookieDispositivo(peticion),
     });
     return respuestaInicio(exigirExito(resultado, respuesta), respuesta);
   }
@@ -149,7 +151,7 @@ export class SesionController {
     const perfil = await this.perfiles.leer(sesion);
     if (!perfil)
       throw excepcionDeSesion({ codigo: 'sesion.invalida', mensaje: 'Tu sesión terminó' });
-    return perfil;
+    return { ...perfil, dispositivo: sesion.dispositivo };
   }
 }
 

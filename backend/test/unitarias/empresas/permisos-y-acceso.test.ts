@@ -34,6 +34,9 @@ describe('matriz de permisos', () => {
     const conEquipo = ROLES_SEDE.filter((rol) => tienePermiso(rol, 'equipo.gestionar'));
     expect(conEquipo).toEqual(['administrador']);
     expect(ROLES_SEDE.filter((rol) => tienePermiso(rol, 'equipo.ver'))).toEqual(['administrador']);
+    expect(ROLES_SEDE.filter((rol) => tienePermiso(rol, 'dispositivos.gestionar'))).toEqual([
+      'administrador',
+    ]);
     const conReservas = ROLES_SEDE.filter((rol) => tienePermiso(rol, 'reservas.gestionar'));
     expect(conReservas).toEqual(['administrador', 'recepcion']);
     const conPoliticas = ROLES_SEDE.filter((rol) => tienePermiso(rol, 'politicas.gestionar'));
@@ -89,6 +92,7 @@ describe('resolver el acceso de una petición', () => {
       [
         'equipo.ver',
         'equipo.gestionar',
+        'dispositivos.gestionar',
         'habitaciones.gestionar',
         'tarifas.gestionar',
         'reservas.gestionar',

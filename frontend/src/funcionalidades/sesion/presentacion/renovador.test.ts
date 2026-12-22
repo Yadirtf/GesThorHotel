@@ -15,6 +15,9 @@ function casos(renovar: CasosSesion['renovar']): CasosSesion {
     activarSegundoFactor: vi.fn(),
     recuperar: vi.fn(),
     salir: vi.fn(),
+    perfil: vi.fn(),
+    abandonar: vi.fn(),
+    olvidar: vi.fn(),
     renovar,
   };
 }

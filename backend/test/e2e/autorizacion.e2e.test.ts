@@ -90,6 +90,7 @@ describe('autorización por rol y sede', () => {
           permisos: [
             'equipo.ver',
             'equipo.gestionar',
+            'dispositivos.gestionar',
             'habitaciones.gestionar',
             'tarifas.gestionar',
             'reservas.gestionar',

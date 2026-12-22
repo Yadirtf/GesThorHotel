@@ -74,6 +74,8 @@ interface Fila {
   empresaId: string;
   refresh: string;
   metodo: MetodoAcceso;
+  /** La cookie del dispositivo compartido con la que se abrió (#203): aquí hace también de nombre. */
+  dispositivo: string | null;
   revocada: boolean;
 }
 
@@ -98,6 +100,7 @@ export const sesionesEnMemoria = (
         empresaId: elegida,
         refresh: d.refresh,
         metodo: d.metodo,
+        dispositivo: d.dispositivo,
       };
       filas.push({ ...fila, revocada: false });
       return Promise.resolve(exito({ sesionId: fila.sid, empresaId: elegida }));
@@ -127,13 +130,13 @@ export const sesionesEnMemoria = (
       if (fila) fila.revocada = true;
       return Promise.resolve();
     },
-    vigente: (r) =>
-      Promise.resolve(
-        filas.some(
-          (f) =>
-            f.sid === r.sesionId && !f.revocada && empresas.get(f.cuentaId)?.includes(r.empresaId),
-        ),
-      ),
+    enCurso: (r) => {
+      const fila = filas.find(
+        (f) =>
+          f.sid === r.sesionId && !f.revocada && empresas.get(f.cuentaId)?.includes(r.empresaId),
+      );
+      return Promise.resolve(fila ? { dispositivo: fila.dispositivo } : null);
+    },
   };
   return { repositorio, filas, empresas };
 };

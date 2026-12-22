@@ -20,19 +20,17 @@ import {
   SEGUNDO_FACTOR,
   proveedoresSegundoFactor,
 } from './infraestructura/proveedores-segundo-factor';
+import { proveedoresSesion } from './infraestructura/proveedores-sesion';
 import { proveedoresGestionSegundoFactor } from './infraestructura/proveedores-gestion-segundo-factor';
 import { AceptarInvitacion } from './aplicacion/aceptar-invitacion';
-import { AutenticarAcceso } from './aplicacion/autenticar-acceso';
-import { CerrarSesion } from './aplicacion/cerrar-sesion';
 import { IniciarSesion } from './aplicacion/iniciar-sesion';
 import { PrepararCuenta } from './aplicacion/preparar-cuenta';
 import { DIRECTORIO_CUENTAS, type DirectorioCuentas } from './aplicacion/puertos/directorio';
 import { FIRMADOR_TOKENS, type FirmadorTokens } from './aplicacion/puertos/firmador';
 import { HASHEADOR, type Hasheador } from './aplicacion/puertos/hasheador';
 import { REPOSITORIO_PERFIL } from './aplicacion/puertos/perfil';
-import { REPOSITORIO_SESIONES, type RepositorioSesiones } from './aplicacion/puertos/sesiones';
+import { REPOSITORIO_SESIONES } from './aplicacion/puertos/sesiones';
 import { PurgarAcceso } from './aplicacion/purgar-acceso';
-import { RenovarSesion } from './aplicacion/renovar-sesion';
 import { VerificarCredencial } from './aplicacion/verificar-credencial';
 import {
   componerSesiones,
@@ -50,6 +48,7 @@ import { LOTE_PURGA, PurgaPeriodica } from './infraestructura/purga-periodica';
 import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
 import { ORIGENES_APP } from './presentacion/origen-confiable.guard';
+import { DispositivosController } from './presentacion/dispositivos.controller';
 import { InvitacionController } from './presentacion/invitacion.controller';
 import { GestionSegundoFactorController } from './presentacion/gestion-segundo-factor.controller';
 import { RestablecerSegundoFactorController } from './presentacion/restablecer-segundo-factor.controller';
@@ -68,6 +67,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
     GestionSegundoFactorController,
     RestablecerSegundoFactorController,
     InvitacionController,
+    DispositivosController,
   ],
   providers: [
     // Una instancia por proceso: su semáforo limita los cálculos de Argon2 de toda la API (#153).
@@ -108,6 +108,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
     },
     ...proveedoresSegundoFactor(REPOSITORIOS_IDENTIDAD, secretos),
     ...proveedoresGestionSegundoFactor(REPOSITORIOS_IDENTIDAD),
+    ...proveedoresSesion(REPOSITORIOS_IDENTIDAD, secretos),
     {
       provide: IniciarSesion,
       inject: [
@@ -159,23 +160,6 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
         const purga = componerSesiones.purga(ejecutores);
         return new PurgaPeriodica(purga && new PurgarAcceso(purga, reloj, LOTE_PURGA));
       },
-    },
-    {
-      provide: RenovarSesion,
-      inject: [REPOSITORIO_SESIONES, FIRMADOR_TOKENS],
-      useFactory: (sesiones: RepositorioSesiones, firmador: FirmadorTokens | null) =>
-        new RenovarSesion(sesiones, firmador, secretos),
-    },
-    {
-      provide: CerrarSesion,
-      inject: [REPOSITORIO_SESIONES],
-      useFactory: (sesiones: RepositorioSesiones) => new CerrarSesion(sesiones),
-    },
-    {
-      provide: AutenticarAcceso,
-      inject: [FIRMADOR_TOKENS, REPOSITORIO_SESIONES],
-      useFactory: (firmador: FirmadorTokens | null, sesiones: RepositorioSesiones) =>
-        new AutenticarAcceso(firmador, sesiones),
     },
     {
       provide: ORIGENES_APP,

@@ -9,12 +9,22 @@ import { exito, fallo } from '@gesthor/dominio';
 import type { EventosReto, RetoHumano } from '@/compartido/dominio/reto-humano';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
+import type { Pestanas } from '../aplicacion/puertos/pestanas';
 import { ProveedorSesion } from './contexto-sesion';
 import { AvisoSalida, MenuCuenta } from './menu-cuenta';
 import { useSalida } from './use-salida';
 import { PaginaEntrar } from './pagina-entrar';
 
-const PERFIL = { nombre: 'Ana Gómez', correo: 'ana@hotel.co', empresaId: 'e1' };
+const PESTANAS: Pestanas = {
+  ultimoUso: () => null,
+  anotarUso: vi.fn(),
+  avisarCierre: vi.fn(),
+  alCerrarOtra: () => () => undefined,
+  cierrePendiente: () => false,
+  fijarCierrePendiente: vi.fn(),
+};
+
+const PERFIL = { nombre: 'Ana Gómez', correo: 'ana@hotel.co', empresaId: 'e1', dispositivo: null };
 const VENCE = new Date(Date.now() + 10 * 60_000);
 
 function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
@@ -27,6 +37,9 @@ function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
     recuperar: vi.fn<CasosSesion['recuperar']>().mockResolvedValue(fallo({ tipo: 'terminada' })),
     renovar: vi.fn<CasosSesion['renovar']>().mockResolvedValue(exito(VENCE)),
     salir: vi.fn<CasosSesion['salir']>().mockResolvedValue(exito(undefined)),
+    perfil: vi.fn<CasosSesion['perfil']>().mockResolvedValue(exito(PERFIL)),
+    abandonar: vi.fn<CasosSesion['abandonar']>(),
+    olvidar: vi.fn<CasosSesion['olvidar']>(),
     ...cambios,
   };
 }
@@ -50,7 +63,7 @@ function renderizar(casos: CasosSesion, correoInicial = '', retoHumano: RetoHuma
   const alSalir = vi.fn();
   const vista = render(
     <QueryClientProvider client={new QueryClient()}>
-      <ProveedorSesion dependencias={{ casos, retoHumano }}>
+      <ProveedorSesion dependencias={{ casos, retoHumano, pestanas: PESTANAS }}>
         <header>
           <Encabezado alSalir={alSalir} />
         </header>

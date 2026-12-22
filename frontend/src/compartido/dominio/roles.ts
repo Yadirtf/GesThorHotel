@@ -20,6 +20,7 @@ export const PERMISOS = [
   'equipo.ver',
   'equipo.gestionar',
   'equipo.restablecer_verificacion',
+  'dispositivos.gestionar',
   'sedes.gestionar',
   'habitaciones.gestionar',
   'tarifas.gestionar',

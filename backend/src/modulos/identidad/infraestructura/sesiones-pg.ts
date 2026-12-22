@@ -6,8 +6,10 @@ import type {
   RepositorioSesiones,
   ResultadoRotacion,
   SesionAbierta,
+  SesionEnCurso,
 } from '../aplicacion/puertos/sesiones';
 import type { MetodoAcceso, ReclamosAcceso } from '../dominio/acceso';
+import { atarSesion } from './atar-sesion';
 import { huella } from './huella';
 import { esRechazoDe } from './rechazo';
 
@@ -47,6 +49,7 @@ export class SesionesPg implements RepositorioSesiones {
             SELECT sid, empresa FROM plataforma.abrir_sesion(${datos.cuentaId}::uuid,
               ${datos.empresaId}::uuid, ${huella(datos.refresh)}, ${datos.metodo}, ${datos.ip},
               ${datos.agente})`);
+          await atarSesion(tx, rows[0]?.sid ?? null, datos.dispositivo);
           return rows[0];
         },
       );
@@ -84,14 +87,14 @@ export class SesionesPg implements RepositorioSesiones {
     );
   }
 
-  vigente(reclamos: ReclamosAcceso): Promise<boolean> {
+  enCurso(reclamos: ReclamosAcceso): Promise<SesionEnCurso | null> {
     return this.app.ejecutar(
       { cuentaId: reclamos.cuentaId, empresaId: reclamos.empresaId },
       async (tx) => {
-        const { rows } = await tx.execute<{ vigente: boolean }>(
-          sql`SELECT plataforma.sesion_vigente(${reclamos.sesionId}::uuid) AS vigente`,
+        const { rows } = await tx.execute<{ dispositivo: string | null }>(
+          sql`SELECT dispositivo FROM plataforma.sesion_en_curso(${reclamos.sesionId}::uuid)`,
         );
-        return rows[0]?.vigente === true;
+        return rows[0] ? { dispositivo: rows[0].dispositivo } : null;
       },
     );
   }

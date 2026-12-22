@@ -18,6 +18,8 @@ export interface SolicitudVerificacion {
   readonly codigo: CodigoDado;
   readonly ip: string;
   readonly agente: string;
+  /** Cookie del dispositivo compartido (#203). */
+  readonly dispositivo: string | null;
 }
 
 /** Sesión abierta con código; tras un código de recuperación, cuántos le quedan para avisarle. */
@@ -41,7 +43,8 @@ export class VerificarSegundoFactor {
       return fallo(erroresSesion.bloqueada(segundosHasta(intento.bloqueadoHasta, ahora)));
     }
     const refresh = this.d.secretos.refresh();
-    const sesion = { desafio: s.desafio, refresh, ip: s.ip, agente: s.agente };
+    const { desafio, ip, agente, dispositivo } = s;
+    const sesion = { desafio, refresh, ip, agente, dispositivo };
     const abierta =
       s.codigo.tipo === 'app'
         ? await this.conApp(intento, s.codigo.codigo, sesion)

@@ -19,6 +19,7 @@ import { Route as RegistroRouteImport } from './../rutas/registro';
 import { Route as SedeRouteImport } from './../rutas/sede';
 import { Route as EquipoIndexRouteImport } from './../rutas/equipo.index';
 import { Route as EquipoMiembroIdRouteImport } from './../rutas/equipo.$miembroId';
+import { Route as EquipoDispositivosRouteImport } from './../rutas/equipo.dispositivos';
 import { Route as EquipoInvitarRouteImport } from './../rutas/equipo.invitar';
 import { Route as HabitacionesIndexRouteImport } from './../rutas/habitaciones.index';
 import { Route as HabitacionesAgregarRouteImport } from './../rutas/habitaciones.agregar';
@@ -85,6 +86,11 @@ const EquipoIndexRoute = EquipoIndexRouteImport.update({
 const EquipoMiembroIdRoute = EquipoMiembroIdRouteImport.update({
   id: '/equipo/$miembroId',
   path: '/equipo/$miembroId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const EquipoDispositivosRoute = EquipoDispositivosRouteImport.update({
+  id: '/equipo/dispositivos',
+  path: '/equipo/dispositivos',
   getParentRoute: () => rootRouteImport,
 } as any);
 const EquipoInvitarRoute = EquipoInvitarRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
+  '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
+  '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
+  '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
@@ -275,6 +284,7 @@ export interface FileRouteTypes {
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
+    | '/equipo/dispositivos'
     | '/equipo/invitar'
     | '/habitaciones/agregar'
     | '/huespedes/autorizacion'
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
+    | '/equipo/dispositivos'
     | '/equipo/invitar'
     | '/habitaciones/agregar'
     | '/huespedes/autorizacion'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
+    | '/equipo/dispositivos'
     | '/equipo/invitar'
     | '/habitaciones/agregar'
     | '/huespedes/autorizacion'
@@ -363,6 +375,7 @@ export interface RootRouteChildren {
   RegistroRoute: typeof RegistroRoute;
   SedeRoute: typeof SedeRoute;
   EquipoMiembroIdRoute: typeof EquipoMiembroIdRoute;
+  EquipoDispositivosRoute: typeof EquipoDispositivosRoute;
   EquipoInvitarRoute: typeof EquipoInvitarRoute;
   HabitacionesAgregarRoute: typeof HabitacionesAgregarRoute;
   HuespedesAutorizacionRoute: typeof HuespedesAutorizacionRoute;
@@ -453,6 +466,13 @@ declare module '@tanstack/react-router' {
       path: '/equipo/$miembroId';
       fullPath: '/equipo/$miembroId';
       preLoaderRoute: typeof EquipoMiembroIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/equipo/dispositivos': {
+      id: '/equipo/dispositivos';
+      path: '/equipo/dispositivos';
+      fullPath: '/equipo/dispositivos';
+      preLoaderRoute: typeof EquipoDispositivosRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/equipo/invitar': {
@@ -587,6 +607,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegistroRoute: RegistroRoute,
   SedeRoute: SedeRoute,
   EquipoMiembroIdRoute: EquipoMiembroIdRoute,
+  EquipoDispositivosRoute: EquipoDispositivosRoute,
   EquipoInvitarRoute: EquipoInvitarRoute,
   HabitacionesAgregarRoute: HabitacionesAgregarRoute,
   HuespedesAutorizacionRoute: HuespedesAutorizacionRoute,

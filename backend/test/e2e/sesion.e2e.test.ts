@@ -78,7 +78,12 @@ describe('sesión por HTTP (e2e, ADR-0012)', () => {
       .get('/api/v1/sesion/yo')
       .set('Authorization', `Bearer ${cuerpo(r).tokenAcceso ?? ''}`)
       .expect(200);
-    expect(yo.body).toEqual({ nombre: 'Ana Gómez', correo: CORREO, empresaId: EMPRESA });
+    expect(yo.body).toEqual({
+      nombre: 'Ana Gómez',
+      correo: CORREO,
+      empresaId: EMPRESA,
+      dispositivo: null,
+    });
     await api.get('/api/v1/sesion/yo').expect(401);
     const falso = await api
       .get('/api/v1/sesion/yo')

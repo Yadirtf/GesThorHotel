@@ -99,6 +99,10 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'identidad.segundo-factor-restablecido': persona('restableció la verificación', 'de'),
   'identidad.codigo-recuperacion-usado': fijo('entró con un código de recuperación'),
   'identidad.codigos-recuperacion-regenerados': fijo('generó nuevos códigos de recuperación'),
+  'identidad.dispositivo-inscrito': ({ referencia }) =>
+    `marcó ${referencia ? `«${referencia}»` : 'un dispositivo'} como dispositivo compartido`,
+  'identidad.dispositivo-revocado': ({ referencia }) =>
+    `quitó ${referencia ? `«${referencia}»` : 'un dispositivo'} de los dispositivos compartidos`,
   otro: fijo('hizo un cambio'),
 };
 

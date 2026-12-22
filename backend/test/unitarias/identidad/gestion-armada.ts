@@ -29,6 +29,7 @@ export async function duena(miembros = new Map<string, MiembroEnMemoria>(), conC
     ipCliente: '203.0.113.7',
     verificacionHumana: null,
     agente: 'Prueba',
+    dispositivo: null,
     refreshAnterior: null,
   });
   if (!r.ok || r.valor.tipo !== 'inscribir-segundo-factor') throw new Error('sin inscripción');
@@ -39,6 +40,7 @@ export async function duena(miembros = new Map<string, MiembroEnMemoria>(), conC
     codigo: app(),
     ip: '203.0.113.0/24',
     agente: 'Prueba',
+    dispositivo: null,
   });
   if (!activado.ok) throw new Error(activado.error.codigo);
   armado.reloj.avanzar(30_000);

@@ -3,14 +3,19 @@
 import { definirFuncionalidad } from '@/compartido/composicion';
 
 import { crearCasosSesion } from './aplicacion/casos-sesion';
+import { crearPestanasLocales } from './infraestructura/pestanas-locales';
 import { crearServicioSesionHttp } from './infraestructura/servicio-sesion-http';
 import { ProveedorSesion } from './presentacion/contexto-sesion';
 
 export const funcionalidad = definirFuncionalidad({
   nombre: 'sesion',
-  fabrica: ({ clienteHttp, tokenAcceso, retoHumano }) => ({
-    casos: crearCasosSesion(crearServicioSesionHttp(clienteHttp, tokenAcceso)),
-    retoHumano,
-  }),
+  fabrica: ({ clienteHttp, tokenAcceso, retoHumano }) => {
+    const pestanas = crearPestanasLocales();
+    return {
+      casos: crearCasosSesion(crearServicioSesionHttp(clienteHttp, tokenAcceso), pestanas),
+      retoHumano,
+      pestanas,
+    };
+  },
   Proveedor: ProveedorSesion,
 });

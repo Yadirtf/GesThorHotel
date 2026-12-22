@@ -116,8 +116,9 @@ export function armarSesionesPg() {
      * Un hotel y una persona del personal sin rol (no da código al entrar, #62): para probar la sesión con
      * contraseña sola. Se llama "Persona de prueba".
      */
-    async registrarPersonal() {
-      const { empresaId } = await this.registrarCuenta();
+    /** Alguien del personal, sin rol; en una empresa nueva si no se dice cuál. */
+    async registrarPersonal(empresa?: string) {
+      const empresaId = empresa ?? (await this.registrarCuenta()).empresaId;
       const correo = `personal-${randomUUID()}@gesthor.test`;
       const hash = await hasheador.hashear(CONTRASENA);
       const cuentaId = await sembrarMiembro(empresaId, { correo, hash });
@@ -139,6 +140,7 @@ export const solicitudPara = (
   verificacionHumana: null,
   agente: 'Prueba',
   refreshAnterior: null,
+  dispositivo: null,
   ...cambios,
 });
 
