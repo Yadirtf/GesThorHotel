@@ -27,7 +27,7 @@ describe('App', () => {
     render(<App />);
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Tu hotel en orden/ }),
+      await screen.findByRole('heading', { level: 1, name: /sin reservas cruzadas/ }),
     ).toBeInTheDocument();
     expect(await screen.findByText('Operativo')).toBeInTheDocument();
     expect(fetchSimulado).toHaveBeenCalledWith(
