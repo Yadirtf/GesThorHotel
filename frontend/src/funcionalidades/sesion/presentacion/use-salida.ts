@@ -1,0 +1,35 @@
+import { useState } from 'react';
+
+import { useSesion } from './contexto-sesion';
+
+export interface Salida {
+  readonly saliendo: boolean;
+  /** El servidor no cerró la sesión: hay que decirlo, porque sigue abierta para el siguiente. */
+  readonly fallo: boolean;
+  readonly alTocar: () => void;
+}
+
+export interface OpcionesSalida {
+  /** Pregunta antes de cerrar si hay algo sin guardar; false la deja abierta. */
+  readonly antes?: () => boolean;
+  /** Qué hacer después (la ruta lleva a la página para entrar). */
+  readonly alSalir?: () => void;
+}
+
+/** Cerrar la sesión. Vive en la barra y no en el botón: la hoja del celular puede cerrarse antes de la respuesta. */
+export function useSalida({ antes, alSalir }: OpcionesSalida): Salida {
+  const { salir } = useSesion();
+  const [saliendo, setSaliendo] = useState(false);
+  const [fallo, setFallo] = useState(false);
+  const alTocar = () => {
+    if (saliendo || antes?.() === false) return;
+    setSaliendo(true);
+    setFallo(false);
+    void salir().then((r) => {
+      setSaliendo(false);
+      if (r.ok) alSalir?.();
+      else setFallo(true);
+    });
+  };
+  return { saliendo, fallo, alTocar };
+}

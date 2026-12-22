@@ -24,7 +24,10 @@ export function PuertaModulo({
   readonly escribe: boolean;
   readonly children: ReactNode;
 }) {
-  const entrada = entradas.find((e) => ruta === e.ruta || ruta.startsWith(`${e.ruta}/`));
+  // La más larga: /habitaciones/limpieza puede ser de otro módulo que /habitaciones.
+  const [entrada] = entradas
+    .filter((e) => ruta === e.ruta || ruta.startsWith(`${e.ruta}/`))
+    .toSorted((a, b) => b.ruta.length - a.ruta.length);
   if (!entrada || !acceso.puede(entrada.permiso)) return children;
   return (
     <ConModulo

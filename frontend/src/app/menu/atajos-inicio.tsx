@@ -7,15 +7,16 @@ import { Icono } from '@/compartido/ui/iconos';
 import { AvisoErrorAcceso, useAcceso, type SedeAcceso } from '@/funcionalidades/acceso';
 
 import { clasesEnlaceBoton } from '../componentes/enlace-boton';
-import { armarMenu, atajosDe } from './armar-menu';
-import { entradasRegistradas } from './entradas-registradas';
+import { atajosDe } from './armar-menu';
+import { useMenu } from './use-menu';
 
 function Atajos({ sede }: { readonly sede: SedeAcceso }) {
-  const menu = armarMenu(entradasRegistradas, sede);
+  const menu = useMenu();
   if (menu.length === 0) {
     return (
       <p className="text-texto-suave">
-        Por ahora no hay opciones para {ETIQUETA_ROL[sede.rol]} en {sede.nombre}.
+        Por ahora no hay opciones para {ETIQUETA_ROL[sede.rol]} en {sede.nombre}. Si necesitas algo,
+        habla con quien administra tu hotel.
       </p>
     );
   }

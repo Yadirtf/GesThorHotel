@@ -3,10 +3,11 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
 import { SelectorSede } from '@/funcionalidades/acceso';
-import { MenuCuenta } from '@/funcionalidades/sesion';
+import { AvisoSalida, MenuCuenta, useSalida, type Salida } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { Marca } from '../componentes/marca';
+import { usePendientes } from '../navegacion/pendientes';
 import { leerVolver } from '../navegacion/volver';
 import { SelectorDensidad } from '../preferencias/selector-densidad';
 import { SelectorTema } from '../preferencias/selector-tema';
@@ -16,16 +17,18 @@ import { MenuCelular } from './menu-celular';
 /** Quién entró, con el enlace a Tu cuenta, y Salir; sin sesión, «Entrar». */
 function Cuenta({
   ruta,
+  salida,
   alNavegar,
   enHoja = false,
 }: {
   readonly ruta: string;
+  readonly salida: Salida;
   readonly alNavegar?: () => void;
   readonly enHoja?: boolean;
 }) {
-  const navegar = useNavigate();
   return (
     <MenuCuenta
+      salida={salida}
       enHoja={enHoja}
       enlaceEntrar={
         // En la página de entrar, el enlace llevaría a la misma página.
@@ -35,7 +38,6 @@ function Cuenta({
           </Link>
         )
       }
-      alSalir={() => void navegar({ to: '/entrar' })}
       enlaceCuenta={(perfil) => (
         <Link
           to="/cuenta"
@@ -57,12 +59,16 @@ export interface PropiedadesBarraSuperior {
   readonly ruta: string;
   /** null en las pantallas sin menú: entrar, registro, invitación, elegir sede y la portada. */
   readonly menu: readonly EntradaVisible[] | null;
-  readonly alNavegar: () => void;
 }
 
 /** Marca, sede y cuenta. En el celular, con menú, las preferencias y la cuenta van dentro de la hoja. */
-export function BarraSuperior({ ruta, menu, alNavegar }: PropiedadesBarraSuperior) {
+export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
   const navegar = useNavigate();
+  const { confirmar } = usePendientes();
+  const salida = useSalida({
+    antes: confirmar,
+    alSalir: () => void navegar({ to: '/entrar' }),
+  });
   return (
     <header className="sticky top-0 z-20 border-b border-borde/70 bg-fondo/85 backdrop-blur-md">
       <div
@@ -82,16 +88,24 @@ export function BarraSuperior({ ruta, menu, alNavegar }: PropiedadesBarraSuperio
             <SelectorTema />
             <SelectorDensidad />
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-borde sm:block" />
-            <Cuenta ruta={ruta} />
+            <Cuenta ruta={ruta} salida={salida} />
           </div>
           {menu ? (
             <MenuCelular
               menu={menu}
-              alNavegar={alNavegar}
-              cuenta={(cerrar) => <Cuenta ruta={ruta} enHoja alNavegar={cerrar} />}
+              ruta={ruta}
+              cuenta={(cerrar) => (
+                <div className="space-y-3">
+                  <AvisoSalida salida={salida} />
+                  <Cuenta ruta={ruta} salida={salida} enHoja alNavegar={cerrar} />
+                </div>
+              )}
             />
           ) : null}
         </div>
+      </div>
+      <div className="mx-auto max-w-2xl px-2 not-empty:pb-2">
+        <AvisoSalida salida={salida} />
       </div>
     </header>
   );

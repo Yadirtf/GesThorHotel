@@ -24,7 +24,13 @@ const LAVANDERIA: EntradaMenu = {
 
 function mostrar(
   modulos: SedeAcceso['modulos'],
-  { ruta = '/lavanderia', escribe = false, esDueno = false, puede = true } = {},
+  {
+    ruta = '/lavanderia',
+    escribe = false,
+    esDueno = false,
+    puede = true,
+    entradas = [LAVANDERIA],
+  } = {},
 ) {
   const sede: SedeAcceso = {
     sedeId: 's',
@@ -42,7 +48,7 @@ function mostrar(
   };
   const raiz = createRootRoute({
     component: () => (
-      <PuertaModulo entradas={[LAVANDERIA]} ruta={ruta} acceso={acceso} escribe={escribe}>
+      <PuertaModulo entradas={entradas} ruta={ruta} acceso={acceso} escribe={escribe}>
         <p>Pantalla</p>
       </PuertaModulo>
     ),
@@ -96,6 +102,17 @@ describe('pantalla de un módulo opcional (#68)', () => {
   it('sin el permiso decide la pantalla, y una ruta parecida no es del módulo', async () => {
     mostrar([], { puede: false });
     expect(await screen.findByText('Pantalla')).toBeInTheDocument();
+  });
+
+  it('gana la entrada más específica, sin importar el orden', async () => {
+    mostrar([], {
+      ruta: '/ropa/lavado/nuevo',
+      entradas: [
+        { ...LAVANDERIA, modulo: 'servicios', texto: 'Servicios', ruta: '/ropa' },
+        { ...LAVANDERIA, ruta: '/ropa/lavado' },
+      ],
+    });
+    expect(await screen.findByText('Centro no tiene Lavandería')).toBeInTheDocument();
   });
 
   it('una ruta que solo empieza igual no es del módulo', async () => {

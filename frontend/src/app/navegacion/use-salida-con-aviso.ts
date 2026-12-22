@@ -1,13 +1,23 @@
 import { useBlocker } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+import { usePendientes } from './pendientes';
 
 const AVISO_SALIR = 'Tienes cambios sin guardar. ¿Salir sin guardarlos?';
 
 /** Pregunta antes de perder lo escrito. Devuelve cómo avisar si hay cambios; al guardar se sale con `ignoreBlocker`. */
-export function useSalidaConAviso(): (pendiente: boolean) => void {
+export function useSalidaConAviso(pregunta = AVISO_SALIR): (pendiente: boolean) => void {
   const [pendiente, setPendiente] = useState(false);
+  const { fijar, confirmar } = usePendientes();
+  useEffect(() => {
+    fijar(pendiente ? pregunta : null);
+    return () => {
+      fijar(null);
+    };
+  }, [fijar, pendiente, pregunta]);
   useBlocker({
-    shouldBlockFn: () => !window.confirm(AVISO_SALIR),
+    // A entrar solo se llega con la sesión ya cerrada: quedarse dejaría una pantalla que no puede guardar nada.
+    shouldBlockFn: ({ next }) => next.pathname !== '/entrar' && !confirmar(),
     disabled: !pendiente,
     enableBeforeUnload: pendiente,
   });

@@ -8,6 +8,7 @@ import { BarraSuperior } from '../menu/barra-superior';
 import { ListaMenu } from '../menu/lista-menu';
 import { useFocoAlNavegar } from '../menu/use-foco-al-navegar';
 import { useMenu } from '../menu/use-menu';
+import { ProveedorPendientes } from '../navegacion/pendientes';
 import { ProveedorPreferencias } from '../preferencias/proveedor-preferencias';
 
 /** Pantallas de antes de empezar a trabajar: el menú ahí solo distrae. */
@@ -28,29 +29,31 @@ function DisposicionRaiz() {
   const ruta = useRouterState({ select: (s) => s.location.pathname });
   const { sesion } = useSesion();
   const menu = useMenu();
-  const alNavegar = useFocoAlNavegar(ruta);
+  useFocoAlNavegar();
   useIrAEntrarSiTermina(ruta);
   const conMenu = sesion.estado === 'activa' && !SIN_MENU.has(ruta);
   return (
     <ProveedorPreferencias>
-      <div className="flex min-h-dvh flex-col">
-        <a href="#contenido" className="enlace-saltar">
-          Saltar al contenido
-        </a>
-        <BarraSuperior ruta={ruta} menu={conMenu ? menu : null} alNavegar={alNavegar} />
-        <div className="flex w-full flex-1">
-          {conMenu && menu.length > 0 ? (
-            <div className="hidden w-60 shrink-0 border-r border-borde/70 lg:block">
-              <div className="sticky top-[calc(var(--altura-control)+1.0625rem)] max-h-[calc(100dvh-var(--altura-control)-1.0625rem)] overflow-y-auto p-3">
-                <ListaMenu menu={menu} alNavegar={alNavegar} />
+      <ProveedorPendientes>
+        <div className="flex min-h-dvh flex-col">
+          <a href="#contenido" className="enlace-saltar">
+            Saltar al contenido
+          </a>
+          <BarraSuperior ruta={ruta} menu={conMenu ? menu : null} />
+          <div className="flex w-full flex-1">
+            {conMenu && menu.length > 0 ? (
+              <div className="hidden w-60 shrink-0 border-r border-borde/70 lg:block">
+                <div className="sticky top-[calc(var(--altura-control)+1.0625rem)] max-h-[calc(100dvh-var(--altura-control)-1.0625rem)] overflow-y-auto p-3">
+                  <ListaMenu menu={menu} />
+                </div>
               </div>
-            </div>
-          ) : null}
-          <main id="contenido" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
-            <Outlet />
-          </main>
+            ) : null}
+            <main id="contenido" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
+              <Outlet />
+            </main>
+          </div>
         </div>
-      </div>
+      </ProveedorPendientes>
     </ProveedorPreferencias>
   );
 }

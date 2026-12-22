@@ -69,3 +69,6 @@ aplicación y la infraestructura no puede importar `ui/`. Si aparecen más puert
 - Ocultar es comodidad, no seguridad: la API exige permiso y módulo en cada petición. Cuando exista la primera pantalla
   de un módulo opcional, ante un `403 modulo.no_contratado` o `modulo.solo_lectura` llama a `useRefrescarAcceso()`,
   para que el menú se ponga al día sin recargar.
+  Ese mismo PR prueba que el `modulo` de cada entrada exista en `@gesthor/catalogo`: mal escrito, no aparecería nunca.
+- «Salir» está fuera de las pantallas, así que lo que quede sin guardar se declara con `useSalidaConAviso`
+  (`app/navegacion`), que también le pregunta a la persona antes de cerrar la sesión.

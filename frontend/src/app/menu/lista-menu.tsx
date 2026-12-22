@@ -25,14 +25,14 @@ function EnlaceMenu({
   readonly texto: string;
   readonly icono: NombreIcono;
   readonly soloLectura?: boolean;
-  readonly alNavegar: () => void;
+  readonly alNavegar: (() => void) | undefined;
 }) {
   return (
     <Link
       to={ruta}
       activeOptions={{ exact: ruta === '/', includeSearch: false }}
       onClick={alNavegar}
-      className="flex min-h-(--altura-control) items-center gap-3 rounded-control border-l-3 border-transparent px-3 py-1 font-medium text-texto transition-colors duration-150 hover:bg-superficie-alterna aria-[current=page]:border-primario aria-[current=page]:bg-superficie-alterna aria-[current=page]:font-semibold aria-[current=page]:text-primario"
+      className="flex min-h-(--altura-control) items-center gap-3 rounded-control border-l-3 border-transparent px-3 py-1 text-(length:--texto-control) font-medium text-texto transition-colors duration-150 hover:bg-superficie-alterna aria-[current=page]:border-primario aria-[current=page]:bg-superficie-alterna aria-[current=page]:font-semibold aria-[current=page]:text-primario"
     >
       <Icono nombre={icono} />
       <span className="min-w-0 flex-1">{texto}</span>
@@ -47,7 +47,8 @@ export function ListaMenu({
   alNavegar,
 }: {
   readonly menu: readonly EntradaVisible[];
-  readonly alNavegar: () => void;
+  /** En la hoja del celular la cierra, también si se toca la pantalla en la que ya se está. */
+  readonly alNavegar?: () => void;
 }) {
   const conTitulos = menu.length >= MINIMO_CON_TITULOS;
   return (
