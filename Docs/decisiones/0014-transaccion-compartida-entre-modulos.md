@@ -51,6 +51,10 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
   foránea no mira si está activa.
 - #80 guarda estadía, reserva y evento (con su autor) en una sola transacción, reutilizando `CambiosEstadias`. Busca
   primero la reserva por su id: un reintento de la última habitación debe devolver la venta, no «no quedan».
+- #80 guarda además el número de la política vigente de la sede (#70), con llave foránea a `politicas_sede`: lo da
+  `fijarPoliticaVigente`, en esa misma transacción. Esa tabla solo se inserta, así que las condiciones con que se
+  creó una reserva no cambian. #95 calcula con ellas lo que se cobra por cancelar tarde o no llegar: hoy, el 20 % del
+  precio total (Ley 300 de 1996, art. 65).
 - #80 también decide qué pasa al desactivar una sede con ventas futuras: hoy se puede.
 
 ## Consecuencias

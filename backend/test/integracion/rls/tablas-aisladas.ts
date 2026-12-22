@@ -113,6 +113,23 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinCambiar: true,
     sinBorrar: true,
   },
+  // Políticas de la sede (#70): cada cambio es una fila nueva.
+  {
+    tabla: 'politicas_sede',
+    conSede: true,
+    columnas: () =>
+      Promise.resolve({
+        numero: numeroAlAzar(),
+        hora_entrada: '15:00',
+        hora_salida: '12:00',
+        recibe_ninos: 'true',
+        recibe_mascotas: 'false',
+      }),
+    columnaId: 'numero',
+    columnaEditable: 'hora_salida',
+    sinCambiar: true,
+    sinBorrar: true,
+  },
   // Huéspedes de la empresa y su autorización de datos (#72). Nada se borra; una decisión tampoco se cambia.
   {
     tabla: 'responsables_datos',

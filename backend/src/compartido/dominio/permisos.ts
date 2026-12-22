@@ -31,6 +31,7 @@ export const PERMISOS = [
   'habitaciones.gestionar',
   'tarifas.gestionar',
   'reservas.gestionar',
+  'politicas.gestionar',
   'huespedes.gestionar',
   'huespedes.configurar',
 ] as const;
@@ -49,6 +50,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'habitaciones.gestionar': CODIGO_NUCLEO,
   'tarifas.gestionar': CODIGO_NUCLEO,
   'reservas.gestionar': CODIGO_NUCLEO,
+  'politicas.gestionar': CODIGO_NUCLEO,
   'huespedes.gestionar': CODIGO_NUCLEO,
   'huespedes.configurar': CODIGO_NUCLEO,
 };
@@ -60,6 +62,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'habitaciones.gestionar',
     'tarifas.gestionar',
     'reservas.gestionar',
+    'politicas.gestionar',
     'huespedes.gestionar',
   ],
   recepcion: ['reservas.gestionar', 'huespedes.gestionar'],

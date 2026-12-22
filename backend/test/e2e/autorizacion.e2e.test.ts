@@ -93,6 +93,7 @@ describe('autorización por rol y sede', () => {
             'habitaciones.gestionar',
             'tarifas.gestionar',
             'reservas.gestionar',
+            'politicas.gestionar',
             'huespedes.gestionar',
           ],
         },

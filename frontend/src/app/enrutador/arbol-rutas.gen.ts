@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './../rutas/index';
 import { Route as CuentaRouteImport } from './../rutas/cuenta';
 import { Route as EntrarRouteImport } from './../rutas/entrar';
 import { Route as InvitacionRouteImport } from './../rutas/invitacion';
+import { Route as PoliticasRouteImport } from './../rutas/politicas';
 import { Route as RegistroRouteImport } from './../rutas/registro';
 import { Route as SedeRouteImport } from './../rutas/sede';
 import { Route as EquipoIndexRouteImport } from './../rutas/equipo.index';
@@ -53,6 +54,11 @@ const EntrarRoute = EntrarRouteImport.update({
 const InvitacionRoute = InvitacionRouteImport.update({
   id: '/invitacion',
   path: '/invitacion',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PoliticasRoute = PoliticasRouteImport.update({
+  id: '/politicas',
+  path: '/politicas',
   getParentRoute: () => rootRouteImport,
 } as any);
 const RegistroRoute = RegistroRouteImport.update({
@@ -168,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
+  '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
@@ -195,6 +202,7 @@ export interface FileRoutesByTo {
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
+  '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
+  '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
+    | '/politicas'
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
+    | '/politicas'
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
+    | '/politicas'
     | '/registro'
     | '/sede'
     | '/equipo/$miembroId'
@@ -334,6 +346,7 @@ export interface RootRouteChildren {
   CuentaRoute: typeof CuentaRoute;
   EntrarRoute: typeof EntrarRoute;
   InvitacionRoute: typeof InvitacionRoute;
+  PoliticasRoute: typeof PoliticasRoute;
   RegistroRoute: typeof RegistroRoute;
   SedeRoute: typeof SedeRoute;
   EquipoMiembroIdRoute: typeof EquipoMiembroIdRoute;
@@ -385,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/invitacion';
       fullPath: '/invitacion';
       preLoaderRoute: typeof InvitacionRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/politicas': {
+      id: '/politicas';
+      path: '/politicas';
+      fullPath: '/politicas';
+      preLoaderRoute: typeof PoliticasRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/registro': {
@@ -542,6 +562,7 @@ const rootRouteChildren: RootRouteChildren = {
   CuentaRoute: CuentaRoute,
   EntrarRoute: EntrarRoute,
   InvitacionRoute: InvitacionRoute,
+  PoliticasRoute: PoliticasRoute,
   RegistroRoute: RegistroRoute,
   SedeRoute: SedeRoute,
   EquipoMiembroIdRoute: EquipoMiembroIdRoute,

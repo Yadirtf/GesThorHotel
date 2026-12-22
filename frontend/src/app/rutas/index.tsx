@@ -7,6 +7,7 @@ import { TarjetaEquipoInicio } from '@/funcionalidades/equipo';
 import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
 import { TarjetaHabitacionesInicio } from '@/funcionalidades/habitaciones';
 import { TarjetaHuespedesInicio } from '@/funcionalidades/huespedes';
+import { TarjetaPoliticasInicio } from '@/funcionalidades/politicas';
 import { TarjetaSedesInicio } from '@/funcionalidades/sedes';
 import { useSesion } from '@/funcionalidades/sesion';
 import { TarjetaTarifasInicio } from '@/funcionalidades/tarifas';
@@ -56,6 +57,13 @@ function PaginaInicio() {
           enlace={
             <Link to="/tarifas" className={clasesEnlaceSecundario}>
               Ver tarifas
+            </Link>
+          }
+        />
+        <TarjetaPoliticasInicio
+          enlace={
+            <Link to="/politicas" className={clasesEnlaceSecundario}>
+              Ver políticas
             </Link>
           }
         />

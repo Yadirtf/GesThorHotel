@@ -24,6 +24,7 @@ export const PERMISOS = [
   'habitaciones.gestionar',
   'tarifas.gestionar',
   'reservas.gestionar',
+  'politicas.gestionar',
   'huespedes.gestionar',
   'huespedes.configurar',
 ] as const;
