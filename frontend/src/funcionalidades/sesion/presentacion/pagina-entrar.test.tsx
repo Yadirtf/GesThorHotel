@@ -24,7 +24,8 @@ const PESTANAS: Pestanas = {
   fijarCierrePendiente: vi.fn(),
 };
 
-const PERFIL = { nombre: 'Ana Gómez', correo: 'ana@hotel.co', empresaId: 'e1', dispositivo: null };
+const EQUIPO_PROPIO = { dispositivo: null, conPin: false };
+const PERFIL = { nombre: 'Ana Gómez', correo: 'ana@hotel.co', empresaId: 'e1', ...EQUIPO_PROPIO };
 const VENCE = new Date(Date.now() + 10 * 60_000);
 
 function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
@@ -32,6 +33,9 @@ function casosFalsos(cambios: Partial<CasosSesion> = {}): CasosSesion {
     entrar: vi
       .fn<CasosSesion['entrar']>()
       .mockResolvedValue(exito({ tipo: 'abierta', sesion: { perfil: PERFIL, venceEn: VENCE } })),
+    pareceCompartido: () => false,
+    personas: vi.fn<CasosSesion['personas']>().mockResolvedValue(null),
+    entrarConPin: vi.fn<CasosSesion['entrarConPin']>(),
     verificarCodigo: vi.fn<CasosSesion['verificarCodigo']>(),
     activarSegundoFactor: vi.fn<CasosSesion['activarSegundoFactor']>(),
     recuperar: vi.fn<CasosSesion['recuperar']>().mockResolvedValue(fallo({ tipo: 'terminada' })),

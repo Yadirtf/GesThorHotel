@@ -16,12 +16,14 @@ export function useFormularioEntrar(
   inicial: string,
   alEntrar: (perfil: Perfil) => void,
   alPedirCodigo: (paso: PasoPendiente, identificador: string) => void,
+  empresaId?: string,
 ) {
   const { entrar } = useSesion();
   const formulario = useRef<HTMLFormElement>(null);
   const { valores, enlazar, reiniciarContrasena, marcarIntento } = useValoresEntrada(inicial);
   const mutacion = useMutation({
-    mutationFn: entrar,
+    mutationFn: (credenciales: CredencialesEntrada) =>
+      entrar(empresaId === undefined ? credenciales : { ...credenciales, empresaId }),
     onSuccess: (resultado) => {
       if (!resultado.ok) {
         reto.alFallar(resultado.error);

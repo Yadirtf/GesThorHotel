@@ -48,11 +48,11 @@ const error = (description: string) => ({ description, standardSchema: esquemaEr
 @ApiTags('sesion')
 @ApiErroresComunes()
 @Publica()
-@UseGuards(OrigenConfiableGuard)
 @Controller({ path: 'sesion/pin', version: '1' })
 export class SesionPinController {
   constructor(@Inject(EntrarConPin) private readonly entrar: EntrarConPin) {}
 
+  /** Solo lee: sin guarda de origen, porque CORS no deja leer la respuesta desde otro sitio y la cookie es SameSite. */
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Get('personas')
   @Header('Cache-Control', 'no-store')
@@ -68,6 +68,7 @@ export class SesionPinController {
   }
 
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @UseGuards(OrigenConfiableGuard)
   @Post()
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')

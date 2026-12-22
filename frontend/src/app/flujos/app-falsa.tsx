@@ -38,6 +38,7 @@ export const PERFIL = {
   correo: 'ana@hotel.co',
   empresaId: 'e1',
   dispositivo: null as string | null,
+  conPin: false,
 };
 
 /** La sesión se recupera sola con la cookie, como al abrir la app con una sesión viva. */

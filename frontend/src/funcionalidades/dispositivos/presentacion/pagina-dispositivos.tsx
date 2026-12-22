@@ -32,7 +32,7 @@ export function PaginaDispositivos({ acceso, enlaceEquipo }: PropiedadesPaginaDi
       <EncabezadoPagina
         antetitulo="Equipo"
         titulo="Dispositivos compartidos"
-        descripcion="El computador, la tableta o el celular que usan varias personas del turno. Si nadie lo usa durante 15 minutos, la sesión se cierra sola."
+        descripcion="El computador, la tableta o el celular que usan varias personas del turno. Si nadie lo usa durante 15 minutos, la sesión se cierra sola. Recepción y camareras pueden entrar aquí con un PIN, que crean en Tu cuenta."
         acciones={enlaceEquipo}
       />
       {hecho ? <Logrado key={hecho.texto} {...hecho} /> : null}

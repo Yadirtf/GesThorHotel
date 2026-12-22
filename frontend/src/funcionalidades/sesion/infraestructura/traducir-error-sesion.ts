@@ -32,6 +32,12 @@ function traducirRespuesta(estado: number, cuerpo: unknown): ErrorSesion {
     case 'sesion.desafio_invalido':
     case 'sesion.segundo_factor_activo':
       return { tipo: 'desafio-vencido' };
+    case 'pin.incorrecto':
+      return { tipo: 'pin-incorrecto' };
+    case 'pin.bloqueado':
+    case 'pin.dispositivo_bloqueado':
+    case 'pin.sin_dispositivo':
+      return { tipo: 'pide-contrasena', mensaje };
     case 'sesion.bloqueada':
       return { tipo: 'bloqueada', mensaje };
     case 'sesion.sin_acceso':

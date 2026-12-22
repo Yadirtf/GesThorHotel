@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { PasoPendiente, Perfil } from '../dominio/sesion';
+import type { PasoPendiente, Perfil, PersonaConPin } from '../dominio/sesion';
 import type { SesionPorAbrir } from './contexto-sesion';
 
 /**
@@ -8,6 +8,9 @@ import type { SesionPorAbrir } from './contexto-sesion';
  * seguir: los códigos de recuperación recién creados o cuántos le quedan (#62).
  */
 export type Etapa =
+  /** En un dispositivo compartido: quién del turno va a entrar, y su PIN (#66). */
+  | { readonly tipo: 'personas' }
+  | { readonly tipo: 'pin'; readonly persona: PersonaConPin }
   /** `cuenta`: lo que ya había escrito, para no pedirlo otra vez al volver. */
   | { readonly tipo: 'contrasena'; readonly cuenta: string }
   | (PasoPendiente & { readonly cuenta: string })
@@ -20,14 +23,22 @@ export type Etapa =
   | { readonly tipo: 'restantes'; readonly restantes: number; readonly sesion: SesionPorAbrir };
 
 /** Las transiciones entre etapas. El desafío vive solo en memoria: recargar vuelve a la contraseña. */
-export function useEtapasEntrar(alEntrar: (perfil: Perfil) => void) {
-  const [etapa, setEtapa] = useState<Etapa>({ tipo: 'contrasena', cuenta: '' });
+export function useEtapasEntrar(alEntrar: (perfil: Perfil) => void, conPersonas: boolean) {
+  const [etapa, setEtapa] = useState<Etapa>(
+    conPersonas ? { tipo: 'personas' } : { tipo: 'contrasena', cuenta: '' },
+  );
   const abrir = (sesion: SesionPorAbrir) => {
     sesion.abrir();
     alEntrar(sesion.perfil);
   };
   return {
     etapa,
+    elegirPersona: () => {
+      setEtapa({ tipo: 'personas' });
+    },
+    pedirPin: (persona: PersonaConPin) => {
+      setEtapa({ tipo: 'pin', persona });
+    },
     volver: () => {
       setEtapa({ tipo: 'contrasena', cuenta: '' });
     },

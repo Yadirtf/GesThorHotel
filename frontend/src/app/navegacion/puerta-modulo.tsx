@@ -6,6 +6,15 @@ import { ConModulo, type AccesoListo } from '@/funcionalidades/acceso';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
 
+/** La entrada del menú que contiene esa ruta. La más larga: /habitaciones/limpieza puede ser de otro módulo. */
+export const entradaDe = (
+  entradas: readonly EntradaMenu[],
+  ruta: string,
+): EntradaMenu | undefined =>
+  entradas
+    .filter((e) => ruta === e.ruta || ruta.startsWith(`${e.ruta}/`))
+    .toSorted((a, b) => b.ruta.length - a.ruta.length)[0];
+
 /**
  * La pantalla en `ruta` es de la entrada del menú que la contiene, así que su módulo se exige sin que cada ruta lo
  * repita. Sin el permiso pasa de largo: la pantalla explica a quién pedirlo, y la API ni siquiera le dice a esa
@@ -24,10 +33,7 @@ export function PuertaModulo({
   readonly escribe: boolean;
   readonly children: ReactNode;
 }) {
-  // La más larga: /habitaciones/limpieza puede ser de otro módulo que /habitaciones.
-  const [entrada] = entradas
-    .filter((e) => ruta === e.ruta || ruta.startsWith(`${e.ruta}/`))
-    .toSorted((a, b) => b.ruta.length - a.ruta.length);
+  const entrada = entradaDe(entradas, ruta);
   if (!entrada || !acceso.puede(entrada.permiso)) return children;
   return (
     <ConModulo

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
@@ -35,13 +35,15 @@ export interface PropiedadesPaginaCuenta {
    * para que la ruta pregunte antes de salir.
    */
   readonly alPendiente?: (pendiente: boolean) => void;
+  /** Lo demás de la cuenta (Tu PIN); lo pone la ruta y se esconde mientras hay códigos o un QR a la vista. */
+  readonly children?: ReactNode;
 }
 
 /**
  * Tu cuenta (#176): ver la verificación en dos pasos, generar códigos de recuperación nuevos y cambiar de
  * celular. No necesita sede: es de la persona, no del hotel.
  */
-export function PaginaCuenta({ alPendiente }: PropiedadesPaginaCuenta) {
+export function PaginaCuenta({ alPendiente, children }: PropiedadesPaginaCuenta) {
   const [vista, setVista] = useState<Vista>(RESUMEN);
   const [pedido, setPedido] = useState<Pedido | null>(null);
   const etapa = `${vista.tipo}${vista.tipo === 'resumen' && vista.hecho ? '-hecho' : ''}`;
@@ -51,8 +53,9 @@ export function PaginaCuenta({ alPendiente }: PropiedadesPaginaCuenta) {
     window.scrollTo({ top: 0 });
   }, [vista.tipo, alPendiente]);
   return (
-    <div ref={contenedor} className="contents">
+    <div ref={contenedor} className="space-y-6">
       <VistaActual vista={vista} alCambiarVista={setVista} alPedir={setPedido} />
+      {vista.tipo === 'resumen' ? children : null}
       <AccionesConIdentidad
         pedido={pedido}
         alCerrar={() => {

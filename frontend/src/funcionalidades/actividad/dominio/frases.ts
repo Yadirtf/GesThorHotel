@@ -103,6 +103,10 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
     `marcó ${referencia ? `«${referencia}»` : 'un dispositivo'} como dispositivo compartido`,
   'identidad.dispositivo-revocado': ({ referencia }) =>
     `quitó ${referencia ? `«${referencia}»` : 'un dispositivo'} de los dispositivos compartidos`,
+  'identidad.pin-definido': fijo('creó o cambió su PIN'),
+  'identidad.pin-quitado': fijo('quitó su PIN'),
+  'identidad.pin-bloqueado': ({ referencia }) =>
+    `falló cinco veces su PIN${referencia ? ` en «${referencia}»` : ''} y deberá usar su contraseña`,
   otro: fijo('hizo un cambio'),
 };
 

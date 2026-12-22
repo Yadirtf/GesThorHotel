@@ -1,14 +1,15 @@
 import type { ComponentProps, ReactNode } from 'react';
 
+import { Boton } from '@/compartido/ui/boton';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 
 import type { Perfil } from '../dominio/sesion';
+import { EtapasCodigo } from './etapas-codigo';
 import { FormularioEntrar } from './formulario-entrar';
-import { PasoCodigo } from './paso-codigo';
-import { PasoCodigosRecuperacion } from './paso-codigos-recuperacion';
-import { PasoInscribir } from './paso-inscribir';
-import { PasoRecuperacionUsada } from './paso-recuperacion-usada';
 import { useEnfocarTitulo } from './use-enfocar-titulo';
+import { PasoPersonas } from './paso-personas';
+import { PasoPin } from './paso-pin';
+import { useCompartido } from './use-compartido';
 import { useEtapasEntrar } from './use-etapas-entrar';
 
 export interface PropiedadesPaginaEntrar {
@@ -21,60 +22,58 @@ export interface PropiedadesPaginaEntrar {
 }
 
 /**
- * Entrar con correo o usuario y contraseña; dueños y administradores, además con el código de su celular
- * (#62). Una sola columna estrecha, pensada para el celular de recepción.
+ * En un dispositivo compartido, primero «¿Quién eres?» y el PIN (#66). Si no, correo o usuario y contraseña;
+ * dueños y administradores, además con el código de su celular (#62). Una sola columna estrecha, pensada para el celular de recepción.
  */
 export function PaginaEntrar({
   identificadorInicial = '',
   alEntrar,
   pie,
 }: PropiedadesPaginaEntrar) {
-  const { etapa, volver, reintentar, pedirCodigo, verificado, activado, abrir } =
-    useEtapasEntrar(alEntrar);
+  const { compartido, cargando } = useCompartido();
+  // Quien llega con su correo ya escrito (del registro o de una invitación) aún no tiene PIN.
+  const etapas = useEtapasEntrar(alEntrar, identificadorInicial === '');
+  const { volver, pedirCodigo } = etapas;
+  const hayPersonas = cargando || (compartido?.personas.length ?? 0) > 0;
+  const etapa =
+    etapas.etapa.tipo === 'personas' && !hayPersonas
+      ? ({ tipo: 'contrasena', cuenta: '' } as const)
+      : etapas.etapa;
   const contenedor = useEnfocarTitulo(etapa.tipo);
   return (
     <div ref={contenedor} className="mx-auto max-w-md space-y-6 lg:pt-10">
-      {etapa.tipo === 'contrasena' ? (
+      {etapa.tipo === 'personas' ? (
+        <PasoPersonas
+          compartido={compartido}
+          alElegir={etapas.pedirPin}
+          alUsarContrasena={volver}
+        />
+      ) : etapa.tipo === 'pin' ? (
+        <PasoPin
+          key={etapa.persona.miembroId}
+          persona={etapa.persona}
+          alEntrar={alEntrar}
+          alCambiarPersona={etapas.elegirPersona}
+          alUsarContrasena={volver}
+        />
+      ) : etapa.tipo === 'contrasena' ? (
         <EtapaContrasena
           key={etapa.cuenta}
           identificadorInicial={etapa.cuenta || identificadorInicial}
           alEntrar={alEntrar}
           alPedirCodigo={pedirCodigo}
-          pie={pie}
-        />
-      ) : etapa.tipo === 'codigo' ? (
-        <PasoCodigo
-          desafio={etapa.desafio}
-          alVerificar={verificado}
-          alVolver={volver}
-          alReintentar={reintentar}
-        />
-      ) : etapa.tipo === 'inscribir' ? (
-        <PasoInscribir
-          desafio={etapa.desafio}
-          secreto={etapa.secreto}
-          uri={etapa.uri}
-          alActivar={(sesion, codigos) => {
-            activado(sesion, codigos, etapa.cuenta);
-          }}
-          alVolver={volver}
-          alReintentar={reintentar}
-        />
-      ) : etapa.tipo === 'codigos' ? (
-        <PasoCodigosRecuperacion
-          codigos={etapa.codigos}
-          cuenta={etapa.cuenta}
-          alContinuar={() => {
-            abrir(etapa.sesion);
-          }}
+          pie={
+            hayPersonas ? (
+              <Boton variante="fantasma" className="w-full" onClick={etapas.elegirPersona}>
+                Entrar con PIN
+              </Boton>
+            ) : (
+              pie
+            )
+          }
         />
       ) : (
-        <PasoRecuperacionUsada
-          restantes={etapa.restantes}
-          alContinuar={() => {
-            abrir(etapa.sesion);
-          }}
-        />
+        <EtapasCodigo etapa={etapa} etapas={etapas} />
       )}
     </div>
   );

@@ -139,12 +139,23 @@ Precisiones al implementarlo (2026-12-16):
   y un vencimiento de 90 días; se revoca desde la administración.
 - En un dispositivo inscrito, cualquier sesión (con PIN o con contraseña) vence a los 15 minutos sin uso,
   para que no quede abierta para la siguiente persona.
-- PIN de 6 dígitos por persona, con hash Argon2id. Lo que lo protege es el bloqueo y el dispositivo inscrito,
-  no el hash. Cinco fallos en 15 minutos bloquean el PIN de esa persona en ese dispositivo (un acierto no
-  reinicia la cuenta) y piden la contraseña. Hay además un límite global de fallos por dispositivo.
-- El token con `amr=pin` se rechaza por defecto: solo pasa por las rutas marcadas `@PermitidoConPin`
-  (check-in, check-out, tareas de camarera y consultas de su sede). No incluye caja, anulaciones,
-  configuración, otras sedes ni documentos y firmas de huéspedes (Ley 1581).
+- PIN de 6 cifras por persona y hotel, con hash Argon2id. Lo que lo protege es el bloqueo y el dispositivo
+  inscrito, no el hash. Cada persona lo crea en «Tu cuenta» con su contraseña; nadie lo asigna ni lo ve.
+  Se rechazan las seis cifras repetidas o seguidas.
+- Dueños, administradores y quien tenga conectada la app de códigos no usan PIN: siempre dan el segundo factor.
+- Cinco fallos en 24 horas bloquean el PIN de esa persona en ese dispositivo; veinte, el PIN de todos en ese
+  dispositivo. El intento se cuenta antes de comparar, para que una ráfaga no pase del tope, y un acierto
+  devuelve solo el suyo. La persona se desbloquea entrando ahí con su contraseña o creando un PIN nuevo.
+- Crear un PIN tiene su propio freno de contraseñas equivocadas: quien encuentra una sesión abierta no la
+  puede usar para adivinar la contraseña. Cambiarlo, quitarlo o dejar el hotel cierra las sesiones con PIN.
+- El token con `amr=pin` se rechaza por defecto con 403 `cuenta.requiere_contrasena`: solo pasa por las rutas
+  marcadas `@PermitidoConPin`, y solo en la sede del dispositivo. Hoy son su perfil, su acceso, la
+  disponibilidad y las políticas; check-in, check-out y tareas se suman con su historia. Nunca caja,
+  anulaciones, configuración, otras sedes ni documentos y firmas de huéspedes (Ley 1581). La lista cerrada
+  vive en `backend/test/e2e/pin.e2e.test.ts`: sumar una ruta es una decisión de seguridad.
+- La app pide la contraseña dentro de la misma pantalla y sigue donde iba. La lista de nombres del turno solo
+  la ve quien tiene la cookie del dispositivo.
+- Pendiente: cuando exista el cambio de contraseña, debe borrar también los PIN de la cuenta.
 
 ### Registro (#58)
 

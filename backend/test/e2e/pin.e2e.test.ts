@@ -85,7 +85,7 @@ describe('entrar con PIN por HTTP (e2e, #66)', () => {
   afterEach(async () => app.close());
 
   it('con la cookie dice quiénes son; sin ella, que no es compartido', async () => {
-    const r = await a.api.get(`${RUTA}/personas`).set(deLaApp).set(cookie).expect(200);
+    const r = await a.api.get(`${RUTA}/personas`).set(cookie).expect(200);
     expect(r.headers['cache-control']).toMatch(/no-store/);
     expect(r.body).toEqual({
       compartido: {
@@ -94,9 +94,8 @@ describe('entrar con PIN por HTTP (e2e, #66)', () => {
         personas: [{ miembroId: LUIS, nombre: 'Luis Rojas' }],
       },
     });
-    const sin = await a.api.get(`${RUTA}/personas`).set(deLaApp).expect(200);
+    const sin = await a.api.get(`${RUTA}/personas`).expect(200);
     expect(sin.body).toEqual({ compartido: null });
-    await a.api.get(`${RUTA}/personas`).set(cookie).expect(403);
   });
 
   it('el PIN correcto abre la sesión con la cookie de siempre; los errores dicen su código', async () => {

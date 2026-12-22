@@ -8,6 +8,8 @@ export const RUTAS_SESION = {
   renovar: '/api/v1/sesion/renovar',
   cerrar: '/api/v1/sesion/cerrar',
   yo: '/api/v1/sesion/yo',
+  pin: '/api/v1/sesion/pin',
+  personas: '/api/v1/sesion/pin/personas',
 } as const;
 
 /** SesionAbierta del contrato. El cliente HTTP exige que coincida exactamente. */
@@ -46,6 +48,18 @@ export const esquemaPerfil = z.object({
   correo: z.string(),
   empresaId: z.string(),
   dispositivo: z.string().nullable(),
+  conPin: z.boolean(),
+});
+
+/** PersonasDelDispositivo del contrato. */
+export const esquemaPersonas = z.object({
+  compartido: z
+    .object({
+      dispositivo: z.string(),
+      sede: z.string(),
+      personas: z.array(z.object({ miembroId: z.string(), nombre: z.string() })),
+    })
+    .nullable(),
 });
 
 /** Cerrar sesión responde 204 sin cuerpo. */

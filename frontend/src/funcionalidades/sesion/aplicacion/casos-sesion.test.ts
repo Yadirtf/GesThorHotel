@@ -7,13 +7,21 @@ import type { ServicioSesion } from './puertos/servicio-sesion';
 import { crearCasosSesion } from './casos-sesion';
 
 const VENCE = new Date('2026-12-15T12:10:00Z');
-const PERFIL = { nombre: 'Ana', correo: 'ana@hotel.co', empresaId: 'e1', dispositivo: null };
+const PERFIL = {
+  nombre: 'Ana',
+  correo: 'ana@hotel.co',
+  empresaId: 'e1',
+  dispositivo: null,
+  conPin: false,
+};
 
 function servicio(cambios: Partial<ServicioSesion> = {}): ServicioSesion {
   return {
     entrar: vi
       .fn<ServicioSesion['entrar']>()
       .mockResolvedValue(exito({ tipo: 'abierta', venceEn: VENCE })),
+    personas: vi.fn<ServicioSesion['personas']>().mockResolvedValue(exito(null)),
+    entrarConPin: vi.fn<ServicioSesion['entrarConPin']>().mockResolvedValue(exito(VENCE)),
     verificarCodigo: vi
       .fn<ServicioSesion['verificarCodigo']>()
       .mockResolvedValue(exito({ venceEn: VENCE, codigosRestantes: 9 })),

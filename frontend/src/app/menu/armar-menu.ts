@@ -4,6 +4,8 @@ import { estadoModulo, type SedeAcceso } from '@/funcionalidades/acceso';
 export interface EntradaVisible extends EntradaMenu {
   /** El módulo se apagó: se puede consultar, pero no cambiar. */
   readonly soloLectura: boolean;
+  /** Entró con PIN y esta pantalla le pedirá la contraseña (#66). */
+  readonly pideContrasena: boolean;
 }
 
 /**
@@ -13,6 +15,7 @@ export interface EntradaVisible extends EntradaMenu {
 export function armarMenu(
   entradas: readonly EntradaMenu[],
   sede: SedeAcceso,
+  sesionConPin = false,
 ): readonly EntradaVisible[] {
   return entradas
     .filter(({ permiso }) => sede.permisos.includes(permiso))
@@ -20,7 +23,13 @@ export function armarMenu(
       const estado = estadoModulo(sede, entrada.modulo);
       return estado === 'sin-contratar'
         ? []
-        : [{ ...entrada, soloLectura: estado === 'solo-lectura' }];
+        : [
+            {
+              ...entrada,
+              soloLectura: estado === 'solo-lectura',
+              pideContrasena: sesionConPin && entrada.conPin !== true,
+            },
+          ];
     })
     .toSorted(
       (a, b) => GRUPOS_MENU.indexOf(a.grupo) - GRUPOS_MENU.indexOf(b.grupo) || a.orden - b.orden,

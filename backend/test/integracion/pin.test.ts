@@ -1,8 +1,6 @@
-import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { EntrarConPin } from '../../src/modulos/identidad/aplicacion/entrar-con-pin';
 import { GestionarDispositivos } from '../../src/modulos/identidad/aplicacion/gestionar-dispositivos';
-import { GestionarMiPin } from '../../src/modulos/identidad/aplicacion/gestionar-mi-pin';
+import { apoyoPin, PIN } from './apoyo-pin';
 import { apoyoSegundoFactor } from './apoyo-segundo-factor';
 import { armarSesionesPg, codigo, CONTRASENA, solicitudPara } from './apoyo-sesiones';
 
@@ -10,19 +8,12 @@ import { armarSesionesPg, codigo, CONTRASENA, solicitudPara } from './apoyo-sesi
 const s = armarSesionesPg();
 afterAll(s.cerrarConexiones);
 const f = apoyoSegundoFactor(s);
-const reloj = { ahora: () => new Date() };
-const comunes = { pines: s.repos.pines, hasheador: s.hasheador, reloj };
-const entrar = new EntrarConPin({ ...comunes, firmador: s.firmador, secretos: s.secretos });
-const mio = new GestionarMiPin(s.repos.pines, s.hasheador, s.repos.frenos, reloj);
 const dispositivos = new GestionarDispositivos(s.repos.dispositivos, s.secretos);
-const PIN = '482915';
-
-const sql = async <T extends Record<string, unknown>>(consulta: string, valores: unknown[]) =>
-  (await s.admin.pool.query<T>(consulta, valores)).rows;
 
 type Hotel = Awaited<ReturnType<typeof f.duenaInscrita>>;
 let hotel: Hotel;
 let sesionDuena: string;
+const { entrar, mio, sql, recepcionista, conPin, abrir } = apoyoPin(s, () => hotel);
 beforeAll(async () => {
   hotel = await f.duenaInscrita();
   sesionDuena = (await s.firmador?.verificar(hotel.activado.acceso.token))?.sesionId ?? '';
@@ -40,44 +31,6 @@ async function compartido(nombre: string) {
   return r.valor;
 }
 
-/** Alguien de recepción en la sede, con su PIN ya creado (salvo que se pida sin él). */
-async function recepcionista(pin: string | null = PIN, rol = 'recepcion') {
-  const persona = await s.registrarPersonal(hotel.empresaId);
-  const [miembro] = await sql<{ id: string }>(
-    `INSERT INTO public.roles_sede (empresa_id, sede_id, miembro_id, rol)
-     SELECT m.empresa_id, $2, m.id, $3 FROM public.miembros m
-      WHERE m.empresa_id = $1 AND m.cuenta_id = $4 RETURNING miembro_id AS id`,
-    [hotel.empresaId, hotel.sedeId, rol, persona.cuentaId],
-  );
-  const ctx = {
-    cuentaId: persona.cuentaId,
-    empresaId: hotel.empresaId,
-    sesionId: randomUUID(),
-  };
-  if (pin !== null) expect(codigo(await mio.definir(ctx, pin, CONTRASENA))).toBe('ok');
-  return { ...persona, ctx, miembroId: miembro!.id };
-}
-type Persona = Awaited<ReturnType<typeof recepcionista>>;
-
-const conPin = (
-  dispositivo: string,
-  p: Persona,
-  pin = PIN,
-  refreshAnterior: string | null = null,
-) =>
-  entrar.ejecutar({
-    dispositivo,
-    miembroId: p.miembroId,
-    pin,
-    refreshAnterior,
-    ipAproximada: '203.0.113.0/24',
-    agente: 'Prueba',
-  });
-async function abrir(dispositivo: string, p: Persona, anterior: string | null = null) {
-  const r = await conPin(dispositivo, p, PIN, anterior);
-  if (!r.ok) throw new Error(r.error.codigo);
-  return r.valor;
-}
 const viva = (token: string) => s.autenticar.ejecutar(token);
 const nombresEn = async (token: string) =>
   ((await entrar.personas(token))?.personas ?? []).map((p) => p.miembroId);

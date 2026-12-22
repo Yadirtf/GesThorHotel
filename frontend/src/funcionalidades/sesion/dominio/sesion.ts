@@ -5,6 +5,21 @@ export interface Perfil {
   readonly empresaId: string;
   /** Nombre del dispositivo compartido en el que está abierta (#203); null si no es compartido. */
   readonly dispositivo: string | null;
+  /** Entró con PIN: casi todo le pide antes la contraseña (#66). */
+  readonly conPin: boolean;
+}
+
+/** Alguien del turno que entra con PIN en este dispositivo. */
+export interface PersonaConPin {
+  readonly miembroId: string;
+  readonly nombre: string;
+}
+
+/** El dispositivo compartido que se tiene delante y quiénes entran en él con PIN (#66). */
+export interface DispositivoCompartido {
+  readonly dispositivo: string;
+  readonly sede: string;
+  readonly personas: readonly PersonaConPin[];
 }
 
 /** Sesión activa: quién es y hasta cuándo vale su token de acceso (luego se renueva solo). */
@@ -19,6 +34,8 @@ export interface CredencialesEntrada {
   readonly contrasena: string;
   /** Token de Turnstile: solo tras pasar el tope de intentos de esa cuenta (#153). */
   readonly verificacionHumana?: string;
+  /** Con sesión ya abierta en un hotel, para seguir en el mismo. */
+  readonly empresaId?: string;
 }
 
 /**
@@ -55,6 +72,9 @@ export type ErrorSesion =
   | { readonly tipo: 'credenciales' }
   | { readonly tipo: 'codigo-invalido' }
   | { readonly tipo: 'desafio-vencido' }
+  | { readonly tipo: 'pin-incorrecto' }
+  /** El PIN no sirve aquí por ahora: hay que entrar con la contraseña. */
+  | { readonly tipo: 'pide-contrasena'; readonly mensaje: string }
   | { readonly tipo: 'bloqueada'; readonly mensaje: string }
   | { readonly tipo: 'sin-acceso'; readonly mensaje: string }
   | { readonly tipo: 'elegir-empresa' }

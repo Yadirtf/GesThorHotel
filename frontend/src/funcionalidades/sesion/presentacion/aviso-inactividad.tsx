@@ -50,7 +50,7 @@ export function AvisoInactividad({ hayPendientes, alSalir }: PropiedadesAvisoIna
       acciones={
         <>
           <Boton variante="secundario" cargando={salida.saliendo} onClick={salida.alTocar}>
-            {salida.saliendo ? 'Saliendo…' : 'Cambiar de persona'}
+            {salida.saliendo ? 'Saliendo…' : salida.boton}
           </Boton>
           <Boton ref={refSeguir} onClick={continuar}>
             Seguir trabajando
@@ -62,7 +62,7 @@ export function AvisoInactividad({ hayPendientes, alSalir }: PropiedadesAvisoIna
         {segundos === 1 ? 'Queda 1 segundo' : `Quedan ${segundos ?? 0} segundos`}
       </p>
       {abierto ? <AvisoSinGuardar hayPendientes={hayPendientes} /> : null}
-      <AvisoSalida salida={salida} boton="Cambiar de persona" />
+      <AvisoSalida salida={salida} />
     </Dialogo>
   );
 }

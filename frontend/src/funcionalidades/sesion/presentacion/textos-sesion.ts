@@ -1,6 +1,6 @@
 import type { ErrorSesion } from '../dominio/sesion';
 
-interface TextoAviso {
+export interface TextoAviso {
   readonly titulo: string;
   readonly detalle: string;
 }
@@ -22,6 +22,16 @@ const CODIGO_NO_COINCIDE: Record<ContextoCodigo, string> = {
     'Escribe el código que aparece en tu app bajo GesThor. Si ya habías agregado GesThor antes, bórralo y escanea este código. Revisa que la hora de tu celular esté en automático.',
 };
 
+/** Ya se sabe quién es (entró con PIN): solo pudo fallar la contraseña. */
+export function avisoDeLaMisma(error: ErrorSesion): TextoAviso | undefined {
+  return error.tipo === 'credenciales'
+    ? {
+        titulo: 'La contraseña no coincide',
+        detalle: 'Escríbela de nuevo. Con el botón «Mostrar» ves lo que escribiste.',
+      }
+    : undefined;
+}
+
 /** Qué decir cuando no se pudo entrar. Nunca dice si el correo o el usuario existen. */
 export function avisoEntrada(error: ErrorSesion, contexto: ContextoCodigo = 'app'): TextoAviso {
   switch (error.tipo) {
@@ -33,6 +43,13 @@ export function avisoEntrada(error: ErrorSesion, contexto: ContextoCodigo = 'app
       };
     case 'codigo-invalido':
       return { titulo: 'El código no coincide', detalle: CODIGO_NO_COINCIDE[contexto] };
+    case 'pin-incorrecto':
+      return {
+        titulo: 'El PIN no coincide',
+        detalle: 'Escríbelo de nuevo. Al quinto intento te pediremos la contraseña.',
+      };
+    case 'pide-contrasena':
+      return { titulo: 'Entra con tu contraseña', detalle: error.mensaje };
     case 'desafio-vencido':
       return {
         titulo: 'Vuelve a escribir tu contraseña',
