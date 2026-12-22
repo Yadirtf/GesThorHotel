@@ -31,6 +31,8 @@ describe('matriz de permisos', () => {
     expect(ROLES_SEDE.filter((rol) => tienePermiso(rol, 'equipo.ver'))).toEqual(['administrador']);
     const conReservas = ROLES_SEDE.filter((rol) => tienePermiso(rol, 'reservas.gestionar'));
     expect(conReservas).toEqual(['administrador', 'recepcion']);
+    const conPoliticas = ROLES_SEDE.filter((rol) => tienePermiso(rol, 'politicas.gestionar'));
+    expect(conPoliticas).toEqual(['administrador']);
   });
 });
 
