@@ -55,6 +55,10 @@ export const CASOS_DEPENDENCIAS: readonly CasoDependencia[] = [
     desde: `${RESERVAS}/aplicacion/viola-contexto-solo-por-fabrica.ts`,
   },
   {
+    regla: 'transaccion-compartida-solo-con-adr',
+    desde: 'src/modulos/facturas/infraestructura/viola-transaccion-compartida.ts',
+  },
+  {
     regla: 'sentry-solo-en-observabilidad',
     desde: `${RESERVAS}/infraestructura/viola-sentry.ts`,
   },

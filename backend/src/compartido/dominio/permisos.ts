@@ -30,6 +30,7 @@ export const PERMISOS = [
   'sedes.gestionar',
   'habitaciones.gestionar',
   'tarifas.gestionar',
+  'reservas.gestionar',
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];
@@ -45,11 +46,18 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'sedes.gestionar': CODIGO_NUCLEO,
   'habitaciones.gestionar': CODIGO_NUCLEO,
   'tarifas.gestionar': CODIGO_NUCLEO,
+  'reservas.gestionar': CODIGO_NUCLEO,
 };
 
 const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
-  administrador: ['equipo.ver', 'equipo.gestionar', 'habitaciones.gestionar', 'tarifas.gestionar'],
-  recepcion: [],
+  administrador: [
+    'equipo.ver',
+    'equipo.gestionar',
+    'habitaciones.gestionar',
+    'tarifas.gestionar',
+    'reservas.gestionar',
+  ],
+  recepcion: ['reservas.gestionar'],
   'ama-de-llaves': [],
   mantenimiento: [],
   contador: [],

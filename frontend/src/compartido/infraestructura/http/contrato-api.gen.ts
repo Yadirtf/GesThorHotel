@@ -628,6 +628,22 @@ export interface paths {
         patch: operations["TemporadasController_editar_v1"];
         trace?: never;
     };
+    "/api/v1/disponibilidad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DisponibilidadController_disponibilidad_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -800,7 +816,7 @@ export interface components {
                 nombre: string;
                 /** @enum {string} */
                 rol: "administrador" | "recepcion" | "ama-de-llaves" | "mantenimiento" | "contador" | "dueno";
-                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "sedes.gestionar" | "habitaciones.gestionar" | "tarifas.gestionar")[];
+                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "sedes.gestionar" | "habitaciones.gestionar" | "tarifas.gestionar" | "reservas.gestionar")[];
             }[];
         };
         Sedes: {
@@ -897,6 +913,14 @@ export interface components {
         };
         TarifasBase: {
             base: components["schemas"]["TarifasPrecio"][];
+        };
+        Disponibilidad: {
+            tipos: {
+                /** Format: uuid */
+                tipoId: string;
+                nombre: string;
+                libres: number;
+            }[];
         };
     };
     responses: never;
@@ -3495,7 +3519,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Tiene varias sedes: debe elegir una */
+            /** @description Tiene noches vendidas desde hoy */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4479,6 +4503,88 @@ export interface operations {
                 };
             };
             /** @description Se cruza con otra */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    DisponibilidadController_disponibilidad_v1: {
+        parameters: {
+            query: {
+                /** @description Día de salida: esa noche no se ocupa */
+                salida: string;
+                /** @description Primera noche, AAAA-MM-DD */
+                entrada: string;
+            };
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Habitaciones libres todas esas noches, por tipo. Un tipo lleno viene con 0; uno sin habitaciones activas no viene */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Disponibilidad"];
+                };
+            };
+            /** @description Fechas inválidas, pasadas o muy lejanas */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
             409: {
                 headers: {
                     [name: string]: unknown;

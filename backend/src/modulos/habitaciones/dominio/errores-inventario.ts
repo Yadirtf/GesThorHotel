@@ -34,6 +34,8 @@ const MENSAJES = {
   'habitacion.id_en_uso':
     'Estas habitaciones ya se crearon con otros datos. Recarga la página para verlas',
   'habitacion.no_encontrada': 'Esa habitación no existe en esta sede',
+  'habitacion.con_reservas':
+    'Esta habitación tiene reservas desde hoy: todavía no se puede desactivar',
   'habitacion.con_historia': 'Esta habitación ya tiene historia: desactívala en vez de eliminarla',
 } as const;
 

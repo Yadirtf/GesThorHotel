@@ -18,3 +18,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0011](0011-catalogo-de-modulos-y-derechos.md) | Catálogo de módulos como paquete compartido y derechos por sede | Aceptada |
 | [0012](0012-autenticacion-y-sesiones.md) | Identidad, autenticación y sesiones con módulo propio | Aceptada |
 | [0013](0013-autorizacion-por-rol-y-sede.md) | Autorización por rol y sede: permisos como capacidades y roles leídos en cada petición | Aceptada |
+| [0014](0014-transaccion-compartida-entre-modulos.md) | Transacción compartida entre módulos cuando una regla exige atomicidad | Aceptada |

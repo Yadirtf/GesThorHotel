@@ -57,6 +57,23 @@ export async function sembrarTipo(empresaId: string, sedeId: string): Promise<st
   }
 }
 
+/** Una habitación activa con tipo propio, como administrador: de ella cuelgan las estadías. */
+export async function sembrarHabitacion(empresaId: string, sedeId: string): Promise<string> {
+  const tipoId = await sembrarTipo(empresaId, sedeId);
+  const admin = conectarBasePrueba();
+  try {
+    const id = randomUUID();
+    await admin.pool.query(
+      `INSERT INTO public.habitaciones (empresa_id, sede_id, id, numero, tipo_id)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [empresaId, sedeId, id, id.slice(0, 8).toUpperCase(), tipoId],
+    );
+    return id;
+  } finally {
+    await admin.pool.end();
+  }
+}
+
 /** Una temporada nueva de una noche al azar (no se cruza con las demás), como administrador. */
 export async function sembrarTemporada(empresaId: string, sedeId: string): Promise<string> {
   const admin = conectarBasePrueba();

@@ -131,6 +131,7 @@ export class HabitacionesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse({ description: 'Fuera del inventario: ni se vende ni se cobra' })
   @ApiNotFoundResponse(respuestaError('No es una habitación de la sede'))
+  @ApiConflictResponse(respuestaError('Tiene noches vendidas desde hoy'))
   async desactivar(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,

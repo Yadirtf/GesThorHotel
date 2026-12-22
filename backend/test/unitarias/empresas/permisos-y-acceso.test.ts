@@ -29,6 +29,8 @@ describe('matriz de permisos', () => {
     const conEquipo = ROLES_SEDE.filter((rol) => tienePermiso(rol, 'equipo.gestionar'));
     expect(conEquipo).toEqual(['administrador']);
     expect(ROLES_SEDE.filter((rol) => tienePermiso(rol, 'equipo.ver'))).toEqual(['administrador']);
+    const conReservas = ROLES_SEDE.filter((rol) => tienePermiso(rol, 'reservas.gestionar'));
+    expect(conReservas).toEqual(['administrador', 'recepcion']);
   });
 });
 
@@ -76,8 +78,14 @@ describe('resolver el acceso de una petición', () => {
       leer: () => Promise.resolve(recepcionista),
     }).ejecutar(QUIEN);
     expect(mio.sedes.map((s) => s.permisos)).toEqual([
-      ['equipo.ver', 'equipo.gestionar', 'habitaciones.gestionar', 'tarifas.gestionar'],
-      [],
+      [
+        'equipo.ver',
+        'equipo.gestionar',
+        'habitaciones.gestionar',
+        'tarifas.gestionar',
+        'reservas.gestionar',
+      ],
+      ['reservas.gestionar'],
     ]);
     const nada = await new ConsultarMiAcceso({ leer: () => Promise.resolve(null) }).ejecutar(QUIEN);
     expect(mio.miembroId).toBe('m');

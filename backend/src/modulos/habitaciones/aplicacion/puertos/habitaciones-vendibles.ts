@@ -1,0 +1,24 @@
+import type { TransaccionAbierta } from '../../../../compartido/aplicacion/puertos/transaccion-abierta';
+
+export interface TipoVendible {
+  readonly tipoId: string;
+  readonly nombre: string;
+  /** Ids de sus habitaciones activas, sin orden; nunca vacío. */
+  readonly habitaciones: readonly string[];
+}
+
+/**
+ * Lo que otro módulo puede vender en la sede activa (#73). Corre en la transacción de quien llama (ADR-0014) y solo
+ * mira el inventario: qué noches están ocupadas es de reservas.
+ */
+export interface HabitacionesVendibles {
+  /** Tipos con alguna habitación activa, por nombre. */
+  activas(tx: TransaccionAbierta): Promise<readonly TipoVendible[]>;
+  /**
+   * Habitaciones activas de ese tipo, en orden de número (2 antes que 10). Hasta que la transacción termine nadie las desactiva, elimina ni
+   * cambia de tipo. Un tipo ajeno o que no existe no tiene ninguna.
+   */
+  retenerActivas(tx: TransaccionAbierta, tipoId: string): Promise<readonly string[]>;
+}
+
+export const HABITACIONES_VENDIBLES = Symbol('HabitacionesVendibles');
