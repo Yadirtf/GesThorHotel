@@ -1,7 +1,7 @@
 import { type ErrorDominio, type Resultado, errorDominio, exito, fallo } from '@gesthor/dominio';
 import type { AccesoDePeticion } from '../../../compartido/dominio/acceso';
 import { type Permiso, permisosDe } from '../../../compartido/dominio/permisos';
-import type { QuienPide, RepositorioAccesos } from './puertos/accesos';
+import { accesosDeSesion, type RepositorioAccesos, type SesionQuePide } from './puertos/accesos';
 
 export type ErrorAcceso = ErrorDominio<'acceso.denegado' | 'sede.elegir'>;
 
@@ -17,11 +17,11 @@ export class ResolverAcceso {
   constructor(private readonly accesos: RepositorioAccesos) {}
 
   async ejecutar(
-    quien: QuienPide,
+    quien: SesionQuePide,
     sedePedida: string | null,
     permiso: Permiso,
   ): Promise<Resultado<AccesoDePeticion, ErrorAcceso>> {
-    const miembro = await this.accesos.leer(quien);
+    const miembro = accesosDeSesion(quien, await this.accesos.leer(quien));
     if (!miembro || miembro.sedes.length === 0) return fallo(denegado());
     const sede =
       sedePedida === null

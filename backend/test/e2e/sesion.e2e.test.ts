@@ -83,6 +83,7 @@ describe('sesión por HTTP (e2e, ADR-0012)', () => {
       correo: CORREO,
       empresaId: EMPRESA,
       dispositivo: null,
+      conPin: false,
     });
     await api.get('/api/v1/sesion/yo').expect(401);
     const falso = await api

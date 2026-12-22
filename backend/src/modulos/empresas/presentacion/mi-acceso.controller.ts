@@ -1,7 +1,10 @@
 import { Controller, Get, Header, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
-import { SoloSesion } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
+import {
+  PermitidoConPin,
+  SoloSesion,
+} from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
   SesionActual,
@@ -17,6 +20,7 @@ export class MiAccesoController {
   constructor(@Inject(ConsultarMiAcceso) private readonly consultar: ConsultarMiAcceso) {}
 
   @SoloSesion()
+  @PermitidoConPin()
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({

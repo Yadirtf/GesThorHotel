@@ -11,7 +11,12 @@ import { ResolverAcceso } from '../../../src/modulos/empresas/aplicacion/resolve
 
 const S1 = '11111111-1111-4111-8111-111111111111';
 const S2 = '22222222-2222-4222-8222-222222222222';
-const QUIEN = { cuentaId: 'c', empresaId: 'e' };
+const QUIEN = {
+  cuentaId: 'c',
+  empresaId: 'e',
+  metodo: 'pwd',
+  sedeDispositivo: null,
+} as const;
 const resolver = (miembro: AccesosMiembro | null) =>
   new ResolverAcceso({ leer: () => Promise.resolve(miembro) });
 const recepcionista: AccesosMiembro = {
@@ -27,6 +32,33 @@ const recepcionista: AccesosMiembro = {
 const SIN_LEER_MODULOS = {
   ejecutar: () => Promise.reject(new Error('no debía leer los módulos')),
 };
+
+describe('una sesión de PIN solo entra a la sede de su dispositivo (#66)', () => {
+  const conPin = (sedeDispositivo: string | null) =>
+    ({ ...QUIEN, metodo: 'pin', sedeDispositivo }) as const;
+
+  it('sin decir sede queda en esa; otra sede suya o un dispositivo sin sede, denegado', async () => {
+    const r = await resolver(recepcionista).ejecutar(conPin(S2), null, 'reservas.gestionar');
+    expect(r.ok && [r.valor.sedeActivaId, r.valor.sedes.map((s) => s.sedeId)]).toEqual([S2, [S2]]);
+    for (const [quien, sede] of [
+      [conPin(S2), S1],
+      [conPin(null), S2],
+      [conPin(null), null],
+    ] as const) {
+      const otra = await resolver(recepcionista).ejecutar(quien, sede, 'reservas.gestionar');
+      expect(!otra.ok && otra.error.codigo).toBe('acceso.denegado');
+    }
+  });
+
+  it('mi acceso tampoco le cuenta las demás', async () => {
+    const consultar = new ConsultarMiAcceso(
+      { leer: () => Promise.resolve(recepcionista) },
+      SIN_LEER_MODULOS,
+    );
+    expect((await consultar.ejecutar(conPin(S2))).sedes.map((s) => s.sedeId)).toEqual([S2]);
+    expect((await consultar.ejecutar(conPin(null))).sedes).toEqual([]);
+  });
+});
 
 describe('matriz de permisos', () => {
   it('el dueño tiene todos; cada rol de sede, exactamente los suyos', () => {

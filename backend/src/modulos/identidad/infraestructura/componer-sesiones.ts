@@ -7,6 +7,7 @@ import type { InvitacionesPublicas } from '../aplicacion/puertos/invitaciones-pu
 import type { RepositorioFrenos } from '../aplicacion/puertos/frenos';
 import type { RepositorioGestionSegundoFactor } from '../aplicacion/puertos/gestion-segundo-factor';
 import type { RepositorioPerfil } from '../aplicacion/puertos/perfil';
+import type { RepositorioPines } from '../aplicacion/puertos/pines';
 import type { RepositorioPurga } from '../aplicacion/puertos/purga';
 import type { RepositorioSegundoFactor } from '../aplicacion/puertos/segundo-factor';
 import type { RepositorioSesiones } from '../aplicacion/puertos/sesiones';
@@ -19,6 +20,7 @@ import { GestionSegundoFactorPg } from './gestion-segundo-factor-pg';
 import { InvitacionesPublicasPg } from './invitaciones-publicas-pg';
 import { llaveDeSemilla } from './llaves-ed25519';
 import { PerfilPg } from './perfil-pg';
+import { PinesPg } from './pines-pg';
 import { PurgaPg } from './purga-pg';
 import { SegundoFactorPg } from './segundo-factor-pg';
 import { SesionesPg } from './sesiones-pg';
@@ -34,6 +36,7 @@ export interface RepositoriosIdentidad {
   readonly segundoFactor: RepositorioSegundoFactor;
   readonly gestion: RepositorioGestionSegundoFactor;
   readonly dispositivos: RepositorioDispositivos;
+  readonly pines: RepositorioPines;
 }
 
 const sinBase = (): never => {
@@ -67,6 +70,14 @@ const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
     restablecer: sinBase,
   },
   dispositivos: { inscribir: sinBase, deSede: sinBase, revocar: sinBase },
+  pines: {
+    personas: sinBase,
+    contarIntento: sinBase,
+    registrarFallo: sinBase,
+    abrir: sinBase,
+    mio: sinBase,
+    guardar: sinBase,
+  },
 };
 
 /** Las dos conexiones de identidad: gesthor_sesion emite sesiones; gesthor_app solo las consulta. */
@@ -103,6 +114,7 @@ export const componerSesiones = {
       segundoFactor: new SegundoFactorPg(sesion),
       gestion: new GestionSegundoFactorPg(sesion),
       dispositivos: new DispositivosPg(sesion),
+      pines: new PinesPg(sesion),
     };
   },
 

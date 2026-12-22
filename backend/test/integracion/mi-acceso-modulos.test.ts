@@ -7,6 +7,7 @@ import { ConsultarDerechos } from '../../src/modulos/suscripciones/aplicacion/co
 import { RepositorioDerechosPg } from '../../src/modulos/suscripciones/infraestructura/repositorio-derechos-pg';
 import { conectarBasePrueba } from './base-datos-prueba';
 import { conectarComoApp } from './rls/conexion-como-app';
+import { CON_CONTRASENA } from './rls/semillas';
 
 /** Los módulos de mi acceso (#68) con gesthor_app y RLS: cada empresa y cada sede ven solo lo suyo. */
 const app = conectarComoApp();
@@ -54,7 +55,7 @@ const modulosDe = async (empresaId: string, sedes: readonly string[]) => {
     derechos,
     MAPA,
   );
-  const mio = await consultar.ejecutar({ cuentaId: randomUUID(), empresaId });
+  const mio = await consultar.ejecutar({ cuentaId: randomUUID(), empresaId, ...CON_CONTRASENA });
   return mio.sedes.map((s) => s.modulos);
 };
 

@@ -48,10 +48,7 @@ export const erroresGestion = {
       'La verificación en dos pasos no está disponible por ahora',
     ),
   requiereContrasena: (): ErrorGestion =>
-    errorDominio(
-      'cuenta.requiere_contrasena',
-      'Para cambiar tu verificación entra con tu contraseña, no con el PIN',
-    ),
+    errorDominio('cuenta.requiere_contrasena', 'Para hacer esto, escribe tu contraseña'),
   sinPermiso: (): ErrorGestion =>
     errorDominio('equipo.sin_permiso', 'Solo un dueño puede restablecer la verificación'),
   noEncontrado: (): ErrorGestion =>

@@ -91,10 +91,15 @@ export class SesionesPg implements RepositorioSesiones {
     return this.app.ejecutar(
       { cuentaId: reclamos.cuentaId, empresaId: reclamos.empresaId },
       async (tx) => {
-        const { rows } = await tx.execute<{ dispositivo: string | null }>(
-          sql`SELECT dispositivo FROM plataforma.sesion_en_curso(${reclamos.sesionId}::uuid)`,
+        const { rows } = await tx.execute<{
+          dispositivo: string | null;
+          sede_dispositivo: string | null;
+        }>(
+          sql`SELECT dispositivo, sede_dispositivo FROM plataforma.sesion_en_curso(${reclamos.sesionId}::uuid)`,
         );
-        return rows[0] ? { dispositivo: rows[0].dispositivo } : null;
+        const [fila] = rows;
+        if (!fila) return null;
+        return { dispositivo: fila.dispositivo, sedeDispositivo: fila.sede_dispositivo };
       },
     );
   }

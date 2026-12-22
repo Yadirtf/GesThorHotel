@@ -119,6 +119,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'identidad.segundo-factor-restablecido': nombrado('miembroId'),
   'identidad.dispositivo-inscrito': nombrado('dispositivoId'),
   'identidad.dispositivo-revocado': nombrado('dispositivoId'),
+  'identidad.pin-bloqueado': nombrado('dispositivoId'),
 };
 
 /** Lo que se puede contar de un hecho con los nombres de hoy. */

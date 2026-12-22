@@ -135,7 +135,9 @@ export const sesionesEnMemoria = (
         (f) =>
           f.sid === r.sesionId && !f.revocada && empresas.get(f.cuentaId)?.includes(r.empresaId),
       );
-      return Promise.resolve(fila ? { dispositivo: fila.dispositivo } : null);
+      return Promise.resolve(
+        fila ? { dispositivo: fila.dispositivo, sedeDispositivo: null } : null,
+      );
     },
   };
   return { repositorio, filas, empresas };

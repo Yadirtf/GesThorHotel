@@ -17,6 +17,7 @@ import { ConSesion } from './con-sesion.decorador';
  */
 export const RUTA_PERMISO = Symbol('RutaPermiso');
 export const RUTA_SOLO_SESION = Symbol('RutaSoloSesion');
+export const RUTA_CON_PIN = Symbol('RutaConPin');
 
 /** Sede en la que se actúa. Sin ella sirve solo si la persona tiene una sede. */
 export const CABECERA_SEDE = 'x-gesthor-sede';
@@ -40,6 +41,14 @@ export function Requiere(permiso: Permiso): MethodDecorator & ClassDecorator {
 /** Ruta que solo necesita la sesión, sin sede ni permiso (p. ej. quién soy y a qué sedes entro). */
 export function SoloSesion(): MethodDecorator & ClassDecorator {
   return applyDecorators(ConSesion(), SetMetadata(RUTA_SOLO_SESION, true));
+}
+
+/**
+ * También vale con una sesión abierta con PIN (#66). Sin esto, la ruta pide entrar con contraseña: 403
+ * cuenta.requiere_contrasena. Cada uso se revisa: 6 cifras solo bastan para lo que recepción consulta a diario.
+ */
+export function PermitidoConPin(): MethodDecorator {
+  return SetMetadata(RUTA_CON_PIN, true);
 }
 
 /** El acceso resuelto por la guarda, en una ruta marcada con @Requiere(). */

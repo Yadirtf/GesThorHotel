@@ -33,7 +33,10 @@ import {
   type SesionDePeticion,
   SesionActual,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
-import { SoloSesion } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
+import {
+  PermitidoConPin,
+  SoloSesion,
+} from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import { prefijoIp } from '../../../compartido/presentacion/red/prefijo-ip';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { CerrarSesion } from '../aplicacion/cerrar-sesion';
@@ -144,6 +147,7 @@ export class SesionController {
   }
 
   @SoloSesion()
+  @PermitidoConPin()
   @Get('yo')
   @Header('Cache-Control', SIN_CACHE)
   @ApiOkResponse({ description: 'Quién tiene la sesión', standardSchema: esquemaPerfil })
@@ -151,7 +155,11 @@ export class SesionController {
     const perfil = await this.perfiles.leer(sesion);
     if (!perfil)
       throw excepcionDeSesion({ codigo: 'sesion.invalida', mensaje: 'Tu sesión terminó' });
-    return { ...perfil, dispositivo: sesion.dispositivo };
+    return {
+      ...perfil,
+      dispositivo: sesion.dispositivo,
+      conPin: sesion.metodo === 'pin',
+    };
   }
 }
 

@@ -7,7 +7,13 @@ import {
   type Permiso,
   permisosDe,
 } from '../../../compartido/dominio/permisos';
-import type { AccesosMiembro, QuienPide, RepositorioAccesos } from './puertos/accesos';
+import {
+  accesosDeSesion,
+  type AccesosMiembro,
+  type QuienPide,
+  type RepositorioAccesos,
+  type SesionQuePide,
+} from './puertos/accesos';
 import type { EstadoModuloSede, ModulosDeSede } from './puertos/modulos-de-sede';
 
 export interface ModuloVisible {
@@ -37,8 +43,8 @@ export class ConsultarMiAcceso {
     private readonly moduloDe: Readonly<Record<Permiso, CodigoModulo>> = MODULO_DE_PERMISO,
   ) {}
 
-  async ejecutar(quien: QuienPide): Promise<MiAcceso> {
-    const miembro = await this.accesos.leer(quien);
+  async ejecutar(quien: SesionQuePide): Promise<MiAcceso> {
+    const miembro = accesosDeSesion(quien, await this.accesos.leer(quien));
     if (!miembro) return { miembroId: null, esDueno: false, sedes: [] };
     const modulosDe = await this.leerModulos(quien, miembro);
     return {

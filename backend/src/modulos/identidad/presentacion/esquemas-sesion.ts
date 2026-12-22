@@ -65,6 +65,8 @@ export const esquemaPerfil = z
     empresaId: z.uuid(),
     /** El dispositivo compartido en el que está abierta: la app la cierra tras 15 minutos sin uso (#203). */
     dispositivo: z.string().nullable(),
+    /** Entró con PIN: lo demás le pide la contraseña (#66). */
+    conPin: z.boolean(),
   })
   .meta({ id: 'PerfilSesion' });
 

@@ -12,6 +12,7 @@ import type { Permiso } from '../../../compartido/dominio/permisos';
 import { ExcepcionPublica } from '../../../compartido/presentacion/filtros/excepcion-publica';
 import {
   CABECERA_SEDE,
+  RUTA_CON_PIN,
   RUTA_PERMISO,
   RUTA_SOLO_SESION,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
@@ -28,6 +29,11 @@ type Peticion = Request & { sesion?: SesionDePeticion; acceso?: AccesoDePeticion
 const denegado = (codigo = 'acceso.denegado'): ExcepcionPublica =>
   new ExcepcionPublica(HttpStatus.FORBIDDEN, 'Tu rol en esta sede no te permite hacer esto', {
     codigo,
+  });
+
+const requiereContrasena = (): ExcepcionPublica =>
+  new ExcepcionPublica(HttpStatus.FORBIDDEN, 'Para hacer esto, escribe tu contraseña', {
+    codigo: 'cuenta.requiere_contrasena',
   });
 
 /**
@@ -54,11 +60,11 @@ export class AutorizacionGuard implements CanActivate {
       throw new ExcepcionPublica(HttpStatus.UNAUTHORIZED, 'Tu sesión terminó', {
         codigo: 'sesion.invalida',
       });
+    // Antes que nada más: una ruta que no declara @PermitidoConPin pide la contraseña, tenga o no permiso (#66).
+    if (sesion.metodo === 'pin' && de<boolean>(RUTA_CON_PIN) !== true) throw requiereContrasena();
     if (de<boolean>(RUTA_SOLO_SESION) === true) return true;
     const permiso = de<Permiso>(RUTA_PERMISO);
     if (permiso === undefined) throw denegado('acceso.sin_politica');
-    // Un PIN de equipo compartido (#66) no vale para acciones con permiso salvo las que lo acepten.
-    if (sesion.metodo === 'pin') throw denegado();
     const cabecera = peticion.headers[CABECERA_SEDE];
     if (cabecera !== undefined && (typeof cabecera !== 'string' || !UUID.test(cabecera))) {
       throw denegado();

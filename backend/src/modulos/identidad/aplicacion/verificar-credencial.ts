@@ -88,7 +88,7 @@ export class VerificarCredencial {
   }
 }
 
-const SEGUNDOS_REINTENTO = 2;
+export const SEGUNDOS_REINTENTO = 2;
 
 export const segundosHasta = (hasta: Date, ahora: Date): number =>
   Math.max(1, Math.ceil((hasta.getTime() - ahora.getTime()) / 1000));
