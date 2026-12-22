@@ -4,7 +4,7 @@ import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 
-import { type Huesped, nombreCompleto } from '../dominio/huespedes';
+import { nombreCompleto } from '../dominio/huespedes';
 import { CargaFallida } from './carga-fallida';
 import { FormularioCorregir } from './formulario-corregir';
 import { useHuesped } from './use-huespedes';
@@ -14,7 +14,7 @@ export interface PropiedadesPaginaCorregirHuesped {
   readonly enlaceVolver: ReactNode;
   readonly enlaceFicha: (huespedId: string, texto: string) => ReactNode;
   readonly alPendiente: (pendiente: boolean) => void;
-  readonly alGuardar: (huesped: Huesped) => void;
+  readonly alGuardar: (cambio: boolean) => void;
 }
 
 export function PaginaCorregirHuesped({
@@ -44,7 +44,7 @@ export function PaginaCorregirHuesped({
         {...(ficha ? { descripcion: nombreCompleto(ficha) } : {})}
       />
       {ficha ? (
-        <FormularioCorregir key={ficha.version} ficha={ficha} {...formulario} />
+        <FormularioCorregir ficha={ficha} {...formulario} />
       ) : data && !data.ok ? (
         <CargaFallida
           error={data.error}

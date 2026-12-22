@@ -33,7 +33,11 @@ export interface ServicioHuespedes {
     version: number,
     cambios: Partial<DatosHuesped>,
   ) => Respuesta<Huesped>;
-  readonly autorizar: (huespedId: string, permiso: Permiso) => Respuesta<Huesped>;
+  readonly autorizar: (
+    huespedId: string,
+    /** `previa`: la decisión que se veía al preguntarle. */
+    permiso: Permiso & { readonly previa: number },
+  ) => Respuesta<Huesped>;
   readonly retirar: (huespedId: string, canal: Canal) => Respuesta<Huesped>;
   /** El número completo. Queda registrado quién lo vio. */
   readonly revelar: (huespedId: string) => Respuesta<DocumentoEscrito>;

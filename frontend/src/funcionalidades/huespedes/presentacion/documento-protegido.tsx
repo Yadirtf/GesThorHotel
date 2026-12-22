@@ -30,12 +30,14 @@ export function DocumentoProtegido({
     const ocultar = () => {
       if (document.visibilityState === 'hidden') reset();
     };
+    if (fijo) reset();
     document.addEventListener('visibilitychange', ocultar);
     return () => {
       document.removeEventListener('visibilitychange', ocultar);
     };
-  }, [reset]);
-  const visto = ver.data?.ok ? ver.data.valor : null;
+  }, [reset, fijo]);
+  // Al retirar la autorización, lo que se estuviera viendo también se oculta.
+  const visto = !fijo && ver.data?.ok ? ver.data.valor : null;
   return (
     <div className="space-y-2">
       <p aria-live="polite" className="tabular-nums">

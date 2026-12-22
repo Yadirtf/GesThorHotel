@@ -1,8 +1,8 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { exito } from '@gesthor/dominio';
+import { exito, fallo } from '@gesthor/dominio';
 
 import { error, renderizarApp } from './app-falsa';
 import {
@@ -11,6 +11,7 @@ import {
   BUSCAR,
   conHuespedes,
   encontrada,
+  FICHA,
   luz,
   REGISTRAR,
 } from './datos-huespedes';
@@ -52,14 +53,19 @@ describe('Registrar huésped', () => {
     const { de } = renderizarApp('/huespedes/nuevo', conHuespedes());
     const usuario = await llenar();
     await usuario.click(guardar());
-    expect(await screen.findByText('Elige cómo te está autorizando.')).toBeInTheDocument();
+    expect(await screen.findAllByText('Elige cómo te está autorizando.')).not.toHaveLength(0);
     await usuario.click(screen.getByRole('radio', { name: 'En persona' }));
     await usuario.click(screen.getByRole('checkbox'));
     await usuario.click(screen.getByRole('radio', { name: 'Por WhatsApp' }));
     expect(screen.getByRole('checkbox')).not.toBeChecked();
     await usuario.click(guardar());
-    expect(await screen.findByText(/marca la casilla solo si dijo que sí/)).toBeInTheDocument();
-    expect(screen.getByText(/Escribe el celular al que le envías/)).toBeInTheDocument();
+    const resumen = await screen.findByText('Hay 2 datos por corregir');
+    expect(resumen).toBeInTheDocument();
+    await usuario.click(
+      screen.getByRole('button', { name: /Escribe el celular al que le envías/ }),
+    );
+    expect(screen.getByLabelText('Celular')).toHaveFocus();
+    expect(screen.getByText('Escribe primero su celular.')).toBeInTheDocument();
     expect(de(REGISTRAR)).toHaveLength(0);
   });
 
@@ -129,5 +135,55 @@ describe('Registrar huésped', () => {
     const [uno, dos] = de(REGISTRAR).map((l) => l.cuerpo as { huespedId: string });
     expect(dos?.huespedId).toBe(uno?.huespedId);
     expect(dos).toMatchObject({ autorizacion: { versionTexto: '2027-01-01' } });
+  });
+
+  it('ir a WhatsApp y volver sin señal no borra lo escrito', async () => {
+    let conSenal = true;
+    renderizarApp('/huespedes/nuevo', {
+      ...conHuespedes(),
+      [AUTORIZACION]: () => (conSenal ? exito(ABIERTA) : fallo({ tipo: 'red' })),
+      [REGISTRAR]: () => error(409, 'autorizacion.version_vieja'),
+    });
+    const usuario = await llenar();
+    conSenal = false;
+    fireEvent(window, new Event('visibilitychange'));
+    fireEvent(window, new Event('focus'));
+    await usuario.click(screen.getByRole('radio', { name: 'En persona' }));
+    await usuario.click(screen.getByRole('checkbox'));
+    // El texto cambió y pedir el nuevo falla: tampoco se pierde.
+    await usuario.click(guardar());
+    expect(await screen.findByText('El texto de la autorización cambió')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nombres')).toHaveValue('Luz Marina');
+  });
+
+  it('si ya se había guardado sin que llegara la respuesta, lleva a esa ficha', async () => {
+    const { de } = renderizarApp('/huespedes/nuevo', {
+      ...conHuespedes(),
+      [REGISTRAR]: () => error(409, 'huesped.id_en_uso'),
+    });
+    const usuario = await llenar();
+    await usuario.click(screen.getByRole('radio', { name: 'En persona' }));
+    await usuario.click(screen.getByRole('checkbox'));
+    await usuario.click(guardar());
+    expect(await screen.findByText('Ya habíamos guardado esta ficha')).toBeInTheDocument();
+    const { huespedId } = de(REGISTRAR)[0]?.cuerpo as { huespedId: string };
+    const confirmar = vi.spyOn(window, 'confirm');
+    await usuario.click(screen.getByRole('link', { name: 'Abrir su ficha' }));
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(de(FICHA)[0]?.parametros).toEqual({ huespedId });
+  });
+
+  it('un tipo de documento sin número no se descarta en silencio', async () => {
+    const { de } = renderizarApp('/huespedes/nuevo', conHuespedes());
+    const usuario = await llenar();
+    await usuario.clear(screen.getByLabelText('Número de documento'));
+    await usuario.type(screen.getByLabelText('Celular'), '3001234567');
+    await usuario.click(screen.getByRole('radio', { name: 'En persona' }));
+    await usuario.click(screen.getByRole('checkbox'));
+    await usuario.click(guardar());
+    expect(
+      await screen.findByText('Escribe el número o quita el tipo de documento.'),
+    ).toBeInTheDocument();
+    expect(de(REGISTRAR)).toHaveLength(0);
   });
 });

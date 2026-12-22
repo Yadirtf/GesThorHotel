@@ -1,5 +1,4 @@
-import { createFileRoute, Link, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { PaginaHuesped } from '@/funcionalidades/huespedes';
 
@@ -9,43 +8,19 @@ import {
   EnlaceHuespedes,
   PantallaHuespedes,
 } from '../navegacion/pantalla-huespedes';
+import { useHechoHuespedes } from '../navegacion/use-hecho-huespedes';
 import { destinoSeguro } from '../navegacion/volver';
-
-declare module '@tanstack/react-router' {
-  interface HistoryState {
-    /** Lo que se acaba de hacer con la ficha. Nunca sus datos: el historial se queda en el equipo. */
-    huespedHecho?: 'registrado' | 'corregido';
-  }
-}
-
-const HECHO: Readonly<Record<string, string>> = {
-  registrado: 'Guardamos la ficha',
-  corregido: 'Guardamos los cambios',
-};
 
 function RutaHuesped() {
   const { huespedId } = Route.useParams();
-  const enHistorial = useRouterState({ select: (s) => s.location.state.huespedHecho });
-  const [hecho] = useState(enHistorial);
-  const navegar = useNavigate();
-  // Se muestra una vez: al recargar o volver atrás ya no es noticia.
-  useEffect(() => {
-    if (enHistorial === undefined) return;
-    void navegar({
-      to: '/huespedes/$huespedId',
-      params: { huespedId },
-      replace: true,
-      state: {},
-      resetScroll: false,
-    });
-  }, [enHistorial, huespedId, navegar]);
+  const hecho = useHechoHuespedes();
   return (
     <PantallaHuespedes volver={destinoSeguro(`/huespedes/${huespedId}`)}>
       {(acceso) => (
         <PaginaHuesped
           key={huespedId}
           huespedId={huespedId}
-          hecho={hecho && HECHO[hecho]}
+          hecho={hecho}
           enlaceVolver={<EnlaceHuespedes />}
           enlaceCorregir={
             <Link

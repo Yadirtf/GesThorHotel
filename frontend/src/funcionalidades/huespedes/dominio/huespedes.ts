@@ -20,6 +20,8 @@ export interface Huesped {
   readonly documento: DocumentoOculto | null;
   readonly version: number;
   readonly autorizacion: {
+    /** Cada decisión tiene el siguiente. */
+    readonly numero: number;
     readonly estado: EstadoAutorizacion;
     readonly versionTexto: string;
     readonly canal: Canal;
@@ -77,6 +79,10 @@ export type ErrorHuespedes =
   | { readonly tipo: 'datos'; readonly campos: Campos }
   /** El documento ya es de otra ficha; null si no se pudo encontrar cuál. */
   | { readonly tipo: 'ya-registrado'; readonly huespedId: string | null }
+  /** Se guardó antes, sin que llegara la respuesta, y ahora se escribió algo distinto. */
+  | { readonly tipo: 'ya-guardada'; readonly huespedId: string }
+  /** Otra persona cambió la ficha mientras se corregía. */
+  | { readonly tipo: 'cambio-otro' }
   /** El texto o el contacto cambiaron: hay que leerle el nuevo. */
   | { readonly tipo: 'texto-viejo' }
   | { readonly tipo: 'rechazado'; readonly codigo: string; readonly mensaje: string }

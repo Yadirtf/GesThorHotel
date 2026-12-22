@@ -4,11 +4,8 @@ import { Icono } from '@/compartido/ui/iconos';
 import { PaginaCorregirHuesped } from '@/funcionalidades/huespedes';
 
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
-import {
-  enlaceFicha,
-  PantallaHuespedes,
-  useSalidaConAviso,
-} from '../navegacion/pantalla-huespedes';
+import { enlaceFicha, PantallaHuespedes } from '../navegacion/pantalla-huespedes';
+import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 import { destinoSeguro } from '../navegacion/volver';
 
 function RutaCorregirHuesped() {
@@ -33,11 +30,11 @@ function RutaCorregirHuesped() {
           }
           enlaceFicha={enlaceFicha}
           alPendiente={alPendiente}
-          alGuardar={() =>
+          alGuardar={(cambio) =>
             void navegar({
               to: '/huespedes/$huespedId',
               params: { huespedId },
-              state: { huespedHecho: 'corregido' },
+              state: cambio ? { huespedHecho: 'corregido' } : {},
               replace: true,
               ignoreBlocker: true,
             })

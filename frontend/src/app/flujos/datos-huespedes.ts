@@ -27,6 +27,7 @@ export const luz = {
   documento: { tipo: 'cc', terminaEn: '4321' },
   version: 1,
   autorizacion: {
+    numero: 1,
     estado: 'otorgada',
     versionTexto: '2026-12-22',
     canal: 'presencial',
@@ -36,7 +37,7 @@ export const luz = {
 export const luzBloqueada = {
   ...luz,
   telefono: null,
-  autorizacion: { ...luz.autorizacion, estado: 'revocada', canal: 'telefono' },
+  autorizacion: { ...luz.autorizacion, numero: 2, estado: 'revocada', canal: 'telefono' },
 };
 export const encontrada = {
   huespedId: LUZ,

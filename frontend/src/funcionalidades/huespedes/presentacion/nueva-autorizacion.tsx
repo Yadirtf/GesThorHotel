@@ -3,6 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { Boton } from '@/compartido/ui/boton';
 import { useCamposFormulario } from '@/compartido/ui/use-campos-formulario';
 
+import type { Huesped } from '../dominio/huespedes';
 import type { PermisoEscrito } from '../dominio/validar-huesped';
 import { AvisoDeFallo, erroresDe } from './aviso-error-huespedes';
 import type { AutorizacionLista } from './con-autorizacion';
@@ -15,15 +16,17 @@ const sinAvisar = () => undefined;
 
 /** Quien la había retirado autoriza otra vez: el mismo texto y la misma pregunta que al registrarlo. */
 export function NuevaAutorizacion({
-  huespedId,
+  huesped,
   autorizacion,
   claseEnlace,
   alCancelar,
+  alLograr,
 }: {
-  readonly huespedId: string;
+  readonly huesped: Huesped;
   readonly autorizacion: AutorizacionLista;
   readonly claseEnlace: string;
   readonly alCancelar: () => void;
+  readonly alLograr: () => void;
 }) {
   const casos = useCasosHuespedes();
   const { refFormulario, escrito, errores, cambiar, marcar } = useCamposFormulario<PermisoEscrito>({
@@ -32,8 +35,8 @@ export function NuevaAutorizacion({
     alPendiente: sinAvisar,
   });
   const accion = useAccionHuesped(
-    (permiso: PermisoEscrito) => casos.autorizar(huespedId, permiso, autorizacion),
-    huespedId,
+    (permiso: PermisoEscrito) => casos.autorizar(huesped, permiso, autorizacion),
+    { huespedId: huesped.huespedId, alLograr },
   );
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
@@ -51,7 +54,8 @@ export function NuevaAutorizacion({
       <AvisoDeFallo resultado={accion.data} clave={accion.submittedAt} />
       <PreguntaAutorizacion
         texto={autorizacion.texto}
-        telefono=""
+        telefono={null}
+        enfocar
         escrito={escrito}
         errores={errores.telefono ? { ...errores, canal: SIN_CELULAR } : errores}
         claseEnlace={claseEnlace}

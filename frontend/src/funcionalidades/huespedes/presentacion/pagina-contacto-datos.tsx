@@ -1,5 +1,3 @@
-import type { Resultado } from '@gesthor/dominio';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, type SyntheticEvent } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
@@ -9,13 +7,13 @@ import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { useCamposFormulario } from '@/compartido/ui/use-campos-formulario';
 
-import type { AutorizacionDatos, ErrorHuespedes } from '../dominio/huespedes';
+import type { AutorizacionDatos } from '../dominio/huespedes';
+import { validarContacto } from '../dominio/validar-huesped';
 import { AvisoDeFallo, erroresDe } from './aviso-error-huespedes';
 import { CargaFallida } from './carga-fallida';
-import { useCasosHuespedes } from './contexto-huespedes';
 import { TextoAutorizacion } from './pregunta-autorizacion';
 import { textoTelefono } from './textos-huespedes';
-import { useAutorizacion } from './use-huespedes';
+import { useAutorizacion, useDefinirContacto } from './use-huespedes';
 
 export interface PropiedadesPaginaContactoDatos {
   readonly enlaceVolver: ReactNode;
@@ -76,28 +74,25 @@ function useContacto({
   alPendiente,
   alGuardar,
 }: PropiedadesFormulario) {
-  const casos = useCasosHuespedes();
-  const consultas = useQueryClient();
   const { marcar, ...formulario } = useCamposFormulario<Contacto>({
     inicial: () => ({
       correo: contacto?.correo ?? '',
       telefono: contacto ? textoTelefono(contacto.telefono) : '',
     }),
-    validar: () => ({}),
+    validar: validarContacto,
     alPendiente,
   });
-  const accion = useMutation({
-    mutationFn: (c: Contacto): Promise<Resultado<AutorizacionDatos, ErrorHuespedes>> =>
-      casos.definirContacto(c),
-  });
+  const accion = useDefinirContacto();
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
+    formulario.olvidarRevision();
+    const malos = validarContacto(formulario.escrito);
+    marcar(malos);
+    if (Object.keys(malos).length > 0) return;
     accion.mutate(formulario.escrito, {
       onSuccess: (r) => {
         marcar(erroresDe(r));
-        if (!r.ok) return;
-        void consultas.invalidateQueries({ queryKey: ['huespedes', 'autorizacion'] });
-        alGuardar();
+        if (r.ok) alGuardar();
       },
     });
   };
@@ -105,7 +100,8 @@ function useContacto({
 }
 
 function FormularioContacto(propiedades: PropiedadesFormulario) {
-  const { refFormulario, escrito, errores, cambiar, accion, enviar } = useContacto(propiedades);
+  const { refFormulario, escrito, errores, cambiar, alSalir, accion, enviar } =
+    useContacto(propiedades);
   return (
     <Tarjeta aria-label="Contacto" className="space-y-5">
       <AvisoDeFallo resultado={accion.data} clave={accion.submittedAt} conFormulario />
@@ -120,6 +116,9 @@ function FormularioContacto(propiedades: PropiedadesFormulario) {
           aria-required
           value={escrito.correo}
           error={errores.correo}
+          onBlur={() => {
+            if (escrito.correo !== '') alSalir(['correo']);
+          }}
           onChange={(e) => {
             cambiar((previo) => ({ ...previo, correo: e.target.value }), ['correo']);
           }}
@@ -134,6 +133,9 @@ function FormularioContacto(propiedades: PropiedadesFormulario) {
           ayuda="Celular o fijo del hotel. El fijo, con el 60 al comienzo."
           value={escrito.telefono}
           error={errores.telefono}
+          onBlur={() => {
+            if (escrito.telefono !== '') alSalir(['telefono']);
+          }}
           onChange={(e) => {
             cambiar((previo) => ({ ...previo, telefono: e.target.value }), ['telefono']);
           }}

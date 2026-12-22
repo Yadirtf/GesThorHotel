@@ -15,6 +15,9 @@ export function traducirErrorHuespedes(error: ErrorHttp): ErrorHuespedes {
   const cuerpo = analisis.success ? analisis.data : null;
   const codigo = cuerpo?.codigo ?? '';
   if (codigo === 'huesped.documento_en_uso') return { tipo: 'ya-registrado', huespedId: null };
+  // El caso de uso pone cuál: es la que se estaba registrando.
+  if (codigo === 'huesped.id_en_uso') return { tipo: 'ya-guardada', huespedId: '' };
+  if (codigo === 'huesped.version_vieja') return { tipo: 'cambio-otro' };
   if (codigo === 'autorizacion.version_vieja') return { tipo: 'texto-viejo' };
   const campos = Object.entries(cuerpo?.campos ?? {}).filter(([campo]) => CAMPO.test(campo));
   if (campos.length > 0) return { tipo: 'datos', campos: Object.fromEntries(campos) };

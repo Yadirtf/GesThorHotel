@@ -10,8 +10,8 @@ import {
   validarHuesped,
 } from '../dominio/validar-huesped';
 import { erroresDe } from './aviso-error-huespedes';
-import { useCasosHuespedes, useNumeroBuscado } from './contexto-huespedes';
-import { useAccionHuesped } from './use-huespedes';
+import { useCasosHuespedes } from './contexto-huespedes';
+import { useAccionHuesped, useNumeroBuscado } from './use-huespedes';
 
 type Escrito = HuespedEscrito & PermisoEscrito;
 
@@ -50,6 +50,7 @@ export function useRegistro(
     cambiar: poner,
     /** Dijo que no, o el texto cambió: hay que volver a preguntarle. */
     olvidarRespuesta: () => {
+      buscado.poner('');
       poner({ acepta: false }, ['acepta']);
     },
     enviar: (evento: SyntheticEvent<HTMLFormElement>) => {
@@ -58,8 +59,11 @@ export function useRegistro(
       accion.mutate(formulario.escrito, {
         onSuccess: (r) => {
           marcar(erroresDe(r));
-          if (r.ok) alGuardar(r.valor);
-          else if (r.error.tipo === 'texto-viejo') poner({ acepta: false }, []);
+          if (r.ok) {
+            buscado.poner('');
+            alGuardar(r.valor);
+          }
+          if (!r.ok && r.error.tipo === 'texto-viejo') poner({ acepta: false }, []);
         },
       });
     },

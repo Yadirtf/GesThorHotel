@@ -17,6 +17,7 @@ export const esquemaHuesped = z.object({
   documento,
   version: z.number(),
   autorizacion: z.object({
+    numero: z.number(),
     estado,
     versionTexto: z.string(),
     canal: z.enum(CANALES),

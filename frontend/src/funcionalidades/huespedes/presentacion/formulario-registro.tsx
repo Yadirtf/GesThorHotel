@@ -8,7 +8,7 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import type { Huesped } from '../dominio/huespedes';
-import { AvisoDeFallo } from './aviso-error-huespedes';
+import { ResumenDeEnvio, AvisoDeFallo } from './aviso-error-huespedes';
 import { CamposHuesped } from './campos-huesped';
 import type { AutorizacionLista } from './con-autorizacion';
 import { PreguntaAutorizacion } from './pregunta-autorizacion';
@@ -28,12 +28,14 @@ export function FormularioRegistro({ enlaceBuscar, enlaceFicha, ...datos }: Prop
   const { refFormulario, escrito, errores, accion, cambiar, alSalir, olvidarRespuesta, enviar } =
     useRegistro(datos.autorizacion, datos);
   const [noAutoriza, setNoAutoriza] = useState(false);
+  const [otraVez, setOtraVez] = useState(false);
   if (noAutoriza) {
     return (
       <NoGuardamos
         enlaceBuscar={enlaceBuscar}
         alVolver={() => {
           setNoAutoriza(false);
+          setOtraVez(true);
         }}
       />
     );
@@ -46,6 +48,7 @@ export function FormularioRegistro({ enlaceBuscar, enlaceFicha, ...datos }: Prop
         conFormulario
         enlaceFicha={enlaceFicha}
       />
+      <ResumenDeEnvio resultado={accion.data} errores={errores} formulario={refFormulario} />
       <form
         ref={refFormulario}
         noValidate
@@ -56,7 +59,7 @@ export function FormularioRegistro({ enlaceBuscar, enlaceFicha, ...datos }: Prop
         <SeccionesRegistro
           autorizacion={datos.autorizacion}
           claseEnlace={datos.claseEnlace}
-          {...{ escrito, errores, cambiar, alSalir }}
+          {...{ escrito, errores, cambiar, alSalir, otraVez }}
         />
         <BarraAcciones fija className="pb-(--relleno-tarjeta)">
           <Boton
@@ -84,16 +87,19 @@ function SeccionesRegistro({
   claseEnlace,
   cambiar,
   alSalir,
+  otraVez,
 }: Pick<ReturnType<typeof useRegistro>, 'escrito' | 'errores' | 'cambiar' | 'alSalir'> & {
   readonly autorizacion: AutorizacionLista;
   readonly claseEnlace: string;
+  /** Se le vuelve a preguntar: el foco va a la pregunta. */
+  readonly otraVez: boolean;
 }) {
   return (
     <>
       <SeccionFormulario
         numero={1}
         titulo="Quién es"
-        descripcion="Con el documento o el celular lo encuentras la próxima vez."
+        descripcion="Escribe su documento o su celular: con uno basta para encontrarlo después."
       >
         <CamposHuesped escrito={escrito} errores={errores} alCambiar={cambiar} alSalir={alSalir} />
       </SeccionFormulario>
@@ -108,6 +114,7 @@ function SeccionesRegistro({
           escrito={escrito}
           errores={errores}
           claseEnlace={claseEnlace}
+          enfocar={otraVez}
           alCambiar={cambiar}
         />
       </SeccionFormulario>

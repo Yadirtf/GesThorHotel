@@ -8,14 +8,17 @@ import {
   clasesEnlaceTexto,
 } from '../componentes/enlace-boton';
 import { PantallaHuespedes } from '../navegacion/pantalla-huespedes';
+import { useHechoHuespedes } from '../navegacion/use-hecho-huespedes';
 
 function RutaHuespedes() {
   const navegar = useNavigate();
+  const hecho = useHechoHuespedes();
   return (
     <PantallaHuespedes volver="/huespedes">
       {({ sede }) => (
         <PaginaBuscarHuesped
           key={sede.sedeId}
+          hecho={hecho}
           enlaceNuevo={(texto, principal) => (
             <Link
               to="/huespedes/nuevo"

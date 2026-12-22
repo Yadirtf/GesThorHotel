@@ -30,37 +30,50 @@ const TELEFONO = 'Escribe los 10 números del celular, o empieza con + si es de 
 const vacioANull = (texto: string): string | null => (texto.trim() === '' ? null : texto.trim());
 
 function errorDocumento({ tipoDocumento, numero }: HuespedEscrito): Campos {
-  if (numero.trim() === '') return {};
+  if (numero.trim() === '') {
+    return tipoDocumento === ''
+      ? {}
+      : { 'documento.numero': 'Escribe el número o quita el tipo de documento.' };
+  }
   if (tipoDocumento === '') return { 'documento.tipo': 'Elige el tipo de documento.' };
   return leerDocumento(tipoDocumento, numero)
     ? {}
     : { 'documento.numero': 'Revisa el número: no corresponde a ese tipo de documento.' };
 }
 
+/** Al corregir: si ya tiene documento y si se abrió el cambio, que entonces no puede quedar vacío. */
+export interface DocumentoPrevio {
+  readonly conDocumento?: boolean;
+  readonly cambiando?: boolean;
+}
+
 /** Los datos del huésped. La API vuelve a revisarlos: aquí se marca todo de una vez. */
 export function validarHuesped(
   escrito: HuespedEscrito,
-  { conDocumento = false }: { readonly conDocumento?: boolean } = {},
+  { conDocumento = false, cambiando = false }: DocumentoPrevio = {},
 ): Resultado<DatosHuesped, Campos> {
   const { nombres, tipoDocumento } = escrito;
   const [apellidos, numero, telefono] = [escrito.apellidos, escrito.numero, escrito.telefono].map(
     vacioANull,
   ) as [string | null, string | null, string | null];
   const errores: Campos = {
+    // En el orden de la pantalla: así los lista el resumen.
+    ...(cambiando && numero === null
+      ? { 'documento.numero': 'Escribe el número nuevo o deja el que tenía.' }
+      : errorDocumento(escrito)),
+    ...(numero === null && tipoDocumento === '' && telefono === null && !conDocumento
+      ? {
+          'documento.numero':
+            'Escribe el documento o el celular: sin uno no podrás encontrarlo después.',
+        }
+      : {}),
     ...(ALGUNA_LETRA.test(nombres)
       ? {}
       : { nombres: 'Escribe los nombres como aparecen en el documento.' }),
     ...(apellidos !== null && !ALGUNA_LETRA.test(apellidos)
       ? { apellidos: 'Escribe los apellidos como aparecen en el documento.' }
       : {}),
-    ...errorDocumento(escrito),
     ...(telefono !== null && !leerTelefono(telefono) ? { telefono: TELEFONO } : {}),
-    ...(numero === null && telefono === null && !conDocumento
-      ? {
-          'documento.numero':
-            'Escribe el documento o el celular: sin uno no podrás encontrarlo después.',
-        }
-      : {}),
   };
   if (Object.keys(errores).length > 0) return fallo(errores);
   return exito({
@@ -71,8 +84,11 @@ export function validarHuesped(
   });
 }
 
-/** Sin un sí a cada pregunta no se guarda nada (Ley 1581). */
-export function validarPermiso({ canal, acepta }: PermisoEscrito, telefono: string | null): Campos {
+/** Sin un sí no se guarda nada (Ley 1581). Sin `telefono` no se revisa: con la ficha bloqueada no se ve. */
+export function validarPermiso(
+  { canal, acepta }: PermisoEscrito,
+  telefono?: string | null,
+): Campos {
   if (!canal) return { canal: 'Elige cómo te está autorizando.' };
   return {
     ...(canal === 'whatsapp' && telefono === null
@@ -100,3 +116,16 @@ export function empezarCon(buscado: string): HuespedEscrito {
   const [unico, otro] = documentosPosibles(buscado);
   return { ...vacio, numero: buscado, tipoDocumento: unico && !otro ? unico.tipo : '' };
 }
+
+/** El contacto del hotel. La API lo revisa igual. */
+export const validarContacto = (contacto: {
+  readonly correo: string;
+  readonly telefono: string;
+}): Campos => ({
+  ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contacto.correo.trim())
+    ? {}
+    : { correo: 'Escribe un correo válido, como datos@hotel.com.' }),
+  ...(leerTelefono(contacto.telefono)
+    ? {}
+    : { telefono: 'Escribe los 10 números del teléfono, con el 60 si es fijo.' }),
+});

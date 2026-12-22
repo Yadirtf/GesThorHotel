@@ -4,6 +4,7 @@ import { Casilla } from '@/compartido/ui/casilla';
 import { cn } from '@/compartido/ui/cn';
 import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
+import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import { CANALES, type Campos, type Canal } from '../dominio/huespedes';
 import type { PermisoEscrito } from '../dominio/validar-huesped';
@@ -14,7 +15,7 @@ export const OPCIONES_CANAL = CANALES.map((valor) => ({ valor, texto: ETIQUETA_C
 const INSTRUCCION: Readonly<Record<Canal, string>> = {
   presencial: 'Léele este texto o muéstrale la pantalla.',
   telefono: 'Léele este texto completo.',
-  whatsapp: 'Envíale el texto y espera su respuesta. No cierres esta pantalla.',
+  whatsapp: 'Envíale el texto y espera su respuesta. Lo que escribiste sigue aquí al volver.',
 };
 const DIJO_QUE_SI: Readonly<Record<Canal, string>> = {
   presencial: 'Leyó o escuchó el texto y dijo que sí',
@@ -22,9 +23,29 @@ const DIJO_QUE_SI: Readonly<Record<Canal, string>> = {
   whatsapp: 'Respondió que sí autoriza',
 };
 
-/** El mensaje lleva solo el texto: ni el nombre ni el documento. Sin un celular escrito, WhatsApp pregunta a quién. */
-const enlaceWhatsapp = (texto: string, telefono: string): string =>
-  `https://wa.me/${(leerTelefono(telefono) ?? '').replace('+', '')}?text=${encodeURIComponent(texto)}`;
+/** El mensaje lleva solo el texto: ni el nombre ni el documento. */
+function EnviarPorWhatsapp({
+  texto,
+  telefono,
+  claseEnlace,
+}: {
+  readonly texto: string;
+  readonly telefono: string | null;
+  readonly claseEnlace: string;
+}) {
+  const celular = telefono === null ? '' : leerTelefono(telefono);
+  if (celular === null) return <p className="text-texto-suave">Escribe primero su celular.</p>;
+  return (
+    <a
+      href={`https://wa.me/${celular.replace('+', '')}?text=${encodeURIComponent(texto)}`}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(claseEnlace, 'w-full sm:w-auto')}
+    >
+      Enviar por WhatsApp
+    </a>
+  );
+}
 
 /** Cómo autoriza, qué se le lee y qué respondió. La casilla nunca viene marcada, y cambiar de canal la desmarca. */
 export function PreguntaAutorizacion({
@@ -33,42 +54,44 @@ export function PreguntaAutorizacion({
   escrito: { canal, acepta },
   errores,
   claseEnlace,
+  enfocar = false,
   alCambiar,
 }: {
   readonly texto: string;
-  readonly telefono: string;
+  /** Lo escrito. null: la ficha lo tiene pero no lo muestra, y en WhatsApp hay que elegir su chat. */
+  readonly telefono: string | null;
   readonly escrito: PermisoEscrito;
   readonly errores: Campos;
   readonly claseEnlace: string;
+  /** Si aparece como respuesta a un botón, toma el foco. */
+  readonly enfocar?: boolean;
   readonly alCambiar: (cambio: Partial<PermisoEscrito>, campos: readonly string[]) => void;
 }) {
+  const pregunta = (
+    <GrupoOpciones
+      titulo="¿Cómo te está autorizando?"
+      opciones={OPCIONES_CANAL}
+      elegida={canal}
+      error={errores.canal}
+      alElegir={(elegido) => {
+        alCambiar({ canal: elegido, acepta: false }, ['canal', 'acepta', 'telefono']);
+      }}
+    />
+  );
   return (
     <>
-      <GrupoOpciones
-        titulo="¿Cómo te está autorizando?"
-        opciones={OPCIONES_CANAL}
-        elegida={canal}
-        error={errores.canal}
-        alElegir={(elegido) => {
-          alCambiar({ canal: elegido, acepta: false }, ['canal', 'acepta', 'telefono']);
-        }}
-      />
+      {enfocar ? <ZonaEnfocada>{pregunta}</ZonaEnfocada> : pregunta}
       {canal ? (
         <>
           <p className="font-medium" aria-live="polite">
-            {INSTRUCCION[canal]}
+            {canal === 'whatsapp' && telefono === null
+              ? 'Elige su chat en WhatsApp, envíale el texto y espera su respuesta.'
+              : INSTRUCCION[canal]}
           </p>
-          <TextoAutorizacion texto={texto} />
           {canal === 'whatsapp' ? (
-            <a
-              href={enlaceWhatsapp(texto, telefono)}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(claseEnlace, 'w-full sm:w-auto')}
-            >
-              Enviar por WhatsApp
-            </a>
+            <EnviarPorWhatsapp {...{ texto, telefono, claseEnlace }} />
           ) : null}
+          <TextoAutorizacion texto={texto} />
           <GrupoCampos titulo="Su respuesta" tituloOculto error={errores.acepta}>
             <Casilla
               etiqueta={DIJO_QUE_SI[canal]}

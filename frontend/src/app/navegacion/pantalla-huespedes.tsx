@@ -1,5 +1,4 @@
-import { Link, useBlocker } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 
 import type { Permiso } from '@/compartido/dominio/roles';
 import { Icono } from '@/compartido/ui/iconos';
@@ -55,20 +54,13 @@ export const enlaceFicha = (huespedId: string, texto: string) => (
 );
 
 /** Solo el dueño puede ponerlo: a los demás se les dice que le avisen. */
-export const enlaceContacto = ({ sede }: AccesoListo) =>
+export const enlaceContacto = ({ sede }: AccesoListo, volverA?: 'registro') =>
   sede.permisos.includes('huespedes.configurar') ? (
-    <Link to="/huespedes/autorizacion" className={clasesEnlaceBoton}>
+    <Link
+      to="/huespedes/autorizacion"
+      state={volverA ? { contactoPara: volverA } : {}}
+      className={clasesEnlaceBoton}
+    >
       Poner contacto
     </Link>
   ) : null;
-
-/** Pregunta antes de perder lo escrito. Al guardar se sale con `ignoreBlocker`. */
-export function useSalidaConAviso() {
-  const [pendiente, setPendiente] = useState(false);
-  useBlocker({
-    shouldBlockFn: () => !window.confirm('Tienes cambios sin guardar. ¿Salir sin guardarlos?'),
-    disabled: !pendiente,
-    enableBeforeUnload: pendiente,
-  });
-  return setPendiente;
-}

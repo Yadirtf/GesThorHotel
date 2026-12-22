@@ -35,9 +35,14 @@ export interface CasosHuespedes extends Omit<
     escrito: HuespedEscrito & PermisoEscrito,
     leida: AutorizacionDatos,
   ) => Respuesta<Huesped>;
-  readonly corregir: (previo: Huesped, escrito: HuespedEscrito) => Respuesta<Huesped>;
+  /** Envía solo lo que se cambió frente a la ficha que se abrió, sobre la versión que hay ahora. */
+  readonly corregir: (
+    abierta: Huesped,
+    escrito: HuespedEscrito,
+    actual: { readonly version: number; readonly cambiando: boolean },
+  ) => Respuesta<Huesped>;
   readonly autorizar: (
-    huespedId: string,
+    huesped: Huesped,
     escrito: PermisoEscrito,
     leida: AutorizacionDatos,
   ) => Respuesta<Huesped>;
@@ -97,25 +102,27 @@ export function crearCasosHuespedes(servicio: ServicioHuespedes): CasosHuespedes
       if (!datos.ok || !permiso || Object.keys(campos).length > 0) {
         return fallo({ tipo: 'datos', campos });
       }
-      return conDueno(
-        await servicio.registrar(huespedId, datos.valor, permiso),
-        datos.valor.documento,
-      );
+      const r = await servicio.registrar(huespedId, datos.valor, permiso);
+      return !r.ok && r.error.tipo === 'ya-guardada'
+        ? fallo({ tipo: 'ya-guardada', huespedId })
+        : conDueno(r, datos.valor.documento);
     },
-    async corregir(previo, escrito) {
-      const datos = validarHuesped(escrito, { conDocumento: previo.documento !== null });
+    async corregir(previo, escrito, { version, cambiando }) {
+      const datos = validarHuesped(escrito, {
+        conDocumento: previo.documento !== null,
+        cambiando,
+      });
       if (!datos.ok) return fallo({ tipo: 'datos', campos: datos.error });
       const cambios = cambiosDe(previo, datos.valor);
       if (Object.keys(cambios).length === 0) return exito(previo);
-      const r = await servicio.corregir(previo.huespedId, previo.version, cambios);
+      const r = await servicio.corregir(previo.huespedId, version, cambios);
       return conDueno(r, cambios.documento);
     },
-    async autorizar(huespedId, escrito, leida) {
-      // Con la ficha bloqueada no se ve si tiene celular: eso lo revisa la API.
-      const campos = validarPermiso(escrito, 'en la ficha');
+    async autorizar({ huespedId, autorizacion }, escrito, leida) {
+      const campos = validarPermiso(escrito);
       const permiso = permisoDe(escrito, leida);
       if (!permiso || Object.keys(campos).length > 0) return fallo({ tipo: 'datos', campos });
-      return servicio.autorizar(huespedId, permiso);
+      return servicio.autorizar(huespedId, { ...permiso, previa: autorizacion.numero });
     },
   };
 }

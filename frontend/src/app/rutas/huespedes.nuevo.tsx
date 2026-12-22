@@ -5,11 +5,10 @@ import { PaginaNuevoHuesped } from '@/funcionalidades/huespedes';
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import {
   enlaceContacto,
-  enlaceFicha,
   EnlaceHuespedes,
   PantallaHuespedes,
-  useSalidaConAviso,
 } from '../navegacion/pantalla-huespedes';
+import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 
 function RutaNuevoHuesped() {
   const navegar = useNavigate();
@@ -19,13 +18,23 @@ function RutaNuevoHuesped() {
       {(acceso) => (
         <PaginaNuevoHuesped
           enlaceVolver={<EnlaceHuespedes />}
-          enlaceContacto={enlaceContacto(acceso)}
+          enlaceContacto={enlaceContacto(acceso, 'registro')}
           enlaceBuscar={
             <Link to="/huespedes" ignoreBlocker className={clasesEnlaceSecundario}>
               Buscar otro huésped
             </Link>
           }
-          enlaceFicha={enlaceFicha}
+          enlaceFicha={(huespedId, texto) => (
+            // Ya está registrado: lo escrito aquí no hace falta.
+            <Link
+              to="/huespedes/$huespedId"
+              params={{ huespedId }}
+              ignoreBlocker
+              className={clasesEnlaceSecundario}
+            >
+              {texto}
+            </Link>
+          )}
           claseEnlace={clasesEnlaceSecundario}
           alPendiente={alPendiente}
           alGuardar={({ huespedId }) =>

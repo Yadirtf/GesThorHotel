@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
@@ -68,12 +68,13 @@ function FichaHuesped({
   enlaceContacto,
   claseEnlace,
 }: { readonly huesped: Huesped } & Omit<PropiedadesPaginaHuesped, 'huespedId' | 'enlaceVolver'>) {
+  const [aviso, setAviso] = useState(hecho);
   const bloqueada = huesped.autorizacion.estado === 'revocada';
   return (
     <>
-      {hecho ? (
-        <ZonaEnfocada>
-          <Aviso tono="exito" titulo={hecho} />
+      {aviso ? (
+        <ZonaEnfocada key={aviso}>
+          <Aviso tono="exito" titulo={aviso} />
         </ZonaEnfocada>
       ) : null}
       <EncabezadoPagina
@@ -94,6 +95,7 @@ function FichaHuesped({
         huesped={huesped}
         enlaceContacto={enlaceContacto}
         claseEnlace={claseEnlace}
+        alLograr={setAviso}
       />
     </>
   );

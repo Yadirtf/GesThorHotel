@@ -41,6 +41,16 @@ export function mensajeErrorHuespedes(error: ErrorHuespedes): { titulo: string; 
         titulo: 'Ese documento ya está registrado',
         detalle: 'Este huésped ya tiene una ficha en tu hotel.',
       };
+    case 'ya-guardada':
+      return {
+        titulo: 'Ya habíamos guardado esta ficha',
+        detalle: 'Quedó con lo que escribiste la primera vez. Ábrela y corrige lo que falte.',
+      };
+    case 'cambio-otro':
+      return {
+        titulo: 'Alguien más cambió esta ficha',
+        detalle: 'Lo que escribiste sigue aquí. Revísalo y guarda otra vez.',
+      };
     case 'texto-viejo':
       return {
         titulo: 'El texto de la autorización cambió',

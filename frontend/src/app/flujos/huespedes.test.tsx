@@ -62,6 +62,17 @@ describe('Buscar huéspedes', () => {
     expect(JSON.stringify(enrutador.state.location)).not.toContain('AB12345');
   });
 
+  it('al volver de una ficha que no era, el número sigue escrito', async () => {
+    renderizarApp('/huespedes', {
+      ...conHuespedes(),
+      [BUSCAR]: () => exito({ huespedes: [encontrada], hayMas: false }),
+    });
+    const usuario = await buscar('300 123 4567');
+    await usuario.click(await screen.findByRole('link', { name: /Abrir la ficha/ }));
+    await usuario.click(await screen.findByRole('link', { name: 'Huéspedes' }));
+    expect(await screen.findByLabelText('Documento o celular')).toHaveValue('300 123 4567');
+  });
+
   it('un número incompleto no llega a la API', async () => {
     const { de } = renderizarApp('/huespedes', conHuespedes());
     await buscar('12');
@@ -116,13 +127,14 @@ describe('Antes de registrar', () => {
     });
     const usuario = userEvent.setup();
     await usuario.click(await screen.findByRole('link', { name: 'Poner contacto' }));
-    await usuario.type(await screen.findByLabelText('Correo'), 'datos@hotel');
+    await usuario.type(await screen.findByLabelText('Correo'), 'datos@hotel.c');
     await usuario.type(screen.getByLabelText('Teléfono'), '3009998877');
     await usuario.click(screen.getByRole('button', { name: 'Guardar contacto' }));
     expect(await screen.findByText('Revisa el correo.')).toBeInTheDocument();
-    await usuario.type(screen.getByLabelText('Correo'), '.co');
+    await usuario.type(screen.getByLabelText('Correo'), 'o');
     await usuario.click(screen.getByRole('button', { name: 'Guardar contacto' }));
-    expect(await screen.findByLabelText('Documento o celular')).toBeInTheDocument();
+    // Vino de registrar a alguien: vuelve ahí.
+    expect(await screen.findByLabelText('Nombres')).toBeInTheDocument();
     expect(de(CONTACTO).at(-1)?.cuerpo).toEqual({
       correo: 'datos@hotel.co',
       telefono: '3009998877',

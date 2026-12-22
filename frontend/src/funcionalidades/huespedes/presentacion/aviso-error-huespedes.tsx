@@ -1,7 +1,8 @@
 import type { Resultado } from '@gesthor/dominio';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
+import { ResumenErrores } from '@/compartido/ui/resumen-errores';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import type { Campos, ErrorHuespedes } from '../dominio/huespedes';
@@ -10,6 +11,21 @@ import { mensajeErrorHuespedes } from './textos-huespedes';
 /** Los campos con error, si los hay. */
 export const erroresDe = (resultado: Resultado<unknown, ErrorHuespedes>): Campos =>
   !resultado.ok && resultado.error.tipo === 'datos' ? resultado.error.campos : {};
+
+/** Tras enviar con varios datos por corregir, la lista de todos. Uno solo ya queda enfocado. */
+export function ResumenDeEnvio({
+  resultado,
+  errores,
+  formulario,
+}: {
+  readonly resultado: Resultado<unknown, ErrorHuespedes> | undefined;
+  readonly errores: Campos;
+  readonly formulario: RefObject<HTMLFormElement | null>;
+}) {
+  const mensajes = Object.values(errores);
+  if (!resultado || resultado.ok || mensajes.length < 2) return null;
+  return <ResumenErrores mensajes={mensajes} formulario={formulario} />;
+}
 
 /**
  * Por qué no se pudo, enfocado y a la vista. `clave` cambia en cada envío para que tome el foco otra vez. Los
@@ -31,14 +47,15 @@ export function AvisoDeFallo({
   const { error } = resultado;
   const { titulo, detalle } = mensajeErrorHuespedes(error);
   const reintentable = error.tipo === 'sin-conexion' || error.tipo === 'inesperado';
-  const pideCuidado = error.tipo === 'texto-viejo' || error.tipo === 'ya-registrado';
+  const pideCuidado = !reintentable && error.tipo !== 'sin-permiso' && error.tipo !== 'rechazado';
+  const deQuien = 'huespedId' in error ? error.huespedId : null;
   return (
     <ZonaEnfocada key={clave}>
       <Aviso tono={pideCuidado ? 'advertencia' : 'peligro'} titulo={titulo}>
         <p>{detalle}</p>
         {conFormulario && reintentable ? <p>Lo que escribiste sigue aquí.</p> : null}
-        {error.tipo === 'ya-registrado' && error.huespedId && enlaceFicha ? (
-          <div className="mt-3">{enlaceFicha(error.huespedId, 'Abrir su ficha')}</div>
+        {deQuien && enlaceFicha ? (
+          <div className="mt-3">{enlaceFicha(deQuien, 'Abrir su ficha')}</div>
         ) : null}
       </Aviso>
     </ZonaEnfocada>

@@ -5,13 +5,13 @@ import { Boton } from '@/compartido/ui/boton';
 import { CasillaReto } from '@/compartido/ui/casilla-reto';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ProgresoFormulario } from '@/compartido/ui/progreso-formulario';
+import { ResumenErrores } from '@/compartido/ui/resumen-errores';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { RegistroCreado } from '../dominio/error-registro';
 import { CAMPOS_REGISTRO } from '../dominio/formulario-registro';
 import { AvisoServicio } from './aviso-servicio';
 import { RegistroExitoso } from './registro-exitoso';
-import { ResumenErrores } from './resumen-errores';
 import { SeccionCuenta, SeccionHotel } from './secciones-registro';
 import { TEXTO_ESPERANDO_RETO } from './textos-registro';
 import { useFormularioRegistro } from './use-formulario-registro';
@@ -49,7 +49,7 @@ export function PaginaRegistro({ despuesDeRegistrar }: PropiedadesPaginaRegistro
         <AvisoServicio key={mutacion.submittedAt} error={errorServicio} />
       ) : null}
       {intentoEnviar && errores.length > 0 && !mutacion.isPending ? (
-        <ResumenErrores errores={errores} formulario={formulario} />
+        <ResumenErrores mensajes={errores.map((e) => e.mensaje)} formulario={formulario} />
       ) : null}
       <Tarjeta aria-label="Datos del registro" className="pb-0">
         <form ref={formulario} noValidate onSubmit={enviar} className="space-y-10">
