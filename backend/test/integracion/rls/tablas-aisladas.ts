@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { sembrarTipo } from './semillas';
+import { nocheAlAzar, sembrarTemporada, sembrarTipo } from './semillas';
 import type { TablaAislada } from './probar-aislamiento';
 
 const corto = () => randomUUID().slice(0, 8).toUpperCase();
@@ -58,5 +58,37 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
       tipo_id: await sembrarTipo(empresaId, sedeId),
     }),
     columnaEditable: 'numero',
+  },
+  // Tarifas de la sede (#71). El precio base se cambia, no se quita.
+  {
+    tabla: 'tarifas_base',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      tipo_id: await sembrarTipo(empresaId, sedeId),
+      precio: '120000',
+    }),
+    columnaId: 'tipo_id',
+    columnaEditable: 'precio',
+    sinBorrar: true,
+  },
+  {
+    tabla: 'temporadas',
+    conSede: true,
+    columnas: () => {
+      const noche = nocheAlAzar();
+      return Promise.resolve({ id: randomUUID(), nombre: 'Puente', desde: noche, hasta: noche });
+    },
+    columnaEditable: 'nombre',
+  },
+  {
+    tabla: 'precios_temporada',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      temporada_id: await sembrarTemporada(empresaId, sedeId),
+      tipo_id: await sembrarTipo(empresaId, sedeId),
+      precio: '180000',
+    }),
+    columnaId: 'tipo_id',
+    columnaEditable: 'precio',
   },
 ];

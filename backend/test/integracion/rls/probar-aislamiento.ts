@@ -18,6 +18,8 @@ export interface TablaAislada {
     | ((empresaId: string, sedeId: string) => Promise<Record<string, unknown>>);
   /** true si gesthor_app no tiene DELETE: la fila se desactiva, nunca se borra. */
   readonly sinBorrar?: boolean;
+  /** Columna que identifica la fila en estas pruebas, si la tabla no tiene `id`. */
+  readonly columnaId?: string;
   /** Columna que gesthor_app puede actualizar, para probar que otra empresa no la cambia. */
   readonly columnaEditable?: string;
   /**
@@ -37,11 +39,13 @@ export function probarAislamiento({
   columnas = {},
   columnaEditable = 'empresa_id',
   sinBorrar = false,
+  columnaId = 'id',
 }: TablaAislada): void {
   const app = conectarComoApp();
   afterAll(() => app.pool.end());
 
   const t = sql.identifier(tabla);
+  const llave = sql.identifier(columnaId);
   const editable = sql.identifier(columnaEditable);
   const enA = contexto(IDS.empresaA, IDS.sedeA1);
   const enA2 = contexto(IDS.empresaA, IDS.sedeA2, [IDS.sedeA2]);
@@ -60,7 +64,7 @@ export function probarAislamiento({
       Object.values(valores).map((v) => sql`${v}`),
       sql`, `,
     );
-    return sql`INSERT INTO ${t} (${nombres}) VALUES (${datos}) RETURNING id`;
+    return sql`INSERT INTO ${t} (${nombres}) VALUES (${datos}) RETURNING ${llave} AS id`;
   };
   const crear = (ctx: typeof enA, sede: string) =>
     ejecutarEnEmpresa(app, ctx, async (tx: Transaccion) => {
@@ -70,7 +74,7 @@ export function probarAislamiento({
   const contar = (ctx: typeof enA, id: string) =>
     ejecutarEnEmpresa(app, ctx, async (tx) => {
       const { rows } = await tx.execute<{ n: number }>(
-        sql`SELECT count(*)::int AS n FROM ${t} WHERE id = ${id}`,
+        sql`SELECT count(*)::int AS n FROM ${t} WHERE ${llave} = ${id}`,
       );
       return rows[0]!.n;
     });
@@ -87,9 +91,9 @@ export function probarAislamiento({
     it('otra empresa no puede actualizar ni borrar filas ajenas', async () => {
       const id = await crear(enA, IDS.sedeA1);
       expect(
-        await afectar(enB, sql`UPDATE ${t} SET ${editable} = ${editable} WHERE id = ${id}`),
+        await afectar(enB, sql`UPDATE ${t} SET ${editable} = ${editable} WHERE ${llave} = ${id}`),
       ).toBe(0);
-      const borrar = afectar(enB, sql`DELETE FROM ${t} WHERE id = ${id}`);
+      const borrar = afectar(enB, sql`DELETE FROM ${t} WHERE ${llave} = ${id}`);
       if (sinBorrar) await expect(borrar).rejects.toMatchObject({ cause: { code: '42501' } });
       else expect(await borrar).toBe(0);
       expect(await contar(enA, id)).toBe(1);
@@ -101,14 +105,14 @@ export function probarAislamiento({
       );
       await expect(ajena).rejects.toMatchObject({ cause: { code: '42501' } });
       const id = await crear(enA, IDS.sedeA1);
-      const mover = sql`UPDATE ${t} SET empresa_id = ${IDS.empresaB} WHERE id = ${id}`;
+      const mover = sql`UPDATE ${t} SET empresa_id = ${IDS.empresaB} WHERE ${llave} = ${id}`;
       await expect(afectar(enA, mover)).rejects.toMatchObject({ cause: { code: '42501' } });
     });
 
     it('sin contexto no se ve ni se escribe nada', async () => {
       const id = await crear(enA, IDS.sedeA1);
       const { rows } = await app.pool.query<{ n: number }>(
-        `SELECT count(*)::int AS n FROM "${tabla}" WHERE id = $1`,
+        `SELECT count(*)::int AS n FROM "${tabla}" WHERE "${columnaId}" = $1`,
         [id],
       );
       expect(rows[0]!.n).toBe(0);
@@ -145,15 +149,15 @@ export function probarAislamiento({
       const enSedeA2 = contexto(IDS.empresaA, IDS.sedeA2, [IDS.sedeA1, IDS.sedeA2]);
       const id = await crear(enSedeA2, IDS.sedeA2);
       expect(await contar(duenoA, id)).toBe(1);
-      const cambiar = sql`UPDATE ${t} SET ${editable} = ${editable} WHERE id = ${id}`;
+      const cambiar = sql`UPDATE ${t} SET ${editable} = ${editable} WHERE ${llave} = ${id}`;
       expect(await afectar(duenoA, cambiar)).toBe(0);
-      const borrar = afectar(duenoA, sql`DELETE FROM ${t} WHERE id = ${id}`);
+      const borrar = afectar(duenoA, sql`DELETE FROM ${t} WHERE ${llave} = ${id}`);
       if (sinBorrar) await expect(borrar).rejects.toMatchObject({ cause: { code: '42501' } });
       else expect(await borrar).toBe(0);
       // Sin permiso sobre la columna (42501) o sin alcanzar la fila (0): nunca la mueve.
       const traer = afectar(
         duenoA,
-        sql`UPDATE ${t} SET sede_id = ${IDS.sedeA1} WHERE id = ${id}`,
+        sql`UPDATE ${t} SET sede_id = ${IDS.sedeA1} WHERE ${llave} = ${id}`,
       ).catch((e: { cause?: { code?: string } }) => e.cause?.code);
       expect([0, '42501']).toContain(await traer);
       // La fila sigue en su sede, y desde ella sí se cambia.

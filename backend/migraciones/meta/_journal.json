@@ -120,6 +120,13 @@
       "when": 1797930000000,
       "tag": "0016_habitaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797940000000,
+      "tag": "0017_tarifas",
+      "breakpoints": true
     }
   ]
 }

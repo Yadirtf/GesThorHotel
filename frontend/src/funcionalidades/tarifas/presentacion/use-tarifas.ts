@@ -1,0 +1,45 @@
+import type { Resultado } from '@gesthor/dominio';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import type { ErrorTarifas, Tarifas } from '../dominio/tarifas';
+import { useCasosTarifas } from './contexto-tarifas';
+
+/** Por sede: al cambiar de sede nunca se ven, ni un instante, los precios de la otra. */
+const claveTarifas = (sedeId: string) => ['tarifas', sedeId] as const;
+
+type Consultado = Resultado<Tarifas, ErrorTarifas>;
+
+/**
+ * Se piden cada vez que se abre una pantalla: un precio viejo se cobra. Si volver a pedirlas falla (se cayó el
+ * internet), sigue lo último que llegó.
+ */
+export function useTarifas(sedeId: string) {
+  const casos = useCasosTarifas();
+  const consultas = useQueryClient();
+  const queryKey = claveTarifas(sedeId);
+  return useQuery({
+    queryKey,
+    refetchOnMount: 'always',
+    queryFn: async (): Promise<Consultado> => {
+      const nuevo = await casos.consultar();
+      if (nuevo.ok || nuevo.error.tipo === 'sin-permiso') return nuevo;
+      const previo = consultas.getQueryData<Consultado>(queryKey);
+      return previo?.ok ? previo : nuevo;
+    },
+  });
+}
+
+/** Un cambio de tarifas. Al terminar vuelve a pedirlas, también si la API lo rechaza: otra persona pudo cambiarlas. */
+export function useAccionTarifas<E, T>(
+  sedeId: string,
+  accion: (entrada: E) => Promise<Resultado<T, ErrorTarifas>>,
+) {
+  const consultas = useQueryClient();
+  return useMutation({
+    mutationFn: accion,
+    onSuccess: async (resultado) => {
+      if (!resultado.ok && resultado.error.tipo === 'sin-conexion') return;
+      await consultas.invalidateQueries({ queryKey: claveTarifas(sedeId) });
+    },
+  });
+}

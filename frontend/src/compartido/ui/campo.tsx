@@ -12,6 +12,8 @@ export interface PropiedadesCampo extends Omit<InputHTMLAttributes<HTMLInputElem
   readonly ayudaViva?: boolean;
   /** Control junto al campo (por ejemplo, "Mostrar" en una contraseña). */
   readonly accesorio?: ReactNode;
+  /** Signo dentro del control, antes del texto («$»). Decorativo: la etiqueta ya dice qué es. */
+  readonly prefijo?: string;
 }
 
 /**
@@ -24,6 +26,7 @@ export function Campo({
   ayudaViva = false,
   error,
   accesorio,
+  prefijo,
   className,
   required,
   ...resto
@@ -37,14 +40,24 @@ export function Campo({
         {etiqueta}
       </EtiquetaCampo>
       <div className="flex flex-wrap gap-2">
-        <input
-          id={id}
-          required={required}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describir(ayuda && idAyuda, error && idError)}
-          className={cn(clasesControl(Boolean(error)), 'flex-1 basis-48 px-3.5')}
-          {...resto}
-        />
+        <div className="relative flex min-w-0 flex-1 basis-48">
+          {prefijo ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-(length:--texto-control) text-texto-suave"
+            >
+              {prefijo}
+            </span>
+          ) : null}
+          <input
+            id={id}
+            required={required}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describir(ayuda && idAyuda, error && idError)}
+            className={cn(clasesControl(Boolean(error)), 'px-3.5', prefijo && 'pl-8')}
+            {...resto}
+          />
+        </div>
         {accesorio}
       </div>
       {ayuda ? (

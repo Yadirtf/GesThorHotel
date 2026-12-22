@@ -22,6 +22,7 @@ export const PERMISOS = [
   'equipo.restablecer_verificacion',
   'sedes.gestionar',
   'habitaciones.gestionar',
+  'tarifas.gestionar',
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];
@@ -41,7 +42,7 @@ export const ETIQUETA_ROL: Readonly<Record<RolEfectivo, string>> = {
 
 /** Lo que hace cada rol, en una línea, para elegir sin dudar al invitar o cambiar roles. */
 export const RESUMEN_ROL: Readonly<Record<RolSede, string>> = {
-  administrador: 'Gestiona el equipo, las habitaciones y la operación de la sede',
+  administrador: 'Gestiona el equipo, las habitaciones, los precios y la operación de la sede',
   recepcion: 'Reservas, llegadas, salidas y cobros',
   'ama-de-llaves': 'Limpieza y estado de las habitaciones',
   mantenimiento: 'Daños y arreglos de las habitaciones',

@@ -108,6 +108,13 @@ con `USING (sede_id = public.app_sede_id())`. La primera migración que lo hace 
 - Una consulta que solo debe ver la sede activa filtra `sede_id = public.app_sede_id()`: la lectura de RLS alcanza
   todas las sedes de la persona, a propósito, para los consolidados.
 
+**Borrado en cascada (#71).** `ON DELETE CASCADE` entre tablas de módulos distintos solo se admite cuando la fila
+que se va es un atributo vigente del padre, sin historia propia ni valor contable: el precio de un tipo de
+habitación (`tarifas_base`, `precios_temporada`) desaparece con el tipo. Lo que cuenta algo que pasó (reservas,
+folios, cargos) lleva la llave foránea sin cascada: la base impide borrar al padre. La cascada corre con los
+permisos del dueño de la tabla, así que las políticas de quien borra se aplican al padre, no a los hijos; por eso la
+llave incluye siempre `empresa_id` y `sede_id`.
+
 ### 5. Tablas sin empresa
 
 Las tablas de la plataforma (catálogo de módulos, planes, eventos crudos de Wompi, outbox) viven en el esquema

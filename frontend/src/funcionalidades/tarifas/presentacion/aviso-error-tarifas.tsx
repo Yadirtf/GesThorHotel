@@ -1,0 +1,37 @@
+import type { Resultado } from '@gesthor/dominio';
+
+import { Aviso } from '@/compartido/ui/aviso';
+import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
+
+import type { Campos, ErrorTarifas } from '../dominio/tarifas';
+import { mensajeErrorTarifas } from './textos-tarifas';
+
+/** Los campos con error, si los hay. */
+export const erroresDe = (resultado: Resultado<unknown, ErrorTarifas> | undefined): Campos =>
+  resultado && !resultado.ok && resultado.error.tipo === 'datos' ? resultado.error.campos : {};
+
+/**
+ * Por qué no se pudo, enfocado y a la vista. `clave` cambia en cada envío para que tome el foco otra vez. Los
+ * errores de un campo no van aquí: se marcan en el campo.
+ */
+export function AvisoDeFallo({
+  resultado,
+  clave,
+  conFormulario = false,
+}: {
+  readonly resultado: Resultado<unknown, ErrorTarifas> | undefined;
+  readonly clave: number;
+  readonly conFormulario?: boolean;
+}) {
+  if (!resultado || resultado.ok || resultado.error.tipo === 'datos') return null;
+  const { titulo, detalle } = mensajeErrorTarifas(resultado.error);
+  const reintentable = ['sin-conexion', 'inesperado'].includes(resultado.error.tipo);
+  return (
+    <ZonaEnfocada key={clave}>
+      <Aviso tono={resultado.error.tipo === 'sin-permiso' ? 'info' : 'peligro'} titulo={titulo}>
+        <p>{detalle}</p>
+        {conFormulario && reintentable ? <p>Lo que escribiste sigue aquí.</p> : null}
+      </Aviso>
+    </ZonaEnfocada>
+  );
+}

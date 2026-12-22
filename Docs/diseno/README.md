@@ -49,7 +49,8 @@ no se improvisa dentro de una funcionalidad.
 | `EncabezadoPagina` | Antetítulo, h1, frase de propósito y acción principal |
 | `Tarjeta` | Agrupa contenido relacionado |
 | `SeccionFormulario`, `FilaCampos` | Grupo de campos con título numerado y frase de por qué se piden |
-| `Campo`, `CampoContrasena`, `CampoSeleccion` | Controles con etiqueta, ayuda y error enlazados |
+| `Campo`, `CampoContrasena`, `CampoSeleccion` | Controles con etiqueta, ayuda y error enlazados. Una fecha es `Campo type="date"`: abre el calendario del celular |
+| `CampoDinero` | Pesos enteros: teclado numérico y puntos de miles mientras se escribe. El valor es texto, nunca `number` |
 | `BarraAcciones`, `ProgresoFormulario` | Pie del formulario, fijo en formularios largos, con cuánto falta |
 | `Boton` (`cargando`) | Acciones; `cargando` bloquea el doble envío sin quitar el foco |
 | `Aviso`, `InsigniaEstado` | Mensajes y estados con icono y texto, nunca solo color |

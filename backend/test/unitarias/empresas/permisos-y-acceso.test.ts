@@ -67,7 +67,7 @@ describe('resolver el acceso de una petición', () => {
       leer: () => Promise.resolve(recepcionista),
     }).ejecutar(QUIEN);
     expect(mio.sedes.map((s) => s.permisos)).toEqual([
-      ['equipo.ver', 'equipo.gestionar', 'habitaciones.gestionar'],
+      ['equipo.ver', 'equipo.gestionar', 'habitaciones.gestionar', 'tarifas.gestionar'],
       [],
     ]);
     const nada = await new ConsultarMiAcceso({ leer: () => Promise.resolve(null) }).ejecutar(QUIEN);

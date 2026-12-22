@@ -1,0 +1,64 @@
+import { Dinero, type Fecha, leerFecha } from '@gesthor/dominio';
+import { sql } from 'drizzle-orm';
+import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
+import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
+import type { PrecioTipo, Tarifario } from '../dominio/tarifario';
+
+interface FilaPrecio {
+  readonly tipoId: string;
+  readonly precio: string;
+}
+interface FilaTemporada {
+  readonly temporadaId: string;
+  readonly nombre: string;
+  readonly desde: string;
+  readonly hasta: string;
+}
+interface Filas extends Record<string, unknown> {
+  readonly base: readonly FilaPrecio[];
+  readonly temporadas: readonly FilaTemporada[];
+  readonly precios: readonly (FilaPrecio & { readonly temporadaId: string })[];
+}
+
+/**
+ * Todo en una sentencia, para que un precio nunca cite una temporada que no llegó. El precio sale como texto: un
+ * numeric dentro de jsonb llegaría como number de JavaScript. Las fechas en jsonb ya son AAAA-MM-DD.
+ */
+const TARIFAS = sql`
+  SELECT
+    (SELECT coalesce(jsonb_agg(jsonb_build_object('tipoId', tipo_id, 'precio', precio::text)), '[]')
+       FROM tarifas_base WHERE ${EN_SEDE}) AS base,
+    (SELECT coalesce(jsonb_agg(jsonb_build_object('temporadaId', id, 'nombre', nombre, 'desde', desde,
+              'hasta', hasta)), '[]')
+       FROM temporadas WHERE ${EN_SEDE}) AS temporadas,
+    (SELECT coalesce(jsonb_agg(jsonb_build_object('temporadaId', temporada_id, 'tipoId', tipo_id,
+              'precio', precio::text)), '[]')
+       FROM precios_temporada WHERE ${EN_SEDE}) AS precios`;
+
+export async function leerTarifas(tx: Transaccion): Promise<Tarifario> {
+  const { rows } = await tx.execute<Filas>(TARIFAS);
+  const [filas] = rows;
+  if (!filas) throw new Error('Las tarifas no devolvieron su fila');
+  return {
+    base: filas.base.map(aPrecio),
+    temporadas: filas.temporadas.map(({ temporadaId, nombre, desde, hasta }) => ({
+      temporadaId,
+      nombre,
+      desde: aFecha(desde),
+      hasta: aFecha(hasta),
+      precios: filas.precios.filter((p) => p.temporadaId === temporadaId).map(aPrecio),
+    })),
+  };
+}
+
+function aPrecio({ tipoId, precio }: FilaPrecio): PrecioTipo {
+  const leido = Dinero.deTexto(precio);
+  if (!leido.ok) throw new Error('La base devolvió un precio ilegible');
+  return { tipoId, precio: leido.valor };
+}
+
+function aFecha(texto: string): Fecha {
+  const fecha = leerFecha(texto);
+  if (!fecha) throw new Error('La base devolvió una fecha ilegible');
+  return fecha;
+}

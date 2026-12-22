@@ -11,6 +11,7 @@ Dominio compartido de GesThorHotel: el mismo código en backend (Node), frontend
 | `ModoRedondeo`                                                                   | `mitad-alejada-de-cero` (por defecto, comercial), `mitad-par` (bancario) y `truncar`                                                              |
 | `repartirEnPartes`, `repartirProporcional`                                       | Dividir cuentas o prorratear pagos: la suma de las partes siempre es el total                                                                     |
 | `formatearDinero`                                                                | `"$ 1.250.000"` con `Intl`, sin pasar por float                                                                                                   |
+| `Fecha`, `leerFecha`, `sumarDias`, `diasEntre`, `fechaEn`                        | Días del calendario como texto `AAAA-MM-DD`, sin hora ni zona: se comparan con `<` y nunca se corren un día                                       |
 | `Nit`, `digitoVerificacion`                                                      | NIT colombiano con su dígito de verificación (pesos de la DIAN): `Nit.deTexto("800.197.268-4")`, `aTexto()`, `aTextoLegible()`                    |
 | `Resultado`, `exito`, `fallo`, `mapearResultado`, `ErrorDominio`, `errorDominio` | Errores esperables sin excepciones                                                                                                                |
 
