@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { esPinObvio } from '@gesthor/dominio';
 import { inject } from 'vitest';
 import { cuentaDe } from './apoyo-auditoria';
-import { deDispositivo, entrarCon, limpiarDispositivos, type Sesion } from './apoyo-dispositivos';
+import { deDispositivo, entrarCon, type Sesion } from './apoyo-dispositivos';
 import { consultar } from './apoyo-habitaciones';
 import { aceptarNueva, claveNueva, invitar } from './apoyo-invitaciones';
 import { como } from './apoyo-sedes';
@@ -123,15 +123,5 @@ export const vivasConPin = async (cuentaId: string): Promise<number> =>
     )
   )[0]!.n;
 
-/** Las sesiones de PIN y los frenos apuntan al dispositivo: se van antes que él. */
-export async function limpiarPines(): Promise<void> {
-  await consultar(
-    `DELETE FROM plataforma.refresh_usados u USING plataforma.sesiones s
-      WHERE s.id = u.sesion_id AND s.metodo = 'pin'`,
-    [],
-  );
-  await consultar("DELETE FROM plataforma.sesiones WHERE metodo = 'pin'", []);
-  await consultar('DELETE FROM plataforma.frenos_pin', []);
-  await consultar('DELETE FROM plataforma.pines', []);
-  await limpiarDispositivos();
-}
+/** Borrar los dispositivos ya se lleva los PIN, sus sesiones y sus frenos. */
+export { limpiarDispositivos as limpiarPines } from './apoyo-dispositivos';

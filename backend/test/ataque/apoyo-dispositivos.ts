@@ -127,8 +127,19 @@ export const vigentesDe = async (sede: string): Promise<{ id: string; nombre: st
     [sede],
   );
 
-/** Suelta las sesiones y borra los dispositivos: los demás archivos borran sedes y comparten el tope. */
+/**
+ * Suelta las sesiones y borra los dispositivos: los demás archivos borran sedes y comparten el tope. Primero lo del PIN,
+ * que no existe sin dispositivo: el CI ataca la misma base donde ya corrió la integración.
+ */
 export async function limpiarDispositivos(): Promise<void> {
+  await consultar(
+    `DELETE FROM plataforma.refresh_usados u USING plataforma.sesiones s
+      WHERE s.id = u.sesion_id AND s.metodo = 'pin'`,
+    [],
+  );
+  await consultar("DELETE FROM plataforma.sesiones WHERE metodo = 'pin'", []);
+  await consultar('DELETE FROM plataforma.frenos_pin', []);
+  await consultar('DELETE FROM plataforma.pines', []);
   await consultar(
     `UPDATE plataforma.sesiones SET dispositivo_id = NULL, activa_en = NULL
       WHERE dispositivo_id IS NOT NULL`,
