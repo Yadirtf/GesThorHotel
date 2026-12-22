@@ -45,6 +45,19 @@ describe('inventario de la sede', () => {
     expect(leido.habitaciones.map((h) => h.numero)).toEqual(['102', '110']);
   });
 
+  it('pisos y tipos se leen en orden natural: el 2 antes del 10', async () => {
+    const otro = inventarioEnMemoria({
+      pisos: [piso(10, 'Piso 10'), piso(2, 'Piso 2')],
+      tipos: [
+        { ...tipo(1), nombre: 'Suite' },
+        { ...tipo(2), nombre: 'Doble' },
+      ],
+    });
+    const leido = await new ConsultarInventario(otro.repositorio).ejecutar(quien);
+    expect(leido.pisos.map((p) => p.nombre)).toEqual(['Piso 2', 'Piso 10']);
+    expect(leido.tipos.map((x) => x.nombre)).toEqual(['Doble', 'Suite']);
+  });
+
   it('editar, desactivar, reactivar y eliminar dejan un evento solo si algo cambia', async () => {
     await habitaciones.agregar(quien, { ...lote, piso: null });
     m.eventos.length = 0;

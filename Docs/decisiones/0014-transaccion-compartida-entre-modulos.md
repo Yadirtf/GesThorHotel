@@ -42,8 +42,9 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
 - Hasta 366 noches, con entrada desde ayer (quien llega pasada la medianoche) y hasta 730 días adelante. «Hoy» es el día
   del calendario en Colombia; la fecha hotelera llega con el cierre del día (#109), que debe revisar esta regla y el
   disparador.
-- #85 y #103 (mover o acortar) dan `UPDATE` sobre `estadias`. #95 (cancelar) debe liberar las noches sin borrar la fila:
-  cambia la exclusión y el disparador para no contar lo liberado.
+- #95 (cancelar) libera las noches sin borrar la fila: `estadias.liberada_por` apunta a la cancelación, se escribe una sola
+  vez, y ni la exclusión ni los disparadores cuentan lo liberado (migración 0026).
+- #85 y #103 (mover o acortar) dan `UPDATE` sobre las demás columnas de `estadias`, y nunca sobre una liberada.
 
 ### Lo que debe cumplir quien escriba `estadias`
 

@@ -19,6 +19,7 @@ const piso = (verbo: string) => con(verbo, 'el piso', 'un piso');
 const tipoDe = (verbo: string) => con(verbo, 'el tipo', 'un tipo de habitación');
 const habitacion = (verbo: string) => con(verbo, 'la habitación', 'una habitación');
 const temporada = (verbo: string) => con(verbo, 'la temporada', 'una temporada');
+const reserva = (verbo: string) => con(verbo, 'la reserva', 'una reserva');
 const persona = (verbo: string, preposicion = 'a') =>
   con(verbo, preposicion, `${preposicion} alguien del equipo`);
 const modulo = (verbo: string) => con(verbo, 'el módulo', 'un módulo');
@@ -83,7 +84,11 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'tarifas.temporada-creada': temporada('creó'),
   'tarifas.temporada-actualizada': temporada('cambió'),
   'tarifas.temporada-eliminada': temporada('eliminó'),
-  'reservas.reserva-creada': con('creó', 'la reserva', 'una reserva'),
+  'reservas.reserva-creada': reserva('creó'),
+  'reservas.reserva-cancelada': (d) =>
+    `${reserva('canceló')(d)}${d.variante === 'por-el-hotel' ? ' por decisión del hotel, sin cobro' : ''}`,
+  'reservas.no-show-marcado': ({ referencia }) =>
+    `marcó que no llegó el huésped de ${referencia ? `la reserva ${referencia}` : 'una reserva'}`,
   'reservas.politicas-definidas': fijo('cambió las políticas'),
   'huespedes.huesped-registrado': fijo('registró un huésped'),
   'huespedes.huesped-actualizado': fijo('corrigió los datos de un huésped'),

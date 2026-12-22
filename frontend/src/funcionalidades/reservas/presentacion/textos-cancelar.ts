@@ -1,0 +1,118 @@
+import type { Fecha } from '@gesthor/dominio';
+
+import { conArticulo, textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
+import { textoDinero } from '@/compartido/ui/dinero-escrito';
+
+import type { Accion, Cancelacion, CostoDeCancelar, ErrorCancelar } from '../dominio/cancelacion';
+import type { Reserva } from '../dominio/reserva';
+import { textoEstadia } from '../dominio/textos-reserva';
+import type { TextoAviso } from './textos-precio';
+
+interface TextosAccion {
+  readonly titulo: string;
+  readonly pie: string;
+  readonly boton: string;
+  readonly enviando: string;
+}
+
+export function textosDe(accion: Accion, { numero, huesped }: Reserva): TextosAccion {
+  if (accion === 'cancelar') {
+    return {
+      titulo: `¿Cancelar la reserva ${numero}?`,
+      pie: 'La habitación queda libre para vender. No se puede deshacer.',
+      boton: 'Cancelar la reserva',
+      enviando: 'Cancelando…',
+    };
+  }
+  return {
+    titulo: huesped ? `¿${huesped} no llegó?` : `¿No llegó el huésped de la reserva ${numero}?`,
+    pie: 'Si todavía puede llegar, espera: la habitación queda libre para vender y no se puede deshacer.',
+    boton: 'Marcar que no llegó',
+    enviando: 'Marcando…',
+  };
+}
+
+/** De cuál se trata, para no cancelar otra. */
+export const descripcionDe = (reserva: Reserva, hoy: Fecha): string =>
+  `${reserva.huesped ?? 'Sin datos del huésped'} · ${reserva.tipo} · ${textoEstadia(reserva, hoy)}.`;
+
+const VEINTE = '20\u00a0%';
+
+/** Cuánto se cobra y por qué, para decirlo antes de confirmar. */
+export function textoCobro(
+  { motivo, penalidad }: Cancelacion,
+  { gratisHasta, opciones }: CostoDeCancelar,
+  { total }: Reserva,
+  hoy: Fecha,
+): TextoAviso {
+  const limite = gratisHasta
+    ? `gratis hasta ${conArticulo(gratisHasta.hora)} del ${textoDiaSemana(gratisHasta.fecha, hoy)}`
+    : null;
+  if (!penalidad.esCero()) {
+    return {
+      titulo: `Corresponde cobrar ${textoDinero(penalidad)}`,
+      detalle: `Es el ${VEINTE} del total (${textoDinero(total)}).${limite ? ` Podía cancelar ${limite}.` : ''}`,
+    };
+  }
+  const titulo = 'No se cobra nada';
+  if (motivo === 'hotel') {
+    return opciones.some((opcion) => opcion.motivo === 'huesped')
+      ? { titulo, detalle: 'Un error del hotel no se le cobra al huésped.' }
+      : {
+          titulo,
+          detalle:
+            'El día de entrada ya pasó: cancélala solo si fue un error del hotel. Si el huésped no llegó, usa «No llegó».',
+        };
+  }
+  if (motivo === 'huesped' && limite) {
+    return { titulo, detalle: `Está a tiempo: puede cancelar ${limite}.` };
+  }
+  return { titulo, detalle: 'Las políticas con que se reservó no cobran por esto.' };
+}
+
+/** La API dijo que no, o no se pudo preguntar: qué pasó y qué hacer. */
+export function textoFalloCancelar(error: ErrorCancelar, numero: number): TextoAviso {
+  const TEXTOS: Readonly<Record<ErrorCancelar, TextoAviso>> = {
+    'ya-no-activa': {
+      titulo: `La reserva ${numero} ya no está activa`,
+      detalle: 'Alguien la canceló o marcó que no llegó. Mira en la lista cómo quedó.',
+    },
+    'cobro-cambio': {
+      titulo: 'Cambió lo que corresponde cobrar',
+      detalle: 'La reserva sigue activa. Díselo al huésped antes de seguir.',
+    },
+    'fuera-de-plazo': {
+      titulo: 'Hoy no se puede hacer esto',
+      detalle: 'La reserva sigue igual. Actualiza la lista para ver qué puedes hacer con ella.',
+    },
+    'no-encontrada': {
+      titulo: `No encontramos la reserva ${numero}`,
+      detalle: 'Revisa el número con el huésped.',
+    },
+    'pide-contrasena': {
+      titulo: 'Esto se hace con contraseña',
+      detalle:
+        'Cancelar sin cobro por un error del hotel no se puede con PIN. Entra con tu contraseña.',
+    },
+    'sin-permiso': {
+      titulo: 'No tienes permiso para cancelar reservas',
+      detalle: 'Pídele al dueño que revise tu rol.',
+    },
+    'muy-seguido': {
+      titulo: 'Hiciste muchos cambios seguidos',
+      detalle: 'La reserva sigue igual. Espera un minuto y vuelve a intentarlo.',
+    },
+    'sin-conexion': {
+      titulo: 'No pudimos conectar',
+      detalle: 'Revisa tu internet.',
+    },
+    inesperado: {
+      titulo: 'Algo salió mal de nuestro lado',
+      detalle: 'Vuelve a intentarlo en un momento.',
+    },
+  };
+  return TEXTOS[error];
+}
+
+export const textoPorCobrar = ({ penalidad }: Cancelacion): string =>
+  penalidad.esCero() ? 'Sin cobro' : `Por cobrar: ${textoDinero(penalidad)}`;

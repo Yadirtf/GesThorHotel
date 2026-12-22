@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diasEntre, fechaEn, leerFecha, sumarDias } from '../src/index.js';
+import { diasEntre, fechaEn, horaEn, leerFecha, sumarDias } from '../src/index.js';
 
 const f = (texto: string) => {
   const fecha = leerFecha(texto);
@@ -40,5 +40,12 @@ describe('Fecha', () => {
   it('dice qué día es en Colombia, no en UTC', () => {
     expect(fechaEn(new Date('2026-12-22T04:59:59Z'), 'America/Bogota')).toBe('2026-12-21');
     expect(fechaEn(new Date('2026-12-22T05:00:00Z'), 'America/Bogota')).toBe('2026-12-22');
+  });
+
+  it('la hora de Colombia va de 00:00 a 23:59, con ceros, para compararla como texto', () => {
+    const hora = (instante: string) => horaEn(new Date(instante), 'America/Bogota');
+    expect(hora('2026-12-22T05:00:00Z')).toBe('00:00');
+    expect(hora('2026-12-22T04:59:59Z')).toBe('23:59');
+    expect(hora('2026-12-22T14:05:00Z')).toBe('09:05');
   });
 });

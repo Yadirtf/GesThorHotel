@@ -1,11 +1,11 @@
-import { Dinero, type Fecha, fallo, leerFecha, type Resultado, exito } from '@gesthor/dominio';
 import { z } from 'zod';
 
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
-import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
 import type { ServicioReservas } from '../aplicacion/puertos/servicio-reservas';
-import type { Cotizacion, ErrorReservas, Reserva } from '../dominio/reserva';
+import type { Cotizacion } from '../dominio/reserva';
+import { aReserva, convertirCon, dinero, esquemaReserva, estadia, fecha } from './leer-reserva';
+import { crearCancelacionesHttp } from './cancelaciones-http';
 import { traducirErrorReservas } from './traducir-error-reservas';
 
 /** Esquemas del contrato: el cliente HTTP exige que coincidan exactamente con los tipos generados. */
@@ -26,37 +26,9 @@ const esquemaCotizacion = z.object({
   ),
   otrasFechas: z.array(z.object({ entrada: z.string(), salida: z.string() })),
 });
-const esquemaReserva = z.object({
-  reservaId: z.string(),
-  numero: z.number(),
-  entrada: z.string(),
-  salida: z.string(),
-  personas: z.number(),
-  tipo: z.string(),
-  huesped: z.string().nullable(),
-  total: z.string(),
-});
 const esquemaReservas = z.object({
   reservas: z.array(esquemaReserva),
   siguiente: z.string().nullable(),
-});
-
-/** Un dato que no cumple el contrato: mejor decir que falló que mostrar otro precio u otra fecha. */
-class DatoIlegible extends Error {}
-
-function fecha(texto: string): Fecha {
-  const leida = leerFecha(texto);
-  if (!leida) throw new DatoIlegible();
-  return leida;
-}
-function dinero(texto: string): Dinero {
-  const leido = Dinero.deTexto(texto);
-  if (!leido.ok) throw new DatoIlegible();
-  return leido.valor;
-}
-const estadia = (e: { entrada: string; salida: string }) => ({
-  entrada: fecha(e.entrada),
-  salida: fecha(e.salida),
 });
 
 const aCotizacion = (c: z.infer<typeof esquemaCotizacion>): Cotizacion => ({
@@ -73,26 +45,7 @@ const aCotizacion = (c: z.infer<typeof esquemaCotizacion>): Cotizacion => ({
   })),
   otrasFechas: c.otrasFechas.map(estadia),
 });
-const aReserva = (r: z.infer<typeof esquemaReserva>): Reserva => ({
-  ...r,
-  ...estadia(r),
-  total: dinero(r.total),
-});
-
-async function convertir<A, B>(
-  respuesta: Promise<Resultado<A, ErrorHttp>>,
-  aDominio: (dato: A) => B,
-): Promise<Resultado<B, ErrorReservas>> {
-  const r = await respuesta;
-  if (!r.ok) return fallo(traducirErrorReservas(r.error));
-  try {
-    return exito(aDominio(r.valor));
-  } catch (error) {
-    if (error instanceof DatoIlegible) return fallo({ tipo: 'inesperado' });
-    throw error;
-  }
-}
-
+const convertir = convertirCon(traducirErrorReservas);
 const RUTA = '/api/v1/reservas';
 
 export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReservas => ({
@@ -113,4 +66,5 @@ export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReserva
       cliente.obtener(RUTA, esquemaReservas, { consulta: cursor ? { cursor } : {} }),
       ({ reservas, siguiente }) => ({ reservas: reservas.map(aReserva), siguiente }),
     ),
+  ...crearCancelacionesHttp(cliente),
 });

@@ -90,12 +90,21 @@ function SinConfirmar({
 }
 
 function Quedo({
-  reserva: { numero, huesped, total },
+  reserva: { numero, huesped, total, cancelacion },
   children,
 }: {
   readonly reserva: Reserva;
   readonly children: ReactNode;
 }) {
+  // El intento sin respuesta sí había quedado, y entretanto alguien la canceló.
+  if (cancelacion) {
+    return (
+      <Aviso tono="advertencia" titulo={`La reserva ${numero} se creó, pero ya está cancelada`}>
+        {children}
+        <p>Si el huésped la necesita, créala otra vez.</p>
+      </Aviso>
+    );
+  }
   return (
     <Aviso tono="exito" titulo={`Quedó la reserva ${numero}`}>
       {huesped ? <p>{huesped}</p> : null}

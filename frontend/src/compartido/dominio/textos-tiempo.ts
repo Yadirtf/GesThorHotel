@@ -22,3 +22,7 @@ export function textoHora(hora: string): string {
   if (numero === 12) return '12:00 del día';
   return numero < 12 ? `${numero}:00 a. m.` : `${numero - 12}:00 p. m.`;
 }
+
+/** «las 3:00 p. m.» o «la 1:00 p. m.», para decir hasta cuándo o desde cuándo. */
+export const conArticulo = (hora: string): string =>
+  `${/^(?:01|13):/.test(hora) ? 'la' : 'las'} ${textoHora(hora)}`;

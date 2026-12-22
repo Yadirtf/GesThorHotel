@@ -1,7 +1,7 @@
 # ADR-0017: Reservas
 
 - Estado: aceptada (2026-12-22, con la aprobación general de Inge para implementar el backlog).
-- Historia: #80. Precisa ADR-0005, ADR-0012, ADR-0014 y ADR-0015.
+- Historias: #80 y #95. Precisa ADR-0005, ADR-0012, ADR-0014 y ADR-0015.
 
 ## Contexto
 
@@ -13,7 +13,8 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
 1. **Una reserva es una habitación.** Un grupo (#93) reunirá varias reservas. `estadias` apunta a `reservas`, no al
    revés: partir una estadía entre dos habitaciones (#103) solo quita un `UNIQUE`.
 2. **Cada dato en un solo sitio.** Las fechas viven en `estadias`, el precio de cada noche en `noches_reserva` y el total
-   es su suma. El autor y la hora están en la actividad. No hay columna de estado hasta que exista un segundo (#95).
+   es su suma. El autor y la hora están en la actividad. No hay columna de estado: una reserva está
+   cancelada si tiene fila en `cancelaciones`, y en pie si no.
 3. **El precio lo calcula el servidor.** La app manda el total que se dijo (`totalVisto`) solo para compararlo: si ya no es
    ese, ni más ni menos, no se guarda nada y se confirma con el huésped. Si cambia mientras hablan, la app lo avisa y no
    deja reservar hasta que se lo digan.
@@ -33,9 +34,25 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
    registra uno nuevo. Es la tarea del turno, tiene tope por cuenta y queda a nombre de la persona. Abrir una ficha,
    corregirla, revelar el documento o cambiar una autorización siguen pidiendo la contraseña.
 
+### Cancelar y «No llegó» (#95)
+
+9. **Tres motivos.** `huesped`: lo pidió. `hotel`: fue un error o no puede recibirlo, y nunca cuesta. `no-show`: no llegó.
+   Los dos primeros, hasta el día de entrada (`hotel`, uno más); `no-show`, desde el día siguiente y por 7 días. Después
+   es una salida anticipada (#102). #98 exigirá además que no haya check-in.
+10. **Lo que se cobra** sale de la política con que se vendió, no de la de hoy: gratis hasta el minuto límite, incluido;
+    después, el 20 % del total en pesos enteros y hacia abajo. Vale igual para quien reservó con el plazo ya vencido.
+11. **La app manda lo que se dijo** (`penalidadVista`), como al reservar: si cambió, no se cancela y se vuelve a decir.
+12. **Solo queda anotado.** `cancelaciones` guarda motivo y penalidad y solo se inserta. El cobro es un cargo de la cuenta
+    (#86). No se deshace: la habitación pudo venderse otra vez. El mismo pedido repetido devuelve lo que quedó.
+13. **Un solo caso de uso.** El no-show automático del cierre del día (#109) llamará a `CancelarReserva` con la fecha
+    hotelera, no a otro camino.
+14. **Con PIN** se busca una reserva por su número, si sigue en pie y no ha terminado, y se cancela o se marca que no
+    llegó. Cancelar por el hotel pide la contraseña: es la forma de no cobrar.
+
 ## Consecuencias
 
-- Hasta #95 una reserva mal hecha no se puede cancelar: es la siguiente historia de reservas.
+- Recepción, con su contraseña, puede quitar un cobro diciendo que fue error del hotel. Se acepta: queda en la actividad
+  con su nombre, y el dueño lo ve.
 - La base no comprueba que `noches_reserva` tenga las mismas noches que `estadias`: lo cuidan el caso de uso y sus pruebas.
   #85 debe cambiar las dos en la misma transacción.
 - Con PIN se podrían ocupar muchas noches de mala fe. Se acepta: hay tope por cuenta (120 ventas por hora), el PIN solo

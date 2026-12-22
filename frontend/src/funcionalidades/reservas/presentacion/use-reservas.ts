@@ -1,8 +1,19 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Resultado } from '@gesthor/dominio';
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { exito, type Resultado } from '@gesthor/dominio';
 import { useEffect, useState } from 'react';
 
-import type { Cotizacion, ErrorReservas, Estadia } from '../dominio/reserva';
+import type {
+  Cotizacion,
+  ErrorReservas,
+  Estadia,
+  PaginaReservas,
+  Reserva,
+} from '../dominio/reserva';
 import { useServicioReservas } from './contexto-reservas';
 
 /** Para que la consulta por páginas distinga la primera que falla de una de las siguientes. */
@@ -12,10 +23,18 @@ export class FalloReservas extends Error {
   }
 }
 
+const claveUltimas = (sedeId: string) => ['reservas', 'ultimas', sedeId];
+const claveNumero = (sedeId: string, numero: number | null) => [
+  'reservas',
+  'numero',
+  sedeId,
+  numero,
+];
+
 export function useUltimasReservas(sedeId: string) {
   const servicio = useServicioReservas();
   return useInfiniteQuery({
-    queryKey: ['reservas', 'ultimas', sedeId],
+    queryKey: claveUltimas(sedeId),
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }) => {
       const r = await servicio.ultimas(pageParam);
@@ -28,6 +47,39 @@ export function useUltimasReservas(sedeId: string) {
     gcTime: 0,
     refetchOnMount: 'always',
   });
+}
+
+/** La que se busca por su número. Lleva el nombre del huésped: tampoco queda guardada. */
+export function useReservaPorNumero(sedeId: string, numero: number | null) {
+  const servicio = useServicioReservas();
+  return useQuery({
+    queryKey: claveNumero(sedeId, numero),
+    queryFn: () => (numero === null ? null : servicio.porNumero(numero)),
+    enabled: numero !== null,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+}
+
+/** Cómo quedó una reserva, donde se esté viendo: sin esperar a volver a preguntar. */
+export function useAnotarReserva(sedeId: string) {
+  const consultas = useQueryClient();
+  return (reserva: Reserva) => {
+    const cambiada = (previa: Reserva) =>
+      previa.reservaId === reserva.reservaId ? reserva : previa;
+    consultas.setQueryData<InfiniteData<PaginaReservas>>(
+      claveUltimas(sedeId),
+      (previas) =>
+        previas && {
+          ...previas,
+          pages: previas.pages.map((p) => ({ ...p, reservas: p.reservas.map(cambiada) })),
+        },
+    );
+    consultas.setQueryData(claveNumero(sedeId, reserva.numero), (previa) =>
+      previa ? exito(reserva) : previa,
+    );
+  };
 }
 
 /** El último valor que lleva un momento quieto: no se pregunta por cada tecla. */

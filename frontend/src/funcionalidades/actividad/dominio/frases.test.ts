@@ -192,3 +192,22 @@ describe('por día', () => {
     expect(dia?.filas.map((f) => f.length)).toEqual([3, 1, 1, 1, 1]);
   });
 });
+
+describe('reservas canceladas (#95)', () => {
+  it('dice si fue decisión del hotel, si no llegó y cuánto quedó por cobrar', () => {
+    const referencia = '1042';
+    const cancelada = 'reservas.reserva-cancelada';
+    expect(frase({ tipo: cancelada, detalle: { referencia } })).toBe(
+      'Luis Pérez canceló la reserva 1042',
+    );
+    expect(frase({ tipo: cancelada, detalle: { referencia, variante: 'por-el-hotel' } })).toBe(
+      'Luis Pérez canceló la reserva 1042 por decisión del hotel, sin cobro',
+    );
+    expect(frase({ tipo: 'reservas.no-show-marcado', detalle: { referencia } })).toBe(
+      'Luis Pérez marcó que no llegó el huésped de la reserva 1042',
+    );
+    expect(detalle([{ campo: 'penalidad', de: null, antes: null, despues: '84000.00' }])).toEqual([
+      'Por cobrar: $ 84.000',
+    ]);
+  });
+});

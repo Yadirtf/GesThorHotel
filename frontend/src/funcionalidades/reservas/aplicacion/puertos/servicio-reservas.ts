@@ -1,3 +1,6 @@
+import type { Dinero } from '@gesthor/dominio';
+
+import type { CostoDeCancelar, Motivo, RespuestaCancelar } from '../../dominio/cancelacion';
 import type {
   Cotizacion,
   Estadia,
@@ -14,4 +17,15 @@ export interface ServicioReservas {
   readonly crear: (pedido: Pedido) => Respuesta<Reserva>;
   /** Las últimas creadas, por páginas. */
   readonly ultimas: (cursor?: string) => Respuesta<PaginaReservas>;
+  readonly porNumero: (numero: number) => RespuestaCancelar<Reserva>;
+  readonly costoDeCancelar: (reservaId: string) => RespuestaCancelar<CostoDeCancelar>;
+  /** Repetir el mismo pedido devuelve lo que quedó. No se deshace. */
+  readonly cancelar: (pedido: PedidoDeCancelar) => RespuestaCancelar<Reserva>;
+}
+
+export interface PedidoDeCancelar {
+  readonly reservaId: string;
+  readonly motivo: Motivo;
+  /** Lo que se le dijo al huésped: si ya no es eso, no se cancela. */
+  readonly penalidadVista: Dinero;
 }
