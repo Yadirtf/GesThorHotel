@@ -13,7 +13,10 @@ import {
   type EstadoSede,
   type Sede,
 } from '../dominio/sede';
-import { contextoDe, type Solicitante } from './actor-equipo';
+import {
+  contextoDe,
+  type Solicitante,
+} from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { CambiosSedes, RepositorioSedes } from './puertos/sedes';
 
 export interface NuevaSede {

@@ -11,15 +11,18 @@ const datos = {
   sedeActivaId: SEDE,
   sedesPermitidas: [SEDE],
   usuarioId: USUARIO,
+  soloLectura: false,
 };
 
 describe('crearContextoEmpresa', () => {
-  it('acepta un contexto válido y es de escritura por defecto', () => {
+  it('acepta un contexto válido y respeta la solo lectura pedida', () => {
     const resultado = crearContextoEmpresa(datos);
     expect(resultado.ok && resultado.valor).toMatchObject({
       empresaId: EMPRESA,
       soloLectura: false,
     });
+    const lectura = crearContextoEmpresa({ ...datos, soloLectura: true });
+    expect(lectura.ok && lectura.valor.soloLectura).toBe(true);
   });
 
   it('normaliza a minúsculas y quita sedes repetidas', () => {

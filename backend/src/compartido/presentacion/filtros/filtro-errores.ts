@@ -7,7 +7,7 @@ import {
   Inject,
   Logger,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { ServicioSaturado } from '../../aplicacion/concurrencia/servicio-saturado';
 import { resumirError } from '../../aplicacion/observabilidad/sanear-mensaje';
 import {
@@ -16,6 +16,7 @@ import {
 } from '../../aplicacion/puertos/reportador-errores';
 import type { CuerpoErrorApi } from '../contrato/esquema-error-api';
 import { ExcepcionPublica } from './excepcion-publica';
+import { esEscrituraEnSoloLectura, moduloEnSoloLectura } from './modulo-solo-lectura';
 import { MENSAJE_ERROR_INTERNO, mensajePorEstado } from './mensajes-por-estado';
 
 /** El cuerpo sale del esquema documentado en openapi.json: no pueden divergir. */
@@ -39,7 +40,11 @@ export class FiltroErrores implements ExceptionFilter {
     if (excepcion instanceof ServicioSaturado) {
       respuesta.setHeader('Retry-After', String(excepcion.segundosReintento));
     }
-    const cuerpo = this.construirCuerpo(excepcion);
+    const cuerpo = this.construirCuerpo(
+      esEscrituraEnSoloLectura(excepcion, host.switchToHttp().getRequest<Request>())
+        ? moduloEnSoloLectura()
+        : excepcion,
+    );
     respuesta.status(cuerpo.estado).json(cuerpo);
   }
 

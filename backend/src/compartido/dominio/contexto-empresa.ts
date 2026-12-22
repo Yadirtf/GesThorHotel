@@ -20,7 +20,8 @@ export interface DatosContextoEmpresa {
   readonly sedeActivaId: string;
   readonly sedesPermitidas: readonly string[];
   readonly usuarioId: string;
-  readonly soloLectura?: boolean;
+  /** Obligatorio: quien arma el contexto decide si la transacción puede escribir. */
+  readonly soloLectura: boolean;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -48,6 +49,6 @@ export function crearContextoEmpresa(
     sedeActivaId: datos.sedeActivaId.toLowerCase(),
     sedesPermitidas: [...new Set(datos.sedesPermitidas.map((sede) => sede.toLowerCase()))],
     usuarioId: datos.usuarioId.toLowerCase(),
-    soloLectura: datos.soloLectura ?? false,
+    soloLectura: datos.soloLectura,
   } as Omit<ContextoEmpresa, typeof marcaContexto> as ContextoEmpresa);
 }

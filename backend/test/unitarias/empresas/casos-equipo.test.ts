@@ -17,6 +17,7 @@ const acceso = (miembroId: string, esDueno: boolean): AccesoDePeticion => ({
   sedeActivaId: SEDE_1,
   rol: esDueno ? 'dueno' : 'administrador',
   permisos: ['equipo.ver', 'equipo.gestionar'],
+  soloLectura: false,
   sedes: esDueno
     ? [
         { sedeId: SEDE_1, nombre: 'Centro', rol: 'dueno' },

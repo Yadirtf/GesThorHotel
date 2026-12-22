@@ -4,12 +4,15 @@ import { ServicioSaturado } from '../../../src/compartido/aplicacion/concurrenci
 import { ExcepcionPublica } from '../../../src/compartido/presentacion/filtros/excepcion-publica';
 import { FiltroErrores } from '../../../src/compartido/presentacion/filtros/filtro-errores';
 
-const crearHost = () => {
+const crearHost = (peticion: object = {}) => {
   const json = vi.fn();
   const status = vi.fn(() => ({ json }));
   const setHeader = vi.fn();
   const host = {
-    switchToHttp: () => ({ getResponse: () => ({ status, setHeader }) }),
+    switchToHttp: () => ({
+      getResponse: () => ({ status, setHeader }),
+      getRequest: () => peticion,
+    }),
   } as unknown as ArgumentsHost;
   return { host, status, json, setHeader };
 };
@@ -53,6 +56,17 @@ describe('FiltroErrores', () => {
     new FiltroErrores(reportador).catch(new Error('SELECT * FROM secretos'), host);
     expect(status).toHaveBeenCalledWith(500);
     expect(JSON.stringify(json.mock.calls)).not.toMatch(/secretos/);
+  });
+
+  it('una escritura rechazada con el módulo apagado es un 403 claro y no se reporta', () => {
+    const { host, status, json } = crearHost({ acceso: { soloLectura: true } });
+    const propio = { reportarError: vi.fn(), reportarAlerta: vi.fn() };
+    new FiltroErrores(propio).catch(Object.assign(new Error('UPDATE'), { code: '25006' }), host);
+    expect(status).toHaveBeenCalledWith(403);
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({ codigo: 'modulo.solo_lectura', estado: 403 }),
+    );
+    expect(propio.reportarError).not.toHaveBeenCalled();
   });
 
   it('reporta solo los errores no controlados, no los HTTP esperables', () => {

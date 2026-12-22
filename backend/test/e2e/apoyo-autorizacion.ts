@@ -23,6 +23,7 @@ export async function armarAutorizacion(
   extras: (
     equipo: ReturnType<typeof equipoEnMemoria>,
   ) => { provide: symbol | Type; useValue: unknown }[] = () => [],
+  conexion: unknown = null,
 ) {
   let accesos: AccesosMiembro | null = null;
   const equipo = equipoEnMemoria([
@@ -30,7 +31,7 @@ export async function armarAutorizacion(
     ficha(ROSA, { roles: [{ sedeId: SEDE_1, rol: 'recepcion' }] }),
   ]);
   const { dependencias } = armarSesiones();
-  const app: INestApplication = await crearAppPrueba(null, configuracionPrueba, controladores, [
+  const app: INestApplication = await crearAppPrueba(conexion, configuracionPrueba, controladores, [
     { provide: IniciarSesion, useValue: new IniciarSesion(dependencias) },
     {
       provide: AutenticarAcceso,

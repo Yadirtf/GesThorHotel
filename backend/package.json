@@ -19,6 +19,7 @@
     "test:ataque": "vitest run --config vitest.ataque.config.ts"
   },
   "dependencies": {
+    "@gesthor/catalogo": "workspace:*",
     "@gesthor/dominio": "workspace:*",
     "@gesthor/firma-borde": "workspace:*",
     "@nestjs/common": "^12.6.3",

@@ -38,6 +38,7 @@ export class RepositorioRegistroPg implements RepositorioRegistro {
       sedeActivaId: ids.sedeId,
       sedesPermitidas: [ids.sedeId],
       usuarioId: ids.cuentaId,
+      soloLectura: false,
     });
     if (!contexto.ok) throw new Error(contexto.error.mensaje);
     try {

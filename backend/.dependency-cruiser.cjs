@@ -3,8 +3,8 @@
  * Una excepción solo se permite con un ADR y se anota aquí con su número.
  */
 const CAPAS_EXTERNAS = '(infraestructura|presentacion)';
-/** Dominio compartido del workspace (paquetes/dominio): sin dependencias, permitido en todas las capas. */
-const DOMINIO_COMPARTIDO = '^node_modules/@gesthor/dominio/';
+/** Dominio compartido (ADR-0007) y catálogo de módulos (ADR-0011): sin frameworks, permitidos en todas las capas. */
+const DOMINIO_COMPARTIDO = '(^|/)node_modules/@gesthor/(dominio|catalogo)/';
 
 const REGLAS_SDK = require('./.dependency-cruiser.sdks.cjs');
 
@@ -14,7 +14,7 @@ module.exports = {
     {
       name: 'dominio-puro',
       comment:
-        'El dominio no depende de frameworks, ORM, HTTP, SDKs ni de otras capas; solo de @gesthor/dominio.',
+        'El dominio no depende de frameworks, ORM, HTTP, SDKs ni de otras capas; solo de @gesthor/dominio y @gesthor/catalogo.',
       severity: 'error',
       from: { path: '^src/(compartido|modulos/[^/]+)/dominio/' },
       to: {

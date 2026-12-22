@@ -1,6 +1,10 @@
 import { vistaDelEquipo } from '../dominio/politica-equipo';
 import type { DirectorioDelEquipo, FichaMiembro, RepositorioEquipo } from './puertos/equipo';
-import { actorDe, contextoDe, type Solicitante } from './actor-equipo';
+import {
+  contextoDe,
+  type Solicitante,
+} from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
+import { actorDe } from './actor-equipo';
 
 const orden = (a: FichaMiembro, b: FichaMiembro): number =>
   Number(b.esDueno) - Number(a.esDueno) ||

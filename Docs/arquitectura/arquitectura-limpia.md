@@ -21,7 +21,7 @@ Monorepo con pnpm workspaces. Cada carpeta tiene su propio flujo reutilizable de
 
 | Capa | Contiene | Puede depender de | Nunca depende de |
 | --- | --- | --- | --- |
-| Dominio | Entidades, objetos de valor (`Dinero`, `RangoFechas`), eventos, reglas | Solo `@gesthor/dominio` | Frameworks, ORM, HTTP, otras capas |
+| Dominio | Entidades, objetos de valor (`Dinero`, `RangoFechas`), eventos, reglas | Solo `@gesthor/dominio` y `@gesthor/catalogo` | Frameworks, ORM, HTTP, otras capas |
 | Aplicación | Casos de uso (clases puras), puertos (interfaces + `Symbol`) | Dominio | Infraestructura, presentación, NestJS, React |
 | Infraestructura | Repositorios Drizzle, adaptadores (CONTA, Wompi, MinCIT), HTTP del frontend | Aplicación y dominio | Presentación |
 | Presentación | Controladores NestJS, componentes y hooks de React | Aplicación y dominio | Infraestructura (la recibe inyectada) |
@@ -51,6 +51,8 @@ transversales, los descubre y anida sus proveedores ([ADR-0006](../decisiones/00
 | ORM y driver solo en infraestructura | `orm-solo-en-infraestructura` | — |
 | `index.ts` no expone infraestructura | `index-sin-detalles` | `composicion.ts` separado, solo para `app/` |
 | Archivos ≤ 200 líneas, funciones ≤ 60 | ESLint `max-lines` | ESLint |
+| Los derechos por módulo solo los cambia `suscripciones` | `derechos-sin-otros-caminos` | — |
+| El contexto se arma con `contextoDe` | `contexto-solo-por-fabrica` | — |
 | Dinero sin `number` ni `parseFloat` | ESLint `no-restricted-syntax` | `Dinero` en bigint |
 
 Las reglas también se prueban: `test/arquitectura/` de cada paquete corre dependency-cruiser y ESLint
@@ -87,6 +89,7 @@ workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + compos
 | Comunicación entre módulos | Eventos de dominio por outbox transaccional (`registrarEventos` con la `tx` de `ejecutarEnEmpresa`) y manejadores idempotentes por id de evento ([ADR-0009](../decisiones/0009-outbox-y-colas.md)); nunca el repositorio de otro módulo |
 | Multi-empresa | `ContextoEmpresa` en cada caso de uso; la infraestructura fija `app.empresa_id` y `app.sede_id` con `set_config` por transacción para RLS |
 | Sobreventa | Restricción de exclusión con `daterange` y `btree_gist` por habitación |
+| Módulo opcional | Cada permiso declara su módulo (`MODULO_DE_PERMISO`) y la guarda exige que esté encendido en la sede; colas, crons y rutas `@SoloBorde` consultan `ConsultarDerechos` antes de escribir ([ADR-0011](../decisiones/0011-catalogo-de-modulos-y-derechos.md)) |
 | Fecha hotelera | Cambia en el cierre del día, no a medianoche; cada sede guarda su zona horaria (hoy solo America/Bogota, fijada por CHECK en la migración 0014) |
 | Folio | Inmutable: un cargo se anula con un cargo inverso auditado |
 | Integraciones externas | En cola, idempotentes por llave, con reintentos y registro de intentos |

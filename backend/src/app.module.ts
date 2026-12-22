@@ -13,6 +13,7 @@ import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.m
 import { EmpresasModule } from './modulos/empresas';
 import { IdentidadModule } from './modulos/identidad';
 import { SaludModule } from './modulos/salud';
+import { SuscripcionesModule } from './modulos/suscripciones';
 
 /** Raíz de la aplicación: solo reúne módulos. Cada módulo de negocio nuevo se agrega aquí. */
 @Module({
@@ -30,6 +31,8 @@ import { SaludModule } from './modulos/salud';
     IdentidadModule,
     SaludModule,
     EmpresasModule,
+    // Después de empresas: su guarda de módulos lee el acceso que deja la de autorización (ADR-0011).
+    SuscripcionesModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

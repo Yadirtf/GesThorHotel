@@ -12,6 +12,10 @@ import {
   RUTA_PERMISO,
   RUTA_SOLO_SESION,
 } from '../../src/compartido/presentacion/seguridad/autorizacion.decorador';
+import {
+  RUTA_EN_SOLO_LECTURA,
+  RUTA_MODULO,
+} from '../../src/compartido/presentacion/seguridad/requiere-modulo.decorador';
 import { configuracionPrueba, crearAppPrueba, servidor } from './app-de-prueba';
 
 /** Un controlador nuevo que olvidó declarar su política: debe quedar cerrado. */
@@ -26,8 +30,8 @@ class RutaOlvidada {
 type Politica =
   'publica' | 'permiso' | 'solo-sesion' | 'sesion sin permiso' | 'borde' | 'sin declarar';
 
-/** Cada ruta de la app con la política que declara su método o su clase. */
-function politicas(app: INestApplication): Map<string, Politica> {
+/** Cada ruta de la app con la política que declara su método o su clase, y si depende de un módulo opcional. */
+function politicas(app: INestApplication, deModulo = new Set<string>()): Map<string, Politica> {
   const rutas = new Map<string, Politica>();
   for (const modulo of app.get(ModulesContainer).values()) {
     for (const { metatype } of modulo.controllers.values()) {
@@ -53,7 +57,9 @@ function politicas(app: INestApplication): Map<string, Politica> {
                 : de(RUTA_CON_SESION)
                   ? 'sesion sin permiso'
                   : 'sin declarar';
-        rutas.set(`${String(Reflect.getMetadata(PATH_METADATA, metatype))}#${nombre}`, politica);
+        const ruta = `${String(Reflect.getMetadata(PATH_METADATA, metatype))}#${nombre}`;
+        rutas.set(ruta, politica);
+        if (de(RUTA_MODULO) ?? de(RUTA_EN_SOLO_LECTURA)) deModulo.add(ruta);
       }
     }
   }
@@ -104,6 +110,12 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
       'sesion/segundo-factor#activarApp',
       'sesion/segundo-factor#verificarCodigo',
     ]);
+  });
+
+  it('una ruta de módulo opcional siempre pide un permiso: sin sede no se sabe si está encendido (ADR-0011)', () => {
+    const deModulo = new Set<string>();
+    const rutas = politicas(app, deModulo);
+    expect([...deModulo].filter((ruta) => rutas.get(ruta) !== 'permiso')).toEqual([]);
   });
 
   it('una ruta que olvidó declararla responde 401, no sus datos', async () => {

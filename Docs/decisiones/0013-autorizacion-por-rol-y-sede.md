@@ -64,8 +64,9 @@ A.
   del equipo el administrador ve a la gente de sus sedes y a los dueños activos, sin el correo de estos (Ley 1581).
 - **Quien actúa se relee.** Los cambios del equipo releen al actor con la empresa bloqueada: si otro lo degradó
   mientras su petición viajaba, actúa con lo que tiene ahora.
-- **Orden de las guardas.** NestJS corre las `APP_GUARD` en el orden en que registra los módulos; `IdentidadModule`
-  va antes que `EmpresasModule` en `AppModule` y `orden-guardas.test.ts` lo comprueba.
+- **Orden de las guardas.** NestJS corre las `APP_GUARD` en el orden en que registra los módulos: `IdentidadModule`,
+  `EmpresasModule` y `SuscripcionesModule` (sesión, permiso y módulo). `orden-guardas.test.ts` mira los imports de
+  `AppModule` y `modulos.e2e.test.ts` el orden real de la app armada.
 - **Disparador del último dueño.** `exigir_dueno_activo` corre como invocador, con RLS: un proceso que actualice
   `miembros` sin `app.empresa_id` no ve filas y el cambio falla cerrado.
 
@@ -76,8 +77,9 @@ A.
   todavía vale. Se acepta.
 - Hasta #62 los administradores entran sin 2FA; conviene hacer #62 enseguida.
 - La matriz de permisos vive en un solo archivo. Cuando varias historias la toquen a la vez, se parte en un
-  catálogo por módulo con un agregador (lo propuso el arquitecto). Para #64 cada permiso tendrá su módulo y la
-  guarda negará si el módulo está apagado en la sede; para #63, `AccesosPg` filtrará las sedes inactivas.
+  catálogo por módulo con un agregador (lo propuso el arquitecto). Desde #64 cada permiso tiene su módulo
+  (`MODULO_DE_PERMISO`) y `ModulosGuard`, que corre después de esta guarda, niega si está apagado en la sede
+  (ADR-0011); para #63, `AccesosPg` filtrará las sedes inactivas.
 
 ## Invitaciones y personal sin correo (#61 parte B)
 

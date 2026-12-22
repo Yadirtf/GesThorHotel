@@ -24,4 +24,6 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   { tabla: 'roles_sede', conSede: true, pruebaPropia: 'aislamiento-roles-sede.test.ts' },
   // Lleva quién la creó (un miembro) y columnas que gesthor_app no escribe: aislamiento-invitaciones.test.ts.
   { tabla: 'invitaciones', conSede: false, pruebaPropia: 'aislamiento-invitaciones.test.ts' },
+  // Solo de inserción: sin UPDATE ni DELETE para nadie (ADR-0011).
+  { tabla: 'movimientos_derecho', conSede: true, pruebaPropia: 'aislamiento-derechos.test.ts' },
 ];
