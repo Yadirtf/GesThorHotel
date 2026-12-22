@@ -13,11 +13,9 @@ const aLa = (hora: string): string =>
 
 function fraseCancelacion({ diasCancelacionGratis: dias, horaEntrada }: Politicas): string {
   if (dias === null) return 'Puedes cancelar sin costo.';
-  const plazo =
-    dias === 0
-      ? `hasta ${aLa(horaEntrada)} del día de tu llegada`
-      : `hasta ${dias} ${dias === 1 ? 'día' : 'días'} antes de tu llegada, a ${aLa(horaEntrada)}`;
-  return `Cancelas gratis ${plazo}. Si cancelas después o no llegas, se cobra el 20 % del valor total de la reserva.`;
+  const dia = dias === 0 ? ' del día' : dias === 1 ? ' del día anterior' : `, ${dias} días antes`;
+  const llegada = dias === 1 ? 'a tu llegada' : 'de tu llegada';
+  return `Cancelas gratis hasta ${aLa(horaEntrada)}${dia} ${llegada}. Si cancelas después o no llegas, se cobra el 20\u00a0% del valor total de la reserva.`;
 }
 
 /** Lo que se le dice al huésped, una frase por tema. */

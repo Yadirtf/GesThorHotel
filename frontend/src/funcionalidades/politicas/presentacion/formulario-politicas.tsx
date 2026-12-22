@@ -86,7 +86,7 @@ export function FormularioPoliticas(propiedades: PropiedadesFormulario) {
           </section>
           <BarraAcciones fija className="pb-(--relleno-tarjeta)">
             <Boton type="submit" className="flex-1 sm:flex-none" cargando={accion.isPending}>
-              {accion.isPending ? 'Guardando…' : 'Guardar políticas'}
+              {accion.isPending ? 'Guardando…' : 'Guardar'}
             </Boton>
           </BarraAcciones>
         </form>

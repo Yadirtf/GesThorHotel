@@ -31,7 +31,7 @@ const con = (
     }),
   [LEER]: () => exito(politicas),
 });
-const guardar = () => screen.getByRole('button', { name: 'Guardar políticas' });
+const guardar = () => screen.getByRole('button', { name: 'Guardar' });
 const opcion = (grupo: string, nombre: string) =>
   within(screen.getByRole('group', { name: grupo })).getByRole('radio', { name: nombre });
 const COBRO = '¿Cobras si cancela tarde o no llega?';
@@ -53,7 +53,7 @@ describe('Políticas de la sede', () => {
     await usuario.click(opcion('¿Hasta cuándo cancela gratis?', '3 días antes'));
     await usuario.click(opcion('¿Reciben mascotas?', 'Sí'));
     expect(
-      screen.getByText(/^Cancelas gratis hasta 3 días antes de tu llegada, a las 2:00 p\. m\./),
+      screen.getByText(/^Cancelas gratis hasta las 2:00 p\. m\., 3 días antes de tu llegada\./),
     ).toBeInTheDocument();
     await usuario.click(guardar());
     expect(await screen.findByText('Guardaste las políticas')).toBeInTheDocument();
@@ -69,7 +69,7 @@ describe('Políticas de la sede', () => {
     expect(
       await screen.findByRole('region', { name: 'Así se lo dices al huésped' }),
     ).toHaveTextContent('Puedes llegar desde las 3:00 p. m.');
-    expect(screen.queryByRole('button', { name: 'Guardar políticas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument();
     expect(screen.queryByText('Revisa estas políticas')).not.toBeInTheDocument();
   });
 

@@ -57,8 +57,13 @@ describe('lo que se le dice al huésped', () => {
   it('dice hasta cuándo se cancela gratis y cuánto se cobra', () => {
     const de = (dias: 0 | 1 | 3) =>
       frasesPoliticas({ ...BASE, horaEntrada: '13:00', diasCancelacionGratis: dias })[1];
-    expect(de(0)).toMatch(/^Cancelas gratis hasta la 1:00 p\. m\. del día de tu llegada\. .*20 %/);
-    expect(de(1)).toMatch(/^Cancelas gratis hasta 1 día antes de tu llegada, a la 1:00 p\. m\./);
-    expect(de(3)).toContain('3 días antes');
+    expect(de(0)).toBe(
+      'Cancelas gratis hasta la 1:00 p. m. del día de tu llegada. ' +
+        'Si cancelas después o no llegas, se cobra el 20\u00a0% del valor total de la reserva.',
+    );
+    expect(de(1)).toMatch(
+      /^Cancelas gratis hasta la 1:00 p\. m\. del día anterior a tu llegada\. /,
+    );
+    expect(de(3)).toMatch(/^Cancelas gratis hasta la 1:00 p\. m\., 3 días antes de tu llegada\. /);
   });
 });
