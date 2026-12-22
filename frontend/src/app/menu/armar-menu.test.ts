@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+
+import type { EntradaMenu } from '@/compartido/composicion';
+import { ROLES_SEDE, type Permiso, type RolEfectivo } from '@/compartido/dominio/roles';
+import type { SedeAcceso } from '@/funcionalidades/acceso';
+
+import { crearEnrutador } from '../enrutador/enrutador';
+import { validarMenu } from '../composicion/validar-menu';
+import { armarMenu, atajosDe } from './armar-menu';
+import { entradasRegistradas } from './entradas-registradas';
+
+const RECEPCION: readonly Permiso[] = ['reservas.gestionar', 'huespedes.gestionar'];
+const ADMINISTRADOR: readonly Permiso[] = [
+  'equipo.ver',
+  'equipo.gestionar',
+  'habitaciones.gestionar',
+  'tarifas.gestionar',
+  'politicas.gestionar',
+  ...RECEPCION,
+];
+/** Los mismos permisos que da la API a cada rol (backend/src/compartido/dominio/permisos.ts). */
+const PERMISOS_DE: Readonly<Record<RolEfectivo, readonly Permiso[]>> = {
+  dueno: [...ADMINISTRADOR, 'sedes.gestionar', 'huespedes.configurar'],
+  administrador: ADMINISTRADOR,
+  recepcion: RECEPCION,
+  'ama-de-llaves': [],
+  mantenimiento: [],
+  contador: [],
+};
+
+const sede = (rol: RolEfectivo, modulos: SedeAcceso['modulos'] = []): SedeAcceso => ({
+  sedeId: 's',
+  nombre: 'Centro',
+  rol,
+  permisos: PERMISOS_DE[rol],
+  modulos,
+});
+const textos = (menu: readonly { readonly texto: string }[]) => menu.map((e) => e.texto);
+
+/** Dos módulos opcionales como los que vendrán: hoy todas las pantallas son del núcleo. */
+const LAVANDERIA: EntradaMenu = {
+  ruta: '/lavanderia',
+  texto: 'Lavandería',
+  icono: 'cama',
+  grupo: 'principal',
+  orden: 20,
+  permiso: 'huespedes.gestionar',
+  modulo: 'lavanderia',
+  atajo: { ruta: '/lavanderia/nueva', texto: 'Recibir ropa' },
+};
+const SERVICIOS: EntradaMenu = {
+  ...LAVANDERIA,
+  ruta: '/servicios',
+  texto: 'Servicios',
+  orden: 15,
+  permiso: 'equipo.gestionar',
+  modulo: 'servicios',
+  atajo: { ruta: '/servicios/nuevo', texto: 'Agregar servicio' },
+};
+const TODAS = [LAVANDERIA, ...entradasRegistradas, SERVICIOS];
+
+describe('menú según el rol', () => {
+  it.each([
+    ['dueno', ['Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo', 'Sedes']],
+    ['administrador', ['Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo']],
+    ['recepcion', ['Huéspedes', 'Políticas']],
+    ['ama-de-llaves', []],
+    ['mantenimiento', []],
+    ['contador', []],
+  ] as const)('%s', (rol, esperado) => {
+    expect(textos(armarMenu(entradasRegistradas, sede(rol)))).toEqual(esperado);
+  });
+
+  it('a Inicio van como mucho cuatro tareas', () => {
+    expect(textos(atajosDe(armarMenu(entradasRegistradas, sede('dueno'))))).toEqual([
+      'Buscar o registrar huésped',
+      'Agregar habitaciones',
+      'Cambiar precios',
+      'Invitar a alguien',
+    ]);
+    const activos = [
+      { codigo: 'servicios', estado: 'activo' },
+      { codigo: 'lavanderia', estado: 'activo' },
+    ] as const;
+    expect(atajosDe(armarMenu(TODAS, sede('dueno', activos)))).toHaveLength(4);
+  });
+});
+
+describe('menú según los módulos', () => {
+  const opcionales = (rol: RolEfectivo, modulos: SedeAcceso['modulos']) =>
+    armarMenu(TODAS, sede(rol, modulos))
+      .filter((e) => e.modulo)
+      .map((e) => [e.texto, e.soloLectura]);
+
+  it.each([
+    ['ninguno contratado', [], []],
+    ['uno activo', [{ codigo: 'servicios', estado: 'activo' }], [['Servicios', false]]],
+    [
+      'uno activo y otro apagado: cada uno en su lugar',
+      [
+        { codigo: 'lavanderia', estado: 'solo-lectura' },
+        { codigo: 'servicios', estado: 'activo' },
+      ],
+      [
+        ['Servicios', false],
+        ['Lavandería', true],
+      ],
+    ],
+    ['uno que esta versión no conoce', [{ codigo: 'spa', estado: 'activo' }], []],
+  ] as const)('%s', (_caso, modulos, esperado) => {
+    expect(opcionales('dueno', modulos)).toEqual(esperado);
+  });
+
+  it('el módulo encendido no basta: hace falta el permiso', () => {
+    const activos = ROLES_SEDE.map((rol) =>
+      opcionales(rol, [{ codigo: 'servicios', estado: 'activo' }]),
+    );
+    expect(activos).toEqual([[['Servicios', false]], [], [], [], []]);
+  });
+
+  it('un módulo en solo lectura sigue en el menú, pero no ofrece su tarea', () => {
+    const menu = armarMenu(
+      [LAVANDERIA],
+      sede('recepcion', [{ codigo: 'lavanderia', estado: 'solo-lectura' }]),
+    );
+    expect(menu).toHaveLength(1);
+    expect(atajosDe(menu)).toEqual([]);
+  });
+});
+
+describe('entradas declaradas', () => {
+  it('todas las rutas y los atajos existen en la app', () => {
+    const rutas = Object.keys(crearEnrutador().routesByPath);
+    for (const { ruta, atajo } of entradasRegistradas) {
+      expect(rutas).toContain(ruta);
+      if (atajo) expect(rutas).toContain(atajo.ruta);
+    }
+  });
+
+  it('no admite dos en la misma ruta ni en el mismo lugar', () => {
+    expect(() => validarMenu([LAVANDERIA, { ...LAVANDERIA, orden: 99 }])).toThrow(/la ruta/);
+    expect(() => validarMenu([LAVANDERIA, { ...LAVANDERIA, ruta: '/otra' }])).toThrow(
+      /el lugar 20/,
+    );
+    expect(validarMenu([LAVANDERIA, SERVICIOS])).toHaveLength(2);
+  });
+});

@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 
+import type { EntradaMenu } from './entrada-menu';
 import type {
   ContextoComposicion,
   DescriptorFuncionalidad,
@@ -11,6 +12,7 @@ export interface DefinicionFuncionalidad<D> {
   readonly nombre: string;
   readonly fabrica: (contexto: ContextoComposicion) => D;
   readonly Proveedor: ComponentType<{ readonly dependencias: D; readonly children: ReactNode }>;
+  readonly menu?: EntradaMenu;
 }
 
 /**
@@ -21,9 +23,11 @@ export function definirFuncionalidad<D>({
   nombre,
   fabrica,
   Proveedor,
+  menu,
 }: DefinicionFuncionalidad<D>): DescriptorFuncionalidad {
   return {
     nombre,
+    ...(menu ? { menu } : {}),
     componer(contexto): ProveedorFuncionalidad {
       const dependencias = fabrica(contexto);
       function ProveedorCompuesto({ children }: { readonly children: ReactNode }) {

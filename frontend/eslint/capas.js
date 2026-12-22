@@ -170,6 +170,8 @@ const politicasDependencias = [
       elemento('compartido-dominio'),
       DOMINIO_COMPARTIDO,
       elemento('compartido-infraestructura'),
+      // Los nombres de los iconos, para que cada entrada del menú use uno que existe (#68).
+      elemento('compartido-ui'),
       paquetes('react'),
     ),
   },

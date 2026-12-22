@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -30,7 +30,7 @@ describe('Buscar huéspedes', () => {
       ...conHuespedes(),
       [BUSCAR]: () => exito({ huespedes: [encontrada], hayMas: false }),
     });
-    await userEvent.click(await screen.findByRole('link', { name: 'Buscar huésped' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Buscar o registrar huésped' }));
     await buscar('1.098.764.321');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Luz Marina Pérez' }),
@@ -69,7 +69,9 @@ describe('Buscar huéspedes', () => {
     });
     const usuario = await buscar('300 123 4567');
     await usuario.click(await screen.findByRole('link', { name: /Abrir la ficha/ }));
-    await usuario.click(await screen.findByRole('link', { name: 'Huéspedes' }));
+    await usuario.click(
+      await within(screen.getByRole('main')).findByRole('link', { name: 'Huéspedes' }),
+    );
     expect(await screen.findByLabelText('Documento o celular')).toHaveValue('300 123 4567');
   });
 

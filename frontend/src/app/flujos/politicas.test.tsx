@@ -43,7 +43,7 @@ describe('Políticas de la sede', () => {
       [GUARDAR]: (cuerpo) => exito({ ...(cuerpo as object), version: 1 }),
     });
     const usuario = userEvent.setup();
-    await usuario.click(await screen.findByRole('link', { name: 'Ver políticas' }));
+    await usuario.click(await screen.findByRole('link', { name: 'Políticas' }));
     expect(await screen.findByText('Revisa estas políticas')).toBeInTheDocument();
     expect(screen.getByText('Puedes cancelar sin costo.')).toBeInTheDocument();
     expect(screen.queryByText('¿Hasta cuándo puede cancelar gratis?')).not.toBeInTheDocument();

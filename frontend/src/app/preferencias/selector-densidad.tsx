@@ -1,14 +1,13 @@
-import { BotonAlternar } from './boton-alternar';
-import { useAtributoDocumento } from './use-atributo-documento';
-
-type Densidad = 'estandar' | 'guiada';
+import { BotonAlternar, type ConTexto } from './boton-alternar';
+import { usePreferencias } from './proveedor-preferencias';
 
 /** Alterna la densidad estándar y la guiada (botones y texto más grandes). */
-export function SelectorDensidad() {
-  const [densidad, setDensidad] = useAtributoDocumento<Densidad>('densidad', () => 'estandar');
+export function SelectorDensidad(props: ConTexto) {
+  const { densidad, setDensidad } = usePreferencias();
   const guiada = densidad === 'guiada';
   return (
     <BotonAlternar
+      {...props}
       activo={guiada}
       icono="letra"
       alAlternar={() => {

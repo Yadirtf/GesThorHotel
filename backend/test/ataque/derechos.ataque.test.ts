@@ -106,7 +106,9 @@ describe('derechos: no se filtran ni se salta la guarda', () => {
           const r = await llamar(quien, 'GET', `/api/v1/${ruta}?incluir=derechos&modulos=1`);
           expect([200, 403], `${quien} ${ruta}`).toContain(r.estado);
           expect(r.texto).not.toContain(pago);
-          expect(r.texto).not.toMatch(/derecho|modulo|servicios|solo-?lectura|sin-contratar/i);
+          // Mi acceso sí tiene la lista (#68), pero vacía: ningún permiso de hoy es de un módulo opcional.
+          const resto = r.texto.replaceAll('"modulos":[]', '');
+          expect(resto).not.toMatch(/derecho|modulo|servicios|solo-?lectura|sin-contratar/i);
         }
       }
     } finally {

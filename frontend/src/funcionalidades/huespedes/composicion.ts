@@ -10,4 +10,13 @@ export const funcionalidad = definirFuncionalidad({
   nombre: 'huespedes',
   fabrica: ({ clienteHttp }) => crearCasosHuespedes(crearServicioHuespedesHttp(clienteHttp)),
   Proveedor: ProveedorHuespedes,
+  menu: {
+    ruta: '/huespedes',
+    texto: 'Huéspedes',
+    icono: 'usuario',
+    grupo: 'principal',
+    orden: 10,
+    permiso: 'huespedes.gestionar',
+    atajo: { ruta: '/huespedes', texto: 'Buscar o registrar huésped' },
+  },
 });

@@ -945,6 +945,11 @@ export interface components {
                 /** @enum {string} */
                 rol: "administrador" | "recepcion" | "ama-de-llaves" | "mantenimiento" | "contador" | "dueno";
                 permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "sedes.gestionar" | "habitaciones.gestionar" | "tarifas.gestionar" | "reservas.gestionar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar")[];
+                modulos: {
+                    codigo: string;
+                    /** @enum {string} */
+                    estado: "activo" | "solo-lectura";
+                }[];
             }[];
         };
         Sedes: {
@@ -2896,7 +2901,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Sedes, roles y permisos */
+            /** @description Sedes, roles, permisos y módulos */
             200: {
                 headers: {
                     [name: string]: unknown;

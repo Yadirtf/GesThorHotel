@@ -4,4 +4,3 @@ export type { Sede } from './dominio/sede';
 export { PaginaNuevaSede } from './presentacion/pagina-nueva-sede';
 export { PaginaSede } from './presentacion/pagina-sede';
 export { PaginaSedes } from './presentacion/pagina-sedes';
-export { TarjetaSedesInicio } from './presentacion/tarjeta-sedes-inicio';

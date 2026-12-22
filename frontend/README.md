@@ -33,6 +33,7 @@ src/
   main.tsx              solo monta <App/>
   app/
     composicion/        descubre las funcionalidades (import.meta.glob) y anida sus proveedores
+    menu/               arma el menú y los atajos con lo que declara cada composicion.ts (#68)
     rutas/              una ruta por archivo (TanStack Router por archivos); __root.tsx es la disposición
     enrutador/          enrutador y arbol-rutas.gen.ts (generado: no se edita ni se revisa con lint)
     dependencias.ts     lee el entorno, crea el cliente HTTP y compone las funcionalidades
@@ -81,7 +82,8 @@ Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-imp
   React, TanStack Query y el `index.ts` de otras funcionalidades. Nunca `infraestructura`:
   recibe los casos de uso inyectados desde `app/` por contexto React.
 - Entre funcionalidades solo se usa el `index.ts`, nunca archivos internos.
-- `compartido/composicion`: solo dominio e infraestructura compartidos y React; nunca una funcionalidad.
+- `compartido/composicion`: solo dominio, infraestructura y nombres de iconos compartidos, y React; nunca una
+  funcionalidad.
 - `app/` es la única capa que conoce todo; entra a cada funcionalidad por su `index.ts` o su `composicion.ts`.
 - Archivos de máximo 200 líneas y funciones de máximo 60. Dinero nunca con `number`.
 - Todo archivo de `src` debe pertenecer a una capa conocida.
@@ -98,7 +100,8 @@ Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-imp
    prueba con `fetch` simulado (válida, inválida, error de red y tiempo agotado).
 5. Presentación: contexto `Proveedor<Nombre>` + hook de TanStack Query + componentes.
 6. Expón en `index.ts` solo tipos y componentes públicos.
-7. En `composicion.ts` exporta `funcionalidad = definirFuncionalidad({ nombre, fabrica, Proveedor })`:
+7. En `composicion.ts` exporta `funcionalidad = definirFuncionalidad({ nombre, fabrica, Proveedor, menu })`
+   (`menu` solo si tiene una pantalla en el menú):
    `nombre` es el de la carpeta, `fabrica` recibe `{ clienteHttp }` y construye los casos de uso,
    y `Proveedor` los recibe en `dependencias`. `app/` la descubre sola: no se edita nada en `app/`.
 8. Si tiene página, crea un archivo en `app/rutas/` (por ejemplo `reservas.tsx` para `/reservas`,

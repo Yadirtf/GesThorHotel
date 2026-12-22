@@ -184,6 +184,17 @@ A y II.
   de los cuatro cambios (`habitaciones.creadas`, `eliminada`, `desactivada` y `reactivada`): #90 decide si cobra el
   máximo del ciclo a partir de ellos.
 
+### Precisiones de #68
+
+- **Qué ve la app.** `GET /api/v1/mi-acceso` dice, por sede, los módulos opcionales `activo` o `solo-lectura`, y solo los
+  de los permisos de quien pregunta: qué más contrató el hotel no es asunto de un empleado. Lo que falta no está
+  contratado. Hoy todos los permisos son del núcleo, así que la lista sale vacía y no se consulta la base.
+- **Consecuencia.** Para que un módulo opcional tenga entrada en el menú, necesita al menos un permiso propio en
+  `MODULO_DE_PERMISO`; con `@RequiereModulo` solo no basta.
+- **Sentido de la dependencia.** `empresas` usa `ConsultarDerechos` por el `index` de `suscripciones`, detrás de su
+  puerto `ModulosDeSede`. `suscripciones` ya no puede importar `empresas`: sería un ciclo.
+- Si la lectura de los derechos falla, mi acceso falla. No se inventa un menú sin los módulos que el hotel paga.
+
 ## Consecuencias
 
 - Un cambio de precio es un PR revisado, con una versión nueva del catálogo y pruebas de planes de ejemplo.

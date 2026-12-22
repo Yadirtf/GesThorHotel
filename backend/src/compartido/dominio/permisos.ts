@@ -75,6 +75,13 @@ export function permisosDe(rol: RolEfectivo): readonly Permiso[] {
   return rol === 'dueno' ? PERMISOS : MATRIZ[rol];
 }
 
+/** Los módulos opcionales a los que dan paso esos permisos, sin repetir. */
+export const modulosOpcionalesDe = (
+  permisos: readonly Permiso[],
+  moduloDe: Readonly<Record<Permiso, CodigoModulo>> = MODULO_DE_PERMISO,
+): readonly CodigoModulo[] =>
+  [...new Set(permisos.map((permiso) => moduloDe[permiso]))].filter((m) => m !== CODIGO_NUCLEO);
+
 export const tienePermiso = (rol: RolEfectivo, permiso: Permiso): boolean =>
   permisosDe(rol).includes(permiso);
 

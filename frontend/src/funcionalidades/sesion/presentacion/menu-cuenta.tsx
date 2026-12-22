@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
+import { cn } from '@/compartido/ui/cn';
 
 import type { Perfil } from '../dominio/sesion';
 import { useSesion } from './contexto-sesion';
@@ -13,6 +14,8 @@ export interface PropiedadesMenuCuenta {
   readonly alSalir?: () => void;
   /** Enlace a Tu cuenta con el nombre de la persona (#176); lo pone la ruta. */
   readonly enlaceCuenta?: (perfil: Perfil) => ReactNode;
+  /** En la hoja del celular ocupa todo el ancho: la cuenta a un lado y Salir al otro. */
+  readonly enHoja?: boolean;
 }
 
 /**
@@ -20,7 +23,12 @@ export interface PropiedadesMenuCuenta {
  * deja el hueco reservado para que el encabezado no salte. Si no se pudo cerrar la sesión en el servidor lo
  * dice: en un equipo compartido, creer que se salió sin haberlo hecho deja la cuenta abierta al siguiente.
  */
-export function MenuCuenta({ enlaceEntrar, alSalir, enlaceCuenta }: PropiedadesMenuCuenta) {
+export function MenuCuenta({
+  enlaceEntrar,
+  alSalir,
+  enlaceCuenta,
+  enHoja = false,
+}: PropiedadesMenuCuenta) {
   const { sesion, salir } = useSesion();
   const [saliendo, setSaliendo] = useState(false);
   const [fallo, setFallo] = useState(false);
@@ -41,8 +49,13 @@ export function MenuCuenta({ enlaceEntrar, alSalir, enlaceCuenta }: PropiedadesM
   };
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex items-center gap-3 [&>button]:shrink-0">
+    <div className={cn('flex flex-col gap-2', !enHoja && 'items-end')}>
+      <div
+        className={cn(
+          'flex items-center gap-3 [&>button]:shrink-0',
+          enHoja && 'min-w-0 justify-between',
+        )}
+      >
         {enlaceCuenta ? (
           enlaceCuenta(sesion.perfil)
         ) : (

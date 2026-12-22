@@ -6,4 +6,3 @@ export { PaginaNuevaTemporada } from './presentacion/pagina-nueva-temporada';
 export { PaginaPrecios } from './presentacion/pagina-precios';
 export { PaginaTarifas } from './presentacion/pagina-tarifas';
 export { PaginaTemporada } from './presentacion/pagina-temporada';
-export { TarjetaTarifasInicio } from './presentacion/tarjeta-tarifas-inicio';

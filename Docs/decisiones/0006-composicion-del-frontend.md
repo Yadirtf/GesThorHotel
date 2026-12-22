@@ -53,3 +53,19 @@ B y R1.
 aplicación y la infraestructura no puede importar `ui/`. Si aparecen más puertos compartidos, se crea
 `compartido/aplicacion/puertos` con su regla y fixture y se mueven allí.
 
+
+## Precisión (#68): el menú se declara en el descriptor
+
+- Cada funcionalidad con pantalla propia declara `menu` en su `composicion.ts` (`EntradaMenu`: ruta, texto, icono,
+  grupo, orden, permiso, módulo opcional y atajo para Inicio). `app/menu/` junta las entradas, rechaza rutas y lugares
+  repetidos y arma con ellas la barra lateral, la hoja del celular y los atajos de Inicio. Una funcionalidad nueva
+  aparece sin editar `app/`; lo único que `app/` pone es Inicio.
+- `armarMenu` es una función pura de las entradas y la sede activa: primero el permiso, después el módulo. Lo que no se
+  contrató no aparece; lo que está en solo lectura sigue en su lugar, marcado y sin atajo.
+- `PantallaTrabajo` busca la entrada a la que pertenece la ruta y exige su módulo, así una pantalla no puede olvidarlo.
+  Las pantallas que solo crean o cambian pasan `escribe`.
+- `compartido/composicion` puede usar los nombres de los iconos de `compartido/ui`: una entrada con un icono que no
+  existe no compila.
+- Ocultar es comodidad, no seguridad: la API exige permiso y módulo en cada petición. Cuando exista la primera pantalla
+  de un módulo opcional, ante un `403 modulo.no_contratado` o `modulo.solo_lectura` llama a `useRefrescarAcceso()`,
+  para que el menú se ponga al día sin recargar.

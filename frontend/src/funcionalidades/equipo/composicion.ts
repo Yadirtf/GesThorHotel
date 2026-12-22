@@ -10,4 +10,13 @@ export const funcionalidad = definirFuncionalidad({
   nombre: 'equipo',
   fabrica: ({ clienteHttp }) => crearCasosEquipo(crearServicioEquipoHttp(clienteHttp)),
   Proveedor: ProveedorEquipo,
+  menu: {
+    ruta: '/equipo',
+    texto: 'Equipo',
+    icono: 'equipo',
+    grupo: 'administracion',
+    orden: 10,
+    permiso: 'equipo.gestionar',
+    atajo: { ruta: '/equipo/invitar', texto: 'Invitar a alguien' },
+  },
 });

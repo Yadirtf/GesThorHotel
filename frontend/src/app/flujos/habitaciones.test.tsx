@@ -21,7 +21,7 @@ describe('Habitaciones de la sede', () => {
   it('se llega desde Inicio y se ven por piso, con las inactivas señaladas', async () => {
     renderizarApp('/', API);
     // La primera pantalla del archivo carga toda la app: en una máquina ocupada tarda más de un segundo.
-    const enlace = await screen.findByRole('link', { name: 'Ver habitaciones' }, { timeout: 5000 });
+    const enlace = await screen.findByRole('link', { name: 'Habitaciones' }, { timeout: 5000 });
     await userEvent.setup().click(enlace);
     const piso = await screen.findByRole('list', { name: 'Habitaciones: Piso 1' });
     expect(within(piso).getByRole('button', { name: /102.*Inactiva/ })).toBeInTheDocument();

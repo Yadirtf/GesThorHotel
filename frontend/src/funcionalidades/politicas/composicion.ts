@@ -10,4 +10,12 @@ export const funcionalidad = definirFuncionalidad({
   nombre: 'politicas',
   fabrica: ({ clienteHttp }) => crearCasosPoliticas(crearServicioPoliticasHttp(clienteHttp)),
   Proveedor: ProveedorPoliticas,
+  menu: {
+    ruta: '/politicas',
+    texto: 'Políticas',
+    icono: 'recibo',
+    grupo: 'sede',
+    orden: 30,
+    permiso: 'reservas.gestionar',
+  },
 });

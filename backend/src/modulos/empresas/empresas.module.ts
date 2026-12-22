@@ -24,6 +24,7 @@ import {
   IdentidadModule,
   PrepararCuenta,
 } from '../identidad';
+import { ConsultarDerechos, SuscripcionesModule } from '../suscripciones';
 import { CambiarEquipo } from './aplicacion/cambiar-equipo';
 import { ConsultarEquipo } from './aplicacion/consultar-equipo';
 import { ConsultarMiAcceso } from './aplicacion/consultar-mi-acceso';
@@ -32,6 +33,7 @@ import {
   REPOSITORIO_INVITACIONES,
   type RepositorioInvitaciones,
 } from './aplicacion/puertos/invitaciones';
+import { MODULOS_DE_SEDE, type ModulosDeSede } from './aplicacion/puertos/modulos-de-sede';
 import { REPOSITORIO_ACCESOS, type RepositorioAccesos } from './aplicacion/puertos/accesos';
 import { REPOSITORIO_EQUIPO, type RepositorioEquipo } from './aplicacion/puertos/equipo';
 import { PurgarInvitaciones } from './aplicacion/purgar-invitaciones';
@@ -65,7 +67,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
  * antes en AppModule y una prueba lo comprueba).
  */
 @Module({
-  imports: [IdentidadModule],
+  imports: [IdentidadModule, SuscripcionesModule],
   controllers: [
     RegistroController,
     EquipoController,
@@ -106,9 +108,11 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     },
     {
       provide: ConsultarMiAcceso,
-      inject: [REPOSITORIO_ACCESOS],
-      useFactory: (accesos: RepositorioAccesos) => new ConsultarMiAcceso(accesos),
+      inject: [REPOSITORIO_ACCESOS, MODULOS_DE_SEDE],
+      useFactory: (accesos: RepositorioAccesos, modulos: ModulosDeSede) =>
+        new ConsultarMiAcceso(accesos, modulos),
     },
+    { provide: MODULOS_DE_SEDE, useExisting: ConsultarDerechos },
     {
       provide: ConsultarEquipo,
       inject: [REPOSITORIO_EQUIPO, DIRECTORIO_CUENTAS],

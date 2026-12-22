@@ -39,7 +39,7 @@ describe('Tarifas', () => {
       },
     });
     const usuario = userEvent.setup();
-    await usuario.click(await screen.findByRole('link', { name: 'Ver tarifas' }));
+    await usuario.click(await screen.findByRole('link', { name: 'Tarifas' }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Pon tus precios en Centro' }),
     ).toBeInTheDocument();
@@ -108,7 +108,7 @@ describe('Tarifas', () => {
     });
     const usuario = userEvent.setup();
     await usuario.type(await campo('Familiar'), '0');
-    await usuario.click(screen.getByRole('link', { name: 'Tarifas' }));
+    await usuario.click(within(screen.getByRole('main')).getByRole('link', { name: 'Tarifas' }));
     expect(confirmar).toHaveBeenCalledOnce();
     expect(await campo('Familiar')).toHaveValue('2.100.000');
     await usuario.click(guardar());

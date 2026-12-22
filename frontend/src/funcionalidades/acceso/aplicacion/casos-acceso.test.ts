@@ -10,8 +10,8 @@ const ACCESO: MiAcceso = {
   miembroId: 'm',
   esDueno: false,
   sedes: [
-    { sedeId: 'a', nombre: 'A', rol: 'administrador', permisos: [] },
-    { sedeId: 'b', nombre: 'B', rol: 'recepcion', permisos: [] },
+    { sedeId: 'a', nombre: 'A', rol: 'administrador', permisos: [], modulos: [] },
+    { sedeId: 'b', nombre: 'B', rol: 'recepcion', permisos: [], modulos: [] },
   ],
 };
 

@@ -4,6 +4,7 @@ import type { RetoHumano } from '../dominio/reto-humano';
 import type { ClienteHttp } from '../infraestructura/http/cliente-http';
 import type { AlmacenSedeActiva } from '../infraestructura/http/sede-activa';
 import type { AlmacenTokenAcceso } from '../infraestructura/http/token-acceso';
+import type { EntradaMenu } from './entrada-menu';
 
 /**
  * Lo que app/ entrega a cada funcionalidad para construir sus adaptadores.
@@ -34,4 +35,6 @@ export interface DescriptorFuncionalidad {
   readonly nombre: string;
   /** Construye adaptadores y casos de uso una sola vez y devuelve el proveedor que los inyecta. */
   readonly componer: (contexto: ContextoComposicion) => ProveedorFuncionalidad;
+  /** Su lugar en el menú; sin ella no aparece (sesión, registro). */
+  readonly menu?: EntradaMenu;
 }

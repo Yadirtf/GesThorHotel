@@ -6,6 +6,21 @@ export interface SedeAcceso {
   readonly nombre: string;
   readonly rol: RolEfectivo;
   readonly permisos: readonly Permiso[];
+  /** Los módulos opcionales que la sede tiene o tuvo y que su rol usa. El que falta no está contratado. */
+  readonly modulos: readonly ModuloSede[];
+}
+
+export type EstadoModulo = 'activo' | 'solo-lectura' | 'sin-contratar';
+
+export interface ModuloSede {
+  readonly codigo: string;
+  readonly estado: Exclude<EstadoModulo, 'sin-contratar'>;
+}
+
+/** Sin código de módulo es del núcleo, que va siempre. */
+export function estadoModulo(sede: SedeAcceso, codigo: string | undefined): EstadoModulo {
+  if (codigo === undefined) return 'activo';
+  return sede.modulos.find((m) => m.codigo === codigo)?.estado ?? 'sin-contratar';
 }
 
 /** Lo que la API dice de quien tiene la sesión (GET /mi-acceso). */
