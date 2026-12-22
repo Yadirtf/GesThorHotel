@@ -88,6 +88,9 @@ function arrancarApi(puerto: number, registro: string, urls: Record<string, stri
       PROXY_DELANTE: 'ninguno',
       REGISTRO_ABIERTO: 'no',
       CLAVE_SESION: randomBytes(32).toString('hex'),
+      // Con el registro de huéspedes abierto (#72): en producción lo abre la persona.
+      CLAVE_DATOS_HUESPEDES: randomBytes(32).toString('hex'),
+      HUESPEDES_ABIERTO: 'si',
       SECRETO_BORDE: randomBytes(32).toString('hex'),
       // Activa el tope por correo (#153). Nunca se llama a Cloudflare: ningún ataque resuelve el reto.
       TURNSTILE_SECRETO: `ataque-${randomBytes(16).toString('hex')}`,

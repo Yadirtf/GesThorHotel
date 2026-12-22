@@ -33,6 +33,8 @@ const configuracion: Configuracion = {
   registroAbierto: false,
   llavesSesion: [],
   llavesCifradoIdentidad: ['ab'.repeat(32)],
+  llavesDatosHuespedes: ['cd'.repeat(32)],
+  huespedesAbiertos: true,
 };
 
 type Servidor = Parameters<typeof request>[0];

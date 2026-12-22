@@ -1,0 +1,86 @@
+import { Logger, Module } from '@nestjs/common';
+import { RELOJ, type Reloj } from '../../compartido/aplicacion/puertos/reloj';
+import {
+  EJECUTOR_EMPRESA,
+  type EjecutorEmpresa,
+} from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import {
+  CONFIGURACION,
+  type Configuracion,
+} from '../../compartido/infraestructura/configuracion/configuracion';
+import { DATOS_LEGALES_EMPRESA, type DatosLegalesEmpresa, EmpresasModule } from '../empresas';
+import { BuscarHuespedes } from './aplicacion/buscar-huespedes';
+import { CambiarAutorizacion } from './aplicacion/cambiar-autorizacion';
+import { EditarHuesped } from './aplicacion/editar-huesped';
+import { GestionarContacto } from './aplicacion/gestionar-contacto';
+import { REPOSITORIO_HUESPEDES, type RepositorioHuespedes } from './aplicacion/puertos/huespedes';
+import {
+  PROTECTOR_DOCUMENTOS,
+  type ProtectorDocumentos,
+} from './aplicacion/puertos/protector-documentos';
+import { RegistrarHuesped } from './aplicacion/registrar-huesped';
+import { RevelarDocumento } from './aplicacion/revelar-documento';
+import { ProtectorDocumentosNode } from './infraestructura/protector-documentos-node';
+import { RepositorioHuespedesPg } from './infraestructura/repositorio-huespedes-pg';
+import { DatosPersonalesController } from './presentacion/datos-personales.controller';
+import { HuespedesController } from './presentacion/huespedes.controller';
+
+const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
+
+/** Composición de los huéspedes de la empresa (#72, ADR-0015): perfil, documento cifrado y autorización de datos. */
+@Module({
+  imports: [EmpresasModule],
+  controllers: [HuespedesController, DatosPersonalesController],
+  providers: [
+    {
+      provide: REPOSITORIO_HUESPEDES,
+      inject: [EJECUTOR_EMPRESA],
+      useFactory: (ejecutor: EjecutorEmpresa | null): RepositorioHuespedes =>
+        ejecutor
+          ? new RepositorioHuespedesPg(ejecutor)
+          : { responsable: sinBase, leer: sinBase, buscar: sinBase, cambiar: sinBase },
+    },
+    {
+      provide: PROTECTOR_DOCUMENTOS,
+      inject: [CONFIGURACION],
+      useFactory: ({ llavesDatosHuespedes }: Configuracion): ProtectorDocumentos | null => {
+        if (llavesDatosHuespedes.length > 0)
+          return new ProtectorDocumentosNode(llavesDatosHuespedes);
+        new Logger('Huespedes').error(
+          'Falta CLAVE_DATOS_HUESPEDES: no se guardan ni se buscan documentos (503) hasta configurarla',
+        );
+        return null;
+      },
+    },
+    {
+      provide: GestionarContacto,
+      inject: [REPOSITORIO_HUESPEDES, DATOS_LEGALES_EMPRESA, RELOJ, CONFIGURACION],
+      useFactory: (
+        huespedes: RepositorioHuespedes,
+        empresa: DatosLegalesEmpresa,
+        reloj: Reloj,
+        { huespedesAbiertos }: Configuracion,
+      ) => new GestionarContacto(huespedes, (c) => empresa.leer(c), reloj, huespedesAbiertos),
+    },
+    ...[RegistrarHuesped, CambiarAutorizacion].map((Caso) => ({
+      provide: Caso,
+      inject: [REPOSITORIO_HUESPEDES, PROTECTOR_DOCUMENTOS, RELOJ, CONFIGURACION],
+      useFactory: (
+        huespedes: RepositorioHuespedes,
+        protector: ProtectorDocumentos | null,
+        reloj: Reloj,
+        { huespedesAbiertos }: Configuracion,
+      ) => new Caso(huespedes, protector, reloj, huespedesAbiertos),
+    })),
+    ...[BuscarHuespedes, EditarHuesped, RevelarDocumento].map((Caso) => ({
+      provide: Caso,
+      inject: [REPOSITORIO_HUESPEDES, PROTECTOR_DOCUMENTOS, RELOJ],
+      useFactory: (
+        huespedes: RepositorioHuespedes,
+        protector: ProtectorDocumentos | null,
+        reloj: Reloj,
+      ) => new Caso(huespedes, protector, reloj),
+    })),
+  ],
+})
+export class HuespedesModule {}

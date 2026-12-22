@@ -121,6 +121,25 @@ vez de crear otra. Rotarla: copia el valor a `CLAVE_CIFRADO_IDENTIDAD_ANTERIOR` 
 (`openssl rand -hex 32`); la anterior debe quedarse (ADR-0012). Sin la llave, la API arranca, lo registra como
 error y quien debe dar el código recibe 503.
 
+## 5d-ter. Llave de los documentos de huéspedes y apertura (#72)
+
+El flujo Despliegue también crea en Render `CLAVE_DATOS_HUESPEDES` (64 hex) si no existe. Cifra los números de
+documento de los huéspedes. **Nunca se reemplaza**: si se pierde, los documentos guardados quedan ilegibles y no se
+encuentran al buscarlos. Copia su valor a tu gestor de contraseñas apenas exista.
+
+Rotarla, en dos despliegues (ADR-0015), para que ninguna instancia desconozca la llave de la otra y registre dos veces
+la misma cédula:
+
+1. Pon la llave **nueva** en `CLAVE_DATOS_HUESPEDES_ANTERIOR`, corre Despliegue y espera a que termine.
+2. Intercambia los dos valores: la nueva queda en `CLAVE_DATOS_HUESPEDES` y la vieja en `_ANTERIOR`. Corre Despliegue.
+
+La vieja **nunca se borra**: los documentos ya guardados la siguen usando. No rotes una segunda vez hasta que exista la
+tarea que vuelve a cifrar lo guardado: solo caben dos llaves y los primeros documentos quedarían ilegibles.
+
+Registrar huéspedes está cerrado en producción hasta aprobar el texto de la autorización de datos (Ley 1581). Para
+abrirlo pon `HUESPEDES_ABIERTO=si` en Render. Después, el dueño de cada hotel escribe su contacto para datos
+personales en la app.
+
 La cookie de sesión es `SameSite=Strict`: solo viaja si la app y la API comparten dominio. Hasta tener el
 dominio propio (sección 6), iniciar sesión en producción no funciona.
 

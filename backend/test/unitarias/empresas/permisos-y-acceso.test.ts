@@ -84,8 +84,9 @@ describe('resolver el acceso de una petición', () => {
         'habitaciones.gestionar',
         'tarifas.gestionar',
         'reservas.gestionar',
+        'huespedes.gestionar',
       ],
-      ['reservas.gestionar'],
+      ['reservas.gestionar', 'huespedes.gestionar'],
     ]);
     const nada = await new ConsultarMiAcceso({ leer: () => Promise.resolve(null) }).ejecutar(QUIEN);
     expect(mio.miembroId).toBe('m');

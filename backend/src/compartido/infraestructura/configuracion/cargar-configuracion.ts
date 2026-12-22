@@ -15,6 +15,15 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     throw new Error(`Configuración inválida. ${problemas}`);
   }
   const entorno = resultado.data;
+  const enProduccion = entorno.NODE_ENV === 'production';
+  /** Vigente primero. Sin vigente en producción, ninguna: la anterior sirve para leer, no para seguir escribiendo. */
+  const llaves = (
+    vigente = enProduccion ? undefined : randomBytes(32).toString('hex'),
+    anterior?: string,
+  ): readonly string[] => (vigente ? [vigente, ...(anterior ? [anterior] : [])] : []);
+  /** Lo que en producción se abre a propósito está cerrado si nadie lo dice. */
+  const abierto = (valor: 'si' | 'no' | undefined): boolean =>
+    (valor ?? (enProduccion ? 'no' : 'si')) === 'si';
   return {
     entorno: entorno.NODE_ENV,
     puerto: entorno.PORT,
@@ -23,27 +32,24 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     urlBaseDatos: entorno.DATABASE_URL,
     urlBaseDatosDespachador: entorno.DATABASE_URL_DESPACHADOR,
     urlBaseDatosSesion:
-      entorno.DATABASE_URL_SESION ??
-      (entorno.NODE_ENV === 'production' ? undefined : entorno.DATABASE_URL),
+      entorno.DATABASE_URL_SESION ?? (enProduccion ? undefined : entorno.DATABASE_URL),
     urlRedis: entorno.REDIS_URL,
     version: entorno.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'local',
-    proxyDelante:
-      entorno.PROXY_DELANTE ?? (entorno.NODE_ENV === 'production' ? 'render' : 'ninguno'),
+    proxyDelante: entorno.PROXY_DELANTE ?? (enProduccion ? 'render' : 'ninguno'),
     secretosBorde: [entorno.SECRETO_BORDE, entorno.SECRETO_BORDE_ANTERIOR].filter(
       (secreto): secreto is string => secreto !== undefined,
     ),
-    llavesSesion: [
-      entorno.CLAVE_SESION ??
-        (entorno.NODE_ENV === 'production' ? undefined : randomBytes(32).toString('hex')),
-      entorno.CLAVE_SESION_ANTERIOR,
-    ].filter((llave): llave is string => llave !== undefined),
-    llavesCifradoIdentidad: [
-      entorno.CLAVE_CIFRADO_IDENTIDAD ??
-        (entorno.NODE_ENV === 'production' ? undefined : randomBytes(32).toString('hex')),
+    llavesSesion: llaves(entorno.CLAVE_SESION, entorno.CLAVE_SESION_ANTERIOR),
+    llavesCifradoIdentidad: llaves(
+      entorno.CLAVE_CIFRADO_IDENTIDAD,
       entorno.CLAVE_CIFRADO_IDENTIDAD_ANTERIOR,
-    ].filter((llave): llave is string => llave !== undefined),
-    registroAbierto:
-      (entorno.REGISTRO_ABIERTO ?? (entorno.NODE_ENV === 'production' ? 'no' : 'si')) === 'si',
+    ),
+    llavesDatosHuespedes: llaves(
+      entorno.CLAVE_DATOS_HUESPEDES,
+      entorno.CLAVE_DATOS_HUESPEDES_ANTERIOR,
+    ),
+    huespedesAbiertos: abierto(entorno.HUESPEDES_ABIERTO),
+    registroAbierto: abierto(entorno.REGISTRO_ABIERTO),
     secretoTurnstile: entorno.TURNSTILE_SECRETO,
     dsnSentry: entorno.SENTRY_DSN,
   };

@@ -7,7 +7,9 @@
 #   - CLAVE_CIFRADO_IDENTIDAD (#62): cifra los secretos de la verificación en dos pasos. Va con SOLO_SI_FALTA=si:
 #     reemplazarla dejaría ilegibles todos los secretos y fuera a dueños y administradores, así que con un valor
 #     de formato raro el paso falla y no toca nada.
-# Ante cualquier falla avisa y deja Render como estaba: sin el secreto, la API rechaza lo que dependa de él.
+#   - CLAVE_DATOS_HUESPEDES (#72, ADR-0015): cifra los documentos de los huéspedes. También con SOLO_SI_FALTA=si.
+# Ante cualquier falla avisa y deja Render como estaba: sin el secreto, la API rechaza lo que dependa de él. Con
+# SOLO_SI_FALTA=si la falla detiene el despliegue: la versión nueva no debe salir sin su llave.
 # Entradas: RENDER_API_KEY, SERVICIO, VARIABLE (por defecto SECRETO_BORDE) y FORMATO (regex extendida de
 # un valor aceptable; por defecto, 32 caracteres o más) y SOLO_SI_FALTA (si: nunca reemplaza un valor que ya
 # existe).
@@ -36,5 +38,9 @@ echo "::add-mask::$nuevo"
 jq -n --arg valor "$nuevo" '{value: $valor}' |
   render_api -X PUT -H 'Content-Type: application/json' --data @- \
     "$RENDER_API/services/$SERVICIO/env-vars/$VARIABLE" >/dev/null ||
-  { echo "::warning::No se pudo crear $VARIABLE en Render."; exit 0; }
+  {
+    [ "${SOLO_SI_FALTA:-no}" = si ] && { echo "::error::No se pudo crear $VARIABLE en Render."; exit 1; }
+    echo "::warning::No se pudo crear $VARIABLE en Render."
+    exit 0
+  }
 echo "$VARIABLE creado en Render; el despliegue siguiente lo toma."

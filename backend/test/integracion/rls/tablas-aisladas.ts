@@ -1,8 +1,16 @@
-import { randomUUID } from 'node:crypto';
-import { nocheAlAzar, sembrarHabitacion, sembrarTemporada, sembrarTipo } from './semillas';
+import { randomInt, randomUUID } from 'node:crypto';
+import {
+  nocheAlAzar,
+  sembrarHabitacion,
+  sembrarHuesped,
+  sembrarResponsable,
+  sembrarTemporada,
+  sembrarTipo,
+} from './semillas';
 import type { TablaAislada } from './probar-aislamiento';
 
 const corto = () => randomUUID().slice(0, 8).toUpperCase();
+const numeroAlAzar = () => randomInt(1000, 2_000_000_000);
 
 /**
  * Registro de tablas de negocio. Cada tabla nueva se agrega aquí: aislamiento.test.ts le corre
@@ -102,6 +110,47 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
       salida: '2027-01-12',
     }),
     columnaEditable: 'salida',
+    sinCambiar: true,
+    sinBorrar: true,
+  },
+  // Huéspedes de la empresa y su autorización de datos (#72). Nada se borra; una decisión tampoco se cambia.
+  {
+    tabla: 'responsables_datos',
+    conSede: false,
+    columnas: () =>
+      Promise.resolve({
+        numero: numeroAlAzar(),
+        razon_social: 'Hotel de prueba',
+        nit: '900000001',
+        correo: 'datos@hotel.test',
+        telefono: '+573001112233',
+      }),
+    columnaId: 'numero',
+    columnaEditable: 'correo',
+    sinCambiar: true,
+    sinBorrar: true,
+  },
+  {
+    tabla: 'huespedes',
+    conSede: false,
+    columnas: () =>
+      Promise.resolve({ id: randomUUID(), nombres: 'Ana', telefono: '+573001234567' }),
+    columnaEditable: 'nombres',
+    sinBorrar: true,
+  },
+  {
+    tabla: 'autorizaciones_huesped',
+    conSede: false,
+    columnas: async (empresaId) => ({
+      huesped_id: await sembrarHuesped(empresaId),
+      numero: 1,
+      decision: 'otorgada',
+      version_texto: '2026-12-22',
+      responsable: await sembrarResponsable(empresaId, numeroAlAzar()),
+      canal: 'presencial',
+    }),
+    columnaId: 'huesped_id',
+    columnaEditable: 'decision',
     sinCambiar: true,
     sinBorrar: true,
   },

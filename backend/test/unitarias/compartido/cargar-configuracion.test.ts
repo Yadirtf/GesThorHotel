@@ -154,4 +154,35 @@ describe('cargarConfiguracion', () => {
     expect(mensaje).toMatch(/TURNSTILE_SECRETO/);
     expect(mensaje).not.toContain('inyectada');
   });
+
+  it('en producción, sin variables, los huéspedes quedan cerrados y sin llave (#72)', () => {
+    const produccion = {
+      NODE_ENV: 'production',
+      DATABASE_URL: URL_BD,
+      ORIGENES_CORS: 'https://app.x.co',
+      TURNSTILE_SECRETO: '0x4AAAAAAAprueba_de_turnstile',
+    };
+    expect(cargarConfiguracion(produccion)).toMatchObject({
+      huespedesAbiertos: false,
+      llavesDatosHuespedes: [],
+    });
+    const [vigente, anterior] = ['ab'.repeat(32), 'cd'.repeat(32)];
+    expect(
+      cargarConfiguracion({
+        ...produccion,
+        HUESPEDES_ABIERTO: 'si',
+        CLAVE_DATOS_HUESPEDES: vigente,
+        CLAVE_DATOS_HUESPEDES_ANTERIOR: anterior,
+      }),
+    ).toMatchObject({ huespedesAbiertos: true, llavesDatosHuespedes: [vigente, anterior] });
+    // Si se borra la vigente, la anterior no la reemplaza: mejor un 503 que seguir guardando con ella.
+    const sinVigente = { ...produccion, CLAVE_DATOS_HUESPEDES_ANTERIOR: anterior };
+    expect(cargarConfiguracion(sinVigente).llavesDatosHuespedes).toEqual([]);
+    const local = cargarConfiguracion({});
+    expect(local.huespedesAbiertos).toBe(true);
+    expect(local.llavesDatosHuespedes).toHaveLength(1);
+    expect(() => cargarConfiguracion({ CLAVE_DATOS_HUESPEDES: 'corta' })).toThrow(
+      /CLAVE_DATOS_HUESPEDES/,
+    );
+  });
 });

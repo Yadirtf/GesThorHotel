@@ -20,8 +20,8 @@ export type RolSede = (typeof ROLES_SEDE)[number];
 export type RolEfectivo = RolSede | 'dueno';
 
 /**
- * `equipo.restablecer_verificacion` (#176) y `sedes.gestionar` (#63) no están en ninguna fila de la matriz:
- * solo el dueño los tiene.
+ * `equipo.restablecer_verificacion` (#176), `sedes.gestionar` (#63) y `huespedes.configurar` (#72) no están en
+ * ninguna fila de la matriz: solo el dueño los tiene.
  */
 export const PERMISOS = [
   'equipo.ver',
@@ -31,6 +31,8 @@ export const PERMISOS = [
   'habitaciones.gestionar',
   'tarifas.gestionar',
   'reservas.gestionar',
+  'huespedes.gestionar',
+  'huespedes.configurar',
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];
@@ -47,6 +49,8 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'habitaciones.gestionar': CODIGO_NUCLEO,
   'tarifas.gestionar': CODIGO_NUCLEO,
   'reservas.gestionar': CODIGO_NUCLEO,
+  'huespedes.gestionar': CODIGO_NUCLEO,
+  'huespedes.configurar': CODIGO_NUCLEO,
 };
 
 const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
@@ -56,8 +60,9 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'habitaciones.gestionar',
     'tarifas.gestionar',
     'reservas.gestionar',
+    'huespedes.gestionar',
   ],
-  recepcion: ['reservas.gestionar'],
+  recepcion: ['reservas.gestionar', 'huespedes.gestionar'],
   'ama-de-llaves': [],
   mantenimiento: [],
   contador: [],

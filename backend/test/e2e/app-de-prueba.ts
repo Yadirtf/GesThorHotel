@@ -26,6 +26,8 @@ export const configuracionPrueba: Configuracion = {
   registroAbierto: false,
   llavesSesion: [],
   llavesCifradoIdentidad: ['ab'.repeat(32)],
+  llavesDatosHuespedes: ['cd'.repeat(32)],
+  huespedesAbiertos: true,
 };
 
 /** Base de datos de mentira que siempre falla: la salud responde 503. */
