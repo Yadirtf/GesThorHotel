@@ -26,6 +26,11 @@ const HABITACION: Choques<CodigoErrorInventario> = {
   habitaciones_piso: 'habitacion.piso_invalido',
 };
 
+/** Llave de `reservas` (migración 0025): el tipo que se prometió no se elimina. */
+const TIPO_VENDIDO: Choques<CodigoErrorInventario> = {
+  reservas_tipo: 'tipo_habitacion.con_reservas',
+};
+
 /** Disparador que pone el módulo de reservas (migración 0018, ADR-0014): no se desactiva lo ya vendido. */
 const ESTADO: Choques<CodigoErrorInventario> = {
   habitaciones_con_noches_vendidas: 'habitacion.con_reservas',
@@ -84,7 +89,7 @@ function enPisosYTipos(tx: Transaccion) {
     eliminarTipo: (tipoId) =>
       unaFila(
         sql`DELETE FROM tipos_habitacion WHERE ${EN_SEDE} AND id = ${tipoId}`,
-        {},
+        TIPO_VENDIDO,
         'tipo_habitacion.con_habitaciones',
       ),
   } satisfies Partial<CambiosInventario>;

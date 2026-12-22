@@ -156,7 +156,8 @@ Precisiones al implementarlo (2026-12-16):
   puede usar para adivinar la contraseña. Cambiarlo, quitarlo o dejar el hotel cierra las sesiones con PIN.
 - El token con `amr=pin` se rechaza por defecto con 403 `cuenta.requiere_contrasena`: solo pasa por las rutas
   marcadas `@PermitidoConPin`, y solo en la sede del dispositivo. Hoy son su perfil, su acceso, la
-  disponibilidad y las políticas; check-in, check-out y tareas se suman con su historia. Nunca caja,
+  disponibilidad, las políticas, crear y ver reservas, y buscar por número exacto o registrar un huésped
+  (#80, ADR-0017); check-in, check-out y tareas se suman con su historia. Nunca caja,
   anulaciones, configuración, otras sedes ni documentos y firmas de huéspedes (Ley 1581). La lista cerrada
   vive en `backend/test/e2e/pin.e2e.test.ts`: sumar una ruta es una decisión de seguridad.
 - La app pide la contraseña dentro de la misma pantalla y sigue donde iba. La lista de nombres del turno solo

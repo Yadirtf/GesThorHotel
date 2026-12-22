@@ -1,5 +1,12 @@
 /** En qué parte del hotel cae cada hecho: son los filtros del registro de actividad (#67). */
-export const GRUPOS_EVENTO = ['precios', 'habitaciones', 'huespedes', 'equipo', 'hotel'] as const;
+export const GRUPOS_EVENTO = [
+  'reservas',
+  'precios',
+  'habitaciones',
+  'huespedes',
+  'equipo',
+  'hotel',
+] as const;
 export type GrupoEvento = (typeof GRUPOS_EVENTO)[number];
 
 /**
@@ -38,6 +45,7 @@ export const GRUPO_DE_EVENTO = {
   'tarifas.temporada-creada': 'precios',
   'tarifas.temporada-actualizada': 'precios',
   'tarifas.temporada-eliminada': 'precios',
+  'reservas.reserva-creada': 'reservas',
   'reservas.politicas-definidas': 'hotel',
   'huespedes.huesped-registrado': 'huespedes',
   'huespedes.huesped-actualizado': 'huespedes',

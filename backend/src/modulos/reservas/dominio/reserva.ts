@@ -1,0 +1,31 @@
+import type { Dinero, Fecha } from '@gesthor/dominio';
+import type { Noches } from './noches';
+
+/** Lo que se pide al reservar: una habitación de un tipo, para unas noches y unas personas (#80). */
+export interface DatosReserva extends Noches {
+  readonly tipoId: string;
+  readonly personas: number;
+  /** null: no autorizó el uso de sus datos (ADR-0015). La reserva se reconoce por su número. */
+  readonly huespedId: string | null;
+}
+
+export interface NocheVendida {
+  readonly fecha: Fecha;
+  readonly precio: Dinero;
+}
+
+export interface Reserva extends DatosReserva {
+  readonly reservaId: string;
+  /** El que se dicta por teléfono: consecutivo por sede, desde 1001. */
+  readonly numero: number;
+  readonly total: Dinero;
+}
+
+/** El mismo pedido enviado otra vez (un reintento), y no otro que usa su id. */
+export const mismaReserva = (reserva: Reserva, pedida: DatosReserva, total: string): boolean =>
+  reserva.tipoId === pedida.tipoId &&
+  reserva.entrada === pedida.entrada &&
+  reserva.salida === pedida.salida &&
+  reserva.personas === pedida.personas &&
+  reserva.huespedId === pedida.huespedId &&
+  reserva.total.aTexto() === total;

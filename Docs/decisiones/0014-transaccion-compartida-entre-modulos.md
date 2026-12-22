@@ -24,11 +24,11 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
 2. **Quién.** Solo lo llama la infraestructura. Cada módulo consulta únicamente sus tablas, y el puerto no abre,
    confirma ni revierte.
 3. **Cada par se autoriza** en `transaccion-compartida-solo-con-adr` (dependency-cruiser). Hoy: `reservas` →
-   `habitaciones`, con `HabitacionesVendibles`.
+   `habitaciones`, con `HabitacionesVendibles`, y `reservas` → `empresas`, con `SedeVendible` (#80, ADR-0017).
 4. **Regla inversa.** Si cumplirla crearía un ciclo, el módulo dependiente puede poner en la tabla del otro un
    disparador que solo rechaza: `SECURITY INVOKER`, sin escribir, consultando solo tablas propias y con una restricción
    con nombre que el otro módulo traduce. Hoy: `habitaciones_con_noches_vendidas` (migración 0018), que impide
-   desactivar una habitación con noches vendidas desde hoy.
+   desactivar una habitación con noches vendidas desde hoy, y `sedes_con_noches_vendidas` (0025), lo mismo con la sede.
 
 ### Cómo se evita la sobreventa (#73)
 
@@ -55,7 +55,7 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
   `fijarPoliticaVigente`, en esa misma transacción. Esa tabla solo se inserta, así que las condiciones con que se
   creó una reserva no cambian. #95 calcula con ellas lo que se cobra por cancelar tarde o no llegar: hoy, el 20 % del
   precio total (Ley 300 de 1996, art. 65).
-- #80 también decide qué pasa al desactivar una sede con ventas futuras: hoy se puede.
+- Una sede con noches vendidas desde hoy no se desactiva (#80).
 
 ## Consecuencias
 

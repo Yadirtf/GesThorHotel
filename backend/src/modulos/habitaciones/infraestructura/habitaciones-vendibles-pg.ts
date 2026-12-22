@@ -10,12 +10,13 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
     const { rows } = await recibir(tx).execute<{
       tipoId: string;
       nombre: string;
+      capacidad: number;
       habitaciones: string[];
     }>(sql`
-      SELECT t.id AS "tipoId", t.nombre, h.habitaciones
+      SELECT t.id AS "tipoId", t.nombre, t.capacidad, h.habitaciones
         FROM (SELECT tipo_id, array_agg(id::text) AS habitaciones
                 FROM habitaciones WHERE ${EN_SEDE} AND estado = 'activa' GROUP BY tipo_id) h
-        JOIN (SELECT id, nombre FROM tipos_habitacion WHERE ${EN_SEDE}) t ON t.id = h.tipo_id
+        JOIN (SELECT id, nombre, capacidad FROM tipos_habitacion WHERE ${EN_SEDE}) t ON t.id = h.tipo_id
        ORDER BY lower(t.nombre), t.id`);
     return rows;
   },

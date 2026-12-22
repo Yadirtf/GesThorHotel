@@ -108,6 +108,10 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
       ...cambiosDePrecio(c.precios, nombreDe),
     ],
   }),
+  'reservas.reserva-creada': (c) => ({
+    referencia: valorSimple(c.numero),
+    huespedId: texto(c.huespedId),
+  }),
   'reservas.politicas-definidas': (c) => ({
     cambios: diferencias(DATOS_POLITICA, objeto(c.anterior), objeto(c.nueva)),
   }),

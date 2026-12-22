@@ -9,7 +9,6 @@ const MENSAJES = {
   'disponibilidad.entrada_pasada': 'Esa entrada ya pasó. Elige otra fecha',
   'disponibilidad.muy_lejana': 'Puedes reservar hasta con dos años de anticipación',
   'disponibilidad.agotada': 'No quedan habitaciones de ese tipo en esas fechas',
-  'estadia.id_en_uso': 'Esta estadía ya se creó. Recarga la página para verla',
 } as const;
 
 export type CodigoErrorDisponibilidad = keyof typeof MENSAJES;

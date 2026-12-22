@@ -8,3 +8,4 @@ export {
   DATOS_LEGALES_EMPRESA,
   type DatosLegalesEmpresa,
 } from './aplicacion/puertos/datos-legales-empresa';
+export { SEDE_VENDIBLE, type SedeVendible } from './aplicacion/puertos/sede-vendible';

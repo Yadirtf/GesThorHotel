@@ -1,0 +1,26 @@
+import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
+import type { CodigoErrorDisponibilidad } from './errores-disponibilidad';
+
+const MENSAJES = {
+  'reserva.precio_cambio': 'El precio de esas noches cambió. Díselo al huésped antes de reservar',
+  'reserva.id_en_uso': 'Esta reserva ya se creó con otros datos. Mírala en la lista de reservas',
+  'reserva.huesped_no_disponible':
+    'No podemos usar los datos de ese huésped. Elige otro o reserva sin sus datos',
+  'reserva.sede_inactiva': 'Esta sede está desactivada: no recibe reservas',
+} as const;
+
+type CodigoPropio = keyof typeof MENSAJES;
+/** Los pone el cálculo del precio, con su mensaje. */
+export type CodigoErrorPrecio =
+  | 'estadia.fechas_invalidas'
+  | 'estadia.muy_larga'
+  | 'estadia.personas_invalidas'
+  | 'estadia.no_caben'
+  | 'estadia.sin_precio';
+export type ErrorPrecio = ErrorDominio<CodigoErrorPrecio>;
+
+export type CodigoErrorReserva = CodigoPropio | CodigoErrorPrecio | CodigoErrorDisponibilidad;
+export type ErrorReserva = ErrorDominio<CodigoErrorReserva>;
+
+export const errorReserva = (codigo: CodigoPropio): ErrorReserva =>
+  errorDominio(codigo, MENSAJES[codigo]);

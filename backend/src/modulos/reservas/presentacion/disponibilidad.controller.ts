@@ -15,15 +15,15 @@ import {
 import { solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad';
-import { valorDe } from './errores-disponibilidad-http';
+import { valorDe } from './errores-reservas-http';
 import {
-  type ConsultaNoches,
+  type ConsultaCotizar,
+  esquemaCotizar,
   esquemaDisponibilidad,
-  esquemaNoches,
   type RespuestaDisponibilidad,
 } from './esquemas-disponibilidad';
 
-/** Qué se puede vender en la sede activa (#73). Orienta: quien asegura la habitación es la reserva. */
+/** Qué se puede vender en la sede activa y a cuánto (#73, #80). Orienta: quien asegura la habitación es la reserva. */
 @ApiTags('disponibilidad')
 @ApiErroresComunes()
 @Requiere('reservas.gestionar')
@@ -36,11 +36,22 @@ export class DisponibilidadController {
   @Get()
   @PermitidoConPin()
   @Header('Cache-Control', 'no-store')
-  @ApiQuery({ name: 'entrada', type: String, description: 'Primera noche, AAAA-MM-DD' })
-  @ApiQuery({ name: 'salida', type: String, description: 'Día de salida: esa noche no se ocupa' })
+  @ApiQuery({
+    name: 'entrada',
+    type: String,
+    required: false,
+    description: 'Primera noche, AAAA-MM-DD',
+  })
+  @ApiQuery({
+    name: 'salida',
+    type: String,
+    required: false,
+    description: 'Día de salida: esa noche no se ocupa. Sin fechas, esta noche',
+  })
+  @ApiQuery({ name: 'personas', type: Number, description: 'Cuántas se hospedan, de 1 a 20' })
   @ApiOkResponse({
     description:
-      'Habitaciones libres todas esas noches, por tipo. Un tipo lleno viene con 0; uno sin habitaciones activas no viene',
+      'Cada tipo con cuántas quedan libres todas esas noches y su precio. Uno lleno viene con 0; uno sin habitaciones activas no viene',
     standardSchema: esquemaDisponibilidad,
   })
   @ApiBadRequestResponse({
@@ -50,9 +61,20 @@ export class DisponibilidadController {
   async disponibilidad(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,
-    @Query(new CuerpoValidado(esquemaNoches)) noches: ConsultaNoches,
+    @Query(new CuerpoValidado(esquemaCotizar)) { entrada, salida, personas }: ConsultaCotizar,
   ): Promise<RespuestaDisponibilidad> {
-    const tipos = valorDe(await this.consultar.ejecutar(solicitante(sesion, acceso), noches));
-    return { tipos: tipos.map((t) => ({ ...t })) };
+    const fechas = entrada !== undefined && salida !== undefined ? { entrada, salida } : null;
+    const { tipos, otrasFechas, ...resto } = valorDe(
+      await this.consultar.ejecutar(solicitante(sesion, acceso), { fechas, personas }),
+    );
+    return {
+      ...resto,
+      tipos: tipos.map(({ total, tramos, ...tipo }) => ({
+        ...tipo,
+        total: total?.aTexto() ?? null,
+        tramos: tramos.map((t) => ({ ...t, precio: t.precio.aTexto() })),
+      })),
+      otrasFechas: otrasFechas.map((n) => ({ ...n })),
+    };
   }
 }

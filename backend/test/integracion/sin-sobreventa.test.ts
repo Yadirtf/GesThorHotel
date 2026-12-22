@@ -9,7 +9,7 @@ import {
   hotel,
   insertar,
   libres,
-  ocupar,
+  crear,
   otraInstancia,
   pedido,
   tipoCon,
@@ -18,10 +18,10 @@ import {
 /** Disponibilidad sobre la base real (#73): exclusión, ventas a la vez y choques con el inventario. */
 describe('una habitación nunca se vende dos veces', () => {
   it('dos a la vez por la última, en la misma o en otra instancia: una la recibe', async () => {
-    for (const otra of [ocupar, otraInstancia]) {
+    for (const otra of [crear, otraInstancia]) {
       const { tipoId, ids } = await tipoCon(1);
       const r = await Promise.all(
-        [ocupar, otra].map((caso) => caso.ejecutar(hotel.centro, pedido(tipoId))),
+        [crear, otra].map((caso) => caso.ejecutar(hotel.centro, pedido(tipoId))),
       );
       expect(r.map(codigo).sort()).toEqual(['disponibilidad.agotada', 'ok']);
       expect(await estadiasDe(ids)).toEqual(ids);
@@ -33,7 +33,7 @@ describe('una habitación nunca se vende dos veces', () => {
     const { tipoId, ids } = await tipoCon(10);
     const r = await Promise.all(
       Array.from({ length: 15 }, (_, i) =>
-        (i % 2 ? ocupar : otraInstancia).ejecutar(hotel.centro, pedido(tipoId)),
+        (i % 2 ? crear : otraInstancia).ejecutar(hotel.centro, pedido(tipoId)),
       ),
     );
     const codigos = r.map(codigo);
@@ -68,19 +68,24 @@ describe('una habitación nunca se vende dos veces', () => {
     }
   });
 
-  it('el mismo id dos veces no ocupa una segunda habitación', async () => {
-    const { tipoId, ids } = await tipoCon(2);
-    const p = pedido(tipoId);
-    const r = await Promise.all([1, 2].map(() => ocupar.ejecutar(hotel.centro, p)));
-    expect(r.map(codigo).sort()).toEqual(['estadia.id_en_uso', 'ok']);
-    expect(await estadiasDe(ids)).toHaveLength(1);
+  it('el mismo pedido dos veces a la vez es una sola reserva, también en la última habitación', async () => {
+    for (const cuantas of [1, 2]) {
+      const { tipoId, ids } = await tipoCon(cuantas);
+      const p = pedido(tipoId);
+      const r = await Promise.all(
+        [crear, otraInstancia].map((caso) => caso.ejecutar(hotel.centro, p)),
+      );
+      expect(r.map(codigo)).toEqual(['ok', 'ok']);
+      expect(r[0]).toEqual(r[1]);
+      expect(await estadiasDe(ids)).toHaveLength(1);
+    }
   });
 });
 
 describe('disponibilidad en PostgreSQL', () => {
   it('cuenta por tipo las que están libres todas las noches; no cuenta inactivas ni otras sedes', async () => {
     const { tipoId, ids } = await tipoCon(3);
-    expect(codigo(await ocupar.ejecutar(hotel.centro, pedido(tipoId, 10, 12)))).toBe('ok');
+    expect(codigo(await crear.ejecutar(hotel.centro, pedido(tipoId, 10, 12)))).toBe('ok');
     expect(await libres(tipoId, 12, 14)).toBe(3);
     expect(await libres(tipoId, 8, 10)).toBe(3);
     expect(await libres(tipoId, 11, 13)).toBe(2);
@@ -88,7 +93,7 @@ describe('disponibilidad en PostgreSQL', () => {
     expect(codigo(await habitaciones.cambiarEstado(hotel.centro, ids[2]!, 'inactiva'))).toBe('ok');
     expect(await libres(tipoId)).toBe(1);
     expect(await libres(tipoId, 10, 12, hotel.playa)).toBeUndefined();
-    const ajena = await ocupar.ejecutar(hotel.playa, pedido(tipoId, 20, 21));
+    const ajena = await crear.ejecutar(hotel.playa, pedido(tipoId, 20, 21));
     expect(codigo(ajena)).toBe('disponibilidad.agotada');
   });
 
@@ -97,8 +102,12 @@ describe('disponibilidad en PostgreSQL', () => {
     // Un año de ventas y estadísticas al día: con la tabla casi vacía, el plan depende del azar.
     const { ids } = await tipoCon(20);
     await s.admin.pool.query(
-      `INSERT INTO estadias SELECT h.empresa_id, h.sede_id, gen_random_uuid(), h.id, $2::date + 2 * g, $2::date + 2 * g + 2
-         FROM habitaciones h, generate_series(1, 180) g WHERE h.id = ANY($1)`,
+      `WITH v AS (SELECT h.*, gen_random_uuid() AS reserva, g, row_number() OVER () AS n
+                    FROM habitaciones h, generate_series(1, 180) g WHERE h.id = ANY($1)),
+       r AS (INSERT INTO reservas (empresa_id, sede_id, id, numero, tipo_id, personas, politica)
+             SELECT empresa_id, sede_id, reserva, 2000000000 + n, tipo_id, 1, 1 FROM v)
+       INSERT INTO estadias (empresa_id, sede_id, id, habitacion_id, entrada, salida, reserva_id)
+       SELECT empresa_id, sede_id, gen_random_uuid(), id, $2::date + 2 * g, $2::date + 2 * g + 2, reserva FROM v`,
       [ids, dia(-300)],
     );
     await s.admin.pool.query('ANALYZE estadias');
@@ -126,7 +135,7 @@ describe('vender contra cambiar el inventario', () => {
     for (let vuelta = 0; vuelta < 6; vuelta += 1) {
       const { tipoId, ids } = await tipoCon(1);
       const id = ids[0]!;
-      const vender = () => ocupar.ejecutar(hotel.centro, pedido(tipoId));
+      const vender = () => crear.ejecutar(hotel.centro, pedido(tipoId));
       const apagar = () => habitaciones.cambiarEstado(hotel.centro, id, 'inactiva');
       const r = await Promise.all(vuelta % 2 ? [vender(), apagar()] : [apagar(), vender()]);
       const codigos = r.map(codigo).sort();
@@ -152,7 +161,7 @@ describe('vender contra cambiar el inventario', () => {
 
   it('cambiar de tipo una vendida la sigue contando ocupada, en el tipo nuevo', async () => {
     const [uno, dos] = [await tipoCon(1), await tipoCon(1)];
-    expect(codigo(await ocupar.ejecutar(hotel.centro, pedido(uno.tipoId)))).toBe('ok');
+    expect(codigo(await crear.ejecutar(hotel.centro, pedido(uno.tipoId)))).toBe('ok');
     const cambio = await habitaciones.editar(hotel.centro, uno.ids[0]!, { tipoId: dos.tipoId });
     expect(codigo(cambio)).toBe('ok');
     expect(await libres(uno.tipoId)).toBeUndefined();

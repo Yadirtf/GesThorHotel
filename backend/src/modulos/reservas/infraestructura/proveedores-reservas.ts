@@ -1,0 +1,94 @@
+import type { Provider } from '@nestjs/common';
+import { RELOJ, type Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import {
+  EJECUTOR_EMPRESA,
+  type EjecutorEmpresa,
+} from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import { SEDE_VENDIBLE, type SedeVendible } from '../../empresas';
+import {
+  HABITACIONES_VENDIBLES,
+  type HabitacionesVendibles,
+  NOMBRES_INVENTARIO,
+  type NombresInventario,
+} from '../../habitaciones';
+import { NOMBRES_HUESPEDES, type NombresHuespedes } from '../../huespedes';
+import { CotizarEstadias } from '../../tarifas';
+import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad';
+import { ConsultarReservas } from '../aplicacion/consultar-reservas';
+import { CrearReserva } from '../aplicacion/crear-reserva';
+import { REPOSITORIO_ESTADIAS, type RepositorioEstadias } from '../aplicacion/puertos/estadias';
+import {
+  PRECIOS_DE_ESTADIA,
+  type PreciosDeEstadia,
+} from '../aplicacion/puertos/precios-de-estadia';
+import { REPOSITORIO_RESERVAS, type RepositorioReservas } from '../aplicacion/puertos/reservas';
+import { NombrarReservas } from '../aplicacion/vista-reserva';
+import { RepositorioEstadiasPg } from './repositorio-estadias-pg';
+import { RepositorioReservasPg } from './repositorio-reservas-pg';
+
+const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
+
+/** Composición de la venta de noches: disponibilidad con precio (#73) y reservas (#80). */
+export const PROVEEDORES_RESERVAS: Provider[] = [
+  {
+    provide: REPOSITORIO_ESTADIAS,
+    inject: [EJECUTOR_EMPRESA, HABITACIONES_VENDIBLES],
+    useFactory: (
+      ejecutor: EjecutorEmpresa | null,
+      habitaciones: HabitacionesVendibles,
+    ): RepositorioEstadias =>
+      ejecutor
+        ? new RepositorioEstadiasPg(ejecutor, habitaciones)
+        : { leer: sinBase, ocupaciones: sinBase },
+  },
+  {
+    provide: REPOSITORIO_RESERVAS,
+    inject: [EJECUTOR_EMPRESA, HABITACIONES_VENDIBLES, SEDE_VENDIBLE],
+    useFactory: (
+      ejecutor: EjecutorEmpresa | null,
+      habitaciones: HabitacionesVendibles,
+      sede: SedeVendible,
+    ): RepositorioReservas =>
+      ejecutor
+        ? new RepositorioReservasPg(ejecutor, habitaciones, sede)
+        : { ultimas: sinBase, cambiar: sinBase },
+  },
+  { provide: PRECIOS_DE_ESTADIA, useExisting: CotizarEstadias },
+  {
+    provide: ConsultarDisponibilidad,
+    inject: [REPOSITORIO_ESTADIAS, PRECIOS_DE_ESTADIA, RELOJ],
+    useFactory: (estadias: RepositorioEstadias, precios: PreciosDeEstadia, reloj: Reloj) =>
+      new ConsultarDisponibilidad(estadias, precios, reloj),
+  },
+  {
+    provide: NombrarReservas,
+    inject: [NOMBRES_INVENTARIO, NOMBRES_HUESPEDES],
+    useFactory: (inventario: NombresInventario, huespedes: NombresHuespedes) =>
+      new NombrarReservas(inventario, huespedes),
+  },
+  {
+    provide: ConsultarReservas,
+    inject: [REPOSITORIO_RESERVAS, NombrarReservas],
+    useFactory: (reservas: RepositorioReservas, nombrar: NombrarReservas) =>
+      new ConsultarReservas(reservas, nombrar),
+  },
+  {
+    provide: CrearReserva,
+    inject: [
+      REPOSITORIO_RESERVAS,
+      REPOSITORIO_ESTADIAS,
+      PRECIOS_DE_ESTADIA,
+      NOMBRES_HUESPEDES,
+      NombrarReservas,
+      RELOJ,
+    ],
+    useFactory: (
+      reservas: RepositorioReservas,
+      estadias: RepositorioEstadias,
+      precios: PreciosDeEstadia,
+      huespedes: NombresHuespedes,
+      nombrar: NombrarReservas,
+      reloj: Reloj,
+    ) => new CrearReserva(reservas, estadias, precios, huespedes, nombrar, reloj),
+  },
+];
