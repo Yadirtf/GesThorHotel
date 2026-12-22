@@ -129,6 +129,18 @@ describe('catálogo de la base', () => {
     expect(rows.map((r) => r.funcion)).toEqual([]);
   });
 
+  it('solo se borra en cascada lo que es atributo del padre (ADR-0005 §4)', async () => {
+    const { rows } = await admin.pool.query<{ llave: string }>(`
+      SELECT co.conname AS llave
+        FROM pg_constraint co JOIN pg_namespace n ON n.oid = co.connamespace
+       WHERE co.contype = 'f' AND co.confdeltype = 'c' AND ${DE_NEGOCIO} ORDER BY 1`);
+    expect(rows.map((r) => r.llave)).toEqual([
+      'precios_temporada_temporada',
+      'precios_temporada_tipo',
+      'tarifas_base_tipo',
+    ]);
+  });
+
   it('todo índice único de negocio empieza por empresa_id', async () => {
     const { rows } = await admin.pool.query<{ indice: string }>(`
       SELECT n.nspname || '.' || ci.relname AS indice

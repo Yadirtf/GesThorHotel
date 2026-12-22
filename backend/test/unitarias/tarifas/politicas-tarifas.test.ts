@@ -107,6 +107,9 @@ describe('temporadas', () => {
       return temporada(100 + i, dia, dia);
     });
     expect(crear({}, llenas)).toBe('temporada.tope_alcanzado');
+    const ultima = validarTemporadaNueva(pedida(), llenas.slice(1));
+    if (!ultima.ok) throw new Error(ultima.error.codigo);
+    expect(crear({}, [...llenas.slice(1), ultima.valor.temporada])).toBe('repetida');
   });
 });
 

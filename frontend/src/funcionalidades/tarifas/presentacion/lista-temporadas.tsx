@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
+import { Icono } from '@/compartido/ui/iconos';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 
@@ -78,8 +79,9 @@ export function ListaTemporadas({
       )}
       {pasadas.length > 0 ? (
         <details className="group">
-          <summary className="flex min-h-(--altura-control) cursor-pointer items-center font-semibold text-primario">
+          <summary className="flex min-h-(--altura-control) cursor-pointer items-center gap-2 font-semibold text-primario">
             Temporadas pasadas ({pasadas.length})
+            <Icono nombre="abajo" className="group-open:rotate-180" />
           </summary>
           <ListaFichas etiqueta="Temporadas pasadas" className="mt-2">
             {pasadas.map((t) => ficha(t, enlaceRepetir(t)))}

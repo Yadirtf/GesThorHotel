@@ -10,12 +10,14 @@ export function CamposPrecios({
   errores,
   ayuda,
   alCambiar,
+  alSalir,
 }: {
   readonly tipos: readonly Tipo[];
   readonly escritos: PreciosEscritos;
   readonly errores: Campos;
   readonly ayuda?: (tipoId: string) => string | undefined;
-  readonly alCambiar: (escritos: PreciosEscritos) => void;
+  readonly alCambiar: (tipoId: string, cifras: string) => void;
+  readonly alSalir: (campos: readonly string[]) => void;
 }) {
   return (
     <FilaCampos>
@@ -29,7 +31,10 @@ export function CamposPrecios({
             cifras={escritos[tipoId] ?? ''}
             error={errores[campoPrecio(tipoId)]}
             alCambiar={(cifras) => {
-              alCambiar({ ...escritos, [tipoId]: cifras });
+              alCambiar(tipoId, cifras);
+            }}
+            onBlur={() => {
+              if (escritos[tipoId]) alSalir([campoPrecio(tipoId)]);
             }}
           />
         );

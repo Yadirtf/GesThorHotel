@@ -33,6 +33,10 @@ describe('Fecha', () => {
     expect(diasEntre(f('2027-01-15'), f('2026-12-15'))).toBe(-31);
   });
 
+  it('no inventa fechas fuera del calendario', () => {
+    expect(() => sumarDias(f('9999-12-31'), 1)).toThrow(RangeError);
+  });
+
   it('dice qué día es en Colombia, no en UTC', () => {
     expect(fechaEn(new Date('2026-12-22T04:59:59Z'), 'America/Bogota')).toBe('2026-12-21');
     expect(fechaEn(new Date('2026-12-22T05:00:00Z'), 'America/Bogota')).toBe('2026-12-22');

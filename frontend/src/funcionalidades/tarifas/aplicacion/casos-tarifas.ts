@@ -5,6 +5,7 @@ import {
   campoPrecio,
   type ErrorTarifas,
   type PreciosEscritos,
+  sinTemporada,
   type Tarifas,
   type Temporada,
 } from '../dominio/tarifas';
@@ -61,7 +62,8 @@ export function crearCasosTarifas(servicio: ServicioTarifas): CasosTarifas {
       return r.ok ? exito(cambios.length) : r;
     },
     async crearTemporada(temporadaId, escrita, tarifas) {
-      const leida = validarTemporada(escrita, null, tarifas);
+      // Si se perdió la respuesta, al reintentar ya puede estar en la lista: la API la devuelve sin repetirla.
+      const leida = validarTemporada(escrita, null, sinTemporada(tarifas, temporadaId));
       if (!leida.ok) return fallo({ tipo: 'datos', campos: leida.error });
       const { datos } = leida.valor;
       return porTipo(await servicio.crearTemporada({ temporadaId, ...datos }), datos.precios);

@@ -1,11 +1,21 @@
 import { z } from 'zod';
 import { MAXIMO_PRECIOS, type PrecioTipo, type Temporada } from '../dominio/tarifario';
 
+const MONTO = { description: 'Pesos por noche, con impuestos, en texto', example: '120000.00' };
+const DIA = {
+  description: 'Día del calendario, AAAA-MM-DD',
+  format: 'date',
+  example: '2026-12-15',
+};
+
 /** El dominio valida el contenido y marca el campo; aquí solo la forma y un tope de tamaño. */
 const id = z.uuid({ error: 'Id inválido' }).toLowerCase();
 /** Los montos viajan como texto decimal exacto, nunca como número de JSON. */
-const precio = z.string({ error: 'Escribe el precio' }).max(20, { error: 'Escribe el precio' });
-const fecha = z.string({ error: 'Elige la fecha' }).max(10, { error: 'Elige la fecha' });
+const precio = z
+  .string({ error: 'Escribe el precio' })
+  .max(20, { error: 'Escribe el precio' })
+  .meta(MONTO);
+const fecha = z.string({ error: 'Elige la fecha' }).max(10, { error: 'Elige la fecha' }).meta(DIA);
 const listaDe = <T extends z.ZodType>(monto: T) =>
   z.array(z.strictObject({ tipoId: id, precio: monto })).max(MAXIMO_PRECIOS, {
     error: `Hasta ${MAXIMO_PRECIOS} precios por vez`,
@@ -38,7 +48,7 @@ export const esquemaEditarTemporada = z
 export type CuerpoEditarTemporada = z.output<typeof esquemaEditarTemporada>;
 
 const esquemaPrecio = z
-  .object({ tipoId: z.uuid(), precio: z.string() })
+  .object({ tipoId: z.uuid(), precio: z.string().meta(MONTO) })
   .meta({ id: 'TarifasPrecio' });
 
 export const esquemaBase = z.object({ base: z.array(esquemaPrecio) }).meta({ id: 'TarifasBase' });
@@ -48,15 +58,19 @@ export const esquemaTemporada = z
   .object({
     temporadaId: z.uuid(),
     nombre: z.string(),
-    desde: z.string(),
-    hasta: z.string(),
+    desde: z.string().meta(DIA),
+    hasta: z.string().meta(DIA),
     precios: z.array(esquemaPrecio),
   })
   .meta({ id: 'TarifasTemporada' });
 export type RespuestaTemporada = z.output<typeof esquemaTemporada>;
 
 export const esquemaTarifas = z
-  .object({ hoy: z.string(), base: z.array(esquemaPrecio), temporadas: z.array(esquemaTemporada) })
+  .object({
+    hoy: z.string().meta(DIA),
+    base: z.array(esquemaPrecio),
+    temporadas: z.array(esquemaTemporada),
+  })
   .meta({ id: 'Tarifas' });
 export type RespuestaTarifas = z.output<typeof esquemaTarifas>;
 

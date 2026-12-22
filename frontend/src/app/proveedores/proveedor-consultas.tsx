@@ -4,7 +4,9 @@ import { useState, type ReactNode } from 'react';
 function crearClienteConsultas(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true },
+      // 'always': sin internet la petición falla y la pantalla lo dice; en pausa se vería cargando sin fin.
+      queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true, networkMode: 'always' },
+      mutations: { networkMode: 'always' },
     },
   });
 }

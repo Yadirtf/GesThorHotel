@@ -125,6 +125,56 @@ describe('Tarifas', () => {
     expect(await screen.findByText('Primero crea tus habitaciones')).toBeInTheDocument();
   });
 
+  it('si no llegan precios recientes, el formulario no abre con los viejos', async () => {
+    let red = true;
+    const { enrutador } = renderizarApp('/tarifas', {
+      ...conTarifas(),
+      'GET /api/v1/tarifas': () => (red ? exito(TARIFAS) : error(500)),
+    });
+    await screen.findByText(/rige la temporada/);
+    red = false;
+    await enrutador.navigate({ to: '/tarifas/precios' });
+    expect(await screen.findByText('No pudimos cargar los precios')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    red = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await campo('Matrimonial')).toHaveValue('120.000');
+  });
+
+  it('la lista avisa si los precios que muestra pudieron cambiar', async () => {
+    let bien = true;
+    const { enrutador } = renderizarApp('/tarifas', {
+      ...conTarifas(),
+      'GET /api/v1/tarifas': () => (bien ? exito(TARIFAS) : error(500)),
+    });
+    await screen.findByText(/rige la temporada/);
+    await enrutador.navigate({ to: '/' });
+    bien = false;
+    await enrutador.navigate({ to: '/tarifas' });
+    expect(await screen.findByText('No pudimos actualizar los precios')).toBeInTheDocument();
+    expect(screen.getByText(/rige la temporada/)).toBeInTheDocument();
+    bien = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    await waitFor(() => {
+      expect(screen.queryByText('No pudimos actualizar los precios')).not.toBeInTheDocument();
+    });
+  });
+
+  it('avisa al salir del campo y deja de marcarlo al corregirlo', async () => {
+    renderizarApp('/tarifas/precios', conTarifas());
+    const usuario = userEvent.setup();
+    const familiar = await campo('Familiar');
+    await usuario.clear(familiar);
+    await usuario.type(familiar, '21');
+    expect(familiar).not.toHaveAttribute('aria-invalid');
+    await usuario.tab();
+    await waitFor(() => {
+      expect(familiar).toHaveAttribute('aria-invalid', 'true');
+    });
+    await usuario.type(familiar, '0');
+    expect(familiar).not.toHaveAttribute('aria-invalid');
+  });
+
   it('sin permiso dice a quién pedirle', async () => {
     const { de } = renderizarApp('/tarifas', {
       ...conTarifas(),

@@ -14,13 +14,15 @@ export const textoDia = (fecha: Fecha, hoy: Fecha): string =>
   (fecha.slice(0, 4) === hoy.slice(0, 4) ? DIA : CON_ANO).format(instante(fecha));
 
 /** «martes 22 de diciembre». */
-export const textoDiaSemana = (fecha: Fecha, hoy: Fecha): string =>
+export const textoDiaSemana = (fecha: Fecha, hoy: Fecha = fecha): string =>
   `${SEMANA.format(instante(fecha))} ${textoDia(fecha, hoy)}`;
 
 export const textoNoches = (n: number): string => (n === 1 ? '1 noche' : `${n} noches`);
 
-/** «Del 15 de diciembre al 15 de enero de 2027», o «Solo la noche del 24 de diciembre». */
-export const textoRango = (desde: Fecha, hasta: Fecha, hoy: Fecha): string =>
-  desde === hasta
-    ? `Solo la noche del ${textoDia(desde, hoy)}`
-    : `Del ${textoDia(desde, hoy)} al ${textoDia(hasta, hoy)}`;
+const mismoAno = (una: Fecha, otra: Fecha) => una.slice(0, 4) === otra.slice(0, 4);
+
+/** «Del 15 de diciembre al 15 de enero de 2027»: el año se dice una vez si es el mismo en las dos. */
+export function textoRango(desde: Fecha, hasta: Fecha, hoy: Fecha): string {
+  if (desde === hasta) return `Solo la noche del ${textoDia(desde, hoy)}`;
+  return `Del ${textoDia(desde, mismoAno(desde, hasta) ? desde : hoy)} al ${textoDia(hasta, hoy)}`;
+}

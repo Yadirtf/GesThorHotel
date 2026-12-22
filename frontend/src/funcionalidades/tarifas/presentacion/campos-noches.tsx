@@ -4,15 +4,19 @@ import { Campo } from '@/compartido/ui/campo';
 import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 import { FilaCampos } from '@/compartido/ui/seccion-formulario';
 
-import { contarNoches } from '../dominio/noches';
+import { contarNoches, ULTIMA_FECHA } from '../dominio/noches';
 import type { Campos } from '../dominio/tarifas';
 import { textoDiaSemana, textoNoches } from '../dominio/textos-fechas';
 
 /** Repite lo elegido en palabras: quien confunde la última noche con el día de salida lo ve aquí. */
 function resumen(desde: Fecha | null, hasta: Fecha | null, hoy: Fecha): string {
-  if (!desde || !hasta || hasta < desde) return '';
-  const vuelve = textoDiaSemana(sumarDias(hasta, 1), hoy);
-  return `${textoNoches(contarNoches(desde, hasta))}: del ${textoDiaSemana(desde, hoy)} al ${textoDiaSemana(hasta, hoy)}. Desde el ${vuelve} vuelve el precio normal.`;
+  if (!desde || !hasta || hasta < desde || hasta > ULTIMA_FECHA) return '';
+  const noches = textoNoches(contarNoches(desde, hasta));
+  const rango =
+    desde === hasta
+      ? `la del ${textoDiaSemana(desde, hoy)}`
+      : `del ${textoDiaSemana(desde)} al ${textoDiaSemana(hasta, hoy)}`;
+  return `${noches}: ${rango}. El ${textoDiaSemana(sumarDias(hasta, 1))} ya no se cobra este precio.`;
 }
 
 export function CamposNoches({
@@ -21,13 +25,17 @@ export function CamposNoches({
   hoy,
   errores,
   alCambiar,
+  alSalir,
 }: {
   readonly desde: string;
   readonly hasta: string;
   readonly hoy: Fecha;
   readonly errores: Campos;
   readonly alCambiar: (cambio: { desde?: string; hasta?: string }) => void;
+  readonly alSalir: () => void;
 }) {
+  // Hasta tener las dos no hay nada que revisar.
+  const revisar = desde && hasta ? alSalir : undefined;
   return (
     <GrupoCampos titulo="¿Qué noches?">
       <FilaCampos>
@@ -35,8 +43,10 @@ export function CamposNoches({
           type="date"
           etiqueta="Primera noche"
           aria-required
+          max={ULTIMA_FECHA}
           value={desde}
           error={errores.desde}
+          onBlur={revisar}
           onChange={(e) => {
             alCambiar({ desde: e.target.value });
           }}
@@ -46,8 +56,10 @@ export function CamposNoches({
           etiqueta="Última noche"
           aria-required
           min={desde || undefined}
+          max={ULTIMA_FECHA}
           value={hasta}
           error={errores.hasta}
+          onBlur={revisar}
           onChange={(e) => {
             alCambiar({ hasta: e.target.value });
           }}

@@ -32,7 +32,11 @@ const AVISO_SALIR = 'Tienes cambios sin guardar. ¿Salir sin guardarlos?';
 export function useFormularioDeTarifas() {
   const navegar = useNavigate();
   const [pendiente, setPendiente] = useState(false);
-  useBlocker({ shouldBlockFn: () => !window.confirm(AVISO_SALIR), disabled: !pendiente });
+  useBlocker({
+    shouldBlockFn: () => !window.confirm(AVISO_SALIR),
+    disabled: !pendiente,
+    enableBeforeUnload: pendiente,
+  });
   const alTerminar = useCallback(
     (hecho?: string) =>
       void navegar({

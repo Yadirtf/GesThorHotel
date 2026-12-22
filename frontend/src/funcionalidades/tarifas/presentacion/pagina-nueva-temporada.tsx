@@ -3,7 +3,8 @@ import { type ReactNode, useState } from 'react';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 
-import { proximasNoches } from '../dominio/noches';
+import { repetirTemporada } from '../dominio/noches';
+import { sinTemporada } from '../dominio/tarifas';
 import type { TemporadaEscrita } from '../dominio/validar-temporada';
 import { ConTarifas, type TarifasListas } from './con-tarifas';
 import { useCasosTarifas } from './contexto-tarifas';
@@ -59,8 +60,7 @@ function Contenido({
     );
   }
   const inicial = (): TemporadaEscrita => ({
-    nombre: modelo?.nombre ?? '',
-    ...(modelo ? proximasNoches(modelo, tarifas.hoy) : { desde: '', hasta: '' }),
+    ...(modelo ? repetirTemporada(modelo, tarifas.hoy) : { nombre: '', desde: '', hasta: '' }),
     precios: escribirPrecios(tipos, modelo?.precios ?? []),
   });
   return (
@@ -71,13 +71,14 @@ function Contenido({
         titulo={modelo ? `Repetir ${modelo.nombre}` : TITULO}
         descripcion={
           modelo
-            ? 'Con las mismas noches y precios de la última vez. Ajusta lo que cambie.'
+            ? 'Con las noches y precios de la última vez. Revisa las fechas: Semana Santa y los puentes cambian cada año.'
             : 'Las noches que valen distinto al precio normal.'
         }
       />
       <FormularioTemporada
         sedeId={sedeId}
-        tarifas={tarifas}
+        tarifas={sinTemporada(tarifas, temporadaId)}
+        previa={null}
         tipos={tipos}
         inicial={inicial}
         textoBoton="Crear temporada"

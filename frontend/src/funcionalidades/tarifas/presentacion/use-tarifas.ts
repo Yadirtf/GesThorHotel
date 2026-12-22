@@ -7,7 +7,8 @@ import { useCasosTarifas } from './contexto-tarifas';
 /** Por sede: al cambiar de sede nunca se ven, ni un instante, los precios de la otra. */
 const claveTarifas = (sedeId: string) => ['tarifas', sedeId] as const;
 
-type Consultado = Resultado<Tarifas, ErrorTarifas>;
+/** `fallo`: por qué no se pudo volver a pedir; lo que se ve es lo último que llegó. */
+type Consultado = Resultado<Tarifas, ErrorTarifas> & { readonly fallo?: ErrorTarifas };
 
 /**
  * Se piden cada vez que se abre una pantalla: un precio viejo se cobra. Si volver a pedirlas falla (se cayó el
@@ -24,7 +25,7 @@ export function useTarifas(sedeId: string) {
       const nuevo = await casos.consultar();
       if (nuevo.ok || nuevo.error.tipo === 'sin-permiso') return nuevo;
       const previo = consultas.getQueryData<Consultado>(queryKey);
-      return previo?.ok ? previo : nuevo;
+      return previo?.ok ? { ...previo, fallo: nuevo.error } : nuevo;
     },
   });
 }
@@ -39,7 +40,9 @@ export function useAccionTarifas<E, T>(
     mutationFn: accion,
     onSuccess: async (resultado) => {
       if (!resultado.ok && resultado.error.tipo === 'sin-conexion') return;
-      await consultas.invalidateQueries({ queryKey: claveTarifas(sedeId) });
+      const alDia = consultas.invalidateQueries({ queryKey: claveTarifas(sedeId) });
+      // Con un error no se espera: se dice de una vez, y lo demás se actualiza por detrás.
+      if (resultado.ok) await alDia;
     },
   });
 }

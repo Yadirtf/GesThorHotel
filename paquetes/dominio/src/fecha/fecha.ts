@@ -9,7 +9,12 @@ export type Fecha = string & { readonly [marca]: 'Fecha' };
 const FORMATO = /^\d{4}-\d{2}-\d{2}$/;
 const MS_POR_DIA = 86_400_000;
 
-const aFecha = (ms: number): Fecha => new Date(ms).toISOString().slice(0, 10) as Fecha;
+/** Fuera de los años 0000 a 9999 el texto ya no se ordenaría bien: es un error de quien llama. */
+function aFecha(ms: number): Fecha {
+  const texto = new Date(ms).toISOString().slice(0, 10);
+  if (!FORMATO.test(texto)) throw new RangeError('La fecha se sale del calendario');
+  return texto as Fecha;
+}
 const aMs = (fecha: Fecha): number => Date.parse(`${fecha}T00:00:00Z`);
 
 /** Estricta: el 30 de febrero o una hora de más dan null. */

@@ -10,10 +10,6 @@ import type { Transaccion } from './transaccion';
  */
 const TURNOS_POR_SEDE = { maximo: 1, enEspera: 20, esperaMs: 3_000 };
 
-/** La empresa y la sede salen siempre del contexto de la transacción, nunca de lo que llega. */
-export const EN_SEDE = sql`empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()`;
-export const LLAVE_SEDE = sql`public.app_empresa_id(), public.app_sede_id()`;
-
 /** Los cambios de un `recurso` («habitaciones», «tarifas») van de uno en uno por sede. */
 export class EscriturasPorSede {
   private readonly turnos = new SemaforoPorLlave(TURNOS_POR_SEDE);

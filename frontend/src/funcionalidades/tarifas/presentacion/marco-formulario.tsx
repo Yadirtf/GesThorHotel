@@ -21,11 +21,11 @@ export function MarcoFormulario({
 }) {
   const { refFormulario, resultado, envio, guardando, enviar } = formulario;
   return (
-    <Tarjeta aria-label={etiqueta} className="space-y-6">
+    <Tarjeta aria-label={etiqueta} className="space-y-6 pb-0">
       <AvisoDeFallo resultado={resultado} clave={envio} conFormulario />
       <form ref={refFormulario} noValidate onSubmit={enviar} className="space-y-8">
         {children}
-        <BarraAcciones fija>
+        <BarraAcciones fija className="pb-(--relleno-tarjeta)">
           <Boton type="submit" className="flex-1 sm:flex-none" cargando={guardando}>
             {guardando ? 'Guardando…' : textoBoton}
           </Boton>

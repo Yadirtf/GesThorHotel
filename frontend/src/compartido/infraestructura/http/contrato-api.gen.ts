@@ -859,6 +859,11 @@ export interface components {
             habitaciones: components["schemas"]["HabitacionesHabitacion"][];
         };
         Tarifas: {
+            /**
+             * Format: date
+             * @description Día del calendario, AAAA-MM-DD
+             * @example 2026-12-15
+             */
             hoy: string;
             base: components["schemas"]["TarifasPrecio"][];
             temporadas: components["schemas"]["TarifasTemporada"][];
@@ -866,13 +871,27 @@ export interface components {
         TarifasPrecio: {
             /** Format: uuid */
             tipoId: string;
+            /**
+             * @description Pesos por noche, con impuestos, en texto
+             * @example 120000.00
+             */
             precio: string;
         };
         TarifasTemporada: {
             /** Format: uuid */
             temporadaId: string;
             nombre: string;
+            /**
+             * Format: date
+             * @description Día del calendario, AAAA-MM-DD
+             * @example 2026-12-15
+             */
             desde: string;
+            /**
+             * Format: date
+             * @description Día del calendario, AAAA-MM-DD
+             * @example 2026-12-15
+             */
             hasta: string;
             precios: components["schemas"]["TarifasPrecio"][];
         };
@@ -4115,6 +4134,10 @@ export interface operations {
                     precios: {
                         /** Format: uuid */
                         tipoId: string;
+                        /**
+                         * @description Pesos por noche, con impuestos, en texto
+                         * @example 120000.00
+                         */
                         precio: string;
                     }[];
                 };
@@ -4202,11 +4225,25 @@ export interface operations {
                     /** Format: uuid */
                     temporadaId: string;
                     nombre: string;
+                    /**
+                     * Format: date
+                     * @description Día del calendario, AAAA-MM-DD
+                     * @example 2026-12-15
+                     */
                     desde: string;
+                    /**
+                     * Format: date
+                     * @description Día del calendario, AAAA-MM-DD
+                     * @example 2026-12-15
+                     */
                     hasta: string;
                     precios: {
                         /** Format: uuid */
                         tipoId: string;
+                        /**
+                         * @description Pesos por noche, con impuestos, en texto
+                         * @example 120000.00
+                         */
                         precio: string;
                     }[];
                 };
@@ -4371,11 +4408,25 @@ export interface operations {
             content: {
                 "application/json": {
                     nombre?: string;
+                    /**
+                     * Format: date
+                     * @description Día del calendario, AAAA-MM-DD
+                     * @example 2026-12-15
+                     */
                     desde?: string;
+                    /**
+                     * Format: date
+                     * @description Día del calendario, AAAA-MM-DD
+                     * @example 2026-12-15
+                     */
                     hasta?: string;
                     precios?: {
                         /** Format: uuid */
                         tipoId: string;
+                        /**
+                         * @description Pesos por noche, con impuestos, en texto
+                         * @example 120000.00
+                         */
                         precio: string | null;
                     }[];
                 };

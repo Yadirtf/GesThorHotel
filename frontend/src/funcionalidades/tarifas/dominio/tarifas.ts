@@ -61,6 +61,12 @@ const buscar = (precios: readonly PrecioDeTipo[], tipoId: string): Dinero | null
 export const precioNormal = (tarifas: Tarifas, tipoId: string): Dinero | null =>
   buscar(tarifas.base, tipoId);
 
+/** Las demás temporadas: una nunca se cruza consigo misma, aunque ya haya quedado guardada. */
+export const sinTemporada = (tarifas: Tarifas, temporadaId: string): Tarifas => ({
+  ...tarifas,
+  temporadas: tarifas.temporadas.filter((t) => t.temporadaId !== temporadaId),
+});
+
 export const temporadaDe = (noche: Fecha, { temporadas }: Tarifas): Temporada | null =>
   temporadas.find((t) => t.desde <= noche && noche <= t.hasta) ?? null;
 

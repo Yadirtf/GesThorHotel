@@ -4526,7 +4526,9 @@
                         },
                         "precio": {
                           "type": "string",
-                          "maxLength": 20
+                          "maxLength": 20,
+                          "description": "Pesos por noche, con impuestos, en texto",
+                          "example": "120000.00"
                         }
                       },
                       "required": [
@@ -4659,11 +4661,17 @@
                   },
                   "desde": {
                     "type": "string",
-                    "maxLength": 10
+                    "maxLength": 10,
+                    "description": "Día del calendario, AAAA-MM-DD",
+                    "format": "date",
+                    "example": "2026-12-15"
                   },
                   "hasta": {
                     "type": "string",
-                    "maxLength": 10
+                    "maxLength": 10,
+                    "description": "Día del calendario, AAAA-MM-DD",
+                    "format": "date",
+                    "example": "2026-12-15"
                   },
                   "precios": {
                     "maxItems": 50,
@@ -4678,7 +4686,9 @@
                         },
                         "precio": {
                           "type": "string",
-                          "maxLength": 20
+                          "maxLength": 20,
+                          "description": "Pesos por noche, con impuestos, en texto",
+                          "example": "120000.00"
                         }
                       },
                       "required": [
@@ -4818,11 +4828,17 @@
                   },
                   "desde": {
                     "type": "string",
-                    "maxLength": 10
+                    "maxLength": 10,
+                    "description": "Día del calendario, AAAA-MM-DD",
+                    "format": "date",
+                    "example": "2026-12-15"
                   },
                   "hasta": {
                     "type": "string",
-                    "maxLength": 10
+                    "maxLength": 10,
+                    "description": "Día del calendario, AAAA-MM-DD",
+                    "format": "date",
+                    "example": "2026-12-15"
                   },
                   "precios": {
                     "maxItems": 50,
@@ -4838,7 +4854,9 @@
                         "precio": {
                           "nullable": true,
                           "type": "string",
-                          "maxLength": 20
+                          "maxLength": 20,
+                          "description": "Pesos por noche, con impuestos, en texto",
+                          "example": "120000.00"
                         }
                       },
                       "required": [
@@ -6026,7 +6044,10 @@
         "type": "object",
         "properties": {
           "hoy": {
-            "type": "string"
+            "type": "string",
+            "description": "Día del calendario, AAAA-MM-DD",
+            "format": "date",
+            "example": "2026-12-15"
           },
           "base": {
             "type": "array",
@@ -6057,7 +6078,9 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "precio": {
-            "type": "string"
+            "type": "string",
+            "description": "Pesos por noche, con impuestos, en texto",
+            "example": "120000.00"
           }
         },
         "required": [
@@ -6078,10 +6101,16 @@
             "type": "string"
           },
           "desde": {
-            "type": "string"
+            "type": "string",
+            "description": "Día del calendario, AAAA-MM-DD",
+            "format": "date",
+            "example": "2026-12-15"
           },
           "hasta": {
-            "type": "string"
+            "type": "string",
+            "description": "Día del calendario, AAAA-MM-DD",
+            "format": "date",
+            "example": "2026-12-15"
           },
           "precios": {
             "type": "array",

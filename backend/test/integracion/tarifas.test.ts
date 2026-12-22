@@ -104,13 +104,15 @@ describe('tarifas en PostgreSQL', () => {
         constraint: 'temporadas_fechas',
       });
     }
-    for (const malo of ['999', '180000.50', '100000001', 'NaN']) {
-      await expect(
-        s.admin.pool.query('UPDATE tarifas_base SET precio = $2 WHERE empresa_id = $1', [
-          hotel.empresaId,
-          malo,
-        ]),
-      ).rejects.toMatchObject({ constraint: 'tarifas_base_precio' });
+    for (const tabla of ['tarifas_base', 'precios_temporada']) {
+      for (const malo of ['999', '180000.50', '100000001', 'NaN']) {
+        await expect(
+          s.admin.pool.query(`UPDATE ${tabla} SET precio = $2 WHERE empresa_id = $1`, [
+            hotel.empresaId,
+            malo,
+          ]),
+        ).rejects.toMatchObject({ constraint: `${tabla}_precio` });
+      }
     }
   });
 
@@ -130,12 +132,18 @@ describe('tarifas en PostgreSQL', () => {
   it('eliminar tipos mientras se les pone precio no traba ni falla raro', async () => {
     for (let i = 0; i < 10; i++) {
       const tipoId = await crearTipo();
-      const [borrado, puesto] = await Promise.all([
+      const noche = `2032-01-${String(i + 1).padStart(2, '0')}`;
+      const t = pedida(tipoId, noche, noche);
+      expect(codigo(await temporadas.crear(hotel.centro, t))).toBe('ok');
+      const precios = [{ tipoId, precio: '120000' }];
+      const [borrado, ...puestos] = await Promise.all([
         tipos.eliminar(hotel.centro, tipoId),
-        base.ejecutar(hotel.centro, [{ tipoId, precio: '120000' }]),
+        base.ejecutar(hotel.centro, precios),
+        temporadas.editar(hotel.centro, t.temporadaId, { precios }),
       ]);
       expect(codigo(borrado)).toBe('ok');
-      expect(['ok', 'tarifa.tipo_invalido']).toContain(codigo(puesto));
+      for (const puesto of puestos)
+        expect(['ok', 'tarifa.tipo_invalido']).toContain(codigo(puesto));
     }
   });
 });

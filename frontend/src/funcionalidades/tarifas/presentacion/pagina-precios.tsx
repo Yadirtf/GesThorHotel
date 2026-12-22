@@ -4,6 +4,8 @@ import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 
+import { leerPreciosEscritos } from '../dominio/precios-escritos';
+import { campoPrecio } from '../dominio/tarifas';
 import { CamposPrecios } from './campos-precios';
 import { ConTarifas, type TarifasListas } from './con-tarifas';
 import { useCasosTarifas } from './contexto-tarifas';
@@ -38,6 +40,31 @@ const textoHecho = (cuantos: number): string | undefined => {
   return cuantos === 1 ? 'Guardaste el precio normal' : `Guardaste ${cuantos} precios normales`;
 };
 
+function usePrecios({
+  sedeId,
+  alPendiente,
+  alTerminar,
+  tipos,
+  ...listas
+}: Omit<PropiedadesPaginaPrecios, 'enlaceVolver'> & TarifasListas) {
+  const casos = useCasosTarifas();
+  // Contra lo que había al abrir: solo se envía lo que esta persona cambió.
+  const [tarifas] = useState(listas.tarifas);
+  return useFormularioTarifas({
+    sedeId,
+    inicial: () => escribirPrecios(tipos, tarifas.base),
+    validar: (escritos) => {
+      const leidos = leerPreciosEscritos(tarifas.base, escritos);
+      return leidos.ok ? {} : leidos.error;
+    },
+    guardar: (escritos) => casos.guardarNormales(tarifas, escritos),
+    alGuardar: (cuantos) => {
+      alTerminar(textoHecho(cuantos));
+    },
+    alPendiente,
+  });
+}
+
 function Formulario({
   sedeId,
   enlaceVolver,
@@ -46,19 +73,8 @@ function Formulario({
   tipos,
   ...listas
 }: PropiedadesPaginaPrecios & TarifasListas) {
-  const casos = useCasosTarifas();
-  // Contra lo que había al abrir: solo se envía lo que esta persona cambió.
-  const [tarifas] = useState(listas.tarifas);
-  const formulario = useFormularioTarifas({
-    sedeId,
-    inicial: () => escribirPrecios(tipos, tarifas.base),
-    guardar: (escritos) => casos.guardarNormales(tarifas, escritos),
-    alGuardar: (cuantos) => {
-      alTerminar(textoHecho(cuantos));
-    },
-    alPendiente,
-  });
-  const { escrito, setEscrito, errores } = formulario;
+  const formulario = usePrecios({ sedeId, tipos, alPendiente, alTerminar, ...listas });
+  const { escrito, errores, cambiar, alSalir } = formulario;
   if (tipos.length === 0) {
     return (
       <EstadoVacio
@@ -92,7 +108,13 @@ function Formulario({
             tipos={tipos}
             escritos={escrito}
             errores={errores}
-            alCambiar={setEscrito}
+            alCambiar={(tipoId, cifras) => {
+              cambiar(
+                (antes) => ({ ...antes, [tipoId]: cifras }),
+                [campoPrecio(tipoId), 'precios'],
+              );
+            }}
+            alSalir={alSalir}
           />
         </GrupoCampos>
       </MarcoFormulario>

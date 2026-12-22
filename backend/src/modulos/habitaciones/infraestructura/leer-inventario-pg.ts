@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { Inventario } from '../dominio/inventario';
 
@@ -9,15 +10,15 @@ import type { Inventario } from '../dominio/inventario';
 const INVENTARIO = sql`
   SELECT
     (SELECT coalesce(jsonb_agg(jsonb_build_object('pisoId', id, 'nombre', nombre)), '[]')
-       FROM pisos WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()) AS pisos,
+       FROM pisos WHERE ${EN_SEDE}) AS pisos,
     (SELECT coalesce(jsonb_agg(jsonb_build_object('tipoId', id, 'nombre', nombre, 'capacidad', capacidad,
               'camas', camas, 'amenidades', to_jsonb(amenidades))), '[]')
        FROM tipos_habitacion
-      WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()) AS tipos,
+      WHERE ${EN_SEDE}) AS tipos,
     (SELECT coalesce(jsonb_agg(jsonb_build_object('habitacionId', id, 'numero', numero, 'tipoId', tipo_id,
               'pisoId', piso_id, 'estado', estado)), '[]')
        FROM habitaciones
-      WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()) AS habitaciones`;
+      WHERE ${EN_SEDE}) AS habitaciones`;
 
 export async function leerInventario(tx: Transaccion): Promise<Inventario> {
   const { rows } = await tx.execute<{ [K in keyof Inventario]: Inventario[K] }>(INVENTARIO);

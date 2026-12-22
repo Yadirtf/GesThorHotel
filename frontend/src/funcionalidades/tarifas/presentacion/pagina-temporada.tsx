@@ -60,6 +60,7 @@ function Contenido({
       <FormularioTemporada
         sedeId={sedeId}
         tarifas={tarifas}
+        previa={previa}
         tipos={tipos}
         inicial={() => ({
           nombre: previa.nombre,

@@ -1,6 +1,6 @@
 import { Dinero, type Fecha, leerFecha } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
-import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
+import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { PrecioTipo, Tarifario } from '../dominio/tarifario';
 

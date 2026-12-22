@@ -3,10 +3,8 @@ import {
   type Choques,
   traducirChoques,
 } from '../../../compartido/infraestructura/base-datos/choques';
-import {
-  EN_SEDE,
-  LLAVE_SEDE as LLAVE,
-} from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
+import { LLAVE_SEDE as LLAVE } from '../../../compartido/infraestructura/base-datos/sede-activa';
+import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { CambiosInventario } from '../aplicacion/puertos/inventario';

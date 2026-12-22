@@ -56,7 +56,8 @@ export async function sembrar(llamar: Llamar, numero = '101'): Promise<Sembrado>
   };
 }
 
-async function consultar<T extends object>(sql: string, valores: unknown[]): Promise<T[]> {
+/** SQL directo como superusuario (sin RLS). */
+export async function consultar<T extends object>(sql: string, valores: unknown[]): Promise<T[]> {
   const admin = conectarBasePrueba();
   try {
     return (await admin.pool.query<T>(sql, valores)).rows;

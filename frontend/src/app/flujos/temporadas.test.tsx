@@ -38,7 +38,7 @@ describe('Temporadas', () => {
     poner('Última noche', '2028-01-09');
     expect(
       screen.getByText(
-        /^3 noches: del viernes 7 de enero de 2028 al domingo 9 .* Desde el lunes 10 .* vuelve el precio normal\.$/,
+        /^3 noches: del viernes 7 de enero al domingo 9 de enero de 2028\. El lunes 10 de enero ya no se cobra este precio\.$/,
       ),
     ).toBeInTheDocument();
     await usuario.type(screen.getByRole('textbox', { name: 'Familiar' }), '260000');
@@ -81,6 +81,33 @@ describe('Temporadas', () => {
       expect(await screen.findByText(mensaje)).toBeInTheDocument();
     }
     expect(de(CREAR)).toHaveLength(0);
+  });
+
+  it('si se perdió la respuesta al crear, reintentar no choca consigo misma', async () => {
+    let guardada: object | null = null;
+    const { de } = renderizarApp('/tarifas/temporadas/nueva', {
+      ...conTarifas(),
+      'GET /api/v1/tarifas': () =>
+        exito({ ...TARIFAS, temporadas: [...TARIFAS.temporadas, ...(guardada ? [guardada] : [])] }),
+      [CREAR]: (cuerpo) => {
+        const primera = guardada === null;
+        guardada = cuerpo as object;
+        return primera ? error(500) : exito(cuerpo);
+      },
+    });
+    const usuario = userEvent.setup();
+    await usuario.type(await nombre(), 'Puente');
+    poner('Primera noche', '2027-06-05');
+    poner('Última noche', '2027-06-06');
+    await usuario.type(screen.getByRole('textbox', { name: 'Familiar' }), '260000');
+    await usuario.click(boton('Crear temporada'));
+    expect(await screen.findByText('Lo que escribiste sigue aquí.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(de('GET /api/v1/tarifas').length).toBeGreaterThan(1);
+    });
+    await usuario.click(boton('Crear temporada'));
+    expect(await screen.findByText('Creaste la temporada Puente')).toBeInTheDocument();
+    expect(de(CREAR)[1]?.cuerpo).toEqual(de(CREAR)[0]?.cuerpo);
   });
 
   it('repite una pasada con sus noches en el próximo año que no haya pasado', async () => {

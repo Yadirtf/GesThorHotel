@@ -41,7 +41,9 @@ export function useAccionInventario<E, T>(
     mutationFn: accion,
     onSuccess: async (resultado) => {
       if (!resultado.ok && resultado.error.tipo === 'sin-conexion') return;
-      await consultas.invalidateQueries({ queryKey: claveInventario(sedeId) });
+      const alDia = consultas.invalidateQueries({ queryKey: claveInventario(sedeId) });
+      // Con un error no se espera: se dice de una vez, y lo demás se actualiza por detrás.
+      if (resultado.ok) await alDia;
     },
   });
 }

@@ -113,7 +113,8 @@ que se va es un atributo vigente del padre, sin historia propia ni valor contabl
 habitación (`tarifas_base`, `precios_temporada`) desaparece con el tipo. Lo que cuenta algo que pasó (reservas,
 folios, cargos) lleva la llave foránea sin cascada: la base impide borrar al padre. La cascada corre con los
 permisos del dueño de la tabla, así que las políticas de quien borra se aplican al padre, no a los hijos; por eso la
-llave incluye siempre `empresa_id` y `sede_id`.
+llave incluye siempre `empresa_id` y `sede_id`. El valor que se fue queda en los eventos de precio de ese
+`tipo_id`: la auditoría (#67) los une con `habitaciones.tipo-eliminado`.
 
 ### 5. Tablas sin empresa
 
@@ -131,7 +132,8 @@ en su migración. El esquema de negocio es `public`.
   - una tabla de negocio no tiene `empresa_id`, RLS habilitada y forzada, y exactamente una política permisiva;
   - una vista no tiene `security_invoker = true` o una función es `SECURITY DEFINER` sin excepción registrada;
   - un índice único de negocio no empieza por `empresa_id`;
-  - una tabla de sede que se puede cambiar o borrar no tiene las políticas restrictivas de la sección 4.
+  - una tabla de sede que se puede cambiar o borrar no tiene las políticas restrictivas de la sección 4;
+  - aparece un borrado en cascada que no está en su lista.
 - **De roles**: `gesthor_app`, `gesthor_worker` y `gesthor_lectura` no tienen `BYPASSRLS`, no pertenecen a
   `neon_superuser`, no son dueños de ninguna tabla ni tienen `CREATE` en ningún esquema. Otra prueba lista sus
   permisos exactos en `plataforma` y falla si aparece uno nuevo.

@@ -94,6 +94,7 @@ describe('tarifas por HTTP', () => {
       await pedir('get', '/tarifas').expect(403);
       await pedir('patch', '/tarifas', { precios: [] }).expect(403);
       await pedir('post', '/temporadas', FIN_DE_ANO).expect(403);
+      await pedir('patch', TEMPORADA, { nombre: 'Otra' }).expect(403);
       await pedir('delete', TEMPORADA).expect(403);
     }
   });

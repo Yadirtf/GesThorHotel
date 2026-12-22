@@ -53,9 +53,12 @@ export class GestionarTemporadas {
       if (campos.length === 0 && precios.length === 0) return exito(previa);
       if (campos.length > 0) await c.actualizarTemporada(temporada);
       if (precios.length > 0) await c.cambiarPrecios(temporadaId, precios);
-      const { nombre, desde, hasta } = previa;
-      const anterior = { nombre, desde, hasta };
-      await c.registrar(this.evento('actualizada', { temporadaId, anterior, campos, precios }));
+      const [anterior, nueva] = [previa, temporada].map(({ nombre, desde, hasta }) => ({
+        nombre,
+        desde,
+        hasta,
+      }));
+      await c.registrar(this.evento('actualizada', { temporadaId, anterior, nueva, precios }));
       return exito(temporada);
     });
   }

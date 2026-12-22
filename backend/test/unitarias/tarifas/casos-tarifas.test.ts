@@ -62,7 +62,7 @@ describe('tarifas de la sede', () => {
     ]);
     expect(m.eventos[1]?.carga).toMatchObject({
       anterior: { nombre: 'Fin de año' },
-      campos: ['nombre'],
+      nueva: { nombre: 'Navidad', hasta: '2027-01-15' },
     });
   });
 
