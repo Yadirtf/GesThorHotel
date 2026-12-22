@@ -9,7 +9,7 @@ import {
   type Piso,
 } from './inventario';
 import { leerNumeroHabitacion } from './numero-habitacion';
-import { validarPisoNuevo } from './politica-pisos';
+import { leerNombrePiso, validarPisoNuevo } from './politica-pisos';
 
 /** Habitaciones iguales de un piso. Con `nombre`, el piso es nuevo y se crea en el mismo paso. */
 export interface Lote {
@@ -47,7 +47,7 @@ export function validarLote(
     estado: 'activa',
   }));
   const previas = actual.habitaciones.filter((h) => ids.has(h.habitacionId));
-  if (previas.length > 0) return reintento(nuevas, previas);
+  if (previas.length > 0) return reintento(nuevas, previas, lote.piso, actual.pisos);
 
   if (!actual.tipos.some((t) => t.tipoId === lote.tipoId)) {
     return fallo(errorInventario('habitacion.tipo_invalido'));
@@ -63,16 +63,24 @@ export function validarLote(
   return exito({ pisoNuevo: piso.valor, habitaciones: nuevas, repetido: false });
 }
 
+/** Todas ya estaban con los mismos datos, y el piso que se pidió crear se llama igual. En el orden pedido. */
 function reintento(
   nuevas: readonly Habitacion[],
   previas: readonly Habitacion[],
+  piso: Lote['piso'],
+  pisos: readonly Piso[],
 ): Resultado<LoteValido, ErrorInventario> {
-  const iguales = nuevas.every((n) => {
-    const previa = previas.find((p) => p.habitacionId === n.habitacionId);
-    return previa !== undefined && camposDistintos(previa, n).length === 0;
-  });
-  return iguales
-    ? exito({ pisoNuevo: null, habitaciones: previas, repetido: true })
+  const creadas = nuevas.flatMap(
+    (n) =>
+      previas.find(
+        (p) => p.habitacionId === n.habitacionId && camposDistintos(p, n).length === 0,
+      ) ?? [],
+  );
+  const mismoPiso =
+    piso?.nombre === undefined ||
+    pisos.some((p) => p.pisoId === piso.pisoId && p.nombre === leerNombrePiso(piso.nombre ?? ''));
+  return creadas.length === nuevas.length && mismoPiso
+    ? exito({ pisoNuevo: null, habitaciones: creadas, repetido: true })
     : fallo(errorInventario('habitacion.id_en_uso'));
 }
 

@@ -87,12 +87,14 @@ describe('lote de habitaciones', () => {
     if (!primera.ok) throw new Error(primera.error.codigo);
     const creadas = primera.valor.habitaciones;
     const despues = { ...sede, pisos: [...sede.pisos, piso(51)], habitaciones: creadas };
-    const otraVez = validarLote(l, despues);
+    const otraVez = validarLote(l, { ...despues, habitaciones: [...creadas].reverse() });
     expect(otraVez.ok && otraVez.valor).toMatchObject({ repetido: true, habitaciones: creadas });
     expect(probar(l, { ...despues, habitaciones: creadas.slice(1) })).toEqual([
       'habitacion.id_en_uso',
       undefined,
     ]);
+    const otroNombre = { ...l, piso: { pisoId: uuid(51), nombre: 'Sótano' } };
+    expect(probar(otroNombre, despues)).toEqual(['habitacion.id_en_uso', undefined]);
     expect(probar({ ...l, tipoId: uuid(9) }, despues)).toEqual(['habitacion.id_en_uso', undefined]);
   });
 

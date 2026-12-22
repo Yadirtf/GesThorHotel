@@ -179,9 +179,10 @@ A y II.
   saca del cobro.
 - **Eliminar es solo para lo creado por error.** Si otra tabla ya apunta a la habitación (reservas, #73), su llave
   foránea, sin `CASCADE`, lo impide y la API pide desactivarla.
-- **Pendiente para #90.** Si solo se cuenta lo activo el día del corte, desactivar la víspera y reactivar al día
-  siguiente rebaja la factura. Los cambios de estado quedan en la outbox (`habitaciones.desactivada` y
-  `habitaciones.reactivada`): #90 decide si cobra el máximo del ciclo.
+- **Pendiente para #90.** Si solo se cuenta lo activo el día del corte, la factura baja con desactivar la víspera y
+  reactivar al día siguiente, o con eliminar una habitación sin historia y volver a crearla. La outbox deja constancia
+  de los cuatro cambios (`habitaciones.creadas`, `eliminada`, `desactivada` y `reactivada`): #90 decide si cobra el
+  máximo del ciclo a partir de ellos.
 
 ## Consecuencias
 

@@ -3,8 +3,10 @@ import { type ErrorInventario, errorInventario } from './errores-inventario';
 import { type Inventario, MAXIMO_PISOS, type Piso } from './inventario';
 import { leerNombre, mismoNombre } from './nombres';
 
+export const leerNombrePiso = (texto: string): string | null => leerNombre(texto, 1, 40);
+
 const nombreLibre = (texto: string, otros: readonly Piso[]): Resultado<string, ErrorInventario> => {
-  const nombre = leerNombre(texto, 1, 40);
+  const nombre = leerNombrePiso(texto);
   if (nombre === null) return fallo(errorInventario('piso.nombre_invalido'));
   return otros.some((p) => mismoNombre(p.nombre, nombre))
     ? fallo(errorInventario('piso.nombre_repetido'))

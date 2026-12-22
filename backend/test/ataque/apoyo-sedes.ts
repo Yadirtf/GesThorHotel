@@ -88,8 +88,8 @@ export async function llenarHasta(empresaId: string, cuantas: number): Promise<v
 }
 
 /**
- * Deja los dos hoteles como los sembró el entorno: sus dos sedes activas, sin invitaciones pendientes y sin
- * las sedes que crearon estas pruebas, para no contaminar los demás archivos de ataque (corren en serie sobre los mismos hoteles).
+ * Deja los dos hoteles como los sembró el entorno: sus dos sedes activas, sin invitaciones pendientes, sin
+ * inventario y sin las sedes que crearon estas pruebas, para no contaminar los demás archivos de ataque (corren en serie sobre los mismos hoteles).
  */
 export async function restaurarHoteles(): Promise<void> {
   const { hotelA, hotelB } = inject('entorno');
@@ -102,6 +102,10 @@ export async function restaurarHoteles(): Promise<void> {
     `empresa_id = ANY($1) AND NOT (empresa_id::text || '/' || ${columna}::text = ANY($2))`;
   const admin = conectarBasePrueba();
   try {
+    // El inventario (#65) apunta a su sede sin borrado en cascada: se va antes que ella.
+    for (const tabla of ['habitaciones', 'tipos_habitacion', 'pisos']) {
+      await admin.pool.query(`DELETE FROM ${tabla} WHERE empresa_id = ANY($1)`, [empresas]);
+    }
     await admin.pool.query(`DELETE FROM roles_sede WHERE ${sobrantes('sede_id')}`, [
       empresas,
       pares,

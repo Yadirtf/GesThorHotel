@@ -85,6 +85,9 @@ describe('habitaciones por HTTP', () => {
       codigo: 'habitacion.numero_invalido',
       campos: { 'habitaciones.1.numero': expect.any(String) as string },
     });
+    const sinNombre = { ...LOTE, piso: { pisoId: uuid(50), nombre: ' ' } };
+    const piso = await pedir('post', '/habitaciones', sinNombre).expect(400);
+    expect(piso.body).toMatchObject({ campos: { 'piso.nombre': expect.any(String) as string } });
     const camas = await pedir('post', '/tipos-habitacion', {
       ...DOBLE,
       tipoId: uuid(2),

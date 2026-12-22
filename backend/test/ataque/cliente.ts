@@ -29,6 +29,14 @@ export const ipNueva = (): number => {
   return siguienteIp;
 };
 
+/**
+ * Desde qué IP cuenta este archivo. Todos empiezan en 127.0.0.3 y entrar admite 10 por minuto e IP: los archivos
+ * que entran al empezar usan otro tramo para no gastar el cupo de los demás.
+ */
+export const usarIpsDesde = (octeto: number): void => {
+  siguienteIp = octeto;
+};
+
 /** Cabeceras que manda la app legítima en un POST (origen exacto y marca anti-CSRF). */
 export const deLaApp = (): Record<string, string> => ({
   Origin: inject('entorno').origen,

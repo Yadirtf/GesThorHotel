@@ -30,8 +30,19 @@ const CAMPOS: Partial<Readonly<Record<CodigoErrorInventario, string>>> = {
   'habitacion.piso_invalido': 'pisoId',
 };
 
-export function excepcionDeInventario(error: ErrorInventario): ExcepcionPublica {
-  const campo = CAMPOS[error.codigo];
+/** En el lote el piso va anidado: `piso.nombre`, no `nombre`. */
+export const CAMPOS_DEL_LOTE: typeof CAMPOS = {
+  ...CAMPOS,
+  'piso.nombre_invalido': 'piso.nombre',
+  'piso.nombre_repetido': 'piso.nombre',
+  'habitacion.piso_invalido': 'piso.pisoId',
+};
+
+export function excepcionDeInventario(
+  error: ErrorInventario,
+  camposDe: typeof CAMPOS = CAMPOS,
+): ExcepcionPublica {
+  const campo = camposDe[error.codigo];
   const rutas = error.filas?.map((i) => `habitaciones.${i}.${campo ?? 'numero'}`) ?? [];
   const marcados = rutas.length > 0 ? rutas : campo ? [campo] : [];
   return new ExcepcionPublica(estadoDe(error.codigo), error.mensaje, {
@@ -42,8 +53,11 @@ export function excepcionDeInventario(error: ErrorInventario): ExcepcionPublica 
   });
 }
 
-export function valorDe<T>(resultado: Resultado<T, ErrorInventario>): T {
-  if (!resultado.ok) throw excepcionDeInventario(resultado.error);
+export function valorDe<T>(
+  resultado: Resultado<T, ErrorInventario>,
+  camposDe: typeof CAMPOS = CAMPOS,
+): T {
+  if (!resultado.ok) throw excepcionDeInventario(resultado.error, camposDe);
   return resultado.valor;
 }
 

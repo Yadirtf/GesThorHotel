@@ -32,6 +32,14 @@ CREATE TABLE IF NOT EXISTS public.tipos_habitacion (
     AND NOT jsonb_path_exists(camas, 'strict $.* ? (@.type() != "number")')
     AND NOT jsonb_path_exists(camas, '$.* ? (@ < 1 || @ > 10 || @.floor() != @)', '{}', true)
     ELSE false END),
+  -- Con CASE: solo suma cuando ya se sabe que todo es número.
+  CONSTRAINT tipos_habitacion_total_camas CHECK (CASE
+    WHEN jsonb_typeof(camas) = 'object' AND NOT jsonb_path_exists(camas, 'strict $.* ? (@.type() != "number")')
+    THEN coalesce((camas ->> 'sencilla')::numeric, 0) + coalesce((camas ->> 'semidoble')::numeric, 0)
+       + coalesce((camas ->> 'doble')::numeric, 0) + coalesce((camas ->> 'queen')::numeric, 0)
+       + coalesce((camas ->> 'king')::numeric, 0) + coalesce((camas ->> 'camarote')::numeric, 0)
+       + coalesce((camas ->> 'sofa-cama')::numeric, 0) <= 20
+    ELSE false END),
   CONSTRAINT tipos_habitacion_amenidades CHECK (cardinality(amenidades) <= 12 AND amenidades <@ ARRAY[
     'aire-acondicionado', 'ventilador', 'agua-caliente', 'bano-privado', 'televisor', 'nevera', 'cocineta',
     'caja-fuerte', 'balcon', 'vista', 'jacuzzi', 'accesible'])

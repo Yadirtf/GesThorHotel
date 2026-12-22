@@ -157,4 +157,33 @@ describe('inventario en PostgreSQL', () => {
     expect(codigo(await habitaciones.editar(hotel.centro, id, { pisoId: null }))).toBe('ok');
     expect(codigo(await pisos.eliminar(hotel.centro, pisoId))).toBe('ok');
   });
+
+  it('la base también frena un tipo con más de 20 camas, aunque cada clase quepa', async () => {
+    const poner = (camas: Camas) =>
+      s.admin.pool.query('UPDATE tipos_habitacion SET camas = $2 WHERE id = $1', [
+        tipoId,
+        JSON.stringify(camas),
+      ]);
+    await expect(poner({ doble: 10, sencilla: 10, king: 1 })).rejects.toMatchObject({
+      constraint: 'tipos_habitacion_total_camas',
+    });
+    await poner({ doble: 10, sencilla: 10 });
+  });
+
+  it('una sede ocupada no frena a la otra', async () => {
+    const enPlaya = tipoNuevo('Playera', { doble: 1 });
+    const cliente = await s.admin.pool.connect();
+    try {
+      await cliente.query('BEGIN');
+      await cliente.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+        `habitaciones:${hotel.empresaId}:${hotel.centro.acceso.sedeActivaId}`,
+      ]);
+      const esperando = habitaciones.agregar(hotel.centro, lote(tipoId, ['Z1']));
+      expect(codigo(await tipos.crear(hotel.playa, enPlaya))).toBe('ok');
+      await cliente.query('ROLLBACK');
+      expect(codigo(await esperando)).toBe('ok');
+    } finally {
+      cliente.release();
+    }
+  });
 });

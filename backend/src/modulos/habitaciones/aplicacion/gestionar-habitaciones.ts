@@ -58,7 +58,10 @@ export class GestionarHabitaciones {
       const { habitacion, campos } = valida.valor;
       if (campos.length === 0) return exito(previa);
       await c.actualizarHabitacion(habitacion);
-      await c.registrar(this.evento('actualizada', { habitacionId, campos }));
+      // El número de antes: si cambia, la auditoría (#67) puede decir cuál era.
+      await c.registrar(
+        this.evento('actualizada', { habitacionId, numero: previa.numero, campos }),
+      );
       return exito(habitacion);
     });
   }

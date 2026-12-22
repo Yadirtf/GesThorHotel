@@ -37,7 +37,7 @@ import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuer
 import { ConsultarInventario } from '../aplicacion/consultar-inventario';
 import { GestionarHabitaciones } from '../aplicacion/gestionar-habitaciones';
 import type { DatosHabitacion } from '../dominio/inventario';
-import { inexistente, respuestaError, valorDe } from './errores-inventario-http';
+import { CAMPOS_DEL_LOTE, inexistente, respuestaError, valorDe } from './errores-inventario-http';
 import {
   type CuerpoAgregarHabitaciones,
   type CuerpoEditarHabitacion,
@@ -98,7 +98,10 @@ export class HabitacionesController {
     @AccesoActual() acceso: AccesoDePeticion,
     @Body(new CuerpoValidado(esquemaAgregarHabitaciones)) cuerpo: CuerpoAgregarHabitaciones,
   ): Promise<RespuestaAgregadas> {
-    const creadas = valorDe(await this.habitaciones.agregar(solicitante(sesion, acceso), cuerpo));
+    const creadas = valorDe(
+      await this.habitaciones.agregar(solicitante(sesion, acceso), cuerpo),
+      CAMPOS_DEL_LOTE,
+    );
     return { habitaciones: [...creadas] };
   }
 

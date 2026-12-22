@@ -15,6 +15,8 @@ const ESQUEMAS_FUERA = `('pg_catalog', 'information_schema', 'pg_toast', 'drizzl
  * app.sedes, así que no puede filtrarse por él. El alcance por sede lo decide el dominio.
  */
 const SIN_FILTRO_DE_SEDE = `('roles_sede')`;
+const DE_SEDE = `(c.relname NOT IN ${SIN_FILTRO_DE_SEDE} AND EXISTS (SELECT 1 FROM pg_attribute a
+  WHERE a.attrelid = c.oid AND a.attname = 'sede_id' AND NOT a.attisdropped))`;
 const DE_NEGOCIO = `n.nspname NOT IN ${ESQUEMAS_FUERA} AND n.nspname NOT LIKE 'pg_temp%' AND n.nspname NOT LIKE 'pg_toast_temp%'`;
 
 /**
@@ -58,13 +60,24 @@ describe('catálogo de la base', () => {
         JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE ${DE_NEGOCIO} AND p.polpermissive AND (
              p.polcmd <> '*' OR 0 = ANY (p.polroles)
-          OR coalesce(pg_get_expr(p.polqual, p.polrelid), '') NOT LIKE '%empresa_id = app_empresa_id()%'
-          OR coalesce(pg_get_expr(p.polwithcheck, p.polrelid), '') NOT LIKE '%empresa_id = app_empresa_id()%'
-          OR (c.relname NOT IN ${SIN_FILTRO_DE_SEDE}
-              AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'sede_id' AND NOT a.attisdropped)
-              AND (coalesce(pg_get_expr(p.polqual, p.polrelid), '') NOT LIKE '%sede_id = ANY (app_sedes())%'
-                OR coalesce(pg_get_expr(p.polwithcheck, p.polrelid), '') NOT LIKE '%sede_id = app_sede_id()%')))`);
+          OR pg_get_expr(p.polqual, p.polrelid) IS DISTINCT FROM CASE WHEN ${DE_SEDE}
+               THEN '((empresa_id = app_empresa_id()) AND (sede_id = ANY (app_sedes())))'
+               ELSE '(empresa_id = app_empresa_id())' END
+          OR pg_get_expr(p.polwithcheck, p.polrelid) IS DISTINCT FROM CASE WHEN ${DE_SEDE}
+               THEN '((empresa_id = app_empresa_id()) AND (sede_id = app_sede_id()))'
+               ELSE '(empresa_id = app_empresa_id())' END)`);
     expect(rows.map((r) => r.tabla)).toEqual([]);
+  });
+
+  it('ningún rol de la app puede vaciar una tabla ni colgarle referencias o disparadores: la RLS no los cubre', async () => {
+    const { rows } = await admin.pool.query<{ exceso: string }>(`
+      SELECT r.rolname || ' ' || c.relname AS exceso
+        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        CROSS JOIN pg_roles r
+       WHERE c.relkind IN ('r', 'p') AND ${DE_NEGOCIO}
+         AND r.rolname LIKE 'gesthor\\_%' AND NOT r.rolsuper AND r.oid <> c.relowner
+         AND has_table_privilege(r.oid, c.oid, 'TRUNCATE, REFERENCES, TRIGGER')`);
+    expect(rows.map((r) => r.exceso)).toEqual([]);
   });
 
   it('una tabla de sede editable solo se cambia y se borra en la sede activa', async () => {
