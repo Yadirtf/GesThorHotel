@@ -84,6 +84,9 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'empresas.invitacion-aceptada': fijo('se unió al equipo'),
   'suscripciones.modulo-encendido': encendido,
   'suscripciones.modulo-apagado': modulo('apagó'),
+  'cobros.orden-pagada': ({ referencia }) => `pagó el plan${referencia ? ` ${referencia}` : ''}`,
+  'cobros.orden-anulada': ({ referencia }) =>
+    `tuvo una devolución del pago del plan${referencia ? ` ${referencia}` : ''}`,
   'habitaciones.piso-creado': piso('creó'),
   'habitaciones.piso-actualizado': piso('cambió'),
   'habitaciones.piso-eliminado': piso('eliminó'),

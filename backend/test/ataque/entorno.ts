@@ -14,6 +14,7 @@ import { sembrarHoteles } from './sembrar';
 const ROLES = { app: 'gesthor_app', sesion: 'gesthor_sesion', worker: 'gesthor_worker' } as const;
 const ORIGEN = 'https://app.ataque.test';
 const MAIN = 'dist/main.js';
+const WOMPI_FALSO = './test/ataque/wompi-falso.ts';
 
 /**
  * Levanta el entorno de ataque: migra el PostgreSQL LOCAL de pruebas, da LOGIN con clave de un solo uso a los
@@ -78,7 +79,7 @@ export default async function levantarEntorno(proyecto: TestProject): Promise<()
  * registra la API se muestra y además se copia a `registro`, para buscar ahí secretos filtrados.
  */
 function arrancarApi(puerto: number, registro: string, urls: Record<string, string>): ChildProcess {
-  const proceso = spawn(process.execPath, [MAIN], {
+  const proceso = spawn(process.execPath, ['--import', WOMPI_FALSO, MAIN], {
     env: {
       PATH: process.env.PATH ?? '',
       NODE_ENV: 'production',
@@ -94,6 +95,10 @@ function arrancarApi(puerto: number, registro: string, urls: Record<string, stri
       SECRETO_BORDE: randomBytes(32).toString('hex'),
       // Activa el tope por correo (#153). Nunca se llama a Cloudflare: ningún ataque resuelve el reto.
       TURNSTILE_SECRETO: `ataque-${randomBytes(16).toString('hex')}`,
+      // Pago del plan abierto (#75). Las llaves son inventadas y Wompi lo responde wompi-falso.ts.
+      WOMPI_LLAVE_PUBLICA: `pub_test_${randomBytes(16).toString('hex')}`,
+      WOMPI_LLAVE_PRIVADA: `prv_test_${randomBytes(16).toString('hex')}`,
+      WOMPI_SECRETO_INTEGRIDAD: `test_integrity_${randomBytes(16).toString('hex')}`,
       ...urls,
     },
     stdio: ['ignore', 'pipe', 'pipe'],

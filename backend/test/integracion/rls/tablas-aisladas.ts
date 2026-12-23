@@ -8,6 +8,7 @@ import {
   sembrarTipo,
 } from './semillas';
 import type { TablaAislada } from './probar-aislamiento';
+import { TABLAS_COBROS } from './tablas-cobros';
 import { TABLAS_HABITACIONES } from './tablas-habitaciones';
 import { TABLAS_TARIFAS } from './tablas-tarifas';
 
@@ -157,4 +158,5 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinCambiar: true,
     sinBorrar: true,
   },
+  ...TABLAS_COBROS,
 ];

@@ -1,0 +1,88 @@
+import { randomBytes } from 'node:crypto';
+import { catalogoVigenteEn } from '@gesthor/catalogo';
+import { fechaEn } from '@gesthor/dominio';
+import { Module } from '@nestjs/common';
+import { RELOJ, type Reloj } from '../../compartido/aplicacion/puertos/reloj';
+import {
+  REPORTADOR_ERRORES,
+  type ReportadorErrores,
+} from '../../compartido/aplicacion/puertos/reportador-errores';
+import {
+  EJECUTOR_EMPRESA,
+  type EjecutorEmpresa,
+} from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import {
+  CONFIGURACION,
+  type Configuracion,
+} from '../../compartido/infraestructura/configuracion/configuracion';
+import { ConsultarOferta, OfertaModule } from '../oferta';
+import { AbrirPago } from './aplicacion/abrir-pago';
+import { ConfirmarPago } from './aplicacion/confirmar-pago';
+import { CrearOrden } from './aplicacion/crear-orden';
+import { REPOSITORIO_ORDENES, type RepositorioOrdenes } from './aplicacion/puertos/ordenes';
+import { PASARELA, type Pasarela } from './aplicacion/puertos/pasarela';
+import { VENTA, type Venta } from './aplicacion/puertos/venta';
+import { crearPasarela } from './infraestructura/crear-pasarela';
+import { RepositorioOrdenesPg } from './infraestructura/repositorio-ordenes-pg';
+import { VentaDeOferta } from './infraestructura/venta-de-oferta';
+import { OrdenesPlanController } from './presentacion/ordenes-plan.controller';
+
+const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
+const nuevaReferencia = (): string => `gta-${randomBytes(16).toString('hex')}`;
+
+/** Composición de los cobros del plan (#75, ADR-0021). Importa la oferta para saber qué se vende hoy. */
+@Module({
+  imports: [OfertaModule],
+  controllers: [OrdenesPlanController],
+  providers: [
+    {
+      provide: PASARELA,
+      inject: [CONFIGURACION, REPORTADOR_ERRORES],
+      useFactory: ({ wompi }: Configuracion, reportador: ReportadorErrores): Pasarela | null =>
+        crearPasarela(wompi, reportador),
+    },
+    {
+      provide: REPOSITORIO_ORDENES,
+      inject: [EJECUTOR_EMPRESA],
+      useFactory: (ejecutor: EjecutorEmpresa | null): RepositorioOrdenes =>
+        ejecutor
+          ? new RepositorioOrdenesPg(ejecutor)
+          : { crear: sinBase, leer: sinBase, cambiar: sinBase },
+    },
+    {
+      provide: VENTA,
+      inject: [ConsultarOferta, RELOJ],
+      useFactory: (oferta: ConsultarOferta, reloj: Reloj): Venta =>
+        new VentaDeOferta(oferta, () =>
+          catalogoVigenteEn(fechaEn(reloj.ahora(), 'America/Bogota')),
+        ),
+    },
+    {
+      provide: CrearOrden,
+      inject: [REPOSITORIO_ORDENES, VENTA, PASARELA],
+      useFactory: (ordenes: RepositorioOrdenes, venta: Venta, pasarela: Pasarela | null) =>
+        new CrearOrden(ordenes, venta, pasarela),
+    },
+    {
+      provide: AbrirPago,
+      inject: [REPOSITORIO_ORDENES, VENTA, PASARELA, RELOJ],
+      useFactory: (
+        ordenes: RepositorioOrdenes,
+        venta: Venta,
+        pasarela: Pasarela | null,
+        reloj: Reloj,
+      ) => new AbrirPago(ordenes, venta, pasarela, reloj, nuevaReferencia),
+    },
+    {
+      provide: ConfirmarPago,
+      inject: [REPOSITORIO_ORDENES, PASARELA, REPORTADOR_ERRORES, RELOJ],
+      useFactory: (
+        ordenes: RepositorioOrdenes,
+        pasarela: Pasarela | null,
+        reportador: ReportadorErrores,
+        reloj: Reloj,
+      ) => new ConfirmarPago(ordenes, pasarela, reportador, reloj),
+    },
+  ],
+})
+export class CobrosModule {}

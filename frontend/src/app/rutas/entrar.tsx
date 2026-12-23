@@ -10,6 +10,7 @@ import { PaginaEntrar, useSesion } from '@/funcionalidades/sesion';
 
 import { Acceso } from '../componentes/acceso';
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
+import { destinoSeguro, leerVolver } from '../navegacion/volver';
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
@@ -24,8 +25,9 @@ const IDENTIFICADOR = /^(?:[^\s@<>]+@[^\s@<>]+|[a-z][a-z0-9]{0,19}\.[a-z0-9]{2,2
 function RutaEntrar() {
   const { sesion } = useSesion();
   const navegar = useNavigate();
+  const destino = destinoSeguro(Route.useSearch().volver);
   const identificador = useRouterState({ select: (s) => s.location.state.identificador });
-  if (sesion.estado === 'activa') return <Navigate to="/" replace />;
+  if (sesion.estado === 'activa') return <Navigate to="/" href={destino} replace />;
   const valido =
     typeof identificador === 'string' &&
     identificador.length <= 254 &&
@@ -34,7 +36,7 @@ function RutaEntrar() {
     <Acceso>
       <PaginaEntrar
         identificadorInicial={valido ? identificador : ''}
-        alEntrar={() => void navegar({ to: '/', replace: true })}
+        alEntrar={() => void navegar({ href: destino, replace: true })}
         pie={
           <p className="text-center text-texto-suave">
             ¿Tu hotel aún no usa GesThorHotel?{' '}
@@ -49,5 +51,6 @@ function RutaEntrar() {
 }
 
 export const Route = createFileRoute('/entrar')({
+  validateSearch: leerVolver,
   component: RutaEntrar,
 });

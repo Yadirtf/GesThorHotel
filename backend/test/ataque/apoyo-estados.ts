@@ -11,7 +11,8 @@ export type Estado = 'sucia' | 'limpia' | 'inspeccionada' | 'fuera-de-servicio';
 export type Rol = 'administrador' | 'recepcion' | 'ama-de-llaves' | 'mantenimiento' | 'contador';
 
 /** La tabla y sus restricciones: ni en una respuesta ni en el registro. */
-export const FUGA_ESTADOS = /estados_habitacion|sesion_en_curso|sede_activa|deadlock|40P01|42501/;
+export const FUGA_ESTADOS =
+  /estados_habitacion|sesion_en_curso|sede_activa|deadlock|\b40P01\b|\b42501\b/;
 
 export function sinRastro(r: Respuesta, estado: number, muestra: string): void {
   limpio(r, estado, muestra);

@@ -25,10 +25,13 @@ async function duena(): Promise<Sesion> {
 }
 let operadora: Sesion;
 let ajena: Sesion;
+/** La última publicada al empezar: otras pruebas pudieron publicar en esta base. */
+let previa: number;
 
 beforeAll(async () => {
   [operadora, ajena] = await Promise.all([duena(), duena()]);
   await nombrar(operadora.cuentaId);
+  previa = (await ofertas.vigente())?.numero ?? 0;
 });
 afterAll(async () => {
   await s.admin.pool.query('DELETE FROM plataforma.operadores');
@@ -92,7 +95,7 @@ describe('editar y publicar', () => {
       'Vende en línea',
     ]);
     expect(faltaParaPublicar(leida.valor)).toBeNull();
-    expect(await ofertas.vigente()).toBeNull();
+    expect((await ofertas.vigente())?.numero ?? 0).toBe(previa);
   });
 
   it('guarda entero, publica una vez por revisión y lo publicado no cambia al seguir editando', async () => {
@@ -112,18 +115,21 @@ describe('editar y publicar', () => {
     });
     const publicar = () => editar.publicar(operadora, revision + 1);
     expect(await Promise.all([publicar(), publicar(), publicar()])).toEqual(
-      Array(3).fill({ ok: true, valor: 1 }),
+      Array(3).fill({ ok: true, valor: previa + 1 }),
     );
     const nueva = { ...oferta, planes: [{ ...ESENCIAL, precioHabitacion: '7000' }] };
     await editar.guardar(operadora, revision + 1, nueva);
     const vigente = await ofertas.vigente();
-    expect(vigente).toMatchObject({ numero: 1, planes: [{ precioHabitacion: '6000.00' }] });
+    expect(vigente).toMatchObject({
+      numero: previa + 1,
+      planes: [{ precioHabitacion: '6000.00' }],
+    });
     expect(vigente?.publicadaEn.getTime()).toBeGreaterThan(Date.now() - 60_000);
-    expect(await editar.publicar(operadora, revision + 2)).toEqual({ ok: true, valor: 2 });
+    expect(await editar.publicar(operadora, revision + 2)).toEqual({ ok: true, valor: previa + 2 });
     expect(await ofertas.vigente()).toMatchObject({ planes: [{ precioHabitacion: '7000.00' }] });
     expect(await ofertas.paraEditar()).toMatchObject({
       borrador: { revision: revision + 2 },
-      publicada: { numero: 2 },
+      publicada: { numero: previa + 2 },
     });
   });
 
@@ -157,12 +163,12 @@ describe('editar y publicar', () => {
     `UPDATE plataforma.ofertas SET revision = 99 WHERE numero = 1`,
     `UPDATE plataforma.oferta_planes SET precio_habitacion = 1000 WHERE numero = 1`,
     `UPDATE plataforma.oferta_planes SET numero = 1 WHERE numero = 0`,
-    `DELETE FROM plataforma.oferta_sueltos WHERE numero = 1`,
+    `DELETE FROM plataforma.oferta_sueltos WHERE numero > 0`,
     `INSERT INTO plataforma.oferta_sueltos VALUES (1, 'spa', 5000)`,
     `DELETE FROM plataforma.ofertas WHERE numero = 1`,
     `TRUNCATE plataforma.oferta_planes`,
   ])('ni el dueño de las tablas cambia lo publicado: %s', async (orden) => {
-    await expect(s.admin.pool.query(orden)).rejects.toThrow(/lo publicado no/);
+    await expect(s.admin.pool.query(orden)).rejects.toThrow(/lo publicado no|cannot truncate/);
     await expect(s.app.pool.query(orden)).rejects.toThrow(/permission denied/);
   });
 });

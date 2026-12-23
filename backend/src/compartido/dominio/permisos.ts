@@ -40,6 +40,7 @@ export const PERMISOS = [
   'huespedes.configurar',
   'auditoria.ver',
   'suscripcion.ver',
+  'suscripcion.pagar',
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];
@@ -65,6 +66,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'huespedes.configurar': CODIGO_NUCLEO,
   'auditoria.ver': CODIGO_NUCLEO,
   'suscripcion.ver': CODIGO_NUCLEO,
+  'suscripcion.pagar': CODIGO_NUCLEO,
 };
 
 const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {

@@ -1,7 +1,7 @@
 import { MAXIMO_SEDES, type Oferta, type PlanOferta } from '@gesthor/catalogo';
 
 import { ajustar } from './eleccion';
-import { leerHabitaciones, PLAN_VACIO, type PlanEscrito } from './plan-escrito';
+import { leerHabitaciones, type PedidoPlan, PLAN_VACIO, type PlanEscrito } from './plan-escrito';
 
 // El plan vive en la dirección: recargar, ir al registro y volver o compartir el enlace no lo pierden.
 // «20:facturacion-electronica,8» son dos sedes: una de 20 habitaciones con factura y otra de 8.
@@ -19,6 +19,14 @@ export function escribirPlanEnUrl(plan: PlanEscrito): string | undefined {
     .join(ENTRE_SEDES);
   return texto === '' ? undefined : texto;
 }
+
+/** La dirección del armador con un plan ya contratado, para cambiarlo sin escribirlo otra vez. */
+export const busquedaDePlan = ({ planId, sedes }: Pick<PedidoPlan, 'planId' | 'sedes'>) => {
+  const plan = escribirPlanEnUrl(
+    sedes.map((s, clave) => ({ clave, habitaciones: String(s.habitaciones), modulos: s.modulos })),
+  );
+  return { con: planId, ...(plan === undefined ? {} : { plan }) };
+};
 
 /** Lo que no se entiende o ya no se vende se descarta sin error: la dirección la puede escribir cualquiera. */
 export function leerPlanDeUrl(

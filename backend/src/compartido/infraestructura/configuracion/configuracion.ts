@@ -43,6 +43,12 @@ export interface Configuracion {
    * ella no se exige el reto.
    */
   readonly secretoTurnstile: string | undefined;
+  /** Llaves de Wompi tal como se escribieron (#75); vacías si faltan. `cobros` decide si sirven. */
+  readonly wompi: {
+    readonly publica: string;
+    readonly privada: string;
+    readonly integridad: string;
+  };
   /** DSN de Sentry. Sin él, los errores solo quedan en los logs. */
   readonly dsnSentry: string | undefined;
 }
