@@ -8,8 +8,11 @@ const PESOS = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71] as cons
 const BASE_VALIDA = /^[1-9]\d{5,14}$/;
 /** Acepta "900373913-4", "900.373.913-4", "900373913 4" o la base sola "900373913". */
 const SEPARADORES = /[.\s]/g;
-/** El dígito de verificación, si va separado con un espacio: sin esto quedaría pegado a la base, como otro NIT. */
-const DIGITO_APARTE = /\s+(\d)$/;
+/**
+ * El dígito de verificación, si va separado con un espacio: sin esto quedaría pegado a la base, como otro NIT.
+ * Basta con mirar un espacio (los demás se quitan después) y así una entrada larga no la vuelve lenta.
+ */
+const DIGITO_APARTE = /\s(\d)$/;
 
 /** Dígito de verificación de una base de NIT (solo dígitos). La base ya debe estar validada. */
 export function digitoVerificacion(base: string): number {

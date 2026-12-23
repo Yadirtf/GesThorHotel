@@ -66,4 +66,12 @@ describe('Nit', () => {
       }),
     );
   });
+
+  it('acepta varios espacios antes del dígito y no se demora con una entrada larga', () => {
+    const r = Nit.deTexto('900.373.913 \t 4');
+    expect(r.ok && r.valor.aTexto()).toBe('900373913-4');
+    const inicio = performance.now();
+    expect(Nit.deTexto(`9${'\t'.repeat(100_000)}x`).ok).toBe(false);
+    expect(performance.now() - inicio).toBeLessThan(1000);
+  });
 });
