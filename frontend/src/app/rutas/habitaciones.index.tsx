@@ -3,7 +3,11 @@ import { useEffect, useState } from 'react';
 
 import { ConPermisoHabitaciones, PaginaHabitaciones } from '@/funcionalidades/habitaciones';
 
-import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import {
+  clasesEnlaceBoton,
+  clasesEnlaceSecundario,
+  clasesEnlaceTexto,
+} from '../componentes/enlace-boton';
 import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
 
 declare module '@tanstack/react-router' {
@@ -12,6 +16,17 @@ declare module '@tanstack/react-router' {
     habitacionesHecho?: string;
   }
 }
+
+const ENLACE_IMPORTAR = (
+  <Link to="/habitaciones/importar" className={clasesEnlaceSecundario}>
+    Subir desde Excel
+  </Link>
+);
+const ENLACE_NUEVO_TIPO = (
+  <Link to="/habitaciones/tipos/nuevo" className={clasesEnlaceSecundario}>
+    Crear un tipo
+  </Link>
+);
 
 function RutaHabitaciones() {
   const enHistorial = useRouterState({ select: (s) => s.location.state.habitacionesHecho });
@@ -42,11 +57,17 @@ function RutaHabitaciones() {
                 {texto}
               </Link>
             )}
-            enlaceNuevoTipo={
-              <Link to="/habitaciones/tipos/nuevo" className={clasesEnlaceSecundario}>
-                Crear un tipo
+            enlaceImportar={ENLACE_IMPORTAR}
+            enlaceImportacion={(importacion, texto) => (
+              <Link
+                to="/habitaciones/importar"
+                search={{ importacion }}
+                className={clasesEnlaceTexto}
+              >
+                {texto}
               </Link>
-            }
+            )}
+            enlaceNuevoTipo={ENLACE_NUEVO_TIPO}
             enlaceTipo={(tipo) => (
               <Link
                 to="/habitaciones/tipos/$tipoId"

@@ -24,6 +24,7 @@ import { Route as EquipoDispositivosRouteImport } from './../rutas/equipo.dispos
 import { Route as EquipoInvitarRouteImport } from './../rutas/equipo.invitar';
 import { Route as HabitacionesIndexRouteImport } from './../rutas/habitaciones.index';
 import { Route as HabitacionesAgregarRouteImport } from './../rutas/habitaciones.agregar';
+import { Route as HabitacionesImportarRouteImport } from './../rutas/habitaciones.importar';
 import { Route as HuespedesIndexRouteImport } from './../rutas/huespedes.index';
 import { Route as HuespedesAutorizacionRouteImport } from './../rutas/huespedes.autorizacion';
 import { Route as HuespedesNuevoRouteImport } from './../rutas/huespedes.nuevo';
@@ -116,6 +117,11 @@ const HabitacionesIndexRoute = HabitacionesIndexRouteImport.update({
 const HabitacionesAgregarRoute = HabitacionesAgregarRouteImport.update({
   id: '/habitaciones/agregar',
   path: '/habitaciones/agregar',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const HabitacionesImportarRoute = HabitacionesImportarRouteImport.update({
+  id: '/habitaciones/importar',
+  path: '/habitaciones/importar',
   getParentRoute: () => rootRouteImport,
 } as any);
 const HuespedesIndexRoute = HuespedesIndexRouteImport.update({
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
+  '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
@@ -260,6 +267,7 @@ export interface FileRoutesByTo {
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
+  '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
@@ -296,6 +304,7 @@ export interface FileRoutesById {
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
   '/habitaciones/agregar': typeof HabitacionesAgregarRoute;
+  '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
@@ -333,6 +342,7 @@ export interface FileRouteTypes {
     | '/equipo/dispositivos'
     | '/equipo/invitar'
     | '/habitaciones/agregar'
+    | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
     | '/reservas/nueva'
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/equipo/dispositivos'
     | '/equipo/invitar'
     | '/habitaciones/agregar'
+    | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
     | '/reservas/nueva'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/equipo/dispositivos'
     | '/equipo/invitar'
     | '/habitaciones/agregar'
+    | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
     | '/reservas/nueva'
@@ -439,6 +451,7 @@ export interface RootRouteChildren {
   EquipoDispositivosRoute: typeof EquipoDispositivosRoute;
   EquipoInvitarRoute: typeof EquipoInvitarRoute;
   HabitacionesAgregarRoute: typeof HabitacionesAgregarRoute;
+  HabitacionesImportarRoute: typeof HabitacionesImportarRoute;
   HuespedesAutorizacionRoute: typeof HuespedesAutorizacionRoute;
   HuespedesNuevoRoute: typeof HuespedesNuevoRoute;
   ReservasNuevaRoute: typeof ReservasNuevaRoute;
@@ -566,6 +579,13 @@ declare module '@tanstack/react-router' {
       path: '/habitaciones/agregar';
       fullPath: '/habitaciones/agregar';
       preLoaderRoute: typeof HabitacionesAgregarRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/habitaciones/importar': {
+      id: '/habitaciones/importar';
+      path: '/habitaciones/importar';
+      fullPath: '/habitaciones/importar';
+      preLoaderRoute: typeof HabitacionesImportarRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/huespedes/': {
@@ -711,6 +731,7 @@ const rootRouteChildren: RootRouteChildren = {
   EquipoDispositivosRoute: EquipoDispositivosRoute,
   EquipoInvitarRoute: EquipoInvitarRoute,
   HabitacionesAgregarRoute: HabitacionesAgregarRoute,
+  HabitacionesImportarRoute: HabitacionesImportarRoute,
   HuespedesAutorizacionRoute: HuespedesAutorizacionRoute,
   HuespedesNuevoRoute: HuespedesNuevoRoute,
   ReservasNuevaRoute: ReservasNuevaRoute,

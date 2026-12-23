@@ -31,7 +31,7 @@ export class GestionarHabitaciones {
       const { pisoNuevo, habitaciones, repetido } = valido.valor;
       if (repetido) return exito(habitaciones);
       if (pisoNuevo) {
-        await c.crearPiso(pisoNuevo);
+        await c.crearPisos([pisoNuevo]);
         await c.registrar(this.evento('piso-creado', { pisoId: pisoNuevo.pisoId }));
       }
       await c.crearHabitaciones(habitaciones);

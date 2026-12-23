@@ -1,5 +1,6 @@
 import type { Resultado } from '@gesthor/dominio';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import type { ErrorInventario, Inventario } from '../dominio/inventario';
 import { useCasosInventario } from './contexto-inventario';
@@ -26,6 +27,15 @@ export function useInventario(sedeId: string) {
       return previo?.ok ? previo : nuevo;
     },
   });
+}
+
+/** Vuelve a pedirlo cuando se sabe que cambió por otro lado. */
+export function useRefrescarInventario(sedeId: string): () => Promise<void> {
+  const consultas = useQueryClient();
+  return useCallback(
+    () => consultas.invalidateQueries({ queryKey: claveInventario(sedeId) }),
+    [consultas, sedeId],
+  );
 }
 
 /**

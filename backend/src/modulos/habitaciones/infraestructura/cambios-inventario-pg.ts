@@ -62,11 +62,15 @@ export const cambiosEn = (tx: Transaccion): CambiosInventario => ({
 function enPisosYTipos(tx: Transaccion) {
   const unaFila = escribirUna(tx);
   return {
-    crearPiso: ({ pisoId, nombre }) =>
-      unaFila(
-        sql`INSERT INTO pisos (empresa_id, sede_id, id, nombre) VALUES (${LLAVE}, ${pisoId}, ${nombre})`,
+    async crearPisos(pisos) {
+      if (pisos.length === 0) return;
+      const filas = pisos.map(({ pisoId, nombre }) => sql`(${LLAVE}, ${pisoId}, ${nombre})`);
+      await traducirChoques(
+        tx.execute(sql`INSERT INTO pisos (empresa_id, sede_id, id, nombre)
+                       VALUES ${sql.join(filas, sql`, `)}`),
         PISO,
-      ),
+      );
+    },
     renombrarPiso: ({ pisoId, nombre }) =>
       unaFila(sql`UPDATE pisos SET nombre = ${nombre} WHERE ${EN_SEDE} AND id = ${pisoId}`, PISO),
     eliminarPiso: (pisoId) =>

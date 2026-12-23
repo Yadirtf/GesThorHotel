@@ -203,3 +203,17 @@ export async function sembrarReserva(empresaId: string, sedeId: string): Promise
     await admin.pool.end();
   }
 }
+
+/** Deja sin cargas de habitaciones pendientes a la sede (#78). */
+export async function cerrarImportaciones(empresaId: string, sedeId: string): Promise<void> {
+  const admin = conectarBasePrueba();
+  try {
+    await admin.pool.query(
+      `UPDATE public.importaciones_habitaciones SET estado = 'lista', creadas = 1, filas = NULL
+        WHERE empresa_id = $1 AND sede_id = $2 AND estado = 'pendiente'`,
+      [empresaId, sedeId],
+    );
+  } finally {
+    await admin.pool.end();
+  }
+}

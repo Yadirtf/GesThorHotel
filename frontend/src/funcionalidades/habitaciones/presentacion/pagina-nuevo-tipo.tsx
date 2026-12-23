@@ -10,16 +10,21 @@ export interface PropiedadesPaginaNuevoTipo {
   readonly sedeId: string;
   /** Es el paso 1 de agregar habitaciones: al guardar sigue el paso 2. */
   readonly comoPaso?: boolean;
+  /** El que venía escrito en un Excel. */
+  readonly nombreInicial?: string;
   readonly enlaceVolver: ReactNode;
   readonly alCrear: (tipo: TipoHabitacion) => void;
+  readonly alPendiente?: (pendiente: boolean) => void;
 }
 
 /** Crear un tipo. El id se genera una vez: tocar el botón dos veces no crea dos. */
 export function PaginaNuevoTipo({
   sedeId,
   comoPaso = false,
+  nombreInicial = '',
   enlaceVolver,
   alCrear,
+  alPendiente,
 }: PropiedadesPaginaNuevoTipo) {
   const casos = useCasosInventario();
   const [tipoId] = useState(() => crypto.randomUUID());
@@ -34,9 +39,11 @@ export function PaginaNuevoTipo({
       <FormularioTipo
         sedeId={sedeId}
         previo={null}
+        nombreInicial={nombreInicial}
         textoBoton={comoPaso ? 'Guardar y seguir' : 'Crear tipo'}
         guardar={(datos) => casos.crearTipo({ tipoId, ...datos })}
         alGuardar={alCrear}
+        alPendiente={alPendiente}
       />
     </>
   );

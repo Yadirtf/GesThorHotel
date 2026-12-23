@@ -105,6 +105,8 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'habitaciones.tipo-actualizado': nombrado('tipoId'),
   'habitaciones.tipo-eliminado': nombrado('tipoId'),
   'habitaciones.creadas': (c) => ({ referencia: rangoDeNumeros(lista(c.habitaciones)) }),
+  'habitaciones.importacion-solicitada': (c) => ({ referencia: valorSimple(c.cuantas) }),
+  'habitaciones.importadas': (c) => ({ referencia: valorSimple(c.creadas) }),
   'habitaciones.actualizada': habitacion,
   'habitaciones.reactivada': habitacion,
   'habitaciones.desactivada': habitacion,

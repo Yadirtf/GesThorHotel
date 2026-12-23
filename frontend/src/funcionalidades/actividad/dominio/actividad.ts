@@ -45,6 +45,8 @@ export const TIPOS = [
   'habitaciones.desactivada',
   'habitaciones.eliminada',
   'habitaciones.estado-cambiado',
+  'habitaciones.importacion-solicitada',
+  'habitaciones.importadas',
   'tarifas.base-cambiada',
   'tarifas.temporada-creada',
   'tarifas.temporada-actualizada',

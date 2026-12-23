@@ -15,8 +15,11 @@ import { enLista, textoHabitaciones } from './textos-inventario';
 export interface PropiedadesInventarioSede {
   readonly sede: { readonly sedeId: string; readonly nombre: string };
   readonly inventario: Inventario;
+  /** Hay una lista de Excel creándose: no se pide agregar lo que ya viene. */
+  readonly enCamino: boolean;
   /** A «Agregar habitaciones», con el texto que toque (lo pone la ruta). */
   readonly enlaceAgregar: (texto: string) => ReactNode;
+  readonly enlaceImportar: ReactNode;
   readonly enlaceNuevoTipo: ReactNode;
   readonly enlaceTipo: (tipo: TipoHabitacion) => ReactNode;
 }
@@ -30,7 +33,9 @@ type Abierto =
 export function InventarioSede({
   sede,
   inventario,
+  enCamino,
   enlaceAgregar,
+  enlaceImportar,
   enlaceNuevoTipo,
   enlaceTipo,
 }: PropiedadesInventarioSede) {
@@ -54,13 +59,8 @@ export function InventarioSede({
       <p role="status" className="sr-only">
         {guardado}
       </p>
-      {vacia ? (
-        <EstadoVacio
-          icono="cama"
-          titulo="Ya tienes tipos, faltan las habitaciones"
-          descripcion="Agrégalas por rango: de la 101 a la 110 en un solo paso."
-          accion={enlaceAgregar('Agregar habitaciones')}
-        />
+      {vacia && !enCamino ? (
+        <FaltanHabitaciones enlaceAgregar={enlaceAgregar} enlaceImportar={enlaceImportar} />
       ) : null}
       <Pisos inventario={inventario} alAbrir={setAbierto} />
       <ListaTipos {...inventario} enlaceNuevo={enlaceNuevoTipo} enlaceTipo={enlaceTipo} />
@@ -83,6 +83,25 @@ export function InventarioSede({
         }}
       />
     </>
+  );
+}
+
+function FaltanHabitaciones({
+  enlaceAgregar,
+  enlaceImportar,
+}: Pick<PropiedadesInventarioSede, 'enlaceAgregar' | 'enlaceImportar'>) {
+  return (
+    <EstadoVacio
+      icono="cama"
+      titulo="Ya tienes tipos, faltan las habitaciones"
+      descripcion="Agrégalas por rango: de la 101 a la 110 en un solo paso."
+      accion={
+        <>
+          {enlaceAgregar('Agregar habitaciones')}
+          {enlaceImportar}
+        </>
+      }
+    />
   );
 }
 

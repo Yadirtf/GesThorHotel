@@ -38,6 +38,8 @@ export const GRUPO_DE_EVENTO = {
   'habitaciones.tipo-actualizado': 'habitaciones',
   'habitaciones.tipo-eliminado': 'habitaciones',
   'habitaciones.creadas': 'habitaciones',
+  'habitaciones.importacion-solicitada': 'habitaciones',
+  'habitaciones.importadas': 'habitaciones',
   'habitaciones.actualizada': 'habitaciones',
   'habitaciones.reactivada': 'habitaciones',
   'habitaciones.desactivada': 'habitaciones',
