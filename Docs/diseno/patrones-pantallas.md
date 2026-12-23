@@ -44,7 +44,7 @@ hotel (no funciones del sistema); en el celular solo el formulario. Foco inicial
 ## Acciones destructivas o irreversibles
 
 Anular un cargo, cerrar el día, emitir una factura: `Dialogo` que nombra exactamente lo que pasará
-(«Se anulará el cargo de $45.000 del folio 1203»), botón con el verbo (`peligro`) y cancelar como
+(«Se anulará el cargo de $45.000 de la cuenta de la reserva 1203»), botón con el verbo (`peligro`) y cancelar como
 opción segura por defecto. Lo que se puede deshacer no pide confirmación: se hace y se ofrece deshacer.
 
 ## Listas y tablas

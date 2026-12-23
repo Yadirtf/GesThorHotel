@@ -43,7 +43,7 @@ export function Cobro({
       {cobra ? (
         <p>
           {esperaRespuesta && !cambio ? 'Díselo antes de confirmar. ' : ''}
-          Aquí solo queda anotado: no se cobra ahora.
+          Queda en la cuenta de la reserva: no se cobra ahora.
         </p>
       ) : null}
     </Aviso>

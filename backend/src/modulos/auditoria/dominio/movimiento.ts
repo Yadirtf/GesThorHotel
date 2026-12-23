@@ -53,6 +53,9 @@ export const CAMPOS_CAMBIADOS = [
   'entrada',
   'salida',
   'total',
+  'consumo',
+  'pago',
+  'medio',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 

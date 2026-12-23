@@ -72,5 +72,8 @@ export function penalidadDe(
   const plazo = plazoGratis(reserva, condiciones);
   const aTiempo = plazo === 'siempre' || (plazo !== 'nunca' && !yaPaso(plazo, ahora));
   if (motivo === 'hotel' || aTiempo) return Dinero.cero();
-  return reserva.total.porcentaje(PENALIDAD, 'truncar').redondearAPesos('truncar');
+  return penalidadMaxima(reserva.total);
 }
+
+export const penalidadMaxima = (total: Dinero): Dinero =>
+  total.porcentaje(PENALIDAD, 'truncar').redondearAPesos('truncar');

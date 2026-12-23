@@ -7,6 +7,7 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import { useBuscada } from '../buscador/use-buscada';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 import { usePreferencias } from '../preferencias/proveedor-preferencias';
 
@@ -47,6 +48,13 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
           Ver la reserva
         </Link>
       )}
+      enlaceCuenta={
+        sede.permisos.includes('folios.gestionar')
+          ? (estadia, principal) => (
+              <EnlaceCuenta reserva={estadia} principal={principal} delCalendario={vista} />
+            )
+          : null
+      }
       enlaceNueva={
         <Link to="/reservas/nueva" className={clasesEnlaceSecundario}>
           Nueva reserva

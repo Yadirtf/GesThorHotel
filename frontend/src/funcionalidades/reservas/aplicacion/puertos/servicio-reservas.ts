@@ -28,6 +28,7 @@ export interface ServicioReservas {
   /** Las últimas creadas, por páginas. */
   readonly ultimas: (cursor?: string) => Respuesta<PaginaReservas>;
   readonly porNumero: (numero: number) => RespuestaBuscar;
+  readonly porId: (reservaId: string) => RespuestaBuscar;
   /** De la más reciente a la más antigua. */
   readonly deHuesped: (huespedId: string) => Respuesta<HistorialDeHuesped>;
   readonly costoDeCancelar: (reservaId: string) => RespuestaCancelar<CostoDeCancelar>;

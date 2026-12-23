@@ -1,0 +1,85 @@
+import { Dinero } from '@gesthor/dominio';
+import { z } from 'zod';
+import type { VistaFolio } from '../aplicacion/vista-folio';
+import { MEDIOS } from '../dominio/movimiento';
+
+/** Pesos enteros, más de cero. */
+const cobro = z
+  .string('Escribe el valor')
+  .regex(/^[1-9]\d{0,12}\.00$/, 'Escribe el valor en pesos, mayor que cero')
+  .transform((texto, ctx) => {
+    const leido = Dinero.deTextoNoNegativo(texto);
+    if (leido.ok) return leido.valor;
+    ctx.addIssue({ code: 'custom', message: leido.error.mensaje });
+    return z.NEVER;
+  });
+const movimientoId = z
+  .uuid('Falta el identificador')
+  .toLowerCase()
+  .describe('Lo genera la app: repetirlo no cobra dos veces');
+
+export const esquemaConsumo = z.strictObject({
+  movimientoId,
+  concepto: z.string('Escribe qué consumió').max(200, 'Escribe qué consumió en menos palabras'),
+  monto: cobro.describe('El total, con impuestos'),
+});
+export type CuerpoConsumo = z.output<typeof esquemaConsumo>;
+
+export const esquemaPago = z.strictObject({
+  movimientoId,
+  medio: z.enum(MEDIOS, 'Elige cómo paga'),
+  monto: cobro,
+  saldoVisto: cobro.describe('Lo que faltaba en la pantalla. Si ya no es eso, no se guarda'),
+});
+export type CuerpoPago = z.output<typeof esquemaPago>;
+
+const monto = z.string().regex(/^-?\d{1,16}\.\d{2}$/);
+
+export const esquemaFolio = z
+  .object({
+    noches: z
+      .array(z.object({ fecha: z.iso.date(), precio: monto }))
+      .describe('Lo que se cobra de hospedaje. Vacío si se canceló'),
+    penalidad: monto
+      .nullable()
+      .describe('Lo que se cobra por cancelar o no llegar. null: sigue en pie'),
+    movimientos: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          tipo: z.enum(['consumo', 'pago']),
+          monto,
+          concepto: z.string().nullable().describe('Solo en un consumo'),
+          medio: z.enum(MEDIOS).nullable().describe('Solo en un pago'),
+          registradoEn: z.iso.datetime(),
+        }),
+      )
+      .describe('Del más antiguo al más nuevo'),
+    totales: z.object({ alojamiento: monto, consumos: monto, pagos: monto }),
+    saldo: monto.describe('Lo que falta por pagar. Negativo: a favor del huésped'),
+    admiteConsumos: z.boolean().describe('Si hoy se le pueden agregar consumos'),
+  })
+  .meta({ id: 'Folio' });
+export type RespuestaFolio = z.output<typeof esquemaFolio>;
+
+export const aRespuestaFolio = (v: VistaFolio): RespuestaFolio => ({
+  noches: v.cuenta.cancelacion
+    ? []
+    : v.cuenta.noches.map(({ fecha, precio }) => ({ fecha, precio: precio.aTexto() })),
+  penalidad: v.cuenta.cancelacion?.penalidad.aTexto() ?? null,
+  movimientos: v.movimientos.map((m) => ({
+    id: m.id,
+    tipo: m.tipo,
+    monto: m.monto.aTexto(),
+    concepto: m.concepto,
+    medio: m.medio,
+    registradoEn: m.registradoEn.toISOString(),
+  })),
+  totales: {
+    alojamiento: v.totales.alojamiento.aTexto(),
+    consumos: v.totales.consumos.aTexto(),
+    pagos: v.totales.pagos.aTexto(),
+  },
+  saldo: v.totales.saldo.aTexto(),
+  admiteConsumos: v.admiteConsumos,
+});

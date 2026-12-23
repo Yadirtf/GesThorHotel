@@ -93,7 +93,7 @@ function porQueNoSigue({
   readonly conPin: boolean;
 }): ErrorCancelar | null {
   if (costo && !opcion) return 'fuera-de-plazo';
-  if (conPin && opcion?.motivo === 'hotel') return 'pide-contrasena';
+  if (conPin && opcion && opcion.motivo !== 'huesped') return 'pide-contrasena';
   return error && sinSalida(error) ? error : null;
 }
 

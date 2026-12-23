@@ -1,6 +1,7 @@
 /** En qué parte del hotel cae cada hecho: son los filtros del registro de actividad (#67). */
 export const GRUPOS_EVENTO = [
   'reservas',
+  'cuentas',
   'precios',
   'habitaciones',
   'limpieza',
@@ -59,6 +60,8 @@ export const GRUPO_DE_EVENTO = {
   'reservas.reserva-cancelada': 'reservas',
   'reservas.no-show-marcado': 'reservas',
   'reservas.politicas-definidas': 'hotel',
+  'folios.consumo-cargado': 'cuentas',
+  'folios.pago-registrado': 'cuentas',
   'huespedes.huesped-registrado': 'huespedes',
   'huespedes.huesped-actualizado': 'huespedes',
   'huespedes.documento-revelado': 'huespedes',

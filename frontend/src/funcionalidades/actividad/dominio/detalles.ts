@@ -63,7 +63,10 @@ const LECTURA: Readonly<
   entrada: ['Entrada', dia, null],
   salida: ['Salida', dia, null],
   total: ['Total', () => pesos, null],
-  penalidad: ['Por cobrar', () => pesos, null],
+  penalidad: ['Cobro', () => pesos, null],
+  consumo: ['Valor', () => pesos, null],
+  pago: ['Valor', () => pesos, null],
+  medio: ['Forma de pago', () => (v) => (v === 'nequi' ? 'Nequi' : v), null],
   penalidadPerdonada: ['Dejó de cobrarse', () => pesos, null],
 };
 

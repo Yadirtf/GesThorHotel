@@ -4,6 +4,7 @@ import type { RolSede } from '@/compartido/dominio/roles';
 
 export const GRUPOS = [
   'reservas',
+  'cuentas',
   'precios',
   'habitaciones',
   'limpieza',
@@ -60,6 +61,8 @@ export const TIPOS = [
   'reservas.estadia-cambiada',
   'reservas.reserva-cancelada',
   'reservas.no-show-marcado',
+  'folios.consumo-cargado',
+  'folios.pago-registrado',
   'reservas.politicas-definidas',
   'huespedes.huesped-registrado',
   'huespedes.huesped-actualizado',
@@ -111,6 +114,9 @@ export const CAMPOS = [
   'total',
   'penalidad',
   'penalidadPerdonada',
+  'consumo',
+  'pago',
+  'medio',
 ] as const;
 
 export const VARIANTES = [

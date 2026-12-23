@@ -1,0 +1,54 @@
+import { Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
+import type { Movimiento } from './movimiento';
+
+/** Lo vendido: lo pone el módulo de reservas y aquí no se copia (ADR-0024). */
+export interface Cuenta {
+  readonly reservaId: string;
+  readonly numero: number;
+  readonly entrada: Fecha;
+  readonly salida: Fecha;
+  readonly huespedId: string | null;
+  readonly noches: readonly { readonly fecha: Fecha; readonly precio: Dinero }[];
+  readonly cancelacion: { readonly penalidad: Dinero } | null;
+}
+
+export interface Totales {
+  /** Cero si se canceló: lo que se cobra es la penalidad. */
+  readonly alojamiento: Dinero;
+  readonly penalidad: Dinero;
+  readonly consumos: Dinero;
+  readonly pagos: Dinero;
+  /** Lo que falta por pagar. Negativo: saldo a favor del huésped. Se calcula siempre, nunca se guarda. */
+  readonly saldo: Dinero;
+}
+
+const MAXIMOS = { consumo: 400, pago: 100 } as const;
+
+const sumar = (montos: readonly Dinero[]): Dinero =>
+  montos.reduce((suma, monto) => suma.sumar(monto), Dinero.cero());
+
+export function totalesDe(
+  { noches, cancelacion }: Cuenta,
+  movimientos: readonly Movimiento[],
+): Totales {
+  const de = (tipo: Movimiento['tipo']) =>
+    sumar(movimientos.filter((m) => m.tipo === tipo).map((m) => m.monto));
+  const alojamiento = cancelacion ? Dinero.cero() : sumar(noches.map((n) => n.precio));
+  const penalidad = cancelacion?.penalidad ?? Dinero.cero();
+  const [consumos, pagos] = [de('consumo'), de('pago')];
+  return {
+    ...{ alojamiento, penalidad, consumos, pagos },
+    saldo: alojamiento.sumar(penalidad).sumar(consumos).restar(pagos),
+  };
+}
+
+/** Desde el día de entrada hasta el siguiente a la salida: lo del minibar se ve al revisar la habitación. */
+export const admiteConsumos = ({ entrada, salida, cancelacion }: Cuenta, hoy: Fecha): boolean =>
+  cancelacion === null && hoy >= entrada && hoy <= sumarDias(salida, 1);
+
+/** Sigue en pie y no ha terminado: lo único que se ve con PIN. */
+export const estaVigente = ({ salida, cancelacion }: Cuenta, hoy: Fecha): boolean =>
+  cancelacion === null && salida >= hoy;
+
+export const estaLlena = (movimientos: readonly Movimiento[], tipo: Movimiento['tipo']): boolean =>
+  movimientos.filter((m) => m.tipo === tipo).length >= MAXIMOS[tipo];

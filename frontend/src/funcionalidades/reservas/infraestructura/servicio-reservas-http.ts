@@ -111,6 +111,13 @@ export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReserva
       }),
       aReserva,
     ),
+  porId: (reservaId) =>
+    convertirBusqueda(
+      cliente.obtener('/api/v1/reservas/{reservaId}', esquemaReserva, {
+        parametros: { reservaId },
+      }),
+      aReserva,
+    ),
   deHuesped: (huespedId) =>
     convertir(
       cliente.obtener('/api/v1/reservas/de-huesped/{huespedId}', esquemaHistorial, {

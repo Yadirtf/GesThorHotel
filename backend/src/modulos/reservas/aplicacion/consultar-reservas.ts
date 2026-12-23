@@ -4,8 +4,10 @@ import {
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
+import type { Reserva } from '../dominio/reserva';
 import type { RepositorioReservas } from './puertos/reservas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
@@ -42,7 +44,24 @@ export class ConsultarReservas {
     soloEnPie: boolean,
   ): Promise<Resultado<VistaReserva, ErrorReserva>> {
     const contexto = contextoDe(solicitante);
-    const reserva = await this.reservas.porNumero(contexto, numero);
+    return this.mostrar(contexto, await this.reservas.porNumero(contexto, numero), soloEnPie);
+  }
+
+  /** La de una cuenta (#86), con las mismas reglas. */
+  async porId(
+    solicitante: Solicitante,
+    reservaId: string,
+    soloEnPie: boolean,
+  ): Promise<Resultado<VistaReserva, ErrorReserva>> {
+    const contexto = contextoDe(solicitante);
+    return this.mostrar(contexto, await this.reservas.porId(contexto, reservaId), soloEnPie);
+  }
+
+  private async mostrar(
+    contexto: ContextoEmpresa,
+    reserva: Reserva | null,
+    soloEnPie: boolean,
+  ): Promise<Resultado<VistaReserva, ErrorReserva>> {
     const enPie =
       reserva?.cancelacion === null && reserva.salida >= fechaEn(this.reloj.ahora(), ZONA_HOTEL);
     const [vista] =

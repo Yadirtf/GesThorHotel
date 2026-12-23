@@ -94,8 +94,7 @@ export function textoFalloCancelar(error: ErrorCancelar, numero: number): TextoA
     },
     'pide-contrasena': {
       titulo: 'Esto se hace con contraseña',
-      detalle:
-        'Cancelar sin cobro por un error o problema del hotel no se puede con PIN. Entra con tu contraseña.',
+      detalle: 'Con PIN solo se cancela si lo pide el huésped. Entra con tu contraseña.',
     },
     'sin-permiso': {
       titulo: 'No tienes permiso para cancelar reservas',
@@ -121,4 +120,4 @@ export const textoCancelada = ({ motivo }: Cancelacion): string =>
   motivo === 'no-show' ? 'No llegó' : 'Cancelada';
 
 export const textoPorCobrar = ({ penalidad }: Cancelacion): string =>
-  penalidad.esCero() ? 'Sin cobro' : `Por cobrar: ${textoDinero(penalidad)}`;
+  penalidad.esCero() ? 'Sin cobro' : `Cobro: ${textoDinero(penalidad)}`;

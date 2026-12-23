@@ -16,6 +16,8 @@ export interface PropiedadesPantallaTrabajo {
   readonly volver: Destino;
   /** Tras entrar vuelve aquí y no a Inicio. */
   readonly volverAlEntrar?: boolean;
+  /** Pide la contraseña aunque la pantalla se abra con PIN: se tocó algo que la necesita. */
+  readonly conContrasena?: boolean;
   readonly ancho?: 'angosta' | 'normal' | 'ancha';
   /** La pantalla solo sirve para crear o cambiar: con su módulo en solo lectura no se abre (#68). */
   readonly escribe?: boolean;
@@ -30,6 +32,7 @@ export interface PropiedadesPantallaTrabajo {
 export function PantallaTrabajo({
   volver,
   volverAlEntrar = false,
+  conContrasena = false,
   ancho = 'normal',
   escribe = false,
   children,
@@ -40,7 +43,7 @@ export function PantallaTrabajo({
       <ConContrasena
         volver={<VolverAInicio />}
         confirmar={confirmar}
-        exigir={entradaDe(entradasRegistradas, volver)?.conPin !== true}
+        exigir={conContrasena || entradaDe(entradasRegistradas, volver)?.conPin !== true}
       >
         <ConAcceso
           sinSesion={<Navigate to="/entrar" search={volverAlEntrar ? { volver } : {}} replace />}

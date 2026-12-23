@@ -26,6 +26,7 @@ export function HojaEstadia({
   tipos,
   hoy,
   enlaceReserva,
+  enlaceCuenta,
   alMover,
   alCerrar,
 }: {
@@ -33,10 +34,14 @@ export function HojaEstadia({
   readonly tipos: readonly TipoCalendario[];
   readonly hoy: Fecha;
   readonly enlaceReserva: (numero: number, principal: boolean) => ReactNode;
+  readonly enlaceCuenta: ((estadia: EstadiaCalendario, principal: boolean) => ReactNode) | null;
   /** Pasarla a otra habitación o a otras fechas. */
   readonly alMover: (abierta: EstadiaAbierta) => void;
   readonly alCerrar: () => void;
 }) {
+  const cambia = abierta !== null && seCambia(abierta.estadia, hoy);
+  // Desde que llega, a lo que se viene es a cobrar.
+  const cobra = abierta !== null && enlaceCuenta !== null && abierta.estadia.entrada <= hoy;
   return (
     <HojaInferior
       abierto={abierta !== null}
@@ -46,8 +51,10 @@ export function HojaEstadia({
     >
       {abierta ? (
         <Detalle {...abierta} tipos={tipos} hoy={hoy}>
-          {seCambia(abierta.estadia, hoy) ? (
+          {cobra ? enlaceCuenta(abierta.estadia, true) : null}
+          {cambia ? (
             <Boton
+              variante={cobra ? 'secundario' : 'primario'}
               onClick={() => {
                 alMover(abierta);
               }}
@@ -55,7 +62,8 @@ export function HojaEstadia({
               Cambiar habitación o fechas
             </Boton>
           ) : null}
-          {enlaceReserva(abierta.estadia.numero, !seCambia(abierta.estadia, hoy))}
+          {enlaceReserva(abierta.estadia.numero, !cambia && !cobra)}
+          {cobra ? null : enlaceCuenta?.(abierta.estadia, false)}
         </Detalle>
       ) : null}
     </HojaInferior>

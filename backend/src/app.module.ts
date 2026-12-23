@@ -16,6 +16,7 @@ import { CobrosModule } from './modulos/cobros';
 import { ConsolaModule } from './modulos/consola';
 import { ConversionModule } from './modulos/conversion';
 import { EmpresasModule } from './modulos/empresas';
+import { FoliosModule } from './modulos/folios';
 import { HabitacionesModule } from './modulos/habitaciones';
 import { HuespedesModule } from './modulos/huespedes';
 import { IdentidadModule } from './modulos/identidad';
@@ -48,6 +49,7 @@ import { TiempoRealModule } from './modulos/tiempo-real';
     HabitacionesModule,
     TarifasModule,
     ReservasModule,
+    FoliosModule,
     HuespedesModule,
     AuditoriaModule,
     OfertaModule,

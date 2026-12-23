@@ -1,9 +1,20 @@
-import { Body, Controller, Get, Header, HttpStatus, Inject, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiQuery,
   ApiTags,
@@ -28,10 +39,11 @@ import {
   MINUTO,
 } from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
 import { requiereContrasena } from '../../../compartido/presentacion/seguridad/requiere-contrasena';
-import { solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
+import { idDeRuta, solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { ConsultarReservas } from '../aplicacion/consultar-reservas';
 import { CrearReserva } from '../aplicacion/crear-reserva';
+import { errorReserva } from '../dominio/errores-reserva';
 import { escribirCursor, leerCursor } from './cursor';
 import { valorDe } from './errores-reservas-http';
 import {
@@ -120,5 +132,32 @@ export class ReservasController {
       reservas: reservas.map(aRespuestaReserva),
       siguiente: conPin || siguiente === null ? null : escribirCursor(siguiente),
     };
+  }
+
+  @Get(':reservaId')
+  @PermitidoConPin()
+  @Header('Cache-Control', 'no-store')
+  @LimitePorCuenta({ nombre: 'reservas-una', topes: [[120, MINUTO]] })
+  @ApiOkResponse({
+    description: 'La de ese id. Con PIN, solo si sigue en pie y no ha terminado',
+    standardSchema: esquemaReserva,
+  })
+  @ApiNotFoundResponse({
+    description: 'No hay esa reserva en la sede',
+    standardSchema: esquemaErrorApi,
+  })
+  async una(
+    @SesionActual() sesion: SesionDePeticion,
+    @AccesoActual() acceso: AccesoDePeticion,
+    @Param('reservaId') reservaId: string,
+  ): Promise<RespuestaReserva> {
+    const encontrada = await this.consultar.porId(
+      solicitante(sesion, acceso),
+      idDeRuta(reservaId, () =>
+        valorDe({ ok: false, error: errorReserva('reserva.no_encontrada') }),
+      ),
+      sesion.metodo === 'pin',
+    );
+    return aRespuestaReserva(valorDe(encontrada));
   }
 }

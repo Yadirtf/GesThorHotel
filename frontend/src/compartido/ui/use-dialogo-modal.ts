@@ -13,6 +13,8 @@ export function useDialogoModal(abierto: boolean, alCerrar: () => void) {
     if (!dialogo || !abierto) return;
     const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!dialogo.open) dialogo.showModal();
+    // El navegador enfoca lo primero que halla, que es «Cerrar».
+    dialogo.querySelector<HTMLElement>('[data-foco-inicial]')?.focus();
     return () => {
       if (dialogo.open) {
         cierrePorCodigo.current = true;

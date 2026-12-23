@@ -17,6 +17,7 @@ const TEXTO_PERIODO: Readonly<Record<Periodo, string>> = {
 };
 const TEXTO_GRUPO: Readonly<Record<Grupo, string>> = {
   reservas: 'Reservas',
+  cuentas: 'Cuentas y pagos',
   precios: 'Precios',
   habitaciones: 'Habitaciones',
   limpieza: 'Limpieza',
