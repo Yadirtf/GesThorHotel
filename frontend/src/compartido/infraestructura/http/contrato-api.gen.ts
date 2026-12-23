@@ -8418,6 +8418,15 @@ export interface operations {
                     "application/json": components["schemas"]["PublicacionOferta"];
                 };
             };
+            /** @description La revisión no es un número entero */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
             /** @description Sin sesión o sesión terminada */
             401: {
                 headers: {

@@ -129,7 +129,7 @@ describe('Armar el plan (#77)', () => {
     abrir(`?con=${EN_LINEA}&plan=20`);
     const enLinea = await screen.findByRole('radio', { name: /Vende en línea.*En camino/ });
     expect(enLinea).toBeDisabled();
-    expect(screen.getByText('$ 12.000 por habitación')).toBeInTheDocument();
+    expect(screen.getByText('$ 12.000')).toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: 'Motor de reservas' })).toBeNull();
     expect(screen.getByText('El plan de ese enlace hoy no se puede elegir')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Esencial/ })).toBeChecked();

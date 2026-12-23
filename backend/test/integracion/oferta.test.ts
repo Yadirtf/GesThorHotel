@@ -76,13 +76,15 @@ describe('quién es operador', () => {
   });
 });
 
+const borrador = async () => (await ofertas.paraEditar()).borrador;
+
 describe('editar y publicar', () => {
   it('trae planes recomendados, listos para publicar y sin publicar', async () => {
     const { rows } = await s.admin.pool.query<{ n: number }>(
       'SELECT count(*)::int AS n FROM plataforma.ofertas WHERE numero = 0',
     );
     expect(rows[0]?.n).toBe(1);
-    const leida = leerOferta(CATALOGO_VIGENTE, await ofertas.borrador());
+    const leida = leerOferta(CATALOGO_VIGENTE, await borrador());
     if (!leida.ok) throw new Error(JSON.stringify(leida.error));
     expect(leida.valor.planes.map((p) => p.nombre)).toEqual([
       'Esencial',
@@ -94,7 +96,7 @@ describe('editar y publicar', () => {
   });
 
   it('guarda entero, publica una vez por revisión y lo publicado no cambia al seguir editando', async () => {
-    const { revision } = await ofertas.borrador();
+    const { revision } = await borrador();
     const oferta = {
       planes: [ESENCIAL],
       sueltos: [{ modulo: 'facturacion-electronica', precio: '39000' }],
@@ -103,7 +105,7 @@ describe('editar y publicar', () => {
       ok: true,
       valor: revision + 1,
     });
-    expect(await ofertas.borrador()).toEqual({
+    expect(await borrador()).toEqual({
       revision: revision + 1,
       planes: [ESENCIAL],
       sueltos: [{ modulo: 'facturacion-electronica', precio: '39000.00' }],
@@ -119,32 +121,36 @@ describe('editar y publicar', () => {
     expect(vigente?.publicadaEn.getTime()).toBeGreaterThan(Date.now() - 60_000);
     expect(await editar.publicar(operadora, revision + 2)).toEqual({ ok: true, valor: 2 });
     expect(await ofertas.vigente()).toMatchObject({ planes: [{ precioHabitacion: '7000.00' }] });
+    expect(await ofertas.paraEditar()).toMatchObject({
+      borrador: { revision: revision + 2 },
+      publicada: { numero: 2 },
+    });
   });
 
   it('de varios guardados a la vez gana uno', async () => {
-    const { revision, ...oferta } = await ofertas.borrador();
+    const { revision, ...oferta } = await borrador();
     const r = await Promise.all(
       [1, 2, 3, 4].map(() => editar.guardar(operadora, revision, oferta)),
     );
     expect(r.filter((x) => x.ok)).toHaveLength(1);
-    expect((await ofertas.borrador()).revision).toBe(revision + 1);
+    expect((await borrador()).revision).toBe(revision + 1);
   });
 
   it('la base vuelve a exigir un operador y rechaza un precio fuera de rango', async () => {
-    const { revision } = await ofertas.borrador();
+    const { revision } = await borrador();
     const oferta = { planes: [], sueltos: [] };
     for (const intento of [
       ofertas.guardar(ajena, revision, oferta),
       ofertas.publicar(ajena, revision),
       ofertas.guardar({ ...ajena, sesionId: operadora.sesionId }, revision, oferta),
     ]) {
-      await expect(intento).rejects.toMatchObject({ cause: { code: '42501' } });
+      expect(await intento).toBe('sin-permiso');
     }
     const barato = { planes: [{ ...ESENCIAL, precioHabitacion: '1' }], sueltos: [] };
     await expect(ofertas.guardar(operadora, revision, barato)).rejects.toMatchObject({
       cause: { code: '23514' },
     });
-    expect((await ofertas.borrador()).revision).toBe(revision);
+    expect((await borrador()).revision).toBe(revision);
   });
 
   it.each([

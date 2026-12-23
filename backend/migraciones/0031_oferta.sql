@@ -17,6 +17,7 @@ GRANT gesthor_oferta, gesthor_identidad TO CURRENT_USER;
 -- despliegue). Quien pierde su segundo factor deja de serlo.
 CREATE TABLE IF NOT EXISTS plataforma.operadores (
   cuenta_id uuid PRIMARY KEY REFERENCES plataforma.segundos_factores (cuenta_id) ON DELETE CASCADE,
+  -- Rastro de cuándo se nombró: se hace a mano y no pasa por el registro de actividad.
   desde timestamptz NOT NULL DEFAULT now()
 );
 --> statement-breakpoint

@@ -53,5 +53,12 @@ mal a todos, y el precio que se ve debe ser el que se cobra.
 - La landing no lleva cifras: enlaza al armador.
 - Quitar un plan de la oferta no afecta a quien ya lo contrató: su versión sigue ahí.
 - Agregar un módulo al catálogo no lo pone a la venta: hay que incluirlo en un plan o darle precio.
+- **El catálogo manda sobre lo publicado.** `leerOferta` usa siempre el catálogo vigente. Quitar un módulo, o darle una
+  dependencia nueva, deja sin leer una oferta que lo traiga: ese PR debe decirlo y hay que publicar otra enseguida.
+- **Pendiente para #75:** lo contratado guarda también la versión del catálogo (tasa de IVA y dependencias), y publicar
+  debe pedir otra vez el código de verificación, porque desde ahí un precio ya cobra.
+- **Pendiente si hay más de un operador:** hoy queda quién publicó, no quién escribió cada precio del borrador.
+- Las dos funciones que escriben entran por el ejecutor de identidad, que pone la cuenta en la transacción:
+  dependency-cruiser abre esa excepción solo para `oferta`.
 - Pendiente para #112: `@SoloOperador()` es la puerta de toda la consola. El token acotado por empresa de ADR-0011 sigue
   siendo necesario para otorgar derechos a un hotel.

@@ -148,7 +148,14 @@ dominio propio (sección 6), iniciar sesión en producción no funciona.
 El operador crea y publica los planes y precios de GesThorHotel (ADR-0020). Se nombra a mano, en Neon, y ninguna pantalla
 puede hacerlo. La cuenta ya debe existir y tener su app de códigos conectada; si no, la orden falla.
 
-En Neon › **SQL Editor**, con la rama de producción:
+Entra primero a la app con esa cuenta: así compruebas que es tuya. Luego, en Neon › **SQL Editor**, con la rama de
+producción, mira que salga una sola fila, con tu nombre:
+
+```sql
+SELECT id, nombre, estado, creada_en FROM plataforma.cuentas WHERE correo = 'tu-correo@ejemplo.com';
+```
+
+Y nómbrala:
 
 ```sql
 INSERT INTO plataforma.operadores (cuenta_id)

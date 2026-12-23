@@ -34,8 +34,13 @@ export function ModulosPlan({
           insignia: <Insignia plan={plan} listo={seElige(oferta, plan)} />,
           deshabilitada: !seElige(oferta, plan),
           detalle: <Detalle plan={plan} vivo={vivo} />,
-          dato: `${textoDinero(plan.precioHabitacion)} por habitación`,
-          detalleDato: `Al mes, mínimo ${textoDinero(plan.minimoSede)} por sede`,
+          dato: textoDinero(plan.precioHabitacion),
+          detalleDato: (
+            <>
+              <span className="block">por habitación al mes</span>
+              <span className="block">mínimo {textoDinero(plan.minimoSede)} por sede</span>
+            </>
+          ),
         }))}
       />
       {sumables(oferta, elegido).map(({ modulo, precio }) => {

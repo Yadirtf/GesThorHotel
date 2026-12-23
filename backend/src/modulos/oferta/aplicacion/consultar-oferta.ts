@@ -1,6 +1,6 @@
 import { type Resultado, exito, fallo } from '@gesthor/dominio';
 import { type ErrorOferta, errorOferta } from '../dominio/errores-oferta';
-import type { Borrador, OfertaPublicada, RepositorioOfertas } from './puertos/ofertas';
+import type { OfertaParaEditar, OfertaPublicada, RepositorioOfertas } from './puertos/ofertas';
 
 /** Lo que ve cualquiera: solo lo publicado, nunca el borrador. */
 export class ConsultarOferta {
@@ -12,11 +12,7 @@ export class ConsultarOferta {
   }
 
   /** Para la consola: el borrador y contra qué se compara. */
-  async paraEditar(): Promise<{ borrador: Borrador; publicada: OfertaPublicada | null }> {
-    const [borrador, publicada] = await Promise.all([
-      this.ofertas.borrador(),
-      this.ofertas.vigente(),
-    ]);
-    return { borrador, publicada };
+  paraEditar(): Promise<OfertaParaEditar> {
+    return this.ofertas.paraEditar();
   }
 }

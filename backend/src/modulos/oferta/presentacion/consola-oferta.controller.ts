@@ -93,6 +93,7 @@ export class ConsolaOfertaController {
     description: 'Publicada (o la misma, si se repite). Ya no cambia',
     standardSchema: esquemaPublicacion,
   })
+  @ApiBadRequestResponse(error('La revisión no es un número entero'))
   @ApiConflictResponse(error('El borrador cambió o todavía no se puede publicar'))
   async publicar(
     @SesionActual() sesion: SesionDePeticion,

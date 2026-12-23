@@ -11,7 +11,7 @@ import type {
 import type { MetodoAcceso, ReclamosAcceso } from '../dominio/acceso';
 import { atarSesion } from './atar-sesion';
 import { huella } from './huella';
-import { esRechazoDe } from './rechazo';
+import { esRechazoDe } from '../../../compartido/infraestructura/base-datos/rechazo';
 
 const SIN_CONTEXTO = { cuentaId: null, empresaId: null } as const;
 // Códigos de plataforma.abrir_sesion (migración 0005).

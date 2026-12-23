@@ -25,7 +25,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (ejecutor: EjecutorIdentidad | null): RepositorioOfertas =>
         ejecutor
           ? new OfertasPg(ejecutor)
-          : { vigente: sinBase, borrador: sinBase, guardar: sinBase, publicar: sinBase },
+          : { vigente: sinBase, paraEditar: sinBase, guardar: sinBase, publicar: sinBase },
     },
     {
       provide: ConsultarOferta,

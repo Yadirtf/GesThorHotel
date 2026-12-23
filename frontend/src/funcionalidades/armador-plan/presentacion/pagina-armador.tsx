@@ -39,7 +39,7 @@ export function PaginaArmador(propiedades: PropiedadesPaginaArmador) {
       <EncabezadoPagina
         antetitulo="Arma tu plan"
         titulo="Mira cuánto pagarías al mes"
-        descripcion="Dinos cuántas habitaciones tienes. No pedimos tus datos."
+        descripcion="Depende de las habitaciones de tu hotel. No pedimos tus datos."
       />
       <ConOferta {...propiedades} />
     </Pagina>

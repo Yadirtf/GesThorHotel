@@ -9437,6 +9437,16 @@
               }
             }
           },
+          "400": {
+            "description": "La revisión no es un número entero",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Sin sesión o sesión terminada",
             "content": {

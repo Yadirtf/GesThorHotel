@@ -2,7 +2,13 @@ import type { OfertaEscrita } from '@gesthor/catalogo';
 import { type SQL, sql } from 'drizzle-orm';
 import type { SesionDeOperador } from '../../../compartido/aplicacion/puertos/verificador-operador';
 import type { EjecutorIdentidad } from '../../../compartido/infraestructura/base-datos/ejecutor-identidad';
-import type { Borrador, OfertaPublicada, RepositorioOfertas } from '../aplicacion/puertos/ofertas';
+import { esRechazoDe } from '../../../compartido/infraestructura/base-datos/rechazo';
+import type {
+  OfertaParaEditar,
+  OfertaPublicada,
+  RepositorioOfertas,
+  ResultadoEscritura,
+} from '../aplicacion/puertos/ofertas';
 
 interface Fila extends Record<string, unknown> {
   numero: number;
@@ -11,7 +17,6 @@ interface Fila extends Record<string, unknown> {
   planes: OfertaEscrita['planes'];
   sueltos: OfertaEscrita['sueltos'];
 }
-const BORRADOR = sql`o.numero = 0`;
 const VIGENTE = sql`o.numero = (SELECT max(numero) FROM plataforma.ofertas WHERE numero > 0)`;
 const SIN_CONTEXTO = { cuentaId: null, empresaId: null };
 
@@ -23,21 +28,23 @@ export class OfertasPg implements RepositorioOfertas {
   constructor(private readonly ejecutor: EjecutorIdentidad) {}
 
   async vigente(): Promise<OfertaPublicada | null> {
-    const fila = await this.leer(VIGENTE);
-    if (!fila) return null;
-    const { numero, revision, planes, sueltos } = fila;
-    return { numero, revision, planes, sueltos, publicadaEn: new Date(fila.publicada_en ?? 0) };
+    const [fila] = await this.leer(VIGENTE);
+    return fila ? aPublicada(fila) : null;
   }
 
-  async borrador(): Promise<Borrador> {
-    const fila = await this.leer(BORRADOR);
-    if (!fila) throw new Error('Falta el borrador de la oferta (migración 0031)');
-    const { revision, planes, sueltos } = fila;
-    return { revision, planes, sueltos };
+  async paraEditar(): Promise<OfertaParaEditar> {
+    const [cero, publicada] = await this.leer(sql`o.numero = 0 OR ${VIGENTE}`);
+    if (cero?.numero !== 0) throw new Error('Falta el borrador de la oferta (migración 0031)');
+    const { revision, planes, sueltos } = cero;
+    return {
+      borrador: { revision, planes, sueltos },
+      publicada: publicada ? aPublicada(publicada) : null,
+    };
   }
 
   guardar(sesion: SesionDeOperador, revision: number, oferta: OfertaEscrita) {
     return this.escribir(
+      'guardar_oferta',
       sesion,
       sql`plataforma.guardar_oferta(${sesion.sesionId}::uuid, ${revision}, ${JSON.stringify(oferta)}::jsonb)`,
     );
@@ -45,13 +52,14 @@ export class OfertasPg implements RepositorioOfertas {
 
   publicar(sesion: SesionDeOperador, revision: number) {
     return this.escribir(
+      'publicar_oferta',
       sesion,
       sql`plataforma.publicar_oferta(${sesion.sesionId}::uuid, ${revision})`,
     );
   }
 
   /** En una sola consulta: planes y precios son siempre de la misma revisión. */
-  private leer(cual: SQL): Promise<Fila | undefined> {
+  private leer(cual: SQL): Promise<readonly Fila[]> {
     return this.ejecutor.ejecutar(SIN_CONTEXTO, async (tx) => {
       const { rows } = await tx.execute<Fila>(sql`
         SELECT o.numero, o.revision, o.publicada_en,
@@ -62,17 +70,29 @@ export class OfertasPg implements RepositorioOfertas {
                (SELECT coalesce(json_agg(json_build_object('modulo', s.modulo, 'precio', s.precio::text)
                          ORDER BY s.modulo), '[]')
                   FROM plataforma.oferta_sueltos s WHERE s.numero = o.numero) AS sueltos
-          FROM plataforma.ofertas o WHERE ${cual}`);
-      return rows[0];
+          FROM plataforma.ofertas o WHERE ${cual} ORDER BY o.numero`);
+      return rows;
     });
   }
 
-  private escribir({ cuentaId, empresaId }: SesionDeOperador, llamada: SQL) {
-    return this.ejecutor.ejecutar({ cuentaId, empresaId }, async (tx) => {
-      const { rows } = await tx.execute<{ resultado: number | null }>(
-        sql`SELECT ${llamada} AS resultado`,
+  private async escribir(
+    funcion: string,
+    { cuentaId, empresaId }: SesionDeOperador,
+    llamada: SQL,
+  ): Promise<ResultadoEscritura> {
+    try {
+      const { rows } = await this.ejecutor.ejecutar({ cuentaId, empresaId }, (tx) =>
+        tx.execute<{ resultado: number | null }>(sql`SELECT ${llamada} AS resultado`),
       );
-      return rows[0]?.resultado ?? null;
-    });
+      return rows[0]?.resultado ?? 'cambio';
+    } catch (causa) {
+      if (esRechazoDe(funcion, causa)) return 'sin-permiso';
+      throw causa;
+    }
   }
+}
+
+function aPublicada({ numero, revision, planes, sueltos, publicada_en }: Fila): OfertaPublicada {
+  if (publicada_en === null) throw new Error(`La oferta ${numero} no tiene fecha de publicación`);
+  return { numero, revision, planes, sueltos, publicadaEn: new Date(publicada_en) };
 }

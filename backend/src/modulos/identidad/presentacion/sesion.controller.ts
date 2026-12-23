@@ -157,14 +157,19 @@ export class SesionController {
   @Header('Cache-Control', SIN_CACHE)
   @ApiOkResponse({ description: 'Quién tiene la sesión', standardSchema: esquemaPerfil })
   async yo(@SesionActual() sesion: SesionDePeticion): Promise<RespuestaPerfil> {
-    const perfil = await this.perfiles.leer(sesion);
+    // Solo puede serlo quien dio el código en su propio equipo: a los demás no se les hace esperar otra consulta.
+    const puedeSerOperador = sesion.metodo === 'otp' && sesion.dispositivo === null;
+    const [perfil, operador] = await Promise.all([
+      this.perfiles.leer(sesion),
+      puedeSerOperador && this.operadores.esOperador(sesion),
+    ]);
     if (!perfil)
       throw excepcionDeSesion({ codigo: 'sesion.invalida', mensaje: 'Tu sesión terminó' });
     return {
       ...perfil,
       dispositivo: sesion.dispositivo,
       conPin: sesion.metodo === 'pin',
-      operador: await this.operadores.esOperador(sesion),
+      operador,
     };
   }
 }

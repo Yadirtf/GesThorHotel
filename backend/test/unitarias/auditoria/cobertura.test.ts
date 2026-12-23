@@ -11,6 +11,8 @@ const SIN_REGISTRO: Readonly<Record<string, string>> = {
   'POST sesion/renovar': 'ocurre sola cada pocos minutos',
   'POST cuenta/segundo-factor/cambio': 'solo empieza el cambio; confirmarlo es lo que cambia algo',
   'POST invitaciones/consultar': 'lee; es POST para no dejar el token en la dirección',
+  'PUT consola/oferta/borrador': 'es de la plataforma, no de un hotel; nadie lo ve sin publicar',
+  'POST consola/oferta/publicaciones': 'la publicación guarda quién y cuándo, y no cambia',
   'POST huespedes/busquedas': 'lee; es POST para no dejar el documento en la dirección',
 };
 const REGISTRO: Readonly<Record<string, TipoEvento>> = {

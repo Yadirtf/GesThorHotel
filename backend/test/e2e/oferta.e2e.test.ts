@@ -100,7 +100,7 @@ describe('la oferta de planes por HTTP', () => {
       'oferta.recomendado_en_camino',
     ],
   ])('no se publica %s', async (_caso, planes, codigo) => {
-    const { revision } = await repositorio.borrador();
+    const { revision } = (await repositorio.paraEditar()).borrador;
     await guardar({ revision, planes, sueltos: [] }).expect(200);
     expect((await publicar(revision + 1).expect(409)).body).toMatchObject({ codigo });
   });

@@ -27,14 +27,14 @@ export function ofertasEnMemoria(inicial: OfertaEscrita = { planes: [ESENCIAL], 
   const publicadas: OfertaPublicada[] = [];
   const repositorio: RepositorioOfertas = {
     vigente: () => Promise.resolve(publicadas.at(-1) ?? null),
-    borrador: () => Promise.resolve(borrador),
+    paraEditar: () => Promise.resolve({ borrador, publicada: publicadas.at(-1) ?? null }),
     guardar: (_sesion, revision, oferta) => {
-      if (revision !== borrador.revision) return Promise.resolve(null);
+      if (revision !== borrador.revision) return Promise.resolve('cambio');
       borrador = { revision: revision + 1, ...oferta };
       return Promise.resolve(borrador.revision);
     },
     publicar: (_sesion, revision) => {
-      if (revision !== borrador.revision) return Promise.resolve(null);
+      if (revision !== borrador.revision) return Promise.resolve('cambio');
       const previa = publicadas.find((p) => p.revision === revision);
       if (previa) return Promise.resolve(previa.numero);
       const numero = publicadas.length + 1;
