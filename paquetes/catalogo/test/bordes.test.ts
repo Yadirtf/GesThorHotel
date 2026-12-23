@@ -1,19 +1,13 @@
 import { Dinero, Porcentaje } from '@gesthor/dominio';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import {
-  CATALOGO_VIGENTE,
-  MAXIMO_HABITACIONES,
-  MAXIMO_SEDES,
-  type Plan,
-  cotizarPlan,
-} from '../src/index.js';
-import { catalogoPrueba, pesos } from './ayuda.js';
+import { CATALOGO_VIGENTE, MAXIMO_HABITACIONES, MAXIMO_SEDES } from '../src/index.js';
+import { type Sedes, cotizarBase, catalogoPrueba, pesos } from './ayuda.js';
 
 const catalogo = catalogoPrueba();
 
-const codigoDe = (plan: Plan): string => {
-  const resultado = cotizarPlan(catalogo, plan);
+const codigoDe = (plan: Sedes): string => {
+  const resultado = cotizarBase(catalogo, plan);
   return resultado.ok ? 'ok' : resultado.error.codigo;
 };
 
@@ -23,7 +17,7 @@ describe('bordes de la cotización', () => {
       habitaciones: MAXIMO_HABITACIONES,
       modulos: ['servicios', 'pos', 'bar'],
     }));
-    const resultado = cotizarPlan(catalogo, { sedes });
+    const resultado = cotizarBase(catalogo, { sedes });
     if (!resultado.ok) throw new Error(resultado.error.mensaje);
     // Por sede: 5.000 × 6.000 + 29.000 + 59.000 + 10.000 = 30.098.000; × 200 = 6.019.600.000
     expect(pesos(resultado.valor.subtotal)).toBe('6019600000.00');
@@ -40,7 +34,7 @@ describe('bordes de la cotización', () => {
         (texto, habitaciones) => {
           const tasa = Porcentaje.deTexto(texto);
           if (!tasa.ok) throw new Error('tasa');
-          const r = cotizarPlan(catalogoPrueba({ tasaIva: tasa.valor }), {
+          const r = cotizarBase(catalogoPrueba({ tasaIva: tasa.valor }), {
             sedes: [{ habitaciones, modulos: [] }],
           });
           if (!r.ok) throw new Error(r.error.mensaje);
@@ -59,13 +53,13 @@ describe('bordes de la cotización', () => {
   });
 
   it('la cotización no modifica el plan recibido y es determinista', () => {
-    const plan: Plan = Object.freeze({
+    const plan: Sedes = Object.freeze({
       sedes: Object.freeze([
         Object.freeze({ habitaciones: 30, modulos: Object.freeze(['pos', 'servicios']) }),
       ]),
     });
-    const primera = cotizarPlan(catalogo, plan);
-    const segunda = cotizarPlan(catalogo, plan);
+    const primera = cotizarBase(catalogo, plan);
+    const segunda = cotizarBase(catalogo, plan);
     expect(primera).toEqual(segunda);
     expect(plan.sedes[0]?.modulos).toEqual(['pos', 'servicios']);
   });
@@ -84,7 +78,7 @@ describe('bordes de la cotización', () => {
     'ñ'.repeat(10_000),
     '',
   ])('rechaza el código %j como desconocido, sin reflejarlo', (codigo) => {
-    const resultado = cotizarPlan(catalogo, { sedes: [{ habitaciones: 5, modulos: [codigo] }] });
+    const resultado = cotizarBase(catalogo, { sedes: [{ habitaciones: 5, modulos: [codigo] }] });
     expect(resultado.ok || resultado.error.codigo).toBe('plan.modulo_desconocido');
     expect(resultado.ok || resultado.error.mensaje.length < 200).toBe(true);
   });
@@ -94,7 +88,7 @@ describe('bordes de la cotización', () => {
   });
 
   it('una habitación como texto o bigint no pasa la validación', () => {
-    const rara = (habitaciones: unknown): Plan => ({
+    const rara = (habitaciones: unknown): Sedes => ({
       sedes: [{ habitaciones: habitaciones as number, modulos: [] }],
     });
     expect(codigoDe(rara('10'))).toBe('plan.formato_invalido');
@@ -103,7 +97,7 @@ describe('bordes de la cotización', () => {
   });
 
   it('el mismo módulo repetido en sedes distintas se cobra en cada sede', () => {
-    const r = cotizarPlan(catalogo, {
+    const r = cotizarBase(catalogo, {
       sedes: [
         { habitaciones: 1, modulos: ['spa'] },
         { habitaciones: 1, modulos: ['spa'] },
@@ -113,33 +107,8 @@ describe('bordes de la cotización', () => {
   });
 });
 
-describe('catálogo vigente: precio y dependencias declarados por módulo', () => {
-  it('cada módulo declara precio en pesos enteros positivos y una lista de dependencias', () => {
-    for (const modulo of CATALOGO_VIGENTE.modulos) {
-      expect(Array.isArray(modulo.dependencias)).toBe(true);
-      const montos =
-        modulo.precio.forma === 'fijo'
-          ? [modulo.precio.porSede]
-          : [modulo.precio.porHabitacion, modulo.precio.minimoPorSede];
-      for (const monto of montos) {
-        expect(monto.centavos > 0n && monto.centavos % 100n === 0n).toBe(true);
-      }
-    }
-  });
-
-  it('ningún módulo próximo se puede contratar, ni siquiera con sus dependencias', () => {
-    const proximos = CATALOGO_VIGENTE.modulos.filter((m) => m.estado === 'proximamente');
-    expect(proximos.length).toBeGreaterThan(0);
-    for (const modulo of proximos) {
-      const deps = CATALOGO_VIGENTE.dependenciasDe(modulo.codigo).map((m) => m.codigo);
-      const r = cotizarPlan(CATALOGO_VIGENTE, {
-        sedes: [{ habitaciones: 10, modulos: [...deps, modulo.codigo] }],
-      });
-      expect(r.ok || r.error.codigo).toBe('plan.modulo_no_disponible');
-    }
-  });
-
-  it('en el vigente, todo módulo con dependencias las tiene declaradas en el mismo catálogo', () => {
+describe('catálogo vigente', () => {
+  it('todo módulo con dependencias las tiene declaradas en el mismo catálogo', () => {
     for (const modulo of CATALOGO_VIGENTE.modulos) {
       for (const codigo of modulo.dependencias) {
         expect(CATALOGO_VIGENTE.buscar(codigo)?.tipo).toBe('opcional');

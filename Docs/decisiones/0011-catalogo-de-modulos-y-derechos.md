@@ -5,6 +5,8 @@
   tiempo), #77 (armador de plan) y #82 (cambios de plan).
 - Amplía `Docs/arquitectura/arquitectura-limpia.md`: el dominio del backend, del frontend y de los
   Workers puede importar `@gesthor/catalogo`, además de `@gesthor/dominio`.
+- **[ADR-0020](0020-planes-y-precios-desde-la-consola.md) reemplaza lo que aquí se dice de precios**: ya no van en el
+  catálogo, sino en la oferta que se publica desde la consola. Lo demás sigue vigente.
 - Precisa ADR-0005 §5: el catálogo de módulos ya no es una tabla de `plataforma`.
 
 ## Contexto
@@ -199,12 +201,8 @@ A y II.
 
 - **Dos preguntas, no siete pasos.** El armador (`/arma-tu-plan`) pregunta lo que cambia el precio: habitaciones de cada
   sede y módulos. El tipo de hotel no lo cambia, y los datos y el pago son del registro y de #75. No pide datos.
-- **Cerrado hasta #43.** Muestra precios, así que `ARMADOR_ABIERTO` (`frontend/src/app/hoteles/armador.ts`) está en
-  `false`: no hay página ni enlace, y la compilación falla si algún archivo público lleva el catálogo.
-- **El plan vive en la dirección** (`?plan=20:facturacion-electronica,8`). Es entrada sin confianza: lo que el catálogo no
+- **El plan vive en la dirección** (`?con=<plan>&plan=20:facturacion-electronica,8`). Es entrada sin confianza: lo que el catálogo no
   vende se descarta. #75 recibe habitaciones y módulos, nunca el precio.
-- **Facturación electrónica** está `disponible` en el catálogo, pero la app aún no la trae (#17). La pantalla la marca «En
-  camino» (`EN_CAMINO`) hasta que se entregue; antes de cobrar, #75 debe impedir contratarla.
 
 ## Consecuencias
 

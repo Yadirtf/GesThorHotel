@@ -14,10 +14,10 @@ export function agregarModulo(
 ): readonly CodigoModulo[] {
   const modulo = catalogo.buscar(codigo);
   if (modulo?.tipo !== 'opcional' || modulo.estado !== 'disponible') {
-    return normalizar(catalogo, seleccion);
+    return ordenarModulos(catalogo, seleccion);
   }
   const necesarios = catalogo.dependenciasDe(codigo).map((m) => m.codigo);
-  return normalizar(catalogo, [...seleccion, codigo, ...necesarios]);
+  return ordenarModulos(catalogo, [...seleccion, codigo, ...necesarios]);
 }
 
 export function quitarModulo(
@@ -26,7 +26,7 @@ export function quitarModulo(
   codigo: CodigoModulo,
 ): readonly CodigoModulo[] {
   const fuera = new Set([codigo, ...catalogo.dependientesDe(codigo).map((m) => m.codigo)]);
-  return normalizar(
+  return ordenarModulos(
     catalogo,
     seleccion.filter((c) => !fuera.has(c)),
   );
@@ -44,7 +44,8 @@ export function arrastraAlQuitar(
     .filter((c) => seleccion.includes(c));
 }
 
-const normalizar = (
+/** Sin repetidos, sin desconocidos ni el núcleo, en el orden del catálogo. */
+export const ordenarModulos = (
   catalogo: Catalogo,
   seleccion: readonly CodigoModulo[],
 ): readonly CodigoModulo[] =>

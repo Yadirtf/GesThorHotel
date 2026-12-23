@@ -2,7 +2,7 @@
   "name": "@gesthor/catalogo",
   "version": "0.1.0",
   "private": true,
-  "description": "Catálogo de módulos de GesThorHotel con precios, dependencias y cotización con IVA: la misma fuente para landing, consola, API y Workers",
+  "description": "Módulos de GesThorHotel, lectura de los planes publicados y cotización con IVA: la misma fuente para landing, consola, API y Workers",
   "type": "module",
   "sideEffects": false,
   "exports": {

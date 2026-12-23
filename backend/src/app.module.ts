@@ -15,6 +15,7 @@ import { EmpresasModule } from './modulos/empresas';
 import { HabitacionesModule } from './modulos/habitaciones';
 import { HuespedesModule } from './modulos/huespedes';
 import { IdentidadModule } from './modulos/identidad';
+import { OfertaModule } from './modulos/oferta';
 import { ReservasModule } from './modulos/reservas';
 import { SaludModule } from './modulos/salud';
 import { SuscripcionesModule } from './modulos/suscripciones';
@@ -43,6 +44,7 @@ import { TarifasModule } from './modulos/tarifas';
     ReservasModule,
     HuespedesModule,
     AuditoriaModule,
+    OfertaModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

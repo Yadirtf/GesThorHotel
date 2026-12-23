@@ -6,7 +6,6 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 import { paginaEstatica } from './plugins/pagina-estatica';
-import { preciosOcultos } from './plugins/precios-ocultos';
 
 export default defineConfig({
   plugins: [
@@ -23,7 +22,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
     paginaEstatica(),
-    preciosOcultos(),
   ],
   resolve: {
     alias: {

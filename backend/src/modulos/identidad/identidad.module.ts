@@ -7,6 +7,10 @@ import {
   type VerificadorHumano,
 } from '../../compartido/aplicacion/puertos/verificador-humano';
 import {
+  VERIFICADOR_OPERADOR,
+  type VerificadorOperador,
+} from '../../compartido/aplicacion/puertos/verificador-operador';
+import {
   EJECUTOR_IDENTIDAD,
   EJECUTOR_SESION,
   type EjecutorIdentidad,
@@ -45,6 +49,7 @@ import {
 import { DirectorioCuentasPg } from './infraestructura/directorio-cuentas-pg';
 import { HasheadorArgon2, LIMITES_ARGON2 } from './infraestructura/hasheador-argon2';
 import { LOTE_PURGA, PurgaPeriodica } from './infraestructura/purga-periodica';
+import { OperadoresPg } from './infraestructura/operadores-pg';
 import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
 import { ORIGENES_APP } from './presentacion/origen-confiable.guard';
@@ -180,8 +185,14 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
             : Promise.reject(new Error('Sin base de datos configurada')),
       }),
     },
+    {
+      provide: VERIFICADOR_OPERADOR,
+      inject: [EJECUTOR_IDENTIDAD],
+      useFactory: (ejecutor: EjecutorIdentidad | null): VerificadorOperador =>
+        ejecutor ? new OperadoresPg(ejecutor) : { esOperador: () => Promise.resolve(false) },
+    },
     { provide: APP_GUARD, useClass: AutenticacionGuard },
   ],
-  exports: [PrepararCuenta, DIRECTORIO_CUENTAS],
+  exports: [PrepararCuenta, DIRECTORIO_CUENTAS, VERIFICADOR_OPERADOR],
 })
 export class IdentidadModule {}

@@ -9090,6 +9090,413 @@
           "auditoria"
         ]
       }
+    },
+    "/api/v1/oferta": {
+      "get": {
+        "operationId": "OfertaController_vigente_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "La última oferta publicada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Oferta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Todavía no se ha publicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "oferta"
+        ]
+      }
+    },
+    "/api/v1/consola/oferta": {
+      "get": {
+        "operationId": "ConsolaOfertaController_ver_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "El borrador y lo que está publicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfertaConsola"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No administra la plataforma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "consola"
+        ]
+      }
+    },
+    "/api/v1/consola/oferta/borrador": {
+      "put": {
+        "operationId": "ConsolaOfertaController_guardar_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 2147483646,
+                    "description": "La del borrador que se leyó: si ya no es la misma, no se guarda"
+                  },
+                  "planes": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "planId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "nombre": {
+                          "type": "string",
+                          "maxLength": 300
+                        },
+                        "frase": {
+                          "type": "string",
+                          "maxLength": 900
+                        },
+                        "precioHabitacion": {
+                          "type": "string",
+                          "maxLength": 20,
+                          "description": "Pesos al mes, sin IVA ni centavos",
+                          "example": "6000.00"
+                        },
+                        "minimoSede": {
+                          "type": "string",
+                          "maxLength": 20,
+                          "description": "Pesos al mes, sin IVA ni centavos",
+                          "example": "99000.00"
+                        },
+                        "modulos": {
+                          "maxItems": 60,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 60
+                          }
+                        },
+                        "recomendado": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "planId",
+                        "nombre",
+                        "frase",
+                        "precioHabitacion",
+                        "minimoSede",
+                        "modulos",
+                        "recomendado"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "sueltos": {
+                    "maxItems": 60,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "modulo": {
+                          "type": "string",
+                          "maxLength": 60
+                        },
+                        "precio": {
+                          "type": "string",
+                          "maxLength": 20,
+                          "description": "Pesos al mes, sin IVA ni centavos",
+                          "example": "39000.00"
+                        }
+                      },
+                      "required": [
+                        "modulo",
+                        "precio"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Módulos que se venden aparte del plan, por sede"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "planes",
+                  "sueltos"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Guardado. Nadie lo ve hasta que se publique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionOferta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Un plan o un precio no sirve: dice cuál",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No administra la plataforma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El borrador cambió en otra pestaña",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "consola"
+        ]
+      }
+    },
+    "/api/v1/consola/oferta/publicaciones": {
+      "post": {
+        "operationId": "ConsolaOfertaController_publicar_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 2147483646,
+                    "description": "La del borrador que se leyó: si ya no es la misma, no se guarda"
+                  }
+                },
+                "required": [
+                  "revision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Publicada (o la misma, si se repite). Ya no cambia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicacionOferta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No administra la plataforma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El borrador cambió o todavía no se puede publicar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "consola"
+        ]
+      }
     }
   },
   "info": {
@@ -9261,6 +9668,9 @@
           },
           "conPin": {
             "type": "boolean"
+          },
+          "operador": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -9268,7 +9678,8 @@
           "correo",
           "empresaId",
           "dispositivo",
-          "conPin"
+          "conPin",
+          "operador"
         ],
         "additionalProperties": false
       },
@@ -11506,6 +11917,358 @@
         "required": [
           "movimientos",
           "siguiente"
+        ],
+        "additionalProperties": false
+      },
+      "Oferta": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "publicadaEn": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "planes": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "planId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "nombre": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "frase": {
+                  "type": "string",
+                  "maxLength": 900
+                },
+                "precioHabitacion": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "description": "Pesos al mes, sin IVA ni centavos",
+                  "example": "6000.00"
+                },
+                "minimoSede": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "description": "Pesos al mes, sin IVA ni centavos",
+                  "example": "99000.00"
+                },
+                "modulos": {
+                  "maxItems": 60,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                },
+                "recomendado": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "planId",
+                "nombre",
+                "frase",
+                "precioHabitacion",
+                "minimoSede",
+                "modulos",
+                "recomendado"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sueltos": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "modulo": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "precio": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "description": "Pesos al mes, sin IVA ni centavos",
+                  "example": "39000.00"
+                }
+              },
+              "required": [
+                "modulo",
+                "precio"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Módulos que se venden aparte del plan, por sede"
+          }
+        },
+        "required": [
+          "numero",
+          "publicadaEn",
+          "planes",
+          "sueltos"
+        ],
+        "additionalProperties": false
+      },
+      "OfertaConsola": {
+        "type": "object",
+        "properties": {
+          "borrador": {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 2147483646,
+                "description": "La del borrador que se leyó: si ya no es la misma, no se guarda"
+              },
+              "planes": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "planId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nombre": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "frase": {
+                      "type": "string",
+                      "maxLength": 900
+                    },
+                    "precioHabitacion": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "description": "Pesos al mes, sin IVA ni centavos",
+                      "example": "6000.00"
+                    },
+                    "minimoSede": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "description": "Pesos al mes, sin IVA ni centavos",
+                      "example": "99000.00"
+                    },
+                    "modulos": {
+                      "maxItems": 60,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 60
+                      }
+                    },
+                    "recomendado": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "planId",
+                    "nombre",
+                    "frase",
+                    "precioHabitacion",
+                    "minimoSede",
+                    "modulos",
+                    "recomendado"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sueltos": {
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modulo": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "precio": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "description": "Pesos al mes, sin IVA ni centavos",
+                      "example": "39000.00"
+                    }
+                  },
+                  "required": [
+                    "modulo",
+                    "precio"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Módulos que se venden aparte del plan, por sede"
+              }
+            },
+            "required": [
+              "revision",
+              "planes",
+              "sueltos"
+            ],
+            "additionalProperties": false
+          },
+          "publicada": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "numero": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "publicadaEn": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "planes": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "planId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nombre": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "frase": {
+                      "type": "string",
+                      "maxLength": 900
+                    },
+                    "precioHabitacion": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "description": "Pesos al mes, sin IVA ni centavos",
+                      "example": "6000.00"
+                    },
+                    "minimoSede": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "description": "Pesos al mes, sin IVA ni centavos",
+                      "example": "99000.00"
+                    },
+                    "modulos": {
+                      "maxItems": 60,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 60
+                      }
+                    },
+                    "recomendado": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "planId",
+                    "nombre",
+                    "frase",
+                    "precioHabitacion",
+                    "minimoSede",
+                    "modulos",
+                    "recomendado"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sueltos": {
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modulo": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "precio": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "description": "Pesos al mes, sin IVA ni centavos",
+                      "example": "39000.00"
+                    }
+                  },
+                  "required": [
+                    "modulo",
+                    "precio"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Módulos que se venden aparte del plan, por sede"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 2147483646,
+                "description": "La del borrador que se leyó: si ya no es la misma, no se guarda"
+              }
+            },
+            "required": [
+              "numero",
+              "publicadaEn",
+              "planes",
+              "sueltos",
+              "revision"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "borrador",
+          "publicada"
+        ],
+        "additionalProperties": false
+      },
+      "RevisionOferta": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 2147483646,
+            "description": "La del borrador que se leyó: si ya no es la misma, no se guarda"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "PublicacionOferta": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Número de la publicación"
+          }
+        },
+        "required": [
+          "numero"
         ],
         "additionalProperties": false
       }

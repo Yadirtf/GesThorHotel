@@ -1,4 +1,5 @@
 import { type Resultado, errorDominio, exito, fallo } from '@gesthor/dominio';
+import { esObjeto } from './es-objeto.js';
 import { type ErrorPlan, MAXIMO_SEDES, type Plan, type SedePlan } from './validar-plan.js';
 
 /** Más módulos que estos en una sede no caben en ningún catálogo: se corta antes de recorrerlos. */
@@ -8,9 +9,6 @@ const MAXIMO_REFERENCIA = 64;
 const formatoInvalido = (): ErrorPlan =>
   errorDominio('plan.formato_invalido', 'El plan no tiene la forma esperada');
 
-const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
-  typeof valor === 'object' && valor !== null && !Array.isArray(valor);
-
 /**
  * Copia el plan leyendo cada campo una sola vez, para que validar y cotizar vean lo mismo aunque la
  * entrada traiga getters o llegue sin tipar (JSON del navegador). Lo que no tiene la forma esperada
@@ -18,8 +16,9 @@ const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
  */
 export function leerPlan(entrada: unknown): Resultado<Plan, ErrorPlan> {
   if (!esObjeto(entrada)) return fallo(formatoInvalido());
+  const planId: unknown = entrada['planId'];
   const sedes: unknown = entrada['sedes'];
-  if (!Array.isArray(sedes)) return fallo(formatoInvalido());
+  if (typeof planId !== 'string' || !Array.isArray(sedes)) return fallo(formatoInvalido());
   // Un arreglo enorme no se recorre.
   if (sedes.length > MAXIMO_SEDES) {
     return fallo(
@@ -32,7 +31,7 @@ export function leerPlan(entrada: unknown): Resultado<Plan, ErrorPlan> {
     if (sede === null) return fallo(formatoInvalido());
     copia.push(sede);
   }
-  return exito({ sedes: copia });
+  return exito({ planId, sedes: copia });
 }
 
 function leerSede(entrada: unknown): SedePlan | null {

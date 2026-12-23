@@ -62,6 +62,9 @@ export const PERMISOS_IDENTIDAD: readonly (readonly string[])[] = [
   ['gesthor_identidad', 'mi_segundo_factor', 'EXECUTE'],
   ['gesthor_identidad', 'nits_registrados.empresa_id', 'INSERT'],
   ['gesthor_identidad', 'nits_registrados.nit', 'INSERT'],
+  // Quién administra la plataforma (#219): solo lo lee.
+  ['gesthor_identidad', 'operador_vigente', 'EXECUTE'],
+  ['gesthor_identidad', 'operadores', 'SELECT'],
   ['gesthor_identidad', 'outbox.carga', 'INSERT'],
   ['gesthor_identidad', 'outbox.ocurrido_en', 'INSERT'],
   ['gesthor_identidad', 'outbox.tipo', 'INSERT'],

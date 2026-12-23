@@ -25,6 +25,10 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
+import {
+  VERIFICADOR_OPERADOR,
+  type VerificadorOperador,
+} from '../../../compartido/aplicacion/puertos/verificador-operador';
 import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-openapi';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
@@ -77,6 +81,7 @@ export class SesionController {
     @Inject(RenovarSesion) private readonly renovar: RenovarSesion,
     @Inject(CerrarSesion) private readonly cerrar: CerrarSesion,
     @Inject(REPOSITORIO_PERFIL) private readonly perfiles: RepositorioPerfil,
+    @Inject(VERIFICADOR_OPERADOR) private readonly operadores: VerificadorOperador,
   ) {}
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -159,6 +164,7 @@ export class SesionController {
       ...perfil,
       dispositivo: sesion.dispositivo,
       conPin: sesion.metodo === 'pin',
+      operador: await this.operadores.esOperador(sesion),
     };
   }
 }

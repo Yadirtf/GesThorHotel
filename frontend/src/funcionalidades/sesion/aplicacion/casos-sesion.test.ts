@@ -13,6 +13,7 @@ const PERFIL = {
   empresaId: 'e1',
   dispositivo: null,
   conPin: false,
+  operador: false,
 };
 
 function servicio(cambios: Partial<ServicioSesion> = {}): ServicioSesion {

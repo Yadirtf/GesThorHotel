@@ -16,6 +16,7 @@ import {
   RUTA_EN_SOLO_LECTURA,
   RUTA_MODULO,
 } from '../../src/compartido/presentacion/seguridad/requiere-modulo.decorador';
+import { RUTA_OPERADOR } from '../../src/compartido/presentacion/seguridad/operador.decorador';
 import { RUTA_SIN_CONTAR_USO } from '../../src/compartido/presentacion/seguridad/sin-contar-uso.decorador';
 import { configuracionPrueba, crearAppPrueba, servidor } from './app-de-prueba';
 
@@ -29,7 +30,13 @@ class RutaOlvidada {
 }
 
 type Politica =
-  'publica' | 'permiso' | 'solo-sesion' | 'sesion sin permiso' | 'borde' | 'sin declarar';
+  | 'publica'
+  | 'permiso'
+  | 'operador'
+  | 'solo-sesion'
+  | 'sesion sin permiso'
+  | 'borde'
+  | 'sin declarar';
 
 /** Cada ruta de la app con la política que declara su método o su clase, y si depende de un módulo opcional. */
 function politicas(
@@ -57,11 +64,13 @@ function politicas(
             ? 'publica'
             : de(RUTA_PERMISO)
               ? 'permiso'
-              : de(RUTA_SOLO_SESION)
-                ? 'solo-sesion'
-                : de(RUTA_CON_SESION)
-                  ? 'sesion sin permiso'
-                  : 'sin declarar';
+              : de(RUTA_OPERADOR)
+                ? 'operador'
+                : de(RUTA_SOLO_SESION)
+                  ? 'solo-sesion'
+                  : de(RUTA_CON_SESION)
+                    ? 'sesion sin permiso'
+                    : 'sin declarar';
         const ruta = `${String(Reflect.getMetadata(PATH_METADATA, metatype))}#${nombre}`;
         rutas.set(ruta, politica);
         if (de(RUTA_MODULO) ?? de(RUTA_EN_SOLO_LECTURA)) deModulo.add(ruta);
@@ -85,6 +94,13 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
     expect([...rutas].filter(([, p]) => p === 'sin declarar')).toEqual([]);
     // ADR-0013: toda ruta con sesión pide un permiso o declara que solo necesita la sesión.
     expect([...rutas].filter(([, p]) => p === 'sesion sin permiso')).toEqual([]);
+    // ADR-0020: la consola de la plataforma. Ningún rol de un hotel alcanza.
+    expect(
+      [...rutas]
+        .filter(([, p]) => p === 'operador')
+        .map(([r]) => r)
+        .sort(),
+    ).toEqual(['consola/oferta#guardar', 'consola/oferta#publicar', 'consola/oferta#ver']);
     expect(
       [...rutas]
         .filter(([, p]) => p === 'solo-sesion')
@@ -111,6 +127,8 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
       'empresas#registro',
       'invitaciones#aceptar',
       'invitaciones#consultar',
+      // Los planes publicados (#219): sin cuenta, y nunca el borrador.
+      'oferta#vigente',
       'salud#salud',
       'salud#vivo',
       'sesion#cerrarSesion',

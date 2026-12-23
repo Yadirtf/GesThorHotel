@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { lazy, Suspense } from 'react';
 
+import { PaginaArmador } from '@/funcionalidades/armador-plan';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import {
@@ -8,44 +8,25 @@ import {
   clasesEnlaceSecundario,
   clasesEnlaceTexto,
 } from '../componentes/enlace-boton';
-import { PaginaNoEncontrada } from '../componentes/pagina-no-encontrada';
-import { ARMADOR_ABIERTO } from '../hoteles/armador';
 import { ENLACE_WHATSAPP, enlaceWhatsappCon } from '../hoteles/contacto';
 
 interface Busqueda {
+  /** El plan elegido. */
+  readonly con?: string;
+  /** Las sedes y lo que suman. */
   readonly plan?: string;
 }
 
-/**
- * Cerrada, nada importa la funcionalidad y sus precios no salen en ningún archivo público. Un import normal los
- * dejaría a la vista de quien los busque; `plugins/precios-ocultos.ts` detiene la compilación si vuelve a pasar.
- */
-const PaginaArmador = ARMADOR_ABIERTO
-  ? lazy(async () => ({
-      default: (await import('@/funcionalidades/armador-plan')).PaginaArmador,
-    }))
-  : PaginaNoEncontrada;
-
-function RutaSiAbierta() {
-  return ARMADOR_ABIERTO ? (
-    <Suspense>
-      <RutaArmador />
-    </Suspense>
-  ) : (
-    <PaginaNoEncontrada />
-  );
-}
-
 function RutaArmador() {
-  const { plan } = Route.useSearch();
+  const enDireccion = Route.useSearch();
   const navegar = useNavigate();
   return (
     <PaginaArmador
-      plan={plan}
+      {...enDireccion}
       alCambiar={(nuevo) =>
         void navegar({
           to: '/arma-tu-plan',
-          search: nuevo === undefined ? {} : { plan: nuevo },
+          search: nuevo,
           replace: true,
           resetScroll: false,
         })
@@ -96,7 +77,9 @@ function Seguir() {
 
 export const Route = createFileRoute('/arma-tu-plan')({
   // El enrutador lee «?plan=20» como número: se vuelve texto. Qué significa lo decide la funcionalidad.
-  validateSearch: ({ plan }: Record<string, unknown>): Busqueda =>
-    typeof plan === 'string' || typeof plan === 'number' ? { plan: String(plan) } : {},
-  component: RutaSiAbierta,
+  validateSearch: ({ con, plan }: Record<string, unknown>): Busqueda => ({
+    ...(typeof con === 'string' ? { con } : {}),
+    ...(typeof plan === 'string' || typeof plan === 'number' ? { plan: String(plan) } : {}),
+  }),
+  component: RutaArmador,
 });

@@ -29,6 +29,7 @@ export {
   type TipoDocumento,
 } from './documento-persona.js';
 export { leerTelefono } from './telefono.js';
+export { leerTextoVisible } from './texto-visible.js';
 export { esPinObvio } from './pin.js';
 export { type ErrorNit, Nit, digitoVerificacion } from './nit.js';
 export {

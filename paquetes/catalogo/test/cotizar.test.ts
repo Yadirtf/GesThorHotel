@@ -1,13 +1,13 @@
 import { Dinero, Porcentaje, porcentajeDePuntos } from '@gesthor/dominio';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { type Plan, agregarModulo, cotizarPlan } from '../src/index.js';
-import { catalogoPrueba, pesos } from './ayuda.js';
+import { agregarModulo } from '../src/index.js';
+import { PLAN_BASE, type Sedes, cotizarBase, catalogoPrueba, pesos } from './ayuda.js';
 
 const catalogo = catalogoPrueba();
 
-const cotizar = (plan: Plan) => {
-  const resultado = cotizarPlan(catalogo, plan);
+const cotizar = (plan: Sedes) => {
+  const resultado = cotizarBase(catalogo, plan);
   if (!resultado.ok) throw new Error(resultado.error.mensaje);
   return resultado.valor;
 };
@@ -17,14 +17,14 @@ describe('cotizarPlan', () => {
     const cotizacion = cotizar({ sedes: [{ habitaciones: 10, modulos: [] }] });
     const [sede] = cotizacion.sedes;
     expect(sede?.lineas).toEqual([
-      expect.objectContaining({ modulo: 'nucleo', base: 'minimo-por-sede' }),
+      expect.objectContaining({ modulo: null, nombre: 'Esencial', base: 'minimo-por-sede' }),
     ]);
     expect(pesos(cotizacion.subtotal)).toBe('99000.00');
     expect(pesos(cotizacion.iva)).toBe('18810.00');
     expect(pesos(cotizacion.total)).toBe('117810.00');
     expect(cotizacion).toMatchObject({
       version: '2026-12-14',
-      provisional: true,
+      planId: PLAN_BASE.planId,
       ivaConfirmado: false,
     });
   });
@@ -45,12 +45,7 @@ describe('cotizarPlan', () => {
       ],
     });
     const [primera, segunda] = cotizacion.sedes;
-    expect(primera?.lineas.map((l) => l.modulo)).toEqual([
-      'nucleo',
-      'servicios',
-      'lavanderia',
-      'spa',
-    ]);
+    expect(primera?.lineas.map((l) => l.modulo)).toEqual([null, 'servicios', 'lavanderia', 'spa']);
     expect(primera && pesos(primera.subtotal)).toBe('313000.00');
     expect(segunda && pesos(segunda.subtotal)).toBe('187000.00');
     expect(segunda?.numero).toBe(2);
@@ -65,7 +60,7 @@ describe('cotizarPlan', () => {
     const conTasa = catalogoPrueba({ tasaIva: tasa.valor });
     // 99.000 × 0,05 % = 49,50 → 50; 102.000 × 0,05 % = 51,00 → 51
     const iva = (habitaciones: number) => {
-      const r = cotizarPlan(conTasa, { sedes: [{ habitaciones, modulos: [] }] });
+      const r = cotizarBase(conTasa, { sedes: [{ habitaciones, modulos: [] }] });
       return r.ok && pesos(r.valor.iva);
     };
     expect(iva(10)).toBe('50.00');
@@ -74,12 +69,12 @@ describe('cotizarPlan', () => {
 
   it('con IVA en cero el total es el subtotal', () => {
     const exento = catalogoPrueba({ tasaIva: porcentajeDePuntos(0n) });
-    const resultado = cotizarPlan(exento, { sedes: [{ habitaciones: 30, modulos: ['spa'] }] });
+    const resultado = cotizarBase(exento, { sedes: [{ habitaciones: 30, modulos: ['spa'] }] });
     expect(resultado.ok && pesos(resultado.valor.total)).toBe('205000.00');
   });
 
   it('no da precio para un plan inválido', () => {
-    const resultado = cotizarPlan(catalogo, { sedes: [] });
+    const resultado = cotizarBase(catalogo, { sedes: [] });
     expect(resultado.ok || resultado.error.codigo).toBe('plan.sin_sedes');
   });
 
@@ -104,7 +99,7 @@ describe('cotizarPlan', () => {
           for (const s of c.sedes) {
             const sumaLineas = s.lineas.reduce((t, l) => t.sumar(l.precio), Dinero.cero());
             expect(s.subtotal.esIgualA(sumaLineas)).toBe(true);
-            expect(s.lineas[0]?.modulo).toBe('nucleo');
+            expect(s.lineas[0]?.modulo).toBeNull();
           }
           expect(c.total.esIgualA(c.subtotal.sumar(c.iva))).toBe(true);
           expect(c.total.centavos % 100n).toBe(0n);

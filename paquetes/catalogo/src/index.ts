@@ -21,9 +21,25 @@ export {
   type CodigoModulo,
   type EstadoModulo,
   type Modulo,
-  type PrecioModulo,
   type TipoModulo,
 } from './modulo.js';
+export {
+  LIMITES_OFERTA,
+  type ModuloSuelto,
+  type Oferta,
+  type OfertaEscrita,
+  type PlanEscritoOferta,
+  type PlanOferta,
+  enCamino,
+  escribirOferta,
+} from './oferta.js';
+export { type ProblemaOferta, leerOferta } from './leer-oferta.js';
+export {
+  type FaltaParaPublicar,
+  type MasBarato,
+  faltaParaPublicar,
+  masBaratoPorPartes,
+} from './revisar-oferta.js';
 export { agregarModulo, arrastraAlQuitar, quitarModulo } from './seleccion.js';
 export { type ErrorCatalogo } from './validar-catalogo.js';
 export {
