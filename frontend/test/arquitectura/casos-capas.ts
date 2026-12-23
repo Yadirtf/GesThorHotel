@@ -82,6 +82,11 @@ export const CASOS_CAPAS: readonly CasoRegla[] = [
   },
   {
     regla: DEPENDENCIAS,
+    archivo: 'src/app/rutas/viola-ruta-usa-catalogo.ts',
+    mensaje: /"app-rutas" no puede depender de "@gesthor\/catalogo"/,
+  },
+  {
+    regla: DEPENDENCIAS,
     archivo: 'src/app/rutas/viola-ruta-entra-a-composicion.ts',
     mensaje: /"app-rutas" no puede depender de "funcionalidad"/,
   },

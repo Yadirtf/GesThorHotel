@@ -1,8 +1,10 @@
+import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { ARMADOR_ABIERTO, RUTA_ARMADOR } from './armador';
 import { EnlaceRegistro } from './enlaces';
 import { Disponible, Seccion } from './piezas';
 import { GRUPOS_PLAN, PASOS_FACTURA } from './textos';
 
-/** Resumen de qué incluye. El armador con cantidades y precios es otra historia (#77). */
+/** Resumen de qué incluye. Las cantidades y los precios van en el armador (#77). */
 export function Plan() {
   return (
     <Seccion
@@ -32,7 +34,14 @@ export function Plan() {
         <strong className="font-semibold text-info-texto">Todavía no hay precio definitivo.</strong>{' '}
         Por ahora no se cobra nada.
       </p>
-      <EnlaceRegistro className="w-full sm:w-auto" />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <EnlaceRegistro />
+        {ARMADOR_ABIERTO ? (
+          <a href={RUTA_ARMADOR} className={clasesEnlaceSecundario}>
+            Mira cuánto pagarías
+          </a>
+        ) : null}
+      </div>
     </Seccion>
   );
 }
