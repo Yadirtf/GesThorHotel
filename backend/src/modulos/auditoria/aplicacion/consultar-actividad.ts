@@ -8,10 +8,14 @@ import {
   type GrupoEvento,
   tiposDeGrupo,
 } from '../../../compartido/dominio/tipos-evento';
-import { describirEvento, invitacionesDe } from '../dominio/describir-evento';
+import { describirEvento, idsDe } from '../dominio/describir-evento';
 import { type Hecho, type Movimiento, type Nombres, SIN_DETALLE } from '../dominio/movimiento';
 import { type ErrorPeriodo, leerPeriodo } from '../dominio/periodo';
-import type { NombresDeEmpresa, NombresDeInventario } from './puertos/nombres-del-hotel';
+import type {
+  NombresDeCompanias,
+  NombresDeEmpresa,
+  NombresDeInventario,
+} from './puertos/nombres-del-hotel';
 import type { Posicion, RegistroActividad } from './puertos/registro-actividad';
 
 export const POR_PAGINA = 50;
@@ -38,6 +42,7 @@ export class ConsultarActividad {
     private readonly registro: RegistroActividad,
     private readonly empresa: NombresDeEmpresa,
     private readonly inventario: NombresDeInventario,
+    private readonly companias: NombresDeCompanias,
     private readonly modulo: Nombres['modulo'],
   ) {}
 
@@ -77,16 +82,19 @@ export class ConsultarActividad {
   ): Promise<readonly Movimiento[]> {
     if (hechos.length === 0) return [];
     const contexto = contextoDe(solicitante);
+    const cargas = hechos.map((h) => h.carga);
     const { personas, sedes, invitaciones } = await this.empresa.leer(
       contexto,
-      invitacionesDe(hechos.map((h) => h.carga)),
+      idsDe('invitacionId', cargas),
     );
     const inventario = await this.inventario.leer(contexto, [...sedes.keys()]);
+    const companias = await this.companias.leer(contexto, idsDe('companiaId', cargas));
     const autores = new Map(
       personas.map(({ cuentaId, miembroId, nombre }) => [cuentaId, { miembroId, nombre }]),
     );
     const nombres: Nombres = {
       modulo: this.modulo,
+      companias,
       porId: new Map([
         ...inventario,
         ...sedes,

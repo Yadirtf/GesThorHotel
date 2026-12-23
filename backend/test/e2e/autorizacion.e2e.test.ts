@@ -102,6 +102,7 @@ describe('autorización por rol y sede', () => {
             'folios.anular_pagos',
             'politicas.gestionar',
             'huespedes.gestionar',
+            'companias.gestionar',
           ],
           modulos: [],
         },

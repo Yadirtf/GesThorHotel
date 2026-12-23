@@ -23,6 +23,9 @@ import { Route as RegistroRouteImport } from './../rutas/registro';
 import { Route as SedeRouteImport } from './../rutas/sede';
 import { Route as ConsolaInteresRouteImport } from './../rutas/consola.interes';
 import { Route as ConsolaPruebasRouteImport } from './../rutas/consola.pruebas';
+import { Route as EmpresasIndexRouteImport } from './../rutas/empresas.index';
+import { Route as EmpresasCompaniaIdRouteImport } from './../rutas/empresas.$companiaId';
+import { Route as EmpresasNuevaRouteImport } from './../rutas/empresas.nueva';
 import { Route as EquipoIndexRouteImport } from './../rutas/equipo.index';
 import { Route as EquipoMiembroIdRouteImport } from './../rutas/equipo.$miembroId';
 import { Route as EquipoDispositivosRouteImport } from './../rutas/equipo.dispositivos';
@@ -126,6 +129,21 @@ const ConsolaInteresRoute = ConsolaInteresRouteImport.update({
 const ConsolaPruebasRoute = ConsolaPruebasRouteImport.update({
   id: '/consola/pruebas',
   path: '/consola/pruebas',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const EmpresasIndexRoute = EmpresasIndexRouteImport.update({
+  id: '/empresas/',
+  path: '/empresas/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const EmpresasCompaniaIdRoute = EmpresasCompaniaIdRouteImport.update({
+  id: '/empresas/$companiaId',
+  path: '/empresas/$companiaId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const EmpresasNuevaRoute = EmpresasNuevaRouteImport.update({
+  id: '/empresas/nueva',
+  path: '/empresas/nueva',
   getParentRoute: () => rootRouteImport,
 } as any);
 const EquipoIndexRoute = EquipoIndexRouteImport.update({
@@ -316,6 +334,8 @@ export interface FileRoutesByFullPath {
   '/sede': typeof SedeRoute;
   '/consola/interes': typeof ConsolaInteresRoute;
   '/consola/pruebas': typeof ConsolaPruebasRoute;
+  '/empresas/$companiaId': typeof EmpresasCompaniaIdRoute;
+  '/empresas/nueva': typeof EmpresasNuevaRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
@@ -329,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
+  '/empresas/': typeof EmpresasIndexRoute;
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
   '/huespedes/': typeof HuespedesIndexRoute;
@@ -366,6 +387,8 @@ export interface FileRoutesByTo {
   '/sede': typeof SedeRoute;
   '/consola/interes': typeof ConsolaInteresRoute;
   '/consola/pruebas': typeof ConsolaPruebasRoute;
+  '/empresas/$companiaId': typeof EmpresasCompaniaIdRoute;
+  '/empresas/nueva': typeof EmpresasNuevaRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
@@ -379,6 +402,7 @@ export interface FileRoutesByTo {
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
+  '/empresas': typeof EmpresasIndexRoute;
   '/equipo': typeof EquipoIndexRoute;
   '/habitaciones': typeof HabitacionesIndexRoute;
   '/huespedes': typeof HuespedesIndexRoute;
@@ -417,6 +441,8 @@ export interface FileRoutesById {
   '/sede': typeof SedeRoute;
   '/consola/interes': typeof ConsolaInteresRoute;
   '/consola/pruebas': typeof ConsolaPruebasRoute;
+  '/empresas/$companiaId': typeof EmpresasCompaniaIdRoute;
+  '/empresas/nueva': typeof EmpresasNuevaRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
   '/equipo/invitar': typeof EquipoInvitarRoute;
@@ -430,6 +456,7 @@ export interface FileRoutesById {
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
+  '/empresas/': typeof EmpresasIndexRoute;
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
   '/huespedes/': typeof HuespedesIndexRoute;
@@ -469,6 +496,8 @@ export interface FileRouteTypes {
     | '/sede'
     | '/consola/interes'
     | '/consola/pruebas'
+    | '/empresas/$companiaId'
+    | '/empresas/nueva'
     | '/equipo/$miembroId'
     | '/equipo/dispositivos'
     | '/equipo/invitar'
@@ -482,6 +511,7 @@ export interface FileRouteTypes {
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
+    | '/empresas/'
     | '/equipo/'
     | '/habitaciones/'
     | '/huespedes/'
@@ -519,6 +549,8 @@ export interface FileRouteTypes {
     | '/sede'
     | '/consola/interes'
     | '/consola/pruebas'
+    | '/empresas/$companiaId'
+    | '/empresas/nueva'
     | '/equipo/$miembroId'
     | '/equipo/dispositivos'
     | '/equipo/invitar'
@@ -532,6 +564,7 @@ export interface FileRouteTypes {
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
+    | '/empresas'
     | '/equipo'
     | '/habitaciones'
     | '/huespedes'
@@ -569,6 +602,8 @@ export interface FileRouteTypes {
     | '/sede'
     | '/consola/interes'
     | '/consola/pruebas'
+    | '/empresas/$companiaId'
+    | '/empresas/nueva'
     | '/equipo/$miembroId'
     | '/equipo/dispositivos'
     | '/equipo/invitar'
@@ -582,6 +617,7 @@ export interface FileRouteTypes {
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
+    | '/empresas/'
     | '/equipo/'
     | '/habitaciones/'
     | '/huespedes/'
@@ -620,6 +656,8 @@ export interface RootRouteChildren {
   SedeRoute: typeof SedeRoute;
   ConsolaInteresRoute: typeof ConsolaInteresRoute;
   ConsolaPruebasRoute: typeof ConsolaPruebasRoute;
+  EmpresasCompaniaIdRoute: typeof EmpresasCompaniaIdRoute;
+  EmpresasNuevaRoute: typeof EmpresasNuevaRoute;
   EquipoMiembroIdRoute: typeof EquipoMiembroIdRoute;
   EquipoDispositivosRoute: typeof EquipoDispositivosRoute;
   EquipoInvitarRoute: typeof EquipoInvitarRoute;
@@ -633,6 +671,7 @@ export interface RootRouteChildren {
   SedesSedeIdRoute: typeof SedesSedeIdRoute;
   SedesNuevaRoute: typeof SedesNuevaRoute;
   TarifasPreciosRoute: typeof TarifasPreciosRoute;
+  EmpresasIndexRoute: typeof EmpresasIndexRoute;
   EquipoIndexRoute: typeof EquipoIndexRoute;
   HabitacionesIndexRoute: typeof HabitacionesIndexRoute;
   HuespedesIndexRoute: typeof HuespedesIndexRoute;
@@ -754,6 +793,27 @@ declare module '@tanstack/react-router' {
       path: '/consola/pruebas';
       fullPath: '/consola/pruebas';
       preLoaderRoute: typeof ConsolaPruebasRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/empresas/': {
+      id: '/empresas/';
+      path: '/empresas';
+      fullPath: '/empresas/';
+      preLoaderRoute: typeof EmpresasIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/empresas/$companiaId': {
+      id: '/empresas/$companiaId';
+      path: '/empresas/$companiaId';
+      fullPath: '/empresas/$companiaId';
+      preLoaderRoute: typeof EmpresasCompaniaIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/empresas/nueva': {
+      id: '/empresas/nueva';
+      path: '/empresas/nueva';
+      fullPath: '/empresas/nueva';
+      preLoaderRoute: typeof EmpresasNuevaRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/equipo/': {
@@ -1012,6 +1072,8 @@ const rootRouteChildren: RootRouteChildren = {
   SedeRoute: SedeRoute,
   ConsolaInteresRoute: ConsolaInteresRoute,
   ConsolaPruebasRoute: ConsolaPruebasRoute,
+  EmpresasCompaniaIdRoute: EmpresasCompaniaIdRoute,
+  EmpresasNuevaRoute: EmpresasNuevaRoute,
   EquipoMiembroIdRoute: EquipoMiembroIdRoute,
   EquipoDispositivosRoute: EquipoDispositivosRoute,
   EquipoInvitarRoute: EquipoInvitarRoute,
@@ -1025,6 +1087,7 @@ const rootRouteChildren: RootRouteChildren = {
   SedesSedeIdRoute: SedesSedeIdRoute,
   SedesNuevaRoute: SedesNuevaRoute,
   TarifasPreciosRoute: TarifasPreciosRoute,
+  EmpresasIndexRoute: EmpresasIndexRoute,
   EquipoIndexRoute: EquipoIndexRoute,
   HabitacionesIndexRoute: HabitacionesIndexRoute,
   HuespedesIndexRoute: HuespedesIndexRoute,

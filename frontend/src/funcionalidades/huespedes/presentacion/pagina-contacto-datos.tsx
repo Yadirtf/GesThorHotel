@@ -1,5 +1,6 @@
 import { type ReactNode, type SyntheticEvent } from 'react';
 
+import { textoTelefono } from '@/compartido/dominio/textos-contacto';
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
@@ -12,7 +13,6 @@ import { validarContacto } from '../dominio/validar-huesped';
 import { AvisoDeFallo, erroresDe } from './aviso-error-huespedes';
 import { CargaFallida } from './carga-fallida';
 import { TextoAutorizacion } from './pregunta-autorizacion';
-import { textoTelefono } from './textos-huespedes';
 import { useAutorizacion, useDefinirContacto } from './use-huespedes';
 
 export interface PropiedadesPaginaContactoDatos {

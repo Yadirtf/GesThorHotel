@@ -9,6 +9,7 @@ export const GRUPOS = [
   'habitaciones',
   'limpieza',
   'huespedes',
+  'companias',
   'equipo',
   'hotel',
 ] as const;
@@ -73,6 +74,10 @@ export const TIPOS = [
   'huespedes.contacto-definido',
   'huespedes.autorizacion-otorgada',
   'huespedes.autorizacion-revocada',
+  'companias.compania-creada',
+  'companias.compania-actualizada',
+  'companias.compania-archivada',
+  'companias.compania-reactivada',
   'identidad.sesion-abierta',
   'identidad.sesion-cerrada',
   'identidad.sesion-reusada',
@@ -123,6 +128,8 @@ export const CAMPOS = [
   'pago',
   'medio',
   'motivoAnulacion',
+  'plazoDias',
+  'cupo',
 ] as const;
 
 export const VARIANTES = [

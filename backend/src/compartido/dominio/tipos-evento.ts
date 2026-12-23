@@ -6,6 +6,7 @@ export const GRUPOS_EVENTO = [
   'habitaciones',
   'limpieza',
   'huespedes',
+  'companias',
   'equipo',
   'hotel',
 ] as const;
@@ -71,6 +72,10 @@ export const GRUPO_DE_EVENTO = {
   'huespedes.contacto-definido': 'huespedes',
   'huespedes.autorizacion-otorgada': 'huespedes',
   'huespedes.autorizacion-revocada': 'huespedes',
+  'companias.compania-creada': 'companias',
+  'companias.compania-actualizada': 'companias',
+  'companias.compania-archivada': 'companias',
+  'companias.compania-reactivada': 'companias',
   'identidad.sesion-abierta': 'equipo',
   'identidad.sesion-cerrada': 'equipo',
   'identidad.sesion-reusada': 'equipo',

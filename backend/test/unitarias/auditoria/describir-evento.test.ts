@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { TIPOS_EVENTO } from '../../../src/compartido/dominio/tipos-evento';
-import {
-  describirEvento,
-  invitacionesDe,
-} from '../../../src/modulos/auditoria/dominio/describir-evento';
+import { describirEvento, idsDe } from '../../../src/modulos/auditoria/dominio/describir-evento';
 import { SIN_DETALLE } from '../../../src/modulos/auditoria/dominio/movimiento';
 
 const nombres = {
+  companias: new Map(),
   porId: new Map([
     ['t1', 'Matrimonial'],
     ['m1', 'Marta Ruiz'],
@@ -204,6 +202,8 @@ describe('describir un hecho', () => {
   );
 
   it('busca una sola vez cada invitación nombrada', () => {
-    expect(invitacionesDe([{ invitacionId: 'a' }, null, { invitacionId: 'a' }, {}])).toEqual(['a']);
+    const cargas = [{ invitacionId: 'a' }, null, { invitacionId: 'a' }, { companiaId: 'c' }];
+    expect(idsDe('invitacionId', cargas)).toEqual(['a']);
+    expect(idsDe('companiaId', cargas)).toEqual(['c']);
   });
 });

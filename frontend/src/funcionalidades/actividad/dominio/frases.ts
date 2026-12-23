@@ -20,6 +20,7 @@ const tipoDe = (verbo: string) => con(verbo, 'el tipo', 'un tipo de habitación'
 const habitacion = (verbo: string) => con(verbo, 'la habitación', 'una habitación');
 const temporada = (verbo: string) => con(verbo, 'la temporada', 'una temporada');
 const plan = (verbo: string) => con(verbo, 'el plan', 'un plan');
+const compania = (verbo: string) => con(verbo, 'la empresa', 'una empresa');
 const reserva = (verbo: string) => con(verbo, 'la reserva', 'una reserva');
 const enCuenta = (verbo: string) =>
   con(verbo, 'en la cuenta de la reserva', 'en la cuenta de una reserva');
@@ -131,6 +132,11 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'folios.consumo-anulado': enCuenta('anuló un consumo'),
   'folios.pago-anulado': enCuenta('anuló un pago'),
   'reservas.politicas-definidas': fijo('cambió las políticas'),
+  'companias.compania-creada': compania('registró'),
+  'companias.compania-actualizada': ({ referencia }) =>
+    `cambió los datos de ${referencia ? `la empresa ${referencia}` : 'una empresa'}`,
+  'companias.compania-archivada': compania('archivó'),
+  'companias.compania-reactivada': compania('volvió a usar'),
   'huespedes.huesped-registrado': fijo('registró un huésped'),
   'huespedes.huesped-actualizado': fijo('corrigió los datos de un huésped'),
   'huespedes.documento-revelado': fijo('consultó el documento de un huésped'),

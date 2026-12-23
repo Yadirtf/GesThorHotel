@@ -8,6 +8,8 @@ const PESOS = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71] as cons
 const BASE_VALIDA = /^[1-9]\d{5,14}$/;
 /** Acepta "900373913-4", "900.373.913-4", "900373913 4" o la base sola "900373913". */
 const SEPARADORES = /[.\s]/g;
+/** El dígito de verificación, si va separado con un espacio: sin esto quedaría pegado a la base, como otro NIT. */
+const DIGITO_APARTE = /\s+(\d)$/;
 
 /** Dígito de verificación de una base de NIT (solo dígitos). La base ya debe estar validada. */
 export function digitoVerificacion(base: string): number {
@@ -36,7 +38,7 @@ export class Nit {
    * El mensaje nunca copia la entrada.
    */
   static deTexto(texto: string): Resultado<Nit, ErrorNit> {
-    const limpio = texto.trim().replace(SEPARADORES, '');
+    const limpio = texto.trim().replace(DIGITO_APARTE, '-$1').replace(SEPARADORES, '');
     if (limpio.length > 20) return fallo(formatoInvalido());
     const [base = '', dv, ...resto] = limpio.split('-');
     const dvMalFormado = dv !== undefined && !/^\d$/.test(dv);

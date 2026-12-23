@@ -137,6 +137,7 @@ describe('resolver el acceso de una petición', () => {
         'folios.anular_pagos',
         'politicas.gestionar',
         'huespedes.gestionar',
+        'companias.gestionar',
       ],
       [
         'estados.gestionar',
@@ -153,6 +154,10 @@ describe('resolver el acceso de una petición', () => {
     expect(mio.miembroId).toBe('m');
     expect(nada).toEqual({ miembroId: null, esDueno: false, sedes: [] });
   });
+});
+
+it('solo el dueño y el administrador manejan las empresas a las que se factura (#92)', () => {
+  expect(rolesCon('companias.gestionar')).toEqual(['administrador']);
 });
 
 describe('quién reparte la limpieza y quién la hace (#89)', () => {

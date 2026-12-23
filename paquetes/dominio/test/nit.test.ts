@@ -22,6 +22,8 @@ describe('Nit', () => {
     expect(leer('800197268-4')).toBe('800197268-4');
     expect(leer(' 800.197.268-4 ')).toBe('800197268-4');
     expect(leer('800 197 268-4')).toBe('800197268-4');
+    expect(leer('800.197.268 4')).toBe('800197268-4');
+    expect(leer('800 197 268')).toBe('800197268-4');
   });
 
   it('rechaza un DV que no corresponde', () => {

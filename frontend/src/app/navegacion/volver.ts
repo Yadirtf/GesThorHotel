@@ -9,6 +9,7 @@ const HABITACIONES = `habitaciones(?:/agregar|/importar|/tipos/nuevo|/tipos/${UU
 const TARIFAS = `tarifas(?:/precios|/temporadas/nueva|/temporadas/${UUID}|/planes/nuevo|/planes/${UUID})?`;
 const HUESPEDES = `huespedes(?:/nuevo|/autorizacion|/${UUID}(?:/corregir)?)?`;
 const RESERVAS = `reservas(?:/nueva|/${UUID}/cuenta)?`;
+const EMPRESAS = `empresas(?:/nueva|/${UUID})?`;
 /** Con la transacción que agrega Wompi al volver: sin ella no se sabe qué pago mirar. */
 const PAGAR = `pagar/${UUID}(?:\\?id=[\\w-]{1,64})?`;
 /** El armador con su plan: planId y, por sede, habitaciones y módulos («20:lavanderia,8»). */
@@ -18,7 +19,7 @@ const PLAN = `plan=${SEDE_PLAN}(?:,${SEDE_PLAN}){0,199}`;
 const ARMADOR = new RegExp(`^/arma-tu-plan(?:\\?(?:con=${UUID}(?:&${PLAN})?|${PLAN}))?$`);
 const LARGO_ARMADOR = 2_000;
 const DESTINOS = new RegExp(
-  `^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES}|${RESERVAS}|${PAGAR}|llegadas|calendario|limpieza(?:/repartir)?|politicas|actividad|mi-plan)?$`,
+  `^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES}|${RESERVAS}|${EMPRESAS}|${PAGAR}|llegadas|calendario|limpieza(?:/repartir)?|politicas|actividad|mi-plan)?$`,
 );
 
 export type Destino =
@@ -29,6 +30,7 @@ export type Destino =
   | `/tarifas${string}`
   | `/huespedes${string}`
   | `/reservas${string}`
+  | `/empresas${string}`
   | `/pagar/${string}`
   | '/llegadas'
   | '/calendario'

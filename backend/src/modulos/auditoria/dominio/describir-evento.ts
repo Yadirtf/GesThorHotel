@@ -5,7 +5,7 @@ import { cambiosDePrecio, preciosDeTemporada } from './cambios-de-precio';
 import { DE_LA_CUENTA, reserva, reservaCancelada } from './describir-cuenta';
 import { diferencias } from './diferencias';
 import { type Carga, lista, objeto, texto, textos, valorSimple } from './leer-carga';
-import { type Detalle, type Nombres, SIN_DETALLE } from './movimiento';
+import { type Cambio, type Detalle, type Nombres, SIN_DETALLE } from './movimiento';
 
 const NOCHES_TEMPORADA = ['desde', 'hasta', 'estanciaMinima'] as const;
 const DATOS_TEMPORADA = ['nombre', ...NOCHES_TEMPORADA] as const;
@@ -25,6 +25,16 @@ function rangoDeNumeros(habitaciones: readonly Carga[]): string | null {
   const [primero, ultimo] = [numeros[0], numeros.at(-1)];
   if (!primero) return null;
   return primero === ultimo ? primero : `${primero} a ${ultimo}`;
+}
+
+const CREDITO = ['plazoDias', 'cupo'] as const;
+/** Fiar sin tope es lo que más se arriesga: se dice, aunque antes tampoco hubiera uno porque pagaba al salir. */
+function cambiosDeCredito(antes: Carga, despues: Carga): readonly Cambio[] {
+  const cambios = diferencias(CREDITO, antes, despues);
+  const nuevoSinTope = !valorSimple(antes.plazoDias) && valorSimple(despues.plazoDias);
+  return nuevoSinTope && !valorSimple(despues.cupo)
+    ? [...cambios, { campo: 'cupo', de: null, antes: null, despues: null }]
+    : cambios;
 }
 
 type Describir = (carga: Carga, nombreDe: (id: unknown) => string | null) => Partial<Detalle>;
@@ -142,6 +152,17 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'huespedes.documento-revelado': huesped,
   'huespedes.autorizacion-otorgada': huesped,
   'huespedes.autorizacion-revocada': huesped,
+  'companias.compania-creada': (c, nombreDe) => ({
+    referencia: nombreDe(c.companiaId),
+    cambios: cambiosDeCredito({}, objeto(c.credito)),
+  }),
+  'companias.compania-actualizada': (c, nombreDe) => ({
+    referencia: nombreDe(c.companiaId),
+    campos: textos(c.campos).filter((campo) => campo !== 'credito'),
+    cambios: cambiosDeCredito(objeto(c.anterior), objeto(c.nueva)),
+  }),
+  'companias.compania-archivada': nombrado('companiaId'),
+  'companias.compania-reactivada': nombrado('companiaId'),
   'identidad.segundo-factor-restablecido': nombrado('miembroId'),
   'identidad.dispositivo-inscrito': nombrado('dispositivoId'),
   'identidad.dispositivo-revocado': nombrado('dispositivoId'),
@@ -166,11 +187,13 @@ export function describirEvento(tipo: TipoEvento, carga: unknown, nombres: Nombr
     const dado = tipo === 'suscripciones.modulo-encendido' ? cortesia(leida) : {};
     return { ...SIN_DETALLE, referencia, ...dado };
   }
-  const nombreDe = (id: unknown) => nombres.porId.get(texto(id) ?? '') ?? null;
+  const deQuien = tipo.startsWith('companias.') ? nombres.companias : nombres.porId;
+  const nombreDe = (id: unknown) => deQuien.get(texto(id) ?? '') ?? null;
   return { ...SIN_DETALLE, ...DESCRIPTORES[tipo]?.(leida, nombreDe) };
 }
 
-/** De los hechos de una página, los ids de invitación: sus nombres se buscan solo si hacen falta. */
-export const invitacionesDe = (cargas: readonly unknown[]): readonly string[] => [
-  ...new Set(cargas.flatMap((carga) => texto(objeto(carga).invitacionId) ?? [])),
-];
+/** De los hechos de una página, los ids de invitación o de compañía: sus nombres se buscan solo si hacen falta. */
+export const idsDe = (
+  llave: 'invitacionId' | 'companiaId',
+  cargas: readonly unknown[],
+): readonly string[] => [...new Set(cargas.flatMap((carga) => texto(objeto(carga)[llave]) ?? []))];
