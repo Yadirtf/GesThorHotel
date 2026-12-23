@@ -60,6 +60,27 @@ describe('cargarConfiguracion', () => {
     }
   });
 
+  it('una variable vacía es lo mismo que no ponerla: Render las crea así', () => {
+    const vacias = cargarConfiguracion({
+      SECRETO_BORDE: '',
+      TURNSTILE_SECRETO: '',
+      SENTRY_DSN: '',
+      REDIS_URL: '',
+      NODE_ENV: 'test',
+    });
+    expect(vacias).toMatchObject({ secretosBorde: [], urlRedis: undefined, dsnSentry: undefined });
+    expect(vacias.secretoTurnstile).toBeUndefined();
+    const sinLlaves = cargarConfiguracion({
+      NODE_ENV: 'production',
+      DATABASE_URL: URL_BD,
+      ORIGENES_CORS: 'https://app.gesthor.co',
+      ...TURNSTILE,
+      CLAVE_SESION: '',
+      CLAVE_CIFRADO_IDENTIDAD: '',
+    });
+    expect([sinLlaves.llavesSesion, sinLlaves.llavesCifradoIdentidad]).toEqual([[], []]);
+  });
+
   it('trata DATABASE_URL vacía como no configurada', () => {
     expect(cargarConfiguracion({ DATABASE_URL: '' }).urlBaseDatos).toBeUndefined();
   });
