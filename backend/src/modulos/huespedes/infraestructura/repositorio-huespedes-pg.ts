@@ -15,7 +15,12 @@ import {
 import type { Huesped } from '../dominio/huesped';
 import type { Responsable } from '../dominio/responsable';
 import { cambiosEn } from './cambios-huespedes-pg';
-import { buscarHuespedes, leerHuesped, leerResponsable } from './leer-huespedes-pg';
+import {
+  buscarHuespedes,
+  buscarPorNombre,
+  leerHuesped,
+  leerResponsable,
+} from './leer-huespedes-pg';
 
 /** Huéspedes en PostgreSQL, con gesthor_app y RLS por empresa (ADR-0005): los ven todas las sedes. */
 export class RepositorioHuespedesPg implements RepositorioHuespedes {
@@ -38,6 +43,16 @@ export class RepositorioHuespedesPg implements RepositorioHuespedes {
   ): Promise<readonly Huesped[]> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
       buscarHuespedes(tx, criterio, maximo),
+    );
+  }
+
+  buscarPorNombre(
+    contexto: ContextoEmpresa,
+    palabras: readonly string[],
+    maximo: number,
+  ): Promise<readonly Huesped[]> {
+    return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
+      buscarPorNombre(tx, palabras, maximo),
     );
   }
 

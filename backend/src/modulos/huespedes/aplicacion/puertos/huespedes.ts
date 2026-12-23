@@ -40,6 +40,12 @@ export interface RepositorioHuespedes {
     criterio: CriterioBusqueda,
     maximo: number,
   ): Promise<readonly Huesped[]>;
+  /** Los que autorizan sus datos y tienen, para cada palabra, una del nombre que empieza así; en orden alfabético. */
+  buscarPorNombre(
+    contexto: ContextoEmpresa,
+    palabras: readonly string[],
+    maximo: number,
+  ): Promise<readonly Huesped[]>;
   /** El trabajo decide sus errores antes de escribir; si lanza, no queda nada. */
   cambiar<T>(
     contexto: ContextoEmpresa,

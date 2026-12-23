@@ -18,6 +18,7 @@ const RESPUESTAS: Readonly<Record<CodigoErrorHuespedes, readonly [HttpStatus, ..
   'huesped.documento_invalido': [BAD_REQUEST, 'documento.numero'],
   'huesped.sin_identificar': [BAD_REQUEST, 'documento.numero'],
   'huesped.busqueda_invalida': [BAD_REQUEST, 'texto'],
+  'huesped.nombre_invalido': [BAD_REQUEST, 'nombre'],
   'huesped.no_encontrado': [NOT_FOUND],
   'huesped.sin_documento': [NOT_FOUND],
   'huesped.documento_en_uso': [CONFLICT, 'documento.numero'],

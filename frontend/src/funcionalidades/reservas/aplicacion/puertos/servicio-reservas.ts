@@ -6,6 +6,7 @@ import type {
 import type {
   Cotizacion,
   Estadia,
+  HistorialDeHuesped,
   PaginaReservas,
   Pedido,
   Reserva,
@@ -21,6 +22,8 @@ export interface ServicioReservas {
   /** Las últimas creadas, por páginas. */
   readonly ultimas: (cursor?: string) => Respuesta<PaginaReservas>;
   readonly porNumero: (numero: number) => RespuestaBuscar;
+  /** De la más reciente a la más antigua. */
+  readonly deHuesped: (huespedId: string) => Respuesta<HistorialDeHuesped>;
   readonly costoDeCancelar: (reservaId: string) => RespuestaCancelar<CostoDeCancelar>;
   /** Repetir el mismo pedido devuelve lo que quedó. No se deshace. */
   readonly cancelar: (pedido: PedidoDeCancelar) => RespuestaCancelar<Reserva>;

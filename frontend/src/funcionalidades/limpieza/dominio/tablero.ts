@@ -44,6 +44,18 @@ export function porPiso({ pisos, habitaciones }: Tablero): readonly GrupoPiso[] 
   return [...usados, { pisoId: null, nombre, habitaciones: sueltas }];
 }
 
+/** Las que empiezan por lo que se escribió. La que se llama justo así va primero. */
+export function porNumero(
+  habitaciones: readonly HabitacionTablero[],
+  texto: string,
+): readonly HabitacionTablero[] {
+  const buscado = texto.trim().replace(/\s+/g, ' ').toUpperCase();
+  if (!buscado) return [];
+  const empiezan = habitaciones.filter(({ numero }) => numero.toUpperCase().startsWith(buscado));
+  const exacta = ({ numero }: HabitacionTablero) => numero.toUpperCase() === buscado;
+  return [...empiezan.filter(exacta), ...empiezan.filter((h) => !exacta(h))];
+}
+
 export type Cuentas = Readonly<Record<EstadoLimpieza | 'todas', number>>;
 
 export function contar(habitaciones: readonly HabitacionTablero[]): Cuentas {

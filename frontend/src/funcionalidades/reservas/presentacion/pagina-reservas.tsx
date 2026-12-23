@@ -23,6 +23,8 @@ export interface PropiedadesPaginaReservas {
   readonly sede: AccesoListo['sede'];
   /** Con PIN no se ven las que ya terminaron ni se cancela sin cobro. */
   readonly conPin: boolean;
+  /** La que se eligió en el buscador de la barra; `vez` cambia aunque se elija la misma. */
+  readonly buscada: { readonly numero: number; readonly vez: string } | null;
   readonly enlaceNueva: (texto: string) => ReactNode;
   readonly alRetomar: () => void;
 }
@@ -31,6 +33,7 @@ export interface PropiedadesPaginaReservas {
 export function PaginaReservas({
   sede: { sedeId, nombre },
   conPin,
+  buscada,
   enlaceNueva,
   alRetomar,
 }: PropiedadesPaginaReservas) {
@@ -65,7 +68,14 @@ export function PaginaReservas({
           <AvisoHecha reserva={hecha} />
         </ZonaEnfocada>
       ) : null}
-      <BuscarReserva sedeId={sedeId} conPin={conPin} ficha={ficha} alBuscar={cancelar.olvidarHecha}>
+      <BuscarReserva
+        key={buscada?.vez}
+        inicial={buscada?.numero ?? null}
+        sedeId={sedeId}
+        conPin={conPin}
+        ficha={ficha}
+        alBuscar={cancelar.olvidarHecha}
+      >
         <UltimasReservas sedeId={sedeId} ficha={ficha} enlaceNueva={enlaceNueva} />
       </BuscarReserva>
       {pregunta ? (

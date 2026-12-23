@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
 import { type Filtros, leerFiltros, PaginaLimpieza } from '@/funcionalidades/limpieza';
 
+import { useBuscada } from '../buscador/use-buscada';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
@@ -11,6 +12,11 @@ const PREGUNTA = 'Hay un cambio de habitación sin guardar. ¿Salir sin guardarl
 function RutaLimpieza() {
   const filtros = Route.useSearch();
   const navegar = useNavigate();
+  const buscada = useBuscada('habitacion');
+  const enSede = (sedeId: string) => {
+    const hallada = buscada(sedeId);
+    return hallada && { habitacionId: hallada.id, vez: hallada.vez };
+  };
   const alPendiente = useSalidaConAviso(PREGUNTA);
   return (
     <PantallaTrabajo volver="/limpieza" ancho="ancha">
@@ -19,6 +25,7 @@ function RutaLimpieza() {
           key={sede.sedeId}
           sede={sede}
           filtros={filtros}
+          buscada={enSede(sede.sedeId)}
           alFiltrar={(nuevos) =>
             void navegar({
               to: '/limpieza',

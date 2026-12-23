@@ -14,6 +14,7 @@ import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
 import { PROVEEDORES_RESERVAS } from './infraestructura/proveedores-reservas';
 import { CancelacionesController } from './presentacion/cancelaciones.controller';
 import { DisponibilidadController } from './presentacion/disponibilidad.controller';
+import { HistorialController } from './presentacion/historial.controller';
 import { PoliticasController } from './presentacion/politicas.controller';
 import { ReservasController } from './presentacion/reservas.controller';
 
@@ -26,6 +27,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     DisponibilidadController,
     ReservasController,
     CancelacionesController,
+    HistorialController,
     PoliticasController,
   ],
   providers: [

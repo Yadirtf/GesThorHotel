@@ -7,6 +7,7 @@ import { FiltrosLimpieza } from './filtros-limpieza';
 import { HojaHabitacion } from './hoja-habitacion';
 import { PisoLimpieza } from './piso-limpieza';
 import { SinCoincidencias } from './sin-coincidencias';
+import { type Buscada, useIrALaBuscada } from './use-ir-a-la-buscada';
 import { useTrabajoLimpieza } from './use-trabajo-limpieza';
 
 export interface PropiedadesTableroLimpieza {
@@ -16,15 +17,18 @@ export interface PropiedadesTableroLimpieza {
   readonly alFiltrar: (filtros: Filtros) => void;
   readonly alPendiente: (pendiente: boolean) => void;
   readonly refrescar: () => Promise<void>;
+  readonly buscada: Buscada | null;
 }
 
 export function TableroLimpieza({
   sede: { sedeId, permisos },
   tablero,
   filtros: { estado, piso },
+  buscada,
   ...resto
 }: PropiedadesTableroLimpieza) {
   const trabajo = useTrabajoLimpieza({ sedeId, ...resto });
+  useIrALaBuscada(buscada);
   const { abierta, retenidas, cambios, marcas } = trabajo;
   const pisos = porPiso(tablero);
   // Un piso que ya no existe, o de otra sede, no filtra nada.
@@ -33,6 +37,11 @@ export function TableroLimpieza({
   const conFichas = enVista
     .map((grupo) => ({ grupo, fichas: visibles(grupo.habitaciones, estado, retenidas) }))
     .filter(({ fichas }) => fichas.length > 0);
+  const verTodas = () => {
+    trabajo.filtrar(elegido && piso ? { piso } : {});
+    // El botón desaparece: el foco pasa a «Todas».
+    document.querySelector<HTMLElement>('main input[value="todas"]')?.focus();
+  };
 
   return (
     <div className="space-y-6">
@@ -52,15 +61,7 @@ export function TableroLimpieza({
         />
       ))}
       {conFichas.length === 0 && estado ? (
-        <SinCoincidencias
-          estado={estado}
-          piso={elegido?.nombre}
-          alVerTodas={() => {
-            trabajo.filtrar(elegido && piso ? { piso } : {});
-            // El botón desaparece: el foco pasa a «Todas».
-            document.querySelector<HTMLElement>('main input[value="todas"]')?.focus();
-          }}
-        />
+        <SinCoincidencias estado={estado} piso={elegido?.nombre} alVerTodas={verTodas} />
       ) : null}
       <HojaHabitacion
         vista={abierta}

@@ -10,7 +10,7 @@ import { aVista, type VistaHuesped } from './vista-huesped';
 
 const MAXIMO = 10;
 
-/** Encuentra por documento o celular exactos. No hay lista ni búsqueda parcial: por nombre es #84. */
+/** Encuentra por documento o celular exactos. No hay búsqueda por parte del número (ADR-0015). */
 export class BuscarHuespedes {
   constructor(
     private readonly huespedes: RepositorioHuespedes,

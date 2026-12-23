@@ -916,6 +916,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservas/de-huesped/{huespedId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HistorialController_ver_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/politicas": {
         parameters: {
             query?: never;
@@ -978,6 +994,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["HuespedesController_corregir_v1"];
+        trace?: never;
+    };
+    "/api/v1/huespedes/busquedas-por-nombre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BusquedasNombreController_porNombre_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/autorizacion-datos": {
@@ -1744,6 +1776,31 @@ export interface components {
                 motivo: "huesped" | "hotel" | "no-show";
                 penalidad: string;
             }[];
+        };
+        ReservasDeHuesped: {
+            reservas: components["schemas"]["ReservaDeHuesped"][];
+            hayMas: boolean;
+        };
+        ReservaDeHuesped: {
+            /** Format: uuid */
+            reservaId: string;
+            /** Format: uuid */
+            sedeId: string;
+            sede: string;
+            /** @description Se repite entre sedes */
+            numero: number;
+            /** Format: date */
+            entrada: string;
+            /** Format: date */
+            salida: string;
+            tipo: string;
+            total: string;
+            /** @description null: no se canceló */
+            cancelacion: {
+                /** @enum {string} */
+                motivo: "huesped" | "hotel" | "no-show";
+                penalidad: string;
+            } | null;
         };
         PoliticasSede: {
             horaEntrada: string;
@@ -7542,6 +7599,85 @@ export interface operations {
             };
         };
     };
+    HistorialController_ver_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                huespedId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description De la entrada más reciente a la más antigua, hasta 20, en las sedes donde lleva reservas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservasDeHuesped"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No existe en esta empresa */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Retiró la autorización de sus datos */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
     PoliticasController_vigentes_v1: {
         parameters: {
             query?: never;
@@ -8086,6 +8222,89 @@ export interface operations {
             };
             /** @description No se pueden guardar documentos ahora */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    BusquedasNombreController_porNombre_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nombre: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Los que tienen nombres o apellidos que empiezan así, hasta 10 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuespedesEncontrados"];
+                };
+            };
+            /** @description Muy corto, o no es un nombre */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

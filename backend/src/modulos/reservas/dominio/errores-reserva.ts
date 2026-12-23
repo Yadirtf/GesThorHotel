@@ -7,6 +7,9 @@ const MENSAJES = {
   'reserva.id_en_uso': 'Esta reserva ya se creó con otros datos. Mírala en la lista de reservas',
   'reserva.huesped_no_disponible':
     'No podemos usar los datos de ese huésped. Elige otro o reserva sin sus datos',
+  'reserva.huesped_no_encontrado': 'No encontramos a ese huésped',
+  'reserva.historial_bloqueado':
+    'Este huésped retiró su autorización: no se pueden ver sus reservas',
   'reserva.sede_inactiva': 'Esta sede está desactivada: no recibe reservas',
   'reserva.no_encontrada': 'No encontramos esa reserva en esta sede',
   'reserva.ya_cancelada': 'Esta reserva ya estaba cancelada',

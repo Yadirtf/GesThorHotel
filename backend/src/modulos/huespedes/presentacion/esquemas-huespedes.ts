@@ -49,6 +49,11 @@ export const esquemaBuscar = z.strictObject({
 });
 export type CuerpoBuscar = z.output<typeof esquemaBuscar>;
 
+export const esquemaBuscarNombre = z.strictObject({
+  nombre: texto(80, 'Escribe solo el nombre y el apellido'),
+});
+export type CuerpoBuscarNombre = z.output<typeof esquemaBuscarNombre>;
+
 /** La decisión que se veía en la ficha: si ya no es la última, 409. */
 const previa = z.int({ error: 'Falta la decisión anterior' }).min(1).max(2_147_483_647);
 export const esquemaDecidir = z.discriminatedUnion('decision', [

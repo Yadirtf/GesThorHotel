@@ -5,6 +5,9 @@ import { Icono } from '@/compartido/ui/iconos';
 import { SelectorSede } from '@/funcionalidades/acceso';
 import { AvisoSalida, MenuCuenta, useSalida, type Salida } from '@/funcionalidades/sesion';
 
+import { BotonBuscar, OpcionBuscar } from '../buscador/boton-buscar';
+import { Buscador } from '../buscador/buscador';
+import { useBuscador } from '../buscador/use-buscador';
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { Marca } from '../componentes/marca';
 import { usePendientes } from '../navegacion/pendientes';
@@ -98,6 +101,7 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
     antes: confirmar,
     alSalir: () => void navegar({ to: '/entrar' }),
   });
+  const buscador = useBuscador(ruta, menu);
   return (
     <header className="sticky top-0 z-20 border-b border-borde/70 bg-fondo/85 backdrop-blur-md">
       <div
@@ -111,6 +115,7 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
           {ruta === '/sede' ? null : (
             <SelectorSede alCambiar={() => void navegar({ to: '/sede', search: volver })} />
           )}
+          {menu ? <BotonBuscar buscador={buscador} /> : null}
           <div className={cn('flex items-center gap-1 sm:gap-2', menu && 'max-lg:hidden')}>
             <SelectorTema />
             <SelectorDensidad />
@@ -121,6 +126,7 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
             <MenuCelular
               menu={menu}
               ruta={ruta}
+              buscar={(cerrar) => <OpcionBuscar buscador={buscador} alAbrir={cerrar} />}
               cuenta={(cerrar) => (
                 <div className="space-y-3">
                   <AvisoSalida salida={salida} />
@@ -134,6 +140,7 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
       <div className="mx-auto max-w-2xl px-2 not-empty:pb-2">
         <AvisoSalida salida={salida} />
       </div>
+      {buscador.abierto ? <Buscador menu={buscador.menu} alCerrar={buscador.cerrar} /> : null}
     </header>
   );
 }

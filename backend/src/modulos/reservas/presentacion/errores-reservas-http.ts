@@ -24,6 +24,8 @@ const RESPUESTAS: Readonly<
   'reserva.estancia_minima': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.huesped_no_disponible': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.huesped_no_encontrado': { estado: HttpStatus.NOT_FOUND, campos: [] },
+  'reserva.historial_bloqueado': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.sede_inactiva': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.no_encontrada': { estado: HttpStatus.NOT_FOUND, campos: [] },
   'reserva.ya_cancelada': { estado: HttpStatus.CONFLICT, campos: [] },

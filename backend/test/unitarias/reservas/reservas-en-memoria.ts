@@ -5,6 +5,7 @@ import { CancelarReserva } from '../../../src/modulos/reservas/aplicacion/cancel
 import { ConsultarDisponibilidad } from '../../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../../../src/modulos/reservas/aplicacion/consultar-reservas';
 import { CrearReserva } from '../../../src/modulos/reservas/aplicacion/crear-reserva';
+import { HistorialDeHuesped } from '../../../src/modulos/reservas/aplicacion/historial-de-huesped';
 import type { RepositorioEstadias } from '../../../src/modulos/reservas/aplicacion/puertos/estadias';
 import type {
   HuespedConocido,
@@ -93,6 +94,14 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
           .sort((a, b) => b.numero - a.numero)
           .slice(0, maximo),
       ),
+    deHuesped: ({ sedeActivaId, sedesPermitidas }, id, maximo) =>
+      Promise.resolve(
+        reservas
+          .filter((r) => r.huespedId === id && sedesPermitidas.includes(sedeActivaId))
+          .sort((a, b) => b.entrada.localeCompare(a.entrada))
+          .slice(0, maximo)
+          .map((r) => ({ ...r, sedeId: sedeActivaId })),
+      ),
     cambiar: (_, trabajo) =>
       trabajo({
         leer: (id) => Promise.resolve(reservas.find((r) => r.reservaId === id) ?? null),
@@ -140,8 +149,11 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
       ),
   };
   const reloj = { ahora: () => new Date(estado.ahora) };
+  const inventario = {
+    leer: () => Promise.resolve(new Map(tipos.map((t) => [t.tipoId, t.nombre]))),
+  };
   const nombrar = new NombrarReservas(
-    { leer: () => Promise.resolve(new Map(tipos.map((t) => [t.tipoId, t.nombre]))) },
+    inventario,
     huespedes,
     { leer: () => Promise.resolve(new Map(tarifas.planes.map((p) => [p.planId, p.nombre]))) },
     reloj,
@@ -159,5 +171,6 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     crear: new CrearReserva(repositorio, estadias, precios, huespedes, nombrar, reloj),
     ultimas: new ConsultarReservas(repositorio, nombrar, reloj),
     cancelar: new CancelarReserva(repositorio, nombrar, reloj),
+    historial: new HistorialDeHuesped(repositorio, inventario, huespedes),
   };
 }

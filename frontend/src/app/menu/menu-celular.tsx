@@ -15,12 +15,14 @@ import { useHojaDeMenu } from './use-hoja-de-menu';
 export interface PropiedadesMenuCelular {
   readonly menu: readonly EntradaVisible[];
   readonly ruta: string;
+  /** «Buscar», cuando no cabe en la barra. */
+  readonly buscar: (cerrar: () => void) => ReactNode;
   /** Tu cuenta y Salir. Recibe cómo cerrar la hoja al ir a otra pantalla. */
   readonly cuenta: (cerrar: () => void) => ReactNode;
 }
 
 /** «Menú» en la barra del celular: la hoja con las opciones, las preferencias, Tu cuenta y Salir. */
-export function MenuCelular({ menu, ruta, cuenta }: PropiedadesMenuCelular) {
+export function MenuCelular({ menu, ruta, buscar, cuenta }: PropiedadesMenuCelular) {
   const { abierta, abrir, cerrar } = useHojaDeMenu(ruta);
   const acceso = useAcceso();
   return (
@@ -30,6 +32,7 @@ export function MenuCelular({ menu, ruta, cuenta }: PropiedadesMenuCelular) {
         Menú
       </Boton>
       <HojaInferior abierto={abierta} alCerrar={cerrar} titulo="Menú">
+        {buscar(cerrar)}
         <ListaMenu menu={menu} alNavegar={cerrar} />
         {acceso.estado === 'error' ? (
           <Aviso tono="peligro" titulo="No pudimos cargar tu menú">

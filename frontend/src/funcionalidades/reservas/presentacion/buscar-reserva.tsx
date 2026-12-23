@@ -15,12 +15,15 @@ import { useReservaPorNumero } from './use-reservas';
 export function BuscarReserva({
   sedeId,
   conPin,
+  inicial,
   ficha,
   alBuscar,
   children,
 }: {
   readonly sedeId: string;
   readonly conPin: boolean;
+  /** La que se eligió en el buscador de la barra. */
+  readonly inicial: number | null;
   readonly ficha: (reserva: Reserva) => ReactNode;
   /** Lo que se contaba de otra reserva ya no viene al caso. */
   readonly alBuscar: () => void;
@@ -29,6 +32,7 @@ export function BuscarReserva({
 }) {
   const { texto, setTexto, buscado, error, data, isFetching, buscar, dejar } = useBuscar(
     sedeId,
+    inicial,
     alBuscar,
   );
   return (
@@ -70,9 +74,9 @@ export function BuscarReserva({
   );
 }
 
-function useBuscar(sedeId: string, alBuscar: () => void) {
-  const [texto, setTexto] = useState('');
-  const [buscado, setBuscado] = useState<number | null>(null);
+function useBuscar(sedeId: string, inicial: number | null, alBuscar: () => void) {
+  const [texto, setTexto] = useState(inicial === null ? '' : String(inicial));
+  const [buscado, setBuscado] = useState(inicial);
   const [error, setError] = useState<string>();
   const { data, isFetching, refetch } = useReservaPorNumero(sedeId, buscado);
   const buscar = (evento: SyntheticEvent<HTMLFormElement>) => {

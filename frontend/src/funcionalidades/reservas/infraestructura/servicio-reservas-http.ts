@@ -4,7 +4,16 @@ import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http
 
 import type { ServicioReservas } from '../aplicacion/puertos/servicio-reservas';
 import type { Cotizacion } from '../dominio/reserva';
-import { aReserva, convertirCon, dinero, esquemaReserva, estadia, fecha } from './leer-reserva';
+import {
+  aReserva,
+  conMontos,
+  convertirCon,
+  dinero,
+  esquemaCancelacion,
+  esquemaReserva,
+  estadia,
+  fecha,
+} from './leer-reserva';
 import { crearCancelacionesHttp } from './cancelaciones-http';
 import { traducirErrorBuscar, traducirErrorReservas } from './traducir-error-reservas';
 
@@ -40,6 +49,15 @@ const esquemaCotizacion = z.object({
 const esquemaReservas = z.object({
   reservas: z.array(esquemaReserva),
   siguiente: z.string().nullable(),
+});
+
+const esquemaHistorial = z.object({
+  reservas: z.array(
+    esquemaReserva
+      .pick({ reservaId: true, numero: true, entrada: true, salida: true, tipo: true, total: true })
+      .extend({ sedeId: z.string(), sede: z.string(), cancelacion: esquemaCancelacion }),
+  ),
+  hayMas: z.boolean(),
 });
 
 const aCotizacion = (c: z.infer<typeof esquemaCotizacion>): Cotizacion => ({
@@ -91,6 +109,16 @@ export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReserva
         parametros: { numero: String(numero) },
       }),
       aReserva,
+    ),
+  deHuesped: (huespedId) =>
+    convertir(
+      cliente.obtener('/api/v1/reservas/de-huesped/{huespedId}', esquemaHistorial, {
+        parametros: { huespedId },
+      }),
+      ({ reservas, hayMas }) => ({
+        reservas: reservas.map((r) => ({ ...r, ...conMontos(r) })),
+        hayMas,
+      }),
     ),
   ...crearCancelacionesHttp(cliente),
 });

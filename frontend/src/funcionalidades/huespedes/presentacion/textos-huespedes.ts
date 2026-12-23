@@ -1,6 +1,6 @@
 import type { TipoDocumento } from '@gesthor/dominio';
 
-import type { Canal, DocumentoOculto, ErrorHuespedes } from '../dominio/huespedes';
+import type { Canal, DocumentoOculto, Encontrado, ErrorHuespedes } from '../dominio/huespedes';
 
 export const ETIQUETA_DOCUMENTO: Readonly<Record<TipoDocumento, string>> = {
   cc: 'Cédula de ciudadanía',
@@ -16,6 +16,12 @@ export const textoDocumento = ({ tipo, terminaEn }: DocumentoOculto): string =>
         /^(Pasaporte|Permiso.*) terminada/,
         '$1 terminado',
       );
+
+/** Lo justo para reconocer a la persona: el documento y el celular, solo el final. */
+export const detallesDe = ({ documento, telefonoTerminaEn }: Encontrado): readonly string[] => [
+  documento ? textoDocumento(documento) : 'Sin documento',
+  ...(telefonoTerminaEn ? [`Celular terminado en ${telefonoTerminaEn}`] : []),
+];
 
 export const ETIQUETA_CANAL: Readonly<Record<Canal, string>> = {
   presencial: 'En persona',

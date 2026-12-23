@@ -11,7 +11,7 @@ import type { Pregunta } from '../dominio/envio-cancelar';
 import { textoPlan } from '../dominio/planes';
 import type { Reserva } from '../dominio/reserva';
 import { textoEstadia } from '../dominio/textos-reserva';
-import { textoPorCobrar } from './textos-cancelar';
+import { textoCancelada, textoPorCobrar } from './textos-cancelar';
 
 const TEXTO_ACCION: Readonly<Record<Accion, { readonly boton: string; readonly de: string }>> = {
   cancelar: { boton: 'Cancelar reserva', de: ' ' },
@@ -36,9 +36,7 @@ export function FichaReserva({
       atenuada={cancelacion !== null}
       insignias={
         cancelacion ? (
-          <InsigniaEstado tono="neutro">
-            {cancelacion.motivo === 'no-show' ? 'No llegó' : 'Cancelada'}
-          </InsigniaEstado>
+          <InsigniaEstado tono="neutro">{textoCancelada(cancelacion)}</InsigniaEstado>
         ) : null
       }
       detalles={[

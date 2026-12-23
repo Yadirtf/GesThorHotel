@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { PaginaHuesped } from '@/funcionalidades/huespedes';
+import { ReservasDeHuesped } from '@/funcionalidades/reservas';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import {
@@ -10,6 +11,17 @@ import {
 } from '../navegacion/pantalla-huespedes';
 import { useHechoHuespedes } from '../navegacion/use-hecho-huespedes';
 import { destinoSeguro } from '../navegacion/volver';
+
+const enlaceReserva = (sedeId: string) => (numero: number) => (
+  <Link
+    to="/reservas"
+    state={{ buscada: { que: 'reserva', id: String(numero), sedeId } }}
+    className={clasesEnlaceSecundario}
+    aria-label={`Ver la reserva ${numero}`}
+  >
+    Ver reserva
+  </Link>
+);
 
 function RutaHuesped() {
   const { huespedId } = Route.useParams();
@@ -32,6 +44,17 @@ function RutaHuesped() {
             </Link>
           }
           enlaceContacto={enlaceContacto(acceso)}
+          reservas={
+            acceso.sede.permisos.includes('reservas.gestionar') ? (
+              <ReservasDeHuesped
+                key={acceso.sede.sedeId}
+                huespedId={huespedId}
+                sedeId={acceso.sede.sedeId}
+                variasSedes={acceso.acceso.sedes.length > 1}
+                enlaceReserva={enlaceReserva(acceso.sede.sedeId)}
+              />
+            ) : null
+          }
           claseEnlace={clasesEnlaceSecundario}
         />
       )}

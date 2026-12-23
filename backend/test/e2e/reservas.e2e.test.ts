@@ -5,9 +5,10 @@ import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
 import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenticar-acceso';
 import { ConsultarReservas } from '../../src/modulos/reservas/aplicacion/consultar-reservas';
 import { CrearReserva } from '../../src/modulos/reservas/aplicacion/crear-reserva';
+import { HistorialDeHuesped } from '../../src/modulos/reservas/aplicacion/historial-de-huesped';
 import { esquemaCrearReserva } from '../../src/modulos/reservas/presentacion/esquemas-reservas';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
-import { ANA, sedeEnMemoria, uuid } from '../unitarias/reservas/reservas-en-memoria';
+import { ANA, RETIRADO, sedeEnMemoria, uuid } from '../unitarias/reservas/reservas-en-memoria';
 import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
 
 /** POST y GET /reservas sobre HTTP (#80), con la sede en memoria. */
@@ -39,10 +40,29 @@ beforeAll(async () => {
   a = await armarAutorizacion([], () => [
     { provide: CrearReserva, useValue: sede.crear },
     { provide: ConsultarReservas, useValue: sede.ultimas },
+    { provide: HistorialDeHuesped, useValue: sede.historial },
   ]);
   app = a.app;
 });
 afterAll(() => app.close());
+
+describe('historial de un huésped por HTTP', () => {
+  const ver = (id: string) => a.con(a.api.get(`${RUTA}/de-huesped/${id}`), SEDE_1);
+
+  it('404 si no existe o el id no sirve, 409 si retiró su autorización, 403 sin el permiso', async () => {
+    conRol('recepcion');
+    const vacio = await ver(ANA).expect(200);
+    expect(vacio.body).toEqual({ reservas: [], hayMas: false });
+    expect(vacio.headers['cache-control']).toContain('no-store');
+    await ver(uuid(999)).expect(404);
+    await ver('no-es-uuid').expect(404);
+    const retirado = await ver(RETIRADO).expect(409);
+    expect(retirado.body).toMatchObject({ codigo: 'reserva.historial_bloqueado' });
+    conRol('contador');
+    await ver(ANA).expect(403);
+    await a.api.get(`${RUTA}/de-huesped/${ANA}`).expect(401);
+  });
+});
 
 describe('reservas por HTTP', () => {
   it('recepción reserva y la ve en la lista; repetir el pedido da la misma', async () => {

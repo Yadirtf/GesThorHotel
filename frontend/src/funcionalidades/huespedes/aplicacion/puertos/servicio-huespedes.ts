@@ -21,6 +21,8 @@ export interface ServicioHuespedes {
     readonly telefono: string;
   }) => Respuesta<AutorizacionDatos>;
   readonly buscar: (texto: string) => Respuesta<Encontrados>;
+  /** Por el comienzo de los nombres o apellidos. */
+  readonly buscarPorNombre: (nombre: string) => Respuesta<Encontrados>;
   readonly consultar: (huespedId: string) => Respuesta<Huesped>;
   readonly registrar: (
     huespedId: string,

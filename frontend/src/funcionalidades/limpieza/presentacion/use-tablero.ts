@@ -16,24 +16,17 @@ export interface Lectura {
   readonly error: ErrorLimpieza | null;
 }
 
-/**
- * El tablero en vivo: se vuelve a pedir cada 20 segundos mientras la pestaña esté a la vista y alguien la use. Si una
- * consulta falla, lo último leído sigue a la vista con su hora.
- */
-export function useTablero(sedeId: string) {
+/** Cómo se lee el tablero de una sede, para todo el que lo muestre. Si falla, conserva lo último leído. */
+export function useLeerTablero(sedeId: string) {
   const casos = useCasosLimpieza();
   const consultas = useQueryClient();
-  const refrescar = useCallback(
-    () => consultas.invalidateQueries({ queryKey: ['limpieza', sedeId] }),
-    [consultas, sedeId],
-  );
-  const enPausa = usePausaSinUso(PAUSA_MS, refrescar);
-  const { data, isFetching } = useQuery({
-    queryKey: ['limpieza', sedeId],
+  const queryKey = ['limpieza', sedeId];
+  return {
+    queryKey,
     queryFn: async (): Promise<Lectura> => {
       const r = await casos.consultar();
       if (r.ok) return { tablero: r.valor, leidoEn: Date.now(), error: null };
-      const previa = consultas.getQueryData<Lectura>(['limpieza', sedeId]);
+      const previa = consultas.getQueryData<Lectura>(queryKey);
       return {
         // Sin permiso no se sigue mostrando lo de antes.
         tablero: r.error.tipo === 'sin-permiso' ? null : (previa?.tablero ?? null),
@@ -41,8 +34,24 @@ export function useTablero(sedeId: string) {
         error: r.error,
       };
     },
-    staleTime: 0,
     retry: false,
+  } as const;
+}
+
+/**
+ * El tablero en vivo: se vuelve a pedir cada 20 segundos mientras la pestaña esté a la vista y alguien la use. Si una
+ * consulta falla, lo último leído sigue a la vista con su hora.
+ */
+export function useTablero(sedeId: string) {
+  const consultas = useQueryClient();
+  const refrescar = useCallback(
+    () => consultas.invalidateQueries({ queryKey: ['limpieza', sedeId] }),
+    [consultas, sedeId],
+  );
+  const enPausa = usePausaSinUso(PAUSA_MS, refrescar);
+  const { data, isFetching } = useQuery({
+    ...useLeerTablero(sedeId),
+    staleTime: 0,
     refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
     refetchInterval: enPausa ? false : CADA_MS,

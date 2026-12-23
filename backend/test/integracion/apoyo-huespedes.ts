@@ -1,8 +1,11 @@
+import { type SQL, sql } from 'drizzle-orm';
 import type { Solicitante } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutor-empresa';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
+import type { Transaccion } from '../../src/compartido/infraestructura/base-datos/transaccion';
 import { DatosLegalesEmpresaPg } from '../../src/modulos/empresas/infraestructura/datos-legales-empresa-pg';
 import { BuscarHuespedes } from '../../src/modulos/huespedes/aplicacion/buscar-huespedes';
+import { BuscarPorNombre } from '../../src/modulos/huespedes/aplicacion/buscar-por-nombre';
 import { CambiarAutorizacion } from '../../src/modulos/huespedes/aplicacion/cambiar-autorizacion';
 import { EditarHuesped } from '../../src/modulos/huespedes/aplicacion/editar-huesped';
 import { GestionarContacto } from '../../src/modulos/huespedes/aplicacion/gestionar-contacto';
@@ -12,6 +15,7 @@ import { ProtectorDocumentosNode } from '../../src/modulos/huespedes/infraestruc
 import { RepositorioHuespedesPg } from '../../src/modulos/huespedes/infraestructura/repositorio-huespedes-pg';
 import { CONTACTO } from '../unitarias/huespedes/huespedes-en-memoria';
 import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
+import { contexto } from './rls/conexion-como-app';
 
 /** Casos de uso de huéspedes (#72) sobre la base real: gesthor_app con RLS por empresa. */
 export { s };
@@ -28,6 +32,7 @@ export function casos(llaves: readonly string[] = [VIEJA]) {
     registrar: new RegistrarHuesped(repositorio, protector, reloj, true),
     editar: new EditarHuesped(repositorio, protector, reloj),
     buscar: new BuscarHuespedes(repositorio, protector),
+    porNombre: new BuscarPorNombre(repositorio, protector),
     autorizacion: new CambiarAutorizacion(repositorio, protector, reloj, true),
     revelar: new RevelarDocumento(repositorio, protector, reloj),
   };
@@ -44,8 +49,27 @@ export async function hotelConContacto(): Promise<{
   if (codigo(r) !== 'ok') throw new Error('No se pudo poner el contacto');
   return hotel;
 }
-export const filas = async <T extends object>(sql: string, valores: unknown[]): Promise<T[]> =>
-  (await s.admin.pool.query<T>(sql, valores)).rows;
+export const filas = async <T extends object>(texto: string, valores: unknown[]): Promise<T[]> =>
+  (await s.admin.pool.query<T>(texto, valores)).rows;
+
+/** Con qué índices lee una consulta. Con pocas filas la base prefiere leer la tabla entera: ahí no se le deja. */
+export async function planDe(
+  { empresaId, centro }: { readonly empresaId: string; readonly centro: Solicitante },
+  consultar: (tx: Transaccion) => Promise<unknown>,
+): Promise<string> {
+  const { sedeActivaId } = centro.acceso;
+  const lectura = contexto(empresaId, sedeActivaId, [sedeActivaId], true);
+  return ejecutarEnEmpresa(s.app, lectura, async (tx) => {
+    const consultas: SQL[] = [];
+    const execute = (consulta: SQL) => {
+      consultas.push(consulta);
+      return Promise.resolve({ rows: [] });
+    };
+    await consultar({ execute } as unknown as Transaccion);
+    await tx.execute(sql`SET LOCAL enable_seqscan = off`);
+    return JSON.stringify((await tx.execute(sql`EXPLAIN ${consultas[0]}`)).rows);
+  });
+}
 
 let cedula = 1_000_000_000 + Math.floor(Math.random() * 900) * 1_000_000;
 /** Una cédula distinta cada vez. */
