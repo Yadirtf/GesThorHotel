@@ -9,9 +9,10 @@ import type { useNuevaReserva } from './use-nueva-reserva';
 type Reserva = ReturnType<typeof useNuevaReserva>;
 
 /** Por qué todavía no hay un total. */
-function sinPrecio({ cotizacion: { respuesta }, habitacion }: Reserva): string {
+function sinPrecio({ cotizacion: { respuesta }, habitacion, sinPlan, borrador }: Reserva): string {
   if (!respuesta) return 'Elige las fechas';
   if (!respuesta.ok) return 'No pudimos consultar el precio';
+  if (sinPlan && borrador.plan) return `Ya no se ofrece ${borrador.plan.nombre}: elige otro plan`;
   if (habitacion) return 'Elige un plan';
   if (ofrecibles(respuesta.valor).length > 0) return 'Elige una habitación';
   const { estanciaMinima } = respuesta.valor;
@@ -39,7 +40,7 @@ export function BarraCrear({ reserva }: { readonly reserva: Reserva }) {
               {cambioPrecio
                 ? `Cambió: antes ${textoDinero(cambioPrecio.antes)}`
                 : borrador.plan
-                  ? `Plan ${borrador.plan.nombre}. Total con impuestos incluidos.`
+                  ? `Plan: ${borrador.plan.nombre}. Con impuestos incluidos.`
                   : 'Total por habitación, con impuestos incluidos.'}
             </>
           ) : calculando ? (

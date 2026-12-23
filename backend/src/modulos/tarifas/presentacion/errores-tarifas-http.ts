@@ -30,6 +30,7 @@ const RESPUESTAS: Readonly<
   'temporada.no_encontrada': { estado: HttpStatus.NOT_FOUND },
   'plan.nombre_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['nombre'] },
   'plan.nombre_en_uso': { estado: HttpStatus.CONFLICT, campos: ['nombre'] },
+  'plan.nombre_confuso': { estado: HttpStatus.BAD_REQUEST, campos: ['noReembolsable'] },
   'plan.sin_ajuste': { estado: HttpStatus.BAD_REQUEST, campos: ['suplemento', 'descuento'] },
   'plan.suplemento_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['suplemento'] },
   'plan.descuento_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['descuento'] },

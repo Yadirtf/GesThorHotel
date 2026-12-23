@@ -1,4 +1,4 @@
-import { type Fecha, finDeRetracto } from '@gesthor/dominio';
+import { finDeRetracto } from '@gesthor/dominio';
 import { type ReactNode, useCallback, useId } from 'react';
 
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
@@ -9,7 +9,6 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 import { ElegirHuesped, type PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
-import type { Borrador } from '../dominio/borrador';
 import { leerEstadia } from '../dominio/estadia';
 import { AvisoCambioPrecio } from './aviso-cambio-precio';
 import { AvisoRetomar } from './aviso-retomar';
@@ -39,7 +38,7 @@ export function PaginaNuevaReserva({
   ...enlaces
 }: PropiedadesPaginaNuevaReserva) {
   const reserva = useNuevaReserva(sede.sedeId, alCrear);
-  const { refPantalla, borrador, errores, hoy, elegido } = reserva;
+  const { refPantalla, borrador, errores, elegido } = reserva;
   const mensajes = Object.values(errores);
   return (
     <>
@@ -63,7 +62,7 @@ export function PaginaNuevaReserva({
           <QueSeReserva {...enlaces} reserva={reserva} />
           <div className="space-y-6">
             <SeccionHuesped {...enlaces} reserva={reserva} />
-            <FrasesDeLaSede sedeId={sede.sedeId} noReembolsable={noReembolsableDe(borrador, hoy)} />
+            <FrasesDeLaSede sedeId={sede.sedeId} noReembolsable={noReembolsableDe(reserva)} />
           </div>
         </div>
         {reserva.cambioPrecio ? (
@@ -76,8 +75,9 @@ export function PaginaNuevaReserva({
 }
 
 /** Si el plan no es reembolsable, si aun así alcanza a arrepentirse sin costo. */
-function noReembolsableDe(borrador: Borrador, hoy: Fecha) {
-  if (!borrador.plan?.noReembolsable) return null;
+function noReembolsableDe({ borrador, hoy, sinPlan }: Reserva) {
+  // Del plan que ya no se ofrece no hay nada que decirle.
+  if (sinPlan || !borrador.plan?.noReembolsable) return null;
   const estadia = leerEstadia(borrador, hoy);
   return { conRetracto: estadia !== null && finDeRetracto(hoy, estadia.entrada) !== null };
 }

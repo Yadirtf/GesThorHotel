@@ -4,13 +4,18 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { type Motivo, motivosPosibles } from '../dominio/cancelacion';
 import type { Reserva } from '../dominio/reserva';
-import type { NombresDeHuespedes, NombresDelInventario } from './puertos/nombres';
+import type { NombresDeHuespedes, NombresDelInventario, NombresDePlanes } from './puertos/nombres';
 
 /** Una reserva con los nombres que la pantalla dice. */
-export interface VistaReserva extends Omit<Reserva, 'tipoId' | 'huespedId' | 'planId'> {
+export interface VistaReserva extends Omit<
+  Reserva,
+  'tipoId' | 'huespedId' | 'planId' | 'noReembolsable'
+> {
   readonly tipo: string;
   /** null: no autorizó sus datos, o retiró el permiso y su estadía ya terminó o se canceló. */
   readonly huesped: string | null;
+  /** null: tarifa normal. */
+  readonly plan: { readonly nombre: string; readonly noReembolsable: boolean } | null;
   /** Con qué motivos se puede cancelar hoy. */
   readonly cancelable: readonly Motivo[];
 }
@@ -20,6 +25,7 @@ export class NombrarReservas {
   constructor(
     private readonly inventario: NombresDelInventario,
     private readonly huespedes: NombresDeHuespedes,
+    private readonly planes: NombresDePlanes,
     private readonly reloj: Reloj,
   ) {}
 
@@ -28,10 +34,11 @@ export class NombrarReservas {
     reservas: readonly Reserva[],
   ): Promise<readonly VistaReserva[]> {
     if (reservas.length === 0) return [];
-    const ids = [...new Set(reservas.flatMap(({ huespedId }) => huespedId ?? []))];
-    const [inventario, huespedes] = await Promise.all([
+    const ids = unicos(reservas.map(({ huespedId }) => huespedId));
+    const [inventario, huespedes, planes] = await Promise.all([
       this.inventario.leer(contexto, [contexto.sedeActivaId]),
       this.huespedes.leer(contexto, ids),
+      this.planes.leer(contexto, unicos(reservas.map(({ planId }) => planId))),
     ]);
     const hoy = fechaEn(this.reloj.ahora(), ZONA_HOTEL);
     const nombre = ({ huespedId, salida, cancelacion }: Reserva): string | null => {
@@ -48,7 +55,10 @@ export class NombrarReservas {
       salida: r.salida,
       personas: r.personas,
       total: r.total,
-      plan: r.plan,
+      plan:
+        r.planId === null
+          ? null
+          : { nombre: planes.get(r.planId) ?? '', noReembolsable: r.noReembolsable },
       cancelacion: r.cancelacion,
       tipo: inventario.get(r.tipoId) ?? '',
       huesped: nombre(r),
@@ -56,3 +66,7 @@ export class NombrarReservas {
     }));
   }
 }
+
+const unicos = (ids: readonly (string | null)[]): readonly string[] => [
+  ...new Set(ids.flatMap((id) => id ?? [])),
+];

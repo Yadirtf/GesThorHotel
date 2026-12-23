@@ -17,18 +17,13 @@ export interface NocheVendida {
   readonly precio: Dinero;
 }
 
-/** El plan con que se vendió: ni el nombre ni la condición cambian después. */
-export interface PlanVendido {
-  readonly nombre: string;
-  readonly noReembolsable: boolean;
-}
-
 export interface Reserva extends DatosReserva {
   readonly reservaId: string;
   /** El que se dicta por teléfono: consecutivo por sede, desde 1001. */
   readonly numero: number;
   readonly total: Dinero;
-  readonly plan: PlanVendido | null;
+  /** Se vendió con un plan no reembolsable: no cambia después. */
+  readonly noReembolsable: boolean;
   /** null: sigue en pie. */
   readonly cancelacion: Cancelacion | null;
 }

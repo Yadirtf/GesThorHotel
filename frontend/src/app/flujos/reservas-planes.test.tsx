@@ -82,13 +82,15 @@ describe('Reservar con un plan (#79)', () => {
     expect(suyos.getByRole('radio', { name: /Tarifa normal/ })).toBeChecked();
     expect(suyos.queryByText(/\$/)).not.toBeInTheDocument();
     await elegir(/Doble/);
-    expect(suyos.getByRole('radio', { name: /Con desayuno\s*\$\s220\.000/ })).toBeInTheDocument();
+    expect(
+      suyos.getByRole('radio', { name: /Con desayuno\s*\$\s220\.000\s*\$\s[\d.]+ más/ }),
+    ).toBeInTheDocument();
     await elegir(/Con desayuno/);
     const habitaciones = within(await grupo('Habitaciones disponibles'));
     expect(
       habitaciones.getByRole('radio', { name: /Familiar.*\$\s360\.000.*Normal: \$\s320\.000/ }),
     ).toHaveAttribute('value', FAMILIAR);
-    expect(screen.getByText(/Plan Con desayuno\. Total con impuestos/)).toBeInTheDocument();
+    expect(screen.getByText(/Plan: Con desayuno\. Con impuestos/)).toBeInTheDocument();
     const { violations } = await axe.run(document.body, SIN_CONTRASTE);
     expect(violations).toEqual([]);
     await crear();
@@ -131,10 +133,11 @@ describe('Reservar con un plan (#79)', () => {
     expect(
       await screen.findByText('Ya no puedes ofrecer el plan Con desayuno'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Elige un plan')).toBeInTheDocument();
+    expect(screen.getByText('Ya no se ofrece Con desayuno: elige otro plan')).toBeInTheDocument();
     await crear();
     expect(screen.getByText('Elige un plan o la tarifa normal.')).toBeInTheDocument();
     expect(de(RESERVAR)).toHaveLength(0);
+    expect(screen.queryByText(/^Esta tarifa no es reembolsable/)).not.toBeInTheDocument();
     await elegir(/Tarifa normal/);
     expect(screen.queryByText(/^Ya no puedes ofrecer el plan/)).not.toBeInTheDocument();
   });

@@ -1,11 +1,22 @@
 import { clasesBaseBoton, estilosVarianteBoton } from '@/compartido/ui/boton';
 import { cn } from '@/compartido/ui/cn';
 
+/** Los enlaces nombran a dónde llevan: si no caben en un celular angosto, siguen en otra línea. */
+const EN_VARIAS_LINEAS = 'max-w-full py-2 text-center whitespace-normal';
+
 /** Un enlace que se ve como el botón principal (para acciones que llevan a otra página). */
-export const clasesEnlaceBoton = cn(clasesBaseBoton, estilosVarianteBoton.primario);
+export const clasesEnlaceBoton = cn(
+  clasesBaseBoton,
+  estilosVarianteBoton.primario,
+  EN_VARIAS_LINEAS,
+);
 
 /** Un enlace que se ve como botón secundario. */
-export const clasesEnlaceSecundario = cn(clasesBaseBoton, estilosVarianteBoton.secundario);
+export const clasesEnlaceSecundario = cn(
+  clasesBaseBoton,
+  estilosVarianteBoton.secundario,
+  EN_VARIAS_LINEAS,
+);
 
 /** Enlace de texto con área táctil del alto de un control: crece con el modo guiado. */
 export const clasesEnlaceTexto =

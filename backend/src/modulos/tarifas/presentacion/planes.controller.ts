@@ -75,6 +75,14 @@ export class PlanesController {
   }
 
   @Patch(':planId')
+  // Cada ajuste deja un hecho en la actividad.
+  @LimitePorCuenta({
+    nombre: 'planes-ajustar',
+    topes: [
+      [60, MINUTO],
+      [300, HORA],
+    ],
+  })
   @ApiBody({ schema: cuerpoOpenApi(esquemaAjustarPlan) })
   @ApiOkResponse({
     description: 'El plan como quedó. Lo ya reservado no cambia',

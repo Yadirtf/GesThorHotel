@@ -42,7 +42,7 @@ export function CamposAjustes({
         />
         <Campo
           etiqueta="Descuento sobre la noche, en %"
-          ayuda="De 1 a 50. No descuenta lo que se suma por persona."
+          ayuda="Sin decimales, de 1 a 50. No descuenta lo que se suma por persona."
           inputMode="numeric"
           autoComplete="off"
           maxLength={2}

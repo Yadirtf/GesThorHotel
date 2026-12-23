@@ -68,15 +68,22 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
 19. **Lo que se le prometió al huésped no cambia.** El nombre y si es reembolsable son fijos: para cambiarlos se archiva el
     plan y se crea otro. Archivar no se deshace. La reserva guarda su plan y las noches con el precio ya calculado.
 20. **Sin plan se cobra la tarifa normal**, y nunca se pasa a ella en silencio: si archivan el plan mientras se habla, la
-    venta se rechaza (`reserva.plan_no_disponible`) y se vuelve a decir el total.
+    venta se rechaza (`reserva.plan_no_disponible`) y se vuelve a decir el total. Se comprueba con los planes leídos
+    antes de tomar el turno, como el precio (punto 17): una venta en curso puede quedar con el plan recién archivado.
 21. **No reembolsable** es pagar el 20 % desde que se reserva, el máximo de la Ley 300 de 1996, art. 65; no el total. Por el
     hotel sigue sin costar.
 22. **Derecho de retracto.** Una reserva no reembolsable se cancela sin costo hasta el quinto día hábil después de la venta
     (Ley 1480 de 2011, art. 47), sin pasar de la entrada. No aplica si la estadía empieza antes de cinco días. Los festivos
-    se calculan con la Ley 51 de 1983. Es nuestra lectura de la norma: falta que la confirme un abogado.
+    se calculan con la Ley 51 de 1983 y el del 9 de julio, creado por una ley de junio de 2026; uno futuro entra con el
+    año desde el que rige. Es nuestra lectura de la norma: falta que la confirme un abogado.
 
 ## Consecuencias
 
+- Volver a una versión de la API anterior a los planes, o convivir con ella al desplegar, ignora `no_reembolsable_desde` y
+  puede perdonar una penalidad. Mientras tanto no se cancelan reservas con plan.
+- La base no comprueba que la condición de la reserva sea la de su plan: lo cuidan el caso de uso y sus pruebas. #85 y #93
+  deben respetarlo.
+- El nombre del plan lo dice el módulo de tarifas (`NOMBRES_PLANES`), también de los archivados.
 - Las reservas con la tarifa normal siguen las políticas de la sede, aunque el plazo sea más corto que el del retracto. Se
   decide con el abogado.
 

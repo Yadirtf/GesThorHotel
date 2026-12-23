@@ -101,11 +101,8 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
           const numero = 1001 + reservas.length;
           const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());
           ocupaciones.push({ habitacionId, entrada: datos.entrada, salida: datos.salida });
-          const vendido = tarifas.planes.find((p) => p.planId === datos.planId);
-          const plan = vendido
-            ? { nombre: vendido.nombre, noReembolsable: noReembolsableDesde !== null }
-            : null;
-          reservas.push({ ...datos, numero, total, plan, cancelacion: null });
+          const noReembolsable = noReembolsableDesde !== null;
+          reservas.push({ ...datos, numero, total, noReembolsable, cancelacion: null });
           condiciones.noReembolsableDesde = noReembolsableDesde;
           return Promise.resolve({ numero, politica: 1 });
         },
@@ -134,6 +131,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
   const nombrar = new NombrarReservas(
     { leer: () => Promise.resolve(new Map(tipos.map((t) => [t.tipoId, t.nombre]))) },
     huespedes,
+    { leer: () => Promise.resolve(new Map(tarifas.planes.map((p) => [p.planId, p.nombre]))) },
     reloj,
   );
   return {

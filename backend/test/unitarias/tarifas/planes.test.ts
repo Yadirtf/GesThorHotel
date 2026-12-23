@@ -58,6 +58,7 @@ describe('gestionar planes', () => {
   it.each([
     [{ nombre: 'x' }, 'plan.nombre_invalido'],
     [{ nombre: 'x'.repeat(41) }, 'plan.nombre_invalido'],
+    [{ nombre: 'Tarifa NO  reembolsable' }, 'plan.nombre_confuso'],
     [{ suplemento: null }, 'plan.sin_ajuste'],
     [{ suplemento: '20' }, 'plan.suplemento_invalido'],
     [{ suplemento: '20000.50' }, 'plan.suplemento_invalido'],

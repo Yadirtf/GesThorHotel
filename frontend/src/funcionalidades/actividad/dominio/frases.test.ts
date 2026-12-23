@@ -152,7 +152,7 @@ describe('qué cambió', () => {
         { campo: 'descuento', de: null, antes: '10', despues: null },
       ]),
     ).toEqual([
-      'Suplemento por persona: antes sin suplemento, ahora $ 20.000',
+      'Suma por persona y noche: antes no suma, ahora $ 20.000',
       'Descuento: antes 10 %, ahora sin descuento',
     ]);
   });

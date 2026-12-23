@@ -60,6 +60,13 @@ export function validarPlan(
   const errores: Campos = {
     ...(nombre.length < 2 ? { nombre: 'Escribe el nombre, por ejemplo Con desayuno.' } : {}),
     ...(repetido ? { nombre: 'Ya tienes un plan con ese nombre.' } : {}),
+    // Recepción cree lo que lee: el nombre no puede prometer lo contrario de la condición.
+    ...(!escrito.noReembolsable && /no reembolsable/i.test(nombre)
+      ? {
+          noReembolsable:
+            'El nombre dice «No reembolsable». Marca «No reembolsable» o cambia el nombre.',
+        }
+      : {}),
     ...(ajustes.ok ? {} : ajustes.error),
   };
   if (!ajustes.ok || Object.keys(errores).length > 0) return fallo(errores);

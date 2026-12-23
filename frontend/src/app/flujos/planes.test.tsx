@@ -97,11 +97,19 @@ describe('Planes de precio (#79)', () => {
     await userEvent.type(descuento(), '10');
     // Hoy rige Fin de año: 180.000 − 18.000 + 2 × 20.000.
     const cuenta = screen.getByRole('list', { name: /^Así se cobra: Matrimonial, 2 personas/ });
-    expect(cuenta).toHaveTextContent(/Tarifa normal\$\s180\.000/);
+    expect(cuenta).toHaveTextContent(/Precio de esta noche\$\s180\.000/);
     expect(cuenta).toHaveTextContent(/Descuento del 10\s%−\s\$\s18\.000/);
     expect(cuenta).toHaveTextContent(/2 personas × \$\s20\.000\+\s\$\s40\.000/);
     expect(cuenta).toHaveTextContent(/Total de la noche\$\s202\.000/);
+    // El nombre no puede decir lo contrario de la condición.
+    await userEvent.type(screen.getByLabelText('Nombre'), ' no reembolsable');
+    await userEvent.click(boton('Crear plan'));
+    expect(screen.getByText(/^El nombre dice «No reembolsable»/)).toBeInTheDocument();
+    expect(de(CREAR)).toHaveLength(0);
     await userEvent.click(screen.getByRole('radio', { name: 'No reembolsable' }));
+    expect(screen.queryByText(/^El nombre dice/)).not.toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Nombre'));
+    await userEvent.type(screen.getByLabelText('Nombre'), 'Económico');
     expect(screen.getByText(/es lo máximo que permite la ley/)).toBeInTheDocument();
     const { violations } = await axe.run(document.body, SIN_CONTRASTE);
     expect(violations).toEqual([]);

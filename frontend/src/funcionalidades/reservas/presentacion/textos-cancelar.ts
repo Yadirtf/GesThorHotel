@@ -34,7 +34,7 @@ export function textosDe(accion: Accion, { numero, huesped }: Reserva): TextosAc
 
 /** De cuál se trata, para no cancelar otra. */
 export const descripcionDe = (reserva: Reserva, hoy: Fecha): string =>
-  `${reserva.huesped ?? 'Sin datos del huésped'} · ${reserva.tipo} · ${textoEstadia(reserva, hoy)}${reserva.plan ? ` · Plan ${reserva.plan.nombre}` : ''}.`;
+  `${reserva.huesped ?? 'Sin datos del huésped'} · ${reserva.tipo} · ${textoEstadia(reserva, hoy)}${reserva.plan ? ` · Plan: ${reserva.plan.nombre}` : ''}.`;
 
 const VEINTE = '20\u00a0%';
 

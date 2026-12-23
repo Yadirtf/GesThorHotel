@@ -1,3 +1,5 @@
+import type { Dinero } from '@gesthor/dominio';
+
 import { Aviso } from '@/compartido/ui/aviso';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { OpcionesDetalladas } from '@/compartido/ui/opciones-detalladas';
@@ -8,7 +10,25 @@ import { conPlan, ofrecibles, planPerdido, type TipoOfrecible } from '../dominio
 import type { PlanOfrecido } from '../dominio/planes';
 import type { Cotizacion } from '../dominio/reserva';
 
+type Ofrecido = ReturnType<typeof conPlan>;
 const NORMAL = 'normal';
+
+function textoDiferencia(total: Dinero, normal: Dinero): string {
+  if (total.esIgualA(normal)) return 'Vale lo mismo';
+  return total.esMayorQue(normal)
+    ? `${textoDinero(total.restar(normal))} más`
+    : `${textoDinero(normal.restar(total))} menos`;
+}
+
+/** Cuánto vale con ese plan y cuánto cambia frente a la tarifa normal. */
+function precioCon(plan: PlanOfrecido, habitacion: TipoOfrecible | null, normal: Ofrecido) {
+  const cotizada = habitacion && conPlan(habitacion, plan);
+  if (!cotizada || !normal) return {};
+  return {
+    dato: textoDinero(cotizada.total),
+    detalleDato: textoDiferencia(cotizada.total, normal.total),
+  };
+}
 
 /** Con qué plan se cobra, comparando el total de cada uno. Si la sede no tiene planes, no aparece. */
 export function SeccionPlan({
@@ -29,10 +49,7 @@ export function SeccionPlan({
   const { planes } = cotizacion;
   if (planes.length === 0 && !plan) return null;
   const perdido = planPerdido(cotizacion, plan);
-  const totalCon = (elegido: PlanOfrecido | null) => {
-    const cotizada = habitacion && conPlan(habitacion, elegido);
-    return cotizada ? textoDinero(cotizada.total) : undefined;
-  };
+  const normal = habitacion && conPlan(habitacion, null);
   return (
     <SeccionFormulario titulo="¿Con qué plan?">
       {perdido ? (
@@ -43,20 +60,27 @@ export function SeccionPlan({
       <OpcionesDetalladas
         titulo="Planes disponibles"
         tituloOculto
+        {...(habitacion
+          ? {}
+          : { ayuda: 'Elige la habitación para ver cuánto vale con cada plan.' })}
         error={error}
         elegida={perdido ? null : (plan?.planId ?? NORMAL)}
         alElegir={(valor) => {
           alCambiar({ plan: planes.find(({ planId }) => planId === valor) ?? null });
         }}
         opciones={[
-          { valor: NORMAL, titulo: 'Tarifa normal', dato: totalCon(null) },
+          {
+            valor: NORMAL,
+            titulo: 'Tarifa normal',
+            dato: normal ? textoDinero(normal.total) : undefined,
+          },
           ...planes.map((p) => ({
             valor: p.planId,
             titulo: p.nombre,
             detalle: p.noReembolsable
               ? 'Si cancela, paga el 20\u00a0% aunque avise con tiempo'
               : undefined,
-            dato: totalCon(p),
+            ...precioCon(p, habitacion, normal),
           })),
         ]}
       />

@@ -91,7 +91,10 @@ function Formulario({
         nombre={escrito.nombre}
         error={errores.nombre}
         alCambiar={(nombre) => {
-          cambiar((antes) => ({ ...antes, nombre }), ['nombre']);
+          cambiar((antes) => ({ ...antes, nombre }), ['nombre', 'noReembolsable']);
+        }}
+        alSalir={() => {
+          alSalir(['nombre']);
         }}
       />
       <CamposAjustes
@@ -106,8 +109,9 @@ function Formulario({
       />
       <AlCancelar
         noReembolsable={escrito.noReembolsable}
+        error={errores.noReembolsable}
         alCambiar={(noReembolsable) => {
-          cambiar((antes) => ({ ...antes, noReembolsable }), []);
+          cambiar((antes) => ({ ...antes, noReembolsable }), ['noReembolsable']);
         }}
       />
       <p className="text-texto-suave">
@@ -122,10 +126,12 @@ function CampoNombre({
   nombre,
   error,
   alCambiar,
+  alSalir,
 }: {
   readonly nombre: string;
   readonly error: string | undefined;
   readonly alCambiar: (nombre: string) => void;
+  readonly alSalir: () => void;
 }) {
   return (
     <Campo
@@ -139,21 +145,28 @@ function CampoNombre({
       onChange={(e) => {
         alCambiar(e.target.value);
       }}
+      onBlur={() => {
+        // Pasar de largo no es un error todavía.
+        if (nombre.trim()) alSalir();
+      }}
     />
   );
 }
 
 function AlCancelar({
   noReembolsable,
+  error,
   alCambiar,
 }: {
   readonly noReembolsable: boolean;
+  readonly error: string | undefined;
   readonly alCambiar: (noReembolsable: boolean) => void;
 }) {
   return (
     <div className="space-y-3">
       <GrupoOpciones
         titulo="¿Y si el huésped cancela?"
+        error={error}
         opciones={[
           { valor: 'politicas', texto: 'Según las políticas' },
           { valor: 'no-reembolsable', texto: 'No reembolsable' },

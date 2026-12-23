@@ -54,6 +54,10 @@ export function validarPlanNuevo(
   // Primero NFC: el largo se cuenta igual que en la base.
   const nombre = leerTextoVisible(pedido.nombre.normalize('NFC'), { minimo: 2, maximo: 40 });
   if (nombre === null) return falla('plan.nombre_invalido');
+  // Recepción cree lo que lee: el nombre no puede prometer lo contrario de la condición, y ninguno se cambia después.
+  if (!pedido.noReembolsable && /no\s+reembolsable/i.test(nombre)) {
+    return falla('plan.nombre_confuso');
+  }
   const ajustes = leerAjustes(pedido);
   if (!ajustes.ok) return ajustes;
   const { planId, noReembolsable } = pedido;

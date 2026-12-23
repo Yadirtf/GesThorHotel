@@ -49,7 +49,7 @@ const LECTURA: Readonly<
   desde: ['Primera noche', dia, null],
   hasta: ['Última noche', dia, null],
   estanciaMinima: ['Estancia mínima', () => (v) => textoNoches(Number(v)), 'sin mínimo'],
-  suplemento: ['Suplemento por persona', () => pesos, 'sin suplemento'],
+  suplemento: ['Suma por persona y noche', () => pesos, 'no suma'],
   descuento: ['Descuento', () => (v) => `${v}\u00a0%`, 'sin descuento'],
   noReembolsable: ['No reembolsable', () => siNo, null],
   horaEntrada: ['Check-in', () => textoHora, null],

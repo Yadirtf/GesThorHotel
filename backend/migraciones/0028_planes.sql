@@ -2,8 +2,8 @@
 -- La API anterior no escribe plan_id: sus reservas quedan con la tarifa normal, que es lo que vendió.
 SET LOCAL lock_timeout = '5s';
 --> statement-breakpoint
--- Antes que nada, como en 0026: una venta en curso toma estadias y luego reservas.
-LOCK TABLE public.estadias IN ACCESS EXCLUSIVE MODE;
+-- Las dos de una vez y en el orden en que las toma la API, que lee reservas y luego estadias: al revés se bloquearían.
+LOCK TABLE public.reservas, public.estadias IN ACCESS EXCLUSIVE MODE;
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS public.planes (
   empresa_id uuid NOT NULL,

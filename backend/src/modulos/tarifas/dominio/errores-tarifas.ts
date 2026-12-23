@@ -31,6 +31,8 @@ const MENSAJES = {
   'temporada.no_encontrada': 'Esa temporada no existe en esta sede',
   'plan.nombre_invalido': 'Escribe el nombre del plan, entre 2 y 40 caracteres',
   'plan.nombre_en_uso': 'Ya tienes un plan con ese nombre',
+  'plan.nombre_confuso':
+    'El nombre dice «No reembolsable». Márcalo como no reembolsable o cámbiale el nombre',
   'plan.sin_ajuste': 'Escribe cuánto suma por persona o cuánto descuenta',
   'plan.suplemento_invalido':
     'Escribe el valor completo en pesos, sin centavos: entre $ 1.000 y $ 1.000.000',

@@ -149,7 +149,7 @@ export class CrearReserva {
     });
     return exito({
       ...{ ...datos, reservaId, numero, total },
-      plan: plan && { nombre: plan.nombre, noReembolsable: plan.noReembolsable },
+      noReembolsable: plan?.noReembolsable ?? false,
       cancelacion: null,
     });
   }

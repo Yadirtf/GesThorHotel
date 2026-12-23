@@ -45,7 +45,7 @@ export function VistaPreviaPlan({
     <FilasPrecio
       titulo={`Así se cobra: ${nombre}, ${textoPersonas(personas)}, esta noche`}
       filas={[
-        { texto: 'Tarifa normal', valor: textoDinero(noche) },
+        { texto: 'Precio de esta noche', valor: textoDinero(noche) },
         ...(baja && descuento !== null
           ? [{ texto: textoDescuento(descuento), valor: `−\u00a0${textoDinero(baja)}` }]
           : []),

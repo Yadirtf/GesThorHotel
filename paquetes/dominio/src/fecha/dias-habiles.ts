@@ -2,7 +2,7 @@ import { diasEntre, type Fecha, leerFecha, sumarDias } from './fecha.js';
 
 /** Se celebran el día que caen (mes-día). */
 const FIJOS = ['01-01', '05-01', '07-20', '08-07', '12-08', '12-25'] as const;
-/** Pasan al lunes siguiente si no caen en lunes (Ley 51 de 1983). El 9 de julio, desde 2026. */
+/** Pasan al lunes siguiente si no caen en lunes (Ley 51 de 1983). El 9 de julio, desde 2026 por ley de junio de ese año. */
 const AL_LUNES = ['01-06', '03-19', '06-29', '08-15', '10-12', '11-01', '11-11'] as const;
 const CHIQUINQUIRA = { fecha: '07-09', desde: 2026 } as const;
 /** Días desde el domingo de Pascua: jueves y viernes santo, y Ascensión, Corpus y Sagrado Corazón ya en lunes. */

@@ -74,8 +74,8 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const { agregar } = useBandeja(sedeId);
   const buscado = useNumeroBuscado();
   const cotizado = useCotizado(sedeId, borrador);
-  const { sinPlan, faltaTipo, ...visto } = cotizado;
-  const { hoy, habitacion, elegido, cotizacion, cambioPrecio } = visto;
+  const { faltaTipo, ...visto } = cotizado;
+  const { sinPlan, hoy, habitacion, elegido, cotizacion, cambioPrecio } = visto;
   const errores: ErroresBorrador = intentada
     ? validarBorrador(borrador, { hoy, habitacion, sinPlan, faltaTipo, registrando })
     : fechasRevisadas
