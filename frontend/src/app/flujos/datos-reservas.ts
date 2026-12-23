@@ -40,12 +40,17 @@ export const familiar = (cambio: object = {}) =>
 
 /** Responde con las fechas por las que se pregunta. */
 export const cotiza =
-  (tipos: readonly object[], otrasFechas: readonly object[] = []) =>
+  (
+    tipos: readonly object[],
+    otrasFechas: readonly object[] = [],
+    estanciaMinima: number | null = null,
+  ) =>
   (_cuerpo: unknown, _parametros: unknown, consulta?: Readonly<Record<string, string>>) =>
     exito({
       hoy: HOY,
       entrada: consulta?.['entrada'] ?? HOY,
       salida: consulta?.['salida'] ?? MANANA,
+      estanciaMinima,
       tipos,
       otrasFechas,
     });

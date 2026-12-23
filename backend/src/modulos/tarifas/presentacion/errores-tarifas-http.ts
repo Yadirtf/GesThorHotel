@@ -22,6 +22,8 @@ const RESPUESTAS: Readonly<
   'tarifa.cobra_por_personas': { estado: HttpStatus.CONFLICT },
   'temporada.nombre_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['nombre'] },
   'temporada.fechas_invalidas': { estado: HttpStatus.BAD_REQUEST, campos: ['desde', 'hasta'] },
+  'temporada.estancia_invalida': { estado: HttpStatus.BAD_REQUEST, campos: ['estanciaMinima'] },
+  'temporada.vacia': { estado: HttpStatus.BAD_REQUEST, campos: ['precios'] },
   'temporada.cruzada': { estado: HttpStatus.CONFLICT, campos: ['desde', 'hasta'] },
   'temporada.tope_alcanzado': { estado: HttpStatus.CONFLICT },
   'temporada.id_en_uso': { estado: HttpStatus.CONFLICT },

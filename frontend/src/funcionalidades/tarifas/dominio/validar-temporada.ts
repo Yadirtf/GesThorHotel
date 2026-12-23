@@ -19,6 +19,8 @@ export interface TemporadaEscrita {
   readonly nombre: string;
   readonly desde: string;
   readonly hasta: string;
+  /** Las noches elegidas, o vacío: sin mínimo. */
+  readonly estanciaMinima: string;
   readonly precios: PreciosEscritos;
 }
 
@@ -78,24 +80,27 @@ export function validarTemporada(
     base: tarifas.base,
     alFaltar: ' o borra los otros valores para seguir el normal',
   });
+  const estanciaMinima = escrita.estanciaMinima ? Number(escrita.estanciaMinima) : null;
   // Si se eliminó el único tipo que tenía precio, la temporada quedó sin ninguno y aún se puede corregir.
-  const yaEstabaVacia = previa?.precios.length === 0;
-  const sinPrecios = precios.ok && precios.valor.quedan.length === 0 && !yaEstabaVacia;
+  const yaEstabaVacia = previa?.precios.length === 0 && previa.estanciaMinima === null;
+  const vacia =
+    precios.ok && precios.valor.quedan.length === 0 && !estanciaMinima && !yaEstabaVacia;
   const errores: Campos = {
     ...(nombre.length < 2 ? { nombre: 'Escribe el nombre, por ejemplo Fin de año.' } : {}),
     ...(noches.ok ? {} : noches.error),
     ...(precios.ok ? {} : precios.error),
-    ...(sinPrecios ? { precios: 'Pon el precio de al menos un tipo de habitación.' } : {}),
+    ...(vacia ? { precios: 'Pon al menos un precio o elige una estancia mínima.' } : {}),
   };
   if (!noches.ok || !precios.ok || Object.keys(errores).length > 0) return fallo(errores);
   const { desde, hasta } = noches.valor;
   const { quedan, cambios } = precios.valor;
   return exito({
-    datos: { nombre, desde, hasta, precios: quedan },
+    datos: { nombre, desde, hasta, estanciaMinima, precios: quedan },
     cambios: {
       ...(nombre === previa?.nombre ? {} : { nombre }),
       ...(desde === previa?.desde ? {} : { desde }),
       ...(hasta === previa?.hasta ? {} : { hasta }),
+      ...(estanciaMinima === previa?.estanciaMinima ? {} : { estanciaMinima }),
       ...(cambios.length > 0 ? { precios: cambios } : {}),
     },
   });

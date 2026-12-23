@@ -60,7 +60,9 @@ function Contenido({
     );
   }
   const inicial = (): TemporadaEscrita => ({
-    ...(modelo ? repetirTemporada(modelo, tarifas.hoy) : { nombre: '', desde: '', hasta: '' }),
+    ...(modelo
+      ? repetirTemporada(modelo, tarifas.hoy)
+      : { nombre: '', desde: '', hasta: '', estanciaMinima: '' }),
     precios: escribirPrecios(tipos, modelo?.precios ?? [], tarifas.base),
   });
   return (
@@ -71,8 +73,8 @@ function Contenido({
         titulo={modelo ? `Repetir ${modelo.nombre}` : TITULO}
         descripcion={
           modelo
-            ? 'Con las noches y precios de la última vez. Revisa las fechas: Semana Santa y los puentes cambian cada año.'
-            : 'Las noches que valen distinto al precio normal.'
+            ? 'Con los datos de la última vez. Revisa las fechas: Semana Santa y los puentes cambian cada año.'
+            : 'Las noches con otro precio o con estancia mínima.'
         }
       />
       <FormularioTemporada

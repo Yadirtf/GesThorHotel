@@ -78,9 +78,7 @@ describe('Cuando no hay qué ofrecer (#80)', () => {
     await waitFor(() => {
       expect(screen.getByRole('group', { name: 'Habitaciones disponibles' })).toHaveFocus();
     });
-    expect(
-      screen.getByText('Reintenta la consulta para elegir la habitación.'),
-    ).toBeInTheDocument();
+    expect(screen.getAllByText('Reintenta la consulta para elegir la habitación.')).toHaveLength(2);
     falla = false;
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByRole('radio', { name: /Familiar/ })).toBeInTheDocument();

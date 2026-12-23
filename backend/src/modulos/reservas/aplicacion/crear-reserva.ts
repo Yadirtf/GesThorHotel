@@ -1,4 +1,4 @@
-import { exito, fallo, fechaEn, type Resultado } from '@gesthor/dominio';
+import { exito, fallo, type Fecha, fechaEn, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
@@ -7,8 +7,9 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { primeraLibre } from '../dominio/disponibilidad';
+import { minimaIncumplida } from '../dominio/estancia-minima';
 import { errorDisponibilidad } from '../dominio/errores-disponibilidad';
-import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
+import { type ErrorReserva, errorEstanciaMinima, errorReserva } from '../dominio/errores-reserva';
 import { nochesEscritas, vendiblesDesde } from '../dominio/noches';
 import { type DatosReserva, mismaReserva, type Reserva } from '../dominio/reserva';
 import type { RepositorioEstadias } from './puertos/estadias';
@@ -49,8 +50,9 @@ export class CrearReserva {
     const contexto = contextoDe(solicitante);
     // Se lee antes de tomar el turno. Un rechazo espera: si la reserva ya quedó, un reintento la recibe aunque
     // entretanto haya cambiado el precio o el día.
-    const aTiempo = vendiblesDesde(noches.valor, fechaEn(this.reloj.ahora(), ZONA_HOTEL));
-    const vendible = aTiempo.ok ? await this.comprobar(contexto, datos, totalVisto) : aTiempo;
+    const hoy = fechaEn(this.reloj.ahora(), ZONA_HOTEL);
+    const aTiempo = vendiblesDesde(noches.valor, hoy);
+    const vendible = aTiempo.ok ? await this.comprobar(contexto, datos, hoy, totalVisto) : aTiempo;
     const creada = await this.reservas.cambiar(contexto, async (cambios) => {
       const previa = await cambios.leer(reservaId);
       if (previa) {
@@ -70,6 +72,7 @@ export class CrearReserva {
   private async comprobar(
     contexto: ContextoEmpresa,
     datos: DatosReserva,
+    hoy: Fecha,
     totalVisto: string,
   ): Promise<Resultado<PrecioDeEstadia, ErrorReserva>> {
     const { tipoId, huespedId } = datos;
@@ -80,9 +83,12 @@ export class CrearReserva {
     const tipo = tipos.find((t) => t.tipoId === tipoId);
     // Lo mismo si es de otra sede o no existe: la respuesta no dice cuál.
     if (!tipo) return fallo(errorDisponibilidad('disponibilidad.agotada'));
-    const [precio] = await this.precios.cotizar(contexto, [
+    const cotizadas = await this.precios.cotizar(contexto, [
       { ...datos, capacidad: tipo.capacidad },
     ]);
+    const minima = minimaIncumplida(datos, hoy, cotizadas.minimos);
+    if (minima !== null) return fallo(errorEstanciaMinima(minima));
+    const [precio] = cotizadas.precios;
     if (!precio) throw new Error('No llegó el precio pedido');
     if (!precio.ok) return precio;
     if (precio.valor.total.aTexto() !== totalVisto) {

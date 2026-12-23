@@ -5,7 +5,7 @@ import type { ErrorTarifas } from '../dominio/tarifas';
 
 /** Campos de los formularios: nada más de lo que mande la API llega a la pantalla. */
 const CAMPO =
-  /^(?:nombre|desde|hasta|precios(?:\.\d{1,2}\.(?:precio|porPersonas(?:\.una|\.adicional\.(?:precio|incluidas))?))?)$/;
+  /^(?:nombre|desde|hasta|estanciaMinima|precios(?:\.\d{1,2}\.(?:precio|porPersonas(?:\.una|\.adicional\.(?:precio|incluidas))?))?)$/;
 /** Códigos de tarifas: su mensaje ya está escrito para quien usa la app. */
 const PROPIO = /^(?:tarifa|temporada)\./;
 

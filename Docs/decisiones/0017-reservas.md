@@ -50,6 +50,16 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
     llegó. Una que ya terminó responde como si no existiera. Cancelar por el hotel pide la contraseña: es la forma de no
     cobrar.
 
+### Estancia mínima (#79)
+
+15. **La pone la temporada**, con o sin precios propios: de 2 a 30 noches. Manda la temporada de la noche de entrada y
+    cuentan todas las noches, también las de fuera. Quien entra antes y pasa por ella no tiene mínimo.
+16. **No se le exige a quien llega hoy** o pasada la medianoche: una habitación vacía esta noche ya no se vende. A los
+    demás, nadie se la puede saltar desde la app: para una excepción se cambia la temporada, y queda en la actividad.
+17. **Se comprueba al vender**, con las tarifas leídas antes de tomar el turno, como el precio. Lo ya reservado no cambia y
+    un reintento recibe su reserva aunque entretanto se haya puesto un mínimo. Volver a una versión anterior de la API deja
+   de exigirlo, sin borrarlo.
+
 ## Consecuencias
 
 - Recepción, con su contraseña, puede quitar un cobro diciendo que fue error del hotel. Se acepta: queda en la actividad

@@ -61,6 +61,7 @@ describe('describir un hecho', () => {
       nombre: 'Navidad',
       desde: '2026-12-15',
       hasta: '2027-01-15',
+      estanciaMinima: 3,
       precios: [{ tipoId: 't1', precio: '300000.00', porPersonas: null }],
     };
     const creada = describir('tarifas.temporada-creada', temporada);
@@ -68,18 +69,22 @@ describe('describir un hecho', () => {
     expect(creada.cambios.map((c) => [c.campo, c.antes, c.despues])).toEqual([
       ['desde', null, '2026-12-15'],
       ['hasta', null, '2027-01-15'],
+      ['estanciaMinima', null, '3'],
       ['precio', null, '300000.00'],
     ]);
     const eliminada = describir('tarifas.temporada-eliminada', temporada);
     expect(eliminada.cambios.at(-1)).toMatchObject({ antes: '300000.00', despues: null });
     const cambiada = describir('tarifas.temporada-actualizada', {
       anterior: temporada,
-      nueva: { ...temporada, nombre: 'Fin de año' },
+      nueva: { ...temporada, nombre: 'Fin de año', estanciaMinima: null },
       precios: [],
     });
     expect(cambiada).toMatchObject({
       referencia: 'Fin de año',
-      cambios: [{ campo: 'nombre', antes: 'Navidad', despues: 'Fin de año' }],
+      cambios: [
+        { campo: 'nombre', antes: 'Navidad', despues: 'Fin de año' },
+        { campo: 'estanciaMinima', antes: '3', despues: null },
+      ],
     });
   });
 

@@ -33,6 +33,12 @@ export const esquemaDisponibilidad = z
   .object({
     hoy: z.iso.date().describe('El día de hoy en el hotel'),
     ...noches,
+    estanciaMinima: z
+      .int()
+      .min(2)
+      .max(30)
+      .nullable()
+      .describe('Las noches que hay que reservar para entrar ese día, solo si se pidieron menos'),
     tipos: z.array(
       z.object({
         tipoId: z.uuid(),
@@ -51,7 +57,7 @@ export const esquemaDisponibilidad = z
     ),
     otrasFechas: z
       .array(z.object(noches))
-      .describe('Solo si ningún tipo se puede vender: las mismas noches, lo más cerca posible'),
+      .describe('Solo si no se puede vender nada: las mismas noches, lo más cerca posible'),
   })
   .meta({ id: 'Disponibilidad' });
 export type RespuestaDisponibilidad = z.output<typeof esquemaDisponibilidad>;

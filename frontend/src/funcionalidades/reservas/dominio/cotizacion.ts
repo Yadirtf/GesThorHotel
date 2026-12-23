@@ -8,9 +8,11 @@ export type TipoOfrecible = TipoCotizado & { readonly total: Dinero };
 const seOfrece = (tipo: TipoCotizado): tipo is TipoOfrecible =>
   tipo.libres > 0 && tipo.problema === null && tipo.total !== null;
 
-/** Lo que se puede ofrecer, del más barato al más caro. */
-export const ofrecibles = ({ tipos }: Cotizacion): readonly TipoOfrecible[] =>
-  tipos.filter(seOfrece).toSorted((a, b) => a.total.compararCon(b.total));
+/** Lo que se puede ofrecer, del más barato al más caro. Con menos noches que las mínimas, nada. */
+export const ofrecibles = ({ tipos, estanciaMinima }: Cotizacion): readonly TipoOfrecible[] =>
+  estanciaMinima === null
+    ? tipos.filter(seOfrece).toSorted((a, b) => a.total.compararCon(b.total))
+    : [];
 
 export const noOfrecibles = ({ tipos }: Cotizacion): readonly TipoCotizado[] =>
   tipos.filter((tipo) => !seOfrece(tipo));
@@ -22,12 +24,15 @@ export const elegir = (
 ): TipoOfrecible | null =>
   tipos.find((t) => t.tipoId === tipoId) ?? (tipos.length === 1 ? (tipos[0] ?? null) : null);
 
-export type PorQueNoHay = 'sin-habitaciones' | 'llenas' | 'sin-precio' | 'no-caben';
+export type PorQueNoHay =
+  'sin-habitaciones' | 'llenas' | 'sin-precio' | 'no-caben' | 'estancia-minima';
 
 /** Si no se puede ofrecer nada, qué le falta: cada caso se resuelve distinto. */
 export function porQueNoHay(cotizacion: Cotizacion): PorQueNoHay {
-  const { tipos } = cotizacion;
+  const { tipos, estanciaMinima } = cotizacion;
   if (tipos.length === 0) return 'sin-habitaciones';
+  // Solo si con más noches habría qué ofrecer.
+  if (estanciaMinima !== null && tipos.some(seOfrece)) return 'estancia-minima';
   const libres = tipos.filter(({ libres: cuantas }) => cuantas > 0);
   if (libres.length === 0) return 'llenas';
   return libres.some(({ problema }) => problema === 'sin-precio') ? 'sin-precio' : 'no-caben';

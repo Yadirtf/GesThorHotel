@@ -29,7 +29,7 @@ describe('Temporadas', () => {
       'Escribe el nombre, por ejemplo Fin de año.',
       'Elige la primera noche.',
       'Elige la última noche.',
-      'Pon el precio de al menos un tipo de habitación.',
+      'Pon al menos un precio o elige una estancia mínima.',
     ]) {
       expect(screen.getByText(falta)).toBeInTheDocument();
     }
@@ -38,7 +38,7 @@ describe('Temporadas', () => {
     poner('Última noche', '2028-01-09');
     expect(
       screen.getByText(
-        /^3 noches: del viernes 7 de enero al domingo 9 de enero de 2028\. El lunes 10 de enero ya no se cobra este precio\.$/,
+        /^3 noches: del viernes 7 de enero al domingo 9 de enero de 2028\. El lunes 10 de enero ya no es de la temporada\.$/,
       ),
     ).toBeInTheDocument();
     await usuario.type(screen.getByRole('textbox', { name: 'Familiar' }), '260000');
@@ -49,6 +49,7 @@ describe('Temporadas', () => {
       nombre: 'Puente de Reyes',
       desde: '2028-01-07',
       hasta: '2028-01-09',
+      estanciaMinima: null,
       precios: [{ tipoId: FAMILIAR, precio: '260000.00' }],
     });
   });
@@ -118,6 +119,7 @@ describe('Temporadas', () => {
     expect(await nombre()).toHaveValue('Semana Santa');
     expect(screen.getByLabelText('Primera noche')).toHaveValue('2027-03-29');
     expect(screen.getByRole('textbox', { name: 'Matrimonial' })).toHaveValue('150.000');
+    expect(screen.getByLabelText('Estancia mínima')).toHaveValue('3');
   });
 
   it('edita solo lo que cambió: vaciar un precio lo devuelve al normal', async () => {

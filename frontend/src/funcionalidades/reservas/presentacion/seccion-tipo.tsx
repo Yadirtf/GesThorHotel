@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 
 import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { Aviso } from '@/compartido/ui/aviso';
@@ -29,9 +29,25 @@ export interface PropiedadesSeccionTipo {
 }
 
 export function SeccionTipo(datos: PropiedadesSeccionTipo) {
+  const resultado = useRef<HTMLDivElement>(null);
   return (
     <SeccionFormulario titulo="¿Qué habitación?">
-      <Contenido {...datos} />
+      <div
+        ref={resultado}
+        role="group"
+        aria-label="Lo que hay libre"
+        tabIndex={-1}
+        className="scroll-mt-24 space-y-5 outline-none"
+      >
+        <Contenido
+          {...datos}
+          alCambiar={(cambio) => {
+            datos.alCambiar(cambio);
+            // El botón que cambia las fechas desaparece con ellas: el foco se queda donde saldrá lo nuevo.
+            if ('salida' in cambio) resultado.current?.focus();
+          }}
+        />
+      </div>
     </SeccionFormulario>
   );
 }
@@ -44,7 +60,7 @@ function Contenido({ cotizacion, conFechas, ...datos }: PropiedadesSeccionTipo) 
   if (!respuesta) return <CargandoFichas etiqueta="Buscando qué hay libre" cantidad={2} />;
   if (!respuesta.ok) {
     return (
-      <SinOpciones error={datos.error && 'Reintenta la consulta para elegir la habitación.'}>
+      <SinOpciones error={datos.error}>
         <Aviso tono="peligro" titulo="No pudimos consultar los precios">
           <p>{detalleFallo(respuesta.error)} Lo que elegiste sigue aquí.</p>
           <Boton variante="secundario" className="mt-3" cargando={cargando} onClick={reintentar}>
@@ -55,12 +71,13 @@ function Contenido({ cotizacion, conFechas, ...datos }: PropiedadesSeccionTipo) 
     );
   }
   const disponibles = ofrecibles(respuesta.valor);
-  if (disponibles.length === 0)
+  if (disponibles.length === 0) {
     return (
-      <SinOpciones error={datos.error && 'No hay ninguna habitación que reservar.'}>
+      <SinOpciones error={datos.error}>
         <NoHay {...datos} cotizacion={respuesta.valor} personas={datos.borrador.personas} />
       </SinOpciones>
     );
+  }
   return <Opciones {...datos} disponibles={disponibles} cotizacion={respuesta.valor} />;
 }
 

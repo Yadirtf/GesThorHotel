@@ -41,6 +41,7 @@ export const temporada = (
   nombre: `Temporada ${n}`,
   desde: fecha(desde),
   hasta: fecha(hasta),
+  estanciaMinima: null,
   precios: [precio(1, pesos)],
 });
 
@@ -59,8 +60,8 @@ export function tarifasEnMemoria(inicial: Partial<Tarifario> = {}) {
   const cambios: CambiosTarifas = {
     cambiarBase: (c) => poner({ base: aplicarCambios(actual.base, c) }),
     crearTemporada: (t) => poner({ temporadas: [...actual.temporadas, t] }),
-    actualizarTemporada: ({ temporadaId, nombre, desde, hasta }) =>
-      enTemporada(temporadaId, (t) => ({ ...t, nombre, desde, hasta })),
+    actualizarTemporada: ({ temporadaId, nombre, desde, hasta, estanciaMinima }) =>
+      enTemporada(temporadaId, (t) => ({ ...t, nombre, desde, hasta, estanciaMinima })),
     cambiarPrecios: (id, c) =>
       enTemporada(id, (t) => ({ ...t, precios: aplicarCambios(t.precios, c) })),
     eliminarTemporada: (id) =>

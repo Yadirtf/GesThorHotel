@@ -38,6 +38,7 @@ describe('disponibilidad por HTTP', () => {
         hoy,
         entrada,
         salida,
+        estanciaMinima: null,
         tipos: [
           {
             tipoId: uuid(1),

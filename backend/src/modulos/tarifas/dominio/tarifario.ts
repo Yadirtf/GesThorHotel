@@ -21,6 +21,8 @@ export interface DatosTemporada {
   /** Primera y última noche, ambas incluidas. */
   readonly desde: Fecha;
   readonly hasta: Fecha;
+  /** Cuántas noches reserva, como poco, quien entra en esta temporada (#79). null: sin mínimo. */
+  readonly estanciaMinima: number | null;
 }
 export interface Temporada extends DatosTemporada {
   readonly temporadaId: string;
@@ -51,5 +53,8 @@ export const MAXIMO_PRECIOS = 50;
 export const MAXIMO_TEMPORADAS = 60;
 /** De una temporada y de una estadía. */
 export const MAXIMO_NOCHES = 366;
+/** De la estancia mínima: una noche es no tener mínimo. */
+export const MENOR_ESTANCIA_MINIMA = 2;
+export const MAYOR_ESTANCIA_MINIMA = 30;
 export const PRIMERA_FECHA = '2020-01-01';
 export const ULTIMA_FECHA = '2100-12-31';

@@ -8,10 +8,11 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { sePuedeVender, type TipoCotizado, tramosDe } from '../dominio/cotizacion';
 import { cuantasLibres, type TipoConHabitaciones } from '../dominio/disponibilidad';
+import { minimaIncumplida, type NochesConMinimo } from '../dominio/estancia-minima';
 import type { ErrorDisponibilidad } from '../dominio/errores-disponibilidad';
 import type { ErrorPrecio } from '../dominio/errores-reserva';
 import { leerNoches, type Noches } from '../dominio/noches';
-import { otrasFechas, ventanaCercana } from '../dominio/otras-fechas';
+import { fechasCercanas, otrasFechas, ventanaCercana } from '../dominio/otras-fechas';
 import type { RepositorioEstadias } from './puertos/estadias';
 import type { PrecioDeEstadia, PreciosDeEstadia } from './puertos/precios-de-estadia';
 
@@ -24,8 +25,16 @@ export interface PedidoDeCotizacion {
 export interface Cotizacion extends Noches {
   readonly hoy: Fecha;
   readonly tipos: readonly TipoCotizado[];
-  /** Solo si ningún tipo se puede vender: las mismas noches, lo más cerca posible. */
+  /** Las noches que pide su entrada, si no las cumple: así no se vende ningún tipo. */
+  readonly estanciaMinima: number | null;
+  /** Solo si no se puede vender nada: las mismas noches, lo más cerca posible. */
   readonly otrasFechas: readonly Noches[];
+}
+
+interface PorCorrer extends Noches {
+  readonly hoy: Fecha;
+  readonly minimos: readonly NochesConMinimo[];
+  readonly personas: number;
 }
 
 /** Qué se le puede ofrecer a esas personas en la sede activa, y a cuánto (#73, #80). */
@@ -46,35 +55,53 @@ export class ConsultarDisponibilidad {
     const noches = leidas.valor;
     const contexto = contextoDe(solicitante);
     const { tipos, ocupadas } = await this.estadias.leer(contexto, noches);
-    const precios = await this.precios.cotizar(
+    const { precios, minimos } = await this.precios.cotizar(
       contexto,
       tipos.map(({ tipoId, capacidad }) => ({ tipoId, capacidad, personas, ...noches })),
     );
     const cotizados = tipos.map((tipo, i) => cotizar(tipo, ocupadas, precios[i]));
+    const estanciaMinima = minimaIncumplida(noches, hoy, minimos);
     return exito({
       hoy,
       ...noches,
+      estanciaMinima,
       tipos: cotizados,
-      otrasFechas: cotizados.some(sePuedeVender)
-        ? []
-        : await this.alternativas(contexto, noches, hoy, tipos, cotizados),
+      otrasFechas:
+        estanciaMinima === null && cotizados.some(sePuedeVender)
+          ? []
+          : await this.alternativas(
+              contexto,
+              { ...noches, hoy, minimos, personas },
+              tipos.filter((_, i) => cotizados[i]?.problema === null),
+            ),
     });
   }
 
+  /** Correr las fechas solo ayuda a un tipo donde las personas caben, y si esas otras noches tienen precio. */
   private async alternativas(
     contexto: ContextoEmpresa,
-    noches: Noches,
-    hoy: Fecha,
+    { hoy, minimos, personas, ...noches }: PorCorrer,
     tipos: readonly TipoConHabitaciones[],
-    cotizados: readonly TipoCotizado[],
   ): Promise<readonly Noches[]> {
-    // Correr las fechas solo ayuda a un tipo lleno donde las personas caben y que ya tiene precio.
-    const servirian = tipos.flatMap(({ habitaciones }, i) =>
-      cotizados[i]?.problema === null ? habitaciones : [],
-    );
     const ventana = ventanaCercana(noches);
-    if (servirian.length === 0 || !ventana) return [];
-    return otrasFechas(noches, hoy, servirian, await this.estadias.ocupaciones(contexto, ventana));
+    if (tipos.length === 0 || !ventana) return [];
+    const fechas = fechasCercanas(noches, hoy, minimos);
+    const [ocupaciones, { precios }] = await Promise.all([
+      this.estadias.ocupaciones(contexto, ventana),
+      this.precios.cotizar(
+        contexto,
+        fechas.flatMap((f) =>
+          tipos.map(({ tipoId, capacidad }) => ({ tipoId, capacidad, personas, ...f })),
+        ),
+      ),
+    ]);
+    const candidatas = fechas.map((f, i) => ({
+      ...f,
+      habitaciones: tipos.flatMap(({ habitaciones }, j) =>
+        precios[i * tipos.length + j]?.ok ? habitaciones : [],
+      ),
+    }));
+    return otrasFechas(noches, candidatas, ocupaciones);
   }
 }
 

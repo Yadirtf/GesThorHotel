@@ -1,9 +1,10 @@
-import type { Dinero } from '@gesthor/dominio';
+import type { Dinero, Resultado } from '@gesthor/dominio';
 
 import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
-import type { ErrorReservas, Rechazo, TipoCotizado, Tramo } from '../dominio/reserva';
+import { ofrecibles, porQueNoHay } from '../dominio/cotizacion';
+import type { Cotizacion, ErrorReservas, Rechazo, TipoCotizado, Tramo } from '../dominio/reserva';
 
 /** De dónde sale el total: una frase, aunque las noches valgan distinto. */
 export function textoPorNoche(tramos: readonly Tramo[]): string {
@@ -48,6 +49,10 @@ export function textoRechazo(motivo: Rechazo, tipo: string): TextoAviso {
       titulo: 'Falta un precio para esas noches',
       detalle: 'Pídele al administrador que lo ponga, u ofrécele otra habitación.',
     },
+    'estancia-minima': {
+      titulo: 'Ahora hay una estancia mínima',
+      detalle: 'Ofrécele más noches u otras fechas.',
+    },
     'huesped-no-disponible': {
       titulo: 'Retiró su autorización',
       detalle: 'No podemos usar sus datos. Elige a otra persona o reserva sin ellos.',
@@ -83,3 +88,13 @@ export const detalleFallo = (error: ErrorReservas): string =>
     : error.tipo === 'sin-conexion'
       ? 'Revisa tu internet.'
       : 'Algo salió mal de nuestro lado. Vuelve a intentarlo en un momento.';
+
+/** Qué hacer si se intenta crear sin habitación: no siempre hay de dónde elegir. */
+export function queFaltaDelTipo(respuesta: Resultado<Cotizacion, ErrorReservas> | null): string {
+  if (respuesta?.ok === false) return 'Reintenta la consulta para elegir la habitación.';
+  if (!respuesta || ofrecibles(respuesta.valor).length > 0) return 'Elige la habitación.';
+  const { estanciaMinima } = respuesta.valor;
+  return porQueNoHay(respuesta.valor) === 'estancia-minima' && estanciaMinima !== null
+    ? `Reserva ${textoNoches(estanciaMinima)} o más, o elige otras fechas.`
+    : 'No hay ninguna habitación que reservar.';
+}

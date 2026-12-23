@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
-import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { sumarDias } from '@gesthor/dominio';
+
+import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 import { Boton } from '@/compartido/ui/boton';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 
@@ -38,11 +41,15 @@ interface Vacio {
   readonly accion?: ReactNode;
 }
 
+const BOTON_FECHAS = 'h-auto py-2 whitespace-normal';
+
 function vacioDe(
   motivo: PorQueNoHay,
   { cotizacion, personas, enlaceHabitaciones, enlaceTarifas }: PropiedadesNoHay,
 ): Vacio {
-  const hayOtras = cotizacion.otrasFechas.length > 0;
+  const { otrasFechas, estanciaMinima, entrada, hoy } = cotizacion;
+  const hayOtras = otrasFechas.length > 0;
+  const minima = textoNoches(estanciaMinima ?? 1);
   const VACIOS: Readonly<Record<PorQueNoHay, Vacio>> = {
     'sin-habitaciones': {
       titulo: 'Aún no hay habitaciones para vender',
@@ -62,13 +69,17 @@ function vacioDe(
       titulo: 'No queda nada en esas fechas',
       descripcion: hayOtras
         ? 'Ofrécele otras con las mismas noches:'
-        : 'Tampoco hay en los 15 días cercanos. Prueba con menos noches.',
+        : `Tampoco hay para esas mismas noches en los 15 días cercanos. Prueba con otras fechas o con otra cantidad de noches.${estanciaMinima === null ? '' : ` Para entrar ese día, el mínimo es de ${minima}.`}`,
     },
     'no-caben': {
       titulo: `Ninguna habitación libre recibe a ${textoPersonas(personas)}`,
       descripcion: hayOtras
         ? 'Ofrécele otras fechas con las mismas noches:'
         : 'Puedes hacer una reserva por habitación.',
+    },
+    'estancia-minima': {
+      titulo: `Mínimo ${minima}`,
+      descripcion: `Es la estancia mínima para entrar el ${textoDiaSemana(entrada, hoy)}.`,
     },
   };
   return VACIOS[motivo];
@@ -89,13 +100,16 @@ export function NoHay(datos: PropiedadesNoHay) {
         descripcion={descripcion}
         accion={
           accion ??
-          (otrasFechas.length > 0 ? (
+          (otrasFechas.length > 0 || motivo === 'estancia-minima' ? (
             <div className="flex flex-col items-stretch gap-3">
+              {motivo === 'estancia-minima' ? (
+                <CompletarNoches cotizacion={cotizacion} alCambiar={alCambiar} />
+              ) : null}
               {otrasFechas.map((estadia) => (
                 <Boton
                   key={estadia.entrada}
                   variante="secundario"
-                  className="h-auto py-2 whitespace-normal"
+                  className={BOTON_FECHAS}
                   onClick={() => {
                     alCambiar(estadia);
                   }}
@@ -107,7 +121,34 @@ export function NoHay(datos: PropiedadesNoHay) {
           ) : null)
         }
       />
-      {motivo === 'llenas' ? null : <NoDisponibles tipos={cotizacion.tipos} />}
+      {motivo === 'llenas' || motivo === 'estancia-minima' ? null : (
+        <NoDisponibles tipos={cotizacion.tipos} />
+      )}
     </div>
+  );
+}
+
+/** La salida más directa: las mismas fechas de entrada, con las noches que faltan. */
+function CompletarNoches({
+  cotizacion: { entrada, hoy, estanciaMinima, otrasFechas },
+  alCambiar,
+}: Pick<PropiedadesNoHay, 'cotizacion' | 'alCambiar'>) {
+  if (estanciaMinima === null) return null;
+  const salida = sumarDias(entrada, estanciaMinima);
+  return (
+    <>
+      <Boton
+        variante="secundario"
+        className={BOTON_FECHAS}
+        onClick={() => {
+          alCambiar({ entrada, salida });
+        }}
+      >
+        {`Ver ${textoNoches(estanciaMinima)}: salida el ${textoDiaSemana(salida, hoy)}`}
+      </Boton>
+      {otrasFechas.length > 0 ? (
+        <p className="text-texto-suave">O las mismas noches en otras fechas:</p>
+      ) : null}
+    </>
   );
 }

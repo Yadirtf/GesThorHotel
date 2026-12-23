@@ -23,8 +23,12 @@ export type CodigoErrorPrecio =
   | 'estadia.sin_precio';
 export type ErrorPrecio = ErrorDominio<CodigoErrorPrecio>;
 
-export type CodigoErrorReserva = CodigoPropio | CodigoErrorPrecio | CodigoErrorDisponibilidad;
+export type CodigoErrorReserva =
+  CodigoPropio | 'reserva.estancia_minima' | CodigoErrorPrecio | CodigoErrorDisponibilidad;
 export type ErrorReserva = ErrorDominio<CodigoErrorReserva>;
 
 export const errorReserva = (codigo: CodigoPropio): ErrorReserva =>
   errorDominio(codigo, MENSAJES[codigo]);
+
+export const errorEstanciaMinima = (noches: number): ErrorReserva =>
+  errorDominio('reserva.estancia_minima', `Quien llega ese día se queda al menos ${noches} noches`);

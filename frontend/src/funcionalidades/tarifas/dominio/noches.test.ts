@@ -16,7 +16,13 @@ describe('repetir noches', () => {
   });
 
   it('el año del nombre también avanza', () => {
-    const pasada = { nombre: 'Semana Santa 2026', desde: f('2026-03-28'), hasta: f('2026-04-04') };
+    const pasada = {
+      nombre: 'Semana Santa 2026',
+      desde: f('2026-03-28'),
+      hasta: f('2026-04-04'),
+      estanciaMinima: 3,
+    };
+    expect(repetirTemporada(pasada, f('2026-12-22')).estanciaMinima).toBe('3');
     expect(repetirTemporada(pasada, f('2026-12-22')).nombre).toBe('Semana Santa 2027');
     const dosAnos = { ...pasada, nombre: 'Reyes 2026-2027' };
     expect(repetirTemporada(dosAnos, f('2026-12-22')).nombre).toBe('Reyes 2027-2028');

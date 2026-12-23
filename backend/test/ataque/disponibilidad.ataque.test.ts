@@ -120,7 +120,8 @@ describe('disponibilidad: sesión, rol y sede', () => {
   });
 });
 
-const SIN_TIPOS = { hoy: dia(0), entrada: dia(10), salida: dia(12), otrasFechas: [] };
+const NOCHES = { entrada: dia(10), salida: dia(12) };
+const SIN_TIPOS = { hoy: dia(0), ...NOCHES, estanciaMinima: null, otrasFechas: [] };
 
 describe('disponibilidad: cada sede cuenta solo lo suyo', () => {
   it('los conteos no se mueven con tipos, habitaciones ni estadías de otra sede o empresa', async () => {
@@ -210,8 +211,6 @@ describe('disponibilidad: sin escritura y bajo ráfaga', () => {
 
   it('nada de lo anterior dejó un 500 ni algo interno en el registro', () => {
     const registro = registroDesde(marca);
-    expect(registro).not.toMatch(FUGA);
-    expect(registro).not.toMatch(FUGA_RESERVAS);
-    expect(registro).not.toMatch(/"level":(50|60)/);
+    for (const fuga of [FUGA, FUGA_RESERVAS, /"level":(50|60)/]) expect(registro).not.toMatch(fuga);
   });
 });

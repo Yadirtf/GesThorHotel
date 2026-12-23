@@ -93,7 +93,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
     titulo: 'Ya lo tienes',
     incluye: [
       'Habitaciones y sedes',
-      'Precios y temporadas',
+      'Precios, temporadas y estancia mínima',
       'Crear, ver y cancelar reservas',
       'Huéspedes',
       'Equipo y registro de actividad',

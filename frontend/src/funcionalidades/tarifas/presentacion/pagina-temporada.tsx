@@ -66,6 +66,7 @@ function Contenido({
           nombre: previa.nombre,
           desde: previa.desde,
           hasta: previa.hasta,
+          estanciaMinima: String(previa.estanciaMinima ?? ''),
           precios: escribirPrecios(tipos, previa.precios, tarifas.base),
         })}
         textoBoton="Guardar cambios"

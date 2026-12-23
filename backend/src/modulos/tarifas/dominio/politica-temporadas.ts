@@ -13,6 +13,8 @@ import {
   type DatosTemporada,
   MAXIMO_NOCHES,
   MAXIMO_TEMPORADAS,
+  MAYOR_ESTANCIA_MINIMA,
+  MENOR_ESTANCIA_MINIMA,
   type PrecioTipo,
   PRIMERA_FECHA,
   type Temporada,
@@ -24,6 +26,8 @@ export interface DatosPedidos {
   readonly nombre: string;
   readonly desde: string;
   readonly hasta: string;
+  /** Sin decirla: sin mínimo al crear, la que tenía al cambiar. */
+  readonly estanciaMinima?: number | null | undefined;
 }
 export interface TemporadaPedida extends DatosPedidos {
   readonly temporadaId: string;
@@ -39,11 +43,11 @@ export function validarTemporadaNueva(
 ): Resultado<{ readonly temporada: Temporada; readonly repetida: boolean }, ErrorTarifas> {
   const datos = leerDatos(pedida);
   if (!datos.ok) return datos;
-  const leidos = leerPrecios(pedida.precios);
+  const leidos = pedida.precios.length > 0 ? leerPrecios(pedida.precios) : exito([]);
   if (!leidos.ok) return leidos;
   const precios = aplicarCambios([], cambiosDePrecio(leidos.valor, []));
-  if (precios.length === 0) return fallo(errorTarifas('tarifa.precios_invalidos'));
   const temporada = { temporadaId: pedida.temporadaId, ...datos.valor, precios };
+  if (noCambiaNada(temporada)) return fallo(errorTarifas('temporada.vacia'));
   const previa = actuales.find((t) => t.temporadaId === temporada.temporadaId);
   if (previa) {
     return sonIguales(previa, temporada)
@@ -72,7 +76,8 @@ export function validarCambiosTemporada(
   ErrorTarifas
 > {
   const { nombre = previa.nombre, desde = previa.desde, hasta = previa.hasta } = pedidos;
-  const datos = leerDatos({ nombre, desde, hasta });
+  const { estanciaMinima = previa.estanciaMinima } = pedidos;
+  const datos = leerDatos({ nombre, desde, hasta, estanciaMinima });
   if (!datos.ok) return datos;
   const leidos = pedidos.precios ? leerPrecios(pedidos.precios) : exito([]);
   if (!leidos.ok) return leidos;
@@ -80,11 +85,11 @@ export function validarCambiosTemporada(
   if (olvido) return fallo(olvido);
   const cambios = cambiosDePrecio(leidos.valor, previa.precios);
   const precios = aplicarCambios(previa.precios, cambios);
-  // Puede haber quedado sin precios al eliminarse un tipo: eso no impide cambiarle el nombre o las fechas.
-  if (cambios.length > 0 && precios.length === 0) {
-    return fallo(errorTarifas('tarifa.precios_invalidos'));
-  }
   const temporada = { temporadaId: previa.temporadaId, ...datos.valor, precios };
+  // Puede haber quedado vacía al eliminarse un tipo: eso no impide cambiarle el nombre o las fechas.
+  if (noCambiaNada(temporada) && !noCambiaNada(previa)) {
+    return fallo(errorTarifas('temporada.vacia'));
+  }
   const otras = actuales.filter((t) => t.temporadaId !== previa.temporadaId);
   if (otras.some((t) => seCruzan(t, temporada))) return fallo(errorTarifas('temporada.cruzada'));
   return exito({ temporada, campos: camposDistintos(previa, temporada), precios: cambios });
@@ -98,8 +103,19 @@ function leerDatos(pedidos: DatosPedidos): Resultado<DatosTemporada, ErrorTarifa
   if (!desde || !hasta || !fechasPosibles(desde, hasta)) {
     return fallo(errorTarifas('temporada.fechas_invalidas'));
   }
-  return exito({ nombre, desde, hasta });
+  const { estanciaMinima = null } = pedidos;
+  if (estanciaMinima !== null && !minimaPosible(estanciaMinima)) {
+    return fallo(errorTarifas('temporada.estancia_invalida'));
+  }
+  return exito({ nombre, desde, hasta, estanciaMinima });
 }
+
+const minimaPosible = (noches: number): boolean =>
+  Number.isInteger(noches) && noches >= MENOR_ESTANCIA_MINIMA && noches <= MAYOR_ESTANCIA_MINIMA;
+
+/** Ni precios ni mínimo: esas noches serían iguales a las de siempre. */
+const noCambiaNada = ({ precios, estanciaMinima }: Temporada): boolean =>
+  precios.length === 0 && estanciaMinima === null;
 
 const fechasPosibles = (desde: Fecha, hasta: Fecha): boolean =>
   desde >= PRIMERA_FECHA &&
@@ -111,8 +127,9 @@ const fechasPosibles = (desde: Fecha, hasta: Fecha): boolean =>
 const seCruzan = (a: DatosTemporada, b: DatosTemporada): boolean =>
   a.desde <= b.hasta && b.desde <= a.hasta;
 
+const CAMPOS = ['nombre', 'desde', 'hasta', 'estanciaMinima'] as const;
 const camposDistintos = (a: DatosTemporada, b: DatosTemporada): readonly (keyof DatosTemporada)[] =>
-  (['nombre', 'desde', 'hasta'] as const).filter((campo) => a[campo] !== b[campo]);
+  CAMPOS.filter((campo) => a[campo] !== b[campo]);
 
 const sonIguales = (a: Temporada, b: Temporada): boolean =>
   camposDistintos(a, b).length === 0 &&

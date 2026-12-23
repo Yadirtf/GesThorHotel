@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { MAXIMO_PRECIOS, type PrecioTipo, type Temporada } from '../dominio/tarifario';
+import {
+  MAXIMO_PRECIOS,
+  MAYOR_ESTANCIA_MINIMA,
+  MENOR_ESTANCIA_MINIMA,
+  type PrecioTipo,
+  type Temporada,
+} from '../dominio/tarifario';
 
 const MONTO = { description: 'Pesos por noche, con impuestos, en texto', example: '120000.00' };
 const DIA = {
@@ -32,6 +38,13 @@ const porPersonas = z
   .nullable()
   .optional()
   .meta({ description: 'Cómo cambia el precio según cuántas personas entran; null, precio fijo' });
+/** Solo documenta, como INCLUIDAS. */
+const MINIMA = {
+  type: 'integer',
+  minimum: MENOR_ESTANCIA_MINIMA,
+  maximum: MAYOR_ESTANCIA_MINIMA,
+  description: 'Noches que reserva, como poco, quien entra en la temporada; null, sin mínimo',
+} as const;
 const listaDe = <T extends z.ZodType>(monto: T) =>
   z.array(z.strictObject({ tipoId: id, precio: monto, porPersonas })).max(MAXIMO_PRECIOS, {
     error: `Hasta ${MAXIMO_PRECIOS} precios por vez`,
@@ -47,6 +60,11 @@ const datosTemporada = {
     .max(200, { error: 'Escribe el nombre de la temporada' }),
   desde: fecha,
   hasta: fecha,
+  estanciaMinima: z
+    .number({ error: 'Elige la estancia mínima' })
+    .meta(MINIMA)
+    .nullable()
+    .optional(),
 };
 
 /** Cuerpo de POST /api/v1/temporadas. El id lo genera la app: repetir la petición no crea otra. */
@@ -88,6 +106,7 @@ export const esquemaTemporada = z
     nombre: z.string(),
     desde: z.string().meta(DIA),
     hasta: z.string().meta(DIA),
+    estanciaMinima: z.number().meta(MINIMA).nullable(),
     precios: z.array(esquemaPrecio),
   })
   .meta({ id: 'TarifasTemporada' });
@@ -120,5 +139,6 @@ export const aTemporada = (t: Temporada): RespuestaTemporada => ({
   nombre: t.nombre,
   desde: t.desde,
   hasta: t.hasta,
+  estanciaMinima: t.estanciaMinima,
   precios: aPrecios(t.precios),
 });

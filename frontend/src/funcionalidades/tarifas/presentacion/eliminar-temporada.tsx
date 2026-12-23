@@ -30,14 +30,17 @@ export function EliminarTemporada({
         Eliminar esta temporada
       </h2>
       <AvisoDeFallo resultado={eliminar.data} clave={eliminar.submittedAt} />
-      <p className="text-texto-suave">Esas noches vuelven a cobrarse al precio normal.</p>
+      <p className="text-texto-suave">
+        Esas noches vuelven al precio normal y sin estancia mínima.
+      </p>
       <Boton
         variante="secundario"
-        className="text-peligro-texto"
+        className="h-auto max-w-full py-2 whitespace-normal text-peligro-texto"
         onClick={() => {
           setAbierta({
             titulo: `¿Eliminar la temporada ${nombre}?`,
-            descripcion: 'Esas noches vuelven al precio normal. No se puede deshacer.',
+            descripcion:
+              'Esas noches vuelven al precio normal y sin estancia mínima. No se puede deshacer.',
             boton: 'Eliminar temporada',
             variante: 'peligro',
           });

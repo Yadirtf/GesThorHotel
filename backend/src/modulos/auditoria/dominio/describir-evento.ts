@@ -10,8 +10,8 @@ import {
   SIN_DETALLE,
 } from './movimiento';
 
-const FECHAS = ['desde', 'hasta'] as const;
-const DATOS_TEMPORADA = ['nombre', ...FECHAS] as const;
+const NOCHES_TEMPORADA = ['desde', 'hasta', 'estanciaMinima'] as const;
+const DATOS_TEMPORADA = ['nombre', ...NOCHES_TEMPORADA] as const;
 const DATOS_POLITICA = [
   'horaEntrada',
   'horaSalida',
@@ -66,7 +66,9 @@ const temporada =
   (c, nombreDe) => ({
     referencia: texto(c.nombre),
     cambios: [
-      ...(hecho === 'creada' ? diferencias(FECHAS, {}, c) : diferencias(FECHAS, c, {})),
+      ...(hecho === 'creada'
+        ? diferencias(NOCHES_TEMPORADA, {}, c)
+        : diferencias(NOCHES_TEMPORADA, c, {})),
       ...preciosDeTemporada(c.precios, nombreDe, hecho),
     ],
   });

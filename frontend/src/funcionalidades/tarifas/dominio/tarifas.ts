@@ -7,11 +7,13 @@ export interface PrecioDeTipo extends PrecioNoche {
   readonly tipoId: string;
 }
 
-/** Noches de `desde` a `hasta`, las dos incluidas, en las que rigen otros precios. */
+/** Noches de `desde` a `hasta`, las dos incluidas, con otros precios o con una estancia mínima (#79). */
 export interface DatosTemporada {
   readonly nombre: string;
   readonly desde: Fecha;
   readonly hasta: Fecha;
+  /** Las que reserva, como poco, quien entra en esas noches; null: sin mínimo. */
+  readonly estanciaMinima: number | null;
   /** Los tipos que no están aquí cobran su precio normal. */
   readonly precios: readonly PrecioDeTipo[];
 }
@@ -37,7 +39,9 @@ export type TemporadaNueva = Omit<Temporada, 'precios'> & {
   readonly precios: readonly CambioPrecio[];
 };
 export type CambiosTemporada = Partial<
-  Pick<DatosTemporada, 'nombre' | 'desde' | 'hasta'> & { precios: readonly CambioPrecio[] }
+  Pick<DatosTemporada, 'nombre' | 'desde' | 'hasta' | 'estanciaMinima'> & {
+    precios: readonly CambioPrecio[];
+  }
 >;
 
 /** Lo que hace falta saber de un tipo para ponerle precio. */
