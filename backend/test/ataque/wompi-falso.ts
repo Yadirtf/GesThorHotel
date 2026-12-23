@@ -4,6 +4,8 @@
 // Varios estados con guion son una secuencia, uno por consulta: «VOIDED-APPROVED_…», «CAIDA-APPROVED_…».
 const consultas = new Map<string, number>();
 const real = globalThis.fetch;
+/** Lo que dice Wompi al rechazar, con lo peor que podría traer: control, dirección del texto, HTML y demasiado largo. */
+const MOTIVO = `Fondos\u202e insuficientes\r\n\u0000<b>${'x'.repeat(400)}</b>`;
 const RUTA = 'https://sandbox.wompi.co/v1/transactions/';
 
 globalThis.fetch = async (destino, opciones): Promise<Response> => {
@@ -19,6 +21,13 @@ globalThis.fetch = async (destino, opciones): Promise<Response> => {
   const status = estados[Math.min(vez, estados.length - 1)];
   if (status === 'CAIDA') throw new TypeError('fetch failed');
   return Response.json({
-    data: { id, reference, status, amount_in_cents: Number(centavos), currency: moneda },
+    data: {
+      id,
+      reference,
+      status,
+      amount_in_cents: Number(centavos),
+      currency: moneda,
+      status_message: status === 'DECLINED' ? MOTIVO : null,
+    },
   });
 };

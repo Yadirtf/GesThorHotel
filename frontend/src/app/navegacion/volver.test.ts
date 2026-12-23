@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { destinoSeguro, leerVolver } from './volver';
+import { destinoSeguro, leerVolver, volverAlArmador } from './volver';
 
 describe('destino al volver de elegir sede', () => {
   it('acepta solo rutas propias conocidas', () => {
@@ -23,6 +23,7 @@ describe('destino al volver de elegir sede', () => {
       '/pagar/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10?id=01-1531231271-19365',
       '/politicas',
       '/actividad',
+      '/mi-plan',
       '/tarifas',
       '/tarifas/precios',
       '/tarifas/temporadas/nueva',
@@ -62,5 +63,42 @@ describe('destino al volver de elegir sede', () => {
     }
     expect(leerVolver({ volver: '//evil.co' })).toEqual({});
     expect(leerVolver({ volver: '/equipo' })).toEqual({ volver: '/equipo' });
+  });
+});
+
+describe('volver al armador con el plan escrito', () => {
+  const CON = '3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10';
+
+  it('lleva el plan elegido y lo escrito', () => {
+    expect(volverAlArmador({ con: CON, plan: '20:lavanderia.motor-reservas,8' })).toBe(
+      `/arma-tu-plan?con=${CON}&plan=20:lavanderia.motor-reservas,8`,
+    );
+    expect(volverAlArmador({ plan: '20' })).toBe('/arma-tu-plan?plan=20');
+    // Doscientas sedes caben.
+    const doscientas = Array.from({ length: 200 }, () => '5000').join(',');
+    expect(volverAlArmador({ plan: doscientas })).toContain(doscientas);
+  });
+
+  it('lo que no sirve se queda; el armador, no', () => {
+    expect(volverAlArmador({ con: CON, plan: 'x'.repeat(50) })).toBe(`/arma-tu-plan?con=${CON}`);
+    expect(volverAlArmador({ con: CON, plan: Array(199).fill('20:lavanderia').join(',') })).toBe(
+      `/arma-tu-plan?con=${CON}`,
+    );
+    expect(volverAlArmador({ con: '//evil.co' })).toBe('/arma-tu-plan');
+    expect(volverAlArmador({})).toBe('/arma-tu-plan');
+  });
+
+  it('solo acepta su propia dirección', () => {
+    for (const malo of [
+      '/arma-tu-plan?con=//evil.co',
+      '/arma-tu-plan?x=1',
+      '/arma-tu-plan//evil.co',
+      '/arma-tu-plan#x',
+      '/arma-tu-plan?plan=20&con=https://evil.co',
+      '/arma-tu-plan?plan=20\n',
+      `/arma-tu-plan?plan=${'20,'.repeat(700)}20`,
+    ]) {
+      expect(destinoSeguro(malo)).toBe('/');
+    }
   });
 });

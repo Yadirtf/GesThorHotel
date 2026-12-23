@@ -10,6 +10,7 @@ import { PaginaEntrar, useSesion } from '@/funcionalidades/sesion';
 
 import { Acceso } from '../componentes/acceso';
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
+import { PlanGuardado } from '../navegacion/plan-guardado';
 import { destinoSeguro, leerVolver } from '../navegacion/volver';
 
 declare module '@tanstack/react-router' {
@@ -25,7 +26,8 @@ const IDENTIFICADOR = /^(?:[^\s@<>]+@[^\s@<>]+|[a-z][a-z0-9]{0,19}\.[a-z0-9]{2,2
 function RutaEntrar() {
   const { sesion } = useSesion();
   const navegar = useNavigate();
-  const destino = destinoSeguro(Route.useSearch().volver);
+  const busqueda = Route.useSearch();
+  const destino = destinoSeguro(busqueda.volver);
   const identificador = useRouterState({ select: (s) => s.location.state.identificador });
   if (sesion.estado === 'activa') return <Navigate to="/" href={destino} replace />;
   const valido =
@@ -34,13 +36,14 @@ function RutaEntrar() {
     IDENTIFICADOR.test(identificador);
   return (
     <Acceso>
+      <PlanGuardado volver={busqueda.volver} />
       <PaginaEntrar
         identificadorInicial={valido ? identificador : ''}
         alEntrar={() => void navegar({ href: destino, replace: true })}
         pie={
           <p className="text-center text-texto-suave">
             ¿Tu hotel aún no usa GesThorHotel?{' '}
-            <Link to="/registro" className={clasesEnlaceTexto}>
+            <Link to="/registro" search={busqueda} className={clasesEnlaceTexto}>
               Regístralo gratis
             </Link>
           </p>

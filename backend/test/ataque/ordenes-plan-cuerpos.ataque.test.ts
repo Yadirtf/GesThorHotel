@@ -5,7 +5,6 @@ import { quitarOperadores } from './apoyo-oferta';
 import {
   confirmar,
   crear,
-  degradar,
   duenaNueva,
   FUGA_COBROS,
   fotoOrden,
@@ -36,15 +35,14 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await quitarOperadores();
-  await degradar();
 });
 
 describe('ids y cuerpos', () => {
   it('ids de orden raros en la ruta o en el cuerpo, JSON roto y cuerpos enormes', async () => {
     for (const cuerpo of [
-      pedido(venta, { ordenId: `${randomUUID()}'--` }),
-      pedido(venta, { ordenId: [randomUUID()] }),
-      [pedido(venta)],
+      pedido(ana, venta, { ordenId: `${randomUUID()}'--` }),
+      pedido(ana, venta, { ordenId: [randomUUID()] }),
+      [pedido(ana, venta)],
       null,
     ])
       rechaza(await crear(ana, cuerpo), 400, JSON.stringify(cuerpo));

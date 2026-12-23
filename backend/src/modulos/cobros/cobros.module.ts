@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { catalogoVigenteEn } from '@gesthor/catalogo';
 import { fechaEn } from '@gesthor/dominio';
-import { Module } from '@nestjs/common';
+import { Inject, Module, type OnModuleInit } from '@nestjs/common';
 import { RELOJ, type Reloj } from '../../compartido/aplicacion/puertos/reloj';
 import {
   REPORTADOR_ERRORES,
@@ -19,7 +19,10 @@ import {
   EJECUTOR_IDENTIDAD,
   type EjecutorIdentidad,
 } from '../../compartido/infraestructura/base-datos/ejecutor-identidad';
+import { RegistroManejadores } from '../../compartido/infraestructura/eventos/registro-manejadores';
 import { ConsultarOferta, OfertaModule } from '../oferta';
+import { SuscripcionesModule } from '../suscripciones';
+import { ActivarPlan } from './aplicacion/activar-plan';
 import { AbrirPago } from './aplicacion/abrir-pago';
 import { AplicarTransaccion } from './aplicacion/aplicar-transaccion';
 import { AtenderAviso } from './aplicacion/atender-aviso';
@@ -34,20 +37,27 @@ import { PASARELA, type Pasarela } from './aplicacion/puertos/pasarela';
 import { VENTA, type Venta } from './aplicacion/puertos/venta';
 import { crearPasarela } from './infraestructura/crear-pasarela';
 import { PREFIJO_REFERENCIA } from './dominio/pago';
+import { manejadorActivacion } from './infraestructura/manejador-activacion';
 import { PagosPorReferenciaPg } from './infraestructura/pagos-por-referencia-pg';
 import { RepositorioOrdenesPg } from './infraestructura/repositorio-ordenes-pg';
 import { VentaDeOferta } from './infraestructura/venta-de-oferta';
 import { AvisosWompiController } from './presentacion/avisos-wompi.controller';
+import { MiPlanController } from './presentacion/mi-plan.controller';
+import { PROVEEDORES_PLAN } from './infraestructura/proveedores-plan';
 import { OrdenesPlanController } from './presentacion/ordenes-plan.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 const nuevaReferencia = (): string => `${PREFIJO_REFERENCIA}${randomBytes(16).toString('hex')}`;
 
-/** Composición de los cobros del plan (#75, #76, ADR-0021). Importa la oferta para saber qué se vende hoy. */
+/**
+ * Composición de los cobros del plan (#75, #76, #82, ADR-0021). Importa la oferta, para saber qué se vende hoy, y las suscripciones, para encender
+ * lo pagado.
+ */
 @Module({
-  imports: [OfertaModule],
-  controllers: [OrdenesPlanController, AvisosWompiController],
+  imports: [OfertaModule, SuscripcionesModule],
+  controllers: [OrdenesPlanController, MiPlanController, AvisosWompiController],
   providers: [
+    ...PROVEEDORES_PLAN,
     {
       provide: PASARELA,
       inject: [CONFIGURACION, REPORTADOR_ERRORES],
@@ -120,4 +130,13 @@ const nuevaReferencia = (): string => `${PREFIJO_REFERENCIA}${randomBytes(16).to
     },
   ],
 })
-export class CobrosModule {}
+export class CobrosModule implements OnModuleInit {
+  constructor(
+    @Inject(RegistroManejadores) private readonly manejadores: RegistroManejadores,
+    @Inject(ActivarPlan) private readonly activar: ActivarPlan,
+  ) {}
+
+  onModuleInit(): void {
+    this.manejadores.registrar(manejadorActivacion(this.activar));
+  }
+}

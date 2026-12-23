@@ -1,11 +1,11 @@
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { avisar } from './apoyo-avisos-wompi';
 import { consultar, registroDesde } from './apoyo-habitaciones';
+import { duenaDeHotelNuevo, hotelDe, sociaDe } from './apoyo-hotel-nuevo';
 import { quitarOperadores } from './apoyo-oferta';
 import {
   abrir,
   confirmar,
-  degradar,
   duenaNueva,
   FUGA_COBROS,
   fotoOrden,
@@ -20,7 +20,7 @@ import {
 import { usarIpsDesde } from './cliente';
 
 /** Avisos de Wompi sin sesión (#76, ADR-0021): solo cambia la orden lo que Wompi confirme al preguntarle. */
-const { hotelA, secretoBorde } = inject('entorno');
+const { secretoBorde } = inject('entorno');
 const PAGADA = ['cobros.orden-pagada'];
 let venta: Venta;
 let t: string;
@@ -32,20 +32,22 @@ beforeAll(async () => {
   marca = registroDesde().length;
   await quitarOperadores();
   venta = await publicarVenta();
+});
+beforeEach(async () => {
   t = await duenaNueva();
 });
 afterAll(async () => {
   await quitarOperadores();
-  await degradar();
 });
 
 describe('el aviso', () => {
   it('paga la orden sin sesión, aunque quien pagó ya no sea dueña, y queda a su nombre', async () => {
-    const otra = await duenaNueva();
+    const { token: otra, cuentaId } = await duenaDeHotelNuevo();
+    t = await sociaDe(otra);
     const { ordenId, referencia } = await ordenConPago(otra, venta);
-    await degradar();
+    await consultar('UPDATE miembros SET es_dueno = false WHERE cuenta_id = $1', [cuentaId]);
+    rechaza(await ver(otra, ordenId), 403, 'ya no es dueña');
     const r = await avisar(transaccion('APPROVED', referencia));
-    t = await duenaNueva();
     expect([r.estado, r.json]).toEqual([200, { resultado: 'atendido' }]);
     expect(r.cabeceras['cache-control']).toBe('no-store');
     expect(await estadoDe(ordenId)).toBe('pagada');
@@ -55,7 +57,7 @@ describe('el aviso', () => {
          JOIN plataforma.referencias_pago r ON r.referencia = $2 WHERE o.carga->>'ordenId' = $1`,
       [ordenId, referencia],
     );
-    expect(hecho).toEqual({ empresa_id: hotelA.empresaId, suyo: 'true' });
+    expect(hecho).toEqual({ empresa_id: hotelDe(t).empresaId, suyo: 'true' });
   });
 
   it('diez a la vez junto con la confirmación de la dueña: se paga una vez y sin errores', async () => {

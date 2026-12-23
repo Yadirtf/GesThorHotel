@@ -1,6 +1,8 @@
 import type { Dinero } from '@gesthor/dominio';
 
 export interface SedeContratada {
+  /** null en las órdenes viejas, que no decían de qué sede eran. */
+  readonly sedeId: string | null;
   readonly habitaciones: number;
   /** Lo que se sumó al plan. */
   readonly modulos: readonly string[];
@@ -15,6 +17,12 @@ export interface Orden {
   readonly iva: Dinero;
   readonly total: Dinero;
   readonly estado: 'pendiente' | 'pagada' | 'anulada';
+  /** Con las llaves de prueba no se mueve dinero ni se activa nada. */
+  readonly modo: 'prueba' | 'real' | null;
+  /** Los días que cubre. null: no activó ningún plan. */
+  readonly vigencia: { readonly desde: string; readonly ultimoDia: string } | null;
+  /** Lo que dijo Wompi al rechazar el pago. */
+  readonly motivoRechazo: string | null;
   readonly pago: {
     readonly referencia: string;
     readonly estado: 'creado' | 'pendiente' | 'rechazado' | 'aprobado' | 'anulado';
@@ -27,17 +35,29 @@ export type ErrorPago =
   | 'cerrado'
   | 'precio-cambio'
   | 'en-proceso'
+  | 'sedes-distintas'
+  | 'plan-vigente'
   | 'ya-cerrada'
   | 'no-existe'
   | 'demasiados'
   | 'inesperado';
 
 /** Lo que se muestra: sale siempre de la orden, nunca de lo que diga la dirección. */
-export type Situacion = 'por-pagar' | 'rechazado' | 'confirmando' | 'pagada' | 'devuelta';
+export type Situacion =
+  | 'por-pagar'
+  | 'rechazado'
+  | 'confirmando'
+  | 'activa'
+  /** Se pagó, pero no activó nada: fue una prueba o el hotel ya tenía un plan. */
+  | 'pagada'
+  | 'devuelta';
 
 /** `transaccion`: la que trajo la pasarela al volver. Mientras el servidor no la resuelva, se sigue esperando. */
-export function situacionDe({ estado, pago }: Orden, transaccion: string | undefined): Situacion {
-  if (estado === 'pagada') return 'pagada';
+export function situacionDe(
+  { estado, pago, vigencia }: Orden,
+  transaccion: string | undefined,
+): Situacion {
+  if (estado === 'pagada') return vigencia ? 'activa' : 'pagada';
   if (estado === 'anulada') return 'devuelta';
   if (pago?.estado === 'rechazado') return 'rechazado';
   const esperando = pago?.estado === 'pendiente' || (pago !== null && transaccion !== undefined);

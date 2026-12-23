@@ -7,7 +7,7 @@ import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import { OpcionesDetalladas } from '@/compartido/ui/opciones-detalladas';
 
 import { seElige, sumables } from '../dominio/eleccion';
-import { FACTURA, nombresDeModulos } from './textos-armador';
+import { FACTURA, nombreDe, nombresDeModulos } from './textos-armador';
 import type { PlanVivo } from './use-plan';
 
 /** Los planes para comparar y lo que se le puede sumar al elegido. */
@@ -126,7 +126,7 @@ function EnQueSedes({
           return (
             <Casilla
               key={clave}
-              etiqueta={`Sede ${i + 1}`}
+              etiqueta={nombreDe(i + 1, vivo.nombres)}
               checked={puesto}
               onChange={() => {
                 vivo.cambiarModulo({ codigo, puesto: !puesto, clave });

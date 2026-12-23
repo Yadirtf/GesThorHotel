@@ -1,10 +1,11 @@
 import { CATALOGO_VIGENTE, leerOferta } from '@gesthor/catalogo';
+import { fechaEn } from '@gesthor/dominio';
 import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
 import type { RepositorioOrdenes } from '../../../src/modulos/cobros/aplicacion/puertos/ordenes';
 import type { Pasarela } from '../../../src/modulos/cobros/aplicacion/puertos/pasarela';
 import type { Venta } from '../../../src/modulos/cobros/aplicacion/puertos/venta';
 import type { Orden, Pago } from '../../../src/modulos/cobros/dominio/orden';
-import type { Transaccion } from '../../../src/modulos/cobros/dominio/pago';
+import type { ModoPago, Transaccion } from '../../../src/modulos/cobros/dominio/pago';
 import { ESENCIAL } from '../oferta-en-memoria';
 
 /** Órdenes en memoria, una lista por empresa. */
@@ -20,6 +21,8 @@ export function ordenesEnMemoria() {
         planNombre: ESENCIAL.nombre,
         total: nueva.subtotal.sumar(nueva.iva),
         estado: 'pendiente',
+        modulosDelPlan: ESENCIAL.modulos,
+        vigencia: null,
         pagos: [],
       };
       ordenes.set(cual, orden);
@@ -39,6 +42,19 @@ export function ordenesEnMemoria() {
       const pagos = (): readonly Pago[] => ordenes.get(cual)?.pagos ?? [];
       return trabajo({
         orden,
+        otras: (modo, ahora) => {
+          const otras = [...ordenes].filter(([k]) => k.startsWith(`${empresaId}/`) && k !== cual);
+          const viva = (p: Pago) =>
+            p.modo === modo &&
+            (p.estado === 'pendiente' || (p.estado === 'creado' && p.venceEn > ahora));
+          const hoy = fechaEn(ahora, 'America/Bogota');
+          return Promise.resolve({
+            conPlan:
+              modo === 'real' &&
+              otras.some(([, o]) => o.estado === 'pagada' && (o.vigencia?.hasta ?? '') > hoy),
+            conPagoVivo: otras.some(([, o]) => o.estado === 'pendiente' && o.pagos.some(viva)),
+          });
+        },
         abrirPago: ({ referencia, modo, venceEn }) =>
           poner({
             pagos: [
@@ -52,7 +68,7 @@ export function ordenesEnMemoria() {
               p.referencia === referencia ? { ...p, estado, transaccionId: id } : p,
             ),
           }),
-        cambiarEstado: (estado) => poner({ estado }),
+        cambiarEstado: (estado, vigencia) => poner({ estado, vigencia }),
         registrar: (evento) => {
           eventos.push(evento);
           return Promise.resolve();
@@ -75,11 +91,11 @@ export function ventaDe(estado: { numero: number | null }): Venta {
 }
 
 /** La pasarela responde lo que la prueba haya puesto. */
-export function pasarelaFalsa() {
+export function pasarelaFalsa(modo: ModoPago = 'prueba') {
   const transacciones = new Map<string, Transaccion>();
   const estado = { caida: false, consultas: 0 };
   const pasarela: Pasarela = {
-    modo: 'prueba',
+    modo,
     consultar: (id) => {
       estado.consultas += 1;
       return estado.caida

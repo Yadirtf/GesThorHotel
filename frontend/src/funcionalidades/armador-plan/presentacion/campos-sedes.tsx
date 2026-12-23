@@ -1,24 +1,31 @@
-import { MAXIMO_HABITACIONES, MAXIMO_SEDES } from '@gesthor/catalogo';
-import { useEffect, useRef, useState } from 'react';
+import { MAXIMO_SEDES } from '@gesthor/catalogo';
+import { type ReactNode, type RefObject, useRef, useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
-import { Campo } from '@/compartido/ui/campo';
 import { Icono } from '@/compartido/ui/iconos';
 
-import { cabeOtraSede, leerHabitaciones, type SedeEscrita } from '../dominio/plan-escrito';
-import { textoHabitaciones } from './textos-armador';
+import { cabeOtraSede, type PlanEscrito } from '../dominio/plan-escrito';
+import type { SedeHotel } from '../dominio/sedes-del-plan';
+import { CampoSede } from './campo-sede';
+import { nombreDe, textoHabitaciones } from './textos-armador';
 import type { PlanVivo } from './use-plan';
 
-const ERROR = `Escribe un número entre 1 y ${new Intl.NumberFormat('es-CO', { useGrouping: 'always' }).format(MAXIMO_HABITACIONES)}.`;
-
-/** Cuántas habitaciones tiene cada sede. */
-export function CamposSedes({ vivo }: { readonly vivo: PlanVivo }) {
+/** Cuántas habitaciones tiene cada sede y, si se va a pagar, cuál es cada una. */
+export function CamposSedes({
+  vivo,
+  enlaceSedes,
+}: {
+  readonly vivo: PlanVivo;
+  readonly enlaceSedes: ReactNode;
+}) {
   const { plan, quitada } = vivo;
+  const opciones = useOpciones(vivo);
+  const [cambio, setCambio] = useState('');
   const refAgregar = useRef<HTMLButtonElement>(null);
   /** La que acaba de aparecer: toma el foco. */
   const [nueva, setNueva] = useState<number | null>(null);
-  const varias = plan.length > 1;
   // El botón desaparece al usarlo: el foco pasa a la sede que vuelve.
+  const sobran = !vivo.hotel || plan.length > vivo.hotel.length;
   const deshacer = () => {
     setNueva(quitada?.clave ?? null);
     vivo.deshacer();
@@ -29,13 +36,18 @@ export function CamposSedes({ vivo }: { readonly vivo: PlanVivo }) {
         <CampoSede
           key={sede.clave}
           sede={sede}
-          etiqueta={varias ? `Habitaciones de la sede ${i + 1}` : 'Habitaciones'}
+          etiqueta={etiquetaDe(i, vivo, opciones !== null)}
           enfocar={sede.clave === nueva}
+          opciones={opciones}
+          alElegirSede={(sedeId) => {
+            const nuevo = vivo.elegirSede(sede.clave, sedeId);
+            setCambio(opciones ? textoCambio(plan, nuevo, opciones) : '');
+          }}
           alEscribir={(texto) => {
             vivo.escribir(sede.clave, texto);
           }}
           alQuitar={
-            varias
+            plan.length > 1 && sobran
               ? () => {
                   vivo.quitarSede(sede.clave);
                   refAgregar.current?.focus();
@@ -45,25 +57,47 @@ export function CamposSedes({ vivo }: { readonly vivo: PlanVivo }) {
           numero={i + 1}
         />
       ))}
+      <p role="status" className="sr-only">
+        {cambio}
+      </p>
       <SedeQuitada quitada={quitada} alDeshacer={deshacer} />
-      {cabeOtraSede(plan) ? (
-        <Boton
-          ref={refAgregar}
-          variante="secundario"
-          className="max-w-full py-2 whitespace-normal"
-          onClick={() => {
-            vivo.agregarSede();
-            setNueva(Math.max(...plan.map((s) => s.clave)) + 1);
-          }}
-        >
-          <Icono nombre="mas" />
-          Agregar otra sede
-        </Boton>
-      ) : (
-        <p className="text-texto-suave">Para más de {MAXIMO_SEDES} sedes, escríbenos.</p>
-      )}
+      <AgregarSede
+        vivo={vivo}
+        enlaceSedes={enlaceSedes}
+        refBoton={refAgregar}
+        alAgregar={() => {
+          vivo.agregarSede();
+          setNueva(Math.max(...plan.map((s) => s.clave)) + 1);
+        }}
+      />
     </>
   );
+}
+
+/**
+ * Entre qué sedes elegir, o null si no hace falta: con una fila por sede desde el principio ya se sabe cuál es cada una.
+ * Si se llegó a preguntar, se deja para poder corregir.
+ */
+function useOpciones({ plan, hotel }: PlanVivo): readonly SedeHotel[] | null {
+  const [preguntadas, setPreguntadas] = useState(false);
+  const falta = hotel !== null && hotel.length > 1 && plan.some((s) => s.sedeId === null);
+  if (falta && !preguntadas) setPreguntadas(true);
+  return falta || preguntadas ? hotel : null;
+}
+
+function etiquetaDe(i: number, { plan, nombres }: PlanVivo, seElige: boolean): string {
+  if (nombres && !seElige) return `Habitaciones de ${nombreDe(i + 1, nombres)}`;
+  return plan.length > 1 ? `Habitaciones de la sede ${i + 1}` : 'Habitaciones';
+}
+
+/** Al intercambiar dos sedes cambia también una fila que no se tocó: se le cuenta a quien no la ve. */
+function textoCambio(antes: PlanEscrito, ahora: PlanEscrito, hotel: readonly SedeHotel[]): string {
+  const partes = ahora.flatMap(({ sedeId }, i) => {
+    if (antes[i]?.sedeId === sedeId) return [];
+    const nombre = hotel.find((h) => h.sedeId === sedeId)?.nombre;
+    return [nombre ? `La sede ${i + 1} ahora es ${nombre}.` : `Falta elegir la sede ${i + 1}.`];
+  });
+  return partes.join(' ');
 }
 
 function SedeQuitada({
@@ -89,45 +123,37 @@ function SedeQuitada({
   );
 }
 
-function CampoSede({
-  sede,
-  numero,
-  etiqueta,
-  enfocar,
-  alEscribir,
-  alQuitar,
+/** Quien va a pagar no puede sumar más sedes de las que tiene: primero se crean. */
+function AgregarSede({
+  vivo: { plan, hotel },
+  enlaceSedes,
+  refBoton,
+  alAgregar,
 }: {
-  readonly sede: SedeEscrita;
-  readonly numero: number;
-  readonly etiqueta: string;
-  readonly enfocar: boolean;
-  readonly alEscribir: (texto: string) => void;
-  readonly alQuitar: (() => void) | null;
+  readonly vivo: PlanVivo;
+  readonly enlaceSedes: ReactNode;
+  readonly refBoton: RefObject<HTMLButtonElement | null>;
+  readonly alAgregar: () => void;
 }) {
-  const zona = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (enfocar) zona.current?.querySelector('input')?.focus();
-  }, [enfocar]);
-  const mala = sede.habitaciones !== '' && leerHabitaciones(sede.habitaciones) === null;
+  if (hotel && plan.length >= hotel.length) {
+    return (
+      <p className="text-detalle text-texto-suave">
+        Se paga por todas tus sedes activas. Para sumar otra, créala primero en {enlaceSedes}.
+      </p>
+    );
+  }
+  if (!cabeOtraSede(plan)) {
+    return <p className="text-texto-suave">Para más de {MAXIMO_SEDES} sedes, escríbenos.</p>;
+  }
   return (
-    <div ref={zona}>
-      <Campo
-        etiqueta={etiqueta}
-        inputMode="numeric"
-        autoComplete="off"
-        value={sede.habitaciones}
-        error={mala ? ERROR : undefined}
-        onChange={(e) => {
-          alEscribir(e.target.value);
-        }}
-        accesorio={
-          alQuitar ? (
-            <Boton variante="fantasma" className="px-2 underline" onClick={alQuitar}>
-              Quitar sede {numero}
-            </Boton>
-          ) : null
-        }
-      />
-    </div>
+    <Boton
+      ref={refBoton}
+      variante="secundario"
+      className="max-w-full py-2 whitespace-normal"
+      onClick={alAgregar}
+    >
+      <Icono nombre="mas" />
+      Agregar otra sede
+    </Boton>
   );
 }

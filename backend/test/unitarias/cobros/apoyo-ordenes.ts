@@ -5,7 +5,7 @@ import { AtenderAviso } from '../../../src/modulos/cobros/aplicacion/atender-avi
 import { ConfirmarPago } from '../../../src/modulos/cobros/aplicacion/confirmar-pago';
 import { CrearOrden } from '../../../src/modulos/cobros/aplicacion/crear-orden';
 import type { PagosPorReferencia } from '../../../src/modulos/cobros/aplicacion/puertos/pagos-por-referencia';
-import type { Transaccion } from '../../../src/modulos/cobros/dominio/pago';
+import type { ModoPago, Transaccion } from '../../../src/modulos/cobros/dominio/pago';
 import { contexto, IDS } from '../../integracion/rls/conexion-como-app';
 import { ESENCIAL } from '../oferta-en-memoria';
 import { ordenesEnMemoria, pasarelaFalsa, ventaDe } from './ordenes-en-memoria';
@@ -17,14 +17,14 @@ export const pedido = {
   ordenId,
   oferta: 1,
   planId: ESENCIAL.planId,
-  sedes: [{ habitaciones: 20, modulos: [] }],
+  sedes: [{ sedeId: IDS.sedeA1, habitaciones: 20, modulos: [] }],
 };
 /** 20 × $6.000 y 19 % de IVA. */
 export const TOTAL = Dinero.dePesos(142_800n);
 
-export function armar() {
+export function armar(modo: ModoPago = 'prueba') {
   const memoria = ordenesEnMemoria();
-  const falsa = pasarelaFalsa();
+  const falsa = pasarelaFalsa(modo);
   const vende = { numero: 1 as number | null };
   const reloj = { hora: new Date('2026-12-23T15:00:00Z') };
   const alertas: string[] = [];
@@ -63,7 +63,13 @@ export function armar() {
     orden: () => memoria.ordenes.get(`${IDS.empresaA}/${ordenId}`),
     /** Lo que Wompi dirá de esa transacción. */
     responde: (cambios: Partial<Transaccion> = {}) => {
-      const base = { id: 'tx-1', referencia: 'gta-1', estado: 'aprobado', monto: TOTAL } as const;
+      const base = {
+        id: 'tx-1',
+        referencia: 'gta-1',
+        estado: 'aprobado',
+        monto: TOTAL,
+        motivoRechazo: null,
+      } as const;
       const transaccion: Transaccion = { ...base, ...cambios };
       falsa.transacciones.set(transaccion.id, transaccion);
     },

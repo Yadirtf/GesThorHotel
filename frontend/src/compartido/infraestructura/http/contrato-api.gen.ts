@@ -1188,6 +1188,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mi-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MiPlanController_ver_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consola/hoteles/consultas": {
         parameters: {
             query?: never;
@@ -1926,6 +1942,8 @@ export interface components {
             planId: string;
             planNombre: string;
             sedes: {
+                /** Format: uuid */
+                sedeId: string | null;
                 habitaciones: number;
                 modulos: string[];
             }[];
@@ -1946,6 +1964,20 @@ export interface components {
             total: string;
             /** @enum {string} */
             estado: "pendiente" | "pagada" | "anulada";
+            /**
+             * @description El del pago o, si aún no hay, con el que se pagaría. null: el pago está cerrado
+             * @enum {string|null}
+             */
+            modo: "prueba" | "real" | null;
+            /** @description Los días que cubre. null si no activó ningún plan */
+            vigencia: {
+                /** Format: date */
+                desde: string;
+                /** Format: date */
+                ultimoDia: string;
+            } | null;
+            /** @description Lo que dijo la pasarela al rechazar el pago. Solo llega al confirmar */
+            motivoRechazo: string | null;
             /** @description El aprobado, el que está en proceso o el último. null si nunca se empezó a pagar */
             pago: {
                 referencia: string;
@@ -1963,6 +1995,41 @@ export interface components {
             enlace: string;
             /** Format: date-time */
             venceEn: string;
+        };
+        MiPlan: {
+            /** @description El último que se pagó. null si nunca hubo uno */
+            plan: {
+                nombre: string;
+                /** @enum {string} */
+                estado: "vigente" | "vencido";
+                /** Format: date */
+                desde: string;
+                /** Format: date */
+                ultimoDia: string;
+                /**
+                 * @description Pesos, en texto exacto
+                 * @example 117810.00
+                 */
+                total: string;
+                sedes: {
+                    /** Format: uuid */
+                    sedeId: string | null;
+                    habitaciones: number;
+                    /** @description Los del plan y los que se sumaron */
+                    modulos: string[];
+                }[];
+            } | null;
+            ordenEnProceso: {
+                /** Format: uuid */
+                ordenId: string;
+            } | null;
+            /** @description El último pago del mes, si no dejó ningún plan */
+            ultimoPago: {
+                /** Format: uuid */
+                ordenId: string;
+                /** @enum {string} */
+                resultado: "rechazado" | "devuelto" | "sin-usar";
+            } | null;
         };
     };
     responses: never;
@@ -8735,6 +8802,11 @@ export interface operations {
                     /** Format: uuid */
                     planId: string;
                     sedes: {
+                        /**
+                         * Format: uuid
+                         * @description Una fila por cada sede activa del hotel
+                         */
+                        sedeId: string;
                         habitaciones: number;
                         /** @description Lo que se suma al plan, sin lo que ya trae */
                         modulos: string[];
@@ -8779,7 +8851,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Cambiaron los precios, el pago está cerrado o el id es de otra orden */
+            /** @description Cambiaron los precios o las sedes, el pago está cerrado o el id es de otra orden */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8937,7 +9009,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Ya se pagó, hay un pago en proceso o cambiaron los precios */
+            /** @description Ya se pagó, hay otro plan activo o en proceso, o cambiaron los precios o las sedes */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9033,6 +9105,74 @@ export interface operations {
                 };
             };
             /** @description Esa transacción es de otra orden */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    MiPlanController_ver_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El plan de la empresa y la orden que se está pagando, si hay */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiPlan"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
             409: {
                 headers: {
                     [name: string]: unknown;

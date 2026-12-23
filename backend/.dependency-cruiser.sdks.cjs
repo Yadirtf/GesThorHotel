@@ -60,12 +60,12 @@ module.exports = [
   {
     name: 'derechos-sin-otros-caminos',
     comment:
-      'Solo un pago aprobado o la consola encienden módulos (ADR-0011): el caso de uso y el puerto que escriben derechos no los importa ninguna ruta ni otro módulo. Las pruebas y regalos de la consola pasan por dar-cortesia (#74); #82 y #112 amplían esta lista al traer su camino.',
+      'Solo un pago aprobado o la consola encienden módulos (ADR-0011): el caso de uso y el puerto que escriben derechos no los importa ninguna ruta ni otro módulo. Las pruebas y regalos de la consola pasan por dar-cortesia (#74) y lo pagado por derechos-de-pago (#82); #112 amplía esta lista al traer su camino.',
     severity: 'error',
     from: {
       pathNot: [
         '^src/modulos/suscripciones/suscripciones\\.module\\.ts$',
-        '^src/modulos/suscripciones/aplicacion/(cambiar-derechos|dar-cortesia)\\.ts$',
+        '^src/modulos/suscripciones/aplicacion/(cambiar-derechos|dar-cortesia|derechos-de-pago)\\.ts$',
         '^src/modulos/suscripciones/infraestructura/repositorio-derechos-pg\\.ts$',
       ],
     },

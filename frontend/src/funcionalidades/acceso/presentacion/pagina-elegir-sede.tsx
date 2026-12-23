@@ -33,7 +33,7 @@ export function PaginaElegirSede({ acceso, actual, alElegir }: PropiedadesPagina
         titulo="¿En qué sede trabajas hoy?"
         descripcion="Lo que hagas quedará en esa sede. Puedes cambiarla cuando quieras desde la barra de arriba."
       />
-      <ul className="grid gap-3 sm:grid-cols-2" aria-label="Tus sedes">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Tus sedes">
         {acceso.sedes.map((sede) => {
           const elegida = sede.sedeId === actual;
           return (
@@ -50,7 +50,7 @@ export function PaginaElegirSede({ acceso, actual, alElegir }: PropiedadesPagina
                   <Icono nombre="sede" className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-titulo text-subtitulo font-semibold">
+                  <span className="block break-words font-titulo text-subtitulo font-semibold">
                     {sede.nombre}
                   </span>
                   <span className="block text-texto-suave">

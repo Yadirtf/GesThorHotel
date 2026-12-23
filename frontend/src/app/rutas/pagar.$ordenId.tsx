@@ -8,7 +8,7 @@ import {
   clasesEnlaceSecundario,
   clasesEnlaceTexto,
 } from '../componentes/enlace-boton';
-import { ENLACE_WHATSAPP } from '../hoteles/contacto';
+import { EnlaceMiPlan, EnlaceWhatsappPago } from '../navegacion/enlaces-pago';
 import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
 
 const TRANSACCION = /^[\w-]{1,64}$/;
@@ -22,11 +22,12 @@ function RutaPagar() {
       volverAlEntrar
       ancho="angosta"
     >
-      {() => (
+      {({ acceso }) => (
         <PaginaPago
           key={ordenId}
           ordenId={ordenId}
           transaccion={id}
+          hotel={acceso.sedes}
           enlaceArmador={(orden, principal) => (
             <Link
               to="/arma-tu-plan"
@@ -46,16 +47,19 @@ function RutaPagar() {
               Volver a pagar
             </Link>
           }
-          enlaceWhatsapp={
-            <a href={ENLACE_WHATSAPP} rel="noopener noreferrer" className={clasesEnlaceSecundario}>
-              Escríbenos por WhatsApp
-            </a>
-          }
-          enlaceInicio={
-            <Link to="/" className={clasesEnlaceSecundario}>
+          enlaceWhatsapp={<EnlaceWhatsappPago />}
+          enlaceInicio={(principal) => (
+            <Link to="/" className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}>
               Ir a Inicio
             </Link>
-          }
+          )}
+          enlaceMiPlan={(principal) => <EnlaceMiPlan principal={principal} />}
+          enlaceArmarOtraVez={(orden) => (
+            <Link to="/arma-tu-plan" search={busquedaDePlan(orden)} className={clasesEnlaceBoton}>
+              Armar mi plan otra vez
+            </Link>
+          )}
+          enlaceReclamo={(referencia) => <EnlaceWhatsappPago reclamo={referencia} />}
         />
       )}
     </PantallaTrabajo>

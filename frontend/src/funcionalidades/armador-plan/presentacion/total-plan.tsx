@@ -11,7 +11,11 @@ export const ID_RESUMEN = 'tu-plan';
 const PAUSA_MS = 600;
 
 /** En el celular el resumen queda abajo: el total acompaña las preguntas hasta llegar a él. */
-export function BarraTotal({ vivo: { plan, cotizacion, faltan } }: { readonly vivo: PlanVivo }) {
+export function BarraTotal({
+  vivo: { plan, cotizacion, faltan, nombres },
+}: {
+  readonly vivo: PlanVivo;
+}) {
   return (
     <BarraAcciones
       fija
@@ -25,7 +29,7 @@ export function BarraTotal({ vivo: { plan, cotizacion, faltan } }: { readonly vi
             {cotizacion.ivaConfirmado ? 'Con IVA' : 'Con IVA por confirmar'}
           </>
         ) : (
-          textoFaltan(faltan, plan.length)
+          textoFaltan(faltan, plan.length, nombres)
         )
       }
     >

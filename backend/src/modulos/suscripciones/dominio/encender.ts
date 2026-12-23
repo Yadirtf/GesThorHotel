@@ -76,7 +76,9 @@ function faltantesDePago(
       pagoRef,
       solicitudId: null,
     };
-    const previo = movimientos.find((m) => m.pagoRef === pagoRef && m.modulo === modulo);
+    const previo = movimientos.find(
+      (m) => m.tipo === 'otorgar' && m.pagoRef === pagoRef && m.modulo === modulo,
+    );
     if (!previo) faltantes.push(nuevo);
     else {
       const [a, b] = [tramoDe(previo), tramoDe(nuevo)];

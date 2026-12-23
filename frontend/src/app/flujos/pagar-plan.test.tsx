@@ -5,6 +5,7 @@ import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CON_SESION, error, type Manejadores, renderizarApp } from './app-falsa';
+import { SEDE_A } from './datos-equipo';
 import { BASE, CON_OFERTA, OFERTA } from './datos-oferta';
 import { COMO_OPERADOR, CONFIRMAR, CREAR, orden, PAGAR, RUTA_ORDEN, VER } from './datos-pago';
 
@@ -31,7 +32,7 @@ describe('del armador al pago', () => {
       ordenId: expect.stringMatching(/^[\da-f-]{36}$/) as string,
       oferta: 1,
       planId: BASE,
-      sedes: [{ habitaciones: 20, modulos: [] }],
+      sedes: [{ sedeId: SEDE_A, habitaciones: 20, modulos: [] }],
     });
     expect(screen.getByText('20 habitaciones, con facturación electrónica')).toBeVisible();
   });

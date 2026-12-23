@@ -1,20 +1,14 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
-import {
-  PaginaArmador,
-  type PedidoPlan,
-  useActualizarOferta,
-} from '@/funcionalidades/armador-plan';
-import { BotonPagarPlan } from '@/funcionalidades/pago-plan';
+import { PaginaArmador } from '@/funcionalidades/armador-plan';
 import { useSesion } from '@/funcionalidades/sesion';
 
-import {
-  clasesEnlaceBoton,
-  clasesEnlaceSecundario,
-  clasesEnlaceTexto,
-} from '../componentes/enlace-boton';
+import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
+import { VolverAInicio } from '../componentes/volver-a-inicio';
+import { SeguirConPlan, useSedesPorPagar } from '../navegacion/seguir-con-plan';
 import { ENLACE_WHATSAPP, enlaceWhatsappCon } from '../hoteles/contacto';
 import { EnlacePlanes } from '../navegacion/pantalla-consola';
+import { volverAlArmador } from '../navegacion/volver';
 
 interface Busqueda {
   /** El plan elegido. */
@@ -26,9 +20,11 @@ interface Busqueda {
 function RutaArmador() {
   const enDireccion = Route.useSearch();
   const navegar = useNavigate();
+  const sedes = useSedesPorPagar();
   return (
     <PaginaArmador
       {...enDireccion}
+      sedes={sedes}
       alCambiar={(nuevo) =>
         void navegar({
           to: '/arma-tu-plan',
@@ -43,7 +39,14 @@ function RutaArmador() {
           Ver lo que viene
         </a>
       }
-      enlaceSeguir={(pedido) => <Seguir pedido={pedido} />}
+      enlaceSedes={
+        <Link to="/sedes" className="font-semibold text-primario underline">
+          Sedes
+        </Link>
+      }
+      enlaceSeguir={(pedido, falta) => (
+        <SeguirConPlan pedido={pedido} falta={falta} volver={volverAlArmador(enDireccion)} />
+      )}
       enlaceWhatsapp={(resumen) => (
         <a
           href={resumen === null ? ENLACE_WHATSAPP : enlaceWhatsappCon(resumen)}
@@ -61,42 +64,12 @@ function Volver() {
   const { sesion } = useSesion();
   // Quien administra los planes llega desde la consola, a ver cómo quedaron.
   if (sesion.estado === 'activa' && sesion.perfil.operador) return <EnlacePlanes />;
+  if (sesion.estado === 'activa') return <VolverAInicio />;
   // La página de presentación es otro documento, sin la app: se llega con un enlace normal.
   return (
     <a href="/hoteles" className={clasesEnlaceTexto}>
       Volver a GesThorHotel
     </a>
-  );
-}
-
-function Seguir({ pedido }: { readonly pedido: PedidoPlan | null }) {
-  const { sesion } = useSesion();
-  const navegar = useNavigate();
-  const actualizarPrecios = useActualizarOferta();
-  if (sesion.estado === 'activa') {
-    return (
-      <>
-        <Link to="/" className={clasesEnlaceBoton}>
-          Ir a Inicio
-        </Link>
-        {/* Mientras Wompi esté en modo de prueba, solo lo ve quien administra GesThorHotel (ADR-0021). */}
-        {sesion.perfil.operador ? (
-          <BotonPagarPlan
-            pedido={pedido}
-            alActualizarPrecios={actualizarPrecios}
-            alCrear={(ordenId) => void navegar({ to: '/pagar/$ordenId', params: { ordenId } })}
-          />
-        ) : null}
-      </>
-    );
-  }
-  return (
-    <>
-      <Link to="/registro" className={clasesEnlaceBoton}>
-        Crear mi cuenta gratis
-      </Link>
-      <p className="text-detalle text-texto-suave">Crear la cuenta no contrata este plan.</p>
-    </>
   );
 }
 

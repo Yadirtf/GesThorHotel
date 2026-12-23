@@ -16,16 +16,16 @@ export interface Opciones {
   /** Cuerpo crudo, tal cual (para JSON roto o enorme). */
   readonly crudo?: string;
   readonly cabeceras?: Record<string, string>;
-  /** Último octeto de 127.0.0.x desde donde sale la petición: cada uno es otra IP para los límites. */
+  /** Desde dónde sale la petición, contando desde 127.0.0.0 (300 es 127.0.1.44): cada una es otra IP para los límites. */
   readonly desde?: number;
 }
 
 const COOKIE = '__Host-gesthor_sesion';
 let siguienteIp = 2;
 
-/** Una IP de loopback nueva: así cada prueba tiene su propio cupo del limitador y del freno. */
+/** Una IP de loopback nueva: así cada prueba tiene su propio cupo del limitador y del freno. La 254 es de oferta-publica. */
 export const ipNueva = (): number => {
-  siguienteIp = siguienteIp >= 254 ? 2 : siguienteIp + 1;
+  siguienteIp = siguienteIp === 253 ? 2 : siguienteIp + 1;
   return siguienteIp;
 };
 
@@ -55,7 +55,7 @@ export function pedir(metodo: string, ruta: string, opciones: Opciones = {}): Pr
         port: base.port,
         method: metodo,
         path: ruta,
-        localAddress: `127.0.0.${opciones.desde ?? 2}`,
+        localAddress: `127.0.${(opciones.desde ?? 2) >> 8}.${(opciones.desde ?? 2) & 255}`,
         headers: {
           // Con la longitud: Node no la pone en un DELETE con cuerpo y la conexión se corta a veces.
           ...(cuerpo === undefined

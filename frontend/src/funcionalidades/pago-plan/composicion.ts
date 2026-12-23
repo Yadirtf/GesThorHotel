@@ -5,9 +5,17 @@ import { definirFuncionalidad } from '@/compartido/composicion';
 import { crearServicioPagoHttp } from './infraestructura/servicio-pago-http';
 import { ProveedorPago } from './presentacion/contexto-pago';
 
-/** Sin entrada en el menú: se llega desde el armador de plan. */
+/** A pagar se llega desde el armador de plan; en el menú está lo ya contratado. */
 export const funcionalidad = definirFuncionalidad({
   nombre: 'pago-plan',
   fabrica: ({ clienteHttp }) => crearServicioPagoHttp(clienteHttp, globalThis.window),
   Proveedor: ProveedorPago,
+  menu: {
+    ruta: '/mi-plan',
+    texto: 'Mi plan',
+    icono: 'tarjeta',
+    grupo: 'administracion',
+    orden: 40,
+    permiso: 'suscripcion.ver',
+  },
 });

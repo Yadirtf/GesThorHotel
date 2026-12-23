@@ -135,8 +135,8 @@ A y II.
 
 ### Precisiones de #64
 
-- **Hoy nadie enciende módulos.** #64 trae la bitácora, el cálculo, la guarda y el caso de uso `CambiarDerechos`,
-  pero ninguna ruta: los dos caminos llegan con el pago aprobado (#82) y la consola (#112). dependency-cruiser
+- **Dos caminos encienden módulos:** el pago aprobado (#82, ADR-0021) y las pruebas y regalos de la consola (#74).
+  #64 trajo la bitácora, el cálculo, la guarda y el caso de uso `CambiarDerechos`, sin ninguna ruta. dependency-cruiser
   (`derechos-sin-otros-caminos`) impide que una ruta u otro módulo importe ese caso de uso o el puerto que escribe;
   cada camino nuevo amplía esa lista a la vista de la revisión. `prorrogar`, el segundo operador y la prueba única por
   NIT son de #74; el tope de días por prueba o regalo ya se aplica al otorgar.
@@ -144,7 +144,9 @@ A y II.
   y marzo no regala febrero. `revocar` corta, en su instante, los tramos de **su origen**; apagar un módulo
   registra un corte por cada origen vivo. «Nunca acorta un derecho pagado» vale para otorgar y prorrogar, no para
   revocar. Lo que se revoca antes de empezar cuenta como nunca contratado.
-- **Un pago cubre varios módulos y sedes.** El único es `(empresa_id, pago_ref, sede_id, modulo)`, no
+- **Devolver un pago corta solo ese pago (#82).** El `revocar` lleva el `pago_ref` y corta los tramos que abrió ese pago,
+  sin importar en qué orden llegaron. Lo que cubre otro pago sigue encendido. Precisa el corte «de su origen» de arriba.
+- **Un pago cubre varios módulos y sedes.** El único es `(empresa_id, pago_ref, sede_id, modulo, tipo)`, no
   `(empresa_id, pago_ref)`. Repetir un pago no hace nada, ni siquiera si el módulo se apagó después: un aviso
   tardío no lo reenciende. El mismo pago con otras fechas es un error. Que un pago no sirva a dos empresas lo
   garantiza #76.

@@ -1,12 +1,12 @@
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { registroDesde } from './apoyo-habitaciones';
+import { hotelDe } from './apoyo-hotel-nuevo';
 import { quitarOperadores } from './apoyo-oferta';
 import {
   abrir,
   CENTAVOS,
   confirmar,
   confirmarCon,
-  degradar,
   duenaNueva,
   enlaceDe,
   FUGA_COBROS,
@@ -16,6 +16,7 @@ import {
   ordenConPago,
   pagar,
   pagoDe,
+  pagoDeHace,
   publicarVenta,
   rechaza,
   TOTAL,
@@ -26,28 +27,22 @@ import {
 import { usarIpsDesde } from './cliente';
 
 /** Hacer creer que se pagó (#75): lo que trae el navegador es una pista; manda lo que responde Wompi. */
-const { hotelA } = inject('entorno');
 let venta: Venta;
-let duenas: string[];
-let turno = 0;
 let marca: number;
-const token = (): string => duenas[(turno += 1) % duenas.length]!;
 
 usarIpsDesde(150);
 beforeAll(async () => {
   marca = registroDesde().length;
   await quitarOperadores();
   venta = await publicarVenta();
-  duenas = [await duenaNueva(), await duenaNueva(), await duenaNueva()];
 });
 afterAll(async () => {
   await quitarOperadores();
-  await degradar();
 });
 
 describe('el enlace', () => {
   it('va a la página de Wompi, por el total de la orden, firmado y sin secretos ni datos del hotel', async () => {
-    const t = token();
+    const t = await duenaNueva();
     const ordenId = await orden(t, venta);
     const r = await pagar(t, ordenId);
     expect(r.cabeceras['cache-control']).toBe('no-store');
@@ -63,12 +58,19 @@ describe('el enlace', () => {
     ]);
     expect(datos.get('amount-in-cents')).toBe(CENTAVOS);
     expect(datos.get('signature:integrity')).toMatch(/^[0-9a-f]{64}$/);
-    for (const dato of [ordenId, hotelA.empresaId, hotelA.correo, 'prv_', 'integrity_'])
+    for (const dato of [
+      ordenId,
+      hotelDe(t).empresaId,
+      hotelDe(t).sedeId,
+      '@',
+      'prv_',
+      'integrity_',
+    ])
       expect(r.texto).not.toContain(dato);
   });
 
   it('con otra oferta publicada no se abre un pago nuevo al precio viejo', async () => {
-    const t = token();
+    const t = await duenaNueva();
     const ordenId = await orden(t, venta);
     venta = await publicarVenta();
     rechaza(await pagar(t, ordenId), 409, 'oferta vieja', 'orden.oferta_cambio');
@@ -78,9 +80,10 @@ describe('el enlace', () => {
 
 describe('confirmar sin haber pagado', () => {
   it('otro monto, otra moneda, otra referencia, inexistente, sin decidir o con Wompi caído', async () => {
-    const t = token();
+    const t = await duenaNueva();
+    // La otra orden de la misma empresa, con un enlace ya vencido: uno vivo no dejaría abrir este pago.
+    const otra = await pagoDeHace(hotelDe(t).empresaId, await orden(t, venta), 31);
     const { ordenId, referencia } = await ordenConPago(t, venta);
-    const otra = await ordenConPago(t, venta);
     const antes = await fotoOrden(ordenId);
     for (const id of [
       transaccion('APPROVED', referencia, '14279999'),
@@ -97,7 +100,7 @@ describe('confirmar sin haber pagado', () => {
       expect(r.estado, `${id}: ${r.texto}`).toBe(200);
       expect(r.json, id).toMatchObject({ estado: 'pendiente', total: TOTAL });
     }
-    for (const ajena of [otra.referencia, referencia.toUpperCase(), `${referencia}0`]) {
+    for (const ajena of [otra, referencia.toUpperCase(), `${referencia}0`]) {
       const r = await confirmar(t, ordenId, transaccion('APPROVED', ajena));
       rechaza(r, 409, ajena, 'pago.de_otra_orden');
     }
@@ -106,7 +109,7 @@ describe('confirmar sin haber pagado', () => {
   });
 
   it('sin pago abierto, o sin decir la transacción, no se paga nada', async () => {
-    const t = token();
+    const t = await duenaNueva();
     const ordenId = await orden(t, venta);
     const inventada = `gta-${'0'.repeat(32)}`;
     rechaza(await confirmar(t, ordenId, transaccion('APPROVED', inventada)), 409, 'sin pago');
@@ -121,7 +124,7 @@ describe('confirmar sin haber pagado', () => {
 
 describe('la vida del pago', () => {
   it('rechazada y luego aprobada paga; repetir, retroceder o traer otra aprobada no cambia nada', async () => {
-    const t = token();
+    const t = await duenaNueva();
     const { ordenId, referencia } = await ordenConPago(t, venta);
     const rechazada = await confirmar(t, ordenId, transaccion('DECLINED', referencia));
     expect(rechazada.json).toMatchObject({ estado: 'pendiente', pago: { estado: 'rechazado' } });
@@ -143,7 +146,7 @@ describe('la vida del pago', () => {
   });
 
   it('una transacción sin decidir bloquea otro pago y no se da por buena', async () => {
-    const t = token();
+    const t = await duenaNueva();
     const { ordenId, referencia } = await ordenConPago(t, venta);
     const r = await confirmar(t, ordenId, transaccion('PENDING', referencia));
     expect(r.json).toMatchObject({ estado: 'pendiente', pago: { estado: 'pendiente' } });

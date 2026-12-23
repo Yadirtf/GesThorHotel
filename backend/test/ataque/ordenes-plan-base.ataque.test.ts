@@ -1,12 +1,11 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { entrarCon } from './apoyo-dispositivos';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { consultar } from './apoyo-habitaciones';
+import { type Hotel, hotelDe } from './apoyo-hotel-nuevo';
 import { quitarOperadores } from './apoyo-oferta';
 import {
   comoRol,
   confirmar,
-  degradar,
   duenaNueva,
   fotoOrden,
   ordenConPago,
@@ -17,7 +16,8 @@ import {
 import { usarIpsDesde } from './cliente';
 
 /** Órdenes y pagos (#75) para quien ya tiene SQL con un rol de la API: RLS, permisos y disparadores de 0033. */
-const { hotelA, hotelB } = inject('entorno');
+let hotelA: Hotel;
+let hotelB: Hotel;
 const SIN_PERMISO = '42501';
 const TABLAS = ['ordenes_plan', 'orden_plan_sedes', 'pagos_plan'] as const;
 const ROLES = ['gesthor_app', 'gesthor_sesion', 'gesthor_worker', 'gesthor_lectura'] as const;
@@ -32,11 +32,12 @@ beforeAll(async () => {
   venta = await publicarVenta();
   ana = await duenaNueva();
   deAna = await ordenConPago(ana, venta);
-  deBeto = await ordenConPago((await entrarCon(hotelB)).token, venta);
+  const beto = await duenaNueva();
+  deBeto = await ordenConPago(beto, venta);
+  [hotelA, hotelB] = [hotelDe(ana), hotelDe(beto)];
 });
 afterAll(async () => {
   await quitarOperadores();
-  await degradar();
 });
 const enA = (...sql: string[]) => comoRol('gesthor_app', hotelA.empresaId, ...sql);
 const referencia = () => `gta-${randomBytes(16).toString('hex')}`;
@@ -152,9 +153,12 @@ describe('dar por pagado lo que no se pagó', () => {
 describe('lo contratado', () => {
   // 0033: «Nada de eso cambia después». Con una sede más, #82 activaría lo que nadie pagó.
   it('a una orden ya pagada no se le agrega una sede', async () => {
-    const { ordenId, referencia: ref } = await ordenConPago(ana, venta);
-    const r = await confirmar(ana, ordenId, transaccion('APPROVED', ref));
+    const eva = await duenaNueva();
+    const { empresaId } = hotelDe(eva);
+    const { ordenId, referencia: ref } = await ordenConPago(eva, venta);
+    const r = await confirmar(eva, ordenId, transaccion('APPROVED', ref));
     expect(r.json?.estado).toBe('pagada');
-    expect(await enA(insertarSede(hotelA.empresaId, ordenId, 2))).toBe(SIN_PERMISO);
+    const agregar = insertarSede(empresaId, ordenId, 2);
+    expect(await comoRol('gesthor_app', empresaId, agregar)).toBe(SIN_PERMISO);
   });
 });

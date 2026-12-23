@@ -2,12 +2,15 @@ import { MAXIMO_HABITACIONES, MAXIMO_SEDES } from '@gesthor/catalogo';
 import { z } from 'zod';
 import type { EnlaceDePago } from '../aplicacion/puertos/pasarela';
 import { type Orden, pagoQueManda } from '../dominio/orden';
+import type { ModoPago } from '../dominio/pago';
+import { ultimoDia } from '../dominio/vigencia';
 
 const id = z.uuid({ error: 'Id inválido' }).toLowerCase();
 const VOLVER = 'Vuelve a armar tu plan';
 const monto = z.string().meta({ description: 'Pesos, en texto exacto', example: '117810.00' });
 
 const sede = z.strictObject({
+  sedeId: id.describe('Una fila por cada sede activa del hotel'),
   habitaciones: z
     .int({ error: VOLVER })
     .min(1, { error: VOLVER })
@@ -51,11 +54,29 @@ export const esquemaOrden = z
     oferta: z.int(),
     planId: z.uuid(),
     planNombre: z.string(),
-    sedes: z.array(z.object({ habitaciones: z.int(), modulos: z.array(z.string()) })),
+    sedes: z.array(
+      z.object({
+        sedeId: z.uuid().nullable(),
+        habitaciones: z.int(),
+        modulos: z.array(z.string()),
+      }),
+    ),
     subtotal: monto,
     iva: monto,
     total: monto,
     estado: z.enum(['pendiente', 'pagada', 'anulada']),
+    modo: z
+      .enum(['prueba', 'real'])
+      .nullable()
+      .describe('El del pago o, si aún no hay, con el que se pagaría. null: el pago está cerrado'),
+    vigencia: z
+      .object({ desde: z.iso.date(), ultimoDia: z.iso.date() })
+      .nullable()
+      .describe('Los días que cubre. null si no activó ningún plan'),
+    motivoRechazo: z
+      .string()
+      .nullable()
+      .describe('Lo que dijo la pasarela al rechazar el pago. Solo llega al confirmar'),
     pago: z
       .object({
         referencia: z.string(),
@@ -78,18 +99,27 @@ export const esquemaEnlacePago = z
   .meta({ id: 'EnlacePago' });
 export type RespuestaEnlacePago = z.output<typeof esquemaEnlacePago>;
 
-export function aOrden(o: Orden): RespuestaOrden {
+interface AlResponder {
+  /** Con el que se cobra hoy. */
+  readonly modo: ModoPago | null;
+  readonly motivoRechazo?: string | null;
+}
+
+export function aOrden(o: Orden, { modo, motivoRechazo = null }: AlResponder): RespuestaOrden {
   const pago = pagoQueManda(o);
   return {
     ordenId: o.ordenId,
     oferta: o.ofertaNumero,
     planId: o.planId,
     planNombre: o.planNombre,
-    sedes: o.sedes.map(({ habitaciones, modulos }) => ({ habitaciones, modulos: [...modulos] })),
+    sedes: o.sedes.map((s) => ({ ...s, modulos: [...s.modulos] })),
     subtotal: o.subtotal.aTexto(),
     iva: o.iva.aTexto(),
     total: o.total.aTexto(),
     estado: o.estado,
+    modo: pago?.modo ?? modo,
+    vigencia: o.vigencia && { desde: o.vigencia.desde, ultimoDia: ultimoDia(o.vigencia) },
+    motivoRechazo,
     pago: pago
       ? { referencia: pago.referencia, estado: pago.estado, venceEn: pago.venceEn.toISOString() }
       : null,

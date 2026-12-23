@@ -48,7 +48,7 @@ describe('órdenes y pagos en la base', () => {
     const { ordenId, referencia, total } = await c.conPago();
     const tx = aprobada(referencia, total);
     const r = await Promise.all([1, 2, 3, 4].map(() => confirmar.ejecutar(c.hotel, ordenId, tx)));
-    expect(r.map((x) => (x.ok ? x.valor.estado : 'mal'))).toEqual(Array(4).fill('pagada'));
+    expect(r.map((x) => (x.ok ? x.valor.orden.estado : 'mal'))).toEqual(Array(4).fill('pagada'));
     expect(await eventos(ordenId)).toEqual([
       {
         tipo: 'cobros.orden-pagada',
@@ -70,7 +70,8 @@ describe('órdenes y pagos en la base', () => {
     ]);
     await expect(
       s.admin.pool.query(
-        `INSERT INTO orden_plan_sedes SELECT empresa_id, id, 9, 5, '{}' FROM ordenes_plan WHERE id = $1`,
+        `INSERT INTO orden_plan_sedes (empresa_id, orden_id, numero, habitaciones, modulos)
+         SELECT empresa_id, id, 9, 5, '{}' FROM ordenes_plan WHERE id = $1`,
         [ordenId],
       ),
     ).rejects.toThrow(/no se le agregan sedes/);
@@ -98,7 +99,7 @@ describe('órdenes y pagos en la base', () => {
 
   it('con el pago de otro hotel no se paga la orden propia', async () => {
     const { referencia, total } = await c.conPago();
-    const p = c.pedido();
+    const p = c.pedido(c.otro);
     await crear.ejecutar(c.otro, p);
     await abrir.ejecutar(c.otro, p.ordenId);
     const r = await confirmar.ejecutar(c.otro, p.ordenId, aprobada(referencia, total));

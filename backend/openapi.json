@@ -9689,6 +9689,12 @@
                     "items": {
                       "type": "object",
                       "properties": {
+                        "sedeId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "description": "Una fila por cada sede activa del hotel"
+                        },
                         "habitaciones": {
                           "type": "integer",
                           "minimum": 1,
@@ -9705,6 +9711,7 @@
                         }
                       },
                       "required": [
+                        "sedeId",
                         "habitaciones",
                         "modulos"
                       ],
@@ -9765,7 +9772,7 @@
             }
           },
           "409": {
-            "description": "Cambiaron los precios, el pago está cerrado o el id es de otra orden",
+            "description": "Cambiaron los precios o las sedes, el pago está cerrado o el id es de otra orden",
             "content": {
               "application/json": {
                 "schema": {
@@ -9975,7 +9982,7 @@
             }
           },
           "409": {
-            "description": "Ya se pagó, hay un pago en proceso o cambiaron los precios",
+            "description": "Ya se pagó, hay otro plan activo o en proceso, o cambiaron los precios o las sedes",
             "content": {
               "application/json": {
                 "schema": {
@@ -10109,6 +10116,92 @@
           },
           "409": {
             "description": "Esa transacción es de otra orden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cobros"
+        ]
+      }
+    },
+    "/api/v1/mi-plan": {
+      "get": {
+        "operationId": "MiPlanController_ver_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El plan de la empresa y la orden que se está pagando, si hay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MiPlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
             "content": {
               "application/json": {
                 "schema": {
@@ -13371,6 +13464,12 @@
             "items": {
               "type": "object",
               "properties": {
+                "sedeId": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
                 "habitaciones": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -13384,6 +13483,7 @@
                 }
               },
               "required": [
+                "sedeId",
                 "habitaciones",
                 "modulos"
               ],
@@ -13412,6 +13512,42 @@
               "pagada",
               "anulada"
             ]
+          },
+          "modo": {
+            "nullable": true,
+            "description": "El del pago o, si aún no hay, con el que se pagaría. null: el pago está cerrado",
+            "type": "string",
+            "enum": [
+              "prueba",
+              "real"
+            ]
+          },
+          "vigencia": {
+            "nullable": true,
+            "description": "Los días que cubre. null si no activó ningún plan",
+            "type": "object",
+            "properties": {
+              "desde": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "ultimoDia": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "desde",
+              "ultimoDia"
+            ],
+            "additionalProperties": false
+          },
+          "motivoRechazo": {
+            "nullable": true,
+            "description": "Lo que dijo la pasarela al rechazar el pago. Solo llega al confirmar",
+            "type": "string"
           },
           "pago": {
             "nullable": true,
@@ -13455,6 +13591,9 @@
           "iva",
           "total",
           "estado",
+          "modo",
+          "vigencia",
+          "motivoRechazo",
           "pago"
         ],
         "additionalProperties": false
@@ -13476,6 +13615,130 @@
         "required": [
           "enlace",
           "venceEn"
+        ],
+        "additionalProperties": false
+      },
+      "MiPlan": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "nullable": true,
+            "description": "El último que se pagó. null si nunca hubo uno",
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string"
+              },
+              "estado": {
+                "type": "string",
+                "enum": [
+                  "vigente",
+                  "vencido"
+                ]
+              },
+              "desde": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "ultimoDia": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "total": {
+                "type": "string",
+                "description": "Pesos, en texto exacto",
+                "example": "117810.00"
+              },
+              "sedes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sedeId": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "habitaciones": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "modulos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Los del plan y los que se sumaron"
+                    }
+                  },
+                  "required": [
+                    "sedeId",
+                    "habitaciones",
+                    "modulos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "nombre",
+              "estado",
+              "desde",
+              "ultimoDia",
+              "total",
+              "sedes"
+            ],
+            "additionalProperties": false
+          },
+          "ordenEnProceso": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "ordenId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "ordenId"
+            ],
+            "additionalProperties": false
+          },
+          "ultimoPago": {
+            "nullable": true,
+            "description": "El último pago del mes, si no dejó ningún plan",
+            "type": "object",
+            "properties": {
+              "ordenId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "resultado": {
+                "type": "string",
+                "enum": [
+                  "rechazado",
+                  "devuelto",
+                  "sin-usar"
+                ]
+              }
+            },
+            "required": [
+              "ordenId",
+              "resultado"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "plan",
+          "ordenEnProceso",
+          "ultimoPago"
         ],
         "additionalProperties": false
       }

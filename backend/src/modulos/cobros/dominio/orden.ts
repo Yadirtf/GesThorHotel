@@ -1,8 +1,11 @@
 import { type Dinero, type Resultado, exito, fallo } from '@gesthor/dominio';
 import { type ErrorCobro, errorCobro } from './errores-cobro';
 import type { EstadoOrden, EstadoPago, ModoPago } from './pago';
+import type { Vigencia } from './vigencia';
 
 export interface SedeDeOrden {
+  /** null: orden de antes de #82, que ya no se puede pagar. */
+  readonly sedeId: string | null;
   readonly habitaciones: number;
   /** Lo que se suma al plan, sin lo que ya trae. */
   readonly modulos: readonly string[];
@@ -29,8 +32,12 @@ export interface Pago {
 
 export interface Orden extends OrdenNueva {
   readonly planNombre: string;
+  /** Los que el plan ya trae, en la oferta que se contrató. */
+  readonly modulosDelPlan: readonly string[];
   readonly total: Dinero;
   readonly estado: EstadoOrden;
+  /** null: no activó nada, porque no se ha pagado, fue una prueba o el hotel ya tenía un plan. */
+  readonly vigencia: Vigencia | null;
   /** Del más nuevo al más viejo. */
   readonly pagos: readonly Pago[];
 }
@@ -41,8 +48,14 @@ const huella = ({ ofertaNumero, planId, sedes }: OrdenNueva): string =>
   JSON.stringify([
     ofertaNumero,
     planId,
-    sedes.map((s) => [s.habitaciones, [...s.modulos].sort()] as const),
+    sedes.map((s) => [s.sedeId, s.habitaciones, [...s.modulos].sort()] as const),
   ]);
+
+/** Se paga por todas las sedes activas del hotel, cada una una vez. */
+export function cubreSedes(sedes: readonly SedeDeOrden[], activas: readonly string[]): boolean {
+  const pedidas = new Set(sedes.map((s) => s.sedeId));
+  return sedes.length === activas.length && activas.every((id) => pedidas.has(id));
+}
 
 const MINUTO = 60_000;
 export const VIGENCIA_PAGO = 30 * MINUTO;
@@ -66,13 +79,16 @@ export const pagoQueManda = ({ pagos }: Orden): Pago | undefined =>
 export function pagoParaUsar(
   orden: Orden,
   vigente: VentaVigente | null,
+  modo: ModoPago,
   ahora: Date,
 ): Resultado<Pago | null, ErrorCobro> {
   if (orden.estado !== 'pendiente') return fallo(errorCobro('orden.cerrada'));
-  if (orden.pagos.some((p) => p.estado === 'pendiente')) {
+  // Lo que quedó abierto con las llaves de prueba no cuenta al pasar a las reales.
+  const pagos = orden.pagos.filter((p) => p.modo === modo);
+  if (pagos.some((p) => p.estado === 'pendiente')) {
     return fallo(errorCobro('pago.en_proceso'));
   }
-  const ultimo = orden.pagos[0];
+  const ultimo = pagos[0];
   if (ultimo?.estado === 'creado' && ultimo.venceEn > ahora) {
     return exito(ultimo);
   }

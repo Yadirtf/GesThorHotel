@@ -9,6 +9,8 @@ import type {
 
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
+import type { FaltaDeSedes } from '../dominio/sedes-del-plan';
+
 const MILES = new Intl.NumberFormat('es-CO', { useGrouping: 'always' });
 const LISTA = new Intl.ListFormat('es-CO');
 
@@ -38,14 +40,36 @@ export function explicarLinea(
     : `${textoHabitaciones(habitaciones)} × ${textoDinero(precioHabitacion)}`;
 }
 
-export const textoFaltan = (faltan: readonly number[], sedes: number): string => {
+export const textoFaltan = (
+  faltan: readonly number[],
+  sedes: number,
+  nombres: readonly string[] | null,
+): string => {
   if (sedes === 1) return 'Escribe tus habitaciones y verás el total.';
-  const cuales = faltan.length > 4 ? null : LISTA.format(faltan.map(String));
-  if (cuales === null) return `Faltan las habitaciones de ${faltan.length} sedes.`;
+  if (faltan.length > 4) return `Faltan las habitaciones de ${faltan.length} sedes.`;
+  if (nombres)
+    return `Faltan las habitaciones de ${LISTA.format(faltan.map((n) => nombreDe(n, nombres)))}.`;
+  const cuales = LISTA.format(faltan.map(String));
   return faltan.length === 1
     ? `Faltan las habitaciones de la sede ${cuales}.`
     : `Faltan las habitaciones de las sedes ${cuales}.`;
 };
+
+/** Cómo llamar a la sede de una fila, contando desde 1. */
+export const nombreDe = (numero: number, nombres: readonly string[] | null): string =>
+  nombres?.[numero - 1] ?? `Sede ${numero}`;
+
+/** Qué falta de las sedes para poder pagar. */
+export function textoFaltaDeSedes(falta: FaltaDeSedes): string {
+  if (falta.tipo === 'elegir') return 'Elige la sede de cada fila para poder pagar.';
+  const { plan, hotel } = falta;
+  const activas = hotel === 1 ? '1 sede activa' : `${hotel} sedes activas`;
+  if (plan > hotel) {
+    return `Tu hotel tiene ${activas} y aquí hay ${plan}. Quita las que sobran o créalas en Sedes.`;
+  }
+  const agrega = hotel - plan === 1 ? 'Agrega la que falta' : 'Agrega las que faltan';
+  return `Tu hotel tiene ${activas} y aquí hay ${plan}. ${agrega}: se paga por todas.`;
+}
 
 /** Más sedes que estas no se leen en un chat: se manda solo cuántas son. */
 const SEDES_EN_MENSAJE = 10;

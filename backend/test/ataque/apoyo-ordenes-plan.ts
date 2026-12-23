@@ -1,9 +1,9 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { expect, inject } from 'vitest';
+import { expect } from 'vitest';
 import { conectarComoApp } from '../integracion/rls/conexion-como-app';
-import { administradoraConSesion } from './apoyo-gestion-segundo-factor';
 import { consultar, FUGA } from './apoyo-habitaciones';
-import { dejarBorrador, enviar, operador, plan, publicar } from './apoyo-oferta';
+import { duenaDeHotelNuevo, hotelDe } from './apoyo-hotel-nuevo';
+import { dejarBorrador, enviar, plan, publicar } from './apoyo-oferta';
 import type { Respuesta } from './cliente';
 
 /** Apoyo de los ataques al pago del plan (#75, ADR-0021): publicar, contratar, pagar y mirar la base. */
@@ -22,7 +22,9 @@ export interface Venta {
 }
 /** Publica como operadora una oferta con dos planes. Al final del archivo hay que quitar los operadores. */
 export async function publicarVenta(): Promise<Venta> {
-  const { token } = await operador(inject('entorno').hotelB.administrador);
+  // Una operadora por archivo: publicar tiene tope por cuenta.
+  const { token, cuentaId } = await duenaDeHotelNuevo();
+  await consultar('INSERT INTO plataforma.operadores (cuenta_id) VALUES ($1)', [cuentaId]);
   const simple = plan();
   const enCamino = plan({ modulos: ['motor-reservas'] });
   const r = await publicar(token, await dejarBorrador(token, [simple, enCamino]));
@@ -35,12 +37,8 @@ export async function publicarVenta(): Promise<Venta> {
 }
 
 const promovidas: string[] = [];
-/** Dueña nueva del hotel A: cada una tiene su propio cupo de órdenes, pagos y confirmaciones. */
-export async function duenaNueva(): Promise<string> {
-  const { cuenta, sesion } = await administradoraConSesion();
-  await promover(cuenta.cuentaId);
-  return sesion.token;
-}
+/** Dueña de un hotel nuevo (#82): sin pagos de nadie más y con su propio cupo de órdenes, pagos y confirmaciones. */
+export const duenaNueva = async (): Promise<string> => (await duenaDeHotelNuevo()).token;
 export async function promover(cuentaId: string): Promise<void> {
   promovidas.push(cuentaId);
   await consultar('UPDATE miembros SET es_dueno = true WHERE cuenta_id = $1', [cuentaId]);
@@ -51,20 +49,24 @@ export const degradar = () =>
 /** 20 habitaciones a $6.000 más el IVA del 19 %. */
 export const TOTAL = '142800.00';
 export const CENTAVOS = '14280000';
-export const pedido = (v: Venta, cambios: Record<string, unknown> = {}) => ({
+/** Por la única sede activa del hotel de quien llama. */
+export const pedido = (token: string | null, v: Venta, cambios: Record<string, unknown> = {}) => ({
   ordenId: randomUUID() as string,
   oferta: v.oferta,
   planId: v.planId,
-  sedes: [{ habitaciones: 20, modulos: [] }] as unknown,
+  sedes: [fila(token)] as unknown,
   ...cambios,
+});
+export const fila = (token: string | null, habitaciones: unknown = 20, modulos: unknown = []) => ({
+  sedeId: hotelDe(token).sedeId,
+  habitaciones,
+  modulos,
 });
 
 /** La sede del hotel de quien llama: con varias, la API pide elegir una. */
-export const suSede = (token: string | null): Record<string, string> => {
-  const { hotelA, hotelB } = inject('entorno');
-  const datos = Buffer.from(token?.split('.')[1] ?? '', 'base64url').toString();
-  return { 'X-Gesthor-Sede': datos.includes(hotelB.empresaId) ? hotelB.sedeId : hotelA.sedeId };
-};
+export const suSede = (token: string | null): Record<string, string> => ({
+  'X-Gesthor-Sede': hotelDe(token).sedeId,
+});
 const llamar = (token: string | null, metodo: string, ruta: string, cuerpo?: unknown) =>
   enviar(token, metodo, `${ORDENES}${ruta}`, cuerpo, suSede(token));
 export const crear = (token: string | null, cuerpo: unknown) => llamar(token, 'POST', '', cuerpo);
@@ -84,7 +86,7 @@ export const pagoDe = (r: Respuesta) =>
 
 /** Crea la orden (falla la prueba si no da 200) y devuelve su id. */
 export async function orden(token: string, v: Venta): Promise<string> {
-  const p = pedido(v);
+  const p = pedido(token, v);
   const r = await crear(token, p);
   expect(r.estado, r.texto).toBe(200);
   return p.ordenId;
@@ -105,13 +107,18 @@ export const transaccion = (estado: string, referencia: string, centavos = CENTA
   `${estado}_${centavos}_${referencia}`;
 
 /** Un pago que se abrió hace esos minutos: el tiempo no se puede adelantar por HTTP. */
-export async function pagoDeHace(empresaId: string, ordenId: string, minutos: number) {
+export async function pagoDeHace(
+  empresaId: string,
+  ordenId: string,
+  minutos: number,
+  modo: 'prueba' | 'real' = 'prueba',
+) {
   const referencia = `gta-${randomBytes(16).toString('hex')}`;
   await consultar(
     `INSERT INTO pagos_plan (empresa_id, referencia, orden_id, modo, creado_en, vence_en)
-     SELECT $1, $2, $3, 'prueba', t, t + interval '30 minutes' FROM (SELECT now() - make_interval(mins => $4) AS t) x,
+     SELECT $1, $2, $3, $6, t, t + interval '30 minutes' FROM (SELECT now() - make_interval(mins => $4) AS t) x,
        (SELECT set_config('app.sede_id', $5, true), set_config('app.usuario_id', $5, true)) contexto`,
-    [empresaId, referencia, ordenId, minutos, randomUUID()],
+    [empresaId, referencia, ordenId, minutos, randomUUID(), modo],
   );
   return referencia;
 }

@@ -1,11 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { firmar, mandar, RUTA, texto } from './apoyo-avisos-wompi';
 import { consultar } from './apoyo-habitaciones';
 import { quitarOperadores } from './apoyo-oferta';
 import {
   comoRol,
-  degradar,
   duenaNueva,
   fotoOrden,
   ordenConPago,
@@ -27,11 +26,12 @@ usarIpsDesde(100);
 beforeAll(async () => {
   await quitarOperadores();
   venta = await publicarVenta();
+});
+beforeEach(async () => {
   t = await duenaNueva();
 });
 afterAll(async () => {
   await quitarOperadores();
-  await degradar();
 });
 
 describe('la firma', () => {

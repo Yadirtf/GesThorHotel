@@ -10,6 +10,7 @@ import { CambiarDerechos } from './aplicacion/cambiar-derechos';
 import { ConsultarCoberturas } from './aplicacion/consultar-coberturas';
 import { ConsultarDerechos } from './aplicacion/consultar-derechos';
 import { DarCortesia } from './aplicacion/dar-cortesia';
+import { DerechosDePago } from './aplicacion/derechos-de-pago';
 import { ESCRITOR_DERECHOS, type EscritorDerechos } from './aplicacion/puertos/escritor-derechos';
 import { LECTOR_DERECHOS, type LectorDerechos } from './aplicacion/puertos/lector-derechos';
 import { RepositorioDerechosPg } from './infraestructura/repositorio-derechos-pg';
@@ -28,7 +29,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
 
 /**
  * Composición de suscripciones (#64, ADR-0011): derechos por módulo y sede, y la guarda global que los exige.
- * CambiarDerechos no se exporta: por fuera solo se dan pruebas y regalos (DarCortesia, #74). Ningún módulo que
+ * CambiarDerechos no se exporta: por fuera solo se dan pruebas y regalos (DarCortesia, #74) y lo pagado (DerechosDePago, #82). Ningún módulo que
  * vaya antes de EmpresasModule en AppModule puede importar este: adelantaría la guarda (una prueba lo comprueba).
  */
 @Module({
@@ -64,6 +65,11 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (derechos: CambiarDerechos) => new DarCortesia(derechos),
     },
     {
+      provide: DerechosDePago,
+      inject: [CambiarDerechos],
+      useFactory: (derechos: CambiarDerechos) => new DerechosDePago(derechos),
+    },
+    {
       provide: ConsultarCoberturas,
       inject: [LECTOR_DERECHOS, RELOJ],
       useFactory: (derechos: LectorDerechos, reloj: Reloj) =>
@@ -71,6 +77,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     },
     { provide: APP_GUARD, useClass: ModulosGuard },
   ],
-  exports: [ConsultarDerechos, ConsultarCoberturas, DarCortesia],
+  exports: [ConsultarDerechos, ConsultarCoberturas, DarCortesia, DerechosDePago],
 })
 export class SuscripcionesModule {}

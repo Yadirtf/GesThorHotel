@@ -8,6 +8,8 @@ const ESTADOS: Readonly<Record<CodigoErrorCobro, HttpStatus>> = {
   'orden.plan_invalido': HttpStatus.BAD_REQUEST,
   'orden.oferta_cambio': HttpStatus.CONFLICT,
   'orden.id_en_uso': HttpStatus.CONFLICT,
+  'orden.sedes_distintas': HttpStatus.CONFLICT,
+  'orden.plan_vigente': HttpStatus.CONFLICT,
   'orden.no_encontrada': HttpStatus.NOT_FOUND,
   'orden.cerrada': HttpStatus.CONFLICT,
   'pago.en_proceso': HttpStatus.CONFLICT,

@@ -202,7 +202,7 @@ describe('disponibilidad: sin escritura y bajo ráfaga', () => {
       Array.from({ length: 100 }, (_, i) => varios[i % 5]!('GET', enDias(-1, 365))),
     );
     expect([estados(rs), new Set(rs.map((r) => r.texto)).size]).toEqual([{ 200: 100 }, 1]);
-    usarIpsDesde(253); // Una IP que no usa nadie más: queda bloqueada un minuto.
+    usarIpsDesde(512); // Una IP que no usa nadie más: queda bloqueada un minuto.
     const uno = await como('recepcion');
     const abuso = await Promise.all(Array.from({ length: 200 }, () => uno('GET', enDias())));
     expect(estados(abuso)[200]).toBeLessThanOrEqual(60);

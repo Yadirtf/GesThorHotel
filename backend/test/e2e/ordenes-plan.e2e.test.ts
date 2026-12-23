@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RELOJ } from '../../src/compartido/aplicacion/puertos/reloj';
 import { REPOSITORIO_ORDENES } from '../../src/modulos/cobros/aplicacion/puertos/ordenes';
+import { LECTOR_MI_PLAN } from '../../src/modulos/cobros/aplicacion/puertos/mi-plan';
 import { PASARELA } from '../../src/modulos/cobros/aplicacion/puertos/pasarela';
 import { VENTA } from '../../src/modulos/cobros/aplicacion/puertos/venta';
 import { Dinero } from '@gesthor/dominio';
@@ -17,10 +18,12 @@ const memoria = ordenesEnMemoria();
 const { pasarela, transacciones } = pasarelaFalsa();
 let a: Awaited<ReturnType<typeof armarAutorizacion>>;
 let app: INestApplication;
+const miPlan = { contratada: null, ordenEnProceso: null as string | null };
 
 beforeAll(async () => {
   a = await armarAutorizacion([], () => [
     { provide: REPOSITORIO_ORDENES, useValue: memoria.repositorio },
+    { provide: LECTOR_MI_PLAN, useValue: { leer: () => Promise.resolve(miPlan) } },
     { provide: PASARELA, useValue: pasarela },
     { provide: VENTA, useValue: ventaDe({ numero: 1 }) },
     { provide: RELOJ, useValue: { ahora: () => new Date('2026-12-23T15:00:00Z') } },
@@ -41,7 +44,7 @@ const crear = (cambios: object = {}) =>
     ordenId,
     oferta: 1,
     planId: ESENCIAL.planId,
-    sedes: [{ habitaciones: 20, modulos: [] }],
+    sedes: [{ sedeId: SEDE_1, habitaciones: 20, modulos: [] }],
     ...cambios,
   });
 const pagar = (id = ordenId) => a.con(a.api.post(`${RUTA}/${id}/pagos`));
@@ -53,11 +56,14 @@ const ORDEN = {
   oferta: 1,
   planId: ESENCIAL.planId,
   planNombre: 'Esencial',
-  sedes: [{ habitaciones: 20, modulos: [] }],
+  sedes: [{ sedeId: SEDE_1, habitaciones: 20, modulos: [] }],
   subtotal: '120000.00',
   iva: '22800.00',
   total: '142800.00',
   estado: 'pendiente',
+  modo: 'prueba',
+  vigencia: null,
+  motivoRechazo: null,
   pago: null,
 };
 
@@ -76,6 +82,7 @@ describe('pagar el plan', () => {
       referencia,
       estado: 'aprobado',
       monto: Dinero.dePesos(142_800n),
+      motivoRechazo: null,
     });
     const r = await confirmar({ transaccionId: 'tx-1' }).expect(200);
     expect(r.body).toMatchObject({ estado: 'pagada', pago: { estado: 'aprobado' } });
@@ -85,9 +92,13 @@ describe('pagar el plan', () => {
 
   it.each([
     ['un precio', { total: '1000.00' }],
-    ['un precio en una sede', { sedes: [{ habitaciones: 20, modulos: [], precio: '1' }] }],
+    [
+      'un precio en una sede',
+      { sedes: [{ sedeId: SEDE_1, habitaciones: 20, modulos: [], precio: '1' }] },
+    ],
     ['sin sedes', { sedes: [] }],
-    ['media habitación', { sedes: [{ habitaciones: 1.5, modulos: [] }] }],
+    ['media habitación', { sedes: [{ sedeId: SEDE_1, habitaciones: 1.5, modulos: [] }] }],
+    ['una sede sin decir cuál', { sedes: [{ habitaciones: 20, modulos: [] }] }],
     ['un id cualquiera', { ordenId: 'x' }],
   ])('%s en el pedido da 400', async (_caso, cambios) => {
     await crear(cambios).expect(400);
@@ -105,8 +116,16 @@ describe('pagar el plan', () => {
     await confirmar({ transaccionId: '../../merchants' }).expect(400);
   });
 
+  it('«mi plan» lleva de vuelta al pago', async () => {
+    miPlan.ordenEnProceso = ordenId;
+    const r = await a.con(a.api.get('/api/v1/mi-plan')).expect(200);
+    expect(r.body).toEqual({ plan: null, ordenEnProceso: { ordenId } });
+    expect(r.headers['cache-control']).toBe('no-store');
+  });
+
   it('es solo del dueño', async () => {
     entraComo('administrador');
-    for (const r of [crear(), pagar(), confirmar({})]) await r.expect(403);
+    const miPlanDeOtro = a.con(a.api.get('/api/v1/mi-plan'));
+    for (const r of [crear(), pagar(), confirmar({}), miPlanDeOtro]) await r.expect(403);
   });
 });

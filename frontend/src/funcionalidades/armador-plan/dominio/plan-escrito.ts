@@ -14,13 +14,15 @@ import { ajustar, restar, sumar } from './eleccion';
 export interface SedeEscrita {
   /** Solo para reconocerla en la pantalla; no sale de ella. */
   readonly clave: number;
+  /** De qué sede del hotel es. null: falta elegirla, o quien arma el plan no va a pagarlo. */
+  readonly sedeId: string | null;
   readonly habitaciones: string;
   /** Lo que se suma a lo que el plan ya trae. */
   readonly modulos: readonly CodigoModulo[];
 }
 export type PlanEscrito = readonly SedeEscrita[];
 
-const SEDE_VACIA: SedeEscrita = { clave: 0, habitaciones: '', modulos: [] };
+const SEDE_VACIA: SedeEscrita = { clave: 0, sedeId: null, habitaciones: '', modulos: [] };
 export const PLAN_VACIO: PlanEscrito = [SEDE_VACIA];
 
 /** null si no es un número entero que el catálogo admita. */
@@ -55,6 +57,7 @@ export interface PedidoPlan {
   readonly oferta: number;
   readonly planId: string;
   readonly sedes: readonly {
+    readonly sedeId: string;
     readonly habitaciones: number;
     readonly modulos: readonly CodigoModulo[];
   }[];
@@ -104,9 +107,10 @@ export const ajustarAlPlan = (
   plan: PlanEscrito,
 ): PlanEscrito => plan.map((s) => ({ ...s, modulos: ajustar(oferta, elegido, s.modulos) }));
 
-/** Solo para un plan que ya se pudo cotizar: sus habitaciones son números válidos. */
-export const pedidoDe = (oferta: number, planId: string, plan: PlanEscrito): PedidoPlan => ({
-  oferta,
-  planId,
-  sedes: plan.map(({ habitaciones, modulos }) => ({ habitaciones: Number(habitaciones), modulos })),
-});
+/** Solo para un plan que ya se pudo cotizar: sus habitaciones son números válidos. null si a una fila le falta su sede. */
+export function pedidoDe(oferta: number, planId: string, plan: PlanEscrito): PedidoPlan | null {
+  const sedes = plan.flatMap(({ sedeId, habitaciones, modulos }) =>
+    sedeId === null ? [] : [{ sedeId, habitaciones: Number(habitaciones), modulos }],
+  );
+  return sedes.length === plan.length ? { oferta, planId, sedes } : null;
+}

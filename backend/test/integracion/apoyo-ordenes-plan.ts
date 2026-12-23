@@ -52,19 +52,20 @@ export const atender = new AtenderAviso(pagos, pasarela, aplicar, reportador);
 /** Dos hoteles y una oferta publicada, uno por archivo de pruebas. */
 export async function prepararCobros() {
   const oferta = await sembrarOferta();
-  const [hotel, otro] = (await Promise.all([hotelNuevo(), hotelNuevo()])).map((h) =>
-    contextoDe(h.centro),
-  ) as [ContextoEmpresa, ContextoEmpresa];
-  const pedido = (ordenId: string = randomUUID()) => ({
-    ordenId,
+  const nuevo = async () => contextoDe((await hotelNuevo()).centro);
+  /** El del último pago: un hotel no abre dos pagos a la vez, así que cada `conPago` estrena uno. */
+  const c = { hotel: await nuevo(), otro: await nuevo() };
+  const pedido = ({ sedesPermitidas: [centro = '', playa = ''] }: ContextoEmpresa = c.hotel) => ({
+    ordenId: randomUUID() as string,
     oferta,
     planId: ESENCIAL.planId,
     sedes: [
-      { habitaciones: 20, modulos: [] },
-      { habitaciones: 3, modulos: [] },
+      { sedeId: centro, habitaciones: 20, modulos: [] },
+      { sedeId: playa, habitaciones: 3, modulos: [] },
     ],
   });
   async function conPago() {
+    const hotel = (c.hotel = await nuevo());
     const p = pedido();
     await crear.ejecutar(hotel, p);
     const pago = await abrir.ejecutar(hotel, p.ordenId);
@@ -73,7 +74,7 @@ export async function prepararCobros() {
     const referencia = orden?.pagos[0]?.referencia ?? '';
     return { ordenId: p.ordenId, referencia, total: Dinero.dePesos(260_610n) };
   }
-  return { hotel, otro, pedido, conPago };
+  return Object.assign(c, { pedido, conPago });
 }
 
 export const aprobada = (
@@ -82,7 +83,7 @@ export const aprobada = (
   estado: 'aprobado' | 'anulado' = 'aprobado',
   id: string = randomUUID(),
 ) => {
-  transacciones.set(id, { id, referencia, estado, monto: total });
+  transacciones.set(id, { id, referencia, estado, monto: total, motivoRechazo: null });
   return id;
 };
 export const eventos = async (ordenId: string) =>

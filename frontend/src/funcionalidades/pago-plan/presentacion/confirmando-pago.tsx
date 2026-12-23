@@ -32,8 +32,7 @@ export function ConfirmandoPago({
           : {})}
       />
       <p className="text-texto-suave">
-        Puedes cerrar esta página. Para ver cómo quedó, guarda este enlace y ábrelo después. Con PSE
-        puede tardar más.
+        Puedes cerrar esta página. Para ver cómo quedó, abre Mi plan. Con PSE puede tardar más.
       </p>
       {tarda && sinPago ? <p>¿No terminaste de pagar? {enlaceOtraVez}</p> : null}
     </div>
