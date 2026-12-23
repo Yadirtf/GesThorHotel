@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { Provider } from '@nestjs/common';
+import {
+  REPORTADOR_ERRORES,
+  type ReportadorErrores,
+} from '../../../compartido/aplicacion/puertos/reportador-errores';
 import { RELOJ, type Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import {
   EJECUTOR_EMPRESA,
@@ -28,9 +32,12 @@ export const PROVEEDORES_IMPORTACION: Provider[] = [
   },
   ...[SolicitarImportacion, ProcesarImportacion].map((Caso) => ({
     provide: Caso,
-    inject: [REPOSITORIO_IMPORTACIONES, RELOJ],
-    useFactory: (importaciones: RepositorioImportaciones, reloj: Reloj) =>
-      new Caso(importaciones, reloj, randomUUID),
+    inject: [REPOSITORIO_IMPORTACIONES, RELOJ, REPORTADOR_ERRORES],
+    useFactory: (
+      importaciones: RepositorioImportaciones,
+      reloj: Reloj,
+      reportador: ReportadorErrores,
+    ) => new Caso(importaciones, reloj, randomUUID, reportador),
   })),
   {
     provide: ConsultarImportacion,

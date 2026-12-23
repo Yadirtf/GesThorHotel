@@ -11,8 +11,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import { MAXIMO_HABITACIONES } from '../../dominio/inventario';
 import { useCasosInventario } from '../contexto-inventario';
-import { enLista } from '../textos-inventario';
-import { ERROR_LECTURA } from './textos-importar';
+import { ERROR_LECTURA, resumirTipos } from './textos-importar';
 import type { ImportarVivo } from './use-importar';
 
 /** Qué ofrece el selector del dispositivo. Los nombres van también por tipo: Android no siempre mira la extensión. */
@@ -45,7 +44,7 @@ export function PasoArchivo({
         <SeccionFormulario
           numero={2}
           titulo="Súbela"
-          descripcion="También sirve una lista tuya, si la primera fila dice Número y Tipo."
+          descripcion="También sirve una lista tuya, si la primera fila dice Número, Tipo y, si quieres, Piso."
         >
           <CampoArchivo
             etiqueta="Elegir archivo"
@@ -61,13 +60,18 @@ export function PasoArchivo({
   );
 }
 
-export function ErrorDeLectura({ importar: { lectura } }: { readonly importar: ImportarVivo }) {
+export function ErrorDeLectura({
+  importar: { lectura, revision },
+}: {
+  readonly importar: ImportarVivo;
+}) {
   if (lectura.estado !== 'error') return null;
   const { titulo, detalle } = ERROR_LECTURA[lectura.error];
   return (
     <ZonaEnfocada>
       <Aviso tono="peligro" titulo={titulo}>
         <p>{detalle}</p>
+        {revision ? <p>Seguimos con la lista que ya habías subido.</p> : null}
       </Aviso>
     </ZonaEnfocada>
   );
@@ -119,6 +123,3 @@ function Plantilla({
     </>
   );
 }
-
-const resumirTipos = (tipos: readonly string[]): string =>
-  tipos.length > 6 ? enLista([...tipos.slice(0, 5), `${tipos.length - 5} más`]) : enLista(tipos);

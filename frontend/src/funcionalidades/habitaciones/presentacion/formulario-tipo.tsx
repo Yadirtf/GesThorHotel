@@ -1,5 +1,5 @@
 import type { Resultado } from '@gesthor/dominio';
-import { useRef, type SyntheticEvent } from 'react';
+import { useEffect, useRef, type SyntheticEvent } from 'react';
 
 import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
@@ -34,6 +34,8 @@ export interface PropiedadesFormularioTipo {
   readonly textoBoton: string;
   readonly guardar: (datos: DatosTipo) => Promise<Resultado<TipoHabitacion, ErrorInventario>>;
   readonly alGuardar: (tipo: TipoHabitacion) => void;
+  /** Si salir perdería lo escrito. */
+  readonly alPendiente?: ((pendiente: boolean) => void) | undefined;
 }
 
 /** Cómo es un tipo de habitación: nombre, camas, cuántas personas caben y qué incluye. */
@@ -44,20 +46,25 @@ export function FormularioTipo({
   textoBoton,
   guardar,
   alGuardar,
+  alPendiente,
 }: PropiedadesFormularioTipo) {
   const refFormulario = useRef<HTMLFormElement>(null);
   const formulario = useFormularioTipo(previo, nombreInicial);
   const accion = useAccionInventario(sedeId, guardar);
+  const { datos, cambio } = formulario;
+  useEffect(() => {
+    alPendiente?.(cambio);
+    return () => alPendiente?.(false);
+  }, [cambio, alPendiente]);
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
-    accion.mutate(formulario.datos, {
+    accion.mutate(datos, {
       onSuccess: (r) => {
         if (r.ok) alGuardar(r.valor);
         else enfocarPrimerError(refFormulario.current);
       },
     });
   };
-  const { datos } = formulario;
   return (
     <Tarjeta aria-label="Datos del tipo" className="space-y-6">
       <AvisoDeFallo resultado={accion.data} clave={accion.submittedAt} conFormulario />

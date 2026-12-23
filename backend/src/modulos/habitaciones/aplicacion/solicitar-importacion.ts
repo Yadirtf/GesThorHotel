@@ -3,6 +3,7 @@ import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
+import type { ReportadorErrores } from '../../../compartido/aplicacion/puertos/reportador-errores';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { type ErrorImportacion, errorImportacion } from '../dominio/errores-importacion';
 import {
@@ -25,6 +26,7 @@ export class SolicitarImportacion {
     private readonly importaciones: RepositorioImportaciones,
     private readonly reloj: Reloj,
     private readonly nuevoId: () => string,
+    private readonly reportador: ReportadorErrores,
   ) {}
 
   ejecutar(
@@ -50,7 +52,14 @@ export class SolicitarImportacion {
         return fallo(errorImportacion('importacion.nada_por_crear'));
       }
       // La demorada ya no se va a esperar: si su evento llega después, la encuentra terminada.
-      if (enCurso) await c.terminar(enCurso.importacionId, { fallos: [FALLO_VENCIDA] });
+      if (enCurso) {
+        await c.terminar(enCurso.importacionId, { fallos: [FALLO_VENCIDA] });
+        // Una demorada casi siempre es la cola apagada o caída: que se sepa antes de que llame el hotel.
+        this.reportador.reportarAlerta('Una carga de habitaciones se demoró y se reemplazó', {
+          empresaId: solicitante.empresaId,
+          importacionId: enCurso.importacionId,
+        });
+      }
       await c.retirarViejas(new Date(ahora.getTime() - RETENCION_MS));
       await c.guardar({ importacionId, creadaEn: ahora }, filas);
       await c.registrar({

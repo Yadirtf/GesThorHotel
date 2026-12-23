@@ -63,6 +63,11 @@ CREATE POLICY cambiar_en_sede_activa ON public.importaciones_habitaciones AS RES
   TO gesthor_app, gesthor_worker, gesthor_lectura
   USING (sede_id = public.app_sede_id());
 --> statement-breakpoint
+-- Se suma a la anterior: una terminada ya no cambia. Sin el WITH CHECK valdría el USING y ninguna podría terminar.
+CREATE POLICY terminada_no_cambia ON public.importaciones_habitaciones AS RESTRICTIVE FOR UPDATE
+  TO gesthor_app, gesthor_worker, gesthor_lectura
+  USING (estado = 'pendiente') WITH CHECK (true);
+--> statement-breakpoint
 DROP POLICY IF EXISTS borrar_en_sede_activa ON public.importaciones_habitaciones;
 --> statement-breakpoint
 CREATE POLICY borrar_en_sede_activa ON public.importaciones_habitaciones AS RESTRICTIVE FOR DELETE

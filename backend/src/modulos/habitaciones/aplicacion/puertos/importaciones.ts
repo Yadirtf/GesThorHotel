@@ -10,7 +10,7 @@ type Terminada = { readonly creadas: number } | { readonly fallos: readonly Fall
 /** Escrituras con el inventario de la sede bloqueado: lo mismo que puede un cambio normal, y las cargas. */
 export interface CambiosImportacion extends Pick<
   CambiosInventario,
-  'crearPiso' | 'crearHabitaciones' | 'registrar'
+  'crearPisos' | 'crearHabitaciones' | 'registrar'
 > {
   /** La que ya tiene ese id, y si traía estas mismas filas. */
   buscar(

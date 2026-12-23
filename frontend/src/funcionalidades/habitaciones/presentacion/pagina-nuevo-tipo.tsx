@@ -14,6 +14,7 @@ export interface PropiedadesPaginaNuevoTipo {
   readonly nombreInicial?: string;
   readonly enlaceVolver: ReactNode;
   readonly alCrear: (tipo: TipoHabitacion) => void;
+  readonly alPendiente?: (pendiente: boolean) => void;
 }
 
 /** Crear un tipo. El id se genera una vez: tocar el botón dos veces no crea dos. */
@@ -23,6 +24,7 @@ export function PaginaNuevoTipo({
   nombreInicial = '',
   enlaceVolver,
   alCrear,
+  alPendiente,
 }: PropiedadesPaginaNuevoTipo) {
   const casos = useCasosInventario();
   const [tipoId] = useState(() => crypto.randomUUID());
@@ -41,6 +43,7 @@ export function PaginaNuevoTipo({
         textoBoton={comoPaso ? 'Guardar y seguir' : 'Crear tipo'}
         guardar={(datos) => casos.crearTipo({ tipoId, ...datos })}
         alGuardar={alCrear}
+        alPendiente={alPendiente}
       />
     </>
   );

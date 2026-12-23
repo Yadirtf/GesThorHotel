@@ -125,7 +125,12 @@ describe('la excepción no se puede usar en otra ruta', () => {
         if ((await sinUsoDe(sesion.token)) > 60) noCuentan.push(`${metodo} ${plantilla}`);
       }
     expect(probadas).toBeGreaterThan(45);
-    expect(noCuentan.sort()).toEqual(['get /api/v1/disponibilidad', `get ${TABLERO}`]);
+    expect(noCuentan.sort()).toEqual([
+      'get /api/v1/disponibilidad',
+      `get ${TABLERO}`,
+      'get /api/v1/habitaciones/importaciones/ultima',
+      'get /api/v1/habitaciones/importaciones/{importacionId}',
+    ]);
   });
 
   it('ni disfrazando la ruta, el método o las cabeceras', async () => {

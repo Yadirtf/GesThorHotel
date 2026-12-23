@@ -10,6 +10,8 @@ const MENSAJES_FALLO = {
   'importacion.tipo_desconocido': 'Ese tipo de habitación no existe en esta sede',
   'habitacion.tope_alcanzado': `Una sede puede tener hasta ${MAXIMO_HABITACIONES} habitaciones`,
   'piso.tope_alcanzado': `Una sede puede tener hasta ${MAXIMO_PISOS} pisos`,
+  'importacion.nombres_parecidos':
+    'Hay nombres que solo cambian en mayúsculas o tildes. Escríbelos igual en todas las filas',
   'importacion.vencida': 'No se pudo procesar a tiempo. Vuelve a subir el archivo',
 } as const;
 export type CodigoFallo = keyof typeof MENSAJES_FALLO;
@@ -32,6 +34,7 @@ const MENSAJES = {
   'importacion.en_curso': 'Ya se está creando otra lista de habitaciones. Espera a que termine',
   'importacion.id_en_uso':
     'Esta lista ya se envió con otras habitaciones. Vuelve a subir el archivo',
+  'importacion.inventario_choca': 'No se pudo crear por un nombre repetido en la sede',
   'importacion.no_encontrada': 'Esa carga de habitaciones no existe en esta sede',
 } as const;
 export type CodigoErrorImportacion = keyof typeof MENSAJES;

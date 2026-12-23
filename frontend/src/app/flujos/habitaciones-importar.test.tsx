@@ -75,6 +75,7 @@ describe('Subir habitaciones desde Excel (#78)', () => {
     await subir(excel(['101', '', ''], ['301', '', 'Suite'], ['302', '', 'suite']));
     expect(await screen.findByText('Falta crear un tipo de habitación')).toBeInTheDocument();
     expect(screen.getByText('Está en las filas 3 y 4.')).toBeInTheDocument();
+    expect(screen.getByText('Tus tipos: Matrimonial.')).toBeInTheDocument();
     expect((await axe.run(document.body, SIN_CONTRASTE)).violations).toEqual([]);
     await userEvent.click(await boton('Crear el tipo Suite'));
     expect(await screen.findByRole('textbox', { name: /Nombre/ })).toHaveValue('Suite');
@@ -83,9 +84,13 @@ describe('Subir habitaciones desde Excel (#78)', () => {
     await userEvent.click(await boton('Crear el tipo Suite'));
     await userEvent.click(await screen.findByRole('button', { name: /Matrimonial/ }));
     expect(screen.getByRole('textbox', { name: /Nombre/ })).toHaveValue('Suite');
+    // Con algo escrito, volver pregunta antes de perderlo.
+    const pregunta = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await userEvent.click(await boton('Volver al archivo'));
+    expect(pregunta).toHaveBeenCalledOnce();
     await userEvent.click(await boton('Crear tipo'));
     expect(await screen.findByText('Todo listo para crear 2 habitaciones')).toBeInTheDocument();
-    expect(screen.getByText('1 ya existe y no se toca.')).toBeInTheDocument();
+    expect(screen.getByText('La 101 ya existe y no se toca.')).toBeInTheDocument();
   });
 
   it('muestra las filas por corregir y recibe el archivo corregido', async () => {
@@ -102,6 +107,20 @@ describe('Subir habitaciones desde Excel (#78)', () => {
     expect(await screen.findByText('Todo listo para crear 2 habitaciones')).toBeInTheDocument();
   });
 
+  it('si el segundo archivo no se puede abrir, sigue con el primero', async () => {
+    renderizarApp(
+      RUTA,
+      sedeConCarga(() => LISTA),
+    );
+    await subir(excel(...DOS, ['101', '', '']));
+    await subir(new File(['x'], 'otra.xlsx'), 'Elegir otro archivo');
+    expect(await screen.findByText('Este archivo no es de Excel (.xlsx)')).toBeInTheDocument();
+    expect(screen.getByText('Seguimos con la lista que ya habías subido.')).toBeInTheDocument();
+    expect(screen.queryByText(/^Todo listo/)).not.toBeInTheDocument();
+    expect(screen.getByText('La 101 ya existe y no se toca.')).toBeInTheDocument();
+    expect(await boton('Crear 2 habitaciones')).toBeEnabled();
+  });
+
   it('dice por qué no pudo leer el archivo o que ya está todo', async () => {
     renderizarApp(
       RUTA,
@@ -110,7 +129,7 @@ describe('Subir habitaciones desde Excel (#78)', () => {
     await subir(new File(['Número;Tipo'], 'lista.xlsx'));
     expect(await screen.findByText('Este archivo no es de Excel (.xlsx)')).toBeInTheDocument();
     await subir(excel());
-    expect(await screen.findByText('La plantilla está vacía')).toBeInTheDocument();
+    expect(await screen.findByText('El archivo no tiene habitaciones')).toBeInTheDocument();
     await subir(excel(['101', '', 'Matrimonial']));
     expect(await screen.findByText('Ya tienes todas estas habitaciones')).toBeInTheDocument();
   });

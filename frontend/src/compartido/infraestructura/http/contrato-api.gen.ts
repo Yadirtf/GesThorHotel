@@ -1287,7 +1287,7 @@ export interface components {
                 /** @enum {string|null} */
                 campo: "numero" | "tipo" | "piso" | null;
                 /** @enum {string} */
-                codigo: "habitacion.numero_invalido" | "piso.nombre_invalido" | "importacion.numero_duplicado" | "importacion.tipo_desconocido" | "habitacion.tope_alcanzado" | "piso.tope_alcanzado" | "importacion.vencida";
+                codigo: "habitacion.numero_invalido" | "piso.nombre_invalido" | "importacion.numero_duplicado" | "importacion.tipo_desconocido" | "habitacion.tope_alcanzado" | "piso.tope_alcanzado" | "importacion.nombres_parecidos" | "importacion.vencida";
                 valor: string | null;
                 mensaje: string;
             }[];

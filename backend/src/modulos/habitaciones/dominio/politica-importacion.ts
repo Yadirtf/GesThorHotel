@@ -17,6 +17,9 @@ export interface PorCrear {
   readonly habitaciones: readonly Habitacion[];
 }
 
+/** PostgreSQL no guarda el carácter nulo ni medio par sustituto: ni siquiera en una fila que se va a omitir. */
+const NO_SE_GUARDA = /[\0\p{Cs}]/u;
+
 const falloGeneral = (codigo: CodigoFallo): Fallo => ({
   fila: null,
   campo: null,
@@ -61,7 +64,8 @@ export function prepararImportacion(
     if (numero === null) marcar('numero', 'habitacion.numero_invalido');
     else if (vistos.has(numero)) marcar('numero', 'importacion.numero_duplicado');
     else vistos.add(numero);
-    if (numero !== null && existentes.has(numero)) return;
+    const seGuarda = !NO_SE_GUARDA.test(`${escrita.tipo}\n${escrita.piso ?? ''}`);
+    if (numero !== null && existentes.has(numero) && seGuarda) return;
 
     const tipoId = tipos.get(clave(escrita.tipo));
     if (!tipoId) marcar('tipo', 'importacion.tipo_desconocido');

@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Solicitante } from '../../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import type { EventoPublicado } from '../../../src/compartido/aplicacion/puertos/eventos';
 import { ConsultarImportacion } from '../../../src/modulos/habitaciones/aplicacion/consultar-importacion';
 import { ProcesarImportacion } from '../../../src/modulos/habitaciones/aplicacion/procesar-importacion';
 import { SolicitarImportacion } from '../../../src/modulos/habitaciones/aplicacion/solicitar-importacion';
 import { manejadorImportaciones } from '../../../src/modulos/habitaciones/infraestructura/manejador-importaciones';
+import { errorImportacion } from '../../../src/modulos/habitaciones/dominio/errores-importacion';
 import { importacionesEnMemoria } from './importaciones-en-memoria';
 import { inventarioEnMemoria, tipo, uuid } from './inventario-en-memoria';
 
@@ -24,16 +25,22 @@ let m: ReturnType<typeof inventarioEnMemoria>;
 let cargas: ReturnType<typeof importacionesEnMemoria>;
 let solicitar: SolicitarImportacion;
 let consultar: ConsultarImportacion;
+const alertas: string[] = [];
+const reportador = {
+  reportarError: () => undefined,
+  reportarAlerta: (mensaje: string) => void alertas.push(mensaje),
+};
 let procesar: (id: string) => Promise<void>;
 beforeEach(() => {
   ahora = INICIO;
+  alertas.length = 0;
   const reloj = { ahora: () => new Date(ahora) };
   m = inventarioEnMemoria({ tipos: [tipo(1, { nombre: 'Doble' })] });
   cargas = importacionesEnMemoria(m);
-  solicitar = new SolicitarImportacion(cargas.repositorio, reloj, () => uuid(n++));
+  solicitar = new SolicitarImportacion(cargas.repositorio, reloj, () => uuid(n++), reportador);
   consultar = new ConsultarImportacion(cargas.repositorio, reloj);
   const manejador = manejadorImportaciones(
-    new ProcesarImportacion(cargas.repositorio, reloj, () => uuid(n++)),
+    new ProcesarImportacion(cargas.repositorio, reloj, () => uuid(n++), reportador),
   );
   procesar = (importacionId) =>
     manejador.manejar({
@@ -97,6 +104,7 @@ describe('carga de habitaciones desde Excel', () => {
       estado: 'fallida',
       fallos: [{ codigo: 'importacion.vencida' }],
     });
+    expect(alertas).toEqual(['Una carga de habitaciones se demoró y se reemplazó']);
     expect(m.actual().habitaciones.map((h) => h.numero)).toEqual(['102']);
   });
 
@@ -108,6 +116,7 @@ describe('carga de habitaciones desde Excel', () => {
     expect(await estado(1)).toMatchObject({ estado: 'fallida' });
     await procesar(uuid(1));
     expect(cargas.guardadas.get(uuid(1))?.estado).toBe('fallida');
+    expect(alertas).toEqual(['Una carga de habitaciones no se pudo crear']);
     expect(m.actual().habitaciones).toEqual([]);
   });
 
@@ -150,6 +159,21 @@ describe('carga de habitaciones desde Excel', () => {
     ahora = INICIO + 30 * 24 * 60 * MIN + 1;
     await pedir(2, '102');
     expect(await estado(1)).toMatchObject({ codigo: 'importacion.no_encontrada' });
+  });
+
+  it('un choque de nombres que solo ve la base la deja fallida con su motivo, sin reintentar', async () => {
+    await pedir(1, '101');
+    const { cambiar } = cargas.repositorio;
+    const choque = errorImportacion('importacion.inventario_choca');
+    vi.spyOn(cargas.repositorio, 'cambiar')
+      .mockResolvedValueOnce({ ok: false, error: choque })
+      .mockImplementation(cambiar);
+    await procesar(uuid(1));
+    expect(await estado(1)).toMatchObject({
+      estado: 'fallida',
+      fallos: [{ codigo: 'importacion.nombres_parecidos' }],
+    });
+    expect(alertas).toHaveLength(1);
   });
 
   it('un evento con otra carga no ejecuta nada', async () => {

@@ -48,11 +48,14 @@ export class ImportacionesPg implements RepositorioImportaciones {
         trabajo(cambiosDeImportacionEn(tx), await leerInventario(tx)),
       );
     } catch (causa) {
-      // Los del inventario no son de quien pidió la carga: siguen como falla técnica y la cola lo vuelve a intentar.
-      if (causa instanceof ChoqueDeBase && String(causa.codigo).startsWith('importacion.')) {
-        return fallo(errorImportacion(causa.codigo as CodigoErrorImportacion));
-      }
-      throw causa;
+      if (!(causa instanceof ChoqueDeBase)) throw causa;
+      // Con el inventario bloqueado, un choque suyo no es pasajero: viene de los datos y repetir daría lo mismo.
+      const propio = String(causa.codigo).startsWith('importacion.');
+      return fallo(
+        errorImportacion(
+          propio ? (causa.codigo as CodigoErrorImportacion) : 'importacion.inventario_choca',
+        ),
+      );
     }
   }
 }

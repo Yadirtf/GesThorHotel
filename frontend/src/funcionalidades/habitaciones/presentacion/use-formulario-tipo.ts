@@ -14,8 +14,11 @@ export function useFormularioTipo(previo: TipoHabitacion | null, nombreInicial =
   );
   const [amenidades, setAmenidades] = useState<readonly Amenidad[]>(previo?.amenidades ?? []);
   const datos: DatosTipo = { nombre, camas, capacidad: corregida ?? personasEn(camas), amenidades };
+  // Se compara con el comienzo: deshacer a mano un cambio ya no es un cambio.
+  const [alComenzar] = useState(() => JSON.stringify(datos));
   return {
     datos,
+    cambio: JSON.stringify(datos) !== alComenzar,
     setNombre,
     setCapacidad: setCorregida,
     /** Pone sus camas; el nombre solo si no se escribió uno propio. */

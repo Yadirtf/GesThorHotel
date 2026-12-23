@@ -11,8 +11,10 @@ const esFechaDeFabrica = (id: number): boolean =>
   (id >= 50 && id <= 58);
 
 function leerCodigo(codigo: string): Formato {
+  // Excel no admite códigos más largos.
+  if (codigo.length > 255) return null;
   // Lo que va entre comillas, entre corchetes o tras una barra es texto, no parte de la fecha.
-  const util = codigo.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
+  const util = codigo.replace(/"[^"]*(?:"|$)|\[[^\]]*(?:\]|$)|\\./g, '');
   if (/^0{2,20}$/.test(util)) return { ceros: util.length };
   return /[dmyhs]/i.test(util) ? 'fecha' : null;
 }

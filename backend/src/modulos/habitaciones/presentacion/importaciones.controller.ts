@@ -26,6 +26,7 @@ import {
   AccesoActual,
   Requiere,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
+import { SinContarUso } from '../../../compartido/presentacion/seguridad/sin-contar-uso.decorador';
 import {
   type SesionDePeticion,
   SesionActual,
@@ -94,6 +95,8 @@ export class ImportacionesController {
 
   @Get('ultima')
   @LimitePorCuenta({ ...LIMITE_VER })
+  // La app la repite sola mientras termina: no cuenta como que alguien esté usando el equipo (ADR-0012).
+  @SinContarUso()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({
     description: 'La más reciente de las últimas 24 horas en la sede, o null',
@@ -109,6 +112,8 @@ export class ImportacionesController {
 
   @Get(':importacionId')
   @LimitePorCuenta({ ...LIMITE_VER })
+  // La app la repite sola mientras termina: no cuenta como que alguien esté usando el equipo (ADR-0012).
+  @SinContarUso()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ description: 'En qué va la carga', standardSchema: esquemaImportacion })
   @ApiNotFoundResponse(respuestaError('No es una carga de la sede'))

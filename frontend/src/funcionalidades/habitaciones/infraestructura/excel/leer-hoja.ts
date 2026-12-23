@@ -3,6 +3,7 @@ import { exito, fallo, type Resultado } from '@gesthor/dominio';
 import type { Celda, ErrorArchivo, FilaHoja } from '../../dominio/hoja';
 import { abrirLibro, elementos } from './abrir-libro';
 import { type Formato, leerFormatos } from './leer-formatos';
+import { MAXIMO_CELDA } from './topes';
 
 /** Filas con algo escrito y columnas que se miran. La sede admite 500 habitaciones: sobra. */
 export const MAXIMO_FILAS = 1_000;
@@ -32,7 +33,11 @@ function numeroVisto(crudo: string, formato: Formato): Celda {
   return { texto: formato ? texto.padStart(formato.ceros, '0') : texto, esFecha: false };
 }
 
-function leerCelda(celda: Element, textos: readonly string[], formatos: readonly Formato[]): Celda {
+function leerCompleta(
+  celda: Element,
+  textos: readonly string[],
+  formatos: readonly Formato[],
+): Celda {
   const valor = elementos(celda, 'v')[0]?.textContent ?? '';
   switch (celda.getAttribute('t')) {
     case 's':
@@ -51,12 +56,23 @@ function leerCelda(celda: Element, textos: readonly string[], formatos: readonly
   }
 }
 
+function leerCelda(...datos: Parameters<typeof leerCompleta>): Celda {
+  const { texto, esFecha } = leerCompleta(...datos);
+  return { texto: texto.slice(0, MAXIMO_CELDA), esFecha };
+}
+
+/** Los textos que las celdas citan por su posición. */
+const leerTextos = (textos: Document | undefined): readonly string[] =>
+  Array.from(textos?.documentElement.children ?? [])
+    .filter((e) => e.localName === 'si')
+    .map(textoDe);
+
 /** Las filas con algo escrito en la primera hoja de un .xlsx. */
 export function leerHoja(bytes: Uint8Array): Resultado<readonly FilaHoja[], ErrorArchivo> {
   const libro = abrirLibro(bytes);
   if (!libro.ok) return libro;
   const { hoja, estilos } = libro.valor;
-  const textos = libro.valor.textos ? elementos(libro.valor.textos, 'si').map(textoDe) : [];
+  const textos = leerTextos(libro.valor.textos);
   const formatos = leerFormatos(estilos);
   const filas: FilaHoja[] = [];
   let anterior = 0;

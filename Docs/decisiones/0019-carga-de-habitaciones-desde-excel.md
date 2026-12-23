@@ -28,21 +28,25 @@ abrirlo es la parte peligrosa.
 4. **La misma regla dos veces.** `prepararImportacion` corre al pedir la carga y al procesarla. Se guardan los nombres,
    no los ids. Entran todas las que faltan o ninguna.
 5. **Una tabla,** `importaciones_habitaciones`. Las filas van en `jsonb` y se vacían al terminar; el evento solo lleva el
-   id, porque la outbox no tiene RLS y su carga no pasa de 16 KB. Las terminadas se retiran a los 30 días, al pedir otra.
+   id, porque la outbox no tiene RLS y su carga no pasa de 16 KB. Las terminadas de más de 30 días se retiran cuando la
+   sede pide otra; en una sede que no vuelve a pedir se quedan, sin las filas.
 6. **Estados:** pendiente, lista o fallida. Un problema de los datos la deja fallida con sus motivos y cierra la entrega;
-   solo una falla técnica se reintenta.
+   solo una falla técnica se reintenta. Un choque con el inventario también es de los datos: el turno ya lo bloqueó. Una
+   terminada no cambia más, y lo impone la base.
 7. **Idempotencia.** El id lo pone la app y una huella distingue el reintento de otro archivo. El manejador
    `habitaciones.importar` solo trabaja sobre una pendiente, con el mismo turno por sede que los demás cambios del
    inventario: entregarla dos veces no repite nada.
 8. **Si la cola no responde.** Una por sede a la vez. A los 2 minutos se ve demorada y otra la puede reemplazar; a la hora
    ya no se procesa. Cubre las colas apagadas, Redis caído y el evento que una versión vieja de la API marque publicado
-   sin conocer el manejador durante un despliegue.
-9. **Auditoría:** `habitaciones.importacion-solicitada` y `habitaciones.importadas`, con cuántas. No dice cuáles.
+   sin conocer el manejador durante un despliegue. Reemplazar una demorada y vencer envían una alerta.
+9. **Auditoría:** `habitaciones.importacion-solicitada` y `habitaciones.importadas`, con cuántas. No dice cuáles: 500 números
+   con sus ids no caben en los 16 KB del evento, y las habitaciones quedan a la vista en el inventario.
 
 ## Consecuencias
 
 - Es el primer manejador de la cola en producción: el arranque debe decir «Colas encendidas con 1 manejador(es)».
 - Hasta 500 filas por archivo, el tope de la sede, que caben en los 100 KB del cuerpo.
-- El permiso se mira al pedir la carga. Si la persona lo pierde después, la carga termina igual, dentro de la hora.
+- El permiso se mira al pedir la carga. Si la persona lo pierde después, o se desactiva la sede, la carga
+  termina igual, dentro de la hora.
 - El lector propio se mantiene aquí: cubre lo que escriben Excel, Google Sheets y LibreOffice, no todo el formato.
 - Pegar filas copiadas o subir `.csv` queda para otra historia: el dominio ya recibe filas, no archivos.

@@ -1,15 +1,13 @@
 import { Fragment, useState, type ReactNode } from 'react';
 
-import { Boton } from '@/compartido/ui/boton';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { Icono } from '@/compartido/ui/iconos';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import type { Inventario } from '../../dominio/inventario';
 import { ConInventario } from '../con-inventario';
-import { PaginaNuevoTipo } from '../pagina-nuevo-tipo';
+import { CrearTipo } from './crear-tipo';
 import { ImportacionEnCurso } from './importacion-en-curso';
-import { PasoArchivo } from './paso-archivo';
+import { ErrorDeLectura, PasoArchivo } from './paso-archivo';
 import { RevisionArchivo } from './revision-archivo';
 import { type ImportarVivo, useAvisarPendiente, useImportar } from './use-importar';
 
@@ -46,11 +44,15 @@ function usePasos({ sede, inventario, importacionId, alPendiente, alSeguir }: Pr
   const [creando, setCreando] = useState<string | null>(sinTipos && !importacionId ? '' : null);
   const [volvio, setVolvio] = useState(false);
   const importar = useImportar(sede.sedeId, inventario, alSeguir);
-  useAvisarPendiente(importacionId === undefined ? importar.revision : null, alPendiente);
+  const [editandoTipo, setEditandoTipo] = useState(false);
+  const revision = importacionId === undefined ? importar.revision : null;
+  useAvisarPendiente(revision, editandoTipo, alPendiente);
   return {
     importar,
     creando,
     setCreando,
+    editandoTipo,
+    setEditandoTipo,
     volvio,
     primero: sinTipos && !volvio,
     volver: () => {
@@ -66,8 +68,8 @@ function usePasos({ sede, inventario, importacionId, alPendiente, alSeguir }: Pr
 
 function Pasos(propiedades: PropiedadesPasos) {
   const { sede, inventario, importacionId, alSeguir, enlaceVolver, enlaceVer } = propiedades;
-  const { importar, creando, setCreando, volvio, primero, volver, reintentar } =
-    usePasos(propiedades);
+  const pasos = usePasos(propiedades);
+  const { importar, creando, setCreando, volvio, primero, volver, reintentar } = pasos;
   const { revision } = importar;
   if (importacionId) {
     return (
@@ -91,6 +93,8 @@ function Pasos(propiedades: PropiedadesPasos) {
         nombre={creando}
         primero={primero}
         enlaceVolver={enlaceVolver}
+        editando={pasos.editandoTipo}
+        alPendiente={pasos.setEditandoTipo}
         alVolver={volver}
       />
     );
@@ -123,18 +127,22 @@ function Archivo({
   readonly alSeguir: (importacionId: string) => void;
   readonly enlaceVer: ReactNode;
 }) {
-  const { revision, vuelta } = importar;
-  return revision ? (
-    <RevisionArchivo
-      {...propiedades}
-      key={vuelta}
-      revision={revision}
-      importar={importar}
-      alCrearTipo={alCrearTipo}
-    />
+  const { revision, vuelta, lectura } = importar;
+  const tipos = inventario.tipos.map((t) => t.nombre);
+  return revision && lectura.estado !== 'leyendo' ? (
+    <Fragment key={vuelta}>
+      <ErrorDeLectura importar={importar} />
+      <RevisionArchivo
+        {...propiedades}
+        revision={revision}
+        tipos={tipos}
+        importar={importar}
+        alCrearTipo={alCrearTipo}
+      />
+    </Fragment>
   ) : (
     <PasoArchivo
-      tipos={inventario.tipos.map((t) => t.nombre)}
+      tipos={tipos}
       importar={importar}
       alCrearTipo={() => {
         alCrearTipo('');
@@ -166,42 +174,5 @@ function Encabezado({
         }
       />
     </Zona>
-  );
-}
-
-/** El primero de la sede es un paso del camino; los demás son un desvío del que se vuelve al archivo. */
-function CrearTipo({
-  sedeId,
-  nombre,
-  primero,
-  enlaceVolver,
-  alVolver,
-}: {
-  readonly sedeId: string;
-  readonly nombre: string;
-  readonly primero: boolean;
-  readonly enlaceVolver: ReactNode;
-  readonly alVolver: () => void;
-}) {
-  const Zona = primero ? Fragment : ZonaEnfocada;
-  return (
-    <Zona {...(primero ? {} : { className: 'space-y-8' })}>
-      <PaginaNuevoTipo
-        sedeId={sedeId}
-        comoPaso={primero}
-        nombreInicial={nombre}
-        enlaceVolver={primero ? enlaceVolver : <VolverAlArchivo alVolver={alVolver} />}
-        alCrear={alVolver}
-      />
-    </Zona>
-  );
-}
-
-function VolverAlArchivo({ alVolver }: { readonly alVolver: () => void }) {
-  return (
-    <Boton variante="fantasma" className="self-start px-1" onClick={alVolver}>
-      <Icono nombre="flecha" className="rotate-180" />
-      Volver al archivo
-    </Boton>
   );
 }

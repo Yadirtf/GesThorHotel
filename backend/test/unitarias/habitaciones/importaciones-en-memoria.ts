@@ -17,7 +17,7 @@ export function importacionesEnMemoria(inventario: ReturnType<typeof inventarioE
   const guardadas = new Map<string, Guardada>();
   const ultima = () => [...guardadas.values()].at(-1) ?? null;
   const cambiosCon = (c: Omit<CambiosImportacion, keyof typeof propios>): CambiosImportacion => ({
-    crearPiso: (p) => c.crearPiso(p),
+    crearPisos: (p) => c.crearPisos(p),
     crearHabitaciones: (h) => c.crearHabitaciones(h),
     registrar: (e) => c.registrar(e),
     ...propios,

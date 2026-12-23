@@ -94,6 +94,30 @@ describe('archivos que no se leen', () => {
     expect(leerHoja(bytes)).toEqual({ ok: false, error: motivo });
   });
 
+  it.each(['[', '"'])('un formato armado con miles de «%s» no la congela', (signo) => {
+    const estilos = `<styleSheet ${S}><numFmts><numFmt numFmtId="164" formatCode='${signo.repeat(1_000_000)}'/></numFmts><cellXfs><xf numFmtId="164"/></cellXfs></styleSheet>`;
+    const antes = performance.now();
+    expect(
+      celdas(conFilas('<row><c s="0"><v>7</v></c></row>', { 'xl/styles.xml': estilos })),
+    ).toEqual([[1, { 0: visto('7') }]]);
+    expect(performance.now() - antes).toBeLessThan(3_000);
+  });
+
+  it('una parte escondida detrás de otra con el mismo nombre no se abre', () => {
+    const doble = zipSync({
+      'xl/workbook.xml': strToU8('<a/>'),
+      'xl/workbook.xmk': strToU8('<b/>'),
+    });
+    // La «k» final de cada copia del segundo nombre pasa a ser «l».
+    const repetido = doble.map((byte, i) => (byte === 0x6b && doble[i - 1] === 0x6d ? 0x6c : byte));
+    expect(leerHoja(repetido)).toEqual({ ok: false, error: 'ilegible' });
+  });
+
+  it('un texto enorme se corta en vez de llevarlo por toda la app', () => {
+    const [fila] = celdas(conFilas(`<row><c t="str"><v>${'x'.repeat(5_000)}</v></c></row>`));
+    expect(fila?.[1][0]?.texto).toHaveLength(250);
+  });
+
   it('con contraseña no dice que no es de Excel', () => {
     const nombre = Array.from('EncryptedPackage', (l) => [l.charCodeAt(0), 0]).flat();
     const bytes = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, ...nombre]);

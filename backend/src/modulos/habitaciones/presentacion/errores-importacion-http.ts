@@ -13,6 +13,7 @@ const ESTADOS: Readonly<Record<CodigoErrorImportacion, HttpStatus>> = {
   'importacion.nada_por_crear': HttpStatus.CONFLICT,
   'importacion.en_curso': HttpStatus.CONFLICT,
   'importacion.id_en_uso': HttpStatus.CONFLICT,
+  'importacion.inventario_choca': HttpStatus.CONFLICT,
   'importacion.no_encontrada': HttpStatus.NOT_FOUND,
 };
 

@@ -18,6 +18,7 @@ export const esquemaImportacion = z.object({
         'importacion.tipo_desconocido',
         'habitacion.tope_alcanzado',
         'piso.tope_alcanzado',
+        'importacion.nombres_parecidos',
         'importacion.vencida',
       ]),
       valor: z.string().nullable(),

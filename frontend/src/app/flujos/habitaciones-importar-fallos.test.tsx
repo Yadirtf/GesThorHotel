@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { exito, fallo } from '@gesthor/dominio';
 
 import { error, renderizarApp } from './app-falsa';
+import { CENTRO } from './datos-habitaciones';
 import {
   cuerpos,
   DOS,
@@ -126,17 +127,19 @@ describe('Cuando algo falla al crear desde Excel', () => {
     expect(await screen.findByLabelText('Elegir archivo')).toBeInTheDocument();
   });
 
-  it('en Habitaciones avisa que hay una en camino, y al terminar se quita solo', async () => {
+  it('en Habitaciones avisa que hay una en camino, sin pedir agregarlas, y cuenta cuando termina', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     let estado: object = {};
     renderizarApp('/habitaciones', {
-      ...sedeConCarga(() => estado),
+      ...sedeConCarga(() => estado, { ...CENTRO, habitaciones: [] }),
       [ULTIMA]: () => exito({ importacion: importacion(estado) }),
     });
     expect(await screen.findByText('Estamos creando 2 habitaciones')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver cómo va' })).toBeInTheDocument();
+    expect(screen.queryByText(/faltan las habitaciones/)).not.toBeInTheDocument();
     estado = LISTA;
     await act(() => vi.advanceTimersByTimeAsync(3_000));
+    expect(await screen.findByText('Listo. Creaste 2 habitaciones')).toBeInTheDocument();
     expect(screen.queryByText('Estamos creando 2 habitaciones')).not.toBeInTheDocument();
     vi.useRealTimers();
   });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
@@ -9,7 +9,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import type { ErrorFila, Revision } from '../../dominio/revisar-filas';
 import { ACEPTA_EXCEL } from './paso-archivo';
-import { textoFilas } from './textos-importar';
+import { resumirTipos, textoFilas } from './textos-importar';
 import type { ImportarVivo } from './use-importar';
 
 const A_LA_VISTA = 20;
@@ -24,30 +24,41 @@ function titulo({ filasMalas, tope, errores, tiposFaltantes }: Revision): string
   return filasMalas === 1 ? 'Hay 1 fila por corregir' : `Hay ${filasMalas} filas por corregir`;
 }
 
+const CORREGIR =
+  'Corrígelas en Excel, guarda y vuelve a subir el archivo. Aún no se ha creado ninguna habitación.';
+
+const comoArreglarTipos = (cuantos: number): string =>
+  cuantos === 1
+    ? 'Si es un tipo nuevo, créalo aquí y no tienes que volver a subir el archivo. Si está mal escrito, corrígelo en Excel. Aún no se ha creado ninguna habitación.'
+    : 'Si son tipos nuevos, créalos aquí y no tienes que volver a subir el archivo. Si están mal escritos, corrígelos en Excel. Aún no se ha creado ninguna habitación.';
+
 /** Todo lo que impide crear la lista, dicho de una vez para corregir el archivo una sola vez. */
 export function RevisionErrores({
   revision,
+  tipos,
   importar,
   alCrearTipo,
 }: {
   readonly revision: Revision;
+  readonly tipos: readonly string[];
   readonly importar: ImportarVivo;
   readonly alCrearTipo: (nombre: string) => void;
 }) {
   const { errores, tiposFaltantes, tope } = revision;
+  const Zona = importar.lectura.estado === 'error' ? Fragment : ZonaEnfocada;
   const soloTipos = errores.length === 0 && tope === null;
   return (
     <>
-      <ZonaEnfocada>
+      <Zona>
         <Aviso tono="advertencia" titulo={titulo(revision)}>
           {tope ? <p>{tope}</p> : null}
-          <p>
-            {soloTipos
-              ? 'Créalo aquí y tus filas quedan listas, sin volver a subir el archivo. Aún no se ha creado ninguna habitación.'
-              : 'Corrígelas en Excel, guarda y vuelve a subir el archivo. Aún no se ha creado nada.'}
-          </p>
+          <p>{soloTipos ? comoArreglarTipos(tiposFaltantes.length) : CORREGIR}</p>
+          {!soloTipos && tiposFaltantes.length > 0 ? (
+            <p>Los tipos nuevos los puedes crear aquí.</p>
+          ) : null}
+          {tiposFaltantes.length > 0 ? <p>Tus tipos: {resumirTipos(tipos)}.</p> : null}
         </Aviso>
-      </ZonaEnfocada>
+      </Zona>
       {tiposFaltantes.length > 0 ? (
         <ListaFichas etiqueta="Tipos que faltan">
           {tiposFaltantes.map(({ nombre, filas }) => (

@@ -24,9 +24,8 @@ function crearIds() {
 }
 
 type Lectura =
-  | { readonly estado: 'sin-archivo' | 'leyendo' }
-  | { readonly estado: 'error'; readonly error: ErrorLectura }
-  | { readonly estado: 'leida'; readonly filas: readonly FilaEscrita[] };
+  | { readonly estado: 'sin-archivo' | 'leyendo' | 'leida' }
+  | { readonly estado: 'error'; readonly error: ErrorLectura };
 
 /**
  * El archivo elegido y su envío. Las filas se guardan sin interpretar: se vuelven a comparar con la sede cada vez que
@@ -40,10 +39,11 @@ export function useImportar(
   const { importacion } = useCasosInventario();
   const refrescar = useRefrescarInventario(sedeId);
   const [lectura, setLectura] = useState<Lectura>({ estado: 'sin-archivo' });
+  // Aparte de la lectura: si el segundo archivo no se puede abrir, el primero sigue en la pantalla.
+  const [filas, setFilas] = useState<readonly FilaEscrita[] | null>(null);
   const [vuelta, setVuelta] = useState(0);
   const [ids] = useState(crearIds);
   const turno = useRef(0);
-  const filas = lectura.estado === 'leida' ? lectura.filas : null;
   const revision = useMemo(() => filas && revisarFilas(filas, inventario), [filas, inventario]);
 
   const envio = useMutation({
@@ -64,9 +64,8 @@ export function useImportar(
     // Si mientras tanto eligió otro, vale el último.
     if (mio !== turno.current) return;
     setVuelta((n) => n + 1);
-    setLectura(
-      leido.ok ? { estado: 'leida', filas: leido.valor } : { estado: 'error', error: leido.error },
-    );
+    if (leido.ok) setFilas(leido.valor);
+    setLectura(leido.ok ? { estado: 'leida' } : { estado: 'error', error: leido.error });
   };
 
   return {
@@ -85,12 +84,14 @@ export function useImportar(
 }
 export type ImportarVivo = ReturnType<typeof useImportar>;
 
-/** Avisa a la página si salir perdería el archivo ya leído. */
+/** Avisa a la página si salir perdería el archivo ya leído o el tipo a medio escribir. */
 export function useAvisarPendiente(
   revision: Revision | null,
+  editandoTipo: boolean,
   alPendiente: (pendiente: boolean) => void,
 ): void {
-  const pendiente = revision !== null && (revision.porCrear.length > 0 || revision.filasMalas > 0);
+  const conArchivo = revision !== null && (revision.porCrear.length > 0 || revision.filasMalas > 0);
+  const pendiente = conArchivo || editandoTipo;
   useEffect(() => {
     alPendiente(pendiente);
   }, [pendiente, alPendiente]);

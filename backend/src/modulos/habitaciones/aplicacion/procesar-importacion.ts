@@ -1,7 +1,8 @@
 import { exito } from '@gesthor/dominio';
+import type { ReportadorErrores } from '../../../compartido/aplicacion/puertos/reportador-errores';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
-import { estaVencida, FALLO_VENCIDA } from '../dominio/importacion';
+import { estaVencida, FALLO_NOMBRES, FALLO_VENCIDA } from '../dominio/importacion';
 import { prepararImportacion } from '../dominio/politica-importacion';
 import type { RepositorioImportaciones } from './puertos/importaciones';
 
@@ -14,25 +15,42 @@ export class ProcesarImportacion {
     private readonly importaciones: RepositorioImportaciones,
     private readonly reloj: Reloj,
     private readonly nuevoId: () => string,
+    private readonly reportador: ReportadorErrores,
   ) {}
 
   async ejecutar(contexto: ContextoEmpresa, importacionId: string): Promise<void> {
-    const resultado = await this.importaciones.cambiar(contexto, async (c, actual) => {
+    const resultado = await this.crear(contexto, importacionId);
+    if (resultado.ok) {
+      if (resultado.valor === 'vencida') this.avisar('vencida', contexto, importacionId);
+      return;
+    }
+    // La transacción que chocó no dejó nada escrito: el motivo se guarda en otra.
+    this.avisar('nombres-parecidos', contexto, importacionId);
+    await this.importaciones.cambiar(contexto, async (c) => {
+      if (await c.porProcesar(importacionId)) {
+        await c.terminar(importacionId, { fallos: [FALLO_NOMBRES] });
+      }
+      return exito(undefined);
+    });
+  }
+
+  private crear(contexto: ContextoEmpresa, importacionId: string) {
+    return this.importaciones.cambiar<'procesada' | 'vencida'>(contexto, async (c, actual) => {
       const carga = await c.porProcesar(importacionId);
-      if (!carga) return exito(undefined);
+      if (!carga) return exito('procesada');
       const ahora = this.reloj.ahora();
       if (estaVencida(carga, ahora)) {
         await c.terminar(importacionId, { fallos: [FALLO_VENCIDA] });
-        return exito(undefined);
+        return exito('vencida');
       }
       const valida = prepararImportacion(carga.filas, actual, this.nuevoId);
       if (!valida.ok) {
         await c.terminar(importacionId, { fallos: valida.error });
-        return exito(undefined);
+        return exito('procesada');
       }
       const { pisos, habitaciones } = valida.valor;
       if (habitaciones.length > 0) {
-        for (const piso of pisos) await c.crearPiso(piso);
+        await c.crearPisos(pisos);
         await c.crearHabitaciones(habitaciones);
         await c.registrar({
           tipo: 'habitaciones.importadas',
@@ -41,8 +59,16 @@ export class ProcesarImportacion {
         });
       }
       await c.terminar(importacionId, { creadas: habitaciones.length });
-      return exito(undefined);
+      return exito('procesada');
     });
-    if (!resultado.ok) throw new Error(`No se pudo procesar la carga: ${resultado.error.codigo}`);
+  }
+
+  /** Solo identificadores: lo que decía el archivo no sale de la base. */
+  private avisar(motivo: string, { empresaId }: ContextoEmpresa, importacionId: string): void {
+    this.reportador.reportarAlerta('Una carga de habitaciones no se pudo crear', {
+      motivo,
+      empresaId,
+      importacionId,
+    });
   }
 }

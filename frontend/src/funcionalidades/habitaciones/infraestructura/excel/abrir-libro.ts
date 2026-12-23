@@ -16,10 +16,14 @@ class LibroMuyGrande extends Error {}
 /** Las partes de texto del libro que se piden; lo demás (macros, imágenes) ni se descomprime. */
 function abrirPartes(bytes: Uint8Array, nombres: readonly string[]): ReadonlyMap<string, Document> {
   let abierto = 0;
+  const vistas = new Set<string>();
   const partes = unzipSync(bytes, {
-    filter: ({ name, originalSize }) => {
+    filter: ({ name, size, originalSize }) => {
       if (!nombres.includes(name)) return false;
-      abierto += originalSize;
+      // Un nombre repetido solo sirve para esconder una parte detrás de otra.
+      if (vistas.has(name)) throw new Error('Parte repetida');
+      vistas.add(name);
+      abierto += Math.max(size, originalSize);
       if (abierto > MAXIMO_ABIERTO) throw new LibroMuyGrande();
       return true;
     },

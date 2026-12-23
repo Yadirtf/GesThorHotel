@@ -15,6 +15,8 @@ import { enLista, textoHabitaciones } from './textos-inventario';
 export interface PropiedadesInventarioSede {
   readonly sede: { readonly sedeId: string; readonly nombre: string };
   readonly inventario: Inventario;
+  /** Hay una lista de Excel creándose: no se pide agregar lo que ya viene. */
+  readonly enCamino: boolean;
   /** A «Agregar habitaciones», con el texto que toque (lo pone la ruta). */
   readonly enlaceAgregar: (texto: string) => ReactNode;
   readonly enlaceImportar: ReactNode;
@@ -31,6 +33,7 @@ type Abierto =
 export function InventarioSede({
   sede,
   inventario,
+  enCamino,
   enlaceAgregar,
   enlaceImportar,
   enlaceNuevoTipo,
@@ -56,7 +59,7 @@ export function InventarioSede({
       <p role="status" className="sr-only">
         {guardado}
       </p>
-      {vacia ? (
+      {vacia && !enCamino ? (
         <FaltanHabitaciones enlaceAgregar={enlaceAgregar} enlaceImportar={enlaceImportar} />
       ) : null}
       <Pisos inventario={inventario} alAbrir={setAbierto} />

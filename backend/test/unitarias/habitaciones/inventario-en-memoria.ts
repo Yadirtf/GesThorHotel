@@ -42,7 +42,7 @@ export function inventarioEnMemoria(inicial: Partial<Inventario> = {}) {
     return Promise.resolve();
   };
   const cambios: CambiosInventario = {
-    crearPiso: (p) => poner({ pisos: [...actual.pisos, p] }),
+    crearPisos: (p) => poner({ pisos: [...actual.pisos, ...p] }),
     renombrarPiso: (p) =>
       poner({ pisos: actual.pisos.map((x) => (x.pisoId === p.pisoId ? p : x)) }),
     eliminarPiso: (id) => poner({ pisos: actual.pisos.filter((x) => x.pisoId !== id) }),

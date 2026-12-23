@@ -55,7 +55,7 @@ const huellaDe = (filas: readonly FilaImportada[]): string =>
 export function cambiosDeImportacionEn(tx: Transaccion): CambiosImportacion {
   const inventario = cambiosEn(tx);
   return {
-    crearPiso: (piso) => inventario.crearPiso(piso),
+    crearPisos: (pisos) => inventario.crearPisos(pisos),
     crearHabitaciones: (habitaciones) => inventario.crearHabitaciones(habitaciones),
     registrar: (evento) => inventario.registrar(evento),
     async buscar(importacionId, filas) {

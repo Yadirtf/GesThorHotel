@@ -32,13 +32,17 @@ import { urlRedisPrueba } from './url-redis-prueba';
 
 /** Cargas desde Excel sobre la base real (#78), y de punta a punta con la cola. */
 const ejecutor: EjecutorEmpresa = { ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t) };
+const SIN_REPORTAR = { reportarError: () => undefined, reportarAlerta: () => undefined };
 const reloj = { ahora: () => new Date() };
 const repositorio = () => new ImportacionesPg(ejecutor);
-const solicitar = new SolicitarImportacion(repositorio(), reloj, randomUUID);
+const solicitar = new SolicitarImportacion(repositorio(), reloj, randomUUID, SIN_REPORTAR);
 const ver = new ConsultarImportacion(repositorio(), reloj);
 /** Cada uno con su propio turno, como dos instancias de la API. */
 const procesar = (quien: Solicitante, id: string) =>
-  new ProcesarImportacion(repositorio(), reloj, randomUUID).ejecutar(contextoDe(quien), id);
+  new ProcesarImportacion(repositorio(), reloj, randomUUID, SIN_REPORTAR).ejecutar(
+    contextoDe(quien),
+    id,
+  );
 const estado = async (quien: Solicitante, id: string) => {
   const r = await ver.ejecutar(quien, id);
   return r.ok ? r.valor : r.error.codigo;
@@ -122,7 +126,10 @@ describe('cargas en PostgreSQL', () => {
     const { hotel } = await conTipo();
     const r = await Promise.all(
       [pedido(['101']), pedido(['102'])].map((p) =>
-        new SolicitarImportacion(repositorio(), reloj, randomUUID).ejecutar(hotel.centro, p),
+        new SolicitarImportacion(repositorio(), reloj, randomUUID, SIN_REPORTAR).ejecutar(
+          hotel.centro,
+          p,
+        ),
       ),
     );
     expect(r.map(codigo).sort()).toEqual(['importacion.en_curso', 'ok']);
@@ -154,7 +161,9 @@ describe('cargas en PostgreSQL', () => {
         ejecutor: apoyo.ejecutorSobre(worker),
         urlRedis: urlRedisPrueba(),
         manejadores: [
-          manejadorImportaciones(new ProcesarImportacion(repositorio(), reloj, randomUUID)),
+          manejadorImportaciones(
+            new ProcesarImportacion(repositorio(), reloj, randomUUID, SIN_REPORTAR),
+          ),
         ],
         reportador: { reportarError: vi.fn(), reportarAlerta: vi.fn() },
         avisos: { warn: () => undefined },

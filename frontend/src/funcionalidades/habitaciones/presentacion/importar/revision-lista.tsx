@@ -13,6 +13,7 @@ import type { Revision } from '../../dominio/revisar-filas';
 import { textoHabitaciones } from '../textos-inventario';
 import { ErrorDeEnvio } from './error-de-envio';
 import { ACEPTA_EXCEL } from './paso-archivo';
+import { textoExistentes } from './textos-importar';
 import type { ImportarVivo } from './use-importar';
 
 /** Cómo quedarían, piso por piso, antes de crear nada. */
@@ -26,33 +27,25 @@ export function RevisionLista({
   readonly alSeguir: (importacionId: string) => void;
 }) {
   const { porCrear, existentes, pisosNuevos } = revision;
-  const { envio } = importar;
+  const { envio, lectura } = importar;
+  // Junto a un error no se dice «Todo listo»: queda solo lo que hace falta saber.
+  const conError = lectura.estado === 'error' || envio.data?.ok === false;
+  const yaEstan = existentes.length > 0 ? textoExistentes(existentes) : null;
   const cuantas = textoHabitaciones(porCrear.length);
   return (
     <>
       <ErrorDeEnvio key={envio.submittedAt} envio={envio} alSeguir={alSeguir} />
-      <ZonaEnfocada>
-        <Aviso tono="exito" titulo={`Todo listo para crear ${cuantas}`}>
-          <p>{existentes > 0 ? textoExistentes(existentes) : 'Revisa que estén como quieres.'}</p>
-        </Aviso>
-      </ZonaEnfocada>
+      {conError ? (
+        yaEstan && <p className="text-texto-suave">{yaEstan}</p>
+      ) : (
+        <ZonaEnfocada>
+          <Aviso tono="exito" titulo={`Todo listo para crear ${cuantas}`}>
+            <p>{yaEstan ?? 'Revisa que estén como quieres.'}</p>
+          </Aviso>
+        </ZonaEnfocada>
+      )}
       <Tarjeta aria-label="Habitaciones por crear" className="space-y-6">
-        <ListaFichas etiqueta="Por piso">
-          {porPiso(porCrear).map(({ piso, tipos, cuantas: suyas }) => (
-            <Ficha
-              key={piso ?? ''}
-              titulo={`${piso ?? 'Sin piso'} · ${textoHabitaciones(suyas)}`}
-              insignias={
-                piso !== null && pisosNuevos.has(piso) ? (
-                  <InsigniaEstado tono="neutro" icono="mas">
-                    Piso nuevo
-                  </InsigniaEstado>
-                ) : null
-              }
-              detalles={tipos.map(([tipo, numeros]) => `${tipo}: ${numeros.join(', ')}`)}
-            />
-          ))}
-        </ListaFichas>
+        <PorPiso porCrear={porCrear} pisosNuevos={pisosNuevos} />
         <CampoArchivo
           etiqueta="Elegir otro archivo"
           acepta={ACEPTA_EXCEL}
@@ -76,8 +69,26 @@ export function RevisionLista({
   );
 }
 
-const textoExistentes = (n: number): string =>
-  n === 1 ? '1 ya existe y no se toca.' : `${n} ya existen y no se tocan.`;
+function PorPiso({ porCrear, pisosNuevos }: Pick<Revision, 'porCrear' | 'pisosNuevos'>) {
+  return (
+    <ListaFichas etiqueta="Por piso">
+      {porPiso(porCrear).map(({ piso, tipos, cuantas: suyas }) => (
+        <Ficha
+          key={piso ?? ''}
+          titulo={`${piso ?? 'Sin piso'} · ${textoHabitaciones(suyas)}`}
+          insignias={
+            piso !== null && pisosNuevos.has(piso) ? (
+              <InsigniaEstado tono="neutro" icono="mas">
+                Piso nuevo
+              </InsigniaEstado>
+            ) : null
+          }
+          detalles={tipos.map(([tipo, numeros]) => `${tipo}: ${numeros.join(', ')}`)}
+        />
+      ))}
+    </ListaFichas>
+  );
+}
 
 interface Grupo {
   readonly piso: string | null;

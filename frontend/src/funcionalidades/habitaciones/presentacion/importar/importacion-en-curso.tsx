@@ -132,7 +132,7 @@ function Fallida({
     <>
       <EncabezadoPagina
         titulo="No se creó ninguna habitación"
-        descripcion="Algo cambió en la sede después de enviar la lista."
+        descripcion="Tu sede sigue como estaba."
       />
       <Aviso tono="peligro" titulo="Qué pasó">
         <ul className="space-y-1">

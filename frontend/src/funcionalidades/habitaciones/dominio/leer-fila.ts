@@ -25,6 +25,16 @@ function errorDeNumero({ numero }: FilaEscrita): string {
     : `${cita(escrito)} no sirve. Usa letras, números, espacios o guiones, hasta 20 caracteres.`;
 }
 
+/** El mismo tope con el que se crea un tipo. */
+const MAXIMO_TIPO = 60;
+
+function errorDeTipo(tipo: string): string | null {
+  if (tipo === '') return 'falta el tipo.';
+  return Array.from(tipo).length > MAXIMO_TIPO
+    ? `el nombre del tipo pasa de ${MAXIMO_TIPO} caracteres.`
+    : null;
+}
+
 const errorDePiso = (piso: string): string =>
   Array.from(piso).length > 40
     ? 'el nombre del piso pasa de 40 caracteres.'
@@ -68,14 +78,15 @@ export function crearLectorDeFilas({ habitaciones, tipos, pisos }: Inventario) {
     }
     const tipo = porNombre.get(clave(tipoEscrito));
     const piso = leerSuPiso(escrita.piso);
-    const errores = [error, tipoEscrito === '' ? 'falta el tipo.' : null, piso.error];
+    const errorTipo = errorDeTipo(tipoEscrito);
+    const errores = [error, errorTipo, piso.error];
     return {
       fila,
       numero,
       tipo: tipo ?? tipoEscrito,
       piso: piso.nombre,
       existe: false,
-      tipoFaltante: tipo === undefined && tipoEscrito !== '' ? tipoEscrito : null,
+      tipoFaltante: tipo === undefined && errorTipo === null ? tipoEscrito : null,
       errores: errores.filter((e) => e !== null),
     };
   };

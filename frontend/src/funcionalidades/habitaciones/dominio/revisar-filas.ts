@@ -18,7 +18,7 @@ export interface ErrorFila {
 export interface Revision {
   readonly porCrear: readonly FilaPorCrear[];
   /** Ya están en la sede: no se envían ni se tocan. */
-  readonly existentes: number;
+  readonly existentes: readonly string[];
   readonly pisosNuevos: ReadonlySet<string>;
   readonly tiposFaltantes: readonly TipoFaltante[];
   readonly errores: readonly ErrorFila[];
@@ -44,7 +44,7 @@ export function revisarFilas(filas: readonly FilaEscrita[], inventario: Inventar
   );
   return {
     porCrear,
-    existentes: leidas.length - nuevas.length,
+    existentes: leidas.flatMap((f) => (f.existe && f.numero !== null ? [f.numero] : [])),
     pisosNuevos: new Set(lector.pisosNuevos.values()),
     tiposFaltantes: agruparFaltantes(nuevas),
     errores: nuevas.flatMap(({ fila, errores }) => errores.map((texto) => ({ fila, texto }))),

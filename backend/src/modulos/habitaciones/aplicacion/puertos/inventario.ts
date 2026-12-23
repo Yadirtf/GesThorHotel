@@ -12,7 +12,7 @@ import type {
 
 /** Escrituras dentro de la transacción que tiene bloqueado el inventario de la sede activa. */
 export interface CambiosInventario {
-  crearPiso(piso: Piso): Promise<void>;
+  crearPisos(pisos: readonly Piso[]): Promise<void>;
   renombrarPiso(piso: Piso): Promise<void>;
   eliminarPiso(pisoId: string): Promise<void>;
   crearTipo(tipo: TipoHabitacion): Promise<void>;

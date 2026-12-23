@@ -17,7 +17,9 @@ const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 function RutaImportar() {
   const { importacion } = Route.useSearch();
   const navegar = useNavigate();
-  const alPendiente = useSalidaConAviso('Aún no has creado las habitaciones. ¿Salir sin crearlas?');
+  const alPendiente = useSalidaConAviso(
+    'Aún no has creado las habitaciones. ¿Salir y perder lo que llevas?',
+  );
   return (
     <PantallaTrabajo volver="/habitaciones/importar" ancho="angosta" escribe>
       {(acceso) => (

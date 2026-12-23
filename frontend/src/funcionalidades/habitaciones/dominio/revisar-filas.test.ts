@@ -39,7 +39,7 @@ describe('revisar las filas de un Excel', () => {
       ),
       SEDE,
     );
-    expect(r).toMatchObject({ existentes: 1, filasMalas: 0, tope: null });
+    expect(r).toMatchObject({ existentes: ['101'], filasMalas: 0, tope: null });
     expect(r.porCrear).toEqual([
       { fila: 3, numero: '102', tipo: 'Doble', piso: 'Piso 1' },
       { fila: 4, numero: 'A-3', tipo: 'Doble', piso: 'Piso 2' },

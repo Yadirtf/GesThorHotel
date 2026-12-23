@@ -30,6 +30,14 @@ export const VIGENCIA_MS = 60 * 60_000;
 export const RETENCION_MS = 30 * 24 * 60 * 60_000;
 export const RECIENTE_MS = 24 * 60 * 60_000;
 
+/** La base ve iguales dos nombres que aquí parecían distintos («İ» e «i»). */
+export const FALLO_NOMBRES: Fallo = {
+  fila: null,
+  campo: null,
+  codigo: 'importacion.nombres_parecidos',
+  valor: null,
+};
+
 export const FALLO_VENCIDA: Fallo = {
   fila: null,
   campo: null,
