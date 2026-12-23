@@ -12,6 +12,11 @@ export function mensajeErrorTarifas(error: ErrorTarifas): { titulo: string; deta
         titulo: 'Esa temporada ya no existe',
         detalle: 'Alguien la eliminó hace un momento.',
       };
+    case 'plan-no-encontrado':
+      return {
+        titulo: 'Ese plan ya no está activo',
+        detalle: 'Alguien lo archivó hace un momento.',
+      };
     case 'rechazado':
       return { titulo: 'No se pudo hacer ese cambio', detalle: error.mensaje };
     case 'datos':

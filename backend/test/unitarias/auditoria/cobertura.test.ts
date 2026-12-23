@@ -53,6 +53,9 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST temporadas': 'tarifas.temporada-creada',
   'PATCH temporadas/{temporadaId}': 'tarifas.temporada-actualizada',
   'DELETE temporadas/{temporadaId}': 'tarifas.temporada-eliminada',
+  'POST planes': 'tarifas.plan-creado',
+  'PATCH planes/{planId}': 'tarifas.plan-actualizado',
+  'POST planes/{planId}/archivar': 'tarifas.plan-archivado',
   'POST reservas': 'reservas.reserva-creada',
   // Con motivo no-show deja `reservas.no-show-marcado`.
   'POST reservas/{reservaId}/cancelacion': 'reservas.reserva-cancelada',

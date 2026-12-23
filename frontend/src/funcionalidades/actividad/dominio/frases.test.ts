@@ -4,7 +4,7 @@ import { type Cambio, TIPOS } from './actividad';
 import { detallesDe } from './detalles';
 import { movimientoDe } from './ejemplos';
 import { contar } from './frases';
-import { hoyEnColombia, porDia } from './por-dia';
+import { hoyEnColombia } from './por-dia';
 
 const HOY = hoyEnColombia(new Date('2026-12-22T15:00:00Z'));
 type Parcial = Parameters<typeof movimientoDe>[0];
@@ -135,6 +135,28 @@ describe('qué cambió', () => {
     ]);
   });
 
+  it('un plan nuevo dice cómo es; al cambiarlo, qué tenía antes', () => {
+    const lineas = (tipo: 'tarifas.plan-creado' | 'tarifas.plan-actualizado', cambios: Cambio[]) =>
+      detallesDe(movimientoDe({ tipo, detalle: { cambios } }), HOY).map((l) =>
+        l.replace(/\u00a0/g, ' '),
+      );
+    expect(
+      lineas('tarifas.plan-creado', [
+        { campo: 'descuento', de: null, antes: null, despues: '10' },
+        { campo: 'noReembolsable', de: null, antes: null, despues: 'true' },
+      ]),
+    ).toEqual(['Descuento: 10 %', 'No reembolsable: sí']);
+    expect(
+      lineas('tarifas.plan-actualizado', [
+        { campo: 'suplemento', de: null, antes: null, despues: '20000.00' },
+        { campo: 'descuento', de: null, antes: '10', despues: null },
+      ]),
+    ).toEqual([
+      'Suma por persona y noche: antes no suma, ahora $ 20.000',
+      'Descuento: antes 10 %, ahora sin descuento',
+    ]);
+  });
+
   it('con un solo tipo no repite cuál es', () => {
     const cambios: Cambio[] = [
       { campo: 'precio', de: 'Suite', antes: '1000.00', despues: '2000.00' },
@@ -155,41 +177,6 @@ describe('qué cambió', () => {
       'Cambió el celular y los apellidos',
     ]);
     expect(detalle([], ['algoNuevo'])).toEqual([]);
-  });
-});
-
-describe('por día', () => {
-  it('agrupa por el día de Colombia, no por el de UTC', () => {
-    const dias = porDia(
-      [
-        movimientoDe({ id: 'a', ocurridoEn: '2026-12-22T05:00:00.000Z' }),
-        movimientoDe({ id: 'b', ocurridoEn: '2026-12-22T04:59:00.000Z' }),
-        movimientoDe({ id: 'c', ocurridoEn: '2026-12-20T15:00:00.000Z' }),
-      ],
-      HOY,
-    );
-    expect(dias.map((d) => [d.titulo, d.filas.flat().map((m) => m.id)])).toEqual([
-      ['Hoy, martes 22 de diciembre', ['a']],
-      ['Ayer, lunes 21 de diciembre', ['b']],
-      ['Domingo 20 de diciembre', ['c']],
-    ]);
-  });
-
-  it('junta tres o más entradas y salidas seguidas, y nada más', () => {
-    const tipos = [
-      'sesion-abierta',
-      'sesion-cerrada',
-      'sesion-abierta',
-      'sesion-reusada',
-      'sesion-abierta',
-      'sesion-cerrada',
-      'codigo-recuperacion-usado',
-    ] as const;
-    const [dia] = porDia(
-      tipos.map((t, i) => movimientoDe({ id: String(i), tipo: `identidad.${t}` })),
-      HOY,
-    );
-    expect(dia?.filas.map((f) => f.length)).toEqual([3, 1, 1, 1, 1]);
   });
 });
 

@@ -1,5 +1,6 @@
 import type { Resultado } from '@gesthor/dominio';
 
+import type { AjustesPlan, Plan } from '../../dominio/planes';
 import type {
   CambioPrecio,
   CambiosTemporada,
@@ -22,4 +23,7 @@ export interface ServicioTarifas {
     cambios: CambiosTemporada,
   ) => Respuesta<Temporada>;
   readonly eliminarTemporada: (temporadaId: string) => Respuesta<void>;
+  readonly crearPlan: (plan: Plan) => Respuesta<Plan>;
+  readonly ajustarPlan: (planId: string, ajustes: AjustesPlan) => Respuesta<Plan>;
+  readonly archivarPlan: (planId: string) => Respuesta<void>;
 }

@@ -121,7 +121,7 @@ describe('disponibilidad: sesión, rol y sede', () => {
 });
 
 const NOCHES = { entrada: dia(10), salida: dia(12) };
-const SIN_TIPOS = { hoy: dia(0), ...NOCHES, estanciaMinima: null, otrasFechas: [] };
+const SIN_TIPOS = { hoy: dia(0), ...NOCHES, estanciaMinima: null, planes: [], otrasFechas: [] };
 
 describe('disponibilidad: cada sede cuenta solo lo suyo', () => {
   it('los conteos no se mueven con tipos, habitaciones ni estadías de otra sede o empresa', async () => {
@@ -135,7 +135,7 @@ describe('disponibilidad: cada sede cuenta solo lo suyo', () => {
       sinFuga(r, 200, propio.nombre);
       // Igualdad exacta: ni un campo de más (habitaciones, fechas, sede o empresa).
       const { tipoId, nombre } = propio;
-      const sinPrecio = { problema: 'sin-precio', total: null, tramos: [] };
+      const sinPrecio = { problema: 'sin-precio', total: null, tramos: [], planes: [] };
       expect(r.json).toEqual({
         ...SIN_TIPOS,
         tipos: [{ tipoId, nombre, capacidad: 2, libres: cuantas, ...sinPrecio }],

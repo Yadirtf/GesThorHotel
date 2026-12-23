@@ -39,7 +39,7 @@ beforeAll(async () => {
   ] as const) {
     const r = await sede.crear.ejecutar(quien, {
       ...{ reservaId, tipoId: uuid(1), entrada: sumarDias(hoy, desde) },
-      ...{ salida: sumarDias(hoy, desde + 2), personas: 2, huespedId: ANA },
+      ...{ salida: sumarDias(hoy, desde + 2), personas: 2, huespedId: ANA, planId: null },
       totalVisto: '360000.00',
     });
     expect(r.ok).toBe(true);
@@ -53,6 +53,7 @@ describe('cancelar por HTTP', () => {
     const r = await costo(DE_HOY).expect(200);
     expect(r.body).toEqual({
       gratisHasta: { fecha: sumarDias(hoy, -1), hora: '15:00' },
+      nuncaGratis: false,
       opciones: [
         { motivo: 'huesped', penalidad: '72000.00' },
         { motivo: 'hotel', penalidad: '0.00' },

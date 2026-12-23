@@ -17,6 +17,7 @@ import { NombrarReservas } from '../../src/modulos/reservas/aplicacion/vista-res
 import { RepositorioEstadiasPg } from '../../src/modulos/reservas/infraestructura/repositorio-estadias-pg';
 import { RepositorioReservasPg } from '../../src/modulos/reservas/infraestructura/repositorio-reservas-pg';
 import { CotizarEstadias } from '../../src/modulos/tarifas/aplicacion/cotizar-estadias';
+import { NombresPlanesPg } from '../../src/modulos/tarifas/infraestructura/nombres-planes-pg';
 import { RepositorioTarifasPg } from '../../src/modulos/tarifas/infraestructura/repositorio-tarifas-pg';
 import { SEMBRAR_ESTADIA } from './rls/sembrar-estadia';
 import {
@@ -38,7 +39,12 @@ export const dia = (n: number) => sumarDias(HOY, n);
 const estadias = new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
 const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
 const huespedes = new NombresHuespedesPg(ejecutor);
-const nombrar = new NombrarReservas(new NombresInventarioPg(ejecutor), huespedes, reloj);
+const nombrar = new NombrarReservas(
+  new NombresInventarioPg(ejecutor),
+  huespedes,
+  new NombresPlanesPg(ejecutor),
+  reloj,
+);
 const reservas = () => new RepositorioReservasPg(ejecutor, habitacionesVendiblesPg, sedeVendiblePg);
 /** Cada una tiene sus propios turnos en memoria, como dos procesos de la API. */
 const instancia = () => new CrearReserva(reservas(), estadias, precios, huespedes, nombrar, reloj);
@@ -77,6 +83,7 @@ export const pedido = (tipoId: string, desde = 10, hasta = 12) => ({
   salida: dia(hasta) as string,
   personas: 2,
   huespedId: null as string | null,
+  planId: null as string | null,
   totalVisto: `${(hasta - desde) * 120_000}.00`,
 });
 export const cotizacion = async (desde = 10, hasta = 12, quien = hotel.centro, personas = 2) => {

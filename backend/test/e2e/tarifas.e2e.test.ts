@@ -59,6 +59,7 @@ describe('tarifas por HTTP', () => {
           precios: [{ tipoId: uuid(1), precio: '180000.00', porPersonas: null }],
         },
       ],
+      planes: [],
     });
   });
 

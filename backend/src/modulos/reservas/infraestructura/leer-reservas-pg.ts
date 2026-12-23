@@ -11,6 +11,8 @@ interface FilaReserva extends Record<string, unknown> {
   readonly tipoId: string;
   readonly personas: number;
   readonly huespedId: string | null;
+  readonly planId: string | null;
+  readonly noReembolsable: boolean;
   readonly entrada: Fecha;
   readonly salida: Fecha;
   readonly total: string;
@@ -28,6 +30,7 @@ export const reservas = (resto: SQL): SQL => sql`
      WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id() ${resto}
   )
   SELECT r.id AS "reservaId", r.numero, r.tipo_id AS "tipoId", r.personas, r.huesped_id AS "huespedId",
+         r.plan_id AS "planId", r.no_reembolsable_desde IS NOT NULL AS "noReembolsable",
          e.entrada::text, e.salida::text, c.motivo, c.penalidad::text,
          (SELECT sum(n.precio)::text FROM noches_reserva n
            WHERE n.empresa_id = r.empresa_id AND n.sede_id = r.sede_id AND n.reserva_id = r.id) AS total
@@ -56,7 +59,8 @@ export async function leerParaCancelar(
   if (!reserva) return null;
   const { rows } = await tx.execute<Condiciones & { numero: number } & Record<string, unknown>>(sql`
     SELECT p.numero, to_char(p.hora_entrada, 'HH24:MI') AS "horaEntrada",
-           p.dias_cancelacion_gratis AS "diasCancelacionGratis"
+           p.dias_cancelacion_gratis AS "diasCancelacionGratis",
+           r.no_reembolsable_desde::text AS "noReembolsableDesde"
       FROM reservas r
       JOIN politicas_sede p
         ON p.empresa_id = r.empresa_id AND p.sede_id = r.sede_id AND p.numero = r.politica

@@ -2,6 +2,7 @@ import { type Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
 
 import type { TipoOfrecible } from './cotizacion';
 import { type FechasEscritas, leerEstadia, validarFechas } from './estadia';
+import type { PlanOfrecido } from './planes';
 import type { Pedido, Rechazo } from './reserva';
 
 export interface HuespedDeReserva {
@@ -15,6 +16,8 @@ export interface Borrador extends FechasEscritas {
   readonly reservaId: string;
   readonly personas: number;
   readonly tipoId: string | null;
+  /** null: la tarifa normal. */
+  readonly plan: PlanOfrecido | null;
   readonly huesped: HuespedDeReserva | null;
   /** No autorizó el uso de sus datos: se reserva sin ellos. */
   readonly sinDatos: boolean;
@@ -32,13 +35,14 @@ export const borradorVacio = (reservaId: string, hoy: Fecha): Borrador => ({
   salida: sumarDias(hoy, 1),
   personas: 2,
   tipoId: null,
+  plan: null,
   huesped: null,
   sinDatos: false,
   rechazo: null,
 });
 
 export type ErroresBorrador = Partial<
-  Readonly<Record<'entrada' | 'salida' | 'tipo' | 'huesped', string>>
+  Readonly<Record<'entrada' | 'salida' | 'tipo' | 'plan' | 'huesped', string>>
 >;
 
 /** Lo que falta, en el orden de la pantalla. */
@@ -46,7 +50,9 @@ export function validarBorrador(
   borrador: Borrador,
   contexto: {
     readonly hoy: Fecha;
-    readonly elegido: TipoOfrecible | null;
+    readonly habitacion: TipoOfrecible | null;
+    /** El que eligió ya no se ofrece. */
+    readonly sinPlan: boolean;
     /** Qué hacer si no hay habitación elegida: depende de si hay de dónde elegir. */
     readonly faltaTipo: string;
     /** Está llenando la ficha de un huésped nuevo. */
@@ -57,7 +63,8 @@ export function validarBorrador(
   const conHuesped = borrador.huesped !== null || borrador.sinDatos;
   return {
     ...fechas,
-    ...(contexto.elegido || Object.keys(fechas).length > 0 ? {} : { tipo: contexto.faltaTipo }),
+    ...(contexto.habitacion || Object.keys(fechas).length > 0 ? {} : { tipo: contexto.faltaTipo }),
+    ...(contexto.sinPlan ? { plan: 'Elige un plan o la tarifa normal.' } : {}),
     ...(conHuesped
       ? {}
       : {
@@ -82,6 +89,7 @@ export function pedidoDe(
     tipoId: elegido.tipoId,
     personas: borrador.personas,
     huespedId: borrador.huesped?.huespedId ?? null,
+    planId: borrador.plan?.planId ?? null,
     totalVisto: elegido.total,
   };
 }

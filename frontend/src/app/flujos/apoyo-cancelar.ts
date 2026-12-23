@@ -14,6 +14,7 @@ export const costo =
   () =>
     exito({
       gratisHasta: { fecha: sumarDias(HOY, 1), hora: '15:00' },
+      nuncaGratis: false,
       opciones: [
         { motivo: 'huesped', penalidad },
         { motivo: 'hotel', penalidad: '0.00' },

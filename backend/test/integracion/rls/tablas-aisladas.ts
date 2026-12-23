@@ -1,15 +1,14 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
-  nocheAlAzar,
   sembrarHabitacion,
   sembrarHuesped,
   sembrarPolitica,
   sembrarReserva,
   sembrarResponsable,
-  sembrarTemporada,
   sembrarTipo,
 } from './semillas';
 import type { TablaAislada } from './probar-aislamiento';
+import { TABLAS_TARIFAS } from './tablas-tarifas';
 
 const corto = () => randomUUID().slice(0, 8).toUpperCase();
 const numeroAlAzar = () => randomInt(1000, 2_000_000_000);
@@ -71,38 +70,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     }),
     columnaEditable: 'numero',
   },
-  // Tarifas de la sede (#71). El precio base se cambia, no se quita.
-  {
-    tabla: 'tarifas_base',
-    conSede: true,
-    columnas: async (empresaId, sedeId) => ({
-      tipo_id: await sembrarTipo(empresaId, sedeId),
-      precio: '120000',
-    }),
-    columnaId: 'tipo_id',
-    columnaEditable: 'precio',
-    sinBorrar: true,
-  },
-  {
-    tabla: 'temporadas',
-    conSede: true,
-    columnas: () => {
-      const noche = nocheAlAzar();
-      return Promise.resolve({ id: randomUUID(), nombre: 'Puente', desde: noche, hasta: noche });
-    },
-    columnaEditable: 'nombre',
-  },
-  {
-    tabla: 'precios_temporada',
-    conSede: true,
-    columnas: async (empresaId, sedeId) => ({
-      temporada_id: await sembrarTemporada(empresaId, sedeId),
-      tipo_id: await sembrarTipo(empresaId, sedeId),
-      precio: '180000',
-    }),
-    columnaId: 'tipo_id',
-    columnaEditable: 'precio',
-  },
+  ...TABLAS_TARIFAS,
   // Noches ocupadas (#73): solo cambia `liberada_por`, al cancelar (#95).
   {
     tabla: 'estadias',

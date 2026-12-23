@@ -11,6 +11,7 @@ const pedido = (cambios: Partial<PedidoDeReserva> = {}): PedidoDeReserva => ({
   salida: '2027-01-12',
   personas: 2,
   huespedId: ANA,
+  planId: null,
   totalVisto: '360000.00',
   ...cambios,
 });
@@ -41,6 +42,7 @@ describe('crear una reserva', () => {
       tipo: 'Doble',
       huesped: 'Ana Pérez',
       total: '360000.00',
+      plan: null,
       cancelacion: null,
       cancelable: ['huesped', 'hotel'],
     });

@@ -112,10 +112,12 @@ async function crear(
   const { numero: politica } = await fijarPoliticaVigente(tx);
   const { rows } = await traducirChoques(
     tx.execute<{ numero: number }>(sql`
-      INSERT INTO reservas (empresa_id, sede_id, id, numero, tipo_id, personas, huesped_id, politica)
+      INSERT INTO reservas (empresa_id, sede_id, id, numero, tipo_id, personas, huesped_id, politica,
+                            plan_id, no_reembolsable_desde)
       SELECT ${LLAVE_SEDE}, ${r.reservaId},
              coalesce((SELECT max(numero) + 1 FROM reservas WHERE ${EN_SEDE}), ${PRIMER_NUMERO}),
-             ${r.tipoId}, ${r.personas}, ${r.huespedId}, ${politica}
+             ${r.tipoId}, ${r.personas}, ${r.huespedId}, ${politica},
+             ${r.planId}, ${r.noReembolsableDesde}
       RETURNING numero`),
     RESERVA,
   );

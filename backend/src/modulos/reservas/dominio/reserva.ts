@@ -8,6 +8,8 @@ export interface DatosReserva extends Noches {
   readonly personas: number;
   /** null: no autorizó el uso de sus datos (ADR-0015). La reserva se reconoce por su número. */
   readonly huespedId: string | null;
+  /** null: tarifa normal (#79). */
+  readonly planId: string | null;
 }
 
 export interface NocheVendida {
@@ -20,6 +22,8 @@ export interface Reserva extends DatosReserva {
   /** El que se dicta por teléfono: consecutivo por sede, desde 1001. */
   readonly numero: number;
   readonly total: Dinero;
+  /** Se vendió con un plan no reembolsable: no cambia después. */
+  readonly noReembolsable: boolean;
   /** null: sigue en pie. */
   readonly cancelacion: Cancelacion | null;
 }
@@ -31,4 +35,5 @@ export const mismaReserva = (reserva: Reserva, pedida: DatosReserva, total: stri
   reserva.salida === pedida.salida &&
   reserva.personas === pedida.personas &&
   reserva.huespedId === pedida.huespedId &&
+  reserva.planId === pedida.planId &&
   reserva.total.aTexto() === total;

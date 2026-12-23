@@ -1,5 +1,6 @@
 import type { Dinero } from '@gesthor/dominio';
 
+import type { PlanOfrecido } from './planes';
 import type { Cotizacion, TipoCotizado } from './reserva';
 
 /** Uno que se puede vender ya: libre, donde caben y con precio. */
@@ -23,6 +24,23 @@ export const elegir = (
   tipoId: string | null,
 ): TipoOfrecible | null =>
   tipos.find((t) => t.tipoId === tipoId) ?? (tipos.length === 1 ? (tipos[0] ?? null) : null);
+
+/** La misma habitación con lo que vale en ese plan; null: el plan ya no se ofrece. */
+export function conPlan(
+  tipo: TipoOfrecible,
+  plan: Pick<PlanOfrecido, 'planId'> | null,
+): TipoOfrecible | null {
+  if (!plan) return tipo;
+  const suyo = tipo.planes.find(({ planId }) => planId === plan.planId);
+  return suyo ? { ...tipo, total: suyo.total } : null;
+}
+
+/** El plan elegido, si lo archivaron mientras se hablaba. */
+export const planPerdido = (
+  { planes }: Cotizacion,
+  plan: PlanOfrecido | null,
+): PlanOfrecido | null =>
+  plan && !planes.some(({ planId }) => planId === plan.planId) ? plan : null;
 
 export type PorQueNoHay =
   'sin-habitaciones' | 'llenas' | 'sin-precio' | 'no-caben' | 'estancia-minima';

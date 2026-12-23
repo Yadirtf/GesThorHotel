@@ -12,7 +12,7 @@ import {
   pedidoDe,
   validarBorrador,
 } from '../dominio/borrador';
-import { elegir, ofrecibles } from '../dominio/cotizacion';
+import { conPlan, elegir, ofrecibles, planPerdido } from '../dominio/cotizacion';
 import { hoyEnElHotel, leerEstadia, validarFechas } from '../dominio/estadia';
 import { queFaltaDelTipo } from './textos-precio';
 import { useBandeja } from './use-bandeja';
@@ -27,31 +27,35 @@ const useBorrador = (sedeId: string) =>
   useEnMemoria(`borrador-reserva/${sedeId}`, nuevo, MINUTOS_BORRADOR);
 
 /** Si ya se había empezado: con lo que viene puesto no hay nada que retomar. */
-function empezado({ huesped, sinDatos, tipoId, rechazo, ...resto }: Borrador): boolean {
+function empezado({ huesped, sinDatos, tipoId, plan, rechazo, ...resto }: Borrador): boolean {
   const vacio = borradorVacio(resto.reservaId, hoyEnElHotel());
   return (
     !rechazo &&
     (huesped !== null ||
       sinDatos ||
       tipoId !== null ||
+      plan !== null ||
       resto.entrada !== vacio.entrada ||
       resto.salida !== vacio.salida ||
       resto.personas !== vacio.personas)
   );
 }
 
-/** Lo que se le puede ofrecer con lo que va escrito, y lo elegido con su precio. */
+/** Lo que se le puede ofrecer con lo que va escrito, y lo elegido con su precio en el plan que lleve. */
 function useCotizado(sedeId: string, borrador: Borrador) {
   // Hasta que la API diga qué día es en el hotel, el de Colombia.
   const [hoyLocal] = useState(hoyEnElHotel);
   const cotizacion = useCotizacion(sedeId, leerEstadia(borrador, hoyLocal), borrador.personas);
   const { respuesta } = cotizacion;
   const hoy: Fecha = respuesta?.ok ? respuesta.valor.hoy : hoyLocal;
-  const elegido = respuesta?.ok ? elegir(ofrecibles(respuesta.valor), borrador.tipoId) : null;
+  const habitacion = respuesta?.ok ? elegir(ofrecibles(respuesta.valor), borrador.tipoId) : null;
+  const elegido = habitacion && conPlan(habitacion, borrador.plan);
   const { cambio: cambioPrecio, yaSeDijo } = usePrecioDicho(borrador, elegido);
   return {
     hoy,
+    habitacion,
     elegido,
+    sinPlan: respuesta?.ok === true && planPerdido(respuesta.valor, borrador.plan) !== null,
     faltaTipo: queFaltaDelTipo(respuesta),
     cotizacion,
     cambioPrecio,
@@ -70,9 +74,10 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const { agregar } = useBandeja(sedeId);
   const buscado = useNumeroBuscado();
   const cotizado = useCotizado(sedeId, borrador);
-  const { hoy, elegido, faltaTipo, cotizacion, cambioPrecio, yaSeDijo } = cotizado;
+  const { faltaTipo, ...visto } = cotizado;
+  const { sinPlan, hoy, habitacion, elegido, cotizacion, cambioPrecio } = visto;
   const errores: ErroresBorrador = intentada
-    ? validarBorrador(borrador, { hoy, elegido, faltaTipo, registrando })
+    ? validarBorrador(borrador, { hoy, habitacion, sinPlan, faltaTipo, registrando })
     : fechasRevisadas
       ? validarFechas(borrador, hoy)
       : {};
@@ -93,12 +98,8 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
     borrador,
     retomado,
     errores,
-    hoy,
-    elegido,
-    cotizacion,
+    ...visto,
     registrando,
-    cambioPrecio,
-    yaSeDijo,
     cambiar,
     vaciar,
     setRegistrando,

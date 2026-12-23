@@ -1,8 +1,6 @@
+import { finDeRetracto } from '@gesthor/dominio';
 import { type ReactNode, useCallback, useId } from 'react';
 
-import { BarraAcciones } from '@/compartido/ui/barra-acciones';
-import { Boton } from '@/compartido/ui/boton';
-import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ErrorCampo } from '@/compartido/ui/partes-campo';
 import { ResumenErrores } from '@/compartido/ui/resumen-errores';
@@ -11,11 +9,12 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 import { ElegirHuesped, type PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
-import { ofrecibles, porQueNoHay } from '../dominio/cotizacion';
 import { leerEstadia } from '../dominio/estadia';
 import { AvisoCambioPrecio } from './aviso-cambio-precio';
 import { AvisoRetomar } from './aviso-retomar';
+import { BarraCrear } from './barra-crear';
 import { SeccionFechas } from './seccion-fechas';
+import { SeccionPlan } from './seccion-plan';
 import { SeccionTipo } from './seccion-tipo';
 import { useNuevaReserva } from './use-nueva-reserva';
 
@@ -39,7 +38,7 @@ export function PaginaNuevaReserva({
   ...enlaces
 }: PropiedadesPaginaNuevaReserva) {
   const reserva = useNuevaReserva(sede.sedeId, alCrear);
-  const { refPantalla, borrador, errores, hoy, elegido, cambiar } = reserva;
+  const { refPantalla, borrador, errores, elegido } = reserva;
   const mensajes = Object.values(errores);
   return (
     <>
@@ -60,25 +59,10 @@ export function PaginaNuevaReserva({
           key={borrador.reservaId}
           className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @4xl:grid-cols-2"
         >
-          <Tarjeta aria-label="Fechas y habitación" className="space-y-8">
-            <SeccionFechas
-              {...{ borrador, errores, hoy }}
-              alCambiar={cambiar}
-              alSalir={reserva.revisarFechas}
-            />
-            <SeccionTipo
-              {...{ borrador, elegido }}
-              cotizacion={reserva.cotizacion}
-              conFechas={leerEstadia(borrador, hoy) !== null}
-              error={errores.tipo}
-              enlaceHabitaciones={enlaces.enlaceHabitaciones}
-              enlaceTarifas={enlaces.enlaceTarifas}
-              alCambiar={cambiar}
-            />
-          </Tarjeta>
+          <QueSeReserva {...enlaces} reserva={reserva} />
           <div className="space-y-6">
             <SeccionHuesped {...enlaces} reserva={reserva} />
-            <FrasesDeLaSede sedeId={sede.sedeId} />
+            <FrasesDeLaSede sedeId={sede.sedeId} noReembolsable={noReembolsableDe(reserva)} />
           </div>
         </div>
         {reserva.cambioPrecio ? (
@@ -90,7 +74,52 @@ export function PaginaNuevaReserva({
   );
 }
 
+/** Si el plan no es reembolsable, si aun así alcanza a arrepentirse sin costo. */
+function noReembolsableDe({ borrador, hoy, sinPlan }: Reserva) {
+  // Del plan que ya no se ofrece no hay nada que decirle.
+  if (sinPlan || !borrador.plan?.noReembolsable) return null;
+  const estadia = leerEstadia(borrador, hoy);
+  return { conRetracto: estadia !== null && finDeRetracto(hoy, estadia.entrada) !== null };
+}
+
 type Reserva = ReturnType<typeof useNuevaReserva>;
+
+/** Cuándo, qué habitación y con qué plan. */
+function QueSeReserva({
+  reserva,
+  ...enlaces
+}: Pick<PropiedadesPaginaNuevaReserva, 'enlaceHabitaciones' | 'enlaceTarifas'> & {
+  readonly reserva: Reserva;
+}) {
+  const { borrador, errores, hoy, habitacion, cotizacion, cambiar } = reserva;
+  const { respuesta } = cotizacion;
+  return (
+    <Tarjeta aria-label="Fechas y habitación" className="space-y-8">
+      <SeccionFechas
+        {...{ borrador, errores, hoy }}
+        alCambiar={cambiar}
+        alSalir={reserva.revisarFechas}
+      />
+      <SeccionTipo
+        borrador={borrador}
+        elegido={habitacion}
+        cotizacion={cotizacion}
+        conFechas={leerEstadia(borrador, hoy) !== null}
+        error={errores.tipo}
+        enlaceHabitaciones={enlaces.enlaceHabitaciones}
+        enlaceTarifas={enlaces.enlaceTarifas}
+        alCambiar={cambiar}
+      />
+      <SeccionPlan
+        cotizacion={respuesta?.ok ? respuesta.valor : null}
+        habitacion={habitacion}
+        plan={borrador.plan}
+        error={errores.plan}
+        alCambiar={cambiar}
+      />
+    </Tarjeta>
+  );
+}
 
 function SeccionHuesped({
   reserva: { borrador, errores, cambiar, setRegistrando },
@@ -137,60 +166,5 @@ function SeccionHuesped({
         {error ? <ErrorCampo id={`${id}-error`}>{error}</ErrorCampo> : null}
       </div>
     </Tarjeta>
-  );
-}
-
-/** Por qué todavía no hay un total. */
-function sinPrecio(respuesta: Reserva['cotizacion']['respuesta']): string {
-  if (!respuesta) return 'Elige las fechas';
-  if (!respuesta.ok) return 'No pudimos consultar el precio';
-  if (ofrecibles(respuesta.valor).length > 0) return 'Elige una habitación';
-  const { estanciaMinima } = respuesta.valor;
-  return porQueNoHay(respuesta.valor) === 'estancia-minima' && estanciaMinima !== null
-    ? `Faltan noches: mínimo ${estanciaMinima}`
-    : 'No hay qué ofrecer en esas fechas';
-}
-
-/** El total que se le dice, siempre a la vista junto al botón. */
-function BarraCrear({
-  reserva: { borrador, hoy, elegido, cotizacion, cambioPrecio, registrando, crear },
-}: {
-  readonly reserva: Reserva;
-}) {
-  const calculando = leerEstadia(borrador, hoy) !== null && !cotizacion.respuesta;
-  return (
-    <BarraAcciones
-      fija
-      // Va suelta en la página, no dentro de una tarjeta: no debe salirse de sus márgenes.
-      className="mx-0 px-4"
-      estado={
-        <p aria-live="polite">
-          {elegido ? (
-            <>
-              <span className="block text-subtitulo font-semibold text-texto tabular-nums">
-                {textoDinero(elegido.total)}
-              </span>
-              {cambioPrecio
-                ? `Cambió: antes ${textoDinero(cambioPrecio.antes)}`
-                : 'Total por habitación, con impuestos incluidos.'}
-            </>
-          ) : calculando ? (
-            'Calculando el precio…'
-          ) : (
-            sinPrecio(cotizacion.respuesta)
-          )}
-        </p>
-      }
-    >
-      <Boton
-        className="flex-1 sm:flex-none"
-        // Mientras se registra al huésped, lo que sigue es guardarlo.
-        variante={registrando ? 'secundario' : 'primario'}
-        aria-disabled={calculando || undefined}
-        onClick={crear}
-      >
-        Crear reserva
-      </Boton>
-    </BarraAcciones>
   );
 }

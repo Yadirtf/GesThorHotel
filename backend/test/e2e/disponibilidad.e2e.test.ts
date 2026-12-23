@@ -48,8 +48,10 @@ describe('disponibilidad por HTTP', () => {
             problema: null,
             total: '360000.00',
             tramos: [{ desde: entrada, noches: 2, precio: '180000.00' }],
+            planes: [],
           },
         ],
+        planes: [],
         otrasFechas: [],
       });
       expect(r.headers['cache-control']).toContain('no-store');

@@ -49,6 +49,9 @@ const LECTURA: Readonly<
   desde: ['Primera noche', dia, null],
   hasta: ['Última noche', dia, null],
   estanciaMinima: ['Estancia mínima', () => (v) => textoNoches(Number(v)), 'sin mínimo'],
+  suplemento: ['Suma por persona y noche', () => pesos, 'no suma'],
+  descuento: ['Descuento', () => (v) => `${v}\u00a0%`, 'sin descuento'],
+  noReembolsable: ['No reembolsable', () => siNo, null],
   horaEntrada: ['Check-in', () => textoHora, null],
   horaSalida: ['Check-out', () => textoHora, null],
   diasCancelacionGratis: ['Cancelación gratis', () => cancelacion, 'siempre'],
@@ -75,7 +78,8 @@ function lineaDe({ campo, de, antes, despues }: Cambio, hoy: Fecha, alcance: Alc
 /** Lo que se crea o se elimina entero no tiene un antes y un después: se dice cómo era. */
 type Alcance = 'cambio' | 'todo-nuevo' | 'todo-quitado';
 
-function alcanceDe(cambios: readonly Cambio[]): Alcance {
+function alcanceDe({ tipo, detalle: { cambios } }: Movimiento): Alcance {
+  if (tipo === 'tarifas.plan-creado') return 'todo-nuevo';
   const fechas = cambios.filter((c) => c.campo === 'desde' || c.campo === 'hasta');
   if (fechas.some((c) => c.antes === null)) return 'todo-nuevo';
   return fechas.some((c) => c.despues === null) ? 'todo-quitado' : 'cambio';
@@ -90,8 +94,8 @@ function sinRepetirTipo({ tipo, detalle: { cambios } }: Movimiento): readonly Ca
 }
 
 export function detallesDe(movimiento: Movimiento, hoy: Fecha): readonly string[] {
-  const { campos, cambios } = movimiento.detalle;
-  const alcance = alcanceDe(cambios);
+  const { campos } = movimiento.detalle;
+  const alcance = alcanceDe(movimiento);
   const nombrados = campos.flatMap((campo) => NOMBRE_CAMPO[campo] ?? []);
   return [
     ...(nombrados.length > 0 ? [`Cambió ${new Intl.ListFormat('es-CO').format(nombrados)}`] : []),

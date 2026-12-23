@@ -17,6 +17,12 @@ export const esquemaCrearReserva = z.strictObject({
     .toLowerCase()
     .nullable()
     .describe('null: se reserva sin sus datos'),
+  planId: z
+    .uuid('Elige un plan o la tarifa normal')
+    .toLowerCase()
+    .nullable()
+    .default(null)
+    .describe('null o sin decirlo: tarifa normal'),
   totalVisto: monto.describe('El que se le dijo a quien llama. Si ya no es ese, no se reserva'),
 });
 export type CuerpoCrearReserva = z.output<typeof esquemaCrearReserva>;
@@ -38,6 +44,10 @@ export const esquemaReserva = z
       .nullable()
       .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló'),
     total: monto,
+    plan: z
+      .object({ nombre: z.string(), noReembolsable: z.boolean() })
+      .nullable()
+      .describe('Con el que se vendió; null: tarifa normal'),
     cancelacion: z
       .object({
         motivo,
@@ -69,6 +79,7 @@ export const aRespuestaReserva = (v: VistaReserva): RespuestaReserva => ({
   tipo: v.tipo,
   huesped: v.huesped,
   total: v.total.aTexto(),
+  plan: v.plan && { ...v.plan },
   cancelacion: v.cancelacion && {
     motivo: v.cancelacion.motivo,
     penalidad: v.cancelacion.penalidad.aTexto(),
@@ -87,7 +98,10 @@ export const esquemaCostoCancelar = z
     gratisHasta: z
       .object({ fecha: z.iso.date(), hora: z.string() })
       .nullable()
-      .describe('Hora del hotel, incluida. null: cancelar nunca cuesta'),
+      .describe('Hora del hotel, incluida. null: no hay un límite, mira nuncaGratis'),
+    nuncaGratis: z
+      .boolean()
+      .describe('true: cuesta desde que se reservó. false y sin límite: cancelar nunca cuesta'),
     opciones: z.array(z.object({ motivo, penalidad: monto })),
   })
   .meta({ id: 'CostoDeCancelar' });

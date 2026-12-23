@@ -7,11 +7,12 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import {
   type Cancelacion,
-  gratisHasta,
   type Momento,
   type Motivo,
   motivosPosibles,
   penalidadDe,
+  type PlazoGratis,
+  plazoGratis,
 } from '../dominio/cancelacion';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { Reserva } from '../dominio/reserva';
@@ -26,7 +27,7 @@ export interface PedidoDeCancelacion {
 }
 
 export interface CostoDeCancelar {
-  readonly gratisHasta: Momento | null;
+  readonly plazo: PlazoGratis;
   /** Solo lo que hoy se puede hacer. */
   readonly opciones: readonly Cancelacion[];
 }
@@ -60,7 +61,7 @@ export class CancelarReserva {
     const { reserva, condiciones } = leida;
     if (reserva.cancelacion) return fallo(errorReserva('reserva.ya_cancelada'));
     return exito({
-      gratisHasta: gratisHasta(reserva, condiciones),
+      plazo: plazoGratis(reserva, condiciones),
       opciones: motivosPosibles(reserva, ahora.fecha).map((motivo) => ({
         motivo,
         penalidad: penalidadDe(motivo, reserva, condiciones, ahora),
@@ -99,7 +100,7 @@ export class CancelarReserva {
         carga: {
           ...{ reservaId, numero: reserva.numero, motivo, penalidad, politica },
           ...{ entrada: reserva.entrada, salida: reserva.salida, total: reserva.total },
-          gratisHasta: gratisHasta(reserva, condiciones),
+          plazoGratis: plazoGratis(reserva, condiciones),
           penalidadPerdonada: perdonada(leida, motivo, ahora),
           huespedId: reserva.huespedId,
         },

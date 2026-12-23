@@ -6,6 +6,11 @@ export interface NombresDelInventario {
   leer(contexto: ContextoEmpresa, sedes: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }
 
+export interface NombresDePlanes {
+  /** Nombre por id de esos planes, también los archivados. */
+  leer(contexto: ContextoEmpresa, ids: readonly string[]): Promise<ReadonlyMap<string, string>>;
+}
+
 export interface HuespedConocido {
   readonly nombre: string;
   /** false si retiró su autorización: no se le hace una reserva nueva con sus datos (ADR-0015). */

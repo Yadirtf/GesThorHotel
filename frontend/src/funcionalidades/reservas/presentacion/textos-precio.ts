@@ -53,6 +53,10 @@ export function textoRechazo(motivo: Rechazo, tipo: string): TextoAviso {
       titulo: 'Ahora hay una estancia mínima',
       detalle: 'Ofrécele más noches u otras fechas.',
     },
+    'plan-no-disponible': {
+      titulo: 'El plan ya no se ofrece',
+      detalle: 'Ofrécele otro plan o la tarifa normal, y dile el total nuevo.',
+    },
     'huesped-no-disponible': {
       titulo: 'Retiró su autorización',
       detalle: 'No podemos usar sus datos. Elige a otra persona o reserva sin ellos.',

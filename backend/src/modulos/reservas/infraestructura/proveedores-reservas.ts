@@ -12,7 +12,7 @@ import {
   type NombresInventario,
 } from '../../habitaciones';
 import { NOMBRES_HUESPEDES, type NombresHuespedes } from '../../huespedes';
-import { CotizarEstadias } from '../../tarifas';
+import { CotizarEstadias, NOMBRES_PLANES, type NombresPlanes } from '../../tarifas';
 import { CancelarReserva } from '../aplicacion/cancelar-reserva';
 import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../aplicacion/consultar-reservas';
@@ -63,9 +63,13 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
   },
   {
     provide: NombrarReservas,
-    inject: [NOMBRES_INVENTARIO, NOMBRES_HUESPEDES, RELOJ],
-    useFactory: (inventario: NombresInventario, huespedes: NombresHuespedes, reloj: Reloj) =>
-      new NombrarReservas(inventario, huespedes, reloj),
+    inject: [NOMBRES_INVENTARIO, NOMBRES_HUESPEDES, NOMBRES_PLANES, RELOJ],
+    useFactory: (
+      inventario: NombresInventario,
+      huespedes: NombresHuespedes,
+      planes: NombresPlanes,
+      reloj: Reloj,
+    ) => new NombrarReservas(inventario, huespedes, planes, reloj),
   },
   {
     provide: ConsultarReservas,

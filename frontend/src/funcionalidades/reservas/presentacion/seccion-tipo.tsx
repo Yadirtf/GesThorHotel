@@ -6,11 +6,11 @@ import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { GrupoCampos } from '@/compartido/ui/grupo-campos';
-import { OpcionesDetalladas } from '@/compartido/ui/opciones-detalladas';
+import { type OpcionDetallada, OpcionesDetalladas } from '@/compartido/ui/opciones-detalladas';
 import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
 import type { Borrador } from '../dominio/borrador';
-import { noOfrecibles, ofrecibles, type TipoOfrecible } from '../dominio/cotizacion';
+import { conPlan, noOfrecibles, ofrecibles, type TipoOfrecible } from '../dominio/cotizacion';
 import type { Cotizacion } from '../dominio/reserva';
 import { NoDisponibles, NoHay } from './no-hay-habitacion';
 import { detalleFallo, porQueNoSeOfrece, textoLibres, textoPorNoche } from './textos-precio';
@@ -18,6 +18,7 @@ import type { useCotizacion } from './use-cotizacion';
 
 export interface PropiedadesSeccionTipo {
   readonly borrador: Borrador;
+  /** La elegida, con su total normal. */
   readonly elegido: TipoOfrecible | null;
   readonly cotizacion: ReturnType<typeof useCotizacion>;
   /** Las fechas están completas: hay algo que preguntar. */
@@ -96,6 +97,19 @@ function SinOpciones({
   );
 }
 
+/** Con un plan, el total que se dice es el suyo; el normal queda al lado para comparar. */
+function opcionDe(tipo: TipoOfrecible, plan: Borrador['plan']): OpcionDetallada {
+  const { tipoId, nombre, capacidad, libres, total, tramos } = tipo;
+  const elPlan = plan && conPlan(tipo, plan);
+  return {
+    valor: tipoId,
+    titulo: nombre,
+    detalle: `Hasta ${textoPersonas(capacidad)} · ${textoLibres(libres)}`,
+    dato: textoDinero(elPlan ? elPlan.total : total),
+    detalleDato: elPlan ? `Normal: ${textoDinero(total)}` : textoPorNoche(tramos),
+  };
+}
+
 type ConCotizacion = Omit<PropiedadesSeccionTipo, 'cotizacion' | 'conFechas'> & {
   readonly cotizacion: Cotizacion;
 };
@@ -127,13 +141,7 @@ function Opciones({
         alElegir={(tipoId) => {
           alCambiar({ tipoId });
         }}
-        opciones={disponibles.map(({ tipoId, nombre, capacidad, libres, total, tramos }) => ({
-          valor: tipoId,
-          titulo: nombre,
-          detalle: `Hasta ${textoPersonas(capacidad)} · ${textoLibres(libres)}`,
-          dato: textoDinero(total),
-          detalleDato: textoPorNoche(tramos),
-        }))}
+        opciones={disponibles.map((tipo) => opcionDe(tipo, borrador.plan))}
       />
       <NoDisponibles tipos={noOfrecibles(cotizacion)} />
     </>

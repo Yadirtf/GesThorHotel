@@ -23,6 +23,16 @@ const esquemaCotizacion = z.object({
       problema: z.enum(['no-caben', 'sin-precio']).nullable(),
       total: z.string().nullable(),
       tramos: z.array(z.object({ desde: z.string(), noches: z.number(), precio: z.string() })),
+      planes: z.array(z.object({ planId: z.string(), total: z.string() })),
+    }),
+  ),
+  planes: z.array(
+    z.object({
+      planId: z.string(),
+      nombre: z.string(),
+      suplemento: z.string().nullable(),
+      descuento: z.number().nullable(),
+      noReembolsable: z.boolean(),
     }),
   ),
   otrasFechas: z.array(z.object({ entrada: z.string(), salida: z.string() })),
@@ -44,6 +54,12 @@ const aCotizacion = (c: z.infer<typeof esquemaCotizacion>): Cotizacion => ({
       noches,
       precio: dinero(precio),
     })),
+    planes: tipo.planes.map(({ planId, total }) => ({ planId, total: dinero(total) })),
+  })),
+  planes: c.planes.map(({ planId, nombre, noReembolsable }) => ({
+    planId,
+    nombre,
+    noReembolsable,
   })),
   otrasFechas: c.otrasFechas.map(estadia),
 });

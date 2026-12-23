@@ -1,4 +1,4 @@
-import type { Resultado } from '@gesthor/dominio';
+import type { Fecha, Resultado } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { EventoDominio } from '../../../../compartido/dominio/evento-dominio';
 import type { Cancelacion, Condiciones } from '../../dominio/cancelacion';
@@ -10,6 +10,8 @@ export interface ReservaNueva extends DatosReserva {
   readonly reservaId: string;
   readonly habitacionId: string;
   readonly noches: readonly NocheVendida[];
+  /** El día de la venta si el plan no es reembolsable. */
+  readonly noReembolsableDesde: Fecha | null;
 }
 
 /** La reserva y las condiciones con que se vendió. */

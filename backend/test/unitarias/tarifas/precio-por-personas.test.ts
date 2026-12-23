@@ -105,6 +105,7 @@ describe('leer el precio por personas', () => {
 describe('estadía según las personas', () => {
   const tarifario: Tarifario = {
     base: [precio(1, 120_000n, segun(90_000n, 2, 40_000n))],
+    planes: [],
     temporadas: [
       {
         temporadaId: uuid(10),

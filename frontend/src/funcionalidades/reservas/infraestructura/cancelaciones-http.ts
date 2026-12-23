@@ -17,6 +17,7 @@ import {
 
 const esquemaCosto = z.object({
   gratisHasta: z.object({ fecha: z.string(), hora: z.string() }).nullable(),
+  nuncaGratis: z.boolean(),
   opciones: z.array(z.object({ motivo: esquemaMotivo, penalidad: z.string() })),
 });
 
@@ -50,7 +51,8 @@ export const crearCancelacionesHttp = (
   costoDeCancelar: (reservaId) =>
     convertir(
       cliente.obtener(RUTA, esquemaCosto, { parametros: { reservaId } }),
-      ({ gratisHasta, opciones }) => ({
+      ({ gratisHasta, nuncaGratis, opciones }) => ({
+        nuncaGratis,
         gratisHasta: gratisHasta && { fecha: fecha(gratisHasta.fecha), hora: gratisHasta.hora },
         opciones: opciones.map((o) => ({ motivo: o.motivo, penalidad: dinero(o.penalidad) })),
       }),

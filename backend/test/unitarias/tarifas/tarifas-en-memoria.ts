@@ -6,6 +6,7 @@ import type {
 } from '../../../src/modulos/tarifas/aplicacion/puertos/tarifario';
 import { aplicarCambios } from '../../../src/modulos/tarifas/dominio/politica-precios';
 import type {
+  Plan,
   PorPersonas,
   PrecioTipo,
   Tarifario,
@@ -45,9 +46,19 @@ export const temporada = (
   precios: [precio(1, pesos)],
 });
 
+export const plan = (n: number, cambios: Partial<Plan> = {}): Plan => ({
+  planId: uuid(n),
+  nombre: `Plan ${n}`,
+  suplemento: Dinero.dePesos(20_000n),
+  descuento: null,
+  noReembolsable: false,
+  ...cambios,
+});
+
 /** Las tarifas de una sede en memoria: guarda lo que escriben los casos de uso y sus eventos. */
 export function tarifasEnMemoria(inicial: Partial<Tarifario> = {}) {
-  let actual: Tarifario = { base: [], temporadas: [], ...inicial };
+  let actual: Tarifario = { base: [], temporadas: [], planes: [], ...inicial };
+  const archivados = new Set<string>();
   const eventos: EventoDominio[] = [];
   const poner = (cambios: Partial<Tarifario>): Promise<void> => {
     actual = { ...actual, ...cambios };
@@ -66,6 +77,14 @@ export function tarifasEnMemoria(inicial: Partial<Tarifario> = {}) {
       enTemporada(id, (t) => ({ ...t, precios: aplicarCambios(t.precios, c) })),
     eliminarTemporada: (id) =>
       poner({ temporadas: actual.temporadas.filter((t) => t.temporadaId !== id) }),
+    crearPlan: (plan) => poner({ planes: [...actual.planes, plan] }),
+    ajustarPlan: (plan) =>
+      poner({ planes: actual.planes.map((p) => (p.planId === plan.planId ? plan : p)) }),
+    archivarPlan: (id) => {
+      archivados.add(id);
+      return poner({ planes: actual.planes.filter((p) => p.planId !== id) });
+    },
+    estaArchivado: (id) => Promise.resolve(archivados.has(id)),
     registrar: (evento) => {
       eventos.push(evento);
       return Promise.resolve();

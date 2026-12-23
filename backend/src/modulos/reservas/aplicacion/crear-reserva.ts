@@ -1,4 +1,4 @@
-import { exito, fallo, type Fecha, fechaEn, type Resultado } from '@gesthor/dominio';
+import { Dinero, exito, fallo, type Fecha, fechaEn, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
@@ -14,7 +14,7 @@ import { nochesEscritas, vendiblesDesde } from '../dominio/noches';
 import { type DatosReserva, mismaReserva, type Reserva } from '../dominio/reserva';
 import type { RepositorioEstadias } from './puertos/estadias';
 import type { NombresDeHuespedes } from './puertos/nombres';
-import type { PrecioDeEstadia, PreciosDeEstadia } from './puertos/precios-de-estadia';
+import type { PlanOfrecido, PrecioDeEstadia, PreciosDeEstadia } from './puertos/precios-de-estadia';
 import type { CambiosReservas, RepositorioReservas } from './puertos/reservas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
@@ -24,6 +24,12 @@ export interface PedidoDeReserva extends Omit<DatosReserva, 'entrada' | 'salida'
   readonly salida: string;
   /** El que se le dijo a quien llama: se compara y nunca se guarda. */
   readonly totalVisto: string;
+}
+
+/** Lo que se comprobó antes de tomar el turno: el precio de ahora, ya con el plan. */
+interface Venta extends PrecioDeEstadia {
+  readonly plan: PlanOfrecido | null;
+  readonly hoy: Fecha;
 }
 
 /**
@@ -74,7 +80,7 @@ export class CrearReserva {
     datos: DatosReserva,
     hoy: Fecha,
     totalVisto: string,
-  ): Promise<Resultado<PrecioDeEstadia, ErrorReserva>> {
+  ): Promise<Resultado<Venta, ErrorReserva>> {
     const { tipoId, huespedId } = datos;
     const [{ tipos }, huespedes] = await Promise.all([
       this.estadias.leer(contexto, datos),
@@ -91,31 +97,60 @@ export class CrearReserva {
     const [precio] = cotizadas.precios;
     if (!precio) throw new Error('No llegó el precio pedido');
     if (!precio.ok) return precio;
-    if (precio.valor.total.aTexto() !== totalVisto) {
+    const plan = cotizadas.planes.find((p) => p.planId === datos.planId) ?? null;
+    // Antes que el precio: sin su plan, el total sería otro y diría que cambió.
+    if (datos.planId !== null && !plan) return fallo(errorReserva('reserva.plan_no_disponible'));
+    const { noches, total } = plan
+      ? this.aplicar(precio.valor, plan, datos.personas)
+      : precio.valor;
+    if (total.aTexto() !== totalVisto) {
       return fallo(errorReserva('reserva.precio_cambio'));
     }
     if (huespedId !== null && huespedes.get(huespedId)?.autoriza !== true) {
       return fallo(errorReserva('reserva.huesped_no_disponible'));
     }
-    return precio;
+    return exito({ noches, total, plan, hoy });
+  }
+
+  private aplicar(
+    { noches }: PrecioDeEstadia,
+    plan: PlanOfrecido,
+    personas: number,
+  ): PrecioDeEstadia {
+    const conPlan = noches.map(({ fecha, precio }) => ({
+      fecha,
+      precio: this.precios.conPlan(precio, plan, personas),
+    }));
+    return {
+      noches: conPlan,
+      total: conPlan.reduce((t, { precio }) => t.sumar(precio), Dinero.cero()),
+    };
   }
 
   private async vender(
     cambios: CambiosReservas,
     reservaId: string,
     datos: DatosReserva,
-    { noches, total }: PrecioDeEstadia,
+    { noches, total, plan, hoy }: Venta,
   ): Promise<Resultado<Reserva, ErrorReserva>> {
     if (!(await cambios.retenerSede())) return fallo(errorReserva('reserva.sede_inactiva'));
     const activas = await cambios.retenerActivas(datos.tipoId);
     const habitacionId = primeraLibre(activas, await cambios.ocupadas(datos));
     if (!habitacionId) return fallo(errorDisponibilidad('disponibilidad.agotada'));
-    const { numero, politica } = await cambios.crear({ ...datos, reservaId, habitacionId, noches });
+    const { numero, politica } = await cambios.crear({
+      ...datos,
+      ...{ reservaId, habitacionId, noches },
+      noReembolsableDesde: plan?.noReembolsable ? hoy : null,
+    });
     await cambios.registrar({
       tipo: 'reservas.reserva-creada',
       ocurridoEn: this.reloj.ahora(),
       carga: { reservaId, numero, ...datos, habitacionId, politica, total },
     });
-    return exito({ ...datos, reservaId, numero, total, cancelacion: null });
+    return exito({
+      ...{ ...datos, reservaId, numero, total },
+      noReembolsable: plan?.noReembolsable ?? false,
+      cancelacion: null,
+    });
   }
 }

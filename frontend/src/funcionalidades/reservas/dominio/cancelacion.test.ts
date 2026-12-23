@@ -6,6 +6,7 @@ import { accionesDe, type CostoDeCancelar, opcionDe } from './cancelacion';
 
 const costo = (...motivos: CostoDeCancelar['opciones'][number]['motivo'][]): CostoDeCancelar => ({
   gratisHasta: null,
+  nuncaGratis: false,
   opciones: motivos.map((motivo) => ({
     motivo,
     penalidad: motivo === 'hotel' ? Dinero.cero() : Dinero.dePesos(84_000n),

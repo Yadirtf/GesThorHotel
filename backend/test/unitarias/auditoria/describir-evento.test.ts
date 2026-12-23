@@ -56,6 +56,29 @@ describe('describir un hecho', () => {
     ]);
   });
 
+  it('un plan: al crearlo, al cambiarlo y al archivarlo', () => {
+    const plan = { nombre: 'Económico', suplemento: null, descuento: 10, noReembolsable: true };
+    const creado = describir('tarifas.plan-creado', plan);
+    expect(creado.referencia).toBe('Económico');
+    expect(creado.cambios).toEqual([
+      { campo: 'descuento', de: null, antes: null, despues: '10' },
+      { campo: 'noReembolsable', de: null, antes: null, despues: 'true' },
+    ]);
+    const cambiado = describir('tarifas.plan-actualizado', {
+      nombre: 'Económico',
+      anterior: { suplemento: null, descuento: 10 },
+      nueva: { suplemento: '20000.00', descuento: 10 },
+    });
+    expect(cambiado).toMatchObject({
+      referencia: 'Económico',
+      cambios: [{ campo: 'suplemento', de: null, antes: null, despues: '20000.00' }],
+    });
+    expect(describir('tarifas.plan-archivado', { nombre: 'Económico' })).toMatchObject({
+      referencia: 'Económico',
+      cambios: [],
+    });
+  });
+
   it('una temporada: al crearla, al cambiarla y al eliminarla', () => {
     const temporada = {
       nombre: 'Navidad',

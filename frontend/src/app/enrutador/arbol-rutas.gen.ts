@@ -37,6 +37,8 @@ import { Route as HabitacionesTiposTipoIdRouteImport } from './../rutas/habitaci
 import { Route as HabitacionesTiposNuevoRouteImport } from './../rutas/habitaciones.tipos.nuevo';
 import { Route as HuespedesHuespedIdIndexRouteImport } from './../rutas/huespedes.$huespedId.index';
 import { Route as HuespedesHuespedIdCorregirRouteImport } from './../rutas/huespedes.$huespedId.corregir';
+import { Route as TarifasPlanesPlanIdRouteImport } from './../rutas/tarifas.planes.$planId';
+import { Route as TarifasPlanesNuevoRouteImport } from './../rutas/tarifas.planes.nuevo';
 import { Route as TarifasTemporadasTemporadaIdRouteImport } from './../rutas/tarifas.temporadas.$temporadaId';
 import { Route as TarifasTemporadasNuevaRouteImport } from './../rutas/tarifas.temporadas.nueva';
 
@@ -181,6 +183,16 @@ const HuespedesHuespedIdCorregirRoute =
     path: '/huespedes/$huespedId/corregir',
     getParentRoute: () => rootRouteImport,
   } as any);
+const TarifasPlanesPlanIdRoute = TarifasPlanesPlanIdRouteImport.update({
+  id: '/tarifas/planes/$planId',
+  path: '/tarifas/planes/$planId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TarifasPlanesNuevoRoute = TarifasPlanesNuevoRouteImport.update({
+  id: '/tarifas/planes/nuevo',
+  path: '/tarifas/planes/nuevo',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const TarifasTemporadasTemporadaIdRoute =
   TarifasTemporadasTemporadaIdRouteImport.update({
     id: '/tarifas/temporadas/$temporadaId',
@@ -221,6 +233,8 @@ export interface FileRoutesByFullPath {
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
+  '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
+  '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
   '/huespedes/$huespedId/': typeof HuespedesHuespedIdIndexRoute;
@@ -253,6 +267,8 @@ export interface FileRoutesByTo {
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
+  '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
+  '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
   '/huespedes/$huespedId': typeof HuespedesHuespedIdIndexRoute;
@@ -286,6 +302,8 @@ export interface FileRoutesById {
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
+  '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
+  '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
   '/huespedes/$huespedId/': typeof HuespedesHuespedIdIndexRoute;
@@ -320,6 +338,8 @@ export interface FileRouteTypes {
     | '/habitaciones/tipos/$tipoId'
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
+    | '/tarifas/planes/$planId'
+    | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
     | '/huespedes/$huespedId/';
@@ -352,6 +372,8 @@ export interface FileRouteTypes {
     | '/habitaciones/tipos/$tipoId'
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
+    | '/tarifas/planes/$planId'
+    | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
     | '/huespedes/$huespedId';
@@ -384,6 +406,8 @@ export interface FileRouteTypes {
     | '/habitaciones/tipos/$tipoId'
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
+    | '/tarifas/planes/$planId'
+    | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
     | '/huespedes/$huespedId/';
@@ -417,6 +441,8 @@ export interface RootRouteChildren {
   HabitacionesTiposTipoIdRoute: typeof HabitacionesTiposTipoIdRoute;
   HabitacionesTiposNuevoRoute: typeof HabitacionesTiposNuevoRoute;
   HuespedesHuespedIdCorregirRoute: typeof HuespedesHuespedIdCorregirRoute;
+  TarifasPlanesPlanIdRoute: typeof TarifasPlanesPlanIdRoute;
+  TarifasPlanesNuevoRoute: typeof TarifasPlanesNuevoRoute;
   TarifasTemporadasTemporadaIdRoute: typeof TarifasTemporadasTemporadaIdRoute;
   TarifasTemporadasNuevaRoute: typeof TarifasTemporadasNuevaRoute;
   HuespedesHuespedIdIndexRoute: typeof HuespedesHuespedIdIndexRoute;
@@ -620,6 +646,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HuespedesHuespedIdCorregirRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/tarifas/planes/$planId': {
+      id: '/tarifas/planes/$planId';
+      path: '/tarifas/planes/$planId';
+      fullPath: '/tarifas/planes/$planId';
+      preLoaderRoute: typeof TarifasPlanesPlanIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/tarifas/planes/nuevo': {
+      id: '/tarifas/planes/nuevo';
+      path: '/tarifas/planes/nuevo';
+      fullPath: '/tarifas/planes/nuevo';
+      preLoaderRoute: typeof TarifasPlanesNuevoRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/tarifas/temporadas/$temporadaId': {
       id: '/tarifas/temporadas/$temporadaId';
       path: '/tarifas/temporadas/$temporadaId';
@@ -665,6 +705,8 @@ const rootRouteChildren: RootRouteChildren = {
   HabitacionesTiposTipoIdRoute: HabitacionesTiposTipoIdRoute,
   HabitacionesTiposNuevoRoute: HabitacionesTiposNuevoRoute,
   HuespedesHuespedIdCorregirRoute: HuespedesHuespedIdCorregirRoute,
+  TarifasPlanesPlanIdRoute: TarifasPlanesPlanIdRoute,
+  TarifasPlanesNuevoRoute: TarifasPlanesNuevoRoute,
   TarifasTemporadasTemporadaIdRoute: TarifasTemporadasTemporadaIdRoute,
   TarifasTemporadasNuevaRoute: TarifasTemporadasNuevaRoute,
   HuespedesHuespedIdIndexRoute: HuespedesHuespedIdIndexRoute,

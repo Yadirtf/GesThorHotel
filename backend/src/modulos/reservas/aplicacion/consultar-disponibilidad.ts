@@ -6,7 +6,7 @@ import {
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
-import { sePuedeVender, type TipoCotizado, tramosDe } from '../dominio/cotizacion';
+import { sePuedeVender, type TipoCotizado, totalCon, tramosDe } from '../dominio/cotizacion';
 import { cuantasLibres, type TipoConHabitaciones } from '../dominio/disponibilidad';
 import { minimaIncumplida, type NochesConMinimo } from '../dominio/estancia-minima';
 import type { ErrorDisponibilidad } from '../dominio/errores-disponibilidad';
@@ -14,7 +14,7 @@ import type { ErrorPrecio } from '../dominio/errores-reserva';
 import { leerNoches, type Noches } from '../dominio/noches';
 import { fechasCercanas, otrasFechas, ventanaCercana } from '../dominio/otras-fechas';
 import type { RepositorioEstadias } from './puertos/estadias';
-import type { PrecioDeEstadia, PreciosDeEstadia } from './puertos/precios-de-estadia';
+import type { PlanOfrecido, PrecioDeEstadia, PreciosDeEstadia } from './puertos/precios-de-estadia';
 
 export interface PedidoDeCotizacion {
   /** Sin fechas, esta noche. */
@@ -25,6 +25,7 @@ export interface PedidoDeCotizacion {
 export interface Cotizacion extends Noches {
   readonly hoy: Fecha;
   readonly tipos: readonly TipoCotizado[];
+  readonly planes: readonly PlanOfrecido[];
   /** Las noches que pide su entrada, si no las cumple: así no se vende ningún tipo. */
   readonly estanciaMinima: number | null;
   /** Solo si no se puede vender nada: las mismas noches, lo más cerca posible. */
@@ -55,17 +56,20 @@ export class ConsultarDisponibilidad {
     const noches = leidas.valor;
     const contexto = contextoDe(solicitante);
     const { tipos, ocupadas } = await this.estadias.leer(contexto, noches);
-    const { precios, minimos } = await this.precios.cotizar(
+    const { precios, minimos, planes } = await this.precios.cotizar(
       contexto,
       tipos.map(({ tipoId, capacidad }) => ({ tipoId, capacidad, personas, ...noches })),
     );
-    const cotizados = tipos.map((tipo, i) => cotizar(tipo, ocupadas, precios[i]));
+    const cotizados = tipos.map((tipo, i) =>
+      this.conPlanes(cotizar(tipo, ocupadas, precios[i]), planes, personas),
+    );
     const estanciaMinima = minimaIncumplida(noches, hoy, minimos);
     return exito({
       hoy,
       ...noches,
       estanciaMinima,
       tipos: cotizados,
+      planes,
       otrasFechas:
         estanciaMinima === null && cotizados.some(sePuedeVender)
           ? []
@@ -75,6 +79,21 @@ export class ConsultarDisponibilidad {
               tipos.filter((_, i) => cotizados[i]?.problema === null),
             ),
     });
+  }
+
+  private conPlanes(
+    tipo: TipoCotizado,
+    planes: readonly PlanOfrecido[],
+    personas: number,
+  ): TipoCotizado {
+    if (tipo.problema !== null) return tipo;
+    return {
+      ...tipo,
+      planes: planes.map((plan) => ({
+        planId: plan.planId,
+        total: totalCon(tipo.tramos, (noche) => this.precios.conPlan(noche, plan, personas)),
+      })),
+    };
   }
 
   /** Correr las fechas solo ayuda a un tipo donde las personas caben, y si esas otras noches tienen precio. */
@@ -113,8 +132,8 @@ function cotizar(
   const tipo = { tipoId, nombre, capacidad, libres: cuantasLibres(habitaciones, ocupadas) };
   if (precio?.ok) {
     const { total, noches } = precio.valor;
-    return { ...tipo, problema: null, total, tramos: tramosDe(noches) };
+    return { ...tipo, problema: null, total, tramos: tramosDe(noches), planes: [] };
   }
   const problema = precio?.error.codigo === 'estadia.no_caben' ? 'no-caben' : 'sin-precio';
-  return { ...tipo, problema, total: null, tramos: [] };
+  return { ...tipo, problema, total: null, tramos: [], planes: [] };
 }

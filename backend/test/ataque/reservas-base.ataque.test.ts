@@ -166,7 +166,7 @@ describe('aislamiento', () => {
       for (const cambios of [{ numero: 1000 }, { numero: -1 }, { personas: 0 }, { personas: 21 }])
         expect(await resultadoSql(enCentro, RESERVA, reserva(cambios))).toBe(FUERA_DE_RANGO);
       expect(await resultadoSql(enCentro, RESERVA, reserva({ numero: 1001 }))).toBe(REPETIDO);
-      for (const precio of ['0', '-1000', '999', '1000.50', '2000000001', 'NaN']) {
+      for (const precio of ['0', '-1000', '999', '1000.50', '2020000001', 'NaN']) {
         const valores = [empresaId, centro, mia, dia(50), precio];
         expect(await resultadoSql(enCentro, NOCHE, valores), precio).toBe(FUERA_DE_RANGO);
       }

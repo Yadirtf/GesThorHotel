@@ -1,5 +1,6 @@
 import { exito, fallo, type Resultado } from '@gesthor/dominio';
 
+import type { Plan } from '../dominio/planes';
 import { leerPreciosEscritos } from '../dominio/precios-escritos';
 import {
   campoPrecio,
@@ -9,12 +10,21 @@ import {
   type Tarifas,
   type Temporada,
 } from '../dominio/tarifas';
+import {
+  type AjustesEscritos,
+  leerAjustes,
+  type PlanEscrito,
+  validarPlan,
+} from '../dominio/validar-plan';
 import { type TemporadaEscrita, validarTemporada } from '../dominio/validar-temporada';
 import type { ServicioTarifas } from './puertos/servicio-tarifas';
 
 type Respuesta<T> = Promise<Resultado<T, ErrorTarifas>>;
 
-export interface CasosTarifas extends Pick<ServicioTarifas, 'consultar' | 'eliminarTemporada'> {
+export interface CasosTarifas extends Pick<
+  ServicioTarifas,
+  'consultar' | 'eliminarTemporada' | 'archivarPlan'
+> {
   /** Guarda los precios normales que cambiaron y dice cuántos fueron. */
   readonly guardarNormales: (tarifas: Tarifas, escritos: PreciosEscritos) => Respuesta<number>;
   readonly crearTemporada: (
@@ -27,6 +37,8 @@ export interface CasosTarifas extends Pick<ServicioTarifas, 'consultar' | 'elimi
     escrita: TemporadaEscrita,
     tarifas: Tarifas,
   ) => Respuesta<Temporada>;
+  readonly crearPlan: (planId: string, escrito: PlanEscrito, tarifas: Tarifas) => Respuesta<Plan>;
+  readonly ajustarPlan: (planId: string, escritos: AjustesEscritos) => Respuesta<Plan>;
 }
 
 const DE_LISTA = /^precios\.(\d+)\.(.+)$/;
@@ -57,6 +69,7 @@ export function crearCasosTarifas(servicio: ServicioTarifas): CasosTarifas {
   return {
     consultar: servicio.consultar,
     eliminarTemporada: servicio.eliminarTemporada,
+    archivarPlan: servicio.archivarPlan,
     async guardarNormales({ base }, escritos) {
       const leidos = leerPreciosEscritos(base, escritos, {
         alVaciar: 'Escribe un precio: el normal se cambia, pero no se quita.',
@@ -83,6 +96,20 @@ export function crearCasosTarifas(servicio: ServicioTarifas): CasosTarifas {
         await servicio.editarTemporada(previa.temporadaId, cambios),
         cambios.precios ?? [],
       );
+    },
+    async crearPlan(planId, escrito, { planes }) {
+      // Al reintentar, el que se perdió puede estar ya en la lista: no se choca consigo mismo.
+      const leido = validarPlan(
+        escrito,
+        planes.filter((p) => p.planId !== planId),
+      );
+      if (!leido.ok) return fallo({ tipo: 'datos', campos: leido.error });
+      return servicio.crearPlan({ planId, ...leido.valor });
+    },
+    async ajustarPlan(planId, escritos) {
+      const leidos = leerAjustes(escritos);
+      if (!leidos.ok) return fallo({ tipo: 'datos', campos: leidos.error });
+      return servicio.ajustarPlan(planId, leidos.valor);
     },
   };
 }

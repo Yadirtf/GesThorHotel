@@ -27,7 +27,7 @@ export interface Cambio {
   readonly despues: string | null;
 }
 
-/** Dicen cómo mostrar el valor: pesos, personas, fecha, texto, hora, días, noches o sí y no. */
+/** Dicen cómo mostrar el valor: pesos, personas, fecha, texto, hora, días, noches, porcentaje o sí y no. */
 export const CAMPOS_CAMBIADOS = [
   'precio',
   'precioUnaPersona',
@@ -37,6 +37,9 @@ export const CAMPOS_CAMBIADOS = [
   'desde',
   'hasta',
   'estanciaMinima',
+  'suplemento',
+  'descuento',
+  'noReembolsable',
   'horaEntrada',
   'horaSalida',
   'diasCancelacionGratis',

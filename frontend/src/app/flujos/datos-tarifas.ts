@@ -37,7 +37,7 @@ export const pasada = {
   estanciaMinima: 3 as number | null,
   precios: [{ tipoId: DOBLE, precio: '150000.00', porPersonas: null }],
 };
-export const SIN_TARIFAS = { hoy: '2026-12-22', base: [], temporadas: [] };
+export const SIN_TARIFAS = { hoy: '2026-12-22', base: [], temporadas: [], planes: [] };
 export const TARIFAS = {
   hoy: '2026-12-22',
   base: [
@@ -45,6 +45,7 @@ export const TARIFAS = {
     { tipoId: FAMILIAR, precio: '210000.00', porPersonas: null },
   ],
   temporadas: [pasada, finDeAno],
+  planes: [] as readonly object[],
 };
 
 export const conTarifas = (tarifas: object = TARIFAS): Manejadores => ({

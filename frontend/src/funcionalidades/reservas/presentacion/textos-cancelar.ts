@@ -34,7 +34,7 @@ export function textosDe(accion: Accion, { numero, huesped }: Reserva): TextosAc
 
 /** De cuál se trata, para no cancelar otra. */
 export const descripcionDe = (reserva: Reserva, hoy: Fecha): string =>
-  `${reserva.huesped ?? 'Sin datos del huésped'} · ${reserva.tipo} · ${textoEstadia(reserva, hoy)}.`;
+  `${reserva.huesped ?? 'Sin datos del huésped'} · ${reserva.tipo} · ${textoEstadia(reserva, hoy)}${reserva.plan ? ` · Plan: ${reserva.plan.nombre}` : ''}.`;
 
 const VEINTE = '20\u00a0%';
 
@@ -42,16 +42,18 @@ const VEINTE = '20\u00a0%';
 export function textoCobro(
   { motivo, penalidad }: Cancelacion,
   { gratisHasta, opciones }: CostoDeCancelar,
-  { total }: Reserva,
+  { total, plan }: Reserva,
   hoy: Fecha,
 ): TextoAviso {
   const limite = gratisHasta
     ? `gratis hasta ${conArticulo(gratisHasta.hora)} del ${textoDiaSemana(gratisHasta.fecha, hoy)}`
     : null;
+  const noReembolsable = plan?.noReembolsable === true;
   if (!penalidad.esCero()) {
+    const porque = noReembolsable ? ' Se reservó con un plan no reembolsable.' : '';
     return {
       titulo: `Corresponde cobrar ${textoDinero(penalidad)}`,
-      detalle: `Es el ${VEINTE} del total (${textoDinero(total)}).${limite ? ` Podía cancelar ${limite}.` : ''}`,
+      detalle: `Es el ${VEINTE} del total (${textoDinero(total)}).${porque}${limite ? ` Podía cancelar ${limite}.` : ''}`,
     };
   }
   const titulo = 'No se cobra nada';
@@ -65,7 +67,8 @@ export function textoCobro(
         };
   }
   if (motivo === 'huesped' && limite) {
-    return { titulo, detalle: `Está a tiempo: puede cancelar ${limite}.` };
+    const porque = noReembolsable ? 'Está dentro de los días para arrepentirse' : 'Está a tiempo';
+    return { titulo, detalle: `${porque}: puede cancelar ${limite}.` };
   }
   return { titulo, detalle: 'Las políticas con que se reservó no cobran por esto.' };
 }
