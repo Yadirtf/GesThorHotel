@@ -55,7 +55,9 @@ describe('Revisar y publicar (#219)', () => {
     expect(await screen.findByText(/^Precios publicados/)).toBeInTheDocument();
     expect(enrutador.state.location.pathname).toBe(LISTA);
     expect(api.publicada?.planes[0]?.precioHabitacion).toBe('60000.00');
-    expect(screen.getByRole('link', { name: 'Ver lo que ven los hoteles' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: 'Ver lo que ven los hoteles' }),
+    ).toBeInTheDocument();
   });
 
   it('si otra pestaña cambió algo, no publica: muestra lo último para revisarlo otra vez', async () => {
