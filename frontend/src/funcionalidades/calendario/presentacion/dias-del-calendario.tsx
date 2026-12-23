@@ -7,7 +7,7 @@ import type { HuecoElegido } from '@/funcionalidades/reservas';
 
 import type { Calendario, HabitacionCalendario } from '../dominio/calendario';
 import { DIAS, type Modo, type VistaCalendario } from '../dominio/ventana';
-import { Cuadricula } from './cuadricula';
+import { type AccionesCalendario, Cuadricula } from './cuadricula';
 import { type EstadiaAbierta, HojaEstadia } from './hoja-estadia';
 import { Leyenda } from './leyenda';
 import { ListaDia } from './lista-dia';
@@ -34,7 +34,7 @@ interface PropiedadesDias {
   readonly conPin: boolean;
   readonly modo: Modo;
   /** Se movió una reserva: hay que volver a leer. */
-  readonly alCambiarReserva: () => void;
+  readonly alCambiarReserva: () => Promise<void>;
   readonly vista: VistaCalendario;
   /** Lo que se ve es de los días anteriores mientras llegan los que se pidieron. */
   readonly cambiandoDias: boolean;
@@ -63,7 +63,7 @@ export function DiasDelCalendario({
   porCambiar,
 }: PropiedadesDias) {
   const [abierta, setAbierta] = useState<EstadiaAbierta | null>(null);
-  const { mover, moviendo } = useMover({
+  const { mover, soltar, moviendo } = useMover({
     calendario,
     sedeId: sede.sedeId,
     ...{ conPin, modo, vista, alCambiar, alCambiarReserva },
@@ -81,17 +81,14 @@ export function DiasDelCalendario({
   return (
     <div
       aria-busy={cambiandoDias || undefined}
-      className={cn('space-y-4 transition-opacity', cambiandoDias && 'opacity-60')}
+      // Con el aviso flotando, las últimas filas se pueden subir para verlas.
+      className={cn(
+        'space-y-4 transition-opacity has-data-flotante:pb-32',
+        cambiandoDias && 'opacity-60',
+      )}
     >
       {moviendo}
-      {cabe(calendario, modo) ? (
-        <>
-          <Leyenda />
-          <Cuadricula calendario={calendario} por={vista.por ?? 'piso'} {...acciones} />
-        </>
-      ) : (
-        <ListaDia calendario={calendario} vista={vista} alCambiar={alCambiar} {...acciones} />
-      )}
+      <LosDias {...{ calendario, modo, vista, alCambiar }} {...acciones} alSoltar={soltar} />
       <HojaEstadia
         abierta={abierta}
         tipos={tipos}
@@ -108,3 +105,17 @@ export function DiasDelCalendario({
     </div>
   );
 }
+
+/** La cuadrícula si caben una o dos semanas; si no, la lista de un día. */
+const LosDias = ({
+  modo,
+  ...propiedades
+}: AccionesCalendario & Pick<PropiedadesDias, 'calendario' | 'modo' | 'vista' | 'alCambiar'>) =>
+  cabe(propiedades.calendario, modo) ? (
+    <>
+      <Leyenda />
+      <Cuadricula {...propiedades} por={propiedades.vista.por ?? 'piso'} />
+    </>
+  ) : (
+    <ListaDia {...propiedades} />
+  );

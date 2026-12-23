@@ -140,6 +140,8 @@ export interface CambioHecho {
   readonly habitacion: string;
   readonly total: Reserva['total'];
   readonly deshecho: boolean;
+  /** Se arrastró: quien lo hizo sigue mirando esa parte del calendario. */
+  readonly arrastrada: boolean;
 }
 
 export const otrasFechas = (a: FechasEscritas, b: Estadia): boolean =>

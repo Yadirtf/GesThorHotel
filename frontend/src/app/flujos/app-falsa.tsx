@@ -63,6 +63,7 @@ export function renderizarApp(
   manejadores: Manejadores,
   estado?: object,
   retoHumano: RetoHumano | null = null,
+  abrirSocket: (() => WebSocket) | null = null,
 ) {
   const llamadas: Llamada[] = [];
   globalThis.localStorage.clear();
@@ -94,6 +95,7 @@ export function renderizarApp(
     tokenAcceso: crearAlmacenTokenAcceso(),
     sedeActiva,
     retoHumano,
+    abrirSocket,
   });
   render(
     <QueryClientProvider

@@ -1,5 +1,7 @@
 // API pública del módulo de empresas. Otros módulos solo pueden importar desde aquí.
 export { EmpresasModule } from './empresas.module';
+// Para el canal en vivo, que no pasa por las guardas HTTP (ADR-0023).
+export { ConsultarAccesoASede } from './aplicacion/consultar-acceso-a-sede';
 export {
   DIRECTORIO_EMPRESA,
   type DirectorioEmpresa,

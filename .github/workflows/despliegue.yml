@@ -184,8 +184,10 @@ jobs:
         if: steps.config.outputs.listo == 'true'
         run: |
           origen="${VITE_API_URL%/}"
-          sed -i "s#https://api.gesthor.invalid#${origen}#" frontend/dist/_headers
+          sed -i "s#https://api.gesthor.invalid#${origen}#; s#wss://api.gesthor.invalid#${origen/#http/ws}#" frontend/dist/_headers
           grep -qF "$origen" frontend/dist/_headers
+          # Sin esto el navegador bloquea los avisos en vivo (ADR-0023).
+          grep -v '^#' frontend/dist/_headers | grep -qF "${origen/#http/ws}"
           if [ -n "$VITE_SENTRY_DSN" ]; then
             sentry="https://${VITE_SENTRY_DSN#*@}"; sentry="${sentry%%/[0-9]*}"
             sed -i "s#https://sentry.gesthor.invalid#${sentry}#" frontend/dist/_headers
@@ -210,6 +212,7 @@ jobs:
           for intento in $(seq 1 10); do
             cabeceras=$(curl --silent --head --max-time 15 "$URL_FRONTEND/ruta-que-no-existe" || true)
             if grep -qi "^content-security-policy:.*${origen}" <<<"$cabeceras" &&
+               grep -qi "^content-security-policy:.*${origen/#http/ws}" <<<"$cabeceras" &&
                grep -qi '^strict-transport-security:' <<<"$cabeceras"; then
               echo "Cabeceras correctas en $URL_FRONTEND"; exit 0
             fi

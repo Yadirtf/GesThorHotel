@@ -11,6 +11,7 @@
     "drizzle-orm": "*",
     "jose": "*",
     "pg": "*",
+    "ws": "*",
     "@nestjs/swagger": "*"
   },
   "devDependencies": {

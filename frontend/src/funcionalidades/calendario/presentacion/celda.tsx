@@ -3,6 +3,8 @@ import type { Fecha } from '@gesthor/dominio';
 import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
 
+import { seCambia, yaEmpezo } from '@/funcionalidades/reservas';
+
 import { type Celda, nochesDelHueco } from '../dominio/celdas';
 import { situacionDe } from '../dominio/situacion';
 import {
@@ -69,22 +71,40 @@ export function CeldaCalendario({ celda, numero, hoy, lugar, conTabulador }: Pro
   const { estadia, vieneDeAntes, sigueDespues } = celda;
   const situacion = situacionDe(estadia, hoy);
   const { icono, clases } = ASPECTO[situacion];
+  const seLleva = seCambia(estadia, hoy);
   return (
     <div role="gridcell" className={cn('min-w-0 px-px py-1', ancho)}>
       <button
         {...boton}
+        data-reserva={estadia.reservaId}
         aria-label={describirEstadia(estadia, situacion, hoy)}
         title={quienEs(estadia)}
         className={cn(
-          'flex size-full cursor-pointer items-center gap-1 overflow-hidden rounded-control border px-1.5 text-left text-detalle font-medium hover:brightness-95',
+          'group relative flex size-full cursor-pointer items-center gap-1 overflow-hidden rounded-control border px-1.5 text-left text-detalle font-medium hover:brightness-95 data-llevada:opacity-50',
           clases,
+          seLleva && 'pointer-fine:cursor-grab',
           vieneDeAntes && 'rounded-l-none border-l-0',
           sigueDespues && 'rounded-r-none border-r-0',
         )}
       >
+        {seLleva && !vieneDeAntes && !yaEmpezo(estadia, hoy) ? <Borde lado="left-0" /> : null}
         <Icono nombre={icono} className="size-4" />
         <span className="truncate">{quienEs(estadia)}</span>
+        {seLleva && !sigueDespues ? <Borde lado="right-0" /> : null}
       </button>
     </div>
   );
 }
+
+/** Con el ratón, de aquí se cambia solo ese día. La marca sale al pasar por encima. */
+const Borde = ({ lado }: { readonly lado: 'left-0' | 'right-0' }) => (
+  <span
+    aria-hidden
+    className={cn(
+      'absolute inset-y-0 hidden w-3 max-w-1/4 cursor-ew-resize place-items-center pointer-fine:grid',
+      lado,
+    )}
+  >
+    <span className="h-4 w-0.5 rounded-full bg-current opacity-0 group-hover:opacity-60" />
+  </span>
+);

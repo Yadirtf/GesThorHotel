@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
+import { AvisosModule } from './compartido/infraestructura/avisos/avisos.module';
 import { BaseDatosModule } from './compartido/infraestructura/base-datos/base-datos.module';
 import { BordeModule } from './compartido/infraestructura/borde/borde.module';
 import { ConfiguracionModule } from './compartido/infraestructura/configuracion/configuracion.module';
@@ -23,6 +24,7 @@ import { ReservasModule } from './modulos/reservas';
 import { SaludModule } from './modulos/salud';
 import { SuscripcionesModule } from './modulos/suscripciones';
 import { TarifasModule } from './modulos/tarifas';
+import { TiempoRealModule } from './modulos/tiempo-real';
 
 /** Raíz de la aplicación: solo reúne módulos. Cada módulo de negocio nuevo se agrega aquí. */
 @Module({
@@ -31,6 +33,7 @@ import { TarifasModule } from './modulos/tarifas';
     RegistroModule,
     RelojModule,
     ObservabilidadModule,
+    AvisosModule,
     BaseDatosModule,
     EventosModule,
     BordeModule,
@@ -51,6 +54,7 @@ import { TarifasModule } from './modulos/tarifas';
     CobrosModule,
     ConsolaModule,
     ConversionModule,
+    TiempoRealModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],
 })

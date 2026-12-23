@@ -23,6 +23,14 @@ export const CASOS_DEPENDENCIAS: readonly CasoDependencia[] = [
     desde: `${RESERVAS}/infraestructura/viola-cola-directa.ts`,
   },
   {
+    regla: 'ws-solo-en-tiempo-real',
+    desde: `${RESERVAS}/infraestructura/viola-websocket-propio.ts`,
+  },
+  {
+    regla: 'avisos-solo-en-tiempo-real',
+    desde: `${RESERVAS}/infraestructura/viola-aviso-directo.ts`,
+  },
+  {
     regla: 'ejecutor-plataforma-solo-en-eventos',
     desde: `${RESERVAS}/infraestructura/viola-ejecutor-plataforma.ts`,
   },

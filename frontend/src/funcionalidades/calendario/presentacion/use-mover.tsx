@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import {
   AvisoCambio,
   DialogoCambiar,
+  type Lugar,
   type ReservaPorCambiar,
   useCambiar,
 } from '@/funcionalidades/reservas';
@@ -11,7 +12,9 @@ import {
 import type { Calendario } from '../dominio/calendario';
 import { conCambio, type Modo, type VistaCalendario } from '../dominio/ventana';
 import type { EstadiaAbierta } from './hoja-estadia';
+import { enfocarReserva } from './medir-cuadricula';
 import type { PropiedadesPaginaCalendario } from './pagina-calendario';
+import type { AlSoltar, Destino } from './use-arrastrar';
 import { useAbrirElegida } from './use-abrir-elegida';
 import { useHabitacionesPosibles } from './use-habitaciones-posibles';
 
@@ -23,6 +26,27 @@ const porCambiar = ({
   lugar: { habitacionId, entrada, salida },
 });
 
+const lugarDelDestino = ({ habitacion, entrada, salida }: Destino): Lugar => ({
+  ...{ habitacionId: habitacion.habitacionId, entrada, salida },
+});
+
+/** Del mismo tipo y las mismas noches: el total no cambia y se deshace, así que no hay nada que preguntar. */
+const hayQuePreguntar = ({ estadia, habitacion }: EstadiaAbierta, destino: Destino): boolean =>
+  estadia.entrada !== destino.entrada ||
+  estadia.salida !== destino.salida ||
+  habitacion.tipoId !== destino.habitacion.tipoId;
+
+interface PropiedadesMover {
+  readonly calendario: Calendario;
+  readonly sedeId: string;
+  readonly conPin: boolean;
+  readonly modo: Modo;
+  readonly alCambiarReserva: () => Promise<void>;
+  readonly vista: VistaCalendario;
+  readonly alCambiar: (vista: VistaCalendario) => void;
+  readonly porCambiar: PropiedadesPaginaCalendario['porCambiar'];
+}
+
 /** Pasar una reserva a otra habitación o a otras fechas: la pregunta y, al guardar, cómo quedó. */
 export function useMover({
   calendario,
@@ -33,43 +57,45 @@ export function useMover({
   vista,
   alCambiar,
   porCambiar: elegidaEnReservas,
-}: {
-  readonly calendario: Calendario;
-  readonly sedeId: string;
-  readonly conPin: boolean;
-  readonly modo: Modo;
-  readonly alCambiarReserva: () => void;
-  readonly vista: VistaCalendario;
-  readonly alCambiar: (vista: VistaCalendario) => void;
-  readonly porCambiar: PropiedadesPaginaCalendario['porCambiar'];
-}): { readonly mover: (abierta: EstadiaAbierta) => void; readonly moviendo: ReactNode } {
+}: PropiedadesMover): {
+  readonly mover: (abierta: EstadiaAbierta) => void;
+  readonly soltar: AlSoltar;
+  readonly moviendo: ReactNode;
+} {
   const [elegida, setElegida] = useState<EstadiaAbierta | null>(null);
   const cambiar = useCambiar(sedeId, alCambiarReserva);
   const posibles = useHabitacionesPosibles(calendario, sedeId, conPin);
   const { hoy, desde } = calendario;
   // En la lista se ve un solo día, aunque se lean más.
   const hasta = modo === 'dia' ? sumarDias(desde, 1) : calendario.hasta;
-  const mover = (abierta: EstadiaAbierta) => {
+  const mover = (abierta: EstadiaAbierta, propuesto?: Lugar) => {
     setElegida(abierta);
-    posibles.pedir(abierta.estadia);
-    cambiar.abrir(porCambiar(abierta));
+    posibles.pedir(propuesto ?? abierta.estadia);
+    cambiar.abrir(porCambiar(abierta), propuesto);
+  };
+  const irA = ({ entrada, salida }: Pick<Lugar, 'entrada' | 'salida'>) => {
+    if (entrada < hasta && salida > desde) return null;
+    return () => {
+      alCambiar(conCambio(vista, { desde: entrada }));
+    };
   };
   useAbrirElegida({ calendario, elegida: elegidaEnReservas, alAbrir: mover });
   return {
     mover,
+    soltar: async (tomada, destino) => {
+      const lugar = lugarDelDestino(destino);
+      if (hayQuePreguntar(tomada, destino)) {
+        mover(tomada, lugar);
+        return;
+      }
+      // Si no se puede se abre la pregunta, con lo que se pidió y por qué no.
+      setElegida(tomada);
+      posibles.pedir(lugar);
+      await cambiar.pasar(porCambiar(tomada), lugar, destino.habitacion.numero);
+    },
     moviendo: (
       <>
-        <AvisoCambio
-          cambiar={cambiar}
-          hoy={hoy}
-          irA={({ entrada, salida }) =>
-            entrada < hasta && salida > desde
-              ? null
-              : () => {
-                  alCambiar(conCambio(vista, { desde: entrada }));
-                }
-          }
-        />
+        <AvisoCambio {...{ cambiar, hoy, irA }} alCerrar={enfocarReserva} />
         {elegida && cambiar.abierta ? (
           <DialogoCambiar
             key={cambiar.abierta.reservaId}

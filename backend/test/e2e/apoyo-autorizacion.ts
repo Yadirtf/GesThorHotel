@@ -52,6 +52,7 @@ export async function armarAutorizacion(
   return {
     app,
     api,
+    token,
     equipo,
     con: (r: request.Test, sede?: string) => {
       const conToken = r.set('Authorization', `Bearer ${token}`);

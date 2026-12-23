@@ -1,16 +1,22 @@
 import { type Fecha, leerFecha } from '@gesthor/dominio';
 import { type MouseEvent, useMemo, useRef } from 'react';
 
+import { cn } from '@/compartido/ui/cn';
+
 import type { Calendario, EstadiaCalendario, HabitacionCalendario } from '../dominio/calendario';
 import { cuadriculaDe, type FilaCuadricula } from '../dominio/cuadricula';
 import { diasDe } from '../dominio/ventana';
 import { CabeceraDias } from './cabecera-dias';
-import { type DiasCuadricula, FilaHabitacion } from './fila-habitacion';
+import type { DiasCuadricula } from './fila-habitacion';
+import { GrupoFilas } from './grupo-filas';
+import { SombraArrastre } from './sombra-arrastre';
+import { type AlSoltar, useArrastrar } from './use-arrastrar';
 import { lugarDe, useFocoCuadricula } from './use-foco-cuadricula';
 
 export interface AccionesCalendario {
   readonly alAbrir: (estadia: EstadiaCalendario, habitacion: HabitacionCalendario) => void;
   readonly alReservar: (habitacion: HabitacionCalendario, noche: Fecha) => void;
+  readonly alSoltar: AlSoltar;
 }
 
 function alTocar(
@@ -48,8 +54,11 @@ export function Cuadricula({
   const dias = useMemo(() => diasDe(desde, hasta), [desde, hasta]);
   const nombres = useMemo(() => new Map(tipos.map((t) => [t.tipoId, t.nombre])), [tipos]);
   const { enfocada, alEnfocar, alTeclear } = useFocoCuadricula(referencia, filas);
+  const { alPuntero, fueArrastre, arrastrando, enElAire, guardando } = useArrastrar(
+    ...([referencia, calendario, filas, acciones.alSoltar] as const),
+  );
   const tocar = (evento: MouseEvent) => {
-    alTocar(evento, filas, acciones);
+    if (!fueArrastre(evento.detail)) alTocar(evento, filas, acciones);
   };
   return (
     <div
@@ -57,8 +66,13 @@ export function Cuadricula({
       role="grid"
       aria-label="Reservas por habitación y día"
       tabIndex={-1}
-      className="rounded-tarjeta border border-borde bg-superficie shadow-reposo"
+      data-arrastrando={arrastrando || undefined}
+      className={cn(
+        'relative rounded-tarjeta border border-borde bg-superficie shadow-reposo',
+        arrastrando && 'cursor-grabbing select-none [&_*]:cursor-grabbing',
+      )}
       onClick={tocar}
+      {...alPuntero}
       onKeyDown={alTeclear}
       onFocus={(evento) => {
         alEnfocar(evento.target);
@@ -66,29 +80,16 @@ export function Cuadricula({
     >
       <CabeceraDias dias={dias} hoy={hoy} />
       {grupos.map((grupo) => (
-        <div
+        <GrupoFilas
           key={grupo.id}
-          role="rowgroup"
-          aria-label={grupo.nombre}
-          className="[contain-intrinsic-size:auto_30rem] [content-visibility:auto]"
-        >
-          <div role="row" className="border-t border-borde bg-superficie-alterna first:border-t-0">
-            <div role="rowheader" className="px-3 py-1.5 text-detalle font-semibold">
-              {grupo.nombre}
-            </div>
-          </div>
-          {grupo.filas.map((fila) => (
-            <FilaHabitacion
-              key={fila.habitacion.habitacionId}
-              fila={fila}
-              enfocada={enfocada?.fila === fila.indice ? enfocada.celda : null}
-              tipo={nombres.get(fila.habitacion.tipoId) ?? ''}
-              dias={dias.length as DiasCuadricula}
-              hoy={hoy}
-            />
-          ))}
-        </div>
+          {...{ grupo, enfocada, hoy }}
+          tipos={nombres}
+          dias={dias.length as DiasCuadricula}
+        />
       ))}
+      {enElAire ? (
+        <SombraArrastre cuadricula={referencia} {...{ calendario, enElAire, guardando }} />
+      ) : null}
     </div>
   );
 }

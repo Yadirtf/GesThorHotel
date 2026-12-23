@@ -27,6 +27,7 @@ import {
 import { proveedoresSesion } from './infraestructura/proveedores-sesion';
 import { proveedoresGestionSegundoFactor } from './infraestructura/proveedores-gestion-segundo-factor';
 import { AceptarInvitacion } from './aplicacion/aceptar-invitacion';
+import { AutenticarAcceso } from './aplicacion/autenticar-acceso';
 import { IniciarSesion } from './aplicacion/iniciar-sesion';
 import { PrepararCuenta } from './aplicacion/preparar-cuenta';
 import { DIRECTORIO_CUENTAS, type DirectorioCuentas } from './aplicacion/puertos/directorio';
@@ -193,6 +194,6 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
     },
     { provide: APP_GUARD, useClass: AutenticacionGuard },
   ],
-  exports: [PrepararCuenta, DIRECTORIO_CUENTAS, VERIFICADOR_OPERADOR],
+  exports: [AutenticarAcceso, PrepararCuenta, DIRECTORIO_CUENTAS, VERIFICADOR_OPERADOR],
 })
 export class IdentidadModule {}

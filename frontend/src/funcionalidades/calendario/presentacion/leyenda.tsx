@@ -37,7 +37,10 @@ export const Leyenda = () => (
       </li>
     </ul>
     <p className="text-detalle text-texto-suave">
-      Toca un espacio libre para reservar esa noche, o una reserva para verla.
+      Toca un espacio libre para reservar esa noche, o una reserva para verla.{' '}
+      <span className="hidden pointer-fine:inline">
+        Arrástrala para pasarla de habitación o de días, o tira de un borde para alargarla.
+      </span>
     </p>
   </div>
 );

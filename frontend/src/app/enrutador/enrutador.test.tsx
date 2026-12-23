@@ -27,6 +27,7 @@ function renderizarEn(ruta: string, estado?: { identificador?: string }) {
     tokenAcceso: crearAlmacenTokenAcceso(),
     sedeActiva: crearAlmacenSedeActiva(null),
     retoHumano: null,
+    abrirSocket: null,
   });
   render(
     <QueryClientProvider

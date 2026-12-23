@@ -3,11 +3,11 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useCallback, useRef } from 'react';
 
 import { usePausaSinUso } from '@/compartido/ui/use-pausa-sin-uso';
+import { useEnVivo } from '@/funcionalidades/en-vivo';
 
 import type { Calendario, ErrorCalendario } from '../dominio/calendario';
 import { useServicioCalendario } from './contexto-calendario';
 
-const CADA_MS = 20_000;
 const PAUSA_MS = 30 * 60_000;
 
 export interface LecturaCalendario {
@@ -18,8 +18,8 @@ export interface LecturaCalendario {
 }
 
 /**
- * El calendario de esos días, que se vuelve a pedir cada 20 segundos mientras la pestaña esté a la vista y alguien la
- * use. Si una consulta falla, lo último leído sigue a la vista con su hora, aunque sea de otros días.
+ * El calendario de esos días, que se vuelve a pedir cuando algo cambia, y cada tanto por si acaso, mientras la pestaña esté
+ * a la vista y alguien la use. Si una consulta falla, lo último leído sigue a la vista con su hora, aunque sea de otros días.
  */
 export function useCalendario(sedeId: string, desde: Fecha | undefined, noches: number) {
   const servicio = useServicioCalendario();
@@ -29,6 +29,7 @@ export function useCalendario(sedeId: string, desde: Fecha | undefined, noches: 
     [consultas, sedeId],
   );
   const enPausa = usePausaSinUso(PAUSA_MS, refrescar);
+  const cadaMs = useEnVivo('calendario', sedeId, !enPausa, refrescar);
   // Vive lo que la pantalla: lleva nombres de huéspedes.
   const ultima = useRef<LecturaCalendario | null>(null);
   const queryKey = ['calendario', sedeId, desde ?? 'hoy', noches];
@@ -55,7 +56,7 @@ export function useCalendario(sedeId: string, desde: Fecha | undefined, noches: 
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
-    refetchInterval: enPausa ? false : CADA_MS,
+    refetchInterval: enPausa ? false : cadaMs,
   });
   return {
     lectura: data,
