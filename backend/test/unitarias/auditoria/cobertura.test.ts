@@ -40,6 +40,8 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST sedes/{sedeId}/desactivar': 'empresas.sede-desactivada',
   'POST sedes/{sedeId}/reactivar': 'empresas.sede-reactivada',
   'POST habitaciones': 'habitaciones.creadas',
+  // La cola deja después `habitaciones.importadas`.
+  'POST habitaciones/importaciones': 'habitaciones.importacion-solicitada',
   'PATCH habitaciones/{habitacionId}': 'habitaciones.actualizada',
   'DELETE habitaciones/{habitacionId}': 'habitaciones.eliminada',
   'POST habitaciones/{habitacionId}/desactivar': 'habitaciones.desactivada',

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { TablaAislada } from './probar-aislamiento';
-import { sembrarHabitacion, sembrarTipo } from './semillas';
+import { cerrarImportaciones, sembrarHabitacion, sembrarTipo } from './semillas';
 
 const corto = () => randomUUID().slice(0, 8).toUpperCase();
 
@@ -46,5 +46,21 @@ export const TABLAS_HABITACIONES: readonly TablaAislada[] = [
     columnaId: 'habitacion_id',
     columnaEditable: 'estado',
     sinBorrar: true,
+  },
+  // Solo cabe una pendiente por sede: la anterior se cierra antes de crear otra.
+  {
+    tabla: 'importaciones_habitaciones',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => {
+      await cerrarImportaciones(empresaId, sedeId);
+      return {
+        id: randomUUID(),
+        cuantas: 1,
+        huella: 'a'.repeat(64),
+        filas: '[{"numero":"1","tipo":"Doble","piso":null}]',
+        creada_en: '2026-12-23T00:00:00Z',
+      };
+    },
+    columnaEditable: 'estado',
   },
 ];
