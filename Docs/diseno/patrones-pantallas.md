@@ -24,6 +24,8 @@ Pagina
 - La persona ve lo que su rol permite y su hotel tiene. Lo que no contrató no aparece ni se anuncia; lo que se apagó
   sigue en su lugar con «Solo lectura».
 - Inicio pregunta qué va a hacer y ofrece hasta cuatro tareas, con verbo («Cambiar precios»). No repite el menú.
+- Mientras a la sede le falte algo para recibir reservas, Inicio abre con «Prepara {sede}»: pasos que se marcan solos con
+  lo que ya existe y una sola acción principal, la que toca. Se puede dejar para después y, completa, no vuelve a salir.
 - Una dirección de un módulo apagado explica qué pasa y qué hacer; nunca un error ni una pantalla vacía.
 - Sin menú en entrar, registro, invitación, elegir sede y la portada.
 

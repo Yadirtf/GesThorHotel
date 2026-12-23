@@ -65,8 +65,8 @@ export function PaginaEquipo({ acceso, enlaceInvitar, enlaceMiembro }: Propiedad
           {solo && gestiona ? (
             <EstadoVacio
               icono="equipo"
-              titulo="Aún trabajas solo"
-              descripcion="Invita a recepción, ama de llaves o mantenimiento. No necesitan correo: les llega un enlace por WhatsApp."
+              titulo="Por ahora, solo tú"
+              descripcion="Invita a quien te ayuda en recepción, limpieza o mantenimiento. Cada persona entra con su usuario y ve solo lo que le toca. No necesita correo: le llega un enlace por WhatsApp."
               accion={enlaceInvitar}
             />
           ) : (

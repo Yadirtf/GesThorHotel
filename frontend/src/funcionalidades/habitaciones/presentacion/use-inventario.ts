@@ -29,11 +29,11 @@ export function useInventario(sedeId: string) {
   });
 }
 
-/** Vuelve a pedirlo cuando se sabe que cambió por otro lado. */
+/** Vuelve a pedirlo cuando se sabe que cambió por otro lado, aunque ninguna pantalla lo esté mostrando. */
 export function useRefrescarInventario(sedeId: string): () => Promise<void> {
   const consultas = useQueryClient();
   return useCallback(
-    () => consultas.invalidateQueries({ queryKey: claveInventario(sedeId) }),
+    () => consultas.invalidateQueries({ queryKey: claveInventario(sedeId), refetchType: 'all' }),
     [consultas, sedeId],
   );
 }

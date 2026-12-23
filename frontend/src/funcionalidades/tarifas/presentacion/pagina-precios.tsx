@@ -1,7 +1,6 @@
 import { type ReactNode, useState } from 'react';
 
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 
 import { leerPreciosEscritos } from '../dominio/precios-escritos';
@@ -11,10 +10,12 @@ import { useCasosTarifas } from './contexto-tarifas';
 import { escribirPrecios } from './escribir-precios';
 import { MarcoFormulario } from './marco-formulario';
 import { useFormularioTarifas } from './use-formulario-tarifas';
+import { SinTipos } from './sin-tipos';
 
 export interface PropiedadesPaginaPrecios {
   readonly sedeId: string;
   readonly enlaceVolver: ReactNode;
+  readonly enlaceHabitaciones: ReactNode;
   readonly alPendiente: (pendiente: boolean) => void;
   /** La ruta vuelve a las tarifas con lo que se hizo; sin cambios, sin mensaje. */
   readonly alTerminar: (hecho?: string) => void;
@@ -45,7 +46,7 @@ function usePrecios({
   alTerminar,
   tipos,
   ...listas
-}: Omit<PropiedadesPaginaPrecios, 'enlaceVolver'> & TarifasListas) {
+}: Omit<PropiedadesPaginaPrecios, 'enlaceVolver' | 'enlaceHabitaciones'> & TarifasListas) {
   const casos = useCasosTarifas();
   // Contra lo que había al abrir: solo se envía lo que esta persona cambió.
   const [tarifas] = useState(listas.tarifas);
@@ -67,6 +68,7 @@ function usePrecios({
 function Formulario({
   sedeId,
   enlaceVolver,
+  enlaceHabitaciones,
   alPendiente,
   alTerminar,
   tipos,
@@ -76,13 +78,10 @@ function Formulario({
   const { escrito, errores, cambiar, alSalir } = formulario;
   if (tipos.length === 0) {
     return (
-      <EstadoVacio
-        nivel={1}
-        icono="cama"
-        titulo="Primero crea tus habitaciones"
-        descripcion="El precio se pone por tipo de habitación."
-        accion={enlaceVolver}
-      />
+      <>
+        {enlaceVolver}
+        <SinTipos enlaceHabitaciones={enlaceHabitaciones} />
+      </>
     );
   }
   return (

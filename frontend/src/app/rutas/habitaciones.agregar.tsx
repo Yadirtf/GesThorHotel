@@ -5,6 +5,7 @@ import { ConPermisoHabitaciones, PaginaAgregarHabitaciones } from '@/funcionalid
 import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { EnlaceHabitaciones } from '../navegacion/enlace-habitaciones';
 import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
+import { SiguientePaso } from '../navegacion/siguiente-paso';
 
 interface Busqueda {
   /** `tipo`: describir un tipo antes de agregar. Sin paso, el rango. */
@@ -57,9 +58,15 @@ function RutaAgregarHabitaciones() {
             }
             enlaceVolver={<EnlaceHabitaciones />}
             enlaceVer={
-              <Link to="/habitaciones" className={clasesEnlaceSecundario}>
-                Ver las habitaciones
-              </Link>
+              <SiguientePaso
+                tras="habitaciones"
+                className={clasesEnlaceSecundario}
+                habitual={
+                  <Link to="/habitaciones" className={clasesEnlaceSecundario}>
+                    Ver las habitaciones
+                  </Link>
+                }
+              />
             }
           />
         </ConPermisoHabitaciones>

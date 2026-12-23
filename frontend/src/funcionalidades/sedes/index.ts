@@ -4,3 +4,4 @@ export type { Sede } from './dominio/sede';
 export { PaginaNuevaSede } from './presentacion/pagina-nueva-sede';
 export { PaginaSede } from './presentacion/pagina-sede';
 export { PaginaSedes } from './presentacion/pagina-sedes';
+export { useSedes } from './presentacion/use-sedes';

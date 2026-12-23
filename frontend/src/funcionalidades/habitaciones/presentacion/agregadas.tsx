@@ -31,7 +31,7 @@ export function Agregadas({
         descripcion={
           proximo
             ? `¿El ${proximo.nombrePiso} es igual? Te proponemos ${proximo.hasta ? `de la ${proximo.desde} a la ${proximo.hasta}` : `la ${proximo.desde}`} y lo revisas antes de agregarlas.`
-            : 'Sigue con otras o revisa cómo quedaron.'
+            : 'Puedes agregar otras o seguir.'
         }
       />
       <div className="flex flex-col gap-3 sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">

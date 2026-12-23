@@ -1,7 +1,6 @@
 import { type ReactNode, useState } from 'react';
 
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 
 import { repetirTemporada } from '../dominio/noches';
 import { sinTemporada } from '../dominio/tarifas';
@@ -10,12 +9,14 @@ import { ConTarifas, type TarifasListas } from './con-tarifas';
 import { useCasosTarifas } from './contexto-tarifas';
 import { FormularioTemporada } from './formulario-temporada';
 import { escribirPrecios } from './escribir-precios';
+import { SinTipos } from './sin-tipos';
 
 export interface PropiedadesPaginaNuevaTemporada {
   readonly sedeId: string;
   /** La temporada pasada que se repite, con sus noches un año después. */
   readonly repetir?: string | undefined;
   readonly enlaceVolver: ReactNode;
+  readonly enlaceHabitaciones: ReactNode;
   readonly alPendiente: (pendiente: boolean) => void;
   readonly alTerminar: (hecho: string) => void;
 }
@@ -39,6 +40,7 @@ function Contenido({
   sedeId,
   repetir,
   enlaceVolver,
+  enlaceHabitaciones,
   alPendiente,
   alTerminar,
   tarifas,
@@ -50,13 +52,10 @@ function Contenido({
   const [modelo] = useState(() => tarifas.temporadas.find((t) => t.temporadaId === repetir));
   if (tipos.length === 0) {
     return (
-      <EstadoVacio
-        nivel={1}
-        icono="cama"
-        titulo="Primero crea tus habitaciones"
-        descripcion="El precio se pone por tipo de habitación."
-        accion={enlaceVolver}
-      />
+      <>
+        {enlaceVolver}
+        <SinTipos enlaceHabitaciones={enlaceHabitaciones} />
+      </>
     );
   }
   const inicial = (): TemporadaEscrita => ({

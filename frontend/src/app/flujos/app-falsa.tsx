@@ -24,10 +24,10 @@ export interface Llamada {
 
 type Respuesta = Resultado<unknown, ErrorHttp>;
 type Textos = Readonly<Record<string, string>> | undefined;
-/** Responde a «MÉTODO /ruta/{param}» según el cuerpo, los parámetros y la consulta. */
+/** Responde a «MÉTODO /ruta/{param}» según el cuerpo, los parámetros y la consulta; con una promesa, demorado. */
 export type Manejadores = Record<
   string,
-  (cuerpo: unknown, parametros: Textos, consulta: Textos) => Respuesta
+  (cuerpo: unknown, parametros: Textos, consulta: Textos) => Respuesta | Promise<Respuesta>
 >;
 
 export const error = (estado: number, codigo?: string, mensaje = 'Mensaje de la API'): Respuesta =>
