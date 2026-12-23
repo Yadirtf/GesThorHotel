@@ -30,6 +30,7 @@ import { Route as HabitacionesImportarRouteImport } from './../rutas/habitacione
 import { Route as HuespedesIndexRouteImport } from './../rutas/huespedes.index';
 import { Route as HuespedesAutorizacionRouteImport } from './../rutas/huespedes.autorizacion';
 import { Route as HuespedesNuevoRouteImport } from './../rutas/huespedes.nuevo';
+import { Route as PagarOrdenIdRouteImport } from './../rutas/pagar.$ordenId';
 import { Route as ReservasIndexRouteImport } from './../rutas/reservas.index';
 import { Route as ReservasNuevaRouteImport } from './../rutas/reservas.nueva';
 import { Route as SedesIndexRouteImport } from './../rutas/sedes.index';
@@ -156,6 +157,11 @@ const HuespedesNuevoRoute = HuespedesNuevoRouteImport.update({
   path: '/huespedes/nuevo',
   getParentRoute: () => rootRouteImport,
 } as any);
+const PagarOrdenIdRoute = PagarOrdenIdRouteImport.update({
+  id: '/pagar/$ordenId',
+  path: '/pagar/$ordenId',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const ReservasIndexRoute = ReservasIndexRouteImport.update({
   id: '/reservas/',
   path: '/reservas/',
@@ -278,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
+  '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
@@ -321,6 +328,7 @@ export interface FileRoutesByTo {
   '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
+  '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
@@ -365,6 +373,7 @@ export interface FileRoutesById {
   '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
+  '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
@@ -410,6 +419,7 @@ export interface FileRouteTypes {
     | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
+    | '/pagar/$ordenId'
     | '/reservas/nueva'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
@@ -453,6 +463,7 @@ export interface FileRouteTypes {
     | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
+    | '/pagar/$ordenId'
     | '/reservas/nueva'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
@@ -496,6 +507,7 @@ export interface FileRouteTypes {
     | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
+    | '/pagar/$ordenId'
     | '/reservas/nueva'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
@@ -540,6 +552,7 @@ export interface RootRouteChildren {
   HabitacionesImportarRoute: typeof HabitacionesImportarRoute;
   HuespedesAutorizacionRoute: typeof HuespedesAutorizacionRoute;
   HuespedesNuevoRoute: typeof HuespedesNuevoRoute;
+  PagarOrdenIdRoute: typeof PagarOrdenIdRoute;
   ReservasNuevaRoute: typeof ReservasNuevaRoute;
   SedesSedeIdRoute: typeof SedesSedeIdRoute;
   SedesNuevaRoute: typeof SedesNuevaRoute;
@@ -714,6 +727,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HuespedesNuevoRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/pagar/$ordenId': {
+      id: '/pagar/$ordenId';
+      path: '/pagar/$ordenId';
+      fullPath: '/pagar/$ordenId';
+      preLoaderRoute: typeof PagarOrdenIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/reservas/': {
       id: '/reservas/';
       path: '/reservas';
@@ -876,6 +896,7 @@ const rootRouteChildren: RootRouteChildren = {
   HabitacionesImportarRoute: HabitacionesImportarRoute,
   HuespedesAutorizacionRoute: HuespedesAutorizacionRoute,
   HuespedesNuevoRoute: HuespedesNuevoRoute,
+  PagarOrdenIdRoute: PagarOrdenIdRoute,
   ReservasNuevaRoute: ReservasNuevaRoute,
   SedesSedeIdRoute: SedesSedeIdRoute,
   SedesNuevaRoute: SedesNuevaRoute,

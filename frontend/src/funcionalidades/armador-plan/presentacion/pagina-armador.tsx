@@ -1,5 +1,4 @@
-import type { Oferta, PlanOferta } from '@gesthor/catalogo';
-import { useQuery } from '@tanstack/react-query';
+import type { PlanOferta } from '@gesthor/catalogo';
 import { useState, type ReactNode } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
@@ -13,20 +12,22 @@ import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import { planPorDefecto } from '../dominio/eleccion';
+import type { OfertaVigente } from '../dominio/oferta-vigente';
+import type { PedidoPlan } from '../dominio/plan-escrito';
 import { CamposSedes } from './campos-sedes';
-import { useLectorOferta } from './contexto-armador';
 import { ModulosPlan } from './modulos-plan';
 import { Desglose, SEDES_ABIERTAS } from './resumen-plan';
 import { resumenEscrito, textoFaltan } from './textos-armador';
 import { BarraTotal, ID_RESUMEN, TotalAnunciado } from './total-plan';
+import { useOferta } from './use-oferta';
 import { type PlanEnDireccion, type PlanVivo, usePlan } from './use-plan';
 
 export interface PropiedadesPaginaArmador extends PlanEnDireccion {
   readonly alCambiar: (nuevo: PlanEnDireccion) => void;
   readonly enlaceVolver: ReactNode;
   readonly enlaceLoQueViene: ReactNode;
-  /** Crear la cuenta o, con la sesión abierta, seguir trabajando. */
-  readonly enlaceSeguir: ReactNode;
+  /** Crear la cuenta o, con la sesión abierta, seguir trabajando. Recibe el plan si ya está completo. */
+  readonly enlaceSeguir: (pedido: PedidoPlan | null) => ReactNode;
   /** Abre WhatsApp con el plan ya contado; null si aún no hay precio. */
   readonly enlaceWhatsapp: (resumen: string | null) => ReactNode;
 }
@@ -47,14 +48,7 @@ export function PaginaArmador(propiedades: PropiedadesPaginaArmador) {
 }
 
 function ConOferta(propiedades: PropiedadesPaginaArmador) {
-  const lector = useLectorOferta();
-  // No se vuelve a pedir con la pantalla abierta: el precio no cambia mientras alguien lo está mirando.
-  const { data, isFetching, refetch } = useQuery({
-    queryKey: ['armador-plan', 'oferta'],
-    queryFn: lector.vigente,
-    gcTime: 0,
-    staleTime: Infinity,
-  });
+  const { data, isFetching, refetch } = useOferta();
   if (!data) return <CargandoFichas etiqueta="Cargando los precios" />;
   if (!data.ok && data.error !== 'sin-publicar') {
     return (
@@ -91,7 +85,7 @@ function SinPublicar({ enlaceSeguir, enlaceWhatsapp }: PropiedadesPaginaArmador)
       descripcion="Hoy puedes usar GesThorHotel gratis."
       accion={
         <div className="flex flex-col gap-3">
-          {enlaceSeguir}
+          {enlaceSeguir(null)}
           {enlaceWhatsapp(null)}
         </div>
       }
@@ -103,7 +97,7 @@ function Armador({
   oferta,
   elegido,
   ...propiedades
-}: PropiedadesPaginaArmador & { readonly oferta: Oferta; readonly elegido: PlanOferta }) {
+}: PropiedadesPaginaArmador & { readonly oferta: OfertaVigente; readonly elegido: PlanOferta }) {
   const { con } = propiedades;
   const vivo = usePlan(oferta, elegido, propiedades.plan, propiedades.alCambiar);
   // Se mira una vez, al llegar: el enlace pudo guardarse hace meses.
@@ -137,12 +131,13 @@ function Armador({
 }
 
 function Resumen({
-  vivo: { oferta, elegido, plan, cotizacion, faltan },
+  vivo,
   enlaceSeguir,
   enlaceWhatsapp,
 }: Pick<PropiedadesPaginaArmador, 'enlaceSeguir' | 'enlaceWhatsapp'> & {
   readonly vivo: PlanVivo;
 }) {
+  const { oferta, elegido, plan, cotizacion, faltan } = vivo;
   return (
     <Tarjeta
       id={ID_RESUMEN}
@@ -166,7 +161,7 @@ function Resumen({
         Hoy no se cobra nada.
       </p>
       <div className="flex flex-col gap-3">
-        {enlaceSeguir}
+        {enlaceSeguir(vivo.pedido)}
         {enlaceWhatsapp(cotizacion ? resumenEscrito(cotizacion, elegido) : null)}
       </div>
     </Tarjeta>

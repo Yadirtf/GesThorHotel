@@ -1,0 +1,22 @@
+import type { Resultado } from '@gesthor/dominio';
+
+import type { ErrorPago, Orden, SedeContratada } from '../../dominio/orden';
+
+export interface PedidoOrden {
+  /** Lo crea la pantalla: reintentar no crea otra orden. */
+  readonly ordenId: string;
+  /** El número de la oferta que se vio. */
+  readonly oferta: number;
+  readonly planId: string;
+  readonly sedes: readonly SedeContratada[];
+}
+type Respuesta<T> = Promise<Resultado<T, ErrorPago>>;
+
+export interface ServicioPago {
+  readonly crear: (pedido: PedidoOrden) => Respuesta<Orden>;
+  readonly ver: (ordenId: string) => Respuesta<Orden>;
+  /** El servidor le pregunta a la pasarela por esa transacción o, sin ella, por la del último pago. */
+  readonly confirmar: (ordenId: string, transaccion: string | undefined) => Respuesta<Orden>;
+  /** Lleva a la página de la pasarela, que al terminar vuelve a la orden. */
+  readonly irAPagar: (ordenId: string) => Respuesta<undefined>;
+}

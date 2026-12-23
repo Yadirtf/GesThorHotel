@@ -1,0 +1,92 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { CATALOGO_VIGENTE } from '@gesthor/catalogo';
+import { Dinero } from '@gesthor/dominio';
+import { contextoDe } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
+import type { ContextoEmpresa } from '../../src/compartido/dominio/contexto-empresa';
+import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
+import { AbrirPago } from '../../src/modulos/cobros/aplicacion/abrir-pago';
+import { ConfirmarPago } from '../../src/modulos/cobros/aplicacion/confirmar-pago';
+import { CrearOrden } from '../../src/modulos/cobros/aplicacion/crear-orden';
+import { RepositorioOrdenesPg } from '../../src/modulos/cobros/infraestructura/repositorio-ordenes-pg';
+import { VentaDeOferta } from '../../src/modulos/cobros/infraestructura/venta-de-oferta';
+import { ConsultarOferta } from '../../src/modulos/oferta';
+import { OfertasPg } from '../../src/modulos/oferta/infraestructura/ofertas-pg';
+import { pasarelaFalsa } from '../unitarias/cobros/ordenes-en-memoria';
+import { ESENCIAL } from '../unitarias/oferta-en-memoria';
+import { hotelNuevo, s } from './apoyo-habitaciones';
+import { sembrarOferta } from './rls/semillas-cobros';
+
+/** Órdenes y pagos del plan (#75) sobre la base real, con gesthor_app y RLS. */
+export const ordenes = new RepositorioOrdenesPg({
+  ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t),
+});
+const venta = new VentaDeOferta(
+  new ConsultarOferta(new OfertasPg(s.ejecutores.app)),
+  () => CATALOGO_VIGENTE,
+);
+const { pasarela, transacciones } = pasarelaFalsa();
+const reloj = { ahora: () => new Date() };
+export const crear = new CrearOrden(ordenes, venta, pasarela);
+export const abrir = new AbrirPago(
+  ordenes,
+  venta,
+  pasarela,
+  reloj,
+  () => `gta-${randomBytes(16).toString('hex')}`,
+);
+export const alertas: string[] = [];
+export const confirmar = new ConfirmarPago(
+  ordenes,
+  pasarela,
+  {
+    reportarError: (e) => {
+      throw e;
+    },
+    reportarAlerta: (mensaje) => void alertas.push(mensaje),
+  },
+  reloj,
+);
+
+/** Dos hoteles y una oferta publicada, uno por archivo de pruebas. */
+export async function prepararCobros() {
+  const oferta = await sembrarOferta();
+  const [hotel, otro] = (await Promise.all([hotelNuevo(), hotelNuevo()])).map((h) =>
+    contextoDe(h.centro),
+  ) as [ContextoEmpresa, ContextoEmpresa];
+  const pedido = (ordenId: string = randomUUID()) => ({
+    ordenId,
+    oferta,
+    planId: ESENCIAL.planId,
+    sedes: [
+      { habitaciones: 20, modulos: [] },
+      { habitaciones: 3, modulos: [] },
+    ],
+  });
+  async function conPago() {
+    const p = pedido();
+    await crear.ejecutar(hotel, p);
+    const pago = await abrir.ejecutar(hotel, p.ordenId);
+    if (!pago.ok) throw new Error(pago.error.mensaje);
+    const orden = await ordenes.leer(hotel, p.ordenId);
+    const referencia = orden?.pagos[0]?.referencia ?? '';
+    return { ordenId: p.ordenId, referencia, total: Dinero.dePesos(260_610n) };
+  }
+  return { hotel, otro, pedido, conPago };
+}
+
+export const aprobada = (
+  referencia: string,
+  total: Dinero,
+  estado: 'aprobado' | 'anulado' = 'aprobado',
+  id: string = randomUUID(),
+) => {
+  transacciones.set(id, { id, referencia, estado, monto: total });
+  return id;
+};
+export const eventos = async (ordenId: string) =>
+  (
+    await s.admin.pool.query<{ tipo: string; carga: unknown }>(
+      `SELECT tipo, carga FROM plataforma.outbox WHERE carga->>'ordenId' = $1`,
+      [ordenId],
+    )
+  ).rows;

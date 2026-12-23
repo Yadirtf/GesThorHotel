@@ -13,7 +13,7 @@ export const PLANES = '/api/v1/planes';
 
 /** Tabla, columnas y restricciones de 0028: ni en una respuesta ni en el registro. */
 export const FUGA_PLANES =
-  /planes_(pkey|nombre|de_sede|sede|suplemento|descuento|cambia)|no_reembolsable|plan_id|reservas_plan|archivar_una_vez|2350\d|23514|42501|22P0\d|22003|check constraint/;
+  /planes_(pkey|nombre|de_sede|sede|suplemento|descuento|cambia)|no_reembolsable|plan_id|reservas_plan|archivar_una_vez|\b2350\d\b|\b23514\b|\b42501\b|22P0\d|\b22003\b|check constraint/;
 
 export const plan = (cambios: Record<string, unknown> = {}) => ({
   planId: randomUUID() as string,

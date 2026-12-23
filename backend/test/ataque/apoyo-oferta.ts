@@ -14,7 +14,7 @@ export const PUBLICACIONES = `${CONSOLA}/publicaciones`;
 
 /** Funciones, tablas y columnas de 0031: ni en una respuesta ni en el registro. */
 export const FUGA_OFERTA =
-  /plataforma\.|operador_vigente|guardar_oferta|publicar_oferta|publicada_por|precio_habitacion|plpgsql|out of range|22P0|23514|42501/;
+  /plataforma\.|operador_vigente|guardar_oferta|publicar_oferta|publicada_por|precio_habitacion|plpgsql|out of range|22P0|\b23514\b|\b42501\b/;
 
 /** Un plan que se puede publicar: solo el núcleo. */
 export const plan = (cambios: Record<string, unknown> = {}) => ({

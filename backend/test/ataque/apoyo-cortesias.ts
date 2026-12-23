@@ -23,7 +23,7 @@ export const AVISOS = '/api/v1/avisos-de-modulos';
 
 /** Funciones, tablas y columnas de 0032: ni en una respuesta ni en el registro. */
 export const FUGA_CORTESIAS =
-  /plataforma\.|empresa_para_operador|operador_vigente|exigir_operador|movimientos_derecho|nits_registrados|solicitud_id|empresaId|empresa_id|actor|plpgsql|22P0|23505|42501/;
+  /plataforma\.|empresa_para_operador|operador_vigente|exigir_operador|movimientos_derecho|nits_registrados|solicitud_id|empresaId|empresa_id|actor|plpgsql|22P0|\b23505\b|\b42501\b/;
 
 export async function nitDe({ empresaId }: HotelSembrado): Promise<string> {
   const filas = await consultar<{ nit: string }>('SELECT nit FROM empresas WHERE empresa_id = $1', [

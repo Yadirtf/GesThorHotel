@@ -14,6 +14,8 @@ import type { Destino } from './volver';
 export interface PropiedadesPantallaTrabajo {
   /** Dónde volver tras elegir sede: esta misma pantalla. */
   readonly volver: Destino;
+  /** Tras entrar vuelve aquí y no a Inicio. */
+  readonly volverAlEntrar?: boolean;
   readonly ancho?: 'angosta' | 'normal' | 'ancha';
   /** La pantalla solo sirve para crear o cambiar: con su módulo en solo lectura no se abre (#68). */
   readonly escribe?: boolean;
@@ -27,6 +29,7 @@ export interface PropiedadesPantallaTrabajo {
  */
 export function PantallaTrabajo({
   volver,
+  volverAlEntrar = false,
   ancho = 'normal',
   escribe = false,
   children,
@@ -40,7 +43,7 @@ export function PantallaTrabajo({
         exigir={entradaDe(entradasRegistradas, volver)?.conPin !== true}
       >
         <ConAcceso
-          sinSesion={<Navigate to="/entrar" replace />}
+          sinSesion={<Navigate to="/entrar" search={volverAlEntrar ? { volver } : {}} replace />}
           elegirSede={<Navigate to="/sede" search={{ volver }} replace />}
         >
           {(acceso) => (

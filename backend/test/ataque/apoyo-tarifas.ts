@@ -11,7 +11,7 @@ export const TEMPORADAS = '/api/v1/temporadas';
 
 /** Tablas y restricciones de tarifas: ni en una respuesta ni en el registro. */
 export const FUGA_TARIFAS =
-  /tarifas_base|precios_temporada|temporadas_(sin_cruces|pkey|fechas|de_sede)|exclusion constraint|23P01|numeric\(/;
+  /tarifas_base|precios_temporada|temporadas_(sin_cruces|pkey|fechas|de_sede)|exclusion constraint|\b23P01\b|numeric\(/;
 
 export const precios = (tipoId: string, precio: unknown = '180000') => [{ tipoId, precio }];
 

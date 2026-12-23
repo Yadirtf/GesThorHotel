@@ -23,6 +23,7 @@ const configuracion: Configuracion = {
   version: 'prueba',
   secretosBorde: [],
   secretoTurnstile: undefined,
+  wompi: { publica: '', privada: '', integridad: '' },
   dsnSentry: undefined,
   registroAbierto: false,
   llavesSesion: [],

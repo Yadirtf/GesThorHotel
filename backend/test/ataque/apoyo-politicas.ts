@@ -7,7 +7,7 @@ export const POLITICAS = '/api/v1/politicas';
 
 /** Tabla, restricciones y evento: ni en una respuesta ni en el registro. */
 export const FUGA_POLITICAS =
-  /politicas_sede|politicas-definidas|dias_cancelacion|hora_(entrada|salida)|recibe_|advisory|app_sede|row-level|23505|23514|42501/;
+  /politicas_sede|politicas-definidas|dias_cancelacion|hora_(entrada|salida)|recibe_|advisory|app_sede|row-level|\b23505\b|\b23514\b|\b42501\b/;
 
 export const DEFECTO = {
   horaEntrada: '15:00',

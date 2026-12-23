@@ -87,6 +87,10 @@ export const esquemaEntorno = z
     // Verificación humana del registro y del tope suave del inicio de sesión (#153). Obligatoria en
     // producción (#170).
     TURNSTILE_SECRETO: secretoTurnstile,
+    // Pago del plan (#75). Sin ellas, o mal escritas, el pago queda cerrado: nunca impiden arrancar.
+    WOMPI_LLAVE_PUBLICA: z.string().optional(),
+    WOMPI_LLAVE_PRIVADA: z.string().optional(),
+    WOMPI_SECRETO_INTEGRIDAD: z.string().optional(),
     SENTRY_DSN: z
       .url({ protocol: /^https$/ })
       .optional()

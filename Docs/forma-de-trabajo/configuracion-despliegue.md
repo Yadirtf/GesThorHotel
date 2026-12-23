@@ -166,6 +166,26 @@ Debe responder `INSERT 0 1`. Con `INSERT 0 0`, el correo no es el de la cuenta. 
 entrar con contraseña y código. Para quitarlo: `DELETE FROM plataforma.operadores WHERE cuenta_id = …`. Restablecer el
 segundo factor de la cuenta también le quita la consola: hay que nombrarla otra vez.
 
+## 5d-quinquies. Pago del plan con Wompi (#75)
+
+Abre el pago del plan en modo de prueba (ADR-0021). No mueve dinero real: la API rechaza las llaves reales.
+
+1. Entra a [Wompi](https://comercios.wompi.co) y pasa al modo de pruebas. En la sección de desarrolladores están las llaves.
+2. En Render › `gesthor-api` › **Environment**, guarda a la vez:
+
+   | Variable | Empieza por |
+   | --- | --- |
+   | `WOMPI_LLAVE_PUBLICA` | `pub_test_` |
+   | `WOMPI_LLAVE_PRIVADA` | `prv_test_` |
+   | `WOMPI_SECRETO_INTEGRIDAD` | `test_integrity_` |
+   | `WOMPI_SECRETO_EVENTOS` | `test_events_` (la usa #76) |
+
+3. Entra a la app con la cuenta de operador, arma un plan y toca **Probar el pago**. En Wompi, la tarjeta
+   `4242 4242 4242 4242` aprueba y `4111 1111 1111 1111` rechaza, con cualquier fecha futura y cualquier código.
+
+Si falta una llave o no es de prueba, el pago queda cerrado y Sentry avisa cuál es, sin mostrar su valor. Para cerrarlo,
+borra las tres primeras. Si una se filtra, cámbiala en Wompi y luego en Render.
+
 ## 5e. Turnstile y apertura del registro (#153)
 
 El registro público y el tope suave del inicio de sesión exigen [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile).

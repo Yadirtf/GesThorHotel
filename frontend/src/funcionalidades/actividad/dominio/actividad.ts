@@ -33,6 +33,8 @@ export const TIPOS = [
   'empresas.invitacion-aceptada',
   'suscripciones.modulo-encendido',
   'suscripciones.modulo-apagado',
+  'cobros.orden-pagada',
+  'cobros.orden-anulada',
   'habitaciones.piso-creado',
   'habitaciones.piso-actualizado',
   'habitaciones.piso-eliminado',

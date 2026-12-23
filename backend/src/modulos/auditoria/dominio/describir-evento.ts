@@ -147,6 +147,8 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'reservas.politicas-definidas': (c) => ({
     cambios: diferencias(DATOS_POLITICA, objeto(c.anterior), objeto(c.nueva)),
   }),
+  'cobros.orden-pagada': (c) => ({ referencia: texto(c.plan) }),
+  'cobros.orden-anulada': (c) => ({ referencia: texto(c.plan) }),
   'huespedes.huesped-registrado': huesped,
   'huespedes.huesped-actualizado': huesped,
   'huespedes.documento-revelado': huesped,

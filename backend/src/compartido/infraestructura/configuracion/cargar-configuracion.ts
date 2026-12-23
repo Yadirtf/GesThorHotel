@@ -51,6 +51,11 @@ export function cargarConfiguracion(variables: NodeJS.ProcessEnv): Configuracion
     huespedesAbiertos: abierto(entorno.HUESPEDES_ABIERTO),
     registroAbierto: abierto(entorno.REGISTRO_ABIERTO),
     secretoTurnstile: entorno.TURNSTILE_SECRETO,
+    wompi: {
+      publica: entorno.WOMPI_LLAVE_PUBLICA?.trim() ?? '',
+      privada: entorno.WOMPI_LLAVE_PRIVADA?.trim() ?? '',
+      integridad: entorno.WOMPI_SECRETO_INTEGRIDAD?.trim() ?? '',
+    },
     dsnSentry: entorno.SENTRY_DSN,
   };
 }

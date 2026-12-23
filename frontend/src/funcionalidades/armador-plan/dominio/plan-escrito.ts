@@ -50,6 +50,16 @@ export function cotizarEscrito(
   return cotizacion.valor;
 }
 
+/** Lo que se le pide pagar al servidor: sin precios, porque los calcula él. */
+export interface PedidoPlan {
+  readonly oferta: number;
+  readonly planId: string;
+  readonly sedes: readonly {
+    readonly habitaciones: number;
+    readonly modulos: readonly CodigoModulo[];
+  }[];
+}
+
 export const escribirHabitaciones = (
   plan: PlanEscrito,
   clave: number,
@@ -93,3 +103,10 @@ export const ajustarAlPlan = (
   elegido: PlanOferta,
   plan: PlanEscrito,
 ): PlanEscrito => plan.map((s) => ({ ...s, modulos: ajustar(oferta, elegido, s.modulos) }));
+
+/** Solo para un plan que ya se pudo cotizar: sus habitaciones son números válidos. */
+export const pedidoDe = (oferta: number, planId: string, plan: PlanEscrito): PedidoPlan => ({
+  oferta,
+  planId,
+  sedes: plan.map(({ habitaciones, modulos }) => ({ habitaciones: Number(habitaciones), modulos })),
+});

@@ -59,8 +59,8 @@ mal a todos, y el precio que se ve debe ser el que se cobra.
   que lo publicado no se puede leer. Al guardarlo queda listo para publicar.
 - **Dos pestañas a la vez.** Si el borrador cambió, no se guarda nada. Quien lo decide pone sobre lo último solo los datos
   que tocó; un plan que la otra pestaña quitó no vuelve por guardar encima.
-- **Pendiente para #75:** lo contratado guarda también la versión del catálogo (tasa de IVA y dependencias), y publicar
-  debe pedir otra vez el código de verificación, porque desde ahí un precio ya cobra.
+- Lo contratado guarda también la versión del catálogo (#75, [ADR-0021](0021-pago-del-plan-con-wompi.md)). **Pendiente
+  antes del cobro real:** publicar debe pedir otra vez el código de verificación (#224).
 - **Pendiente si hay más de un operador:** hoy queda quién publicó, no quién escribió cada precio del borrador.
 - Las dos funciones que escriben entran por el ejecutor de identidad, que pone la cuenta en la transacción:
   dependency-cruiser abre esa excepción solo para `oferta`.

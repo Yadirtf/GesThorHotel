@@ -124,6 +124,8 @@ Las tablas de la plataforma (catálogo de módulos, planes, eventos crudos de Wo
 catálogo público. Nada de `ALTER DEFAULT PRIVILEGES` sobre `plataforma`: cada permiso se da tabla por tabla
 en su migración. El esquema de negocio es `public`.
 
+La orden y los pagos del plan de un hotel **sí** son de una empresa: van en `public`, con RLS (ADR-0021).
+
 ### 6. Pruebas obligatorias
 
 - **Por tabla**: una prueba de integración con dos empresas (y dos sedes cuando aplica) demuestra que la otra

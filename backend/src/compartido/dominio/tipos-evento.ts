@@ -31,6 +31,8 @@ export const GRUPO_DE_EVENTO = {
   'empresas.invitacion-aceptada': 'equipo',
   'suscripciones.modulo-encendido': 'hotel',
   'suscripciones.modulo-apagado': 'hotel',
+  'cobros.orden-pagada': 'hotel',
+  'cobros.orden-anulada': 'hotel',
   'habitaciones.piso-creado': 'habitaciones',
   'habitaciones.piso-actualizado': 'habitaciones',
   'habitaciones.piso-eliminado': 'habitaciones',

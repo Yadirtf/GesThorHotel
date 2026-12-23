@@ -11,7 +11,7 @@ type Hotel = 'hotelA' | 'hotelB';
 
 /** Tablas, columnas y disparadores del registro: ni en una respuesta ni en los logs. */
 export const FUGA_AUDITORIA =
-  /auditoria_|auditar_|empresa_id|usuario_id|usuarioId|cuentaId|ocurrido_en|out of range|22008|22P0/;
+  /auditoria_|auditar_|empresa_id|usuario_id|usuarioId|cuentaId|ocurrido_en|out of range|\b22008\b|22P0/;
 
 /** Hoy en Colombia, que es como la API entiende los días. */
 export const hoy = (): string => new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10);

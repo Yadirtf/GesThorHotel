@@ -9,7 +9,7 @@ export const SEGUN_LEIDO = { una: '90000.00', adicional: { incluidas: 2, precio:
 
 /** Columnas y códigos de #194: ni en una respuesta ni en el registro. */
 export const FUGA_PERSONAS =
-  /precio_una|personas_incluidas|precio_adicional|_adicional"|23514|22003|22P02|check constraint|out of range/;
+  /precio_una|personas_incluidas|precio_adicional|_adicional"|\b23514\b|\b22003\b|\b22P02\b|check constraint|out of range/;
 
 /** Un precio con su esquema; sin tercer argumento, como lo manda una app anterior a #194. */
 export const fila = (tipoId: string, precio: unknown, ...esquema: readonly unknown[]) =>

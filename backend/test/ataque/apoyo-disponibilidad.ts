@@ -13,7 +13,7 @@ export const DISPONIBILIDAD = '/api/v1/disponibilidad';
 
 /** Tablas, restricciones y el disparador de reservas: ni en una respuesta ni en el registro. */
 export const FUGA_RESERVAS =
-  /estadias|noches_reserva|reservas_|sede_sin_noches|habitacion_sin_noches|con_noches_vendidas|noches vendidas|ocupadas|exclusion constraint|23P01|23503|daterange|plpgsql/;
+  /estadias|noches_reserva|reservas_|sede_sin_noches|habitacion_sin_noches|con_noches_vendidas|noches vendidas|ocupadas|exclusion constraint|\b23P01\b|\b23503\b|daterange|plpgsql/;
 
 const HOY = fechaEn(new Date(), 'America/Bogota');
 export const dia = (n: number): string => sumarDias(HOY, n);

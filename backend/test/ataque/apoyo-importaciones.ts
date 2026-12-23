@@ -21,7 +21,7 @@ export const TIPO = 'Doble Ataque';
 type Hotel = 'hotelA' | 'hotelB';
 
 const FUGA_IMPORTACIONES =
-  /importaciones_habitaciones|nombre_unico|jsonb|22P05|22P02|23505|23514|42501|huella|empresa_id|sede_id/;
+  /importaciones_habitaciones|nombre_unico|jsonb|\b22P05\b|\b22P02\b|\b23505\b|\b23514\b|\b42501\b|huella|empresa_id|sede_id/;
 export function sinRastro(r: Respuesta, estado: number, muestra: string): void {
   limpio(r, estado, muestra);
   expect(r.texto, muestra).not.toMatch(FUGA_IMPORTACIONES);

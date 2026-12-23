@@ -81,8 +81,9 @@ A y II.
   como servicio excluido (art. 476 E.T., Oficio 13566 de 2026), y deja al contribuyente verificar si su
   servicio encaja. Cobrar IVA a un servicio excluido es tan error fiscal como no cobrarlo a uno gravado.
   La versión provisional usa 19 % solo para mostrar precios. La marca `ivaConfirmado` en falso **bloquea el
-  primer cobro real (#75)** hasta que un contador la confirme.
-- CONTA manda en la factura: #75 trae una prueba de contrato que compara `cotizarPlan` con lo que factura
+  primer cobro real** hasta que un contador la confirme: el código de #75 solo acepta llaves de prueba de Wompi
+  ([ADR-0021](0021-pago-del-plan-con-wompi.md)).
+- CONTA manda en la factura: la historia que facture el plan trae una prueba de contrato que compara `cotizarPlan` con lo que factura
   CONTA para los mismos planes.
 
 ### Los derechos (#64, #74)

@@ -1,6 +1,11 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
-import { PaginaArmador } from '@/funcionalidades/armador-plan';
+import {
+  PaginaArmador,
+  type PedidoPlan,
+  useActualizarOferta,
+} from '@/funcionalidades/armador-plan';
+import { BotonPagarPlan } from '@/funcionalidades/pago-plan';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import {
@@ -38,7 +43,7 @@ function RutaArmador() {
           Ver lo que viene
         </a>
       }
-      enlaceSeguir={<Seguir />}
+      enlaceSeguir={(pedido) => <Seguir pedido={pedido} />}
       enlaceWhatsapp={(resumen) => (
         <a
           href={resumen === null ? ENLACE_WHATSAPP : enlaceWhatsappCon(resumen)}
@@ -64,13 +69,25 @@ function Volver() {
   );
 }
 
-function Seguir() {
+function Seguir({ pedido }: { readonly pedido: PedidoPlan | null }) {
   const { sesion } = useSesion();
+  const navegar = useNavigate();
+  const actualizarPrecios = useActualizarOferta();
   if (sesion.estado === 'activa') {
     return (
-      <Link to="/" className={clasesEnlaceBoton}>
-        Ir a Inicio
-      </Link>
+      <>
+        <Link to="/" className={clasesEnlaceBoton}>
+          Ir a Inicio
+        </Link>
+        {/* Mientras Wompi esté en modo de prueba, solo lo ve quien administra GesThorHotel (ADR-0021). */}
+        {sesion.perfil.operador ? (
+          <BotonPagarPlan
+            pedido={pedido}
+            alActualizarPrecios={actualizarPrecios}
+            alCrear={(ordenId) => void navegar({ to: '/pagar/$ordenId', params: { ordenId } })}
+          />
+        ) : null}
+      </>
     );
   }
   return (

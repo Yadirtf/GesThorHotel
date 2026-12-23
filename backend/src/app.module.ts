@@ -11,6 +11,7 @@ import { VerificacionHumanaModule } from './compartido/infraestructura/verificac
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
 import { AuditoriaModule } from './modulos/auditoria';
+import { CobrosModule } from './modulos/cobros';
 import { ConsolaModule } from './modulos/consola';
 import { EmpresasModule } from './modulos/empresas';
 import { HabitacionesModule } from './modulos/habitaciones';
@@ -46,6 +47,7 @@ import { TarifasModule } from './modulos/tarifas';
     HuespedesModule,
     AuditoriaModule,
     OfertaModule,
+    CobrosModule,
     ConsolaModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: FiltroErrores }],

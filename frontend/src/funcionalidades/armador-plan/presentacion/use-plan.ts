@@ -1,7 +1,8 @@
-import type { Oferta, PlanOferta } from '@gesthor/catalogo';
+import type { PlanOferta } from '@gesthor/catalogo';
 import { useMemo, useState } from 'react';
 
 import { planPorDefecto } from '../dominio/eleccion';
+import type { OfertaVigente } from '../dominio/oferta-vigente';
 import { escribirPlanEnUrl, leerPlanDeUrl } from '../dominio/plan-en-url';
 import {
   agregarSede,
@@ -10,6 +11,7 @@ import {
   cotizarEscrito,
   escribirHabitaciones,
   leerHabitaciones,
+  pedidoDe,
   type PlanEscrito,
   quitarSede,
 } from '../dominio/plan-escrito';
@@ -22,7 +24,7 @@ export interface PlanEnDireccion {
 
 /** El plan que se va armando. Cada cambio queda en la dirección para no perderse. */
 export function usePlan(
-  oferta: Oferta,
+  oferta: OfertaVigente,
   porDefecto: PlanOferta,
   inicial: string | undefined,
   alCambiar: (nuevo: PlanEnDireccion) => void,
@@ -47,6 +49,8 @@ export function usePlan(
   };
   return {
     oferta,
+    /** Lo que se pide pagar: null mientras falte algo. */
+    pedido: 'faltan' in resultado ? null : pedidoDe(oferta.numero, elegido.planId, plan),
     elegido,
     plan,
     cotizacion: 'faltan' in resultado ? null : resultado,

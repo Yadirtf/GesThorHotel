@@ -38,5 +38,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (ofertas: RepositorioOfertas) => new EditarOferta(ofertas, CATALOGO_VIGENTE),
     },
   ],
+  exports: [ConsultarOferta],
 })
 export class OfertaModule {}

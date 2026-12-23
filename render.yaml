@@ -60,6 +60,13 @@ services:
       # Registro público de hoteles: cerrado (no) hasta tener Turnstile. Lo abre la persona a mano.
       - key: REGISTRO_ABIERTO
         sync: false
+      # Pago del plan con Wompi (#75, ADR-0021): solo llaves de PRUEBA. Sin las tres, el pago queda cerrado.
+      - key: WOMPI_LLAVE_PUBLICA
+        sync: false
+      - key: WOMPI_LLAVE_PRIVADA
+        sync: false
+      - key: WOMPI_SECRETO_INTEGRIDAD
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
