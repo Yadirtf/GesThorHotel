@@ -1,3 +1,4 @@
+import type { Fecha } from '@gesthor/dominio';
 import type { ReactNode } from 'react';
 
 import { textoNoches } from '@/compartido/dominio/textos-cantidad';
@@ -22,7 +23,7 @@ export interface EnlacesTemporadas {
   readonly enlaceRepetir: (temporada: Temporada) => ReactNode;
 }
 
-function textoPrecios({ precios }: Temporada, tipos: readonly Tipo[]): string {
+function textoPrecios({ precios, estanciaMinima }: Temporada, tipos: readonly Tipo[]): string {
   const textos = tipos.flatMap(({ tipoId, nombre, capacidad }) => {
     const suyo = precios.find((p) => p.tipoId === tipoId);
     return suyo
@@ -31,11 +32,19 @@ function textoPrecios({ precios }: Temporada, tipos: readonly Tipo[]): string {
         ]
       : [];
   });
-  if (textos.length === 0) return 'Sin precios: se cobra el normal';
+  if (textos.length === 0) {
+    return estanciaMinima === null ? 'Sin precios: se cobra el normal' : 'Precio normal';
+  }
   const demas = textos.length - PRECIOS_A_LA_VISTA;
   const vistos = textos.slice(0, PRECIOS_A_LA_VISTA).join(' · ');
   return demas > 0 ? `${vistos} y ${demas} más` : vistos;
 }
+
+const detallesDe = (t: Temporada, tipos: readonly Tipo[], hoy: Fecha): readonly string[] => [
+  `${textoRango(t.desde, t.hasta, hoy)} · ${textoNoches(contarNoches(t.desde, t.hasta))}`,
+  textoPrecios(t, tipos),
+  ...(t.estanciaMinima === null ? [] : [`Estancia mínima: ${textoNoches(t.estanciaMinima)}`]),
+];
 
 /** Las que vienen primero; las que ya pasaron quedan plegadas, a un toque de repetirlas el año siguiente. */
 export function ListaTemporadas({
@@ -56,10 +65,7 @@ export function ListaTemporadas({
           <InsigniaEstado tono="exito">Rige hoy</InsigniaEstado>
         ) : null
       }
-      detalles={[
-        `${textoRango(t.desde, t.hasta, hoy)} · ${textoNoches(contarNoches(t.desde, t.hasta))}`,
-        textoPrecios(t, tipos),
-      ]}
+      detalles={detallesDe(t, tipos, hoy)}
       accion={accion}
     />
   );
@@ -80,7 +86,7 @@ export function ListaTemporadas({
           nivel={3}
           icono="calendario"
           titulo={pasadas.length > 0 ? 'No hay temporadas por venir' : 'Aún no hay temporadas'}
-          descripcion="Fin de año, Semana Santa, un puente: di qué noches son y cuánto valen. El resto del año sigue el precio normal."
+          descripcion="Fin de año, Semana Santa, un puente: di qué noches son, cuánto valen y si piden una estancia mínima. El resto del año sigue el precio normal."
           accion={enlaceNueva}
         />
       )}

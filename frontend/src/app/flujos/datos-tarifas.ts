@@ -26,6 +26,7 @@ export const finDeAno = {
   nombre: 'Fin de año',
   desde: '2026-12-15',
   hasta: '2027-01-15',
+  estanciaMinima: null as number | null,
   precios: [{ tipoId: DOBLE, precio: '180000.00', porPersonas: null }],
 };
 export const pasada = {
@@ -33,6 +34,7 @@ export const pasada = {
   nombre: 'Semana Santa',
   desde: '2025-03-29',
   hasta: '2025-04-05',
+  estanciaMinima: 3 as number | null,
   precios: [{ tipoId: DOBLE, precio: '150000.00', porPersonas: null }],
 };
 export const SIN_TARIFAS = { hoy: '2026-12-22', base: [], temporadas: [] };

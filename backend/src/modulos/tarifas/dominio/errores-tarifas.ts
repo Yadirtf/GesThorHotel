@@ -1,5 +1,10 @@
 import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
-import { MAXIMO_NOCHES, MAXIMO_TEMPORADAS } from './tarifario';
+import {
+  MAXIMO_NOCHES,
+  MAXIMO_TEMPORADAS,
+  MAYOR_ESTANCIA_MINIMA,
+  MENOR_ESTANCIA_MINIMA,
+} from './tarifario';
 
 const MENSAJES = {
   'tarifa.precio_invalido':
@@ -16,6 +21,8 @@ const MENSAJES = {
     'Este tipo cobra según las personas. Recarga la página para cambiar su precio',
   'temporada.nombre_invalido': 'Escribe el nombre de la temporada, entre 2 y 60 caracteres',
   'temporada.fechas_invalidas': `Elige la primera y la última noche, en orden y hasta ${MAXIMO_NOCHES} noches`,
+  'temporada.estancia_invalida': `Elige entre ${MENOR_ESTANCIA_MINIMA} y ${MAYOR_ESTANCIA_MINIMA} noches, o deja la temporada sin mínimo`,
+  'temporada.vacia': 'Pon al menos un precio o elige una estancia mínima',
   'temporada.cruzada': 'Esas fechas se cruzan con otra temporada. Cada noche tiene un solo precio',
   'temporada.tope_alcanzado': `Esta sede ya tiene ${MAXIMO_TEMPORADAS} temporadas, el máximo. Elimina las que ya pasaron`,
   'temporada.id_en_uso': 'Esta temporada ya se creó con otros datos. Recarga la página para verla',

@@ -48,6 +48,10 @@ export function textoRechazo(motivo: Rechazo, tipo: string): TextoAviso {
       titulo: 'Falta un precio para esas noches',
       detalle: 'Pídele al administrador que lo ponga, u ofrécele otra habitación.',
     },
+    'estancia-minima': {
+      titulo: 'Ahora hay una estancia mínima',
+      detalle: 'Ofrécele más noches u otras fechas.',
+    },
     'huesped-no-disponible': {
       titulo: 'Retiró su autorización',
       detalle: 'No podemos usar sus datos. Elige a otra persona o reserva sin ellos.',

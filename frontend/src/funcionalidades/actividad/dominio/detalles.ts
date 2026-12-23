@@ -1,5 +1,6 @@
 import { Dinero, type Fecha, formatearDinero, leerFecha } from '@gesthor/dominio';
 
+import { textoNoches } from '@/compartido/dominio/textos-cantidad';
 import { textoDia, textoHora } from '@/compartido/dominio/textos-tiempo';
 
 import type { Cambio, Movimiento } from './actividad';
@@ -47,6 +48,7 @@ const LECTURA: Readonly<
   nombre: ['Nombre', () => (v) => v, null],
   desde: ['Primera noche', dia, null],
   hasta: ['Última noche', dia, null],
+  estanciaMinima: ['Estancia mínima', () => (v) => textoNoches(Number(v)), 'sin mínimo'],
   horaEntrada: ['Check-in', () => textoHora, null],
   horaSalida: ['Check-out', () => textoHora, null],
   diasCancelacionGratis: ['Cancelación gratis', () => cancelacion, 'siempre'],

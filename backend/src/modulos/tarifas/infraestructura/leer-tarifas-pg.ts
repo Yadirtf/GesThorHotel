@@ -16,6 +16,7 @@ interface FilaTemporada {
   readonly nombre: string;
   readonly desde: string;
   readonly hasta: string;
+  readonly estanciaMinima: number | null;
 }
 interface Filas extends Record<string, unknown> {
   readonly base: readonly FilaPrecio[];
@@ -35,7 +36,7 @@ const TARIFAS = sql`
     (SELECT coalesce(jsonb_agg(jsonb_build_object(${PRECIO})), '[]')
        FROM tarifas_base WHERE ${EN_SEDE}) AS base,
     (SELECT coalesce(jsonb_agg(jsonb_build_object('temporadaId', id, 'nombre', nombre, 'desde', desde,
-              'hasta', hasta)), '[]')
+              'hasta', hasta, 'estanciaMinima', estancia_minima)), '[]')
        FROM temporadas WHERE ${EN_SEDE}) AS temporadas,
     (SELECT coalesce(jsonb_agg(jsonb_build_object('temporadaId', temporada_id, ${PRECIO})), '[]')
        FROM precios_temporada WHERE ${EN_SEDE}) AS precios`;
@@ -46,11 +47,12 @@ export async function leerTarifas(tx: Transaccion): Promise<Tarifario> {
   if (!filas) throw new Error('Las tarifas no devolvieron su fila');
   return {
     base: filas.base.map(aPrecio),
-    temporadas: filas.temporadas.map(({ temporadaId, nombre, desde, hasta }) => ({
+    temporadas: filas.temporadas.map(({ temporadaId, nombre, desde, hasta, estanciaMinima }) => ({
       temporadaId,
       nombre,
       desde: aFecha(desde),
       hasta: aFecha(hasta),
+      estanciaMinima,
       precios: filas.precios.filter((p) => p.temporadaId === temporadaId).map(aPrecio),
     })),
   };

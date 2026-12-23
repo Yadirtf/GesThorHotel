@@ -17,7 +17,7 @@ function resumen(desde: Fecha | null, hasta: Fecha | null, hoy: Fecha): string {
     desde === hasta
       ? `la del ${textoDiaSemana(desde, hoy)}`
       : `del ${textoDiaSemana(desde)} al ${textoDiaSemana(hasta, hoy)}`;
-  return `${noches}: ${rango}. El ${textoDiaSemana(sumarDias(hasta, 1))} ya no se cobra este precio.`;
+  return `${noches}: ${rango}. El ${textoDiaSemana(sumarDias(hasta, 1))} ya no es de la temporada.`;
 }
 
 export function CamposNoches({

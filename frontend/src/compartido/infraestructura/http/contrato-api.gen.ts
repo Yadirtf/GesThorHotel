@@ -1237,6 +1237,8 @@ export interface components {
              * @example 2026-12-15
              */
             hasta: string;
+            /** @description Noches que reserva, como poco, quien entra en la temporada; null, sin mínimo */
+            estanciaMinima: number | null;
             precios: components["schemas"]["TarifasPrecio"][];
         };
         TarifasBase: {
@@ -1252,6 +1254,8 @@ export interface components {
             entrada: string;
             /** Format: date */
             salida: string;
+            /** @description Las noches que hay que reservar para entrar ese día, solo si se pidieron menos */
+            estanciaMinima: number | null;
             tipos: {
                 /** Format: uuid */
                 tipoId: string;
@@ -1273,7 +1277,7 @@ export interface components {
                     precio: string;
                 }[];
             }[];
-            /** @description Solo si ningún tipo se puede vender: las mismas noches, lo más cerca posible */
+            /** @description Solo si no se puede vender nada: las mismas noches, lo más cerca posible */
             otrasFechas: {
                 /** Format: date */
                 entrada: string;
@@ -1431,7 +1435,7 @@ export interface components {
                     campos: string[];
                     cambios: {
                         /** @enum {string} */
-                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada";
+                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada";
                         /** @description Tipo de habitación, si el campo es un precio */
                         de: string | null;
                         antes: string | null;
@@ -5311,6 +5315,8 @@ export interface operations {
                      * @example 2026-12-15
                      */
                     hasta: string;
+                    /** @description Noches que reserva, como poco, quien entra en la temporada; null, sin mínimo */
+                    estanciaMinima?: number | null;
                     precios: {
                         /** Format: uuid */
                         tipoId: string;
@@ -5510,6 +5516,8 @@ export interface operations {
                      * @example 2026-12-15
                      */
                     hasta?: string;
+                    /** @description Noches que reserva, como poco, quien entra en la temporada; null, sin mínimo */
+                    estanciaMinima?: number | null;
                     precios?: {
                         /** Format: uuid */
                         tipoId: string;

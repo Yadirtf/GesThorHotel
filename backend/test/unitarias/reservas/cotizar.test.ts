@@ -40,6 +40,7 @@ describe('cotizar', () => {
       nombre: 'Puente',
       desde: '2027-01-11' as Fecha,
       hasta: '2027-01-11' as Fecha,
+      estanciaMinima: null,
       precios: [{ tipoId: uuid(1), precio: Dinero.dePesos(240_000n), porPersonas: null }],
     });
     const { tipos } = await cotizar(sede, '2027-01-09', '2027-01-13');

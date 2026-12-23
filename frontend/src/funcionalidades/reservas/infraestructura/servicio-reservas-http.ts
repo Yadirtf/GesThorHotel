@@ -13,6 +13,7 @@ const esquemaCotizacion = z.object({
   hoy: z.string(),
   entrada: z.string(),
   salida: z.string(),
+  estanciaMinima: z.number().nullable(),
   tipos: z.array(
     z.object({
       tipoId: z.string(),
@@ -34,6 +35,7 @@ const esquemaReservas = z.object({
 const aCotizacion = (c: z.infer<typeof esquemaCotizacion>): Cotizacion => ({
   ...estadia(c),
   hoy: fecha(c.hoy),
+  estanciaMinima: c.estanciaMinima,
   tipos: c.tipos.map((tipo) => ({
     ...tipo,
     total: tipo.total === null ? null : dinero(tipo.total),

@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 
-import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
@@ -10,7 +10,7 @@ import { OpcionesDetalladas } from '@/compartido/ui/opciones-detalladas';
 import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
 import type { Borrador } from '../dominio/borrador';
-import { noOfrecibles, ofrecibles, type TipoOfrecible } from '../dominio/cotizacion';
+import { noOfrecibles, ofrecibles, porQueNoHay, type TipoOfrecible } from '../dominio/cotizacion';
 import type { Cotizacion } from '../dominio/reserva';
 import { NoDisponibles, NoHay } from './no-hay-habitacion';
 import { detalleFallo, porQueNoSeOfrece, textoLibres, textoPorNoche } from './textos-precio';
@@ -29,9 +29,25 @@ export interface PropiedadesSeccionTipo {
 }
 
 export function SeccionTipo(datos: PropiedadesSeccionTipo) {
+  const resultado = useRef<HTMLDivElement>(null);
   return (
     <SeccionFormulario titulo="¿Qué habitación?">
-      <Contenido {...datos} />
+      <div
+        ref={resultado}
+        role="group"
+        aria-label="Lo que hay libre"
+        tabIndex={-1}
+        className="scroll-mt-24 space-y-5 outline-none"
+      >
+        <Contenido
+          {...datos}
+          alCambiar={(cambio) => {
+            datos.alCambiar(cambio);
+            // El botón que cambia las fechas desaparece con ellas: el foco se queda donde saldrá lo nuevo.
+            if ('salida' in cambio) resultado.current?.focus();
+          }}
+        />
+      </div>
     </SeccionFormulario>
   );
 }
@@ -55,12 +71,18 @@ function Contenido({ cotizacion, conFechas, ...datos }: PropiedadesSeccionTipo) 
     );
   }
   const disponibles = ofrecibles(respuesta.valor);
-  if (disponibles.length === 0)
+  if (disponibles.length === 0) {
+    const { estanciaMinima } = respuesta.valor;
+    const queFalta =
+      porQueNoHay(respuesta.valor) === 'estancia-minima' && estanciaMinima !== null
+        ? `Cambia a ${textoNoches(estanciaMinima)} o elige otras fechas.`
+        : 'No hay ninguna habitación que reservar.';
     return (
-      <SinOpciones error={datos.error && 'No hay ninguna habitación que reservar.'}>
+      <SinOpciones error={datos.error && queFalta}>
         <NoHay {...datos} cotizacion={respuesta.valor} personas={datos.borrador.personas} />
       </SinOpciones>
     );
+  }
   return <Opciones {...datos} disponibles={disponibles} cotizacion={respuesta.valor} />;
 }
 

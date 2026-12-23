@@ -99,10 +99,10 @@ describe('temporadas', () => {
       expect(crear({ desde, hasta }), desde).toBe('temporada.fechas_invalidas');
     }
     expect(crear({ desde: '2027-01-01', hasta: '2028-01-01' })).toBe('nueva');
-    expect(crear({ precios: [] })).toBe('tarifa.precios_invalidos');
-    expect(crear({ precios: [{ tipoId: uuid(1), precio: null }] })).toBe(
-      'tarifa.precios_invalidos',
-    );
+    for (const precios of [[], [{ tipoId: uuid(1), precio: null }]]) {
+      expect(crear({ precios })).toBe('temporada.vacia');
+      expect(crear({ precios, estanciaMinima: 2 })).toBe('nueva');
+    }
   });
 
   it('tiene tope, y el reintento de la última no choca con él', () => {
@@ -140,7 +140,7 @@ describe('cambiar una temporada', () => {
     });
     expect(r.ok && r.valor.temporada.precios.map((p) => p.tipoId)).toEqual([uuid(2)]);
     expect(cambiar({ precios: [{ tipoId: uuid(1), precio: null }] })).toMatchObject({
-      error: { codigo: 'tarifa.precios_invalidos' },
+      error: { codigo: 'temporada.vacia' },
     });
   });
 

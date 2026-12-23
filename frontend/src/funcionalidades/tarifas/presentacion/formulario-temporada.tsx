@@ -5,6 +5,7 @@ import { GrupoCampos } from '@/compartido/ui/grupo-campos';
 
 import { type ErrorTarifas, precioNormal, type Temporada } from '../dominio/tarifas';
 import { type TemporadaEscrita, validarTemporada } from '../dominio/validar-temporada';
+import { CampoEstanciaMinima } from './campo-estancia-minima';
 import { CamposNoches } from './campos-noches';
 import { CamposPrecios } from './campos-precios';
 import type { TarifasListas } from './con-tarifas';
@@ -24,7 +25,7 @@ export interface PropiedadesFormularioTemporada extends TarifasListas {
 
 const NOCHES = ['desde', 'hasta'];
 
-/** Una temporada: cómo se llama, qué noches son y cuánto vale la noche de cada tipo. */
+/** Una temporada: cómo se llama, qué noches son, cuánto valen y cuántas se reservan como poco. */
 export function FormularioTemporada({
   sedeId,
   tarifas,
@@ -80,7 +81,28 @@ export function FormularioTemporada({
         }}
       />
       <PreciosTemporada tarifas={tarifas} tipos={tipos} formulario={formulario} />
+      <MinimaTemporada formulario={formulario} />
     </MarcoFormulario>
+  );
+}
+
+interface ConFormulario {
+  readonly formulario: Pick<
+    ReturnType<typeof useFormularioTarifas<TemporadaEscrita, Temporada>>,
+    'escrito' | 'errores' | 'cambiar' | 'alSalir'
+  >;
+}
+
+function MinimaTemporada({ formulario: { escrito, errores, cambiar } }: ConFormulario) {
+  return (
+    <CampoEstanciaMinima
+      elegida={escrito.estanciaMinima}
+      error={errores.estanciaMinima}
+      alCambiar={(estanciaMinima) => {
+        // Con un mínimo ya no faltan precios.
+        cambiar((antes) => ({ ...antes, estanciaMinima }), ['estanciaMinima', 'precios']);
+      }}
+    />
   );
 }
 
@@ -88,12 +110,7 @@ function PreciosTemporada({
   tarifas,
   tipos,
   formulario: { escrito, errores, cambiar, alSalir },
-}: TarifasListas & {
-  readonly formulario: Pick<
-    ReturnType<typeof useFormularioTarifas<TemporadaEscrita, Temporada>>,
-    'escrito' | 'errores' | 'cambiar' | 'alSalir'
-  >;
-}) {
+}: TarifasListas & ConFormulario) {
   return (
     <GrupoCampos
       titulo="¿Cuánto vale la noche?"

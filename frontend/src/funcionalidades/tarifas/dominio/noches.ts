@@ -19,15 +19,15 @@ export function unAnoDespues(fecha: Fecha): Fecha {
   return leerFecha(`${ano}${fecha.slice(4)}`) ?? sumarDias(leerFecha(`${ano}-03-01`) ?? fecha, -1);
 }
 
-/** Los años del nombre avanzan con las noches: «Fin de año 2025-2026» pasa a «Fin de año 2026-2027». */
+/** Lo mismo que la vez pasada, un año después. Los años del nombre avanzan con las noches: «Fin de año 2025-2026» pasa a «Fin de año 2026-2027». */
 export function repetirTemporada(
-  temporada: Pick<Temporada, 'nombre' | 'desde' | 'hasta'>,
+  temporada: Pick<Temporada, 'nombre' | 'desde' | 'hasta' | 'estanciaMinima'>,
   hoy: Fecha,
 ) {
   const noches = proximasNoches(temporada, hoy);
   const anos = Number(noches.desde.slice(0, 4)) - Number(temporada.desde.slice(0, 4));
   const nombre = temporada.nombre.replace(/\b20\d{2}\b/g, (ano) => String(Number(ano) + anos));
-  return { nombre, ...noches };
+  return { nombre, ...noches, estanciaMinima: String(temporada.estanciaMinima ?? '') };
 }
 
 /** Las mismas noches, el próximo año en que todavía no hayan pasado. */

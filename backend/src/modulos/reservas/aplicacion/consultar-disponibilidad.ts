@@ -8,6 +8,7 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { sePuedeVender, type TipoCotizado, tramosDe } from '../dominio/cotizacion';
 import { cuantasLibres, type TipoConHabitaciones } from '../dominio/disponibilidad';
+import { minimaIncumplida, type NochesConMinimo } from '../dominio/estancia-minima';
 import type { ErrorDisponibilidad } from '../dominio/errores-disponibilidad';
 import type { ErrorPrecio } from '../dominio/errores-reserva';
 import { leerNoches, type Noches } from '../dominio/noches';
@@ -24,7 +25,9 @@ export interface PedidoDeCotizacion {
 export interface Cotizacion extends Noches {
   readonly hoy: Fecha;
   readonly tipos: readonly TipoCotizado[];
-  /** Solo si ningún tipo se puede vender: las mismas noches, lo más cerca posible. */
+  /** Las noches que pide su entrada, si no las cumple: así no se vende ningún tipo. */
+  readonly estanciaMinima: number | null;
+  /** Solo si no se puede vender nada: las mismas noches, lo más cerca posible. */
   readonly otrasFechas: readonly Noches[];
 }
 
@@ -46,18 +49,21 @@ export class ConsultarDisponibilidad {
     const noches = leidas.valor;
     const contexto = contextoDe(solicitante);
     const { tipos, ocupadas } = await this.estadias.leer(contexto, noches);
-    const precios = await this.precios.cotizar(
+    const { precios, minimos } = await this.precios.cotizar(
       contexto,
       tipos.map(({ tipoId, capacidad }) => ({ tipoId, capacidad, personas, ...noches })),
     );
     const cotizados = tipos.map((tipo, i) => cotizar(tipo, ocupadas, precios[i]));
+    const estanciaMinima = minimaIncumplida(noches, hoy, minimos);
     return exito({
       hoy,
       ...noches,
+      estanciaMinima,
       tipos: cotizados,
-      otrasFechas: cotizados.some(sePuedeVender)
-        ? []
-        : await this.alternativas(contexto, noches, hoy, tipos, cotizados),
+      otrasFechas:
+        estanciaMinima === null && cotizados.some(sePuedeVender)
+          ? []
+          : await this.alternativas(contexto, noches, hoy, tipos, cotizados, minimos),
     });
   }
 
@@ -67,14 +73,16 @@ export class ConsultarDisponibilidad {
     hoy: Fecha,
     tipos: readonly TipoConHabitaciones[],
     cotizados: readonly TipoCotizado[],
+    minimos: readonly NochesConMinimo[],
   ): Promise<readonly Noches[]> {
-    // Correr las fechas solo ayuda a un tipo lleno donde las personas caben y que ya tiene precio.
+    // Correr las fechas solo ayuda a un tipo donde las personas caben y que ya tiene precio.
     const servirian = tipos.flatMap(({ habitaciones }, i) =>
       cotizados[i]?.problema === null ? habitaciones : [],
     );
     const ventana = ventanaCercana(noches);
     if (servirian.length === 0 || !ventana) return [];
-    return otrasFechas(noches, hoy, servirian, await this.estadias.ocupaciones(contexto, ventana));
+    const ocupaciones = await this.estadias.ocupaciones(contexto, ventana);
+    return otrasFechas(noches, hoy, servirian, ocupaciones, minimos);
   }
 }
 

@@ -53,7 +53,11 @@ describe('tarifas por HTTP', () => {
       hoy: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) as string,
       base: [{ tipoId: uuid(1), precio: '120000.00', porPersonas: null }],
       temporadas: [
-        { ...FIN_DE_ANO, precios: [{ tipoId: uuid(1), precio: '180000.00', porPersonas: null }] },
+        {
+          ...FIN_DE_ANO,
+          estanciaMinima: null,
+          precios: [{ tipoId: uuid(1), precio: '180000.00', porPersonas: null }],
+        },
       ],
     });
   });
@@ -116,6 +120,25 @@ describe('tarifas por HTTP', () => {
     const fijo = { ...pago, porPersonas: null };
     await pedir('patch', '/tarifas', { precios: [fijo] }).expect(200);
     await pedir('patch', '/tarifas', { precios: [pago] }).expect(200);
+  });
+
+  it('la estancia mínima se pone y se quita; lo que no es un número entero de noches, no', async () => {
+    const r = await pedir('patch', TEMPORADA, { estanciaMinima: 3 }).expect(200);
+    expect(r.body).toMatchObject({ estanciaMinima: 3 });
+    for (const mala of [1, 31, 2.5]) {
+      const mal = await pedir('patch', TEMPORADA, { estanciaMinima: mala }).expect(400);
+      expect(mal.body).toMatchObject({
+        codigo: 'temporada.estancia_invalida',
+        campos: { estanciaMinima: expect.any(String) as string },
+      });
+    }
+    for (const rara of ['3', true, [3]]) {
+      await pedir('patch', TEMPORADA, { estanciaMinima: rara }).expect(400);
+    }
+    const otra = await pedir('patch', TEMPORADA, { nombre: 'Fin de año' }).expect(200);
+    expect(otra.body).toMatchObject({ estanciaMinima: 3 });
+    const sin = await pedir('patch', TEMPORADA, { estanciaMinima: null }).expect(200);
+    expect(sin.body).toMatchObject({ estanciaMinima: null });
   });
 
   it('edita y elimina', async () => {

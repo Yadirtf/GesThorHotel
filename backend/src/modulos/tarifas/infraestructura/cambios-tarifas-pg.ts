@@ -53,16 +53,17 @@ export function cambiosEn(tx: Transaccion): CambiosTarifas {
         cambios.length,
       );
     },
-    async crearTemporada({ temporadaId, nombre, desde, hasta, precios }) {
+    async crearTemporada({ temporadaId, nombre, desde, hasta, estanciaMinima, precios }) {
       await escribir(
-        sql`INSERT INTO temporadas (empresa_id, sede_id, id, nombre, desde, hasta)
-            VALUES (${LLAVE_SEDE}, ${temporadaId}, ${nombre}, ${desde}, ${hasta})`,
+        sql`INSERT INTO temporadas (empresa_id, sede_id, id, nombre, desde, hasta, estancia_minima)
+            VALUES (${LLAVE_SEDE}, ${temporadaId}, ${nombre}, ${desde}, ${hasta}, ${estanciaMinima})`,
       );
       await ponerPrecios(temporadaId, precios);
     },
-    actualizarTemporada: ({ temporadaId, nombre, desde, hasta }) =>
+    actualizarTemporada: ({ temporadaId, nombre, desde, hasta, estanciaMinima }) =>
       escribir(
-        sql`UPDATE temporadas SET nombre = ${nombre}, desde = ${desde}, hasta = ${hasta}
+        sql`UPDATE temporadas SET nombre = ${nombre}, desde = ${desde}, hasta = ${hasta},
+                                  estancia_minima = ${estanciaMinima}
              WHERE ${EN_SEDE} AND id = ${temporadaId}`,
       ),
     async cambiarPrecios(temporadaId, cambios) {

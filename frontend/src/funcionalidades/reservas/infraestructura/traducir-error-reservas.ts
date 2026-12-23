@@ -9,6 +9,7 @@ const RECHAZOS: Readonly<Record<string, Rechazo>> = {
   'reserva.huesped_no_disponible': 'huesped-no-disponible',
   'reserva.id_en_uso': 'id-en-uso',
   'reserva.sede_inactiva': 'sede-inactiva',
+  'reserva.estancia_minima': 'estancia-minima',
   'estadia.sin_precio': 'sin-precio',
 };
 

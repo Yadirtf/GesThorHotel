@@ -28,6 +28,8 @@ export interface TipoCotizado {
 
 export interface Cotizacion extends Estadia {
   readonly hoy: Fecha;
+  /** Las noches que hay que reservar para entrar ese día, si se pidieron menos (#79): así no se vende nada. */
+  readonly estanciaMinima: number | null;
   readonly tipos: readonly TipoCotizado[];
   /** Solo si no se puede vender nada: las mismas noches, lo más cerca posible. */
   readonly otrasFechas: readonly Estadia[];
@@ -68,6 +70,7 @@ export type Rechazo =
   | 'agotada'
   | 'precio-cambio'
   | 'sin-precio'
+  | 'estancia-minima'
   | 'huesped-no-disponible'
   | 'id-en-uso'
   | 'sede-inactiva'

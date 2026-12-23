@@ -84,6 +84,7 @@ export const CAMPOS = [
   'nombre',
   'desde',
   'hasta',
+  'estanciaMinima',
   'horaEntrada',
   'horaSalida',
   'diasCancelacionGratis',

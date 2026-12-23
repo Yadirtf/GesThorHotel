@@ -68,7 +68,7 @@ function Detalles({
   );
   if (lineas.length <= A_LA_VISTA) return lista;
   return (
-    <Plegado resumen={temporada ? 'Ver fechas y precios' : `Ver los ${lineas.length} cambios`}>
+    <Plegado resumen={temporada ? 'Ver los detalles' : `Ver los ${lineas.length} cambios`}>
       {lista}
     </Plegado>
   );

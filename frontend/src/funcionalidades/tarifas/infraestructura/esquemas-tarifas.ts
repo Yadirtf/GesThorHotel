@@ -19,6 +19,7 @@ export const esquemaTemporada = z.object({
   nombre: z.string(),
   desde: z.string(),
   hasta: z.string(),
+  estanciaMinima: z.number().nullable(),
   precios: z.array(esquemaPrecio),
 });
 

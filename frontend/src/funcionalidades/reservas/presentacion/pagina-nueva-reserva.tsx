@@ -11,7 +11,7 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 import { ElegirHuesped, type PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
-import { ofrecibles } from '../dominio/cotizacion';
+import { ofrecibles, porQueNoHay } from '../dominio/cotizacion';
 import { leerEstadia } from '../dominio/estadia';
 import { AvisoCambioPrecio } from './aviso-cambio-precio';
 import { AvisoRetomar } from './aviso-retomar';
@@ -144,9 +144,11 @@ function SeccionHuesped({
 function sinPrecio(respuesta: Reserva['cotizacion']['respuesta']): string {
   if (!respuesta) return 'Elige las fechas';
   if (!respuesta.ok) return 'No pudimos consultar el precio';
-  return ofrecibles(respuesta.valor).length === 0
-    ? 'No hay qué ofrecer en esas fechas'
-    : 'Elige una habitación';
+  if (ofrecibles(respuesta.valor).length > 0) return 'Elige una habitación';
+  const { estanciaMinima } = respuesta.valor;
+  return porQueNoHay(respuesta.valor) === 'estancia-minima' && estanciaMinima !== null
+    ? `Faltan noches: mínimo ${estanciaMinima}`
+    : 'No hay qué ofrecer en esas fechas';
 }
 
 /** El total que se le dice, siempre a la vista junto al botón. */

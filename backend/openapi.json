@@ -5355,6 +5355,13 @@
                     "format": "date",
                     "example": "2026-12-15"
                   },
+                  "estanciaMinima": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 30,
+                    "description": "Noches que reserva, como poco, quien entra en la temporada; null, sin mínimo"
+                  },
                   "precios": {
                     "maxItems": 50,
                     "type": "array",
@@ -5562,6 +5569,13 @@
                     "description": "Día del calendario, AAAA-MM-DD",
                     "format": "date",
                     "example": "2026-12-15"
+                  },
+                  "estanciaMinima": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 30,
+                    "description": "Noches que reserva, como poco, quien entra en la temporada; null, sin mínimo"
                   },
                   "precios": {
                     "maxItems": 50,
@@ -9319,6 +9333,13 @@
             "format": "date",
             "example": "2026-12-15"
           },
+          "estanciaMinima": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 30,
+            "description": "Noches que reserva, como poco, quien entra en la temporada; null, sin mínimo"
+          },
           "precios": {
             "type": "array",
             "items": {
@@ -9331,6 +9352,7 @@
           "nombre",
           "desde",
           "hasta",
+          "estanciaMinima",
           "precios"
         ],
         "additionalProperties": false
@@ -9368,6 +9390,13 @@
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "estanciaMinima": {
+            "nullable": true,
+            "description": "Las noches que hay que reservar para entrar ese día, solo si se pidieron menos",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 9007199254740991
           },
           "tipos": {
             "type": "array",
@@ -9471,13 +9500,14 @@
               ],
               "additionalProperties": false
             },
-            "description": "Solo si ningún tipo se puede vender: las mismas noches, lo más cerca posible"
+            "description": "Solo si no se puede vender nada: las mismas noches, lo más cerca posible"
           }
         },
         "required": [
           "hoy",
           "entrada",
           "salida",
+          "estanciaMinima",
           "tipos",
           "otrasFechas"
         ],
@@ -10132,6 +10162,7 @@
                               "nombre",
                               "desde",
                               "hasta",
+                              "estanciaMinima",
                               "horaEntrada",
                               "horaSalida",
                               "diasCancelacionGratis",

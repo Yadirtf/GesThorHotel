@@ -1,4 +1,5 @@
 import { diasEntre, type Fecha, sumarDias } from '@gesthor/dominio';
+import { minimaIncumplida, type NochesConMinimo } from './estancia-minima';
 import { type Noches, vendiblesDesde } from './noches';
 
 /** Cuántos días antes y después se busca. */
@@ -18,13 +19,14 @@ export function ventanaCercana({ entrada, salida }: Noches): Noches | null {
 
 /**
  * Las mismas noches corridas a la fecha libre más cercana, una antes (nunca antes de hoy) y otra después. Sirve
- * cualquiera de `habitaciones`; `ocupaciones` son las de la ventana cercana.
+ * cualquiera de `habitaciones`; `ocupaciones` son las de la ventana cercana. Se saltan las que no cumplen su mínimo.
  */
 export function otrasFechas(
   pedidas: Noches,
   hoy: Fecha,
   habitaciones: readonly string[],
   ocupaciones: readonly Ocupacion[],
+  minimos: readonly NochesConMinimo[],
 ): readonly Noches[] {
   const porHabitacion = new Map<string, Ocupacion[]>(habitaciones.map((id) => [id, []]));
   for (const o of ocupaciones) porHabitacion.get(o.habitacionId)?.push(o);
@@ -39,7 +41,8 @@ export function otrasFechas(
         salida: sumarDias(pedidas.salida, sentido * dias),
       };
       if (corridas.entrada < hoy || !vendiblesDesde(corridas, hoy).ok) return [];
-      if (hayLibre(corridas)) return [corridas];
+      if (minimaIncumplida(corridas, hoy, minimos) === null && hayLibre(corridas))
+        return [corridas];
     }
     return [];
   };

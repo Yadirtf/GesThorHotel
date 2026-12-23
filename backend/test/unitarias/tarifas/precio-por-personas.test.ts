@@ -111,6 +111,7 @@ describe('estadía según las personas', () => {
         nombre: 'Fin de año',
         desde: fecha('2026-12-30'),
         hasta: fecha('2026-12-31'),
+        estanciaMinima: null,
         precios: [precio(1, 200_000n)],
       },
     ],
