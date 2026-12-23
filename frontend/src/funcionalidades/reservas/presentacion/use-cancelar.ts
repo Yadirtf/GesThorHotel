@@ -73,7 +73,13 @@ export function useCancelar(sedeId: string) {
     olvidarHecha: () => {
       setHecha(null);
     },
-    actualizar: () => void actualizar(),
+    /** Ya se leyó cómo quedó: deja de estar en duda. Las demás, no. */
+    resuelta: (reservaId: string) => {
+      setEnvios((previos) => sinEnvio(previos, reservaId));
+    },
+    actualizar: (): void => {
+      void actualizar();
+    },
   };
 }
 

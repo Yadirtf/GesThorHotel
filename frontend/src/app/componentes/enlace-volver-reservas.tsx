@@ -2,26 +2,42 @@ import { Link, useRouterState } from '@tanstack/react-router';
 
 import { Icono } from '@/compartido/ui/iconos';
 import { leerVista } from '@/funcionalidades/calendario';
+import { leerVistaLlegadas, type VistaLlegadas } from '@/funcionalidades/llegadas';
 
 import { clasesEnlaceTexto } from './enlace-boton';
 
-/** Al calendario, en los mismos días, si se vino de allá; si no, a las reservas. */
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    /** La lista de llegadas de donde se salió, para volver a ella. */
+    deLlegadas?: VistaLlegadas;
+  }
+}
+
+/** A donde se estaba: las llegadas o el calendario, en la misma lista o los mismos días; si no, a las reservas. */
 export function EnlaceVolverReservas() {
-  const vista = useRouterState({ select: (s) => s.location.state.delCalendario });
-  const contenido = (
-    <>
-      <Icono nombre="flecha" className="rotate-180" />
-      {vista ? 'Calendario' : 'Reservas'}
-    </>
-  );
+  const { delCalendario, deLlegadas } = useRouterState({ select: (s) => s.location.state });
   const className = `${clasesEnlaceTexto} gap-2`;
-  return vista ? (
-    <Link to="/calendario" search={leerVista({ ...vista })} className={className}>
-      {contenido}
-    </Link>
-  ) : (
+  const atras = <Icono nombre="flecha" className="rotate-180" />;
+  if (deLlegadas) {
+    return (
+      <Link to="/llegadas" search={leerVistaLlegadas({ ...deLlegadas })} className={className}>
+        {atras}
+        Llegadas
+      </Link>
+    );
+  }
+  if (delCalendario) {
+    return (
+      <Link to="/calendario" search={leerVista({ ...delCalendario })} className={className}>
+        {atras}
+        Calendario
+      </Link>
+    );
+  }
+  return (
     <Link to="/reservas" className={className}>
-      {contenido}
+      {atras}
+      Reservas
     </Link>
   );
 }

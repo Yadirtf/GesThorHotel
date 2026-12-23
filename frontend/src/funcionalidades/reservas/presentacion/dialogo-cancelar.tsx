@@ -20,7 +20,7 @@ import { type useCancelar, useCostoDeCancelar } from './use-cancelar';
 
 /** Cuánto se cobra y, sabiéndolo, si se cancela o se marca que no llegó (#95). */
 export function DialogoCancelar({
-  pregunta: { reserva, accion },
+  pregunta,
   cancelar: { envio, enviar, cerrar, actualizar },
   sedeId,
   hoy,
@@ -32,6 +32,8 @@ export function DialogoCancelar({
   readonly hoy: Fecha;
   readonly conPin: boolean;
 }) {
+  const { reserva, accion } = pregunta;
+  const textos = textosDe(pregunta, hoy);
   const [porElHotel, setPorElHotel] = useState(false);
   const { respuesta, reintentar } = useCostoDeCancelar(sedeId, reserva.reservaId);
   const costo = respuesta?.ok ? respuesta.valor : null;
@@ -50,21 +52,18 @@ export function DialogoCancelar({
     <Dialogo
       abierto
       alCerrar={volver}
-      titulo={textosDe(accion, reserva).titulo}
-      descripcion={descripcionDe(reserva, hoy)}
+      titulo={textos.titulo}
+      descripcion={descripcionDe(pregunta, hoy)}
       acciones={
         <>
           <Boton variante="secundario" onClick={volver}>
             Volver
           </Boton>
-          {elegida ? <Confirmar {...{ reserva, accion, envio, enviar }} opcion={elegida} /> : null}
+          {elegida ? <Confirmar {...{ pregunta, hoy, envio, enviar }} opcion={elegida} /> : null}
         </>
       }
     >
-      {respuesta ? null : <p role="status">Calculando si hay cobro…</p>}
-      {respuesta?.ok === false ? (
-        <FalloCosto error={respuesta.error} numero={reserva.numero} alReintentar={reintentar} />
-      ) : null}
+      <Calculando {...{ respuesta, reintentar }} numero={reserva.numero} />
       {costo && elegida ? (
         <Cobro texto={textoCobro(elegida, costo, reserva, hoy)} opcion={elegida} cambio={cambio} />
       ) : null}
@@ -76,7 +75,7 @@ export function DialogoCancelar({
           <FalloEnvio {...{ error: fallo, accion, reserva }} />
         </ZonaEnfocada>
       ) : null}
-      {elegida ? <p className="text-texto-suave">{textosDe(accion, reserva).pie}</p> : null}
+      {elegida ? <p className="text-texto-suave">{textos.pie}</p> : null}
     </Dialogo>
   );
 }
@@ -101,17 +100,19 @@ function porQueNoSigue({
 const TOQUE_EN_CAMINO_MS = 500;
 
 function Confirmar({
-  reserva,
-  accion,
+  pregunta,
+  hoy,
   opcion,
   envio,
   enviar,
-}: Pregunta & {
+}: {
+  readonly pregunta: Pregunta;
+  readonly hoy: Fecha;
   readonly opcion: Cancelacion;
   readonly envio: ReturnType<typeof useCancelar>['envio'];
   readonly enviar: (cancelacion: Cancelacion) => void;
 }) {
-  const textos = textosDe(accion, reserva);
+  const textos = textosDe(pregunta, hoy);
   const enviando = envio?.error === null;
   const cambio = envio?.error === 'cobro-cambio';
   const aparecio = useRef(0);
@@ -120,7 +121,7 @@ function Confirmar({
   }, [cambio]);
   const texto = () => {
     if (enviando) return textos.enviando;
-    if (cambio && accion === 'cancelar') return 'Ya se lo dije: cancelar';
+    if (cambio && pregunta.accion === 'cancelar') return 'Ya se lo dije: cancelar';
     return envio?.error && esIncierto(envio.error) ? 'Reintentar' : textos.boton;
   };
   return (
@@ -134,5 +135,17 @@ function Confirmar({
     >
       {texto()}
     </Boton>
+  );
+}
+
+/** Mientras se sabe cuánto se cobra, o por qué no se pudo saber. */
+function Calculando({
+  respuesta,
+  reintentar,
+  numero,
+}: ReturnType<typeof useCostoDeCancelar> & { readonly numero: number }) {
+  if (!respuesta) return <p role="status">Calculando si hay cobro…</p>;
+  return respuesta.ok ? null : (
+    <FalloCosto error={respuesta.error} numero={numero} alReintentar={reintentar} />
   );
 }

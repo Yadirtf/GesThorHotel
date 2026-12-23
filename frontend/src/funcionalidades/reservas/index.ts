@@ -19,4 +19,5 @@ export type { Reserva } from './dominio/reserva';
 export { useReservaPorId } from './presentacion/use-reservas';
 export { textoFechas } from './dominio/textos-reserva';
 export { type HuecoElegido, useReservarHabitacion } from './presentacion/use-reservar-habitacion';
+export { useNoLlego } from './presentacion/use-no-llego';
 export { useBuscarReserva } from './presentacion/use-buscar-reserva';

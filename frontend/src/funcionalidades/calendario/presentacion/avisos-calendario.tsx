@@ -56,7 +56,8 @@ export function NoCargo({
 export function SinHabitaciones({
   sede,
   enlaceAgregar,
-}: Pick<PropiedadesPaginaCalendario, 'sede' | 'enlaceAgregar'>) {
+  queVera = 'quién está en cada una y qué queda libre',
+}: Pick<PropiedadesPaginaCalendario, 'sede' | 'enlaceAgregar'> & { readonly queVera?: string }) {
   const puedeAgregar = sede.permisos.includes('habitaciones.gestionar');
   return (
     <EstadoVacio
@@ -64,7 +65,7 @@ export function SinHabitaciones({
       titulo={`Aún no hay habitaciones en ${sede.nombre}`}
       descripcion={
         puedeAgregar
-          ? 'Cuando las agregues, aquí verás quién está en cada una y qué queda libre.'
+          ? `Cuando las agregues, aquí verás ${queVera}.`
           : 'Las agrega el administrador. Cuando estén, las verás aquí.'
       }
       accion={puedeAgregar ? enlaceAgregar : undefined}

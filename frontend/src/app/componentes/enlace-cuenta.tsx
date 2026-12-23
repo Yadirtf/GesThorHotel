@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 
 import type { VistaCalendario } from '@/funcionalidades/calendario';
+import type { VistaLlegadas } from '@/funcionalidades/llegadas';
 
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from './enlace-boton';
 
@@ -9,6 +10,7 @@ export function EnlaceCuenta({
   reserva: { reservaId, numero, huesped },
   principal = false,
   delCalendario,
+  deLlegadas,
 }: {
   readonly reserva: {
     readonly reservaId: string;
@@ -16,13 +18,15 @@ export function EnlaceCuenta({
     readonly huesped: string | null;
   };
   readonly principal?: boolean;
+  /** De dónde se sale, para volver a lo mismo. */
   readonly delCalendario?: VistaCalendario;
+  readonly deLlegadas?: VistaLlegadas;
 }) {
   return (
     <Link
       to="/reservas/$reservaId/cuenta"
       params={{ reservaId }}
-      state={delCalendario ? { delCalendario } : {}}
+      state={{ ...(delCalendario && { delCalendario }), ...(deLlegadas && { deLlegadas }) }}
       className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}
       aria-label={`Ver la cuenta de la reserva ${numero}${huesped ? `, ${huesped}` : ''}`}
     >

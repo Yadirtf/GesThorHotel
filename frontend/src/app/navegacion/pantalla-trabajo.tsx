@@ -18,6 +18,8 @@ export interface PropiedadesPantallaTrabajo {
   readonly volverAlEntrar?: boolean;
   /** Pide la contraseña aunque la pantalla se abra con PIN: se tocó algo que la necesita. */
   readonly conContrasena?: boolean;
+  /** Si se pidió por algo que se tocó, cómo volver a la pantalla sin darla. */
+  readonly sinContrasena?: ReactNode;
   readonly ancho?: 'angosta' | 'normal' | 'ancha';
   /** La pantalla solo sirve para crear o cambiar: con su módulo en solo lectura no se abre (#68). */
   readonly escribe?: boolean;
@@ -33,6 +35,7 @@ export function PantallaTrabajo({
   volver,
   volverAlEntrar = false,
   conContrasena = false,
+  sinContrasena,
   ancho = 'normal',
   escribe = false,
   children,
@@ -41,7 +44,7 @@ export function PantallaTrabajo({
   return (
     <Pagina ancho={ancho}>
       <ConContrasena
-        volver={<VolverAInicio />}
+        volver={sinContrasena ?? <VolverAInicio />}
         confirmar={confirmar}
         exigir={conContrasena || entradaDe(entradasRegistradas, volver)?.conPin !== true}
       >

@@ -17,6 +17,7 @@ import { Route as CuentaRouteImport } from './../rutas/cuenta';
 import { Route as EntrarRouteImport } from './../rutas/entrar';
 import { Route as InvitacionRouteImport } from './../rutas/invitacion';
 import { Route as LimpiezaRouteImport } from './../rutas/limpieza';
+import { Route as LlegadasRouteImport } from './../rutas/llegadas';
 import { Route as MiPlanRouteImport } from './../rutas/mi-plan';
 import { Route as PoliticasRouteImport } from './../rutas/politicas';
 import { Route as RegistroRouteImport } from './../rutas/registro';
@@ -94,6 +95,11 @@ const InvitacionRoute = InvitacionRouteImport.update({
 const LimpiezaRoute = LimpiezaRouteImport.update({
   id: '/limpieza',
   path: '/limpieza',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LlegadasRoute = LlegadasRouteImport.update({
+  id: '/llegadas',
+  path: '/llegadas',
   getParentRoute: () => rootRouteImport,
 } as any);
 const MiPlanRoute = MiPlanRouteImport.update({
@@ -298,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
   '/limpieza': typeof LimpiezaRoute;
+  '/llegadas': typeof LlegadasRoute;
   '/mi-plan': typeof MiPlanRoute;
   '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
@@ -346,6 +353,7 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
   '/limpieza': typeof LimpiezaRoute;
+  '/llegadas': typeof LlegadasRoute;
   '/mi-plan': typeof MiPlanRoute;
   '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
@@ -395,6 +403,7 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
   '/limpieza': typeof LimpiezaRoute;
+  '/llegadas': typeof LlegadasRoute;
   '/mi-plan': typeof MiPlanRoute;
   '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
@@ -445,6 +454,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/invitacion'
     | '/limpieza'
+    | '/llegadas'
     | '/mi-plan'
     | '/politicas'
     | '/registro'
@@ -493,6 +503,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/invitacion'
     | '/limpieza'
+    | '/llegadas'
     | '/mi-plan'
     | '/politicas'
     | '/registro'
@@ -541,6 +552,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/invitacion'
     | '/limpieza'
+    | '/llegadas'
     | '/mi-plan'
     | '/politicas'
     | '/registro'
@@ -590,6 +602,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute;
   InvitacionRoute: typeof InvitacionRoute;
   LimpiezaRoute: typeof LimpiezaRoute;
+  LlegadasRoute: typeof LlegadasRoute;
   MiPlanRoute: typeof MiPlanRoute;
   PoliticasRoute: typeof PoliticasRoute;
   RegistroRoute: typeof RegistroRoute;
@@ -686,6 +699,13 @@ declare module '@tanstack/react-router' {
       path: '/limpieza';
       fullPath: '/limpieza';
       preLoaderRoute: typeof LimpiezaRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/llegadas': {
+      id: '/llegadas';
+      path: '/llegadas';
+      fullPath: '/llegadas';
+      preLoaderRoute: typeof LlegadasRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/mi-plan': {
@@ -966,6 +986,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   InvitacionRoute: InvitacionRoute,
   LimpiezaRoute: LimpiezaRoute,
+  LlegadasRoute: LlegadasRoute,
   MiPlanRoute: MiPlanRoute,
   PoliticasRoute: PoliticasRoute,
   RegistroRoute: RegistroRoute,
