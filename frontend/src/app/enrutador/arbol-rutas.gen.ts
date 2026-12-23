@@ -20,6 +20,7 @@ import { Route as MiPlanRouteImport } from './../rutas/mi-plan';
 import { Route as PoliticasRouteImport } from './../rutas/politicas';
 import { Route as RegistroRouteImport } from './../rutas/registro';
 import { Route as SedeRouteImport } from './../rutas/sede';
+import { Route as ConsolaInteresRouteImport } from './../rutas/consola.interes';
 import { Route as ConsolaPruebasRouteImport } from './../rutas/consola.pruebas';
 import { Route as EquipoIndexRouteImport } from './../rutas/equipo.index';
 import { Route as EquipoMiembroIdRouteImport } from './../rutas/equipo.$miembroId';
@@ -106,6 +107,11 @@ const RegistroRoute = RegistroRouteImport.update({
 const SedeRoute = SedeRouteImport.update({
   id: '/sede',
   path: '/sede',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ConsolaInteresRoute = ConsolaInteresRouteImport.update({
+  id: '/consola/interes',
+  path: '/consola/interes',
   getParentRoute: () => rootRouteImport,
 } as any);
 const ConsolaPruebasRoute = ConsolaPruebasRouteImport.update({
@@ -283,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
+  '/consola/interes': typeof ConsolaInteresRoute;
   '/consola/pruebas': typeof ConsolaPruebasRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
@@ -328,6 +335,7 @@ export interface FileRoutesByTo {
   '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
+  '/consola/interes': typeof ConsolaInteresRoute;
   '/consola/pruebas': typeof ConsolaPruebasRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
@@ -374,6 +382,7 @@ export interface FileRoutesById {
   '/politicas': typeof PoliticasRoute;
   '/registro': typeof RegistroRoute;
   '/sede': typeof SedeRoute;
+  '/consola/interes': typeof ConsolaInteresRoute;
   '/consola/pruebas': typeof ConsolaPruebasRoute;
   '/equipo/$miembroId': typeof EquipoMiembroIdRoute;
   '/equipo/dispositivos': typeof EquipoDispositivosRoute;
@@ -421,6 +430,7 @@ export interface FileRouteTypes {
     | '/politicas'
     | '/registro'
     | '/sede'
+    | '/consola/interes'
     | '/consola/pruebas'
     | '/equipo/$miembroId'
     | '/equipo/dispositivos'
@@ -466,6 +476,7 @@ export interface FileRouteTypes {
     | '/politicas'
     | '/registro'
     | '/sede'
+    | '/consola/interes'
     | '/consola/pruebas'
     | '/equipo/$miembroId'
     | '/equipo/dispositivos'
@@ -511,6 +522,7 @@ export interface FileRouteTypes {
     | '/politicas'
     | '/registro'
     | '/sede'
+    | '/consola/interes'
     | '/consola/pruebas'
     | '/equipo/$miembroId'
     | '/equipo/dispositivos'
@@ -557,6 +569,7 @@ export interface RootRouteChildren {
   PoliticasRoute: typeof PoliticasRoute;
   RegistroRoute: typeof RegistroRoute;
   SedeRoute: typeof SedeRoute;
+  ConsolaInteresRoute: typeof ConsolaInteresRoute;
   ConsolaPruebasRoute: typeof ConsolaPruebasRoute;
   EquipoMiembroIdRoute: typeof EquipoMiembroIdRoute;
   EquipoDispositivosRoute: typeof EquipoDispositivosRoute;
@@ -668,6 +681,13 @@ declare module '@tanstack/react-router' {
       path: '/sede';
       fullPath: '/sede';
       preLoaderRoute: typeof SedeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/consola/interes': {
+      id: '/consola/interes';
+      path: '/consola/interes';
+      fullPath: '/consola/interes';
+      preLoaderRoute: typeof ConsolaInteresRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/consola/pruebas': {
@@ -909,6 +929,7 @@ const rootRouteChildren: RootRouteChildren = {
   PoliticasRoute: PoliticasRoute,
   RegistroRoute: RegistroRoute,
   SedeRoute: SedeRoute,
+  ConsolaInteresRoute: ConsolaInteresRoute,
   ConsolaPruebasRoute: ConsolaPruebasRoute,
   EquipoMiembroIdRoute: EquipoMiembroIdRoute,
   EquipoDispositivosRoute: EquipoDispositivosRoute,

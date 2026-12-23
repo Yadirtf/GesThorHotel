@@ -10,6 +10,7 @@ import {
   clasesEnlaceSecundario,
   clasesEnlaceTexto,
 } from '../componentes/enlace-boton';
+import { useContarVisita } from './use-contar-visita';
 import type { Destino } from './volver';
 
 /**
@@ -55,9 +56,17 @@ export function SeguirConPlan({
 }
 
 function SinCuenta({ volver }: { readonly volver: Destino }) {
+  const contar = useContarVisita();
   return (
     <>
-      <Link to="/registro" search={{ volver }} className={clasesEnlaceBoton}>
+      <Link
+        to="/registro"
+        search={{ volver }}
+        className={clasesEnlaceBoton}
+        onClick={() => {
+          contar('armador-cuenta');
+        }}
+      >
         Crear mi cuenta gratis
       </Link>
       <Link to="/entrar" search={{ volver }} className={clasesEnlaceTexto}>

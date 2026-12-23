@@ -18,12 +18,14 @@ const ROLES = [
   'gesthor_sesion',
   'gesthor_auditoria',
   'gesthor_cobros',
+  'gesthor_conversion',
   'gesthor_oferta',
 ];
 
 const PERMISOS_ESPERADOS = [
   // gesthor_app: no lee cuentas ni emite sesiones; solo comprueba la del token y lee el perfil (#59,
   // ADR-0012), crea cuentas en el registro (#58) y escribe eventos (#54).
+  ['gesthor_app', 'contar_paso', 'EXECUTE'],
   ['gesthor_app', 'crear_cuenta', 'EXECUTE'],
   // Invitaciones (#61 parte B): reservar el usuario, emitir y retirar el token, siempre de su empresa.
   ['gesthor_app', 'emitir_token_invitacion', 'EXECUTE'],
@@ -33,6 +35,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'equipo_de_empresa', 'EXECUTE'],
   // La oferta de planes (#219): la lee y la cambia solo por funciones que exigen un operador.
   ['gesthor_app', 'guardar_oferta', 'EXECUTE'],
+  ['gesthor_app', 'leer_conversion', 'EXECUTE'],
   ['gesthor_app', 'mi_cuenta', 'EXECUTE'],
   ['gesthor_app', 'oferta_planes', 'SELECT'],
   ['gesthor_app', 'oferta_sueltos', 'SELECT'],
@@ -60,6 +63,14 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_cobros', 'plataforma', 'USAGE'],
   ['gesthor_cobros', 'referencias_pago', 'INSERT'],
   ['gesthor_cobros', 'referencias_pago', 'SELECT'],
+  // gesthor_conversion: suma y lee los conteos del armador (#83). No puede borrarlos ni cambiar de qué día son.
+  ['gesthor_conversion', 'contar_paso', 'EXECUTE'],
+  ['gesthor_conversion', 'conversion_diaria', 'INSERT'],
+  ['gesthor_conversion', 'conversion_diaria', 'SELECT'],
+  ['gesthor_conversion', 'conversion_diaria.veces', 'UPDATE'],
+  ['gesthor_conversion', 'leer_conversion', 'EXECUTE'],
+  ['gesthor_conversion', 'operador_vigente', 'EXECUTE'],
+  ['gesthor_conversion', 'plataforma', 'USAGE'],
   ...PERMISOS_IDENTIDAD,
   // gesthor_oferta: dueño de las dos funciones que cambian la oferta (#219). Ni nombra operadores ni borra publicaciones.
   ['gesthor_oferta', 'guardar_oferta', 'EXECUTE'],

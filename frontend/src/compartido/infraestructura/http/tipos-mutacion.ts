@@ -65,4 +65,6 @@ export type OpcionesEnvioDe<P extends Rutas, R extends RutaDe<P, M>, M extends M
 interface ExtrasEnvio {
   readonly conCookie?: boolean;
   readonly publica?: boolean;
+  /** Termina de enviarse aunque la persona se vaya de la página. */
+  readonly alSalir?: boolean;
 }

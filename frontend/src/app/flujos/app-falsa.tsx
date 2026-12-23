@@ -66,6 +66,7 @@ export function renderizarApp(
 ) {
   const llamadas: Llamada[] = [];
   globalThis.localStorage.clear();
+  globalThis.sessionStorage.clear();
   const sedeActiva = crearAlmacenSedeActiva();
   const responder = (metodo: string, ruta: string, cuerpo: unknown, opciones: unknown) => {
     const { parametros, consulta } = (opciones ?? {}) as { parametros?: Textos; consulta?: Textos };

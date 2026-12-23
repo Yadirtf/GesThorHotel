@@ -17,7 +17,7 @@ export interface ContextoIdentidad {
  * de autenticación comprueba la sesión antes de conocer la sede. Fija solo app.usuario_id y app.empresa_id;
  * con ellos RLS ya aísla por empresa y las funciones de gesthor_identidad saben de quién se trata. Solo lo usa
  * el módulo de identidad y, para sus funciones de operador (ADR-0020), `oferta` y el buscador de hoteles de `empresas`, y
- * `cobros` para saber de quién es un pago (ADR-0021); lo vigila dependency-cruiser.
+ * `cobros` para saber de quién es un pago (ADR-0021), y `conversion`, que no es de nadie (ADR-0022); lo vigila dependency-cruiser.
  */
 export interface EjecutorIdentidad {
   ejecutar<T>(contexto: ContextoIdentidad, trabajo: (tx: Transaccion) => Promise<T>): Promise<T>;

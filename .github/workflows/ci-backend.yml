@@ -69,6 +69,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/preparar-entorno
+      # Neon no da un superusuario: aquí se nota si a una migración le falta un permiso que un superusuario no necesita.
+      # Va primero, porque los roles son del servidor entero y los tiene que crear quien migra.
+      - name: Migrar como en producción, sin superusuario
+        env:
+          DATABASE_URL: postgresql://migrador:solo-ci@localhost:5432/gesthor_migrador
+        run: |
+          psql "$DATABASE_URL_PRUEBA" -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE migrador LOGIN CREATEROLE BYPASSRLS PASSWORD 'solo-ci'" \
+            -c 'CREATE DATABASE gesthor_migrador OWNER migrador'
+          pnpm --filter @gesthor/backend db:migrar
       - name: Migraciones (dos veces, deben ser idempotentes) y pruebas de integración con PostgreSQL y Redis
         run: pnpm --filter @gesthor/backend test:integracion
       - name: Ataques de caja negra contra la API compilada en modo producción (entorno local, nunca producción)

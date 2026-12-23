@@ -3,10 +3,11 @@ import { useId } from 'react';
 export interface OpcionFiltro {
   readonly valor: string;
   readonly texto: string;
-  readonly cantidad: number;
+  /** Cuántas hay, si el filtro es también un resumen. */
+  readonly cantidad?: number;
 }
 
-/** Filtro que a la vez es resumen: cada ficha dice cuántas hay. Radios nativos: con las flechas se pasa de una a otra. */
+/** Filtro que puede ser también resumen: cada ficha dice cuántas hay. Radios nativos: con las flechas se pasa de una a otra. */
 export function FiltroFichas({
   etiqueta,
   opciones,
@@ -38,7 +39,10 @@ export function FiltroFichas({
                 alElegir(valor);
               }}
             />
-            {texto} <strong className="font-semibold tabular-nums">{cantidad}</strong>
+            {texto}{' '}
+            {cantidad === undefined ? null : (
+              <strong className="font-semibold tabular-nums">{cantidad}</strong>
+            )}
           </label>
         ))}
       </div>

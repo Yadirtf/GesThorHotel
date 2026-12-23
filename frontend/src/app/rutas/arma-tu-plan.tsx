@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useCallback } from 'react';
 
 import { PaginaArmador } from '@/funcionalidades/armador-plan';
 import { useSesion } from '@/funcionalidades/sesion';
@@ -8,6 +9,7 @@ import { VolverAInicio } from '../componentes/volver-a-inicio';
 import { SeguirConPlan, useSedesPorPagar } from '../navegacion/seguir-con-plan';
 import { ENLACE_WHATSAPP, enlaceWhatsappCon } from '../hoteles/contacto';
 import { EnlacePlanes } from '../navegacion/pantalla-consola';
+import { useContarVisita } from '../navegacion/use-contar-visita';
 import { volverAlArmador } from '../navegacion/volver';
 
 interface Busqueda {
@@ -21,10 +23,18 @@ function RutaArmador() {
   const enDireccion = Route.useSearch();
   const navegar = useNavigate();
   const sedes = useSedesPorPagar();
+  const contar = useContarVisita();
+  const alVer = useCallback(
+    (que: 'precios' | 'total') => {
+      contar(que === 'precios' ? 'armador-abierto' : 'armador-precio');
+    },
+    [contar],
+  );
   return (
     <PaginaArmador
       {...enDireccion}
       sedes={sedes}
+      alVer={alVer}
       alCambiar={(nuevo) =>
         void navegar({
           to: '/arma-tu-plan',
@@ -52,6 +62,9 @@ function RutaArmador() {
           href={resumen === null ? ENLACE_WHATSAPP : enlaceWhatsappCon(resumen)}
           rel="noopener noreferrer"
           className={clasesEnlaceSecundario}
+          onClick={() => {
+            if (resumen !== null) contar('armador-whatsapp');
+          }}
         >
           {resumen === null ? 'Escríbenos por WhatsApp' : 'Enviar este plan por WhatsApp'}
         </a>

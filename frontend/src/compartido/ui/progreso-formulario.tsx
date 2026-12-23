@@ -1,3 +1,4 @@
+import { BarraProporcion } from './barra-proporcion';
 import { cn } from './cn';
 import { Icono } from './iconos';
 
@@ -21,16 +22,7 @@ export function ProgresoFormulario({
   const completo = pendientes <= 0;
   return (
     <div className={cn('flex items-center gap-3', className)}>
-      {/* SVG con atributos y no style={{width}}: nada de estilos en línea, por la CSP. */}
-      <svg aria-hidden="true" viewBox="0 0 100 6" preserveAspectRatio="none" className="h-1.5 w-20">
-        <rect width="100" height="6" rx="3" className="fill-superficie-alterna" />
-        <rect
-          width={Math.round((listos / Math.max(campos, 1)) * 100)}
-          height="6"
-          rx="3"
-          className="fill-exito"
-        />
-      </svg>
+      <BarraProporcion parte={listos} entero={campos} className="h-1.5 w-20" color="fill-exito" />
       {completo ? (
         <span className="inline-flex items-center gap-1.5 font-medium text-exito-texto">
           <Icono nombre="check" />
