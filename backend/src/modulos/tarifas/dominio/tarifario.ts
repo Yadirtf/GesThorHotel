@@ -30,10 +30,24 @@ export interface Temporada extends DatosTemporada {
   readonly precios: readonly PrecioTipo[];
 }
 
+/** Otra forma de cobrar la misma noche (#79), que se elige al reservar. Al menos uno de los dos ajustes no es null. */
+export interface Plan {
+  readonly planId: string;
+  readonly nombre: string;
+  /** Lo que suma cada persona, cada noche. */
+  readonly suplemento: Dinero | null;
+  /** Puntos de porcentaje sobre la noche, antes del suplemento. */
+  readonly descuento: number | null;
+  /** Quien cancela paga desde que reserva, sin el plazo gratis de la sede. */
+  readonly noReembolsable: boolean;
+}
+
 /** Los precios de una sede (#71). Un tipo sin precio base no tiene precio: nunca vale 0. */
 export interface Tarifario {
   readonly base: readonly PrecioTipo[];
   readonly temporadas: readonly Temporada[];
+  /** Los que se pueden ofrecer: uno archivado ya no está. */
+  readonly planes: readonly Plan[];
 }
 
 /** Un precio que cambia, con el que había: lo que necesita la auditoría (#67). null: no hay precio. */
@@ -56,5 +70,8 @@ export const MAXIMO_NOCHES = 366;
 /** De la estancia mínima: una noche es no tener mínimo. */
 export const MENOR_ESTANCIA_MINIMA = 2;
 export const MAYOR_ESTANCIA_MINIMA = 30;
+export const MAXIMO_PLANES = 10;
+export const MAYOR_SUPLEMENTO_PESOS = 1_000_000n;
+export const MAYOR_DESCUENTO = 50;
 export const PRIMERA_FECHA = '2020-01-01';
 export const ULTIMA_FECHA = '2100-12-31';

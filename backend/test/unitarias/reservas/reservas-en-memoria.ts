@@ -18,7 +18,7 @@ import type { Ocupacion } from '../../../src/modulos/reservas/dominio/otras-fech
 import type { Reserva } from '../../../src/modulos/reservas/dominio/reserva';
 import { CotizarEstadias } from '../../../src/modulos/tarifas/aplicacion/cotizar-estadias';
 import type { RepositorioTarifas } from '../../../src/modulos/tarifas/aplicacion/puertos/tarifario';
-import type { PrecioTipo, Temporada } from '../../../src/modulos/tarifas/dominio/tarifario';
+import type { Plan, PrecioTipo, Temporada } from '../../../src/modulos/tarifas/dominio/tarifario';
 
 export const uuid = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 export const [ANA, RETIRADO] = [uuid(301), uuid(302)] as const;
@@ -48,11 +48,13 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
   const tarifas = {
     base: [precio(1, 180_000n), precio(2, 400_000n)],
     temporadas: [] as Temporada[],
+    planes: [] as Plan[],
   };
   const estado = { ahora, sedeActiva: true, lecturasDeTarifas: 0 };
   const condiciones: { -readonly [K in keyof Condiciones]: Condiciones[K] } = {
     horaEntrada: '15:00',
     diasCancelacionGratis: 1,
+    noReembolsableDesde: null,
   };
   const ocupadas = ({ entrada, salida }: { entrada: string; salida: string }) =>
     new Set(
@@ -95,11 +97,16 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
         retenerActivas: (tipoId) =>
           Promise.resolve(tipos.find((t) => t.tipoId === tipoId)?.habitaciones ?? []),
         ocupadas: (noches) => Promise.resolve(ocupadas(noches)),
-        crear: ({ habitacionId, noches, ...datos }) => {
+        crear: ({ habitacionId, noches, noReembolsableDesde, ...datos }) => {
           const numero = 1001 + reservas.length;
           const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());
           ocupaciones.push({ habitacionId, entrada: datos.entrada, salida: datos.salida });
-          reservas.push({ ...datos, numero, total, cancelacion: null });
+          const vendido = tarifas.planes.find((p) => p.planId === datos.planId);
+          const plan = vendido
+            ? { nombre: vendido.nombre, noReembolsable: noReembolsableDesde !== null }
+            : null;
+          reservas.push({ ...datos, numero, total, plan, cancelacion: null });
+          condiciones.noReembolsableDesde = noReembolsableDesde;
           return Promise.resolve({ numero, politica: 1 });
         },
         registrar: (evento) => Promise.resolve(void eventos.push(evento)),

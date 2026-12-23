@@ -2,7 +2,7 @@ import type { Resultado } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { EventoDominio } from '../../../../compartido/dominio/evento-dominio';
 import type { ErrorTarifas } from '../../dominio/errores-tarifas';
-import type { CambioPrecio, Tarifario, Temporada } from '../../dominio/tarifario';
+import type { CambioPrecio, Plan, Tarifario, Temporada } from '../../dominio/tarifario';
 
 /**
  * Escrituras dentro de la transacción que tiene bloqueadas las tarifas de la sede. Una transacción toca los precios
@@ -15,6 +15,12 @@ export interface CambiosTarifas {
   actualizarTemporada(temporada: Temporada): Promise<void>;
   cambiarPrecios(temporadaId: string, cambios: readonly CambioPrecio[]): Promise<void>;
   eliminarTemporada(temporadaId: string): Promise<void>;
+  crearPlan(plan: Plan): Promise<void>;
+  /** Solo suplemento y descuento: lo demás es lo que se le prometió a quien ya reservó. */
+  ajustarPlan(plan: Plan): Promise<void>;
+  archivarPlan(planId: string): Promise<void>;
+  /** Si fue un plan de la sede y ya no se ofrece. */
+  estaArchivado(planId: string): Promise<boolean>;
   registrar(evento: EventoDominio): Promise<void>;
 }
 

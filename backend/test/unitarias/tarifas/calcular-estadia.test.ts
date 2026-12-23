@@ -6,6 +6,7 @@ import { fecha, precio, temporada, uuid } from './tarifas-en-memoria';
 
 const TARIFARIO: Tarifario = {
   base: [precio(1, 120_000n), precio(2, 210_000n)],
+  planes: [],
   temporadas: [
     temporada(10, '2026-12-15', '2027-01-15'),
     temporada(11, '2027-01-20', '2027-01-22', 150_000n),

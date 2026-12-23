@@ -77,6 +77,7 @@ export const pedido = (tipoId: string, desde = 10, hasta = 12) => ({
   salida: dia(hasta) as string,
   personas: 2,
   huespedId: null as string | null,
+  planId: null as string | null,
   totalVisto: `${(hasta - desde) * 120_000}.00`,
 });
 export const cotizacion = async (desde = 10, hasta = 12, quien = hotel.centro, personas = 2) => {

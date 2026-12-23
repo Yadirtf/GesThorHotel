@@ -7,7 +7,7 @@ import type { Reserva } from '../dominio/reserva';
 import type { NombresDeHuespedes, NombresDelInventario } from './puertos/nombres';
 
 /** Una reserva con los nombres que la pantalla dice. */
-export interface VistaReserva extends Omit<Reserva, 'tipoId' | 'huespedId'> {
+export interface VistaReserva extends Omit<Reserva, 'tipoId' | 'huespedId' | 'planId'> {
   readonly tipo: string;
   /** null: no autorizó sus datos, o retiró el permiso y su estadía ya terminó o se canceló. */
   readonly huesped: string | null;
@@ -48,6 +48,7 @@ export class NombrarReservas {
       salida: r.salida,
       personas: r.personas,
       total: r.total,
+      plan: r.plan,
       cancelacion: r.cancelacion,
       tipo: inventario.get(r.tipoId) ?? '',
       huesped: nombre(r),

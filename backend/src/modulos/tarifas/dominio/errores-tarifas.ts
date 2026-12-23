@@ -1,7 +1,9 @@
 import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
 import {
   MAXIMO_NOCHES,
+  MAXIMO_PLANES,
   MAXIMO_TEMPORADAS,
+  MAYOR_DESCUENTO,
   MAYOR_ESTANCIA_MINIMA,
   MENOR_ESTANCIA_MINIMA,
 } from './tarifario';
@@ -27,6 +29,15 @@ const MENSAJES = {
   'temporada.tope_alcanzado': `Esta sede ya tiene ${MAXIMO_TEMPORADAS} temporadas, el máximo. Elimina las que ya pasaron`,
   'temporada.id_en_uso': 'Esta temporada ya se creó con otros datos. Recarga la página para verla',
   'temporada.no_encontrada': 'Esa temporada no existe en esta sede',
+  'plan.nombre_invalido': 'Escribe el nombre del plan, entre 2 y 40 caracteres',
+  'plan.nombre_en_uso': 'Ya tienes un plan con ese nombre',
+  'plan.sin_ajuste': 'Escribe cuánto suma por persona o cuánto descuenta',
+  'plan.suplemento_invalido':
+    'Escribe el valor completo en pesos, sin centavos: entre $ 1.000 y $ 1.000.000',
+  'plan.descuento_invalido': `Escribe un número entre 1 y ${MAYOR_DESCUENTO}`,
+  'plan.tope_alcanzado': `Esta sede ya tiene ${MAXIMO_PLANES} planes, el máximo. Archiva uno para crear otro`,
+  'plan.id_en_uso': 'Este plan ya se creó con otros datos. Recarga la página para verlo',
+  'plan.no_encontrado': 'Ese plan no está activo en esta sede',
 } as const;
 
 export type CodigoErrorTarifas = keyof typeof MENSAJES;

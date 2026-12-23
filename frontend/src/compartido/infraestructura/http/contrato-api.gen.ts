@@ -708,6 +708,54 @@ export interface paths {
         patch: operations["TemporadasController_editar_v1"];
         trace?: never;
     };
+    "/api/v1/planes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlanesController_crear_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planes/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["PlanesController_ajustar_v1"];
+        trace?: never;
+    };
+    "/api/v1/planes/{planId}/archivar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlanesController_archivar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/disponibilidad": {
         parameters: {
             query?: never;
@@ -1195,6 +1243,7 @@ export interface components {
             hoy: string;
             base: components["schemas"]["TarifasPrecio"][];
             temporadas: components["schemas"]["TarifasTemporada"][];
+            planes: components["schemas"]["PlanDePrecio"][];
         };
         TarifasPrecio: {
             /** Format: uuid */
@@ -1241,6 +1290,20 @@ export interface components {
             estanciaMinima: number | null;
             precios: components["schemas"]["TarifasPrecio"][];
         };
+        PlanDePrecio: {
+            /** Format: uuid */
+            planId: string;
+            nombre: string;
+            /**
+             * @description Pesos que suma cada persona, cada noche, con impuestos; null, no suma
+             * @example 20000.00
+             */
+            suplemento: string | null;
+            /** @description Porcentaje que descuenta de la noche, antes del suplemento; null, no descuenta */
+            descuento: number | null;
+            /** @description Quien cancela paga desde que reserva, sin el plazo gratis de la sede */
+            noReembolsable: boolean;
+        };
         TarifasBase: {
             base: components["schemas"]["TarifasPrecio"][];
         };
@@ -1276,6 +1339,23 @@ export interface components {
                     noches: number;
                     precio: string;
                 }[];
+                /** @description El total con cada plan; vacío si hay un problema */
+                planes: {
+                    /** Format: uuid */
+                    planId: string;
+                    total: string;
+                }[];
+            }[];
+            /** @description Los que se pueden ofrecer, por nombre */
+            planes: {
+                /** Format: uuid */
+                planId: string;
+                nombre: string;
+                /** @description Lo que suma cada persona, cada noche */
+                suplemento: string | null;
+                /** @description Porcentaje que descuenta de la noche */
+                descuento: number | null;
+                noReembolsable: boolean;
             }[];
             /** @description Solo si no se puede vender nada: las mismas noches, lo más cerca posible */
             otrasFechas: {
@@ -1299,6 +1379,11 @@ export interface components {
             /** @description null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló */
             huesped: string | null;
             total: string;
+            /** @description Con el que se vendió; null: tarifa normal */
+            plan: {
+                nombre: string;
+                noReembolsable: boolean;
+            } | null;
             /** @description null: sigue en pie */
             cancelacion: {
                 /**
@@ -1317,12 +1402,14 @@ export interface components {
             siguiente: string | null;
         };
         CostoDeCancelar: {
-            /** @description Hora del hotel, incluida. null: cancelar nunca cuesta */
+            /** @description Hora del hotel, incluida. null: no hay un límite, mira nuncaGratis */
             gratisHasta: {
                 /** Format: date */
                 fecha: string;
                 hora: string;
             } | null;
+            /** @description true: cuesta desde que se reservó. false y sin límite: cancelar nunca cuesta */
+            nuncaGratis: boolean;
             opciones: {
                 /**
                  * @description huesped: lo pidió; hotel: error o no puede recibirlo, sin costo; no-show: no llegó
@@ -1412,7 +1499,7 @@ export interface components {
                 /** Format: date-time */
                 ocurridoEn: string;
                 /** @enum {string} */
-                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "reservas.reserva-creada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.politicas-definidas" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
+                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "reservas.reserva-creada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.politicas-definidas" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
                 autor: {
                     /** Format: uuid */
                     miembroId: string;
@@ -1435,7 +1522,7 @@ export interface components {
                     campos: string[];
                     cambios: {
                         /** @enum {string} */
-                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada";
+                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada";
                         /** @description Tipo de habitación, si el campo es un precio */
                         de: string | null;
                         antes: string | null;
@@ -5124,7 +5211,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Precio base por tipo y temporadas en orden de fecha. Un tipo que no está no tiene precio */
+            /** @description Precio base por tipo y temporadas en orden de fecha y planes activos. Un tipo que no está no tiene precio */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5621,6 +5708,277 @@ export interface operations {
             };
         };
     };
+    PlanesController_crear_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    planId: string;
+                    nombre: string;
+                    /**
+                     * @description Pesos que suma cada persona, cada noche, con impuestos; null, no suma
+                     * @example 20000.00
+                     */
+                    suplemento: string | null;
+                    /** @description Porcentaje que descuenta de la noche, antes del suplemento; null, no descuenta */
+                    descuento: number | null;
+                    /** @description Quien cancela paga desde que reserva, sin el plazo gratis de la sede */
+                    noReembolsable: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Plan creado (o el mismo, si se repite) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDePrecio"];
+                };
+            };
+            /** @description Nombre, suplemento o descuento inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Nombre en uso, tope alcanzado o id con otros datos */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    PlanesController_ajustar_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Pesos que suma cada persona, cada noche, con impuestos; null, no suma
+                     * @example 20000.00
+                     */
+                    suplemento?: string | null;
+                    /** @description Porcentaje que descuenta de la noche, antes del suplemento; null, no descuenta */
+                    descuento?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description El plan como quedó. Lo ya reservado no cambia */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDePrecio"];
+                };
+            };
+            /** @description Suplemento o descuento inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No es un plan activo de la sede */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    PlanesController_archivar_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ya no se ofrece (o ya estaba archivado). No se deshace */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No es un plan de la sede */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
     DisponibilidadController_disponibilidad_v1: {
         parameters: {
             query: {
@@ -5813,6 +6171,12 @@ export interface operations {
                      * @description null: se reserva sin sus datos
                      */
                     huespedId: string | null;
+                    /**
+                     * Format: uuid
+                     * @description null o sin decirlo: tarifa normal
+                     * @default null
+                     */
+                    planId?: string | null;
                     /** @description El que se le dijo a quien llama. Si ya no es ese, no se reserva */
                     totalVisto: string;
                 };

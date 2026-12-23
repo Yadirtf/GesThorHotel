@@ -2,7 +2,7 @@ import { Dinero, type Fecha, leerFecha } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
-import type { PorPersonas, PrecioTipo, Tarifario } from '../dominio/tarifario';
+import type { Plan, PorPersonas, PrecioTipo, Tarifario } from '../dominio/tarifario';
 
 interface FilaPrecio {
   readonly tipoId: string;
@@ -18,10 +18,14 @@ interface FilaTemporada {
   readonly hasta: string;
   readonly estanciaMinima: number | null;
 }
+interface FilaPlan extends Omit<Plan, 'suplemento'> {
+  readonly suplemento: string | null;
+}
 interface Filas extends Record<string, unknown> {
   readonly base: readonly FilaPrecio[];
   readonly temporadas: readonly FilaTemporada[];
   readonly precios: readonly (FilaPrecio & { readonly temporadaId: string })[];
+  readonly planes: readonly FilaPlan[];
 }
 
 /**
@@ -39,7 +43,10 @@ const TARIFAS = sql`
               'hasta', hasta, 'estanciaMinima', estancia_minima)), '[]')
        FROM temporadas WHERE ${EN_SEDE}) AS temporadas,
     (SELECT coalesce(jsonb_agg(jsonb_build_object('temporadaId', temporada_id, ${PRECIO})), '[]')
-       FROM precios_temporada WHERE ${EN_SEDE}) AS precios`;
+       FROM precios_temporada WHERE ${EN_SEDE}) AS precios,
+    (SELECT coalesce(jsonb_agg(jsonb_build_object('planId', id, 'nombre', nombre, 'suplemento', suplemento::text,
+              'descuento', descuento, 'noReembolsable', no_reembolsable)), '[]')
+       FROM planes WHERE ${EN_SEDE} AND NOT archivado) AS planes`;
 
 export async function leerTarifas(tx: Transaccion): Promise<Tarifario> {
   const { rows } = await tx.execute<Filas>(TARIFAS);
@@ -54,6 +61,10 @@ export async function leerTarifas(tx: Transaccion): Promise<Tarifario> {
       hasta: aFecha(hasta),
       estanciaMinima,
       precios: filas.precios.filter((p) => p.temporadaId === temporadaId).map(aPrecio),
+    })),
+    planes: filas.planes.map(({ suplemento, ...plan }) => ({
+      ...plan,
+      suplemento: suplemento === null ? null : aDinero(suplemento),
     })),
   };
 }

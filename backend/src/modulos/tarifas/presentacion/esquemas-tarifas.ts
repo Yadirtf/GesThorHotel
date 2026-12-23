@@ -6,6 +6,7 @@ import {
   type PrecioTipo,
   type Temporada,
 } from '../dominio/tarifario';
+import { esquemaPlan } from './esquemas-planes';
 
 const MONTO = { description: 'Pesos por noche, con impuestos, en texto', example: '120000.00' };
 const DIA = {
@@ -117,6 +118,7 @@ export const esquemaTarifas = z
     hoy: z.string().meta(DIA),
     base: z.array(esquemaPrecio),
     temporadas: z.array(esquemaTemporada),
+    planes: z.array(esquemaPlan),
   })
   .meta({ id: 'Tarifas' });
 export type RespuestaTarifas = z.output<typeof esquemaTarifas>;

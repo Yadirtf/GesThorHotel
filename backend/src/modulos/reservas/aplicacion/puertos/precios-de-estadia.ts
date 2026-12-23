@@ -17,18 +17,30 @@ export interface PrecioDeEstadia {
   readonly total: Dinero;
 }
 
+/** Otra forma de cobrar las mismas noches (#79): se elige al reservar. */
+export interface PlanOfrecido {
+  readonly planId: string;
+  readonly nombre: string;
+  readonly suplemento: Dinero | null;
+  readonly descuento: number | null;
+  readonly noReembolsable: boolean;
+}
+
 export interface EstadiasCotizadas {
   /** En el mismo orden de los pedidos. */
   readonly precios: readonly Resultado<PrecioDeEstadia, ErrorPrecio>[];
   readonly minimos: readonly NochesConMinimo[];
+  readonly planes: readonly PlanOfrecido[];
 }
 
-/** Cuánto vale cada pedido con las tarifas de la sede activa y sus estancias mínimas. Lo cumple el módulo de tarifas. */
+/** Cuánto vale cada pedido con las tarifas de la sede activa sus estancias mínimas y sus planes. Lo cumple el módulo de tarifas. */
 export interface PreciosDeEstadia {
   cotizar(
     contexto: ContextoEmpresa,
     pedidos: readonly PedidoDePrecio[],
   ): Promise<EstadiasCotizadas>;
+  /** Lo que vale con ese plan una noche que sin él vale `noche`. */
+  conPlan(noche: Dinero, plan: PlanOfrecido, personas: number): Dinero;
 }
 
 export const PRECIOS_DE_ESTADIA = Symbol('PreciosDeEstadia');

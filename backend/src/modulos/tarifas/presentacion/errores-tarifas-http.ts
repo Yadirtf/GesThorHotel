@@ -28,6 +28,14 @@ const RESPUESTAS: Readonly<
   'temporada.tope_alcanzado': { estado: HttpStatus.CONFLICT },
   'temporada.id_en_uso': { estado: HttpStatus.CONFLICT },
   'temporada.no_encontrada': { estado: HttpStatus.NOT_FOUND },
+  'plan.nombre_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['nombre'] },
+  'plan.nombre_en_uso': { estado: HttpStatus.CONFLICT, campos: ['nombre'] },
+  'plan.sin_ajuste': { estado: HttpStatus.BAD_REQUEST, campos: ['suplemento', 'descuento'] },
+  'plan.suplemento_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['suplemento'] },
+  'plan.descuento_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['descuento'] },
+  'plan.tope_alcanzado': { estado: HttpStatus.CONFLICT },
+  'plan.id_en_uso': { estado: HttpStatus.CONFLICT },
+  'plan.no_encontrado': { estado: HttpStatus.NOT_FOUND },
 };
 
 function excepcionDeTarifas(error: ErrorTarifas): ExcepcionPublica {
@@ -49,6 +57,9 @@ export function valorDe<T>(resultado: Resultado<T, ErrorTarifas>): T {
 /** Un id de la ruta que no es uuid responde lo mismo que uno ajeno. */
 export const temporadaInexistente = (): ExcepcionPublica =>
   excepcionDeTarifas(errorTarifas('temporada.no_encontrada'));
+
+export const planInexistente = (): ExcepcionPublica =>
+  excepcionDeTarifas(errorTarifas('plan.no_encontrado'));
 
 export const respuestaError = (description: string) => ({
   description,

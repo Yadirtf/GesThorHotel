@@ -7,17 +7,19 @@ import {
 import { CambiarTarifasBase } from './aplicacion/cambiar-tarifas-base';
 import { ConsultarTarifas } from './aplicacion/consultar-tarifas';
 import { CotizarEstadias } from './aplicacion/cotizar-estadias';
+import { GestionarPlanes } from './aplicacion/gestionar-planes';
 import { GestionarTemporadas } from './aplicacion/gestionar-temporadas';
 import { REPOSITORIO_TARIFAS, type RepositorioTarifas } from './aplicacion/puertos/tarifario';
 import { RepositorioTarifasPg } from './infraestructura/repositorio-tarifas-pg';
+import { PlanesController } from './presentacion/planes.controller';
 import { TarifasController } from './presentacion/tarifas.controller';
 import { TemporadasController } from './presentacion/temporadas.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
-/** Composición de las tarifas de la sede (#71): precio base por tipo y temporadas. */
+/** Composición de las tarifas de la sede (#71): precio base por tipo, temporadas y planes (#79). */
 @Module({
-  controllers: [TarifasController, TemporadasController],
+  controllers: [TarifasController, TemporadasController, PlanesController],
   providers: [
     {
       provide: REPOSITORIO_TARIFAS,
@@ -25,7 +27,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (ejecutor: EjecutorEmpresa | null): RepositorioTarifas =>
         ejecutor ? new RepositorioTarifasPg(ejecutor) : { leer: sinBase, cambiar: sinBase },
     },
-    ...[ConsultarTarifas, CambiarTarifasBase, GestionarTemporadas].map((Caso) => ({
+    ...[ConsultarTarifas, CambiarTarifasBase, GestionarTemporadas, GestionarPlanes].map((Caso) => ({
       provide: Caso,
       inject: [REPOSITORIO_TARIFAS, RELOJ],
       useFactory: (tarifas: RepositorioTarifas, reloj: Reloj) => new Caso(tarifas, reloj),

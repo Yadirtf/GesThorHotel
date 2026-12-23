@@ -114,7 +114,7 @@ export class CancelacionesController {
     @AccesoActual() acceso: AccesoDePeticion,
     @Param('reservaId') reservaId: string,
   ): Promise<RespuestaCostoCancelar> {
-    const { gratisHasta, opciones } = valorDe(
+    const { plazo, opciones } = valorDe(
       await this.cancelar.consultar(
         solicitante(sesion, acceso),
         idDeRuta(reservaId, noEncontrada),
@@ -122,7 +122,8 @@ export class CancelacionesController {
       ),
     );
     return {
-      gratisHasta,
+      gratisHasta: typeof plazo === 'string' ? null : plazo,
+      nuncaGratis: plazo === 'nunca',
       opciones: opciones.map(({ motivo, penalidad }) => ({
         motivo,
         penalidad: penalidad.aTexto(),

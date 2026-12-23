@@ -9,7 +9,7 @@ beforeEach(async () => {
   sede = sedeEnMemoria();
   const r = await sede.crear.ejecutar(quien, {
     ...{ reservaId: ID, tipoId: uuid(1), entrada: '2027-01-10', salida: '2027-01-12' },
-    ...{ personas: 2, huespedId: ANA, totalVisto: '360000.00' },
+    ...{ personas: 2, huespedId: ANA, planId: null, totalVisto: '360000.00' },
   });
   expect(r.ok).toBe(true);
 });
@@ -41,7 +41,7 @@ describe('cancelar una reserva', () => {
       carga: {
         numero: 1001,
         motivo: 'huesped',
-        gratisHasta: { fecha: '2027-01-09', hora: '15:00' },
+        plazoGratis: { fecha: '2027-01-09', hora: '15:00' },
       },
     });
     expect(JSON.stringify(sede.eventos[1])).not.toContain('Pérez');

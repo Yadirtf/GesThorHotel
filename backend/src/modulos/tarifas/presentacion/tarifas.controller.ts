@@ -22,6 +22,7 @@ import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuer
 import { CambiarTarifasBase } from '../aplicacion/cambiar-tarifas-base';
 import { ConsultarTarifas } from '../aplicacion/consultar-tarifas';
 import { respuestaError, valorDe } from './errores-tarifas-http';
+import { aPlan } from './esquemas-planes';
 import {
   aPrecios,
   aTemporada,
@@ -48,15 +49,22 @@ export class TarifasController {
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({
     description:
-      'Precio base por tipo y temporadas en orden de fecha. Un tipo que no está no tiene precio',
+      'Precio base por tipo y temporadas en orden de fecha y planes activos. Un tipo que no está no tiene precio',
     standardSchema: esquemaTarifas,
   })
   async tarifas(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,
   ): Promise<RespuestaTarifas> {
-    const { hoy, base, temporadas } = await this.consultar.ejecutar(solicitante(sesion, acceso));
-    return { hoy, base: aPrecios(base), temporadas: temporadas.map(aTemporada) };
+    const { hoy, base, temporadas, planes } = await this.consultar.ejecutar(
+      solicitante(sesion, acceso),
+    );
+    return {
+      hoy,
+      base: aPrecios(base),
+      temporadas: temporadas.map(aTemporada),
+      planes: planes.map(aPlan),
+    };
   }
 
   @Patch()

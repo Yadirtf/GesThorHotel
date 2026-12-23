@@ -69,15 +69,20 @@ export class DisponibilidadController {
     @Query(new CuerpoValidado(esquemaCotizar)) { entrada, salida, personas }: ConsultaCotizar,
   ): Promise<RespuestaDisponibilidad> {
     const fechas = entrada !== undefined && salida !== undefined ? { entrada, salida } : null;
-    const { tipos, otrasFechas, ...resto } = valorDe(
+    const { tipos, planes, otrasFechas, ...resto } = valorDe(
       await this.consultar.ejecutar(solicitante(sesion, acceso), { fechas, personas }),
     );
     return {
       ...resto,
-      tipos: tipos.map(({ total, tramos, ...tipo }) => ({
+      tipos: tipos.map(({ total, tramos, planes: totales, ...tipo }) => ({
         ...tipo,
         total: total?.aTexto() ?? null,
         tramos: tramos.map((t) => ({ ...t, precio: t.precio.aTexto() })),
+        planes: totales.map((p) => ({ ...p, total: p.total.aTexto() })),
+      })),
+      planes: planes.map(({ suplemento, ...plan }) => ({
+        ...plan,
+        suplemento: suplemento?.aTexto() ?? null,
       })),
       otrasFechas: otrasFechas.map((n) => ({ ...n })),
     };

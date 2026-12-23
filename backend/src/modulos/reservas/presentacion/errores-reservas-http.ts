@@ -20,6 +20,7 @@ const RESPUESTAS: Readonly<
   'estadia.no_caben': { estado: HttpStatus.BAD_REQUEST, campos: ['personas'] },
   'estadia.sin_precio': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.precio_cambio': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.plan_no_disponible': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.estancia_minima': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.huesped_no_disponible': { estado: HttpStatus.CONFLICT, campos: [] },

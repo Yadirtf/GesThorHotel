@@ -53,8 +53,22 @@ export const esquemaDisponibilidad = z
         tramos: z
           .array(z.object({ desde: z.iso.date(), noches: z.int().min(1), precio: monto }))
           .describe('Noches seguidas que valen lo mismo'),
+        planes: z
+          .array(z.object({ planId: z.uuid(), total: monto }))
+          .describe('El total con cada plan; vacío si hay un problema'),
       }),
     ),
+    planes: z
+      .array(
+        z.object({
+          planId: z.uuid(),
+          nombre: z.string(),
+          suplemento: monto.nullable().describe('Lo que suma cada persona, cada noche'),
+          descuento: z.int().nullable().describe('Porcentaje que descuenta de la noche'),
+          noReembolsable: z.boolean(),
+        }),
+      )
+      .describe('Los que se pueden ofrecer, por nombre'),
     otrasFechas: z
       .array(z.object(noches))
       .describe('Solo si no se puede vender nada: las mismas noches, lo más cerca posible'),

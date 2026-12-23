@@ -2,9 +2,9 @@ import { Dinero, type Fecha, leerFecha } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
 import {
   type Condiciones,
-  gratisHasta,
   motivosPosibles,
   penalidadDe,
+  plazoGratis,
 } from '../../../src/modulos/reservas/dominio/cancelacion';
 
 const f = (texto: string): Fecha => leerFecha(texto)!;
@@ -12,6 +12,7 @@ const noches = { entrada: f('2027-01-10'), salida: f('2027-01-12') };
 const con = (dias: Condiciones['diasCancelacionGratis']): Condiciones => ({
   horaEntrada: '15:00',
   diasCancelacionGratis: dias,
+  noReembolsableDesde: null,
 });
 const cobro = (
   dias: Condiciones['diasCancelacionGratis'],
@@ -45,14 +46,43 @@ describe('lo que corresponde cobrar', () => {
     [3, '2027-01-07'],
     [7, '2027-01-03'],
   ] as const)('con %i días gratis: hasta las 15:00 del %s, ese minuto incluido', (dias, limite) => {
-    expect(gratisHasta(noches, con(dias))).toEqual({ fecha: limite, hora: '15:00' });
+    expect(plazoGratis(noches, con(dias))).toEqual({ fecha: limite, hora: '15:00' });
     expect(cobro(dias, limite, '14:59')).toBe('0.00');
     expect(cobro(dias, limite, '15:00')).toBe('0.00');
     expect(cobro(dias, limite, '15:01')).toBe('72000.00');
   });
 
+  it('con un plan no reembolsable no cuenta la política: hasta el quinto día hábil de la venta', () => {
+    const vendida = (dia: string) => ({ ...con(null), noReembolsableDesde: f(dia) });
+    const cobrado = (
+      dia: string,
+      fecha: string,
+      hora: string,
+      motivo: 'huesped' | 'hotel' = 'huesped',
+    ) =>
+      penalidadDe(motivo, { ...noches, total: Dinero.dePesos(360_000n) }, vendida(dia), {
+        fecha: f(fecha),
+        hora,
+      }).aTexto();
+    expect(plazoGratis(noches, vendida('2026-12-23'))).toEqual({
+      fecha: '2026-12-31',
+      hora: '23:59',
+    });
+    expect(cobrado('2026-12-23', '2026-12-31', '23:59')).toBe('0.00');
+    expect(cobrado('2026-12-23', '2027-01-01', '00:00')).toBe('72000.00');
+    // El quinto día hábil cae después de la entrada: hasta la hora de entrar.
+    expect(plazoGratis(noches, vendida('2027-01-05'))).toEqual({
+      fecha: '2027-01-10',
+      hora: '15:00',
+    });
+    // Llega antes de cinco días: cuesta desde que reservó, salvo que sea por el hotel.
+    expect(plazoGratis(noches, vendida('2027-01-06'))).toBe('nunca');
+    expect(cobrado('2027-01-06', '2027-01-06', '08:00')).toBe('72000.00');
+    expect(cobrado('2027-01-06', '2027-01-06', '08:00', 'hotel')).toBe('0.00');
+  });
+
   it('sin política de cobro, nunca; si es por el hotel, tampoco', () => {
-    expect(gratisHasta(noches, con(null))).toBeNull();
+    expect(plazoGratis(noches, con(null))).toBe('siempre');
     expect(cobro(null, '2027-01-12', '10:00', 360_000n, 'no-show')).toBe('0.00');
     expect(cobro(7, '2027-01-10', '23:59', 360_000n, 'hotel')).toBe('0.00');
     expect(cobro(0, '2027-01-11', '00:00', 360_000n, 'no-show')).toBe('72000.00');

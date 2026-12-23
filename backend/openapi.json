@@ -5065,7 +5065,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Precio base por tipo y temporadas en orden de fecha. Un tipo que no está no tiene precio",
+            "description": "Precio base por tipo y temporadas en orden de fecha y planes activos. Un tipo que no está no tiene precio",
             "content": {
               "application/json": {
                 "schema": {
@@ -5837,6 +5837,387 @@
         ]
       }
     },
+    "/api/v1/planes": {
+      "post": {
+        "operationId": "PlanesController_crear_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "planId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "suplemento": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 20,
+                    "description": "Pesos que suma cada persona, cada noche, con impuestos; null, no suma",
+                    "example": "20000.00"
+                  },
+                  "descuento": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "description": "Porcentaje que descuenta de la noche, antes del suplemento; null, no descuenta"
+                  },
+                  "noReembolsable": {
+                    "type": "boolean",
+                    "description": "Quien cancela paga desde que reserva, sin el plazo gratis de la sede"
+                  }
+                },
+                "required": [
+                  "planId",
+                  "nombre",
+                  "suplemento",
+                  "descuento",
+                  "noReembolsable"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Plan creado (o el mismo, si se repite)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDePrecio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nombre, suplemento o descuento inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nombre en uso, tope alcanzado o id con otros datos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tarifas"
+        ]
+      }
+    },
+    "/api/v1/planes/{planId}": {
+      "patch": {
+        "operationId": "PlanesController_ajustar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "suplemento": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 20,
+                    "description": "Pesos que suma cada persona, cada noche, con impuestos; null, no suma",
+                    "example": "20000.00"
+                  },
+                  "descuento": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "description": "Porcentaje que descuenta de la noche, antes del suplemento; null, no descuenta"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "El plan como quedó. Lo ya reservado no cambia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDePrecio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Suplemento o descuento inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No es un plan activo de la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tarifas"
+        ]
+      }
+    },
+    "/api/v1/planes/{planId}/archivar": {
+      "post": {
+        "operationId": "PlanesController_archivar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ya no se ofrece (o ya estaba archivado). No se deshace"
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No es un plan de la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tarifas"
+        ]
+      }
+    },
     "/api/v1/disponibilidad": {
       "get": {
         "operationId": "DisponibilidadController_disponibilidad_v1",
@@ -6008,6 +6389,14 @@
                   "huespedId": {
                     "nullable": true,
                     "description": "null: se reserva sin sus datos",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "planId": {
+                    "default": null,
+                    "description": "null o sin decirlo: tarifa normal",
+                    "nullable": true,
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -9241,12 +9630,19 @@
             "items": {
               "$ref": "#/components/schemas/TarifasTemporada"
             }
+          },
+          "planes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanDePrecio"
+            }
           }
         },
         "required": [
           "hoy",
           "base",
-          "temporadas"
+          "temporadas",
+          "planes"
         ],
         "additionalProperties": false
       },
@@ -9357,6 +9753,44 @@
         ],
         "additionalProperties": false
       },
+      "PlanDePrecio": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "suplemento": {
+            "nullable": true,
+            "type": "string",
+            "description": "Pesos que suma cada persona, cada noche, con impuestos; null, no suma",
+            "example": "20000.00"
+          },
+          "descuento": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Porcentaje que descuenta de la noche, antes del suplemento; null, no descuenta"
+          },
+          "noReembolsable": {
+            "type": "boolean",
+            "description": "Quien cancela paga desde que reserva, sin el plazo gratis de la sede"
+          }
+        },
+        "required": [
+          "planId",
+          "nombre",
+          "suplemento",
+          "descuento",
+          "noReembolsable"
+        ],
+        "additionalProperties": false
+      },
       "TarifasBase": {
         "type": "object",
         "properties": {
@@ -9464,6 +9898,29 @@
                     "additionalProperties": false
                   },
                   "description": "Noches seguidas que valen lo mismo"
+                },
+                "planes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "planId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "total": {
+                        "type": "string",
+                        "pattern": "^\\d{1,16}\\.\\d{2}$"
+                      }
+                    },
+                    "required": [
+                      "planId",
+                      "total"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "El total con cada plan; vacío si hay un problema"
                 }
               },
               "required": [
@@ -9473,10 +9930,52 @@
                 "libres",
                 "problema",
                 "total",
-                "tramos"
+                "tramos",
+                "planes"
               ],
               "additionalProperties": false
             }
+          },
+          "planes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "planId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "nombre": {
+                  "type": "string"
+                },
+                "suplemento": {
+                  "nullable": true,
+                  "description": "Lo que suma cada persona, cada noche",
+                  "type": "string",
+                  "pattern": "^\\d{1,16}\\.\\d{2}$"
+                },
+                "descuento": {
+                  "nullable": true,
+                  "description": "Porcentaje que descuenta de la noche",
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "noReembolsable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "planId",
+                "nombre",
+                "suplemento",
+                "descuento",
+                "noReembolsable"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Los que se pueden ofrecer, por nombre"
           },
           "otrasFechas": {
             "type": "array",
@@ -9509,6 +10008,7 @@
           "salida",
           "estanciaMinima",
           "tipos",
+          "planes",
           "otrasFechas"
         ],
         "additionalProperties": false
@@ -9553,6 +10053,24 @@
           "total": {
             "type": "string",
             "pattern": "^\\d{1,16}\\.\\d{2}$"
+          },
+          "plan": {
+            "nullable": true,
+            "description": "Con el que se vendió; null: tarifa normal",
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string"
+              },
+              "noReembolsable": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "nombre",
+              "noReembolsable"
+            ],
+            "additionalProperties": false
           },
           "cancelacion": {
             "nullable": true,
@@ -9603,6 +10121,7 @@
           "tipo",
           "huesped",
           "total",
+          "plan",
           "cancelacion",
           "cancelable"
         ],
@@ -9633,7 +10152,7 @@
         "properties": {
           "gratisHasta": {
             "nullable": true,
-            "description": "Hora del hotel, incluida. null: cancelar nunca cuesta",
+            "description": "Hora del hotel, incluida. null: no hay un límite, mira nuncaGratis",
             "type": "object",
             "properties": {
               "fecha": {
@@ -9650,6 +10169,10 @@
               "hora"
             ],
             "additionalProperties": false
+          },
+          "nuncaGratis": {
+            "type": "boolean",
+            "description": "true: cuesta desde que se reservó. false y sin límite: cancelar nunca cuesta"
           },
           "opciones": {
             "type": "array",
@@ -9680,6 +10203,7 @@
         },
         "required": [
           "gratisHasta",
+          "nuncaGratis",
           "opciones"
         ],
         "additionalProperties": false
@@ -10032,6 +10556,9 @@
                     "tarifas.temporada-creada",
                     "tarifas.temporada-actualizada",
                     "tarifas.temporada-eliminada",
+                    "tarifas.plan-creado",
+                    "tarifas.plan-actualizado",
+                    "tarifas.plan-archivado",
                     "reservas.reserva-creada",
                     "reservas.reserva-cancelada",
                     "reservas.no-show-marcado",
@@ -10163,6 +10690,9 @@
                               "desde",
                               "hasta",
                               "estanciaMinima",
+                              "suplemento",
+                              "descuento",
+                              "noReembolsable",
                               "horaEntrada",
                               "horaSalida",
                               "diasCancelacionGratis",

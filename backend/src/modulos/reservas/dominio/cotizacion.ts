@@ -1,4 +1,4 @@
-import type { Dinero, Fecha } from '@gesthor/dominio';
+import { Dinero, type Fecha } from '@gesthor/dominio';
 import type { NocheVendida } from './reserva';
 
 /** Noches seguidas que valen lo mismo: «2 noches de $ 180.000 y 1 de $ 220.000». */
@@ -21,10 +21,24 @@ export interface TipoCotizado {
   /** null si hay un problema. */
   readonly total: Dinero | null;
   readonly tramos: readonly Tramo[];
+  /** El total con cada plan (#79); vacío si hay un problema. */
+  readonly planes: readonly TotalConPlan[];
+}
+
+export interface TotalConPlan {
+  readonly planId: string;
+  readonly total: Dinero;
 }
 
 export const sePuedeVender = ({ libres, problema }: TipoCotizado): boolean =>
   libres > 0 && problema === null;
+
+/** Noches iguales valen lo mismo con el plan: se calcula una vez por tramo. */
+export const totalCon = (tramos: readonly Tramo[], conPlan: (noche: Dinero) => Dinero): Dinero =>
+  tramos.reduce(
+    (t, { noches, precio }) => t.sumar(conPlan(precio).multiplicar(BigInt(noches))),
+    Dinero.cero(),
+  );
 
 export function tramosDe(noches: readonly NocheVendida[]): readonly Tramo[] {
   const tramos: Tramo[] = [];

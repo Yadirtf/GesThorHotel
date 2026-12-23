@@ -1,4 +1,4 @@
-import { Dinero, type Fecha, porcentajeDePuntos, sumarDias } from '@gesthor/dominio';
+import { Dinero, type Fecha, finDeRetracto, porcentajeDePuntos, sumarDias } from '@gesthor/dominio';
 import type { Noches } from './noches';
 import type { PoliticaSede } from './politica-sede';
 
@@ -14,8 +14,11 @@ export interface Cancelacion {
   readonly penalidad: Dinero;
 }
 
-/** Las condiciones con que se vendió: las de su política, no las de hoy. */
-export type Condiciones = Pick<PoliticaSede, 'horaEntrada' | 'diasCancelacionGratis'>;
+/** Las condiciones con que se vendió: las de su política y su plan, no las de hoy. */
+export interface Condiciones extends Pick<PoliticaSede, 'horaEntrada' | 'diasCancelacionGratis'> {
+  /** El día en que se vendió con un plan no reembolsable (#79); null si no lo era. */
+  readonly noReembolsableDesde: Fecha | null;
+}
 
 /** El día y la hora («HH:MM») en el hotel. */
 export interface Momento {
@@ -39,14 +42,22 @@ export function motivosPosibles({ entrada }: Noches, hoy: Fecha): readonly Motiv
   return hoy <= sumarDias(entrada, DIAS_PARA_NO_SHOW) ? ['no-show'] : [];
 }
 
-/** El último minuto en que cancelar es gratis; null: nunca cuesta. */
-export const gratisHasta = (
+/** Hasta cuándo cancelar es gratis: ese minuto incluido, siempre, o nunca lo fue. */
+export type PlazoGratis = Momento | 'siempre' | 'nunca';
+
+export function plazoGratis(
   { entrada }: Noches,
-  { diasCancelacionGratis, horaEntrada }: Condiciones,
-): Momento | null =>
-  diasCancelacionGratis === null
-    ? null
+  { diasCancelacionGratis, horaEntrada, noReembolsableDesde }: Condiciones,
+): PlazoGratis {
+  if (noReembolsableDesde !== null) {
+    const retracto = finDeRetracto(noReembolsableDesde, entrada);
+    if (retracto === null) return 'nunca';
+    return { fecha: retracto, hora: retracto === entrada ? horaEntrada : '23:59' };
+  }
+  return diasCancelacionGratis === null
+    ? 'siempre'
     : { fecha: sumarDias(entrada, -diasCancelacionGratis), hora: horaEntrada };
+}
 
 const yaPaso = (limite: Momento, ahora: Momento): boolean =>
   ahora.fecha > limite.fecha || (ahora.fecha === limite.fecha && ahora.hora > limite.hora);
@@ -58,7 +69,8 @@ export function penalidadDe(
   condiciones: Condiciones,
   ahora: Momento,
 ): Dinero {
-  const limite = gratisHasta(reserva, condiciones);
-  if (motivo === 'hotel' || limite === null || !yaPaso(limite, ahora)) return Dinero.cero();
+  const plazo = plazoGratis(reserva, condiciones);
+  const aTiempo = plazo === 'siempre' || (plazo !== 'nunca' && !yaPaso(plazo, ahora));
+  if (motivo === 'hotel' || aTiempo) return Dinero.cero();
   return reserva.total.porcentaje(PENALIDAD, 'truncar').redondearAPesos('truncar');
 }
