@@ -28,7 +28,7 @@ function armar() {
   const marcar = async (
     estado: EstadoDelDia,
     estadoVisto: EstadoDelDia,
-    { rol = 'dueno', id = uuid(10) } = {},
+    { rol = 'dueno', id = uuid(10) }: { rol?: RolEfectivo; id?: string } = {},
   ) => {
     const r = await caso.ejecutar(con(rol), id, { estado, estadoVisto });
     return r.ok ? 'ok' : r.error.codigo;
