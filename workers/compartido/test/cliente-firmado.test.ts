@@ -158,7 +158,7 @@ describe('crearClienteFirmado ante fallas', () => {
       return Promise.resolve(Response.json({}));
     };
     await cliente(espia).solicitar('GET', '/x');
-    expect(opciones?.redirect).toBe('error');
+    expect(opciones?.redirect).toBe('manual');
   });
 
   it('usa el fetch global y el reloj real si no se inyectan', async () => {

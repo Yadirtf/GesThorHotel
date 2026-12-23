@@ -24,6 +24,8 @@ export interface EntornoAtaque {
   readonly origen: string;
   /** Archivo donde se copia todo lo que registra la API (stdout y stderr). */
   readonly registro: string;
+  /** Maestro de un solo uso con el que se deriva la llave de cada Worker (ADR-0010). */
+  readonly secretoBorde: string;
   readonly hotelA: HotelSembrado;
   readonly hotelB: HotelSembrado;
 }

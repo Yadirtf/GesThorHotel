@@ -57,7 +57,8 @@ export function crearClienteFirmado(opciones: OpcionesClienteFirmado): ClienteFi
           method: metodo,
           headers: cabeceras,
           ...(texto ? { body: texto } : {}),
-          redirect: 'error',
+          // workerd no acepta 'error'. Con 'manual' la redirección se devuelve sin seguirla.
+          redirect: 'manual',
           signal: AbortSignal.timeout(opciones.tiempoMaximoMs ?? 5000),
         });
       } catch {

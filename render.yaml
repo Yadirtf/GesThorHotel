@@ -67,6 +67,9 @@ services:
         sync: false
       - key: WOMPI_SECRETO_INTEGRIDAD
         sync: false
+      # No lo usa la API: el flujo Despliegue lo copia al Worker wompi-eventos (#76).
+      - key: WOMPI_SECRETO_EVENTOS
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue

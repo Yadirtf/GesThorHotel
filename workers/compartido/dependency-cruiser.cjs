@@ -82,9 +82,17 @@ module.exports = {
     },
     {
       name: 'sin-imports-irresolubles',
+      comment:
+        '`cloudflare:workers` lo pone workerd y solo lo usa la entrada (Durable Objects, #76).',
       severity: 'error',
       from: {},
-      to: { couldNotResolve: true },
+      to: { couldNotResolve: true, pathNot: '^cloudflare:workers$' },
+    },
+    {
+      name: 'cloudflare-solo-en-la-entrada',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/index\\.ts$' },
+      to: { path: '^cloudflare:' },
     },
     {
       name: 'src-no-importa-test',

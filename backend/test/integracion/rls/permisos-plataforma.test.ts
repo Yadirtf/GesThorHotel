@@ -17,6 +17,7 @@ const ROLES = [
   'gesthor_identidad',
   'gesthor_sesion',
   'gesthor_auditoria',
+  'gesthor_cobros',
   'gesthor_oferta',
 ];
 
@@ -41,6 +42,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'outbox.ocurrido_en', 'INSERT'],
   ['gesthor_app', 'outbox.tipo', 'INSERT'],
   ['gesthor_app', 'outbox.version', 'INSERT'],
+  ['gesthor_app', 'pago_por_referencia', 'EXECUTE'],
   ['gesthor_app', 'plataforma', 'USAGE'],
   ['gesthor_app', 'publicar_oferta', 'EXECUTE'],
   // Retiro de invitaciones vencidas (#170): la función solo acepta fechas de hace 30 días o más.
@@ -52,6 +54,12 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'sesion_vigente', 'EXECUTE'],
   // gesthor_auditoria: dueño de la función que copia cada evento (#67). Ni siquiera usa el esquema.
   ['gesthor_auditoria', 'auditar_evento', 'EXECUTE'],
+  // gesthor_cobros: dueño de las dos funciones que saben de quién es un pago (#76). No llega a ninguna tabla de negocio.
+  ['gesthor_cobros', 'anotar_referencia_pago', 'EXECUTE'],
+  ['gesthor_cobros', 'pago_por_referencia', 'EXECUTE'],
+  ['gesthor_cobros', 'plataforma', 'USAGE'],
+  ['gesthor_cobros', 'referencias_pago', 'INSERT'],
+  ['gesthor_cobros', 'referencias_pago', 'SELECT'],
   ...PERMISOS_IDENTIDAD,
   // gesthor_oferta: dueño de las dos funciones que cambian la oferta (#219). Ni nombra operadores ni borra publicaciones.
   ['gesthor_oferta', 'guardar_oferta', 'EXECUTE'],

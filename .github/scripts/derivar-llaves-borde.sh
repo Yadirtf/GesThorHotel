@@ -12,6 +12,10 @@ MAESTRO=$(leer_variable_render SECRETO_BORDE)
 [ "$(printf '%s' "$MAESTRO" | wc -c)" -ge 32 ] ||
   { echo "::error::Render no tiene un SECRETO_BORDE de 32 bytes o más; el paso de la API debió crearlo."; exit 1; }
 export MAESTRO
+# Secretos propios de un Worker, además de su llave. Si aún no están en Render se publica sin ellos y el Worker
+# responde 503 a lo que los necesita: no frenan a los demás.
+WOMPI_SECRETO_EVENTOS=$(leer_variable_render WOMPI_SECRETO_EVENTOS)
+export WOMPI_SECRETO_EVENTOS
 umask 077
 mkdir -p "$DESTINO"
 
@@ -24,8 +28,12 @@ for configuracion in workers/*/wrangler.jsonc; do
   SERVICIO_BORDE="$servicio" python3 -I -c 'import hashlib, hmac, json, os
 llave = hmac.new(os.environ["MAESTRO"].encode(), ("gesthor-borde-v1:" + os.environ["SERVICIO_BORDE"]).encode(), hashlib.sha256).hexdigest()
 print("::add-mask::" + llave)
-open(os.path.join(os.environ["DESTINO"], os.environ["SERVICIO_BORDE"] + ".json"), "w").write(json.dumps({"SECRETO_NUCLEO": llave}))'
+secretos = {"SECRETO_NUCLEO": llave}
+if os.environ["SERVICIO_BORDE"] == "wompi-eventos" and os.environ["WOMPI_SECRETO_EVENTOS"]:
+    secretos["WOMPI_SECRETO_EVENTOS"] = os.environ["WOMPI_SECRETO_EVENTOS"]
+open(os.path.join(os.environ["DESTINO"], os.environ["SERVICIO_BORDE"] + ".json"), "w").write(json.dumps(secretos))'
   derivados=$((derivados + 1))
 done
 [ "$derivados" -gt 0 ] || { echo "::error::No hay Workers en workers/*/wrangler.jsonc"; exit 1; }
+[ -n "$WOMPI_SECRETO_EVENTOS" ] || echo "::warning::Falta WOMPI_SECRETO_EVENTOS en Render: wompi-eventos sigue con el que tuviera, o sin recibir eventos"
 echo "Llaves de $derivados Worker(s) listas"

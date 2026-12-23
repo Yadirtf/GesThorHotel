@@ -58,7 +58,9 @@ export default async function levantarEntorno(proyecto: TestProject): Promise<()
     const { hotelA, hotelB } = await sembrarHoteles(llaveCifrado);
     const puerto = await puertoLibre();
     const registro = join(mkdtempSync(join(tmpdir(), 'gesthor-ataque-')), 'api.log');
+    const secretoBorde = randomBytes(32).toString('hex');
     api = arrancarApi(puerto, registro, {
+      SECRETO_BORDE: secretoBorde,
       DATABASE_URL: urlDe(ROLES.app),
       DATABASE_URL_SESION: urlDe(ROLES.sesion),
       DATABASE_URL_DESPACHADOR: urlDe(ROLES.worker),
@@ -66,7 +68,14 @@ export default async function levantarEntorno(proyecto: TestProject): Promise<()
     });
     const url = `http://127.0.0.1:${puerto}`;
     await esperarSalud(url, api);
-    proyecto.provide('entorno', { api: url, origen: ORIGEN, registro, hotelA, hotelB });
+    proyecto.provide('entorno', {
+      api: url,
+      origen: ORIGEN,
+      registro,
+      secretoBorde,
+      hotelA,
+      hotelB,
+    });
   } catch (error) {
     await apagar();
     throw error;
@@ -92,7 +101,6 @@ function arrancarApi(puerto: number, registro: string, urls: Record<string, stri
       // Con el registro de huéspedes abierto (#72): en producción lo abre la persona.
       CLAVE_DATOS_HUESPEDES: randomBytes(32).toString('hex'),
       HUESPEDES_ABIERTO: 'si',
-      SECRETO_BORDE: randomBytes(32).toString('hex'),
       // Activa el tope por correo (#153). Nunca se llama a Cloudflare: ningún ataque resuelve el reto.
       TURNSTILE_SECRETO: `ataque-${randomBytes(16).toString('hex')}`,
       // Pago del plan abierto (#75). Las llaves son inventadas y Wompi lo responde wompi-falso.ts.

@@ -137,7 +137,7 @@ describe('dar por pagado lo que no se pagó', () => {
   it('ni el dueño de las tablas las vacía, tampoco como réplica', async () => {
     const antes = await fotoOrden(deAna.ordenId);
     for (const sql of [
-      'TRUNCATE pagos_plan',
+      'TRUNCATE pagos_plan CASCADE',
       `DELETE FROM pagos_plan WHERE referencia = '${deAna.referencia}'`,
       `UPDATE ordenes_plan SET subtotal = 1 WHERE id = '${deAna.ordenId}'`,
     ])

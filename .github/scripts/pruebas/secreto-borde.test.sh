@@ -96,12 +96,20 @@ limpiar() { rm -rf "$TMP/puts" "$TMP/llamadas" "$TMP/llaves"; }
 LLAVE=$(printf 'gesthor-borde-v1:salud-borde' | openssl dgst -sha256 -hmac "$FUERTE" | awk '{print $NF}')
 limpiar; publicar "$FUERTE"
 verificar 'publica cada Worker con NUCLEO_URL y su llave derivada en el mismo despliegue' \
-  '[ $codigo = 0 ] && [ "$(wc -l <"$TMP/llamadas")" = 1 ] &&
+  '[ $codigo = 0 ] && [ "$(wc -l <"$TMP/llamadas")" = 2 ] &&
    grep -qF "salud-borde|exec wrangler deploy --config wrangler.jsonc --var NUCLEO_URL:https://api.gesthor.test --secrets-file " "$TMP/llamadas" &&
    grep -qF "|{\"SECRETO_NUCLEO\":\"$LLAVE\"}|" "$TMP/llamadas"'
 verificar 'wrangler no ve el maestro ni la llave de Render, y ambos se enmascaran' \
   '! grep -qF "$FUERTE" "$TMP/llamadas" && ! grep -q "|FUGA$" "$TMP/llamadas" && grep -qxF "::add-mask::$FUERTE" <<<"$log" && grep -qxF "::add-mask::$LLAVE" <<<"$log"'
 verificar 'las llaves se borran del runner al terminar' '[ ! -e "$TMP/llaves" ]'
+
+verificar 'sin el secreto de eventos en Render, wompi-eventos se publica solo con su llave y se avisa' \
+  'grep -qE "^wompi-eventos.*[|]\{\"SECRETO_NUCLEO\":\"[0-9a-f]{64}\"\}[|]$" "$TMP/llamadas" && grep -q "::warning::Falta WOMPI_SECRETO_EVENTOS" <<<"$log"'
+
+limpiar; EVENTOS_EN_RENDER=test_events_falso publicar "$FUERTE"
+verificar 'el secreto de eventos llega enmascarado y solo a wompi-eventos' \
+  '[ $codigo = 0 ] && [ "$(grep -c test_events_falso "$TMP/llamadas")" = 1 ] &&
+   grep -qE "^wompi-eventos.*\"WOMPI_SECRETO_EVENTOS\":\"test_events_falso\"" "$TMP/llamadas" && grep -qxF "::add-mask::test_events_falso" <<<"$log"'
 
 limpiar; publicar ''
 verificar 'sin secreto en Render no publica nada' \

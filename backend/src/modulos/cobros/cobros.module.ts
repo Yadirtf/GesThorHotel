@@ -15,25 +15,38 @@ import {
   CONFIGURACION,
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
+import {
+  EJECUTOR_IDENTIDAD,
+  type EjecutorIdentidad,
+} from '../../compartido/infraestructura/base-datos/ejecutor-identidad';
 import { ConsultarOferta, OfertaModule } from '../oferta';
 import { AbrirPago } from './aplicacion/abrir-pago';
+import { AplicarTransaccion } from './aplicacion/aplicar-transaccion';
+import { AtenderAviso } from './aplicacion/atender-aviso';
 import { ConfirmarPago } from './aplicacion/confirmar-pago';
 import { CrearOrden } from './aplicacion/crear-orden';
 import { REPOSITORIO_ORDENES, type RepositorioOrdenes } from './aplicacion/puertos/ordenes';
+import {
+  PAGOS_POR_REFERENCIA,
+  type PagosPorReferencia,
+} from './aplicacion/puertos/pagos-por-referencia';
 import { PASARELA, type Pasarela } from './aplicacion/puertos/pasarela';
 import { VENTA, type Venta } from './aplicacion/puertos/venta';
 import { crearPasarela } from './infraestructura/crear-pasarela';
+import { PREFIJO_REFERENCIA } from './dominio/pago';
+import { PagosPorReferenciaPg } from './infraestructura/pagos-por-referencia-pg';
 import { RepositorioOrdenesPg } from './infraestructura/repositorio-ordenes-pg';
 import { VentaDeOferta } from './infraestructura/venta-de-oferta';
+import { AvisosWompiController } from './presentacion/avisos-wompi.controller';
 import { OrdenesPlanController } from './presentacion/ordenes-plan.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
-const nuevaReferencia = (): string => `gta-${randomBytes(16).toString('hex')}`;
+const nuevaReferencia = (): string => `${PREFIJO_REFERENCIA}${randomBytes(16).toString('hex')}`;
 
-/** Composición de los cobros del plan (#75, ADR-0021). Importa la oferta para saber qué se vende hoy. */
+/** Composición de los cobros del plan (#75, #76, ADR-0021). Importa la oferta para saber qué se vende hoy. */
 @Module({
   imports: [OfertaModule],
-  controllers: [OrdenesPlanController],
+  controllers: [OrdenesPlanController, AvisosWompiController],
   providers: [
     {
       provide: PASARELA,
@@ -74,14 +87,36 @@ const nuevaReferencia = (): string => `gta-${randomBytes(16).toString('hex')}`;
       ) => new AbrirPago(ordenes, venta, pasarela, reloj, nuevaReferencia),
     },
     {
+      provide: PAGOS_POR_REFERENCIA,
+      inject: [EJECUTOR_IDENTIDAD],
+      useFactory: (ejecutor: EjecutorIdentidad | null): PagosPorReferencia =>
+        ejecutor ? new PagosPorReferenciaPg(ejecutor) : { ubicar: sinBase },
+    },
+    {
+      provide: AplicarTransaccion,
+      inject: [REPOSITORIO_ORDENES, REPORTADOR_ERRORES, RELOJ],
+      useFactory: (ordenes: RepositorioOrdenes, reportador: ReportadorErrores, reloj: Reloj) =>
+        new AplicarTransaccion(ordenes, reportador, reloj),
+    },
+    {
       provide: ConfirmarPago,
-      inject: [REPOSITORIO_ORDENES, PASARELA, REPORTADOR_ERRORES, RELOJ],
+      inject: [REPOSITORIO_ORDENES, PASARELA, AplicarTransaccion, REPORTADOR_ERRORES],
       useFactory: (
         ordenes: RepositorioOrdenes,
         pasarela: Pasarela | null,
+        aplicar: AplicarTransaccion,
         reportador: ReportadorErrores,
-        reloj: Reloj,
-      ) => new ConfirmarPago(ordenes, pasarela, reportador, reloj),
+      ) => new ConfirmarPago(ordenes, pasarela, aplicar, reportador),
+    },
+    {
+      provide: AtenderAviso,
+      inject: [PAGOS_POR_REFERENCIA, PASARELA, AplicarTransaccion, REPORTADOR_ERRORES],
+      useFactory: (
+        pagos: PagosPorReferencia,
+        pasarela: Pasarela | null,
+        aplicar: AplicarTransaccion,
+        reportador: ReportadorErrores,
+      ) => new AtenderAviso(pagos, pasarela, aplicar, reportador),
     },
   ],
 })

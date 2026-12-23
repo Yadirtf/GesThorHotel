@@ -82,8 +82,10 @@ describe('órdenes y pagos en la base', () => {
     await s.admin.pool.query(
       `INSERT INTO pagos_plan (empresa_id, referencia, orden_id, modo, creado_en, vence_en)
        SELECT empresa_id, $2, id, 'prueba', now() - interval '1 hour', now() - interval '30 minutes'
-         FROM ordenes_plan WHERE id = $1`,
-      [ordenId, otra],
+         FROM ordenes_plan,
+              (SELECT set_config('app.sede_id', $3, true), set_config('app.usuario_id', $4, true)) contexto
+        WHERE id = $1`,
+      [ordenId, otra, c.hotel.sedeActivaId, c.hotel.usuarioId],
     );
     const antes = alertas.length;
     await Promise.all(
