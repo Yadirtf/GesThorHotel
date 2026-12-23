@@ -67,7 +67,10 @@ describe('permisos', () => {
             tabla === 'reservas'
               ? 'UPDATE public.reservas SET huesped_id = NULL'
               : 'UPDATE public.noches_reserva SET precio = 1000',
-            `DELETE FROM public.${tabla}`,
+            // La API quita noches por venir al cambiar las fechas (#85): cambios-base.ataque lo ataca.
+            ...(rol === 'gesthor_app' && tabla === 'noches_reserva'
+              ? []
+              : [`DELETE FROM public.${tabla}`]),
             `TRUNCATE public.${tabla} CASCADE`,
             `SELECT 1 FROM public.${tabla} FOR UPDATE`,
             `SELECT 1 FROM public.${tabla} FOR SHARE`,

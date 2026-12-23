@@ -15,3 +15,27 @@ export const SEMBRAR_ESTADIA = `
   INSERT INTO public.estadias (empresa_id, sede_id, id, habitacion_id, entrada, salida, reserva_id)
   SELECT empresa_id, sede_id, gen_random_uuid(), $2, $3, $4, id FROM r
   RETURNING id, reserva_id AS "reservaId"`;
+
+/**
+ * Corre estadías a otras noches, directo en la base y como superusuario, como si el tiempo hubiera pasado (#85): la API
+ * usa el reloj de verdad. Cada noche nueva toma el menor precio que ya tenía la reserva, porque la base exige que cada
+ * noche ocupada tenga el suyo. La base tampoco deja reescribir lo que ya pasó: aquí se apagan sus disparadores solo
+ * mientras dura la sentencia. `$2` y `$3` son la entrada y la salida.
+ */
+export const correrEstadias = (campo: 'empresa_id' | 'sede_id' | 'reserva_id'): string => `
+  WITH sin_disparadores AS MATERIALIZED (
+    SELECT set_config('session_replication_role', 'replica', true) AS rol),
+  corridas AS (
+    UPDATE public.estadias SET entrada = $2, salida = $3
+     WHERE ${campo} = $1 AND (SELECT rol FROM sin_disparadores) = 'replica'
+    RETURNING empresa_id, sede_id, reserva_id, entrada, salida),
+  sobran AS (
+    DELETE FROM public.noches_reserva n USING corridas c
+     WHERE (n.empresa_id, n.sede_id, n.reserva_id) = (c.empresa_id, c.sede_id, c.reserva_id)
+       AND (n.fecha < c.entrada OR n.fecha >= c.salida))
+  INSERT INTO public.noches_reserva (empresa_id, sede_id, reserva_id, fecha, precio)
+  SELECT c.empresa_id, c.sede_id, c.reserva_id, dia::date,
+         coalesce((SELECT min(precio) FROM public.noches_reserva n
+                    WHERE (n.empresa_id, n.sede_id, n.reserva_id) = (c.empresa_id, c.sede_id, c.reserva_id)), 100000)
+    FROM corridas c, generate_series(c.entrada, c.salida - 1, '1 day') AS dia
+  ON CONFLICT DO NOTHING`;

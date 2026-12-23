@@ -4,7 +4,7 @@ import { PaginaReservas } from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { useBuscada } from '../buscador/use-buscada';
-import { clasesEnlaceBoton } from '../componentes/enlace-boton';
+import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 
 function RutaReservas() {
@@ -25,6 +25,17 @@ function RutaReservas() {
           conPin={sesion.estado === 'activa' && sesion.perfil.conPin}
           enlaceNueva={(texto) => (
             <Link to="/reservas/nueva" className={clasesEnlaceBoton}>
+              {texto}
+            </Link>
+          )}
+          enlaceCalendario={(entrada, numero, texto) => (
+            <Link
+              to="/calendario"
+              search={{ desde: entrada }}
+              state={{ buscada: { que: 'reserva', id: String(numero), sedeId: sede.sedeId } }}
+              className={clasesEnlaceSecundario}
+              aria-label={`${texto}, reserva ${numero}`}
+            >
               {texto}
             </Link>
           )}

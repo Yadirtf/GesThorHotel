@@ -28,6 +28,8 @@ export interface EstadiaEnCalendario extends Noches {
   readonly habitacionId: string;
   readonly reservaId: string;
   readonly numero: number;
+  /** Sube cada vez que se mueve o cambia de fechas. */
+  readonly version: number;
   readonly huespedId: string | null;
   readonly personas: number;
   /** El tipo que se le vendió: puede no ser el de la habitación. */

@@ -37,9 +37,9 @@ const reloj = { ahora: () => new Date() };
 const HOY = fechaEn(new Date(), ZONA_HOTEL);
 export const dia = (n: number) => sumarDias(HOY, n);
 const estadias = new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
-const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
+export const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
 const huespedes = new NombresHuespedesPg(ejecutor);
-const nombrar = new NombrarReservas(
+export const nombrar = new NombrarReservas(
   new NombresInventarioPg(ejecutor),
   huespedes,
   new NombresPlanesPg(ejecutor),

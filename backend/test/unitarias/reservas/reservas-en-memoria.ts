@@ -171,6 +171,8 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     estado,
     estadias,
     condiciones,
+    precios,
+    nombrar,
     cotizar: new ConsultarDisponibilidad(estadias, precios, reloj),
     crear: new CrearReserva(repositorio, estadias, precios, huespedes, nombrar, reloj),
     ultimas: new ConsultarReservas(repositorio, nombrar, reloj),

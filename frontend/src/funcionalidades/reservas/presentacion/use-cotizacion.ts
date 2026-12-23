@@ -1,25 +1,9 @@
 import type { Resultado } from '@gesthor/dominio';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
 
 import type { Cotizacion, ErrorReservas, Estadia } from '../dominio/reserva';
 import { useServicioReservas } from './contexto-reservas';
-
-/** El último valor que lleva un momento quieto: no se pregunta por cada tecla. */
-function useAsentado<T>(valor: T, clave: string, esperaMs: number): T | null {
-  const [asentado, setAsentado] = useState({ clave, valor });
-  useEffect(() => {
-    const espera = window.setTimeout(() => {
-      setAsentado({ clave, valor });
-    }, esperaMs);
-    return () => {
-      window.clearTimeout(espera);
-    };
-    // La clave dice si el valor cambió: el objeto es nuevo en cada render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clave, esperaMs]);
-  return asentado.clave === clave ? asentado.valor : null;
-}
+import { useAsentado } from './use-asentado';
 
 const ESPERA_MS = 300;
 

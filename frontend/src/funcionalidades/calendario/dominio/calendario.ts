@@ -11,6 +11,8 @@ export interface EstadiaCalendario {
   readonly huesped: string | null;
   readonly entrada: Fecha;
   readonly salida: Fecha;
+  /** Sube con cada cambio: se manda al cambiarla. */
+  readonly version: number;
   readonly personas: number;
   /** El tipo que se le vendió, solo si no es el de la habitación. */
   readonly tipoVendidoId: string | null;

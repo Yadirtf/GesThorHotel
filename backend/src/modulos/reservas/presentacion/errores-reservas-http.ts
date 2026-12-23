@@ -31,6 +31,14 @@ const RESPUESTAS: Readonly<
   'reserva.no_encontrada': { estado: HttpStatus.NOT_FOUND, campos: [] },
   'reserva.ya_cancelada': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.penalidad_cambio': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.cambio_entretanto': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.no_se_puede_mover': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.ya_termino': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.quitar_noches_cuesta': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.plan_archivado': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.habitacion_no_disponible': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.habitacion_fuera_de_servicio': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.no_caben_en_habitacion': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.no_se_puede_cancelar': { estado: HttpStatus.CONFLICT, campos: [] },
 };
 

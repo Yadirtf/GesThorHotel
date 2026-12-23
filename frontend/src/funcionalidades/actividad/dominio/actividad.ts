@@ -57,6 +57,7 @@ export const TIPOS = [
   'tarifas.plan-actualizado',
   'tarifas.plan-archivado',
   'reservas.reserva-creada',
+  'reservas.estadia-cambiada',
   'reservas.reserva-cancelada',
   'reservas.no-show-marcado',
   'reservas.politicas-definidas',
@@ -104,6 +105,10 @@ export const CAMPOS = [
   'recibeMascotas',
   'estadoDelDia',
   'ultimoDia',
+  'habitacion',
+  'entrada',
+  'salida',
+  'total',
   'penalidad',
   'penalidadPerdonada',
 ] as const;

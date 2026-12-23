@@ -46,11 +46,22 @@ export function leerEstadia(escritas: FechasEscritas, hoy: Fecha): Estadia | nul
     : null;
 }
 
-/** Al mover la entrada se conservan las noches: quien llama cambia de día, no de plan. */
-export function moverEntrada(previas: FechasEscritas, nueva: string): FechasEscritas {
-  const antes = leerFecha(previas.entrada);
-  const salida = leerFecha(previas.salida);
+const nochesEscritas = ({ entrada, salida }: FechasEscritas): number | null => {
+  const [desde, hasta] = [leerFecha(entrada), leerFecha(salida)];
+  return desde && hasta && hasta > desde ? diasEntre(desde, hasta) : null;
+};
+
+/**
+ * Al mover la entrada se conservan las noches: quien llama cambia de día, no de plan. Al teclear, la fecha queda vacía
+ * o en otro mes por un momento: por eso se recuerdan las `noches` de la última vez que las dos se entendían.
+ */
+export function moverEntrada(
+  previas: FechasEscritas,
+  nueva: string,
+  recordadas: number | null,
+): FechasEscritas & { readonly noches: number | null } {
+  const noches = nochesEscritas(previas) ?? recordadas;
   const ahora = leerFecha(nueva);
-  if (!antes || !salida || !ahora || salida <= antes) return { ...previas, entrada: nueva };
-  return { entrada: nueva, salida: sumarDias(ahora, diasEntre(antes, salida)) };
+  const salida = ahora && noches !== null ? sumarDias(ahora, noches) : previas.salida;
+  return { entrada: nueva, salida, noches };
 }

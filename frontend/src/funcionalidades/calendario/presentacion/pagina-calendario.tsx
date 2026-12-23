@@ -21,7 +21,10 @@ export interface PropiedadesPaginaCalendario {
   readonly guiado: boolean;
   readonly alCambiar: (vista: VistaCalendario) => void;
   readonly alReservar: (hueco: HuecoElegido) => void;
-  readonly enlaceReserva: (numero: number) => ReactNode;
+  /** `principal`: no hay otra cosa que hacer con ella. */
+  readonly enlaceReserva: (numero: number, principal: boolean) => ReactNode;
+  /** La que se eligió en la lista de reservas para cambiarla; `vez` cambia aunque sea la misma. */
+  readonly porCambiar: { readonly numero: number; readonly vez: string } | null;
   readonly enlaceNueva: ReactNode;
   readonly enlaceAgregar: ReactNode;
 }
@@ -90,6 +93,7 @@ export function PaginaCalendario(propiedades: PropiedadesPaginaCalendario) {
                 calendario={calendario}
                 modo={modo}
                 cambiandoDias={enVivo.cambiandoDias}
+                alCambiarReserva={() => void enVivo.refrescar()}
               />
             </>
           )}

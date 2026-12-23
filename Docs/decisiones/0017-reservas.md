@@ -62,6 +62,28 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
 - Reservar desde un espacio libre manda `habitacionId`. Si ya no está libre se rechaza (`reserva.habitacion_ocupada`) y
   no se asigna otra: se la prometieron al huésped. Con `null` la elige el servidor.
 
+### Mover y cambiar fechas (#85)
+
+- **Lo vendido conserva su precio.** La noche que se queda vale lo que se dijo al reservar; la que se agrega, la tarifa de
+  hoy del tipo vendido, con su plan y sus personas; la que se quita deja de contar. Pasar a otro tipo de habitación no
+  cambia el precio, pero todos deben caber.
+- **Antes de llegar se cambia todo**, si la entrada nueva es de hoy en adelante. Desde el día siguiente a la entrada solo
+  se alarga, en la misma habitación: salir antes es de #102 y pasarla a otra con el huésped adentro, de #103.
+- **No se quitan noches cuando cancelar ya cuesta.** Correr las fechas también las quita. Si no, bastaría con acortar
+  la reserva para no pagar la penalidad. Si las fechas nuevas dejan la reserva en ese punto, la app lo dice antes de
+  guardar, porque ya no se podría volver atrás.
+- **La estancia mínima** se vuelve a comprobar si cambia la entrada o se queda menos noches; alargar nunca la incumple. La
+  excepción del punto 16 es para vender una noche vacía: quien ya cumplía el mínimo no lo suelta el día en que llega. Con
+  el plan archivado no se agregan noches.
+- **Nadie pisa lo de otro.** `estadias.version` sube con cada cambio y la app manda la que miraba. Repetir un cambio que
+  ya quedó responde que sí, sin escribir ni registrar de nuevo, salvo que el total sea otro que el que se dijo.
+- **La app manda el total que se dijo** (`totalVisto`), o `null` si no se habló de precio: así solo se guarda si no cambia.
+- **Con PIN** se mueve y se alarga; bajar el total pide la contraseña.
+- **La base lo respalda** (0038): al confirmar comprueba que cada noche ocupada tenga su precio y ninguna otra, en la
+  sede de la fila aunque el contexto haya cambiado. No deja quitar una noche que ya pasó ni una de una reserva cancelada,
+  ni reescribir dónde o desde cuándo durmió alguien. Lo que no protege es el precio de una noche por venir: quien tenga
+  las credenciales de la API puede borrarla y volverla a escribir con otro.
+
 ### Estancia mínima (#79)
 
 15. **La pone la temporada**, con o sin precios propios: de 2 a 30 noches. Manda la temporada de la noche de entrada y
@@ -104,8 +126,10 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
 - Hasta #98 la app no sabe si el huésped está alojado: marcar «No llegó» por error suelta sus noches. #98 debe impedirlo.
 - La base no compara la penalidad con el total ni exige que cada cancelación suelte su estadía: lo cuidan el caso de uso y
   sus pruebas. #86, que la cobrará, debe volver a calcular ese máximo.
-- La base no comprueba que `noches_reserva` tenga las mismas noches que `estadias`: lo cuidan el caso de uso y sus pruebas.
-  #85 debe cambiar las dos en la misma transacción.
+- La base comprueba que `noches_reserva` tenga las mismas noches que `estadias` al cambiar la estadía (#85), no al vender:
+  ahí lo cuidan el caso de uso y sus pruebas.
+- #86 debe cobrar desde `noches_reserva` y decidir qué hacer si se quita una noche ya cargada. #98 debe impedir mover la
+  reserva de quien ya hizo el check-in.
 - Con PIN se podrían ocupar muchas noches de mala fe. Se acepta: hay tope por cuenta (120 ventas por hora), el PIN solo
   sirve en un equipo del hotel y cada venta queda a nombre de quien la hizo.
 - La habitación se asigna sola, la primera libre por número, salvo que se elija en el calendario (#85).

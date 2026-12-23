@@ -49,6 +49,10 @@ export const CAMPOS_CAMBIADOS = [
   'penalidadPerdonada',
   'estadoDelDia',
   'ultimoDia',
+  'habitacion',
+  'entrada',
+  'salida',
+  'total',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 

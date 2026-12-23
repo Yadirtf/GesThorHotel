@@ -1,7 +1,11 @@
-import { sql } from 'drizzle-orm';
+import { type SQL, sql } from 'drizzle-orm';
+import type { TransaccionAbierta } from '../../../compartido/aplicacion/puertos/transaccion-abierta';
 import { recibir } from '../../../compartido/infraestructura/base-datos/compartir-transaccion';
 import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
-import type { HabitacionesVendibles } from '../aplicacion/puertos/habitaciones-vendibles';
+import type {
+  HabitacionActiva,
+  HabitacionesVendibles,
+} from '../aplicacion/puertos/habitaciones-vendibles';
 import { leerPlano } from './plano-sede-pg';
 import { ordenNatural } from '../dominio/numero-habitacion';
 
@@ -30,6 +34,9 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
     return rows.sort((a, b) => ordenNatural(a.numero, b.numero)).map((h) => h.id);
   },
 
+  activa: (tx, id) => leerActiva(tx, id, sql``),
+  retenerActiva: (tx, id) => leerActiva(tx, id, sql`FOR SHARE`),
+
   async fueraDeServicio(tx) {
     const { rows } = await recibir(tx).execute<{ id: string }>(sql`
       SELECT habitacion_id AS id FROM estados_habitacion
@@ -39,3 +46,24 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
 
   plano: (tx) => leerPlano(recibir(tx)),
 };
+
+/**
+ * En dos pasos: si al retenerla se espera a quien le cambia el tipo, un JOIN se quedaría con el tipo de antes y diría
+ * que la habitación no existe.
+ */
+async function leerActiva(
+  tx: TransaccionAbierta,
+  habitacionId: string,
+  retener: SQL,
+): Promise<HabitacionActiva | null> {
+  const { rows } = await recibir(tx).execute<{ numero: string; tipoId: string }>(sql`
+    SELECT numero, tipo_id AS "tipoId" FROM habitaciones
+     WHERE ${EN_SEDE} AND id = ${habitacionId} AND estado = 'activa' ${retener}`);
+  const [habitacion] = rows;
+  if (!habitacion) return null;
+  const { rows: tipos } = await recibir(tx).execute<{ capacidad: number }>(sql`
+    SELECT capacidad FROM tipos_habitacion WHERE ${EN_SEDE} AND id = ${habitacion.tipoId}`);
+  const [tipo] = tipos;
+  if (!tipo) throw new Error('La habitación no tiene su tipo');
+  return { ...habitacion, capacidad: tipo.capacidad };
+}

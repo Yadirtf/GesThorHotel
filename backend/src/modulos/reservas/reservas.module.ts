@@ -11,8 +11,10 @@ import { TarifasModule } from '../tarifas';
 import { GestionarPoliticas } from './aplicacion/gestionar-politicas';
 import { REPOSITORIO_POLITICAS, type RepositorioPoliticas } from './aplicacion/puertos/politicas';
 import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
+import { PROVEEDORES_CAMBIOS } from './infraestructura/proveedores-cambios';
 import { PROVEEDORES_RESERVAS } from './infraestructura/proveedores-reservas';
 import { CalendarioController } from './presentacion/calendario.controller';
+import { CambiosController } from './presentacion/cambios.controller';
 import { CancelacionesController } from './presentacion/cancelaciones.controller';
 import { DisponibilidadController } from './presentacion/disponibilidad.controller';
 import { HistorialController } from './presentacion/historial.controller';
@@ -28,12 +30,14 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     DisponibilidadController,
     ReservasController,
     CancelacionesController,
+    CambiosController,
     CalendarioController,
     HistorialController,
     PoliticasController,
   ],
   providers: [
     ...PROVEEDORES_RESERVAS,
+    ...PROVEEDORES_CAMBIOS,
     {
       provide: REPOSITORIO_POLITICAS,
       inject: [EJECUTOR_EMPRESA],

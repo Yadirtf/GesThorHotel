@@ -1,6 +1,10 @@
 // API pública de la funcionalidad "reservas" (cotizar, reservar, buscar, ver las últimas y cancelar) para las rutas.
 // La infraestructura se expone solo en composicion.ts, para app/.
+export { type HabitacionPosible, type ReservaPorCambiar, seCambia } from './dominio/cambio';
+export { AvisoCambio } from './presentacion/aviso-cambio';
 export { ConPermisoReservas } from './presentacion/con-permiso-reservas';
+export { DialogoCambiar, type HabitacionesPosibles } from './presentacion/dialogo-cambiar';
+export { useCambiar } from './presentacion/use-cambiar';
 export { EnviosDeReservas } from './presentacion/envios-de-reservas';
 export { PaginaNuevaReserva } from './presentacion/pagina-nueva-reserva';
 export { PaginaReservas } from './presentacion/pagina-reservas';

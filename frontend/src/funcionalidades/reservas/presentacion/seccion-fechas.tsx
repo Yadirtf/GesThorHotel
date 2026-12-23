@@ -10,10 +10,10 @@ import {
   MAXIMO_DIAS_DE_ANTICIPACION,
   MAXIMO_NOCHES,
   MAXIMO_PERSONAS,
-  moverEntrada,
   primeraEntrada,
 } from '../dominio/estadia';
 import { textoEstadia } from '../dominio/textos-reserva';
+import { useFechasEscritas } from './use-fechas-escritas';
 
 /** Con teclado se empieza a escribir de una vez; en el celular abriría el calendario sin pedirlo. */
 const conRaton = () =>
@@ -36,6 +36,7 @@ export function SeccionFechas({
 }: PropiedadesSeccionFechas) {
   const { entrada, salida, personas } = borrador;
   const estadia = leerEstadia(borrador, hoy);
+  const { conEntrada, conSalida } = useFechasEscritas(borrador);
   const ultimaEntrada = sumarDias(hoy, MAXIMO_DIAS_DE_ANTICIPACION);
   return (
     <SeccionFormulario titulo="¿Cuándo y cuántos?">
@@ -51,7 +52,7 @@ export function SeccionFechas({
           error={errores.entrada}
           onBlur={alSalir}
           onChange={(e) => {
-            alCambiar(moverEntrada(borrador, e.target.value));
+            alCambiar(conEntrada(e.target.value));
           }}
         />
         <Campo
@@ -64,7 +65,7 @@ export function SeccionFechas({
           error={errores.salida}
           onBlur={alSalir}
           onChange={(e) => {
-            alCambiar({ salida: e.target.value });
+            alCambiar(conSalida(e.target.value));
           }}
         />
       </FilaCampos>

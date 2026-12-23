@@ -9,6 +9,7 @@ import { abrirConPin, limpiarPines, personaConPin } from './apoyo-pin';
 import { conToken, despedir, enVenta, recepcionistas, RESERVAS, vendida } from './apoyo-reservas';
 import { como, restaurarHoteles } from './apoyo-sedes';
 import { deLaApp, ipNueva, pedir, type Respuesta, usarIpsDesde } from './cliente';
+import { correrEstadias } from '../integracion/rls/sembrar-estadia';
 
 /** Ver el calendario (#85): quién puede, qué sede enseña, qué nombres salen y hasta dónde llega el PIN. */
 const { hotelA, hotelB } = inject('entorno');
@@ -30,11 +31,7 @@ const estadias = (r: Respuesta): Estadia[] =>
   ((r.json?.habitaciones ?? []) as { estadias: Estadia[] }[]).flatMap((h) => h.estadias);
 /** Corre una venta a otras noches, como superusuario: la API no vende hacia atrás. */
 const correr = (reservaId: string, entrada: number, salida: number) =>
-  consultar('UPDATE estadias SET entrada = $2, salida = $3 WHERE reserva_id = $1', [
-    reservaId,
-    dia(entrada),
-    dia(salida),
-  ]);
+  consultar(correrEstadias('reserva_id'), [reservaId, dia(entrada), dia(salida)]);
 
 usarIpsDesde(768);
 beforeAll(async () => {

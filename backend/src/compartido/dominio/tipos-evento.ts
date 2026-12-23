@@ -55,6 +55,7 @@ export const GRUPO_DE_EVENTO = {
   'tarifas.plan-actualizado': 'precios',
   'tarifas.plan-archivado': 'precios',
   'reservas.reserva-creada': 'reservas',
+  'reservas.estadia-cambiada': 'reservas',
   'reservas.reserva-cancelada': 'reservas',
   'reservas.no-show-marcado': 'reservas',
   'reservas.politicas-definidas': 'hotel',

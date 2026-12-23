@@ -1,7 +1,8 @@
 import { diasEntre, type Fecha, sumarDias } from '@gesthor/dominio';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 
 import { cn } from '@/compartido/ui/cn';
+import type { AccesoListo } from '@/funcionalidades/acceso';
 import type { HuecoElegido } from '@/funcionalidades/reservas';
 
 import type { Calendario, HabitacionCalendario } from '../dominio/calendario';
@@ -10,6 +11,8 @@ import { Cuadricula } from './cuadricula';
 import { type EstadiaAbierta, HojaEstadia } from './hoja-estadia';
 import { Leyenda } from './leyenda';
 import { ListaDia } from './lista-dia';
+import type { PropiedadesPaginaCalendario } from './pagina-calendario';
+import { useMover } from './use-mover';
 
 /** Una noche en esa habitación: lo demás se ajusta al reservar. */
 function huecoDe(
@@ -25,26 +28,47 @@ function huecoDe(
   };
 }
 
-/** La cuadrícula o la lista de un día, según quepa, y la reserva que se toque. */
-export function DiasDelCalendario({
-  calendario,
-  modo,
-  vista,
-  cambiandoDias,
-  alReservar,
-  alCambiar,
-  enlaceReserva,
-}: {
+interface PropiedadesDias {
   readonly calendario: Calendario;
+  readonly sede: AccesoListo['sede'];
+  readonly conPin: boolean;
   readonly modo: Modo;
+  /** Se movió una reserva: hay que volver a leer. */
+  readonly alCambiarReserva: () => void;
   readonly vista: VistaCalendario;
   /** Lo que se ve es de los días anteriores mientras llegan los que se pidieron. */
   readonly cambiandoDias: boolean;
   readonly alCambiar: (vista: VistaCalendario) => void;
   readonly alReservar: (hueco: HuecoElegido) => void;
-  readonly enlaceReserva: (numero: number) => ReactNode;
-}) {
+  readonly enlaceReserva: PropiedadesPaginaCalendario['enlaceReserva'];
+  readonly porCambiar: PropiedadesPaginaCalendario['porCambiar'];
+}
+
+/** Al cambiar de tamaño, los días que había no son los de esta forma: se espera a los suyos. */
+const cabe = ({ desde, hasta }: Calendario, modo: Modo): boolean =>
+  modo !== 'dia' && [DIAS.semana, DIAS['dos-semanas']].includes(diasEntre(desde, hasta));
+
+/** La cuadrícula o la lista de un día, según quepa, y la reserva que se toque. */
+export function DiasDelCalendario({
+  calendario,
+  sede,
+  conPin,
+  modo,
+  vista,
+  cambiandoDias,
+  alCambiarReserva,
+  alReservar,
+  alCambiar,
+  enlaceReserva,
+  porCambiar,
+}: PropiedadesDias) {
   const [abierta, setAbierta] = useState<EstadiaAbierta | null>(null);
+  const { mover, moviendo } = useMover({
+    calendario,
+    sedeId: sede.sedeId,
+    ...{ conPin, modo, vista, alCambiar, alCambiarReserva },
+    porCambiar: cambiandoDias ? null : porCambiar,
+  });
   const { tipos, hoy } = calendario;
   const acciones = {
     alAbrir: (estadia: EstadiaAbierta['estadia'], habitacion: HabitacionCalendario) => {
@@ -54,16 +78,13 @@ export function DiasDelCalendario({
       alReservar(huecoDe(habitacion, noche, calendario));
     },
   };
-  // Al cambiar de tamaño, los días que había no son los de esta forma: se espera a los suyos.
-  const cabe =
-    modo !== 'dia' &&
-    [DIAS.semana, DIAS['dos-semanas']].includes(diasEntre(calendario.desde, calendario.hasta));
   return (
     <div
       aria-busy={cambiandoDias || undefined}
       className={cn('space-y-4 transition-opacity', cambiandoDias && 'opacity-60')}
     >
-      {cabe ? (
+      {moviendo}
+      {cabe(calendario, modo) ? (
         <>
           <Leyenda />
           <Cuadricula calendario={calendario} por={vista.por ?? 'piso'} {...acciones} />
@@ -76,6 +97,10 @@ export function DiasDelCalendario({
         tipos={tipos}
         hoy={hoy}
         enlaceReserva={enlaceReserva}
+        alMover={(que) => {
+          setAbierta(null);
+          mover(que);
+        }}
         alCerrar={() => {
           setAbierta(null);
         }}
