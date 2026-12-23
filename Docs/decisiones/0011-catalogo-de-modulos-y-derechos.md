@@ -195,6 +195,17 @@ A y II.
   puerto `ModulosDeSede`. `suscripciones` ya no puede importar `empresas`: sería un ciclo.
 - Si la lectura de los derechos falla, mi acceso falla. No se inventa un menú sin los módulos que el hotel paga.
 
+### Precisiones de #77
+
+- **Dos preguntas, no siete pasos.** El armador (`/arma-tu-plan`) pregunta lo que cambia el precio: habitaciones de cada
+  sede y módulos. El tipo de hotel no lo cambia, y los datos y el pago son del registro y de #75. No pide datos.
+- **Cerrado hasta #43.** Muestra precios, así que `ARMADOR_ABIERTO` (`frontend/src/app/hoteles/armador.ts`) está en
+  `false`: no hay página ni enlace, y la compilación falla si algún archivo público lleva el catálogo.
+- **El plan vive en la dirección** (`?plan=20:facturacion-electronica,8`). Es entrada sin confianza: lo que el catálogo no
+  vende se descarta. #75 recibe habitaciones y módulos, nunca el precio.
+- **Facturación electrónica** está `disponible` en el catálogo, pero la app aún no la trae (#17). La pantalla la marca «En
+  camino» (`EN_CAMINO`) hasta que se entregue; antes de cobrar, #75 debe impedir contratarla.
+
 ## Consecuencias
 
 - Un cambio de precio es un PR revisado, con una versión nueva del catálogo y pruebas de planes de ejemplo.

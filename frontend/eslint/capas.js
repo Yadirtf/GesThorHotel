@@ -21,6 +21,9 @@ const RAIZ = resolve(import.meta.dirname, '..');
  */
 const DOMINIO_COMPARTIDO = paquetes('@gesthor/dominio');
 
+/** Precios y módulos que se venden (ADR-0011): los conoce el dominio, y la presentación los muestra. */
+const CATALOGO = paquetes('@gesthor/catalogo');
+
 /** Elementos de la arquitectura. El orden importa: gana el primer patrón que coincide. */
 const elementosArquitectura = [
   // Páginas: componen componentes públicos; nunca entran a la composición de una funcionalidad.
@@ -119,7 +122,7 @@ const politicasDependencias = [
   {
     // Dominio puro: sin React, TanStack, HTTP, zod ni otras capas.
     from: elemento('dominio'),
-    allow: hacia(elemento('compartido-dominio'), DOMINIO_COMPARTIDO),
+    allow: hacia(elemento('compartido-dominio'), DOMINIO_COMPARTIDO, CATALOGO),
   },
   {
     from: elemento('aplicacion'),
@@ -127,6 +130,7 @@ const politicasDependencias = [
       elemento('dominio', mismaFuncionalidad),
       elemento('compartido-dominio'),
       DOMINIO_COMPARTIDO,
+      CATALOGO,
     ),
   },
   {
@@ -151,6 +155,7 @@ const politicasDependencias = [
       elemento('dominio', mismaFuncionalidad),
       elemento('compartido-dominio'),
       DOMINIO_COMPARTIDO,
+      CATALOGO,
       elemento('compartido-ui'),
       apiFuncionalidad(otraFuncionalidad),
       paquetes('react', '@tanstack/react-query'),

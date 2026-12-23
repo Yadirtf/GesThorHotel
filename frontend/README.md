@@ -75,7 +75,7 @@ src/
 
 Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-import-x` prohíbe ciclos en `eslint/ciclos.js`); romperlas hace fallar `lint`. `test/arquitectura/` demuestra con fixtures que cada regla sigue fallando.
 
-- `dominio`: solo dominio compartido (`compartido/dominio` y `@gesthor/dominio`). Sin React, TanStack, HTTP ni zod.
+- `dominio`: solo dominio compartido (`compartido/dominio` y `@gesthor/dominio`) y `@gesthor/catalogo` (precios y módulos, ADR-0011; también en `aplicacion` y `presentacion`). Sin React, TanStack, HTTP ni zod.
 - `aplicacion`: solo `dominio` propio y dominio compartido.
 - `infraestructura`: `aplicacion` y `dominio` propios, `compartido/dominio`, `@gesthor/dominio`,
   `compartido/infraestructura`, `zod` y `fflate`. Nunca `presentacion`.
