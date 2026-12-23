@@ -115,10 +115,8 @@ describe('POST /reservas con habitacionId', () => {
         { habitacionId, estado: 'confirmada' },
       ])
         sinFuga(await reservar(personal[2]!, pedido(tipoId, extra)), 400, JSON.stringify(extra));
-      const conProto = JSON.stringify(pedido(tipoId)).replace(
-        '{',
-        `{"__proto__":{"habitacionId":"${habitacionId}"},`,
-      );
+      const resto = JSON.stringify(pedido(tipoId)).slice(1);
+      const conProto = `{"__proto__":{"habitacionId":"${habitacionId}"},${resto}`;
       const r = await reservar(personal[2]!, JSON.parse(conProto));
       sinFuga(r, 400, '__proto__');
     }));
