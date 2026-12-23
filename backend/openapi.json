@@ -10232,6 +10232,301 @@
         ]
       }
     },
+    "/api/v1/reservas/{reservaId}/folio/consumos/{movimientoId}/anulacion": {
+      "post": {
+        "operationId": "AnulacionesController_consumo_v1",
+        "parameters": [
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "movimientoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "valor-equivocado",
+                      "repetido",
+                      "otra-cuenta",
+                      "no-recibido"
+                    ]
+                  }
+                },
+                "required": [
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. El mismo pedido repetido no lo anula otra vez",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el motivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede, o su cuenta no tiene ese renglón",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/folio/pagos/{movimientoId}/anulacion": {
+      "post": {
+        "operationId": "AnulacionesController_pago_v1",
+        "parameters": [
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "movimientoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "valor-equivocado",
+                      "repetido",
+                      "otra-cuenta",
+                      "no-recibido",
+                      "medio-equivocado"
+                    ]
+                  }
+                },
+                "required": [
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. No devuelve el dinero",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el motivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede, o su cuenta no tiene ese renglón",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
     "/api/v1/auditoria": {
       "get": {
         "operationId": "AuditoriaController_consultar_v1",
@@ -12831,6 +13126,7 @@
                       "tarifas.gestionar",
                       "reservas.gestionar",
                       "folios.gestionar",
+                      "folios.anular_pagos",
                       "politicas.gestionar",
                       "huespedes.gestionar",
                       "huespedes.configurar",
@@ -14540,7 +14836,8 @@
                 },
                 "monto": {
                   "type": "string",
-                  "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                  "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+                  "description": "Negativo si anula a otro"
                 },
                 "concepto": {
                   "nullable": true,
@@ -14562,6 +14859,33 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "anulacion": {
+                  "nullable": true,
+                  "description": "El renglón que deshace y por qué. null: es un original",
+                  "type": "object",
+                  "properties": {
+                    "anulaId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "motivo": {
+                      "type": "string",
+                      "enum": [
+                        "valor-equivocado",
+                        "repetido",
+                        "otra-cuenta",
+                        "no-recibido",
+                        "medio-equivocado"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "anulaId",
+                    "motivo"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -14570,7 +14894,8 @@
                 "monto",
                 "concepto",
                 "medio",
-                "registradoEn"
+                "registradoEn",
+                "anulacion"
               ],
               "additionalProperties": false
             },
@@ -14685,6 +15010,8 @@
                     "reservas.politicas-definidas",
                     "folios.consumo-cargado",
                     "folios.pago-registrado",
+                    "folios.consumo-anulado",
+                    "folios.pago-anulado",
                     "huespedes.huesped-registrado",
                     "huespedes.huesped-actualizado",
                     "huespedes.documento-revelado",
@@ -14832,7 +15159,8 @@
                               "total",
                               "consumo",
                               "pago",
-                              "medio"
+                              "medio",
+                              "motivoAnulacion"
                             ]
                           },
                           "de": {

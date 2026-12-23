@@ -29,6 +29,7 @@ export const PERMISOS = [
   'tarifas.gestionar',
   'reservas.gestionar',
   'folios.gestionar',
+  'folios.anular_pagos',
   'politicas.gestionar',
   'huespedes.gestionar',
   'huespedes.configurar',

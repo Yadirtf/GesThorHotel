@@ -3,6 +3,7 @@ import { fechaEn } from '@gesthor/dominio';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RolSede } from '../../src/compartido/dominio/permisos';
 import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
+import { AnularMovimiento } from '../../src/modulos/folios/aplicacion/anular-movimiento';
 import { CargarConsumo } from '../../src/modulos/folios/aplicacion/cargar-consumo';
 import { ConsultarFolio } from '../../src/modulos/folios/aplicacion/consultar-folio';
 import { RegistrarPago } from '../../src/modulos/folios/aplicacion/registrar-pago';
@@ -32,11 +33,15 @@ const pago = (n: number, monto: string, saldoVisto = '540000.00') => ({
   ...{ movimientoId: uuid(n), medio: 'tarjeta', monto, saldoVisto },
 });
 
+const anular = (que: 'consumos' | 'pagos', id: string, cuerpo: object = { motivo: 'repetido' }) =>
+  enviar(`${que}/${id}/anulacion` as 'pagos', cuerpo);
+
 beforeAll(async () => {
   a = await armarAutorizacion([], () => [
     { provide: ConsultarFolio, useValue: f.consultar },
     { provide: CargarConsumo, useValue: f.cargar },
     { provide: RegistrarPago, useValue: f.pagar },
+    { provide: AnularMovimiento, useValue: f.anular },
   ]);
   app = a.app;
 });
@@ -105,9 +110,57 @@ describe('la cuenta por HTTP', () => {
     await ver().expect(403);
     await enviar('consumos', consumo(1)).expect(403);
     await enviar('pagos', pago(1, '1.00')).expect(403);
+    await anular('consumos', uuid(1)).expect(403);
+    await anular('pagos', uuid(1)).expect(403);
   });
 
-  it('con PIN agrega consumos, pero cobrar pide la contraseña', async () => {
+  it('recepción anula consumos; los pagos, el administrador', async () => {
+    await enviar('consumos', consumo(1)).expect(200);
+    await enviar('pagos', pago(2, '100000.00', '545000.00')).expect(200);
+    const r = await anular('consumos', uuid(1)).expect(200);
+    expect(r.headers['cache-control']).toContain('no-store');
+    expect(r.body).toMatchObject({
+      saldo: '440000.00',
+      totales: { consumos: '0.00' },
+      movimientos: [
+        { id: uuid(1), monto: '5000.00', anulacion: null },
+        { id: uuid(2) },
+        { monto: '-5000.00', anulacion: { anulaId: uuid(1), motivo: 'repetido' } },
+      ],
+    });
+    await anular('pagos', uuid(2)).expect(403);
+    conRol('administrador');
+    const pagos = await anular('pagos', uuid(2), { motivo: 'medio-equivocado' }).expect(200);
+    expect(pagos.body).toMatchObject({ saldo: '540000.00', totales: { pagos: '0.00' } });
+    const otra = await anular('pagos', uuid(2)).expect(409);
+    expect(otra.body).toMatchObject({ codigo: 'folio.ya_anulado' });
+  });
+
+  it('recepción no quita un consumo ya pagado', async () => {
+    await enviar('consumos', consumo(1)).expect(200);
+    await enviar('pagos', pago(2, '545000.00', '545000.00')).expect(200);
+    const r = await anular('consumos', uuid(1)).expect(403);
+    expect(r.body).toMatchObject({ codigo: 'folio.anular_pide_autorizacion' });
+    conRol('administrador');
+    const queda = await anular('consumos', uuid(1)).expect(200);
+    expect(queda.body).toMatchObject({ saldo: '-5000.00' });
+  });
+
+  it('anular pide un motivo de la lista, y nada más', async () => {
+    await enviar('consumos', consumo(1)).expect(200);
+    for (const cuerpo of [
+      ...[{}, { motivo: null }, { motivo: 'porque sí' }, { motivo: 'medio-equivocado' }],
+      { motivo: 'repetido', monto: '1.00' },
+    ]) {
+      await anular('consumos', uuid(1), cuerpo).expect(400);
+    }
+    await anular('consumos', 'x').expect(404);
+    await anular('consumos', uuid(9)).expect(404);
+    expect(f.movimientos).toHaveLength(1);
+  });
+
+  it('con PIN agrega consumos, pero cobrar y anular piden la contraseña', async () => {
+    conRol('administrador');
     const autenticar = app.get(AutenticarAcceso);
     const original = autenticar.ejecutar.bind(autenticar);
     const conPin = vi.spyOn(autenticar, 'ejecutar').mockImplementation(async (token) => {
@@ -115,8 +168,13 @@ describe('la cuenta por HTTP', () => {
       return sesion && { ...sesion, metodo: 'pin', dispositivo: 'Caja', sedeDispositivo: SEDE_1 };
     });
     await enviar('consumos', consumo(1)).expect(200);
-    const r = await enviar('pagos', pago(2, '1.00', '545000.00')).expect(403);
-    expect(r.body).toMatchObject({ codigo: 'cuenta.requiere_contrasena' });
+    for (const r of [
+      await enviar('pagos', pago(2, '1.00', '545000.00')).expect(403),
+      await anular('consumos', uuid(1)).expect(403),
+      await anular('pagos', uuid(9)).expect(403),
+    ]) {
+      expect(r.body).toMatchObject({ codigo: 'cuenta.requiere_contrasena' });
+    }
     conPin.mockRestore();
     expect(f.movimientos).toHaveLength(1);
   });

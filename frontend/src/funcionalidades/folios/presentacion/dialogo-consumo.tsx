@@ -16,12 +16,14 @@ interface PropiedadesDialogoConsumo {
   readonly folio: Folio;
   readonly reservaId: string;
   readonly deQuien: string;
+  /** Lo que se vuelve a anotar después de anularlo por el valor. */
+  readonly concepto?: string;
 }
 
-function useConsumo({ anotar, reservaId }: PropiedadesDialogoConsumo) {
+function useConsumo({ anotar, reservaId, concepto: deAntes = '' }: PropiedadesDialogoConsumo) {
   const previo = anotar.intento?.pedido;
   const [movimientoId] = useState(() => previo?.movimientoId ?? crypto.randomUUID());
-  const [concepto, setConcepto] = useState(previo?.concepto ?? '');
+  const [concepto, setConcepto] = useState(previo?.concepto ?? deAntes);
   const [cifras, setCifras] = useState(previo ? cifrasDeDinero(previo.monto) : '');
   const [revisar, setRevisar] = useState(false);
   const leido = leerTextoVisible(concepto.normalize('NFC'), { minimo: 2, maximo: 80 });
@@ -57,7 +59,7 @@ export function DialogoConsumo(propiedades: PropiedadesDialogoConsumo) {
       que="consumo"
       titulo="Agregar consumo"
       deQuien={deQuien}
-      pie="Revisa el valor: después no se puede editar."
+      pie="Revisa el valor: si queda mal, hay que anularlo."
       boton={monto && !monto.esCero() ? `Agregar ${textoDinero(monto)}` : 'Agregar'}
       enviando="Agregando…"
       anotar={anotar}

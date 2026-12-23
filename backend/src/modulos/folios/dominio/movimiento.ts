@@ -4,11 +4,24 @@ import { type ErrorFolio, errorFolio } from './errores-folio';
 export const MEDIOS = ['efectivo', 'tarjeta', 'nequi', 'transferencia'] as const;
 export type Medio = (typeof MEDIOS)[number];
 
+/** De una lista y no escritos a mano: van a la actividad y no pueden traer datos del huésped (ADR-0016). */
+export const MOTIVOS_CONSUMO = [
+  'valor-equivocado',
+  'repetido',
+  'otra-cuenta',
+  'no-recibido',
+] as const;
+export const MOTIVOS_PAGO = [...MOTIVOS_CONSUMO, 'medio-equivocado'] as const;
+export type MotivoAnulacion = (typeof MOTIVOS_PAGO)[number];
+
 /** Lo que se anota en la cuenta. No se edita ni se borra: se anula con otro igual en contra (#87). */
 export type MovimientoNuevo = {
   readonly id: string;
   readonly reservaId: string;
+  /** Negativo solo si anula a otro. */
   readonly monto: Dinero;
+  /** El renglón que deshace y por qué; null: es un original. */
+  readonly anulacion: { readonly anulaId: string; readonly motivo: MotivoAnulacion } | null;
 } & (
   | { readonly tipo: 'consumo'; readonly concepto: string; readonly medio: null }
   | { readonly tipo: 'pago'; readonly concepto: null; readonly medio: Medio }

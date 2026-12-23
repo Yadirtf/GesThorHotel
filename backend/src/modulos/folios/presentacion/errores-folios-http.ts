@@ -3,7 +3,7 @@ import { HttpStatus } from '@nestjs/common';
 import { ExcepcionPublica } from '../../../compartido/presentacion/filtros/excepcion-publica';
 import type { CodigoErrorFolio, ErrorFolio } from '../dominio/errores-folio';
 
-const { BAD_REQUEST, CONFLICT, NOT_FOUND } = HttpStatus;
+const { BAD_REQUEST, CONFLICT, FORBIDDEN, NOT_FOUND } = HttpStatus;
 
 /** Estado HTTP y campo que se marca. */
 const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?: string]>> = {
@@ -14,6 +14,10 @@ const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?
   'folio.saldo_cambio': [CONFLICT],
   'folio.pago_mayor_al_saldo': [CONFLICT, 'monto'],
   'folio.id_en_uso': [CONFLICT],
+  'folio.movimiento_no_encontrado': [NOT_FOUND],
+  'folio.es_anulacion': [CONFLICT],
+  'folio.ya_anulado': [CONFLICT],
+  'folio.anular_pide_autorizacion': [FORBIDDEN],
   'folio.lleno': [CONFLICT],
 };
 

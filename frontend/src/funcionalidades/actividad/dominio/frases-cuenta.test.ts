@@ -33,4 +33,16 @@ describe('la cuenta de una reserva (#86)', () => {
     expect(monto).toMatch(/^Valor: \$\s180\.000$/);
     expect(medio).toBe('Forma de pago: Nequi');
   });
+
+  it('dice qué se anuló, cuánto valía y por qué (#87)', () => {
+    expect(frase({ tipo: 'folios.pago-anulado', detalle: { referencia: '1042' } })).toBe(
+      'Luis Pérez anuló un pago en la cuenta de la reserva 1042',
+    );
+    const [monto, porQue] = detalle([
+      { campo: 'pago', de: null, antes: '180000.00', despues: null },
+      { campo: 'motivoAnulacion', de: null, antes: null, despues: 'medio-equivocado' },
+    ]);
+    expect(monto).toMatch(/^Valor: \$\s180\.000$/);
+    expect(porQue).toBe('Por qué: la forma de pago estaba mal');
+  });
 });

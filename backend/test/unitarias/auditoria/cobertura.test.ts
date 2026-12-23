@@ -72,6 +72,8 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'PUT reservas/{reservaId}/estadia': 'reservas.estadia-cambiada',
   'POST reservas/{reservaId}/folio/consumos': 'folios.consumo-cargado',
   'POST reservas/{reservaId}/folio/pagos': 'folios.pago-registrado',
+  'POST reservas/{reservaId}/folio/consumos/{movimientoId}/anulacion': 'folios.consumo-anulado',
+  'POST reservas/{reservaId}/folio/pagos/{movimientoId}/anulacion': 'folios.pago-anulado',
   'PUT politicas': 'reservas.politicas-definidas',
   // Si después se devuelve el dinero deja `cobros.orden-anulada`.
   'POST ordenes-plan/{ordenId}/confirmacion': 'cobros.orden-pagada',

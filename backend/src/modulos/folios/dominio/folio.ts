@@ -1,5 +1,5 @@
 import { Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
-import type { Movimiento } from './movimiento';
+import type { Movimiento, MovimientoNuevo } from './movimiento';
 
 /** Lo vendido: lo pone el módulo de reservas y aquí no se copia (ADR-0024). */
 export interface Cuenta {
@@ -29,7 +29,7 @@ const sumar = (montos: readonly Dinero[]): Dinero =>
 
 export function totalesDe(
   { noches, cancelacion }: Cuenta,
-  movimientos: readonly Movimiento[],
+  movimientos: readonly MovimientoNuevo[],
 ): Totales {
   const de = (tipo: Movimiento['tipo']) =>
     sumar(movimientos.filter((m) => m.tipo === tipo).map((m) => m.monto));
@@ -50,5 +50,6 @@ export const admiteConsumos = ({ entrada, salida, cancelacion }: Cuenta, hoy: Fe
 export const estaVigente = ({ salida, cancelacion }: Cuenta, hoy: Fecha): boolean =>
   cancelacion === null && salida >= hoy;
 
+/** Sin contar las anulaciones: en una cuenta llena también se corrige. */
 export const estaLlena = (movimientos: readonly Movimiento[], tipo: Movimiento['tipo']): boolean =>
-  movimientos.filter((m) => m.tipo === tipo).length >= MAXIMOS[tipo];
+  movimientos.filter((m) => m.tipo === tipo && !m.anulacion).length >= MAXIMOS[tipo];

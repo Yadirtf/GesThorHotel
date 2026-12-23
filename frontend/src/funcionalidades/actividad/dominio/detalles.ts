@@ -36,6 +36,14 @@ const cancelacion = (dias: string): string =>
   dias === '0' ? 'el mismo día' : dias === '1' ? '1 día antes' : `${dias} días antes`;
 const personas = (n: string): string => (n === '1' ? '1 persona' : `${n} personas`);
 
+const MOTIVO_ANULACION: Readonly<Record<string, string>> = {
+  'valor-equivocado': 'el valor estaba mal',
+  repetido: 'estaba repetido',
+  'otra-cuenta': 'era de otra reserva',
+  'no-recibido': 'no se consumió o no se recibió',
+  'medio-equivocado': 'la forma de pago estaba mal',
+};
+
 type Mostrar = (valor: string) => string;
 /** Cómo se llama cada dato, cómo se lee su valor y qué significa que no haya (null: que aún no se había dicho). */
 const LECTURA: Readonly<
@@ -67,6 +75,7 @@ const LECTURA: Readonly<
   consumo: ['Valor', () => pesos, null],
   pago: ['Valor', () => pesos, null],
   medio: ['Forma de pago', () => (v) => (v === 'nequi' ? 'Nequi' : v), null],
+  motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],
   penalidadPerdonada: ['Dejó de cobrarse', () => pesos, null],
 };
 

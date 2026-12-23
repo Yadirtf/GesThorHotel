@@ -62,6 +62,8 @@ export const GRUPO_DE_EVENTO = {
   'reservas.politicas-definidas': 'hotel',
   'folios.consumo-cargado': 'cuentas',
   'folios.pago-registrado': 'cuentas',
+  'folios.consumo-anulado': 'cuentas',
+  'folios.pago-anulado': 'cuentas',
   'huespedes.huesped-registrado': 'huespedes',
   'huespedes.huesped-actualizado': 'huespedes',
   'huespedes.documento-revelado': 'huespedes',

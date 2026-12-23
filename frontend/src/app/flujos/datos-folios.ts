@@ -9,6 +9,9 @@ export const RUTA = `/reservas/${RESERVA_ID}/cuenta`;
 export const FOLIO = 'GET /api/v1/reservas/{reservaId}/folio';
 export const POR_ID = 'GET /api/v1/reservas/{reservaId}';
 export const CONSUMO = 'POST /api/v1/reservas/{reservaId}/folio/consumos';
+export const ANULAR_CONSUMO =
+  'POST /api/v1/reservas/{reservaId}/folio/consumos/{movimientoId}/anulacion';
+export const ANULAR_PAGO = 'POST /api/v1/reservas/{reservaId}/folio/pagos/{movimientoId}/anulacion';
 export const PAGO = 'POST /api/v1/reservas/{reservaId}/folio/pagos';
 
 interface Renglon {
@@ -18,6 +21,7 @@ interface Renglon {
   readonly concepto: string | null;
   readonly medio: string | null;
   readonly registradoEn: string;
+  readonly anulacion: { readonly anulaId: string; readonly motivo: string } | null;
 }
 export const renglon = (cambio: Partial<Renglon>): Renglon => ({
   id: crypto.randomUUID(),
@@ -26,8 +30,16 @@ export const renglon = (cambio: Partial<Renglon>): Renglon => ({
   concepto: '2 gaseosas',
   medio: null,
   registradoEn: new Date().toISOString(),
+  anulacion: null,
   ...cambio,
 });
+/** El renglón en contra con que la API anula otro. */
+export const inversoDe = (original: Renglon, motivo: string): Renglon =>
+  renglon({
+    ...original,
+    ...{ id: crypto.randomUUID(), monto: `-${original.monto}` },
+    anulacion: { anulaId: original.id, motivo },
+  });
 const leer = (texto: string): Dinero => {
   const leido = Dinero.deTexto(texto);
   if (!leido.ok) throw new Error(texto);

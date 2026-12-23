@@ -5,7 +5,14 @@ import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { cifrasDeDinero, dineroDe, textoDinero } from '@/compartido/ui/dinero-escrito';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 
-import { debe, type Folio, type Medio, MEDIOS, type PedidoDePago } from '../dominio/folio';
+import {
+  debe,
+  type Folio,
+  type Medio,
+  MEDIOS,
+  type Movimiento,
+  type PedidoDePago,
+} from '../dominio/folio';
 import { TEXTO_MEDIO, textoSaldo } from './textos-folio';
 import { DialogoAnotar } from './dialogo-anotar';
 import { textoFalloAnotar } from './textos-anotar';
@@ -13,19 +20,35 @@ import type { Anotar } from './use-anotar';
 
 const OPCIONES = MEDIOS.map((valor) => ({ valor, texto: TEXTO_MEDIO[valor] }));
 
+const NADA_POR_PAGAR = {
+  titulo: 'Ya no falta nada por pagar',
+  detalle: 'Lo registró otro equipo. No se anotó nada más.',
+};
+
 interface PropiedadesDialogoPago {
   readonly anotar: Anotar<PedidoDePago>;
   readonly folio: Folio;
   readonly reservaId: string;
   readonly deQuien: string;
+  /** El que se anuló y se vuelve a anotar bien. */
+  readonly deAntes: Movimiento | null;
 }
 
-function usePago({ anotar, folio, reservaId }: PropiedadesDialogoPago) {
+/** Se conserva lo que estaba bien. El valor correcto no se sabe: proponer todo lo que falta sería otro error. */
+function loQueEstabaBien(deAntes: Movimiento | null, { saldo }: Folio) {
+  if (!deAntes) return { cifras: null, medio: null };
+  if (deAntes.anulado?.motivo !== 'medio-equivocado') return { cifras: '', medio: deAntes.medio };
+  const { monto } = deAntes;
+  return { cifras: cifrasDeDinero(monto.esMayorQue(saldo) ? saldo : monto), medio: null };
+}
+
+function usePago({ anotar, folio, reservaId, deAntes }: PropiedadesDialogoPago) {
   const previo = anotar.intento?.pedido;
+  const bien = loQueEstabaBien(deAntes, folio);
   const [movimientoId] = useState(() => previo?.movimientoId ?? crypto.randomUUID());
   /** null: no se ha tocado, y sigue a lo que falta. */
-  const [escritas, setEscritas] = useState(previo ? cifrasDeDinero(previo.monto) : null);
-  const [medio, setMedio] = useState<Medio | null>(previo?.medio ?? null);
+  const [escritas, setEscritas] = useState(previo ? cifrasDeDinero(previo.monto) : bien.cifras);
+  const [medio, setMedio] = useState<Medio | null>(previo?.medio ?? bien.medio);
   const [revisar, setRevisar] = useState(false);
   const [alAbrir] = useState(folio.saldo);
   const { saldo } = folio;
@@ -74,7 +97,7 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
       enviando="Registrando…"
       anotar={anotar}
       folio={folio}
-      yaNo={debe(folio) ? null : 'Ya no falta nada por pagar'}
+      yaNo={debe(folio) ? null : NADA_POR_PAGAR}
       alEnviar={pago.confirmar}
     >
       {pago.cambio ? (

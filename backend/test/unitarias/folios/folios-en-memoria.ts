@@ -1,5 +1,6 @@
 import { Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
 import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
+import { AnularMovimiento } from '../../../src/modulos/folios/aplicacion/anular-movimiento';
 import { CargarConsumo } from '../../../src/modulos/folios/aplicacion/cargar-consumo';
 import { ConsultarFolio } from '../../../src/modulos/folios/aplicacion/consultar-folio';
 import type { RepositorioFolios } from '../../../src/modulos/folios/aplicacion/puertos/folios';
@@ -51,5 +52,6 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
     consultar: new ConsultarFolio(repositorio, reloj),
     cargar: new CargarConsumo(repositorio, reloj),
     pagar: new RegistrarPago(repositorio, reloj),
+    anular: new AnularMovimiento(repositorio, reloj, () => uuid(9000 + movimientos.length)),
   };
 }

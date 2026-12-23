@@ -5,22 +5,26 @@ import { Boton } from '@/compartido/ui/boton';
 import { Dialogo } from '@/compartido/ui/dialogo';
 import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
 
-import type { Folio, PedidoDeConsumo, PedidoDePago } from '../dominio/folio';
+import type { ErrorAnotar, Folio } from '../dominio/folio';
 import { AvisoIntento } from './aviso-intento';
-import type { Anotar } from './use-anotar';
+import type { TextoAviso } from './textos-anotar';
+import type { Que } from './textos-intento';
+import type { Anotar, Pedido } from './use-anotar';
 
 /** Lo que ya no se arregla cambiando lo escrito. */
 const SIN_ARREGLO: ReadonlySet<string> = new Set([
   'no-admite-consumos',
   'id-en-uso',
   'llena',
+  'ya-anulado',
+  'pide-autorizacion',
   'no-encontrada',
   'sin-permiso',
   'pide-contrasena',
 ]);
 
-interface PropiedadesDialogoAnotar<P extends PedidoDeConsumo | PedidoDePago> {
-  readonly que: 'consumo' | 'pago';
+interface PropiedadesDialogoAnotar<P extends Pedido> {
+  readonly que: Que;
   readonly titulo: string;
   readonly deQuien: string;
   readonly pie: string;
@@ -29,18 +33,21 @@ interface PropiedadesDialogoAnotar<P extends PedidoDeConsumo | PedidoDePago> {
   readonly anotar: Anotar<P>;
   readonly folio: Folio;
   /** Ya no hay nada que anotar: se dice en vez del formulario. */
-  readonly yaNo?: string | null;
+  readonly yaNo?: TextoAviso | null;
+  /** Quita algo en vez de anotarlo. */
+  readonly peligro?: boolean;
   /** false: falta algo por escribir, y no mandó nada. */
   readonly alEnviar: () => boolean;
   readonly children: ReactNode;
 }
 
-/** Marco de los dos formularios de la cuenta: el botón dice el valor, porque lo anotado no se edita. */
-export function DialogoAnotar<P extends PedidoDeConsumo | PedidoDePago>({
+/** Marco de los formularios de la cuenta: el botón dice el valor, porque lo anotado no se edita. */
+export function DialogoAnotar<P extends Pedido>({
   anotar: { cerrar, intento, duda, ...anotar },
   que,
   folio,
   yaNo = null,
+  peligro = false,
   children,
   ...textos
 }: PropiedadesDialogoAnotar<P>) {
@@ -61,7 +68,12 @@ export function DialogoAnotar<P extends PedidoDeConsumo | PedidoDePago>({
             Volver
           </Boton>
           {terminal ? null : (
-            <Boton type="submit" form={id} cargando={anotar.enviando}>
+            <Boton
+              type="submit"
+              form={id}
+              variante={peligro ? 'peligro' : 'primario'}
+              cargando={anotar.enviando}
+            >
               {anotar.enviando ? textos.enviando : duda ? 'Reintentar' : textos.boton}
             </Boton>
           )}
@@ -78,26 +90,47 @@ export function DialogoAnotar<P extends PedidoDeConsumo | PedidoDePago>({
           else if (!textos.alEnviar()) enfocarPrimerError(evento.currentTarget);
         }}
       >
-        {terminal && yaNo ? (
-          <YaNo titulo={yaNo} />
-        ) : error ? (
-          <AvisoIntento {...{ que, error, duda, folio }} />
-        ) : null}
+        <QuePaso {...{ que, error, duda, folio }} yaNo={terminal ? yaNo : null} />
         {terminal ? null : (
-          <>
-            <fieldset disabled={duda || anotar.enviando} className="min-w-0 space-y-5">
-              {children}
-            </fieldset>
-            <p className="text-detalle text-texto-suave">{textos.pie}</p>
-          </>
+          <Preguntas fijas={duda || anotar.enviando} pie={textos.pie}>
+            {children}
+          </Preguntas>
         )}
       </form>
     </Dialogo>
   );
 }
 
-const YaNo = ({ titulo }: { readonly titulo: string }) => (
-  <Aviso tono="info" titulo={titulo}>
-    <p>Lo registró otro equipo. No se anotó nada más.</p>
-  </Aviso>
+/** Lo que se pregunta; fijas: ya se mandó, y se reintenta lo mismo. */
+const Preguntas = ({
+  fijas,
+  pie,
+  children,
+}: {
+  readonly fijas: boolean;
+  readonly pie: string;
+  readonly children: ReactNode;
+}) => (
+  <>
+    <fieldset disabled={fijas} className="min-w-0 space-y-5">
+      {children}
+    </fieldset>
+    <p className="text-detalle text-texto-suave">{pie}</p>
+  </>
 );
+
+const QuePaso = ({
+  yaNo,
+  error,
+  ...de
+}: Omit<Parameters<typeof AvisoIntento>[0], 'error'> & {
+  readonly error: ErrorAnotar | null;
+  readonly yaNo: TextoAviso | null;
+}) =>
+  yaNo ? (
+    <Aviso tono="info" titulo={yaNo.titulo}>
+      <p>{yaNo.detalle}</p>
+    </Aviso>
+  ) : (
+    error && <AvisoIntento {...de} error={error} />
+  );

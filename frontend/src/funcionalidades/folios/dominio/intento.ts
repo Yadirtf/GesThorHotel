@@ -1,6 +1,6 @@
-import type { ErrorAnotar, Folio } from './folio';
+import type { ErrorAnotar, Folio, PedidoDeAnulacion } from './folio';
 
-/** Lo último que se mandó de un consumo o de un pago. */
+/** Lo último que se mandó de un consumo, de un pago o de una anulación. */
 export interface Intento<P> {
   readonly pedido: P;
   /** null: esperando la respuesta. */
@@ -35,9 +35,11 @@ export function alFallar<P>(intento: Intento<P>, error: ErrorAnotar, ahora: numb
 export const enDuda = (intento: Intento<unknown> | null, leidoEn: number): boolean =>
   intento !== null && intento.dudaDesde !== null && leidoEn < intento.dudaDesde;
 
+/** Con otro motivo lo anuló otra persona, y no este pedido. */
+export const anuladoEn = (folio: Folio, { movimientoId, motivo }: PedidoDeAnulacion): boolean =>
+  folio.movimientos.some(({ id, anulado }) => id === movimientoId && anulado?.motivo === motivo);
+
 export const anotadoEn = (
-  folio: Folio | null,
-  intento: Intento<{ readonly movimientoId: string }> | null,
-): boolean =>
-  intento !== null &&
-  folio?.movimientos.some(({ id }) => id === intento.pedido.movimientoId) === true;
+  folio: Folio,
+  { movimientoId }: { readonly movimientoId: string },
+): boolean => folio.movimientos.some(({ id }) => id === movimientoId);

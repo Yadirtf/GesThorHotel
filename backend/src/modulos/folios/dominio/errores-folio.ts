@@ -9,6 +9,11 @@ const MENSAJES = {
   'folio.saldo_cambio': 'Cambió lo que falta por pagar. Díselo al huésped antes de seguir',
   'folio.pago_mayor_al_saldo': 'El pago es mayor que lo que falta por pagar',
   'folio.id_en_uso': 'Esto ya se registró con otros datos. Mira cómo quedó la cuenta',
+  'folio.movimiento_no_encontrado': 'Esa cuenta no tiene ese renglón',
+  'folio.es_anulacion': 'Una anulación no se anula',
+  'folio.anular_pide_autorizacion':
+    'Dejaría dinero a favor del huésped o la estadía ya terminó: lo anula el dueño o el administrador',
+  'folio.ya_anulado': 'Ya estaba anulado',
   'folio.lleno': 'Esta cuenta ya tiene el máximo de renglones',
 } as const;
 

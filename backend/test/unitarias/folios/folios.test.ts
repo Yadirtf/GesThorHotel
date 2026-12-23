@@ -2,7 +2,6 @@ import { type Fecha, type Resultado, sumarDias } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
 import type { VistaFolio } from '../../../src/modulos/folios/aplicacion/vista-folio';
 import type { ErrorFolio } from '../../../src/modulos/folios/dominio/errores-folio';
-import { totalesDe } from '../../../src/modulos/folios/dominio/folio';
 import { quien, uuid } from '../reservas/reservas-en-memoria';
 import { cuentaDe, foliosEnMemoria, HOY, pesos, RESERVA } from './folios-en-memoria';
 
@@ -34,16 +33,6 @@ describe('lo que falta por pagar', () => {
     expect(como(r)).toBe('-192000.00');
     expect(r.ok && r.valor.totales.alojamiento.esCero()).toBe(true);
     expect(como(await f.pagar.ejecutar(quien, pago(2, 1n, 540_000n)))).toBe('folio.saldo_cambio');
-  });
-
-  it('un movimiento en contra resta: así se anulará (#87)', () => {
-    const base = { reservaId: RESERVA, registradoEn: new Date() };
-    const agua = { ...base, tipo: 'consumo', concepto: 'Agua', medio: null } as const;
-    const { consumos } = totalesDe(cuentaDe(), [
-      { ...agua, id: uuid(1), monto: pesos(5_000n) },
-      { ...agua, id: uuid(2), monto: pesos(-5_000n) },
-    ]);
-    expect(consumos.esCero()).toBe(true);
   });
 });
 

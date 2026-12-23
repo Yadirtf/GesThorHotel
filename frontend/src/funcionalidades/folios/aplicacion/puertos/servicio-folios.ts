@@ -1,4 +1,5 @@
 import type {
+  PedidoDeAnulacion,
   PedidoDeConsumo,
   PedidoDePago,
   RespuestaAnotar,
@@ -10,4 +11,5 @@ export interface ServicioFolios {
   readonly ver: (reservaId: string) => RespuestaVer;
   readonly cargarConsumo: (pedido: PedidoDeConsumo) => RespuestaAnotar;
   readonly registrarPago: (pedido: PedidoDePago) => RespuestaAnotar;
+  readonly anular: (pedido: PedidoDeAnulacion) => RespuestaAnotar;
 }
