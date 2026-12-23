@@ -6,6 +6,7 @@ import {
   type SesionDePeticion,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
 import { EMISORES_BORDE } from '../../../compartido/presentacion/seguridad/firma-borde.guard';
+import { RUTA_SIN_CONTAR_USO } from '../../../compartido/presentacion/seguridad/sin-contar-uso.decorador';
 import { AutenticarAcceso } from '../aplicacion/autenticar-acceso';
 import { erroresSesion } from '../aplicacion/errores-sesion';
 import { excepcionDeSesion } from './errores-sesion-http';
@@ -31,7 +32,11 @@ export class AutenticacionGuard implements CanActivate {
     if (publica === true || borde !== undefined) return true;
     const peticion = contexto.switchToHttp().getRequest<Request & { sesion?: SesionDePeticion }>();
     const token = BEARER.exec(peticion.headers.authorization ?? '')?.[1];
-    const reclamos = token ? await this.autenticar.ejecutar(token) : null;
+    const sinUso = this.reflector.get<boolean | undefined>(
+      RUTA_SIN_CONTAR_USO,
+      contexto.getHandler(),
+    );
+    const reclamos = token ? await this.autenticar.ejecutar(token, sinUso !== true) : null;
     if (!reclamos) throw excepcionDeSesion(erroresSesion.invalida());
     peticion.sesion = reclamos;
     return true;

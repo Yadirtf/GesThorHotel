@@ -47,6 +47,7 @@ export const CAMPOS_CAMBIADOS = [
   'recibeMascotas',
   'penalidad',
   'penalidadPerdonada',
+  'estadoDelDia',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 

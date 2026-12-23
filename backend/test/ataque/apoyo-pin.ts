@@ -20,6 +20,7 @@ export const FUGA_PIN =
 export const CON_PIN = [
   'get autorizacion-datos',
   'get disponibilidad',
+  'get habitaciones/estados',
   'get mi-acceso',
   'get politicas',
   'get reservas',
@@ -30,6 +31,7 @@ export const CON_PIN = [
   'post huespedes/busquedas',
   'post reservas',
   'post reservas/{reservaId}/cancelacion',
+  'put habitaciones/{habitacionId}/estado',
 ];
 
 export function pinNuevo(distintoDe?: string): string {

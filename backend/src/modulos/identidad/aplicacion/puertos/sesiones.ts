@@ -46,10 +46,10 @@ export interface RepositorioSesiones {
   rotar(refreshActual: string, refreshNuevo: string): Promise<ResultadoRotacion>;
   cerrar(refresh: string): Promise<void>;
   /**
-   * La sesión del token sigue viva y su cuenta es miembro activo de su empresa; null si no. Cuenta como uso: en
-   * un dispositivo compartido, 15 minutos sin ninguna petición la terminan (#203).
+   * La sesión del token sigue viva y su cuenta es miembro activo de su empresa; null si no. En un dispositivo
+   * compartido, 15 minutos sin ninguna petición que cuente como uso la terminan (#203).
    */
-  enCurso(reclamos: ReclamosAcceso): Promise<SesionEnCurso | null>;
+  enCurso(reclamos: ReclamosAcceso, cuentaUso?: boolean): Promise<SesionEnCurso | null>;
 }
 
 export const REPOSITORIO_SESIONES = Symbol('RepositorioSesiones');

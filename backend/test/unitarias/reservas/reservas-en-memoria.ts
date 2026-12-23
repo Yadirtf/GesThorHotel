@@ -1,4 +1,4 @@
-import { Dinero, fallo, errorDominio } from '@gesthor/dominio';
+import { Dinero, fallo, errorDominio, type Fecha } from '@gesthor/dominio';
 import type { Solicitante } from '../../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
 import { CancelarReserva } from '../../../src/modulos/reservas/aplicacion/cancelar-reserva';
@@ -14,6 +14,11 @@ import type { RepositorioReservas } from '../../../src/modulos/reservas/aplicaci
 import { NombrarReservas } from '../../../src/modulos/reservas/aplicacion/vista-reserva';
 import type { Condiciones } from '../../../src/modulos/reservas/dominio/cancelacion';
 import type { TipoConHabitaciones } from '../../../src/modulos/reservas/dominio/disponibilidad';
+import {
+  nochesSinServicio,
+  tocaSinServicio,
+} from '../../../src/modulos/reservas/dominio/fuera-de-servicio';
+import type { Noches } from '../../../src/modulos/reservas/dominio/noches';
 import type { Ocupacion } from '../../../src/modulos/reservas/dominio/otras-fechas';
 import type { Reserva } from '../../../src/modulos/reservas/dominio/reserva';
 import { CotizarEstadias } from '../../../src/modulos/tarifas/aplicacion/cotizar-estadias';
@@ -50,21 +55,27 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     temporadas: [] as Temporada[],
     planes: [] as Plan[],
   };
+  const cerradas: string[] = [];
   const estado = { ahora, sedeActiva: true, lecturasDeTarifas: 0 };
   const condiciones: { -readonly [K in keyof Condiciones]: Condiciones[K] } = {
     horaEntrada: '15:00',
     diasCancelacionGratis: 1,
     noReembolsableDesde: null,
   };
-  const ocupadas = ({ entrada, salida }: { entrada: string; salida: string }) =>
-    new Set(
-      ocupaciones
-        .filter((o) => o.salida > entrada && o.entrada < salida)
+  const ocupadas = (noches: Noches, hoy: Fecha) =>
+    new Set([
+      ...(tocaSinServicio(noches, hoy) ? cerradas : []),
+      ...ocupaciones
+        .filter((o) => o.salida > noches.entrada && o.entrada < noches.salida)
         .map((o) => o.habitacionId),
-    );
+    ]);
   const estadias: RepositorioEstadias = {
-    leer: (_, noches) => Promise.resolve({ tipos, ocupadas: ocupadas(noches) }),
-    ocupaciones: () => Promise.resolve(ocupaciones),
+    leer: (_, noches, hoy) => Promise.resolve({ tipos, ocupadas: ocupadas(noches, hoy) }),
+    ocupaciones: (_, __, hoy) =>
+      Promise.resolve([
+        ...ocupaciones,
+        ...cerradas.map((habitacionId) => ({ habitacionId, ...nochesSinServicio(hoy) })),
+      ]),
   };
   const paraCancelar = (id: string) => {
     const reserva = reservas.find((r) => r.reservaId === id);
@@ -96,7 +107,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
         retenerSede: () => Promise.resolve(estado.sedeActiva),
         retenerActivas: (tipoId) =>
           Promise.resolve(tipos.find((t) => t.tipoId === tipoId)?.habitaciones ?? []),
-        ocupadas: (noches) => Promise.resolve(ocupadas(noches)),
+        ocupadas: (noches, hoy) => Promise.resolve(ocupadas(noches, hoy)),
         crear: ({ habitacionId, noches, noReembolsableDesde, ...datos }) => {
           const numero = 1001 + reservas.length;
           const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());
@@ -135,6 +146,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     reloj,
   );
   return {
+    cerradas,
     ocupaciones,
     reservas,
     eventos,

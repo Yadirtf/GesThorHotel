@@ -92,6 +92,9 @@ describe('autorización por rol y sede', () => {
             'equipo.gestionar',
             'dispositivos.gestionar',
             'habitaciones.gestionar',
+            'estados.gestionar',
+            'estados.limpiar',
+            'estados.inspeccionar',
             'tarifas.gestionar',
             'reservas.gestionar',
             'politicas.gestionar',
@@ -102,7 +105,12 @@ describe('autorización por rol y sede', () => {
         {
           ...playa,
           rol: 'recepcion',
-          permisos: ['reservas.gestionar', 'huespedes.gestionar'],
+          permisos: [
+            'estados.gestionar',
+            'estados.limpiar',
+            'reservas.gestionar',
+            'huespedes.gestionar',
+          ],
           modulos: [],
         },
       ],

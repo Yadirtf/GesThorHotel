@@ -12,10 +12,14 @@ export class AutenticarAcceso {
     private readonly sesiones: RepositorioSesiones,
   ) {}
 
-  async ejecutar(token: string): Promise<(ReclamosAcceso & SesionEnCurso) | null> {
+  /** `cuentaUso`: false en lo que la app consulta sola (#81). */
+  async ejecutar(
+    token: string,
+    cuentaUso = true,
+  ): Promise<(ReclamosAcceso & SesionEnCurso) | null> {
     const reclamos = this.firmador ? await this.firmador.verificar(token) : null;
     if (reclamos === null) return null;
-    const enCurso = await this.sesiones.enCurso(reclamos);
+    const enCurso = await this.sesiones.enCurso(reclamos, cuentaUso);
     return enCurso && { ...reclamos, ...enCurso };
   }
 }

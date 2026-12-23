@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 
 import { Boton } from './boton';
+import { cn } from './cn';
 import { useDialogoModal } from './use-dialogo-modal';
 
 export interface PropiedadesHojaInferior {
@@ -8,6 +9,8 @@ export interface PropiedadesHojaInferior {
   /** Cuando la persona la cierra: Escape, «Cerrar» o tocar fuera. */
   readonly alCerrar: () => void;
   readonly titulo: string;
+  /** En pantallas anchas sale en el centro, para pocas opciones. */
+  readonly centradaEnEscritorio?: boolean;
   readonly children: ReactNode;
 }
 
@@ -15,7 +18,13 @@ export interface PropiedadesHojaInferior {
  * Panel que sube desde abajo en el celular, al alcance del pulgar. Es un <dialog> modal, como Dialogo: atrapa el
  * foco y lo devuelve a quien lo abrió. Solo monta su contenido mientras está abierta.
  */
-export function HojaInferior({ abierto, alCerrar, titulo, children }: PropiedadesHojaInferior) {
+export function HojaInferior({
+  abierto,
+  alCerrar,
+  titulo,
+  centradaEnEscritorio = false,
+  children,
+}: PropiedadesHojaInferior) {
   const { referencia, alCerrarNativo } = useDialogoModal(abierto, alCerrar);
   const idTitulo = useId();
   return (
@@ -27,7 +36,10 @@ export function HojaInferior({ abierto, alCerrar, titulo, children }: Propiedade
         // El contenido cubre todo el <dialog>: un toque directo en él solo puede ser en el fondo oscuro.
         if (evento.target === evento.currentTarget) referencia.current?.close();
       }}
-      className="mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-panel border-t border-borde bg-superficie p-0 text-texto shadow-flotante"
+      className={cn(
+        'mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-panel border-t border-borde bg-superficie p-0 text-texto shadow-flotante',
+        centradaEnEscritorio && 'sm:m-auto sm:max-w-md sm:rounded-panel sm:border',
+      )}
     >
       {abierto ? (
         <div className="space-y-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

@@ -109,6 +109,10 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'habitaciones.reactivada': habitacion,
   'habitaciones.desactivada': habitacion,
   'habitaciones.eliminada': habitacion,
+  'habitaciones.estado-cambiado': (c) => ({
+    referencia: texto(c.numero),
+    cambios: diferencias(['estadoDelDia'], { estadoDelDia: c.anterior }, { estadoDelDia: c.nuevo }),
+  }),
   'tarifas.base-cambiada': (c, nombreDe) => ({ cambios: cambiosDePrecio(c.precios, nombreDe) }),
   'tarifas.temporada-creada': temporada('creada'),
   'tarifas.temporada-eliminada': temporada('eliminada'),

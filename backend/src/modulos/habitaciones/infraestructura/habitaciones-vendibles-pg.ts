@@ -28,4 +28,11 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
        ORDER BY id FOR SHARE`);
     return rows.sort((a, b) => ordenNatural(a.numero, b.numero)).map((h) => h.id);
   },
+
+  async fueraDeServicio(tx) {
+    const { rows } = await recibir(tx).execute<{ id: string }>(sql`
+      SELECT habitacion_id AS id FROM estados_habitacion
+       WHERE ${EN_SEDE} AND estado = 'fuera-de-servicio'`);
+    return rows.map((h) => h.id);
+  },
 };

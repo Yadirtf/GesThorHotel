@@ -3658,6 +3658,300 @@
         ]
       }
     },
+    "/api/v1/habitaciones/estados": {
+      "get": {
+        "operationId": "EstadosController_tablero_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pisos y habitaciones activas con su estado, en orden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pisos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "pisoId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "nombre": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "pisoId",
+                          "nombre"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "habitaciones": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "habitacionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "numero": {
+                            "type": "string"
+                          },
+                          "pisoId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "estado": {
+                            "type": "string",
+                            "enum": [
+                              "sucia",
+                              "limpia",
+                              "inspeccionada",
+                              "fuera-de-servicio"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "habitacionId",
+                          "numero",
+                          "pisoId",
+                          "estado"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "pisos",
+                    "habitaciones"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "habitaciones"
+        ]
+      }
+    },
+    "/api/v1/habitaciones/{habitacionId}/estado": {
+      "put": {
+        "operationId": "EstadosController_marcar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "habitacionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "sucia",
+                      "limpia",
+                      "inspeccionada",
+                      "fuera-de-servicio"
+                    ]
+                  },
+                  "estadoVisto": {
+                    "type": "string",
+                    "enum": [
+                      "sucia",
+                      "limpia",
+                      "inspeccionada",
+                      "fuera-de-servicio"
+                    ]
+                  }
+                },
+                "required": [
+                  "estado",
+                  "estadoVisto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Quedó así (o ya lo estaba)"
+          },
+          "400": {
+            "description": "Estado inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No es una habitación de la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Otra persona la cambió, o está fuera del inventario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "habitaciones"
+        ]
+      }
+    },
     "/api/v1/habitaciones": {
       "get": {
         "operationId": "HabitacionesController_inventario_v1",
@@ -8342,6 +8636,7 @@
                 "reservas",
                 "precios",
                 "habitaciones",
+                "limpieza",
                 "huespedes",
                 "equipo",
                 "hotel"
@@ -9306,6 +9601,9 @@
                       "dispositivos.gestionar",
                       "sedes.gestionar",
                       "habitaciones.gestionar",
+                      "estados.gestionar",
+                      "estados.limpiar",
+                      "estados.inspeccionar",
                       "tarifas.gestionar",
                       "reservas.gestionar",
                       "politicas.gestionar",
@@ -10552,6 +10850,7 @@
                     "habitaciones.reactivada",
                     "habitaciones.desactivada",
                     "habitaciones.eliminada",
+                    "habitaciones.estado-cambiado",
                     "tarifas.base-cambiada",
                     "tarifas.temporada-creada",
                     "tarifas.temporada-actualizada",
@@ -10699,7 +10998,8 @@
                               "recibeNinos",
                               "recibeMascotas",
                               "penalidad",
-                              "penalidadPerdonada"
+                              "penalidadPerdonada",
+                              "estadoDelDia"
                             ]
                           },
                           "de": {

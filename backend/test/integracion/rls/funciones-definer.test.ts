@@ -65,6 +65,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.revocar_dispositivo:gesthor_identidad',
   'plataforma.rotar_sesion:gesthor_identidad',
   'plataforma.sesion_en_curso:gesthor_identidad',
+  'plataforma.sesion_en_curso:gesthor_identidad',
   'plataforma.sesion_vigente:gesthor_identidad',
   'plataforma.sincronizar_pertenencia:gesthor_identidad',
   'plataforma.usar_codigo_recuperacion:gesthor_identidad',

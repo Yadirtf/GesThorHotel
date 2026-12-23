@@ -1,0 +1,62 @@
+import { cn } from '@/compartido/ui/cn';
+import { Icono } from '@/compartido/ui/iconos';
+import { FichaBoton } from '@/compartido/ui/rejilla-fichas';
+import { estilosTono } from '@/compartido/ui/tonos';
+
+import type { EstadoLimpieza, HabitacionTablero } from '../dominio/estado-limpieza';
+import { ASPECTO } from './textos-limpieza';
+
+export const idFicha = (habitacionId: string) => `habitacion-${habitacionId}`;
+
+export function MarcaEstado({
+  estado,
+  compacta = false,
+}: {
+  readonly estado: EstadoLimpieza;
+  readonly compacta?: boolean;
+}) {
+  const { icono, texto } = ASPECTO[estado];
+  return (
+    <span className={cn('flex items-start gap-1.5 font-medium', compacta && 'text-detalle')}>
+      <Icono nombre={icono} className="mt-[0.125em]" />
+      <span className="min-w-0">{texto}</span>
+    </span>
+  );
+}
+
+/** Toda la ficha toma el color de su estado: de un vistazo se ve cómo va el piso. */
+export function FichaLimpieza({
+  habitacion,
+  guardando,
+  alAbrir,
+}: {
+  readonly habitacion: HabitacionTablero;
+  readonly guardando: boolean;
+  readonly alAbrir: (habitacion: HabitacionTablero) => void;
+}) {
+  const { habitacionId, numero, estado } = habitacion;
+  const { texto, tono } = ASPECTO[estado];
+  return (
+    <FichaBoton
+      id={idFicha(habitacionId)}
+      titulo={numero}
+      aria-label={`${numero}, ${guardando ? 'guardando' : texto}`}
+      aria-haspopup="dialog"
+      aria-disabled={guardando || undefined}
+      insignia={
+        guardando ? (
+          <span className="flex items-center gap-1.5 font-medium">
+            <Icono nombre="cargando" className="motion-safe:animate-spin" />
+            Guardando…
+          </span>
+        ) : (
+          <MarcaEstado estado={estado} compacta />
+        )
+      }
+      className={cn(estilosTono[tono].clases, 'min-h-20 border-current/25')}
+      onClick={() => {
+        if (!guardando) alAbrir(habitacion);
+      }}
+    />
+  );
+}

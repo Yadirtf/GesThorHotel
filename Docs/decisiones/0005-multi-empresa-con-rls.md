@@ -114,7 +114,8 @@ habitación (`tarifas_base`, `precios_temporada`) desaparece con el tipo. Lo que
 folios, cargos) lleva la llave foránea sin cascada: la base impide borrar al padre. La cascada corre con los
 permisos del dueño de la tabla, así que las políticas de quien borra se aplican al padre, no a los hijos; por eso la
 llave incluye siempre `empresa_id` y `sede_id`. El valor que se fue queda en los eventos de precio de ese
-`tipo_id`: la auditoría (#67) los une con `habitaciones.tipo-eliminado`.
+`tipo_id`: la auditoría (#67) los une con `habitaciones.tipo-eliminado`. Lo mismo vale dentro de un módulo: el estado
+del día (`estados_habitacion`, #81) se va con su habitación.
 
 ### 5. Tablas sin empresa
 

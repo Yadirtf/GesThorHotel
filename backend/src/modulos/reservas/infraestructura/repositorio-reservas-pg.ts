@@ -26,7 +26,7 @@ import type { Reserva } from '../dominio/reserva';
 import { cancelar } from './cancelar-pg';
 import { leerParaCancelar, leerPorNumero, leerReserva, leerUltimas } from './leer-reservas-pg';
 import { fijarPoliticaVigente } from './politicas-pg';
-import { ocupadasEn } from './repositorio-estadias-pg';
+import { sinOfrecer } from './repositorio-estadias-pg';
 import { turnoDeReservas } from './turno-de-reservas';
 
 const PRIMER_NUMERO = 1001;
@@ -97,7 +97,7 @@ export class RepositorioReservasPg implements RepositorioReservas {
       cancelar: (reservaId, cancelacion) => cancelar(tx, reservaId, cancelacion),
       retenerSede: () => this.sede.retenerActiva(compartir(tx)),
       retenerActivas: (tipoId) => this.habitaciones.retenerActivas(compartir(tx), tipoId),
-      ocupadas: (noches) => ocupadasEn(tx, noches),
+      ocupadas: (noches, hoy) => sinOfrecer(tx, this.habitaciones, noches, hoy),
       crear: (reserva) => crear(tx, reserva),
       registrar: (evento) => registrarEventos(tx, [evento]),
     };

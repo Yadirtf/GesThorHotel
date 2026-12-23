@@ -7,7 +7,7 @@ import { contar } from './frases';
 import { hoyEnColombia } from './por-dia';
 
 const HOY = hoyEnColombia(new Date('2026-12-22T15:00:00Z'));
-type Parcial = Parameters<typeof movimientoDe>[0];
+type Parcial = NonNullable<Parameters<typeof movimientoDe>[0]>;
 const frase = (m: Parcial) => {
   const { quien, que } = contar(movimientoDe(m));
   return [quien, que].filter(Boolean).join(' ');
@@ -75,6 +75,23 @@ describe('frases de la actividad', () => {
     ],
   ])('%s', (esperada, movimiento) => {
     expect(frase(movimiento)).toBe(esperada);
+  });
+
+  it('el estado del día dice cómo quedó y cómo estaba', () => {
+    const de = (despues: string): Parcial => ({
+      tipo: 'habitaciones.estado-cambiado',
+      detalle: {
+        referencia: '204',
+        cambios: [{ campo: 'estadoDelDia', de: null, antes: 'sucia', despues }],
+      },
+    });
+    expect(frase(de('limpia'))).toBe('Luis Pérez marcó la habitación 204 como limpia');
+    expect(frase(de('fuera-de-servicio'))).toBe(
+      'Luis Pérez dejó la habitación 204 fuera de servicio',
+    );
+    expect(detalle(de('fuera-de-servicio').detalle?.cambios ?? [])).toEqual([
+      'Estado: antes sucia, ahora fuera de servicio',
+    ]);
   });
 
   it('el precio dice de qué tipo es, o de cuántos', () => {

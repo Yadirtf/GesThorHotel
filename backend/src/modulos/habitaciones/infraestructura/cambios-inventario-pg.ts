@@ -9,6 +9,7 @@ import type { Transaccion } from '../../../compartido/infraestructura/base-datos
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { CambiosInventario } from '../aplicacion/puertos/inventario';
 import type { CodigoErrorInventario } from '../dominio/errores-inventario';
+import { ESTADO_INICIAL } from '../dominio/estado-del-dia';
 import type { TipoHabitacion } from '../dominio/inventario';
 
 const PISO: Choques<CodigoErrorInventario> = {
@@ -119,6 +120,10 @@ function enHabitaciones(tx: Transaccion) {
         sql`UPDATE habitaciones SET estado = ${estado} WHERE ${EN_SEDE} AND id = ${habitacionId}`,
         ESTADO,
       ),
+    olvidarLimpieza: async (habitacionId) => {
+      await tx.execute(sql`UPDATE estados_habitacion SET estado = ${ESTADO_INICIAL}
+        WHERE ${EN_SEDE} AND habitacion_id = ${habitacionId} AND estado IN ('limpia', 'inspeccionada')`);
+    },
     eliminarHabitacion: (habitacionId) =>
       unaFila(
         sql`DELETE FROM habitaciones WHERE ${EN_SEDE} AND id = ${habitacionId}`,

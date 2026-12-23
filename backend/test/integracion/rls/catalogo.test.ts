@@ -136,6 +136,7 @@ describe('catálogo de la base', () => {
         FROM pg_constraint co JOIN pg_namespace n ON n.oid = co.connamespace
        WHERE co.contype = 'f' AND co.confdeltype = 'c' AND ${DE_NEGOCIO} ORDER BY 1`);
     expect(rows.map((r) => r.llave)).toEqual([
+      'estados_habitacion_habitacion',
       'precios_temporada_temporada',
       'precios_temporada_tipo',
       'tarifas_base_tipo',

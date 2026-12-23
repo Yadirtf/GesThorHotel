@@ -56,6 +56,14 @@ describe('describir un hecho', () => {
     ]);
   });
 
+  it('el estado del día: de cuál a cuál, con el número de entonces', () => {
+    const carga = { habitacionId: 'h', numero: '204', anterior: 'sucia', nuevo: 'limpia' };
+    expect(describir('habitaciones.estado-cambiado', carga)).toMatchObject({
+      referencia: '204',
+      cambios: [{ campo: 'estadoDelDia', de: null, antes: 'sucia', despues: 'limpia' }],
+    });
+  });
+
   it('un plan: al crearlo, al cambiarlo y al archivarlo', () => {
     const plan = { nombre: 'Económico', suplemento: null, descuento: 10, noReembolsable: true };
     const creado = describir('tarifas.plan-creado', plan);

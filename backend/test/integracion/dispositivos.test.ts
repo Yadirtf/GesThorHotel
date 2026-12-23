@@ -125,6 +125,11 @@ describe('cierre por falta de uso', () => {
     await envejecer(sesion.acceso.token, 10);
     expect(codigo(await s.renovar.ejecutar(sesion.refresh))).toBe('ok');
     expect(await activa()).toBeGreaterThanOrEqual(600);
+    // Lo que la app consulta sola (#81) sirve, pero no la mantiene.
+    expect(await s.autenticar.ejecutar(sesion.acceso.token, false)).toMatchObject({
+      dispositivo: 'Piso 2',
+    });
+    expect(await activa()).toBeGreaterThanOrEqual(600);
     await enCurso(sesion.acceso.token);
     expect(await activa()).toBeLessThan(30);
   });

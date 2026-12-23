@@ -9,13 +9,19 @@ import { validarMenu } from '../composicion/validar-menu';
 import { armarMenu, atajosDe } from './armar-menu';
 import { entradasRegistradas } from './entradas-registradas';
 
-const RECEPCION: readonly Permiso[] = ['reservas.gestionar', 'huespedes.gestionar'];
+const RECEPCION: readonly Permiso[] = [
+  'estados.gestionar',
+  'estados.limpiar',
+  'reservas.gestionar',
+  'huespedes.gestionar',
+];
 const ADMINISTRADOR: readonly Permiso[] = [
   'equipo.ver',
   'equipo.gestionar',
   'habitaciones.gestionar',
   'tarifas.gestionar',
   'politicas.gestionar',
+  'estados.inspeccionar',
   ...RECEPCION,
 ];
 /** Los mismos permisos que da la API a cada rol (backend/src/compartido/dominio/permisos.ts). */
@@ -23,8 +29,8 @@ const PERMISOS_DE: Readonly<Record<RolEfectivo, readonly Permiso[]>> = {
   dueno: [...ADMINISTRADOR, 'sedes.gestionar', 'huespedes.configurar', 'auditoria.ver'],
   administrador: ADMINISTRADOR,
   recepcion: RECEPCION,
-  'ama-de-llaves': [],
-  mantenimiento: [],
+  'ama-de-llaves': ['estados.gestionar', 'estados.limpiar', 'estados.inspeccionar'],
+  mantenimiento: ['estados.gestionar'],
   contador: [],
 };
 
@@ -66,6 +72,7 @@ describe('menú según el rol', () => {
       [
         'Reservas',
         'Huéspedes',
+        'Limpieza',
         'Habitaciones',
         'Tarifas',
         'Políticas',
@@ -74,10 +81,13 @@ describe('menú según el rol', () => {
         'Actividad',
       ],
     ],
-    ['administrador', ['Reservas', 'Huéspedes', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo']],
-    ['recepcion', ['Reservas', 'Huéspedes', 'Políticas']],
-    ['ama-de-llaves', []],
-    ['mantenimiento', []],
+    [
+      'administrador',
+      ['Reservas', 'Huéspedes', 'Limpieza', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo'],
+    ],
+    ['recepcion', ['Reservas', 'Huéspedes', 'Limpieza', 'Políticas']],
+    ['ama-de-llaves', ['Limpieza']],
+    ['mantenimiento', ['Limpieza']],
     ['contador', []],
   ] as const)('%s', (rol, esperado) => {
     expect(textos(armarMenu(entradasRegistradas, sede(rol)))).toEqual(esperado);
@@ -87,7 +97,7 @@ describe('menú según el rol', () => {
     expect(textos(atajosDe(armarMenu(entradasRegistradas, sede('dueno'))))).toEqual([
       'Crear una reserva',
       'Buscar o registrar huésped',
-      'Agregar habitaciones',
+      'Ver cómo van las habitaciones',
       'Cambiar precios',
     ]);
     const activos = [

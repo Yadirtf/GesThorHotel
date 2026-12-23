@@ -8,9 +8,9 @@ import {
   sembrarTipo,
 } from './semillas';
 import type { TablaAislada } from './probar-aislamiento';
+import { TABLAS_HABITACIONES } from './tablas-habitaciones';
 import { TABLAS_TARIFAS } from './tablas-tarifas';
 
-const corto = () => randomUUID().slice(0, 8).toUpperCase();
 const numeroAlAzar = () => randomInt(1000, 2_000_000_000);
 
 /**
@@ -40,36 +40,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   { tabla: 'movimientos_derecho', conSede: true, pruebaPropia: 'aislamiento-derechos.test.ts' },
   // La escribe un disparador y nadie más (ADR-0016): aislamiento-auditoria.test.ts.
   { tabla: 'auditoria', conSede: true, pruebaPropia: 'aislamiento-auditoria.test.ts' },
-  // Inventario de la sede (#65).
-  {
-    tabla: 'pisos',
-    conSede: true,
-    columnas: () => Promise.resolve({ id: randomUUID(), nombre: `Piso ${corto()}` }),
-    columnaEditable: 'nombre',
-  },
-  {
-    tabla: 'tipos_habitacion',
-    conSede: true,
-    columnas: () =>
-      Promise.resolve({
-        id: randomUUID(),
-        nombre: `Tipo ${corto()}`,
-        capacidad: 2,
-        camas: '{"doble":1}',
-        amenidades: '{}',
-      }),
-    columnaEditable: 'nombre',
-  },
-  {
-    tabla: 'habitaciones',
-    conSede: true,
-    columnas: async (empresaId, sedeId) => ({
-      id: randomUUID(),
-      numero: corto(),
-      tipo_id: await sembrarTipo(empresaId, sedeId),
-    }),
-    columnaEditable: 'numero',
-  },
+  ...TABLAS_HABITACIONES,
   ...TABLAS_TARIFAS,
   // Noches ocupadas (#73): solo cambia `liberada_por`, al cancelar (#95).
   {

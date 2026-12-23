@@ -87,7 +87,7 @@ export class SesionesPg implements RepositorioSesiones {
     );
   }
 
-  enCurso(reclamos: ReclamosAcceso): Promise<SesionEnCurso | null> {
+  enCurso(reclamos: ReclamosAcceso, cuentaUso = true): Promise<SesionEnCurso | null> {
     return this.app.ejecutar(
       { cuentaId: reclamos.cuentaId, empresaId: reclamos.empresaId },
       async (tx) => {
@@ -95,7 +95,7 @@ export class SesionesPg implements RepositorioSesiones {
           dispositivo: string | null;
           sede_dispositivo: string | null;
         }>(
-          sql`SELECT dispositivo, sede_dispositivo FROM plataforma.sesion_en_curso(${reclamos.sesionId}::uuid)`,
+          sql`SELECT dispositivo, sede_dispositivo FROM plataforma.sesion_en_curso(${reclamos.sesionId}::uuid, ${cuentaUso}::boolean)`,
         );
         const [fila] = rows;
         if (!fila) return null;
