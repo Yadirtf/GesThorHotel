@@ -29,6 +29,8 @@ export interface PropiedadesFicha {
   readonly detalles?: readonly ReactNode[];
   /** Acción de la fila, a la derecha en escritorio y abajo en el celular. */
   readonly accion?: ReactNode;
+  /** La acción siempre abajo: para fichas en columnas, donde al lado no le deja sitio al texto. */
+  readonly accionDebajo?: boolean;
   /** Atenúa la ficha (p. ej. alguien dado de baja) sin ocultar su texto. */
   readonly atenuada?: boolean;
 }
@@ -38,12 +40,14 @@ export function Ficha({
   insignias,
   detalles = [],
   accion,
+  accionDebajo = false,
   atenuada = false,
 }: PropiedadesFicha) {
   return (
     <li
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-tarjeta border border-borde bg-superficie p-(--relleno-tarjeta) shadow-reposo sm:flex-row sm:items-center sm:justify-between',
+        'flex min-w-0 flex-col gap-3 rounded-tarjeta border border-borde bg-superficie p-(--relleno-tarjeta) shadow-reposo',
+        !accionDebajo && 'sm:flex-row sm:items-center sm:justify-between',
         atenuada && 'bg-superficie-alterna',
       )}
     >

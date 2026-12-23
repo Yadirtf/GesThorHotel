@@ -1,0 +1,86 @@
+import { diasEntre, type Fecha } from '@gesthor/dominio';
+
+import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
+import type { NombreIcono } from '@/compartido/ui/iconos';
+import type { TonoInsignia } from '@/compartido/ui/insignia-estado';
+import { quienEs, type TipoCalendario } from '@/funcionalidades/calendario';
+
+import type { Estadia, Lista, Llegada, Movimiento, Preparacion } from '../dominio/turno';
+
+export const ASPECTO: Readonly<
+  Record<
+    Preparacion,
+    { readonly texto: string; readonly tono: TonoInsignia; readonly icono: NombreIcono }
+  >
+> = {
+  lista: { texto: 'Habitación lista', tono: 'exito', icono: 'check' },
+  'por-confirmar': { texto: 'Confirma la salida', tono: 'advertencia', icono: 'reloj' },
+  'por-limpiar': { texto: 'Por limpiar', tono: 'advertencia', icono: 'escoba' },
+  'fuera-de-servicio': { texto: 'Fuera de servicio', tono: 'peligro', icono: 'prohibido' },
+  retirada: { texto: 'Ya no se vende', tono: 'peligro', icono: 'prohibido' },
+};
+
+export const TITULOS: Readonly<Record<Lista, string>> = {
+  llegan: 'Llegan',
+  salen: 'Salen',
+  ayer: 'Llegaban ayer',
+};
+export const SIN_NADIE: Readonly<Record<Lista, string>> = {
+  llegan: 'Hoy no llega nadie.',
+  salen: 'Hoy no sale nadie.',
+  ayer: 'Ayer no llegaba nadie.',
+};
+
+/** «201 · Luz Marina Pérez». */
+export const tituloDe = ({ habitacion, estadia }: Movimiento): string =>
+  `${habitacion.numero} · ${quienEs(estadia)}`;
+
+/** «Doble · Reserva 1042 · 2 personas», y si se le vendió otro tipo, cuál. */
+export function datosDe(
+  { habitacion, estadia }: Movimiento,
+  tipos: readonly TipoCalendario[],
+): readonly string[] {
+  const nombre = (id: string) => tipos.find((t) => t.tipoId === id)?.nombre ?? 'Otro tipo';
+  return [
+    [
+      nombre(habitacion.tipoId),
+      // Sin datos del huésped, su número ya es el título.
+      ...(estadia.huesped === null ? [] : [`Reserva ${estadia.numero}`]),
+      textoPersonas(estadia.personas),
+    ].join(' · '),
+    ...(estadia.tipoVendidoId
+      ? [`Reservó ${nombre(estadia.tipoVendidoId)} y le asignaron ${nombre(habitacion.tipoId)}.`]
+      : []),
+  ];
+}
+
+export const textoHasta = (
+  { entrada, salida }: Pick<Estadia, 'entrada' | 'salida'>,
+  hoy: Fecha,
+): string => `${textoNoches(diasEntre(entrada, salida))}, hasta el ${textoDiaSemana(salida, hoy)}`;
+
+/** Lo que falta para recibir a los de hoy: «2 por limpiar · 1 fuera de servicio». */
+export function resumenDe(llegan: readonly Llegada[]): string {
+  const cuantas = (cual: Preparacion) => llegan.filter((l) => l.preparacion === cual).length;
+  const faltan = (
+    [
+      [cuantas('por-limpiar'), 'por limpiar'],
+      [cuantas('por-confirmar'), 'con salida por confirmar'],
+      [cuantas('fuera-de-servicio'), 'fuera de servicio'],
+      [cuantas('retirada'), 'en habitación que ya no se vende'],
+    ] as const
+  ).filter(([n]) => n > 0);
+  if (faltan.length > 0) return faltan.map(([n, que]) => `${n} ${que}`).join(' · ');
+  return llegan.length === 1 ? 'La habitación está lista.' : 'Todas las habitaciones están listas.';
+}
+
+/** Si otro huésped sale hoy de ahí, qué revisar antes de limpiarla o entregarla. */
+export function avisoDeSalida({ preparacion, saleOtro }: Llegada): readonly string[] {
+  if (!saleOtro) return [];
+  return preparacion === 'por-confirmar'
+    ? [
+        'Está marcada como limpia, pero hoy sale otro huésped. Si ya salió y la limpiaron después, puedes entregarla.',
+      ]
+    : ['Hoy sale otro huésped: confirma que ya salió.'];
+}

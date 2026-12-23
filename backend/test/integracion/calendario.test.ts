@@ -97,6 +97,19 @@ describe('calendario en la base', () => {
     }
   });
 
+  it('un solo día trae a quien sale, a quien llega y a quien sigue (#88)', async () => {
+    const { tipoId, ids } = await tipoCon(3);
+    const [cambia, sigue, libre] = ids as [string, string, string];
+    const sale = await vender(tipoId, cambia, 10, 12);
+    const llega = await vender(tipoId, cambia, 12, 14);
+    const queda = await vender(tipoId, sigue, 11, 14);
+    const manana = await vender(tipoId, libre, 13, 14);
+    expect(await reservasDe(hotel.centro, cambia, 12, 1)).toEqual([sale.numero, llega.numero]);
+    expect(await reservasDe(hotel.centro, sigue, 12, 1)).toEqual([queda.numero]);
+    expect(await reservasDe(hotel.centro, libre, 12, 1)).toEqual([]);
+    expect(await reservasDe(hotel.centro, libre, 13, 1)).toEqual([manana.numero]);
+  });
+
   it('una venta entre las dos lecturas no se ve a medias', async () => {
     const { tipoId, ids } = await tipoCon(1);
     const conVenta = new CalendarioPg(ejecutor, {

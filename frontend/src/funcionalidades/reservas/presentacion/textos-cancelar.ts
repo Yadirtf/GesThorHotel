@@ -3,7 +3,8 @@ import type { Fecha } from '@gesthor/dominio';
 import { conArticulo, textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
-import type { Accion, Cancelacion, CostoDeCancelar, ErrorCancelar } from '../dominio/cancelacion';
+import type { Cancelacion, CostoDeCancelar, ErrorCancelar } from '../dominio/cancelacion';
+import type { Pregunta } from '../dominio/envio-cancelar';
 import type { Reserva } from '../dominio/reserva';
 import { textoEstadia } from '../dominio/textos-reserva';
 import type { TextoAviso } from './textos-precio';
@@ -15,7 +16,10 @@ interface TextosAccion {
   readonly enviando: string;
 }
 
-export function textosDe(accion: Accion, { numero, huesped }: Reserva): TextosAccion {
+export function textosDe(
+  { accion, reserva: { numero, huesped, salida }, habitacion }: Pregunta,
+  hoy: Fecha,
+): TextosAccion {
   if (accion === 'cancelar') {
     return {
       titulo: `¿Cancelar la reserva ${numero}?`,
@@ -26,15 +30,20 @@ export function textosDe(accion: Accion, { numero, huesped }: Reserva): TextosAc
   }
   return {
     titulo: huesped ? `¿${huesped} no llegó?` : `¿No llegó el huésped de la reserva ${numero}?`,
-    pie: 'Si todavía puede llegar, espera: la habitación queda libre para vender y no se puede deshacer.',
+    pie: [
+      `Confirma que no está ${habitacion ? `en la ${habitacion}` : 'alojado'}.`,
+      // El día que termina ya no hay a quién esperar.
+      ...(salida > hoy ? ['Si todavía puede llegar, espera.'] : []),
+      'La habitación queda libre para vender y no se puede deshacer.',
+    ].join(' '),
     boton: 'Marcar que no llegó',
     enviando: 'Marcando…',
   };
 }
 
 /** De cuál se trata, para no cancelar otra. */
-export const descripcionDe = (reserva: Reserva, hoy: Fecha): string =>
-  `${reserva.huesped ?? 'Sin datos del huésped'} · ${reserva.tipo} · ${textoEstadia(reserva, hoy)}${reserva.plan ? ` · Plan: ${reserva.plan.nombre}` : ''}.`;
+export const descripcionDe = ({ reserva, habitacion }: Pregunta, hoy: Fecha): string =>
+  `${habitacion ? `Habitación ${habitacion} · ` : ''}Reserva ${reserva.numero} · ${reserva.huesped ?? 'Sin datos del huésped'} · ${reserva.tipo} · ${textoEstadia(reserva, hoy)}${reserva.plan ? ` · Plan: ${reserva.plan.nombre}` : ''}.`;
 
 const VEINTE = '20\u00a0%';
 

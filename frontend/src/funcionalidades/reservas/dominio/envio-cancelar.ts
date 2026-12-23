@@ -5,6 +5,8 @@ import type { Reserva } from './reserva';
 export interface Pregunta {
   readonly reserva: Reserva;
   readonly accion: Accion;
+  /** Dónde está, si se ve desde donde se pregunta: la reserva solo dice el tipo. */
+  readonly habitacion?: string;
 }
 
 /** Un cambio que se mandó y del que no hay un sí. Cerrar la pregunta no lo detiene ni lo olvida. */

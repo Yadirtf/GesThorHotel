@@ -22,6 +22,7 @@ describe('destino al volver de elegir sede', () => {
       '/reservas/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10/cuenta',
       '/pagar/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10',
       '/pagar/3f2b6c1e-6d1a-4c39-9f53-0b8f3c2a1d10?id=01-1531231271-19365',
+      '/llegadas',
       '/calendario',
       '/politicas',
       '/actividad',

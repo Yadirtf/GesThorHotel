@@ -84,6 +84,9 @@ describe('calendario por HTTP', () => {
       return sesion && { ...sesion, metodo: 'pin', dispositivo: 'Caja', sedeDispositivo: SEDE_1 };
     });
     await pedir(`?desde=${sumarDias(hoy, -1)}`).expect(200);
+    // Las llegadas del día (#88): sin fecha, la pone el servidor.
+    const delDia = await pedir('?noches=1').expect(200);
+    expect(delDia.body).toMatchObject({ hoy, desde: hoy, hasta: sumarDias(hoy, 1) });
     const r = await pedir(`?desde=${sumarDias(hoy, 1)}`).expect(403);
     expect(r.body).toMatchObject({ codigo: 'cuenta.requiere_contrasena' });
     conPin.mockRestore();
