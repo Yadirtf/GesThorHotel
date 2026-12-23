@@ -10,6 +10,8 @@ export interface PropiedadesDialogo {
   readonly titulo: string;
   readonly descripcion?: string;
   readonly children?: ReactNode;
+  /** Mientras algo está en curso: cerrarlo haría creer que se canceló. */
+  readonly bloqueado?: boolean;
   /** Botones de acción al pie (por ejemplo Cancelar y Confirmar). */
   readonly acciones?: ReactNode;
 }
@@ -26,6 +28,7 @@ export function Dialogo({
   descripcion,
   children,
   acciones,
+  bloqueado = false,
 }: PropiedadesDialogo) {
   const { referencia, alCerrarNativo } = useDialogoModal(abierto, alCerrar);
   const idTitulo = useId();
@@ -36,6 +39,9 @@ export function Dialogo({
       ref={referencia}
       aria-labelledby={idTitulo}
       aria-describedby={descripcion ? idDescripcion : undefined}
+      onCancel={(evento) => {
+        if (bloqueado) evento.preventDefault();
+      }}
       onClose={alCerrarNativo}
       className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-panel border border-borde bg-superficie p-6 text-texto shadow-flotante"
     >
@@ -47,6 +53,7 @@ export function Dialogo({
           <Boton
             variante="fantasma"
             aria-label="Cerrar"
+            disabled={bloqueado}
             onClick={() => referencia.current?.close()}
           >
             <span aria-hidden="true">✕</span>

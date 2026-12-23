@@ -29,8 +29,11 @@ export function Plan() {
         ))}
       </div>
       <p className="max-w-2xl rounded-tarjeta bg-info-fondo p-4 text-texto">
-        <strong className="font-semibold text-info-texto">Todavía no hay precio definitivo.</strong>{' '}
-        Por ahora no se cobra nada.
+        Los precios que publiquemos están en{' '}
+        <a href="/arma-tu-plan" className="font-semibold text-info-texto underline">
+          Arma tu plan
+        </a>
+        . Por ahora no se cobra nada.
       </p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <EnlaceRegistro />

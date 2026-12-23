@@ -55,6 +55,10 @@ mal a todos, y el precio que se ve debe ser el que se cobra.
 - Agregar un módulo al catálogo no lo pone a la venta: hay que incluirlo en un plan o darle precio.
 - **El catálogo manda sobre lo publicado.** `leerOferta` usa siempre el catálogo vigente. Quitar un módulo, o darle una
   dependencia nueva, deja sin leer una oferta que lo traiga: ese PR debe decirlo y hay que publicar otra enseguida.
+- La consola abre un borrador así quitándole lo que ya no existe y agregando lo que cada módulo ahora necesita, y avisa
+  que lo publicado no se puede leer. Al guardarlo queda listo para publicar.
+- **Dos pestañas a la vez.** Si el borrador cambió, no se guarda nada. Quien lo decide pone sobre lo último solo los datos
+  que tocó; un plan que la otra pestaña quitó no vuelve por guardar encima.
 - **Pendiente para #75:** lo contratado guarda también la versión del catálogo (tasa de IVA y dependencias), y publicar
   debe pedir otra vez el código de verificación, porque desde ahí un precio ya cobra.
 - **Pendiente si hay más de un operador:** hoy queda quién publicó, no quién escribió cada precio del borrador.

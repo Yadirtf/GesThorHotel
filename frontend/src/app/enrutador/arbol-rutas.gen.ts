@@ -36,6 +36,11 @@ import { Route as SedesSedeIdRouteImport } from './../rutas/sedes.$sedeId';
 import { Route as SedesNuevaRouteImport } from './../rutas/sedes.nueva';
 import { Route as TarifasIndexRouteImport } from './../rutas/tarifas.index';
 import { Route as TarifasPreciosRouteImport } from './../rutas/tarifas.precios';
+import { Route as ConsolaPlanesIndexRouteImport } from './../rutas/consola.planes.index';
+import { Route as ConsolaPlanesPlanIdRouteImport } from './../rutas/consola.planes.$planId';
+import { Route as ConsolaPlanesAparteRouteImport } from './../rutas/consola.planes.aparte';
+import { Route as ConsolaPlanesNuevoRouteImport } from './../rutas/consola.planes.nuevo';
+import { Route as ConsolaPlanesRevisarRouteImport } from './../rutas/consola.planes.revisar';
 import { Route as HabitacionesTiposTipoIdRouteImport } from './../rutas/habitaciones.tipos.$tipoId';
 import { Route as HabitacionesTiposNuevoRouteImport } from './../rutas/habitaciones.tipos.nuevo';
 import { Route as HuespedesHuespedIdIndexRouteImport } from './../rutas/huespedes.$huespedId.index';
@@ -180,6 +185,31 @@ const TarifasPreciosRoute = TarifasPreciosRouteImport.update({
   path: '/tarifas/precios',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ConsolaPlanesIndexRoute = ConsolaPlanesIndexRouteImport.update({
+  id: '/consola/planes/',
+  path: '/consola/planes/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ConsolaPlanesPlanIdRoute = ConsolaPlanesPlanIdRouteImport.update({
+  id: '/consola/planes/$planId',
+  path: '/consola/planes/$planId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ConsolaPlanesAparteRoute = ConsolaPlanesAparteRouteImport.update({
+  id: '/consola/planes/aparte',
+  path: '/consola/planes/aparte',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ConsolaPlanesNuevoRoute = ConsolaPlanesNuevoRouteImport.update({
+  id: '/consola/planes/nuevo',
+  path: '/consola/planes/nuevo',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ConsolaPlanesRevisarRoute = ConsolaPlanesRevisarRouteImport.update({
+  id: '/consola/planes/revisar',
+  path: '/consola/planes/revisar',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const HabitacionesTiposTipoIdRoute = HabitacionesTiposTipoIdRouteImport.update({
   id: '/habitaciones/tipos/$tipoId',
   path: '/habitaciones/tipos/$tipoId',
@@ -251,6 +281,10 @@ export interface FileRoutesByFullPath {
   '/reservas/': typeof ReservasIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
   '/tarifas/': typeof TarifasIndexRoute;
+  '/consola/planes/$planId': typeof ConsolaPlanesPlanIdRoute;
+  '/consola/planes/aparte': typeof ConsolaPlanesAparteRoute;
+  '/consola/planes/nuevo': typeof ConsolaPlanesNuevoRoute;
+  '/consola/planes/revisar': typeof ConsolaPlanesRevisarRoute;
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
@@ -258,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
+  '/consola/planes/': typeof ConsolaPlanesIndexRoute;
   '/huespedes/$huespedId/': typeof HuespedesHuespedIdIndexRoute;
 }
 export interface FileRoutesByTo {
@@ -288,6 +323,10 @@ export interface FileRoutesByTo {
   '/reservas': typeof ReservasIndexRoute;
   '/sedes': typeof SedesIndexRoute;
   '/tarifas': typeof TarifasIndexRoute;
+  '/consola/planes/$planId': typeof ConsolaPlanesPlanIdRoute;
+  '/consola/planes/aparte': typeof ConsolaPlanesAparteRoute;
+  '/consola/planes/nuevo': typeof ConsolaPlanesNuevoRoute;
+  '/consola/planes/revisar': typeof ConsolaPlanesRevisarRoute;
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
@@ -295,6 +334,7 @@ export interface FileRoutesByTo {
   '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
+  '/consola/planes': typeof ConsolaPlanesIndexRoute;
   '/huespedes/$huespedId': typeof HuespedesHuespedIdIndexRoute;
 }
 export interface FileRoutesById {
@@ -326,6 +366,10 @@ export interface FileRoutesById {
   '/reservas/': typeof ReservasIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
   '/tarifas/': typeof TarifasIndexRoute;
+  '/consola/planes/$planId': typeof ConsolaPlanesPlanIdRoute;
+  '/consola/planes/aparte': typeof ConsolaPlanesAparteRoute;
+  '/consola/planes/nuevo': typeof ConsolaPlanesNuevoRoute;
+  '/consola/planes/revisar': typeof ConsolaPlanesRevisarRoute;
   '/habitaciones/tipos/$tipoId': typeof HabitacionesTiposTipoIdRoute;
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
@@ -333,6 +377,7 @@ export interface FileRoutesById {
   '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
+  '/consola/planes/': typeof ConsolaPlanesIndexRoute;
   '/huespedes/$huespedId/': typeof HuespedesHuespedIdIndexRoute;
 }
 export interface FileRouteTypes {
@@ -365,6 +410,10 @@ export interface FileRouteTypes {
     | '/reservas/'
     | '/sedes/'
     | '/tarifas/'
+    | '/consola/planes/$planId'
+    | '/consola/planes/aparte'
+    | '/consola/planes/nuevo'
+    | '/consola/planes/revisar'
     | '/habitaciones/tipos/$tipoId'
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
@@ -372,6 +421,7 @@ export interface FileRouteTypes {
     | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
+    | '/consola/planes/'
     | '/huespedes/$huespedId/';
   fileRoutesByTo: FileRoutesByTo;
   to:
@@ -402,6 +452,10 @@ export interface FileRouteTypes {
     | '/reservas'
     | '/sedes'
     | '/tarifas'
+    | '/consola/planes/$planId'
+    | '/consola/planes/aparte'
+    | '/consola/planes/nuevo'
+    | '/consola/planes/revisar'
     | '/habitaciones/tipos/$tipoId'
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
@@ -409,6 +463,7 @@ export interface FileRouteTypes {
     | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
+    | '/consola/planes'
     | '/huespedes/$huespedId';
   id:
     | '__root__'
@@ -439,6 +494,10 @@ export interface FileRouteTypes {
     | '/reservas/'
     | '/sedes/'
     | '/tarifas/'
+    | '/consola/planes/$planId'
+    | '/consola/planes/aparte'
+    | '/consola/planes/nuevo'
+    | '/consola/planes/revisar'
     | '/habitaciones/tipos/$tipoId'
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
@@ -446,6 +505,7 @@ export interface FileRouteTypes {
     | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
+    | '/consola/planes/'
     | '/huespedes/$huespedId/';
   fileRoutesById: FileRoutesById;
 }
@@ -477,6 +537,10 @@ export interface RootRouteChildren {
   ReservasIndexRoute: typeof ReservasIndexRoute;
   SedesIndexRoute: typeof SedesIndexRoute;
   TarifasIndexRoute: typeof TarifasIndexRoute;
+  ConsolaPlanesPlanIdRoute: typeof ConsolaPlanesPlanIdRoute;
+  ConsolaPlanesAparteRoute: typeof ConsolaPlanesAparteRoute;
+  ConsolaPlanesNuevoRoute: typeof ConsolaPlanesNuevoRoute;
+  ConsolaPlanesRevisarRoute: typeof ConsolaPlanesRevisarRoute;
   HabitacionesTiposTipoIdRoute: typeof HabitacionesTiposTipoIdRoute;
   HabitacionesTiposNuevoRoute: typeof HabitacionesTiposNuevoRoute;
   HuespedesHuespedIdCorregirRoute: typeof HuespedesHuespedIdCorregirRoute;
@@ -484,6 +548,7 @@ export interface RootRouteChildren {
   TarifasPlanesNuevoRoute: typeof TarifasPlanesNuevoRoute;
   TarifasTemporadasTemporadaIdRoute: typeof TarifasTemporadasTemporadaIdRoute;
   TarifasTemporadasNuevaRoute: typeof TarifasTemporadasNuevaRoute;
+  ConsolaPlanesIndexRoute: typeof ConsolaPlanesIndexRoute;
   HuespedesHuespedIdIndexRoute: typeof HuespedesHuespedIdIndexRoute;
 }
 
@@ -678,6 +743,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TarifasPreciosRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/consola/planes/': {
+      id: '/consola/planes/';
+      path: '/consola/planes';
+      fullPath: '/consola/planes/';
+      preLoaderRoute: typeof ConsolaPlanesIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/consola/planes/$planId': {
+      id: '/consola/planes/$planId';
+      path: '/consola/planes/$planId';
+      fullPath: '/consola/planes/$planId';
+      preLoaderRoute: typeof ConsolaPlanesPlanIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/consola/planes/aparte': {
+      id: '/consola/planes/aparte';
+      path: '/consola/planes/aparte';
+      fullPath: '/consola/planes/aparte';
+      preLoaderRoute: typeof ConsolaPlanesAparteRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/consola/planes/nuevo': {
+      id: '/consola/planes/nuevo';
+      path: '/consola/planes/nuevo';
+      fullPath: '/consola/planes/nuevo';
+      preLoaderRoute: typeof ConsolaPlanesNuevoRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/consola/planes/revisar': {
+      id: '/consola/planes/revisar';
+      path: '/consola/planes/revisar';
+      fullPath: '/consola/planes/revisar';
+      preLoaderRoute: typeof ConsolaPlanesRevisarRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/habitaciones/tipos/$tipoId': {
       id: '/habitaciones/tipos/$tipoId';
       path: '/habitaciones/tipos/$tipoId';
@@ -765,6 +865,10 @@ const rootRouteChildren: RootRouteChildren = {
   ReservasIndexRoute: ReservasIndexRoute,
   SedesIndexRoute: SedesIndexRoute,
   TarifasIndexRoute: TarifasIndexRoute,
+  ConsolaPlanesPlanIdRoute: ConsolaPlanesPlanIdRoute,
+  ConsolaPlanesAparteRoute: ConsolaPlanesAparteRoute,
+  ConsolaPlanesNuevoRoute: ConsolaPlanesNuevoRoute,
+  ConsolaPlanesRevisarRoute: ConsolaPlanesRevisarRoute,
   HabitacionesTiposTipoIdRoute: HabitacionesTiposTipoIdRoute,
   HabitacionesTiposNuevoRoute: HabitacionesTiposNuevoRoute,
   HuespedesHuespedIdCorregirRoute: HuespedesHuespedIdCorregirRoute,
@@ -772,6 +876,7 @@ const rootRouteChildren: RootRouteChildren = {
   TarifasPlanesNuevoRoute: TarifasPlanesNuevoRoute,
   TarifasTemporadasTemporadaIdRoute: TarifasTemporadasTemporadaIdRoute,
   TarifasTemporadasNuevaRoute: TarifasTemporadasNuevaRoute,
+  ConsolaPlanesIndexRoute: ConsolaPlanesIndexRoute,
   HuespedesHuespedIdIndexRoute: HuespedesHuespedIdIndexRoute,
 };
 export const routeTree = rootRouteImport

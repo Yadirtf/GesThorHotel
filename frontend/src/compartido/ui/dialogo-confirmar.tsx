@@ -13,6 +13,7 @@ export interface Confirmacion {
 
 export interface PropiedadesDialogoConfirmar {
   readonly confirmacion: Confirmacion | null;
+  /** Ya se confirmó y está en camino: no se puede cancelar. */
   readonly cargando: boolean;
   readonly alConfirmar: () => void;
   readonly alCancelar: () => void;
@@ -34,9 +35,10 @@ export function DialogoConfirmar({
       alCerrar={alCancelar}
       titulo={confirmacion?.titulo ?? ''}
       descripcion={confirmacion?.descripcion ?? ''}
+      bloqueado={cargando}
       acciones={
         <>
-          <Boton variante="secundario" onClick={alCancelar}>
+          <Boton variante="secundario" disabled={cargando} onClick={alCancelar}>
             Cancelar
           </Boton>
           <Boton
