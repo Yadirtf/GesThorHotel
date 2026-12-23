@@ -7,7 +7,7 @@ import { ConteoPasosPg } from '../../../src/modulos/conversion/infraestructura/c
 const con = (execute: () => Promise<unknown>) =>
   new ConteoPasosPg({
     ejecutar: (_, trabajo) => trabajo({ execute } as unknown as Transaccion),
-  } as EjecutorIdentidad);
+  });
 const falla = (code: string, mensaje = '') => {
   const causa = Object.assign(new Error(mensaje), { code });
   return () => Promise.reject(new Error('consulta', { cause: causa }));
