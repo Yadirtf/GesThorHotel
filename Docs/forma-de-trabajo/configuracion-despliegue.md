@@ -166,7 +166,7 @@ Debe responder `INSERT 0 1`. Con `INSERT 0 0`, el correo no es el de la cuenta. 
 entrar con contraseña y código. Para quitarlo: `DELETE FROM plataforma.operadores WHERE cuenta_id = …`. Restablecer el
 segundo factor de la cuenta también le quita la consola: hay que nombrarla otra vez.
 
-## 5d-quinquies. Pago del plan con Wompi (#75)
+## 5d-quinquies. Pago del plan con Wompi (#75, #76)
 
 Abre el pago del plan en modo de prueba (ADR-0021). No mueve dinero real: la API rechaza las llaves reales.
 
@@ -178,13 +178,20 @@ Abre el pago del plan en modo de prueba (ADR-0021). No mueve dinero real: la API
    | `WOMPI_LLAVE_PUBLICA` | `pub_test_` |
    | `WOMPI_LLAVE_PRIVADA` | `prv_test_` |
    | `WOMPI_SECRETO_INTEGRIDAD` | `test_integrity_` |
-   | `WOMPI_SECRETO_EVENTOS` | `test_events_` (la usa #76) |
+   | `WOMPI_SECRETO_EVENTOS` | `test_events_` |
 
-3. Entra a la app con la cuenta de operador, arma un plan y toca **Probar el pago**. En Wompi, la tarjeta
+3. Corre el flujo **Despliegue** (o fusiona cualquier PR): copia `WOMPI_SECRETO_EVENTOS` al Worker `gesthor-wompi-eventos`.
+4. En Wompi, en la misma sección y todavía en modo de pruebas, pon como **URL de eventos**
+   `https://gesthor-wompi-eventos.creathor.workers.dev/eventos`. Así un pago se confirma aunque la persona cierre la página.
+5. Entra a la app con la cuenta de operador, arma un plan y toca **Probar el pago**. En Wompi, la tarjeta
    `4242 4242 4242 4242` aprueba y `4111 1111 1111 1111` rechaza, con cualquier fecha futura y cualquier código.
 
+Lo que pasa con cada evento se ve en Cloudflare › Workers › `gesthor-wompi-eventos` › Observability. Un
+`Evento de Wompi sin entregar` con nivel `error` es un pago que hay que revisar a mano: conviene una alerta sobre ese nivel.
+
 Si falta una llave o no es de prueba, el pago queda cerrado y Sentry avisa cuál es, sin mostrar su valor. Para cerrarlo,
-borra las tres primeras. Si una se filtra, cámbiala en Wompi y luego en Render.
+borra las tres primeras. Si una se filtra, cámbiala en Wompi y luego en Render; la de eventos necesita además otro
+despliegue. Borrarla en Render no la quita del Worker: bórrala también en Cloudflare › `gesthor-wompi-eventos` › Settings.
 
 ## 5e. Turnstile y apertura del registro (#153)
 

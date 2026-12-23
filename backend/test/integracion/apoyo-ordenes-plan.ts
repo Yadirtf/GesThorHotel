@@ -5,8 +5,11 @@ import { contextoDe } from '../../src/compartido/aplicacion/acceso/contexto-de-p
 import type { ContextoEmpresa } from '../../src/compartido/dominio/contexto-empresa';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
 import { AbrirPago } from '../../src/modulos/cobros/aplicacion/abrir-pago';
+import { AplicarTransaccion } from '../../src/modulos/cobros/aplicacion/aplicar-transaccion';
+import { AtenderAviso } from '../../src/modulos/cobros/aplicacion/atender-aviso';
 import { ConfirmarPago } from '../../src/modulos/cobros/aplicacion/confirmar-pago';
 import { CrearOrden } from '../../src/modulos/cobros/aplicacion/crear-orden';
+import { PagosPorReferenciaPg } from '../../src/modulos/cobros/infraestructura/pagos-por-referencia-pg';
 import { RepositorioOrdenesPg } from '../../src/modulos/cobros/infraestructura/repositorio-ordenes-pg';
 import { VentaDeOferta } from '../../src/modulos/cobros/infraestructura/venta-de-oferta';
 import { ConsultarOferta } from '../../src/modulos/oferta';
@@ -35,17 +38,16 @@ export const abrir = new AbrirPago(
   () => `gta-${randomBytes(16).toString('hex')}`,
 );
 export const alertas: string[] = [];
-export const confirmar = new ConfirmarPago(
-  ordenes,
-  pasarela,
-  {
-    reportarError: (e) => {
-      throw e;
-    },
-    reportarAlerta: (mensaje) => void alertas.push(mensaje),
+const reportador = {
+  reportarError: (e: unknown) => {
+    throw e;
   },
-  reloj,
-);
+  reportarAlerta: (mensaje: string) => void alertas.push(mensaje),
+};
+const aplicar = new AplicarTransaccion(ordenes, reportador, reloj);
+export const confirmar = new ConfirmarPago(ordenes, pasarela, aplicar, reportador);
+export const pagos = new PagosPorReferenciaPg(s.ejecutores.app);
+export const atender = new AtenderAviso(pagos, pasarela, aplicar, reportador);
 
 /** Dos hoteles y una oferta publicada, uno por archivo de pruebas. */
 export async function prepararCobros() {

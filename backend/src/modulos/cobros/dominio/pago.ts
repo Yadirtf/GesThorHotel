@@ -2,6 +2,8 @@ import type { Dinero } from '@gesthor/dominio';
 
 /** En orden: un pago solo avanza. De rechazado a aprobado sí: si la pasarela dice que cobró, cobró. */
 const RANGO = ['creado', 'pendiente', 'rechazado', 'aprobado', 'anulado'] as const;
+/** Con el que empiezan las referencias que nacen aquí. */
+export const PREFIJO_REFERENCIA = 'gta-';
 export type EstadoPago = (typeof RANGO)[number];
 export type ModoPago = 'prueba' | 'real';
 export type EstadoOrden = 'pendiente' | 'pagada' | 'anulada';

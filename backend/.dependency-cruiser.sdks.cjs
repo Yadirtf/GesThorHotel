@@ -44,12 +44,13 @@ module.exports = [
   {
     name: 'ejecutor-identidad-solo-en-identidad',
     comment:
-      'El ejecutor de identidad fija la cuenta sin sede: solo lo usan base-datos/, el módulo de identidad (ADR-0012), la lectura de accesos de la guarda de autorización, la búsqueda de un hotel por su NIT desde la consola (ADR-0011), la oferta de planes, que no es de ningún hotel (ADR-0020), y el retiro de invitaciones vencidas, que recorre todas las empresas (ADR-0013).',
+      'El ejecutor de identidad fija la cuenta sin sede: solo lo usan base-datos/, el módulo de identidad (ADR-0012), la lectura de accesos de la guarda de autorización, la búsqueda de un hotel por su NIT desde la consola (ADR-0011), la oferta de planes, que no es de ningún hotel (ADR-0020), la empresa de un pago que confirma Wompi (ADR-0021), y el retiro de invitaciones vencidas, que recorre todas las empresas (ADR-0013).',
     severity: 'error',
     from: {
       pathNot: [
         '^src/compartido/infraestructura/base-datos/',
         '^src/modulos/identidad/',
+        '^src/modulos/cobros/(infraestructura/pagos-por-referencia-pg|cobros\\.module)\\.ts$',
         '^src/modulos/oferta/(infraestructura/ofertas-pg|oferta\\.module)\\.ts$',
         '^src/modulos/empresas/(infraestructura/(accesos-pg|buscador-hoteles-pg|purga-invitaciones-pg)|empresas\\.module)\\.ts$',
       ],

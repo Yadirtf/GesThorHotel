@@ -1,0 +1,16 @@
+// Eventos de Wompi (#76, ADR-0021).
+// URL que se registra en Wompi: https://gesthor-wompi-eventos.creathor.workers.dev/eventos
+// Secretos (los pone el flujo Despliegue desde Render): SECRETO_NUCLEO y WOMPI_SECRETO_EVENTOS.
+{
+  "name": "gesthor-wompi-eventos",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "NUCLEO_URL": "https://gesthor-api.onrender.com" },
+  // Uno por evento: guarda lo que llegó y vuelve a intentar solo. Con SQLite entra en el plan gratuito.
+  "durable_objects": { "bindings": [{ "name": "BUZONES", "class_name": "BuzonEvento" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BuzonEvento"] }],
+  "observability": { "enabled": true },
+  "send_metrics": false,
+}

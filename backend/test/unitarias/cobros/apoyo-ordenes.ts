@@ -1,7 +1,10 @@
 import { Dinero } from '@gesthor/dominio';
 import { AbrirPago } from '../../../src/modulos/cobros/aplicacion/abrir-pago';
+import { AplicarTransaccion } from '../../../src/modulos/cobros/aplicacion/aplicar-transaccion';
+import { AtenderAviso } from '../../../src/modulos/cobros/aplicacion/atender-aviso';
 import { ConfirmarPago } from '../../../src/modulos/cobros/aplicacion/confirmar-pago';
 import { CrearOrden } from '../../../src/modulos/cobros/aplicacion/crear-orden';
+import type { PagosPorReferencia } from '../../../src/modulos/cobros/aplicacion/puertos/pagos-por-referencia';
 import type { Transaccion } from '../../../src/modulos/cobros/dominio/pago';
 import { contexto, IDS } from '../../integracion/rls/conexion-como-app';
 import { ESENCIAL } from '../oferta-en-memoria';
@@ -32,6 +35,25 @@ export function armar() {
   const { repositorio } = memoria;
   const crear = new CrearOrden(repositorio, venta, falsa.pasarela);
   const abrir = new AbrirPago(repositorio, venta, falsa.pasarela, relojFijo, () => `gta-${++n}`);
+  const reportador = {
+    reportarError: (e: unknown) => void errores.push(e),
+    reportarAlerta: (mensaje: string) => void alertas.push(mensaje),
+  };
+  const aplicar = new AplicarTransaccion(repositorio, reportador, relojFijo);
+  /** Solo se conoce la referencia de la orden de la empresa A. */
+  const pagos: PagosPorReferencia = {
+    ubicar: (referencia) =>
+      Promise.resolve(
+        referencia === 'gta-1'
+          ? {
+              empresaId: enA.empresaId,
+              ordenId,
+              sedeId: enA.sedeActivaId,
+              usuarioId: enA.usuarioId,
+            }
+          : null,
+      ),
+  };
   return {
     ...memoria,
     ...falsa,
@@ -55,15 +77,9 @@ export function armar() {
     crear,
     cerrado: new CrearOrden(repositorio, venta, null),
     abrir,
-    confirmar: new ConfirmarPago(
-      repositorio,
-      falsa.pasarela,
-      {
-        reportarError: (e) => void errores.push(e),
-        reportarAlerta: (mensaje) => void alertas.push(mensaje),
-      },
-      relojFijo,
-    ),
+    confirmar: new ConfirmarPago(repositorio, falsa.pasarela, aplicar, reportador),
+    atender: new AtenderAviso(pagos, falsa.pasarela, aplicar, reportador),
+    sinLlaves: new AtenderAviso(pagos, null, aplicar, reportador),
   };
 }
 export const codigo = (r: { ok: boolean; error?: { codigo: string } }) =>

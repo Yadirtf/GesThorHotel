@@ -109,8 +109,9 @@ export async function pagoDeHace(empresaId: string, ordenId: string, minutos: nu
   const referencia = `gta-${randomBytes(16).toString('hex')}`;
   await consultar(
     `INSERT INTO pagos_plan (empresa_id, referencia, orden_id, modo, creado_en, vence_en)
-     SELECT $1, $2, $3, 'prueba', t, t + interval '30 minutes' FROM (SELECT now() - make_interval(mins => $4) AS t) x`,
-    [empresaId, referencia, ordenId, minutos],
+     SELECT $1, $2, $3, 'prueba', t, t + interval '30 minutes' FROM (SELECT now() - make_interval(mins => $4) AS t) x,
+       (SELECT set_config('app.sede_id', $5, true), set_config('app.usuario_id', $5, true)) contexto`,
+    [empresaId, referencia, ordenId, minutos, randomUUID()],
   );
   return referencia;
 }

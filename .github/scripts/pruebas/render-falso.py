@@ -2,6 +2,7 @@
 ESCENARIO de despliegue: creado | en_cola | relanzado | fallido | sin_rastro.
 LECTURA=falla: Render responde 500 al leer una variable (y acepta el PUT). ESCRITURA=falla: 500 en el PUT.
 SECRETO_EN_RENDER: valor inicial de la variable VARIABLE_EN_RENDER, por defecto SECRETO_BORDE (vacío: no existe).
+EVENTOS_EN_RENDER: valor de WOMPI_SECRETO_EVENTOS; sin él no existe.
 Cada PUT de variable se anota en el archivo PUTS, si se da."""
 import json
 import os
@@ -10,6 +11,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 ESCENARIO = os.environ.get("ESCENARIO", "creado")
 VARIABLES = {os.environ.get("VARIABLE_EN_RENDER", "SECRETO_BORDE"): os.environ["SECRETO_EN_RENDER"]} if os.environ.get("SECRETO_EN_RENDER") else {}
+if os.environ.get("EVENTOS_EN_RENDER"):
+    VARIABLES["WOMPI_SECRETO_EVENTOS"] = os.environ["EVENTOS_EN_RENDER"]
 SHA = os.environ.get("SHA", "f" * 40)
 DEP = "dep-abc123"
 consultas = {"estado": 0, "lista": 0}

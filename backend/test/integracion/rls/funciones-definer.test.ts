@@ -18,6 +18,8 @@ const DEFINER_PERMITIDAS = [
   'plataforma.aceptar_invitacion:gesthor_identidad',
   'plataforma.activar_segundo_factor:gesthor_identidad',
   'plataforma.administra_sede:gesthor_identidad',
+  // A qué empresa pertenece una referencia de Wompi (#76): solo ven su propia tabla.
+  'plataforma.anotar_referencia_pago:gesthor_cobros',
   'plataforma.apagar_dispositivo:gesthor_identidad',
   'plataforma.atar_sesion:gesthor_identidad',
   // Copia cada evento al registro de actividad (#67, ADR-0016), con un rol que solo sabe insertar ahí.
@@ -54,6 +56,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.mi_pin:gesthor_identidad',
   'plataforma.mi_segundo_factor:gesthor_identidad',
   'plataforma.operador_vigente:gesthor_identidad',
+  'plataforma.pago_por_referencia:gesthor_cobros',
   'plataforma.personas_con_pin:gesthor_identidad',
   'plataforma.personas_del_dispositivo:gesthor_identidad',
   'plataforma.probar_reautenticacion:gesthor_identidad',
@@ -80,7 +83,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.ver_invitacion:gesthor_identidad',
 ];
 
-const DUENOS = ['gesthor_identidad', 'gesthor_auditoria', 'gesthor_oferta'];
+const DUENOS = ['gesthor_identidad', 'gesthor_auditoria', 'gesthor_oferta', 'gesthor_cobros'];
 
 describe('funciones SECURITY DEFINER y gesthor_identidad', () => {
   it('son exactamente las de la lista, con su dueño y search_path fijo', async () => {

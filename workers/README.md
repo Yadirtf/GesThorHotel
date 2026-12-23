@@ -3,10 +3,11 @@
 Microservicios en Cloudflare Workers con Hono: alta y cobros, webhooks, notificaciones, TRA y archivos.
 Hablan con la API del núcleo con peticiones firmadas ([ADR-0010](../Docs/decisiones/0010-workers-de-borde-y-firma.md)).
 
-| Carpeta        | Qué es                                                                                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compartido/`  | `@gesthor/borde`: app Hono base, cliente firmado hacia el núcleo, registro JSON y las reglas de capas (`dependency-cruiser.cjs`, probadas con fixtures) |
-| `salud-borde/` | Worker de ejemplo: `GET /salud` y un cron que comprueba cada 10 minutos que el núcleo acepta su firma                                                   |
+| Carpeta          | Qué es                                                                                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compartido/`    | `@gesthor/borde`: app Hono base, cliente firmado hacia el núcleo, registro JSON y las reglas de capas (`dependency-cruiser.cjs`, probadas con fixtures)        |
+| `wompi-eventos/` | `POST /eventos`: comprueba y guarda los eventos de Wompi y avisa al núcleo hasta que conteste ([ADR-0021](../Docs/decisiones/0021-pago-del-plan-con-wompi.md)) |
+| `salud-borde/`   | Worker de ejemplo: `GET /salud` y un cron que comprueba cada 10 minutos que el núcleo acepta su firma                                                          |
 
 ## Crear un Worker nuevo
 
@@ -17,7 +18,7 @@ Hablan con la API del núcleo con peticiones firmadas ([ADR-0010](../Docs/decisi
    adaptadores (Hono, fetch, Cloudflare), `presentacion/` con rutas, `composicion.ts` arma todo e `index.ts`
    exporta el Worker. `pnpm lint` lo verifica.
 3. El CI y el despliegue lo toman solos (`workers/*`), incluida su llave. Si necesita otros secretos,
-   agrégalos al archivo de secretos de `.github/scripts/publicar-workers.sh`.
+   agrégalos en `.github/scripts/derivar-llaves-borde.sh`, solo para ese Worker.
 
 ## Correr en local
 

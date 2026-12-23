@@ -66,7 +66,7 @@ una instancia; al escalar, o para cubrir el reinicio, se cambia por Redis (`SET 
 se prueban con fixtures en `workers/compartido/test/arquitectura/` y el CI las corre en cada carpeta que
 tenga `wrangler.jsonc`. `@gesthor/borde` da la app Hono base (cabeceras estrictas, id de petición, límite de
 cuerpo, errores JSON sin detalles) y el cliente firmado, que firma la URL ya normalizada, nunca sale del
-origen del núcleo, no sigue redirecciones y corta a los 5 s. Hono es dependencia par para que haya una sola
+origen del núcleo, no sigue redirecciones y corta a los 5 s (o a lo que diga el Worker). Hono es dependencia par para que haya una sola
 copia. Los Workers no usan `nodejs_compat`. El sentido núcleo → Worker se agregará con su primer uso y con
 un registro de nonces en Durable Objects: la memoria de un isolate no impide repeticiones.
 
@@ -92,4 +92,6 @@ Nadie tiene que generar ni copiar secretos a mano.
   anterior.
 - Renombrar la carpeta de un Worker cambia su llave y su identidad: hay que actualizar sus `@SoloBorde`.
 - Los webhooks de terceros (Wompi, CONTA) no usan esta firma: verifican la del proveedor en su Worker.
+- El cliente firmado pide `redirect: 'manual'`: workerd rechaza `'error'` y hasta #76 ninguna petición del borde salía.
+  Las pruebas en Node no lo veían; un Worker nuevo se prueba también con `wrangler dev`.
 - Un Worker nuevo copia la estructura de `salud-borde` y hereda reglas, CI y despliegue sin tocar flujos.
