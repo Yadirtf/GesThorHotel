@@ -126,12 +126,15 @@ describe('resolver el acceso de una petición', () => {
         'equipo.gestionar',
         'dispositivos.gestionar',
         'habitaciones.gestionar',
+        'estados.gestionar',
+        'estados.limpiar',
+        'estados.inspeccionar',
         'tarifas.gestionar',
         'reservas.gestionar',
         'politicas.gestionar',
         'huespedes.gestionar',
       ],
-      ['reservas.gestionar', 'huespedes.gestionar'],
+      ['estados.gestionar', 'estados.limpiar', 'reservas.gestionar', 'huespedes.gestionar'],
     ]);
     const nada = await new ConsultarMiAcceso(
       { leer: () => Promise.resolve(null) },

@@ -57,6 +57,7 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
   creó una reserva no cambian. #95 calcula con ellas lo que se cobra por cancelar tarde o no llegar: hoy, el 20 % del
   precio total (Ley 300 de 1996, art. 65).
 - Una sede con noches vendidas desde hoy no se desactiva (#80).
+- `HabitacionesVendibles` dice cuáles están fuera de servicio; la venta de hoy las aparta y la de mañana no (#81, ADR-0018).
 
 ## Consecuencias
 

@@ -13,6 +13,7 @@ const INEXISTENTES = /\.no_encontrad[oa]$/;
 
 const estadoDe = (codigo: CodigoErrorInventario): HttpStatus => {
   if (INVALIDOS.test(codigo)) return HttpStatus.BAD_REQUEST;
+  if (codigo === 'habitacion.estado_sin_permiso') return HttpStatus.FORBIDDEN;
   return INEXISTENTES.test(codigo) ? HttpStatus.NOT_FOUND : HttpStatus.CONFLICT;
 };
 

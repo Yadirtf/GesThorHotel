@@ -21,6 +21,8 @@ export interface CambiosInventario {
   crearHabitaciones(habitaciones: readonly Habitacion[]): Promise<void>;
   actualizarHabitacion(habitacion: Habitacion): Promise<void>;
   cambiarEstado(habitacionId: string, estado: EstadoHabitacion): Promise<void>;
+  /** Si se había dejado limpia, vuelve a estar sucia (#81). */
+  olvidarLimpieza(habitacionId: string): Promise<void>;
   eliminarHabitacion(habitacionId: string): Promise<void>;
   registrar(evento: EventoDominio): Promise<void>;
 }

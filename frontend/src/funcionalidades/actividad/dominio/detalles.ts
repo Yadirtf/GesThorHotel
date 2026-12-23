@@ -57,6 +57,7 @@ const LECTURA: Readonly<
   diasCancelacionGratis: ['Cancelación gratis', () => cancelacion, 'siempre'],
   recibeNinos: ['Niños', () => siNo, null],
   recibeMascotas: ['Mascotas', () => siNo, null],
+  estadoDelDia: ['Estado', () => (v) => v.replaceAll('-', ' '), null],
   penalidad: ['Por cobrar', () => pesos, null],
   penalidadPerdonada: ['Dejó de cobrarse', () => pesos, null],
 };

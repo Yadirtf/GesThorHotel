@@ -10,7 +10,7 @@ const TARIFAS = `tarifas(?:/precios|/temporadas/nueva|/temporadas/${UUID}|/plane
 const HUESPEDES = `huespedes(?:/nuevo|/autorizacion|/${UUID}(?:/corregir)?)?`;
 const RESERVAS = 'reservas(?:/nueva)?';
 const DESTINOS = new RegExp(
-  `^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES}|${RESERVAS}|politicas|actividad)?$`,
+  `^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES}|${RESERVAS}|limpieza|politicas|actividad)?$`,
 );
 
 export type Destino =
@@ -21,6 +21,7 @@ export type Destino =
   | `/tarifas${string}`
   | `/huespedes${string}`
   | `/reservas${string}`
+  | '/limpieza'
   | '/politicas'
   | '/actividad';
 

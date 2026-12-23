@@ -19,6 +19,7 @@ const TEXTO_GRUPO: Readonly<Record<Grupo, string>> = {
   reservas: 'Reservas',
   precios: 'Precios',
   habitaciones: 'Habitaciones',
+  limpieza: 'Limpieza',
   huespedes: 'Huéspedes',
   equipo: 'Equipo y accesos',
   hotel: 'Hotel',

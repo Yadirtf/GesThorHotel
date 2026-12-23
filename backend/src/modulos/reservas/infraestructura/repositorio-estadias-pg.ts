@@ -1,3 +1,4 @@
+import type { Fecha } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { compartir } from '../../../compartido/infraestructura/base-datos/compartir-transaccion';
@@ -6,6 +7,7 @@ import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-act
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { HabitacionesVendibles } from '../../habitaciones';
 import type { RepositorioEstadias } from '../aplicacion/puertos/estadias';
+import { nochesSinServicio, tocaSinServicio } from '../dominio/fuera-de-servicio';
 import type { Noches } from '../dominio/noches';
 import type { Ocupacion } from '../dominio/otras-fechas';
 
@@ -16,19 +18,27 @@ export class RepositorioEstadiasPg implements RepositorioEstadias {
     private readonly habitaciones: HabitacionesVendibles,
   ) {}
 
-  leer(contexto: ContextoEmpresa, noches: Noches) {
+  leer(contexto: ContextoEmpresa, noches: Noches, hoy: Fecha) {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => ({
       tipos: await this.habitaciones.activas(compartir(tx)),
-      ocupadas: await ocupadasEn(tx, noches),
+      ocupadas: await sinOfrecer(tx, this.habitaciones, noches, hoy),
     }));
   }
 
-  ocupaciones(contexto: ContextoEmpresa, ventana: Noches): Promise<readonly Ocupacion[]> {
+  ocupaciones(
+    contexto: ContextoEmpresa,
+    ventana: Noches,
+    hoy: Fecha,
+  ): Promise<readonly Ocupacion[]> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
       const { rows } = await tx.execute<Ocupacion & Record<string, unknown>>(sql`
         SELECT habitacion_id AS "habitacionId", entrada::text, salida::text FROM estadias
          WHERE ${EN_SEDE} AND ${enNoches(ventana)}`);
-      return rows;
+      const cerradas = await fueraDeServicio(tx, this.habitaciones, ventana, hoy);
+      return [
+        ...rows,
+        ...cerradas.map((habitacionId) => ({ habitacionId, ...nochesSinServicio(hoy) })),
+      ];
     });
   }
 }
@@ -37,8 +47,27 @@ export class RepositorioEstadiasPg implements RepositorioEstadias {
 const enNoches = ({ entrada, salida }: Noches) =>
   sql`salida > ${entrada} AND entrada < ${salida} AND liberada_por IS NULL`;
 
-export async function ocupadasEn(tx: Transaccion, noches: Noches): Promise<ReadonlySet<string>> {
+async function ocupadasEn(tx: Transaccion, noches: Noches): Promise<ReadonlySet<string>> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     SELECT DISTINCT habitacion_id AS id FROM estadias WHERE ${EN_SEDE} AND ${enNoches(noches)}`);
   return new Set(rows.map((e) => e.id));
+}
+
+const fueraDeServicio = async (
+  tx: Transaccion,
+  habitaciones: HabitacionesVendibles,
+  noches: Noches,
+  hoy: Fecha,
+): Promise<readonly string[]> =>
+  tocaSinServicio(noches, hoy) ? habitaciones.fueraDeServicio(compartir(tx)) : [];
+
+/** Lo que no se puede ofrecer esas noches: vendido o, si toca hoy, fuera de servicio (#81). */
+export async function sinOfrecer(
+  tx: Transaccion,
+  habitaciones: HabitacionesVendibles,
+  noches: Noches,
+  hoy: Fecha,
+): Promise<ReadonlySet<string>> {
+  const ocupadas = await ocupadasEn(tx, noches);
+  return new Set([...ocupadas, ...(await fueraDeServicio(tx, habitaciones, noches, hoy))]);
 }

@@ -47,6 +47,14 @@ function precios({ cambios }: Detalle): string {
     : `cambió el precio normal de ${tipos.length} tipos de habitación`;
 }
 
+function estadoDelDia(detalle: Detalle): string {
+  const nuevo = detalle.cambios.find(({ campo }) => campo === 'estadoDelDia')?.despues;
+  if (nuevo === 'fuera-de-servicio') return `${habitacion('dejó')(detalle)} fuera de servicio`;
+  return nuevo
+    ? `${habitacion('marcó')(detalle)} como ${nuevo}`
+    : habitacion('cambió el estado de')(detalle);
+}
+
 /** Exhaustivo: un hecho nuevo del contrato no compila hasta tener su frase. */
 const QUE: Readonly<Record<Tipo, Contar>> = {
   'empresas.empresa-registrada': fijo('registró el hotel'),
@@ -81,6 +89,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'habitaciones.reactivada': habitacion('reactivó'),
   'habitaciones.desactivada': habitacion('desactivó'),
   'habitaciones.eliminada': habitacion('eliminó'),
+  'habitaciones.estado-cambiado': estadoDelDia,
   'tarifas.base-cambiada': precios,
   'tarifas.temporada-creada': temporada('creó'),
   'tarifas.temporada-actualizada': temporada('cambió'),

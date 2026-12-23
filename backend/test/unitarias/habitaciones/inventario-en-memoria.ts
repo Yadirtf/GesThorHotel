@@ -35,6 +35,8 @@ export const habitacion = (n: number, cambios: Partial<Habitacion> = {}): Habita
 export function inventarioEnMemoria(inicial: Partial<Inventario> = {}) {
   let actual: Inventario = { pisos: [], tipos: [], habitaciones: [], ...inicial };
   const eventos: EventoDominio[] = [];
+  /** Las que volvieron a estar sucias al reactivarlas (#81). */
+  const olvidadas: string[] = [];
   const poner = (cambios: Partial<Inventario>): Promise<void> => {
     actual = { ...actual, ...cambios };
     return Promise.resolve();
@@ -61,6 +63,10 @@ export function inventarioEnMemoria(inicial: Partial<Inventario> = {}) {
           x.habitacionId === id ? { ...x, estado } : x,
         ),
       }),
+    olvidarLimpieza: (id) => {
+      olvidadas.push(id);
+      return Promise.resolve();
+    },
     eliminarHabitacion: (id) =>
       poner({ habitaciones: actual.habitaciones.filter((x) => x.habitacionId !== id) }),
     registrar: (evento) => {
@@ -75,6 +81,7 @@ export function inventarioEnMemoria(inicial: Partial<Inventario> = {}) {
   return {
     repositorio,
     eventos,
+    olvidadas,
     tipos: () => eventos.map((e) => e.tipo),
     actual: () => actual,
   };

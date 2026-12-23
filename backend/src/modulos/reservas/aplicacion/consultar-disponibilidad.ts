@@ -55,7 +55,7 @@ export class ConsultarDisponibilidad {
     if (!leidas.ok) return leidas;
     const noches = leidas.valor;
     const contexto = contextoDe(solicitante);
-    const { tipos, ocupadas } = await this.estadias.leer(contexto, noches);
+    const { tipos, ocupadas } = await this.estadias.leer(contexto, noches, hoy);
     const { precios, minimos, planes } = await this.precios.cotizar(
       contexto,
       tipos.map(({ tipoId, capacidad }) => ({ tipoId, capacidad, personas, ...noches })),
@@ -106,7 +106,7 @@ export class ConsultarDisponibilidad {
     if (tipos.length === 0 || !ventana) return [];
     const fechas = fechasCercanas(noches, hoy, minimos);
     const [ocupaciones, { precios }] = await Promise.all([
-      this.estadias.ocupaciones(contexto, ventana),
+      this.estadias.ocupaciones(contexto, ventana, hoy),
       this.precios.cotizar(
         contexto,
         fechas.flatMap((f) =>

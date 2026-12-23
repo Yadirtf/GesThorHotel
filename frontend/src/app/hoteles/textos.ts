@@ -65,8 +65,8 @@ export const ROLES: readonly Rol[] = [
   {
     nombre: 'Ama de llaves',
     pregunta: '¿Qué limpio primero?',
-    respuesta: 'Su lista de habitaciones en el celular.',
-    listo: false,
+    respuesta: 'Las habitaciones sucias, piso por piso, en el celular.',
+    listo: true,
   },
   {
     nombre: 'Contador',
@@ -95,6 +95,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
       'Habitaciones y sedes',
       'Precios, temporadas, estancia mínima y planes',
       'Crear, ver y cancelar reservas',
+      'Limpieza de habitaciones en vivo',
       'Huéspedes',
       'Equipo y registro de actividad',
     ],
@@ -106,7 +107,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
       'Calendario de habitaciones',
       'Check-in y check-out',
       'Cuentas y caja',
-      'Ama de llaves',
+      'Tareas del ama de llaves',
       'Reporte de huéspedes (TRA)',
     ],
     listo: false,

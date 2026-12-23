@@ -100,6 +100,7 @@ export const PERMISOS_IDENTIDAD: readonly (readonly string[])[] = [
   ['gesthor_identidad', 'segundos_factores', 'SELECT'],
   ['gesthor_identidad', 'segundos_factores', 'UPDATE'],
   ['gesthor_identidad', 'sesion_en_curso', 'EXECUTE'],
+  ['gesthor_identidad', 'sesion_en_curso', 'EXECUTE'],
   ['gesthor_identidad', 'sesion_vigente', 'EXECUTE'],
   ['gesthor_identidad', 'sesiones', 'DELETE'],
   ['gesthor_identidad', 'sesiones', 'INSERT'],

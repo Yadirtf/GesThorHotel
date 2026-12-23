@@ -77,6 +77,19 @@ describe('frases de la actividad', () => {
     expect(frase(movimiento)).toBe(esperada);
   });
 
+  it('el estado del día dice cómo quedó y cómo estaba', () => {
+    const quedo = (despues: string) => {
+      const cambios = [{ campo: 'estadoDelDia', de: null, antes: 'sucia', despues }] as const;
+      const tipo = 'habitaciones.estado-cambiado';
+      return [frase({ tipo, detalle: { referencia: '204', cambios } }), ...detalle(cambios)];
+    };
+    expect(quedo('limpia')[0]).toBe('Luis Pérez marcó la habitación 204 como limpia');
+    expect(quedo('fuera-de-servicio')).toEqual([
+      'Luis Pérez dejó la habitación 204 fuera de servicio',
+      'Estado: antes sucia, ahora fuera de servicio',
+    ]);
+  });
+
   it('el precio dice de qué tipo es, o de cuántos', () => {
     const de = (nombre: string): Cambio => ({
       campo: 'precio',

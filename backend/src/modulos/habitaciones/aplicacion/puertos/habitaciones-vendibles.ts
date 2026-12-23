@@ -21,6 +21,8 @@ export interface HabitacionesVendibles {
    * cambia de tipo. Un tipo ajeno o que no existe no tiene ninguna.
    */
   retenerActivas(tx: TransaccionAbierta, tipoId: string): Promise<readonly string[]>;
+  /** Las que hoy están fuera de servicio (#81): existen, pero hoy no se ofrecen. Al vender, después de retener. */
+  fueraDeServicio(tx: TransaccionAbierta): Promise<readonly string[]>;
 }
 
 export const HABITACIONES_VENDIBLES = Symbol('HabitacionesVendibles');

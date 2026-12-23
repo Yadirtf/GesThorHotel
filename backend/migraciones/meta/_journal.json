@@ -204,6 +204,13 @@
       "when": 1798505600000,
       "tag": "0028_planes",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798592000000,
+      "tag": "0029_estados_habitacion",
+      "breakpoints": true
     }
   ]
 }

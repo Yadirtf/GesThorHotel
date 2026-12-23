@@ -83,7 +83,7 @@ export class CrearReserva {
   ): Promise<Resultado<Venta, ErrorReserva>> {
     const { tipoId, huespedId } = datos;
     const [{ tipos }, huespedes] = await Promise.all([
-      this.estadias.leer(contexto, datos),
+      this.estadias.leer(contexto, datos, hoy),
       this.huespedes.leer(contexto, huespedId === null ? [] : [huespedId]),
     ]);
     const tipo = tipos.find((t) => t.tipoId === tipoId);
@@ -135,7 +135,8 @@ export class CrearReserva {
   ): Promise<Resultado<Reserva, ErrorReserva>> {
     if (!(await cambios.retenerSede())) return fallo(errorReserva('reserva.sede_inactiva'));
     const activas = await cambios.retenerActivas(datos.tipoId);
-    const habitacionId = primeraLibre(activas, await cambios.ocupadas(datos));
+    const ocupadas = await cambios.ocupadas(datos, hoy);
+    const habitacionId = primeraLibre(activas, ocupadas, await cambios.fueraDeServicio());
     if (!habitacionId) return fallo(errorDisponibilidad('disponibilidad.agotada'));
     const { numero, politica } = await cambios.crear({
       ...datos,

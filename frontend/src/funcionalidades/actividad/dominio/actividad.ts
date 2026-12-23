@@ -6,6 +6,7 @@ export const GRUPOS = [
   'reservas',
   'precios',
   'habitaciones',
+  'limpieza',
   'huespedes',
   'equipo',
   'hotel',
@@ -43,6 +44,7 @@ export const TIPOS = [
   'habitaciones.reactivada',
   'habitaciones.desactivada',
   'habitaciones.eliminada',
+  'habitaciones.estado-cambiado',
   'tarifas.base-cambiada',
   'tarifas.temporada-creada',
   'tarifas.temporada-actualizada',
@@ -96,6 +98,7 @@ export const CAMPOS = [
   'diasCancelacionGratis',
   'recibeNinos',
   'recibeMascotas',
+  'estadoDelDia',
   'penalidad',
   'penalidadPerdonada',
 ] as const;

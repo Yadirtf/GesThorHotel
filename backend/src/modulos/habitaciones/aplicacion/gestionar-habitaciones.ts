@@ -75,6 +75,8 @@ export class GestionarHabitaciones {
     return this.conHabitacion(solicitante, habitacionId, async (c, { numero, estado: previo }) => {
       if (previo === estado) return;
       await c.cambiarEstado(habitacionId, estado);
+      // Nadie la cuidó mientras estuvo por fuera.
+      if (estado === 'activa') await c.olvidarLimpieza(habitacionId);
       const hecho = estado === 'activa' ? 'reactivada' : 'desactivada';
       await c.registrar(this.evento(hecho, { habitacionId, numero }));
     });

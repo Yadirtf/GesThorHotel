@@ -14,7 +14,7 @@ import type { Destino } from './volver';
 export interface PropiedadesPantallaTrabajo {
   /** Dónde volver tras elegir sede: esta misma pantalla. */
   readonly volver: Destino;
-  readonly ancho?: 'angosta' | 'normal';
+  readonly ancho?: 'angosta' | 'normal' | 'ancha';
   /** La pantalla solo sirve para crear o cambiar: con su módulo en solo lectura no se abre (#68). */
   readonly escribe?: boolean;
   readonly children: (acceso: AccesoListo) => ReactNode;

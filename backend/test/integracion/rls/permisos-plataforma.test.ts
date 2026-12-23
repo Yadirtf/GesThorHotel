@@ -38,6 +38,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'reservar_usuario', 'EXECUTE'],
   ['gesthor_app', 'retirar_invitacion', 'EXECUTE'],
   ['gesthor_app', 'sesion_en_curso', 'EXECUTE'],
+  ['gesthor_app', 'sesion_en_curso', 'EXECUTE'],
   ['gesthor_app', 'sesion_vigente', 'EXECUTE'],
   // gesthor_auditoria: dueño de la función que copia cada evento (#67). Ni siquiera usa el esquema.
   ['gesthor_auditoria', 'auditar_evento', 'EXECUTE'],

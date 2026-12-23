@@ -17,6 +17,5 @@ export const funcionalidad = definirFuncionalidad({
     grupo: 'sede',
     orden: 10,
     permiso: 'habitaciones.gestionar',
-    atajo: { ruta: '/habitaciones/agregar', texto: 'Agregar habitaciones' },
   },
 });

@@ -1,4 +1,4 @@
-import { Controller, Get, type INestApplication } from '@nestjs/common';
+import { Controller, Get, type INestApplication, RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { ModulesContainer } from '@nestjs/core';
 import request from 'supertest';
@@ -16,6 +16,7 @@ import {
   RUTA_EN_SOLO_LECTURA,
   RUTA_MODULO,
 } from '../../src/compartido/presentacion/seguridad/requiere-modulo.decorador';
+import { RUTA_SIN_CONTAR_USO } from '../../src/compartido/presentacion/seguridad/sin-contar-uso.decorador';
 import { configuracionPrueba, crearAppPrueba, servidor } from './app-de-prueba';
 
 /** Un controlador nuevo que olvidó declarar su política: debe quedar cerrado. */
@@ -31,7 +32,11 @@ type Politica =
   'publica' | 'permiso' | 'solo-sesion' | 'sesion sin permiso' | 'borde' | 'sin declarar';
 
 /** Cada ruta de la app con la política que declara su método o su clase, y si depende de un módulo opcional. */
-function politicas(app: INestApplication, deModulo = new Set<string>()): Map<string, Politica> {
+function politicas(
+  app: INestApplication,
+  deModulo = new Set<string>(),
+  sinContarUso = new Set<string>(),
+): Map<string, Politica> {
   const rutas = new Map<string, Politica>();
   for (const modulo of app.get(ModulesContainer).values()) {
     for (const { metatype } of modulo.controllers.values()) {
@@ -60,6 +65,8 @@ function politicas(app: INestApplication, deModulo = new Set<string>()): Map<str
         const ruta = `${String(Reflect.getMetadata(PATH_METADATA, metatype))}#${nombre}`;
         rutas.set(ruta, politica);
         if (de(RUTA_MODULO) ?? de(RUTA_EN_SOLO_LECTURA)) deModulo.add(ruta);
+        const verbo = RequestMethod[Reflect.getMetadata(METHOD_METADATA, metodo) as RequestMethod];
+        if (de(RUTA_SIN_CONTAR_USO)) sinContarUso.add(`${verbo} ${ruta}`);
       }
     }
   }
@@ -122,6 +129,15 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
     const deModulo = new Set<string>();
     const rutas = politicas(app, deModulo);
     expect([...deModulo].filter((ruta) => rutas.get(ruta) !== 'permiso')).toEqual([]);
+  });
+
+  it('solo no cuentan como uso las consultas que la app repite sola (ADR-0012, ADR-0018)', () => {
+    const sinContarUso = new Set<string>();
+    politicas(app, undefined, sinContarUso);
+    expect([...sinContarUso].sort()).toEqual([
+      'GET disponibilidad#disponibilidad',
+      'GET habitaciones#tablero',
+    ]);
   });
 
   it('una ruta que olvidó declararla responde 401, no sus datos', async () => {

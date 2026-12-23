@@ -92,6 +92,9 @@ describe('autorización por rol y sede', () => {
             'equipo.gestionar',
             'dispositivos.gestionar',
             'habitaciones.gestionar',
+            'estados.gestionar',
+            'estados.limpiar',
+            'estados.inspeccionar',
             'tarifas.gestionar',
             'reservas.gestionar',
             'politicas.gestionar',
@@ -102,7 +105,12 @@ describe('autorización por rol y sede', () => {
         {
           ...playa,
           rol: 'recepcion',
-          permisos: ['reservas.gestionar', 'huespedes.gestionar'],
+          permisos: [
+            'estados.gestionar',
+            'estados.limpiar',
+            'reservas.gestionar',
+            'huespedes.gestionar',
+          ],
           modulos: [],
         },
       ],
@@ -123,5 +131,22 @@ describe('autorización por rol y sede', () => {
     );
     expect(codigo(admin)).toBe('equipo.rol_no_permitido');
     expect(a.equipo.miembros.get(ROSA)?.roles).toEqual([{ sedeId: SEDE_1, rol: 'ama-de-llaves' }]);
+  });
+
+  it('cambiar a alguien del equipo con un id que no lo es: 404, sin detalle', async () => {
+    a.darAccesos({
+      miembroId: MIEMBRO,
+      esDueno: true,
+      sedes: [{ ...centro, rol: 'administrador' }],
+    });
+    const de = '/api/v1/equipo/no-es-uuid';
+    for (const pedido of [
+      a.api.post(`${de}/desactivar`),
+      a.api.post(`${de}/reactivar`),
+      a.api.put(`${de}/dueno`).send({ esDueno: true }),
+    ]) {
+      const r = await a.con(pedido, SEDE_1).expect(404);
+      expect(JSON.stringify(r.body)).not.toContain('no-es-uuid');
+    }
   });
 });

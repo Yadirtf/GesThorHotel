@@ -4,10 +4,13 @@ import {
   EJECUTOR_EMPRESA,
   type EjecutorEmpresa,
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import { CambiarEstadoDelDia } from './aplicacion/cambiar-estado-del-dia';
+import { ConsultarEstados } from './aplicacion/consultar-estados';
 import { ConsultarInventario } from './aplicacion/consultar-inventario';
 import { GestionarHabitaciones } from './aplicacion/gestionar-habitaciones';
 import { GestionarPisos } from './aplicacion/gestionar-pisos';
 import { GestionarTipos } from './aplicacion/gestionar-tipos';
+import { REPOSITORIO_ESTADOS, type RepositorioEstados } from './aplicacion/puertos/estados-del-dia';
 import {
   NOMBRES_INVENTARIO,
   type NombresInventario,
@@ -17,9 +20,11 @@ import {
   REPOSITORIO_INVENTARIO,
   type RepositorioInventario,
 } from './aplicacion/puertos/inventario';
+import { EstadosDelDiaPg } from './infraestructura/estados-del-dia-pg';
 import { NombresInventarioPg } from './infraestructura/nombres-inventario-pg';
 import { habitacionesVendiblesPg } from './infraestructura/habitaciones-vendibles-pg';
 import { RepositorioInventarioPg } from './infraestructura/repositorio-inventario-pg';
+import { EstadosController } from './presentacion/estados.controller';
 import { HabitacionesController } from './presentacion/habitaciones.controller';
 import { PisosController } from './presentacion/pisos.controller';
 import { TiposHabitacionController } from './presentacion/tipos-habitacion.controller';
@@ -28,7 +33,12 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
 
 /** Composición del inventario de la sede (#65): pisos, tipos de habitación y habitaciones. */
 @Module({
-  controllers: [HabitacionesController, PisosController, TiposHabitacionController],
+  controllers: [
+    EstadosController,
+    HabitacionesController,
+    PisosController,
+    TiposHabitacionController,
+  ],
   providers: [
     { provide: HABITACIONES_VENDIBLES, useValue: habitacionesVendiblesPg },
     {
@@ -42,6 +52,23 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       inject: [EJECUTOR_EMPRESA],
       useFactory: (ejecutor: EjecutorEmpresa | null): RepositorioInventario =>
         ejecutor ? new RepositorioInventarioPg(ejecutor) : { leer: sinBase, cambiar: sinBase },
+    },
+    {
+      provide: REPOSITORIO_ESTADOS,
+      inject: [EJECUTOR_EMPRESA],
+      useFactory: (ejecutor: EjecutorEmpresa | null): RepositorioEstados =>
+        ejecutor ? new EstadosDelDiaPg(ejecutor) : { leer: sinBase, cambiar: sinBase },
+    },
+    {
+      provide: ConsultarEstados,
+      inject: [REPOSITORIO_ESTADOS],
+      useFactory: (estados: RepositorioEstados) => new ConsultarEstados(estados),
+    },
+    {
+      provide: CambiarEstadoDelDia,
+      inject: [REPOSITORIO_ESTADOS, RELOJ],
+      useFactory: (estados: RepositorioEstados, reloj: Reloj) =>
+        new CambiarEstadoDelDia(estados, reloj),
     },
     {
       provide: ConsultarInventario,

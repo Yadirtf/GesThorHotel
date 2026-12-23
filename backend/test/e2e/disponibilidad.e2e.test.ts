@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { fechaEn, sumarDias } from '@gesthor/dominio';
+import { Dinero, fechaEn, sumarDias } from '@gesthor/dominio';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
 import { ConsultarDisponibilidad } from '../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
@@ -22,8 +22,10 @@ const conRol = (rol: Rol) =>
   });
 const pedir = (consulta: string) => a.con(a.api.get(`${RUTA}?personas=2&${consulta}`), SEDE_1);
 
+const sede = sedeEnMemoria(TIPOS.slice(0, 1), new Date().toISOString());
+
 beforeAll(async () => {
-  const { cotizar } = sedeEnMemoria(TIPOS.slice(0, 1), new Date().toISOString());
+  const { cotizar } = sede;
   a = await armarAutorizacion([], () => [{ provide: ConsultarDisponibilidad, useValue: cotizar }]);
   app = a.app;
 });
@@ -61,6 +63,25 @@ describe('disponibilidad por HTTP', () => {
       await pedir(`entrada=${entrada}&salida=${salida}`).expect(403);
     }
     await a.api.get(`${RUTA}?entrada=${entrada}&salida=${salida}`).expect(401);
+  });
+
+  it('trae el total con cada plan y, si hoy no queda, otras fechas', async () => {
+    conRol('recepcion');
+    const plan = { planId: uuid(50), nombre: 'Con desayuno', descuento: null };
+    const suplemento = Dinero.dePesos(20_000n);
+    sede.tarifas.planes.push({ ...plan, suplemento, noReembolsable: false });
+    const conPlan = await pedir(`entrada=${entrada}&salida=${salida}`).expect(200);
+    expect(conPlan.body).toMatchObject({
+      planes: [{ ...plan, suplemento: '20000.00' }],
+      tipos: [{ planes: [{ planId: plan.planId, total: '440000.00' }] }],
+    });
+    sede.tarifas.planes.length = 0;
+    sede.cerradas.push(...(TIPOS[0]?.habitaciones ?? []));
+    const sinHoy = await pedir('').expect(200);
+    const manana = { entrada: sumarDias(hoy, 1), salida: sumarDias(hoy, 2) };
+    expect(sinHoy.body).toMatchObject({ tipos: [{ libres: 0 }] });
+    expect((sinHoy.body as { otrasFechas: unknown[] }).otrasFechas).toContainEqual(manana);
+    sede.cerradas.length = 0;
   });
 
   it('marca la fecha que falla', async () => {
