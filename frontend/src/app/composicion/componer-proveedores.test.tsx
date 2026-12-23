@@ -43,6 +43,7 @@ const contexto = {
   tokenAcceso: crearAlmacenTokenAcceso(),
   sedeActiva: crearAlmacenSedeActiva(null),
   retoHumano: null,
+  abrirSocket: null,
 };
 
 describe('componerProveedores', () => {

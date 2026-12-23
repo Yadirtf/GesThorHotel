@@ -43,12 +43,12 @@ interface PropiedadesDialogoCambiar {
 /** Lo elegido, cómo quedaría y por qué no se puede, si es el caso. */
 function useLoElegido({
   reserva: { reservaId, lugar: antes },
-  cambiar: { error },
+  cambiar: { error, propuesto },
   sedeId,
   hoy,
   conPin,
 }: PropiedadesDialogoCambiar) {
-  const [escrito, setEscrito] = useState<LugarEscrito>(antes);
+  const [escrito, setEscrito] = useState<LugarEscrito>(propuesto ?? antes);
   const pedido = lugarPedido(escrito, antes, hoy);
   const { respuesta, reintentar } = useCotizacionDeCambio(sedeId, reservaId, pedido);
   const cotizacion = respuesta?.ok ? respuesta.valor : null;

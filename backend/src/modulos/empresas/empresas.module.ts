@@ -26,6 +26,7 @@ import {
 } from '../identidad';
 import { ConsultarDerechos, SuscripcionesModule } from '../suscripciones';
 import { CambiarEquipo } from './aplicacion/cambiar-equipo';
+import { ConsultarAccesoASede } from './aplicacion/consultar-acceso-a-sede';
 import { ConsultarEquipo } from './aplicacion/consultar-equipo';
 import { ConsultarMiAcceso } from './aplicacion/consultar-mi-acceso';
 import { GestionarInvitaciones } from './aplicacion/gestionar-invitaciones';
@@ -113,6 +114,11 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (accesos: RepositorioAccesos) => new ResolverAcceso(accesos),
     },
     {
+      provide: ConsultarAccesoASede,
+      inject: [REPOSITORIO_ACCESOS],
+      useFactory: (accesos: RepositorioAccesos) => new ConsultarAccesoASede(accesos),
+    },
+    {
       provide: ConsultarMiAcceso,
       inject: [REPOSITORIO_ACCESOS, MODULOS_DE_SEDE],
       useFactory: (accesos: RepositorioAccesos, modulos: ModulosDeSede) =>
@@ -162,6 +168,12 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     PROVEEDOR_BUSCADOR_HOTELES,
     { provide: APP_GUARD, useClass: AutorizacionGuard },
   ],
-  exports: [BUSCADOR_HOTELES, DATOS_LEGALES_EMPRESA, DIRECTORIO_EMPRESA, SEDE_VENDIBLE],
+  exports: [
+    BUSCADOR_HOTELES,
+    ConsultarAccesoASede,
+    DATOS_LEGALES_EMPRESA,
+    DIRECTORIO_EMPRESA,
+    SEDE_VENDIBLE,
+  ],
 })
 export class EmpresasModule {}

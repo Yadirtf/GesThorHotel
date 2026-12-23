@@ -2,6 +2,7 @@
 
 - Estado: aceptada (2026-12-23, con la aprobación general para implementar el backlog).
 - Historia: #81. Precisa ADR-0005, ADR-0012 y ADR-0014.
+- El tablero ahora se entera por un aviso y relee cada 2 minutos: ver [ADR-0023](0023-cambios-en-vivo.md).
 
 ## Contexto
 

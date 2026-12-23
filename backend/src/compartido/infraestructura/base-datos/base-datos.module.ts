@@ -1,4 +1,6 @@
 import { Global, Logger, Module } from '@nestjs/common';
+import { CANAL_AVISOS, type CanalAvisos } from '../../aplicacion/puertos/avisos';
+import { conAvisos } from '../avisos/ejecutor-con-avisos';
 import { CONFIGURACION, type Configuracion } from '../configuracion/configuracion';
 import { CierreBaseDatos } from './cierre-base-datos';
 import { comprobarConexion } from './comprobar-conexion';
@@ -77,11 +79,16 @@ const registrarErrorInactivo = (error: Error): void =>
     },
     {
       provide: EJECUTOR_EMPRESA,
-      inject: [CONEXION_BASE_DATOS],
-      useFactory: (conexion: ConexionBaseDatos | null): EjecutorEmpresa | null =>
-        conexion && {
-          ejecutar: (contexto, trabajo) => ejecutarEnEmpresa(conexion, contexto, trabajo),
-        },
+      inject: [CONEXION_BASE_DATOS, CANAL_AVISOS],
+      useFactory: (
+        conexion: ConexionBaseDatos | null,
+        canal: CanalAvisos,
+      ): EjecutorEmpresa | null =>
+        conexion &&
+        conAvisos(
+          { ejecutar: (contexto, trabajo) => ejecutarEnEmpresa(conexion, contexto, trabajo) },
+          canal,
+        ),
     },
     {
       provide: EJECUTOR_IDENTIDAD,

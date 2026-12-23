@@ -3,31 +3,51 @@ import type { Fecha } from '@gesthor/dominio';
 import type { Calendario, EstadiaCalendario, HabitacionCalendario } from './calendario';
 import { vendibleDesde } from './hueco';
 
+interface Noches {
+  readonly entrada: Fecha;
+  readonly salida: Fecha;
+}
+export type MotivoNoCabe = 'ocupada' | 'no-caben' | 'no-se-vende' | 'ya-empezo';
+
+/** Por qué esa reserva no puede quedar ahí, según lo que se ve; null si se puede. En la suya ya caben. */
+export function porQueNo(
+  { tipos, hoy }: Pick<Calendario, 'tipos' | 'hoy'>,
+  { reservaId, personas, entrada: antes }: EstadiaCalendario,
+  habitacion: HabitacionCalendario,
+  { entrada, salida }: Noches,
+): MotivoNoCabe | null {
+  const esSuya = habitacion.estadias.some((e) => e.reservaId === reservaId);
+  if (antes < hoy && !esSuya) return 'ya-empezo';
+  const desde = vendibleDesde(habitacion, hoy);
+  // En la suya las noches que ya tenía se quedan, aunque hoy esté fuera de servicio.
+  const primera = esSuya ? antes : (desde ?? salida);
+  if ((desde === null && !esSuya) || (primera > entrada && (desde ?? salida) > entrada)) {
+    return 'no-se-vende';
+  }
+  const capacidad = tipos.find((t) => t.tipoId === habitacion.tipoId)?.capacidad ?? 0;
+  if (!esSuya && capacidad < personas) return 'no-caben';
+  const libre = habitacion.estadias.every(
+    (e) => e.reservaId === reservaId || e.salida <= entrada || e.entrada >= salida,
+  );
+  return libre ? null : 'ocupada';
+}
+
 /**
  * A dónde se puede pasar esa reserva en esas noches: donde caben y, en lo que se ve, no hay nadie más. Primero las del
  * mismo tipo que la suya. De los días que no se ven responde la API.
  */
 export function posiblesPara(
-  { habitaciones, tipos, hoy }: Calendario,
-  { reservaId, personas }: EstadiaCalendario,
+  calendario: Calendario,
+  estadia: EstadiaCalendario,
   suya: HabitacionCalendario,
   /** La que se eligió: sigue en la lista aunque ya no se pueda, y la API dice por qué. */
   elegida: string,
-  { entrada, salida }: { readonly entrada: Fecha; readonly salida: Fecha },
+  noches: Noches,
 ): readonly HabitacionCalendario[] {
-  const capacidad = new Map(tipos.map((t) => [t.tipoId, t.capacidad]));
-  const sirve = (h: HabitacionCalendario): boolean => {
-    if (h.habitacionId === suya.habitacionId || h.habitacionId === elegida) return true;
-    const desde = vendibleDesde(h, hoy);
-    return (
-      desde !== null &&
-      desde <= entrada &&
-      (capacidad.get(h.tipoId) ?? 0) >= personas &&
-      h.estadias.every(
-        (e) => e.reservaId === reservaId || e.salida <= entrada || e.entrada >= salida,
-      )
-    );
-  };
+  const sirve = (h: HabitacionCalendario): boolean =>
+    h.habitacionId === suya.habitacionId ||
+    h.habitacionId === elegida ||
+    porQueNo(calendario, estadia, h, noches) === null;
   const delTipo = (h: HabitacionCalendario) => (h.tipoId === suya.tipoId ? 0 : 1);
-  return habitaciones.filter(sirve).toSorted((a, b) => delTipo(a) - delTipo(b));
+  return calendario.habitaciones.filter(sirve).toSorted((a, b) => delTipo(a) - delTipo(b));
 }

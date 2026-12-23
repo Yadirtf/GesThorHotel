@@ -54,6 +54,7 @@ export const FilaHabitacion = memo(function FilaHabitacion({
       </div>
       <div
         role="none"
+        data-dias={habitacion.habitacionId}
         className={cn(
           'grid min-h-(--altura-control) border-l border-borde bg-[linear-gradient(to_right,var(--borde)_1px,transparent_1px)]',
           MEDIOS[dias],

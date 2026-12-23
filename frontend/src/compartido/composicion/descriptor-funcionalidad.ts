@@ -18,6 +18,8 @@ export interface ContextoComposicion {
   readonly sedeActiva: AlmacenSedeActiva;
   /** Verificación humana (Turnstile) para registro e inicio de sesión; null sin clave de sitio. */
   readonly retoHumano: RetoHumano | null;
+  /** Abre el WebSocket de la API que avisa de los cambios (ADR-0023); null si no hay en vivo. */
+  readonly abrirSocket: (() => WebSocket) | null;
 }
 
 /**

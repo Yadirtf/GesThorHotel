@@ -93,3 +93,12 @@ const instante = (dia: Fecha) => new Date(`${dia}T00:00:00Z`);
 /** «mar». */
 export const diaCorto = (dia: Fecha): string => SEMANA.format(instante(dia)).replace('.', '');
 export const numeroDelDia = (dia: Fecha): string => String(Number(dia.slice(8)));
+
+/** «2 al 5 ene»: para lo que cabe en una celda. */
+export const fechasCortas = (entrada: Fecha, salida: Fecha): string => {
+  const mismoMes = entrada.slice(0, 7) === salida.slice(0, 7);
+  return `${mismoMes ? numeroDelDia(entrada) : mesCorto(entrada)} al ${mesCorto(salida)}`;
+};
+const MES = new Intl.DateTimeFormat('es-CO', { month: 'short', timeZone: 'UTC' });
+const mesCorto = (dia: Fecha): string =>
+  `${numeroDelDia(dia)} ${MES.format(instante(dia)).replace('.', '')}`;

@@ -93,7 +93,7 @@ export function PaginaCalendario(propiedades: PropiedadesPaginaCalendario) {
                 calendario={calendario}
                 modo={modo}
                 cambiandoDias={enVivo.cambiandoDias}
-                alCambiarReserva={() => void enVivo.refrescar()}
+                alCambiarReserva={enVivo.refrescar}
               />
             </>
           )}

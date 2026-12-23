@@ -8,6 +8,8 @@ import { crearRetoTurnstile } from '@/compartido/infraestructura/verificacion/re
 
 import { componerProveedores } from './composicion/componer-proveedores';
 
+const RUTA_EN_VIVO = '/api/v1/tiempo-real';
+
 /**
  * Raíz de composición: lee el entorno, crea los adaptadores compartidos y con ellos
  * construye todas las funcionalidades. Devuelve el proveedor que las inyecta.
@@ -28,6 +30,7 @@ export function crearDependencias(
       tokenAcceso,
       sedeActiva,
       retoHumano: crearRetoTurnstile(entorno.sitioTurnstile),
+      abrirSocket: () => new WebSocket(`${entorno.urlApi.replace(/^http/, 'ws')}${RUTA_EN_VIVO}`),
     });
   });
 }

@@ -2,12 +2,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { usePausaSinUso } from '@/compartido/ui/use-pausa-sin-uso';
+import { useEnVivo } from '@/funcionalidades/en-vivo';
 
 import type { ErrorLimpieza, EstadoLimpieza, Tablero } from '../dominio/estado-limpieza';
 import { conEstado } from '../dominio/tablero';
 import { useCasosLimpieza } from './contexto-limpieza';
 
-const CADA_MS = 20_000;
 const PAUSA_MS = 30 * 60_000;
 
 export interface Lectura {
@@ -40,7 +40,8 @@ export function useLeerTablero(sedeId: string) {
 }
 
 /**
- * El tablero en vivo: se vuelve a pedir cada 20 segundos mientras la pestaña esté a la vista y alguien la use. Si una
+ * El tablero en vivo: se vuelve a pedir cuando algo cambia, y cada tanto por si acaso, mientras la pestaña esté a la vista y alguien la
+ * use. Si una
  * consulta falla, lo último leído sigue a la vista con su hora.
  */
 export function useTablero(sedeId: string) {
@@ -50,12 +51,13 @@ export function useTablero(sedeId: string) {
     [consultas, sedeId],
   );
   const enPausa = usePausaSinUso(PAUSA_MS, refrescar);
+  const cadaMs = useEnVivo('limpieza', sedeId, !enPausa, refrescar);
   const { data, isFetching } = useQuery({
     ...useLeerTablero(sedeId),
     staleTime: 0,
     refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
-    refetchInterval: enPausa ? false : CADA_MS,
+    refetchInterval: enPausa ? false : cadaMs,
   });
   return { lectura: data, cargando: isFetching, enPausa, refrescar };
 }

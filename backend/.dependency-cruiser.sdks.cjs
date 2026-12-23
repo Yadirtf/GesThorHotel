@@ -110,10 +110,31 @@ module.exports = [
   {
     name: 'colas-solo-en-eventos',
     comment:
-      'BullMQ y Redis solo se usan en infraestructura/eventos/, detrás del puerto ColaEventos (ADR-0009): los módulos publican eventos con registrarEventos, nunca encolan directo.',
+      'BullMQ y Redis solo se usan en infraestructura/eventos/, detrás del puerto ColaEventos (ADR-0009), y en avisos/canal-redis, detrás de CanalAvisos (ADR-0023): los módulos publican con registrarEventos, nunca directo.',
     severity: 'error',
-    from: { pathNot: ['^src/compartido/infraestructura/eventos/'] },
+    from: {
+      pathNot: [
+        '^src/compartido/infraestructura/eventos/',
+        '^src/compartido/infraestructura/avisos/canal-redis\\.ts$',
+      ],
+    },
     to: { path: 'node_modules/(bullmq|ioredis)/' },
+  },
+  {
+    name: 'ws-solo-en-tiempo-real',
+    comment:
+      'Los WebSocket se abren en un solo lugar, con sus topes y su autorización (ADR-0023): ningún módulo abre otro.',
+    severity: 'error',
+    from: { pathNot: ['^src/modulos/tiempo-real/presentacion/'] },
+    to: { path: 'node_modules/(@types/)?ws/' },
+  },
+  {
+    name: 'avisos-solo-en-tiempo-real',
+    comment:
+      'Los avisos en vivo salen solos al confirmar un cambio y solo los reparte el módulo tiempo-real (ADR-0023).',
+    severity: 'error',
+    from: { path: '^src/modulos/', pathNot: ['^src/modulos/tiempo-real/'] },
+    to: { path: '^src/compartido/(aplicacion/puertos/avisos|infraestructura/avisos/.+)\\.ts$' },
   },
   {
     name: 'contrato-solo-en-presentacion',
