@@ -42,7 +42,11 @@ export function PaginaCuenta({
       {!puede ? (
         <NoAbre error="sin-permiso" accion={enlaceReservas} />
       ) : folio && vista ? (
-        <CuentaAbierta {...{ cuenta, folio, alPedirContrasena }} reserva={vista} />
+        <CuentaAbierta
+          {...{ cuenta, folio, alPedirContrasena, enlaceReservas }}
+          reserva={vista}
+          puedeAnularPagos={sede.permisos.includes('folios.anular_pagos')}
+        />
       ) : error ? (
         <NoAbre
           error={error}

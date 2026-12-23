@@ -132,6 +132,7 @@ describe('resolver el acceso de una petición', () => {
         'tarifas.gestionar',
         'reservas.gestionar',
         'folios.gestionar',
+        'folios.anular_pagos',
         'politicas.gestionar',
         'huespedes.gestionar',
       ],

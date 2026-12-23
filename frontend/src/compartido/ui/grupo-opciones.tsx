@@ -11,11 +11,11 @@ export interface PropiedadesGrupoOpciones<V extends string> extends Omit<
   /** null: aún no se elige. No se elige por la persona. */
   readonly elegida: V | null;
   readonly alElegir: (valor: V) => void;
-  /** De a dos por fila en vez de todas en una: para cuatro dentro de un diálogo. */
+  /** De a dos por fila en vez de todas en una: para cuatro o cinco dentro de un diálogo. */
   readonly enDos?: boolean;
 }
 
-/** Una sola respuesta entre pocas (dos a cuatro), todas a la vista: radios nativos con forma de ficha. */
+/** Una sola respuesta entre pocas (dos a cinco), todas a la vista: radios nativos con forma de ficha. */
 export function GrupoOpciones<V extends string>({
   opciones,
   elegida,

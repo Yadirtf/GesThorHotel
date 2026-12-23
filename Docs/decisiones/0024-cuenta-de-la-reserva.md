@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-23
-- **Historia:** #86
+- **Historia:** #86 y #87
 - Precisa ADR-0012 (qué se abre con PIN), ADR-0014 (par nuevo) y ADR-0017 (cobro por cancelar).
 
 ## Contexto
@@ -35,6 +35,14 @@ cobro por cancelar en `cancelaciones`. Los dos cambian después de vender: la re
 9. **Consumos desde el día de entrada hasta el siguiente a la salida,** en reservas en pie. Los pagos se reciben siempre: un anticipo
    llega antes, y el cobro por cancelar, después.
 10. **La actividad guarda el valor y el medio, no el concepto:** lo escribe una persona y puede traer datos del huésped.
+11. **Anular es agregar el mismo renglón en contra** (#87): mismo tipo, concepto y medio, monto negativo, `anula_id` y motivo. No es un
+    tipo nuevo, para que la versión anterior de la API siga sumando bien durante el despliegue. Se anula completo y una sola vez, y una
+    anulación no se anula: lo garantiza la base, no solo la aplicación.
+12. **Se puede anular siempre:** en una cuenta llena, en una reserva cancelada o que ya terminó. El motivo es de una lista, porque va a la
+    actividad. La llave es el renglón: repetir el pedido responde igual, y con otro motivo dice que ya estaba anulado.
+13. **Un consumo lo anula quien lleva la cuenta; un pago, el dueño o el administrador** (`folios.anular_pagos`). También ellos si
+    quitar el consumo deja saldo a favor o si la cuenta ya no admite consumos: eso justificaría sacar dinero de la caja. Ninguno
+    con PIN. Anular un pago no devuelve dinero (#236).
 
 ## Consecuencias
 
@@ -42,4 +50,9 @@ cobro por cancelar en `cancelaciones`. Los dos cambian después de vender: la re
 - Quitar noches ya pagadas deja saldo a favor. Devolver el dinero necesita su propia historia, antes del cierre de caja (#97).
 - El cierre del día (#109) no debe crear cargos por noche: ya están en la cuenta.
 - El valor de un consumo incluye impuestos. Separarlos es de la factura (#107, #108).
-- Topes: 400 consumos y 100 pagos por reserva, para que la suma tenga límite.
+- Topes: 400 consumos y 100 pagos por reserva, para que la suma tenga límite. Las anulaciones no cuentan: hasta
+  1.000 renglones.
+- Lo que ya se facturó no se anula aquí: se corrige con nota crédito (#108). Anular un pago de una caja cerrada lo decide la #97.
+- Un administrador que también cobra puede anular lo que él mismo recibió. Lo frena la actividad, que solo ve el dueño; pedir que
+  sea otra persona, y guardar quién anotó cada renglón, se decide con el cierre de caja (#97).
+- Un consumo anulado cuando la cuenta ya no los admite no se puede volver a anotar: la app lo avisa antes de confirmar.

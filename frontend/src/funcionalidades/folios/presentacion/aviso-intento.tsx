@@ -3,7 +3,7 @@ import { Boton } from '@/compartido/ui/boton';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import type { ErrorAnotar, Folio } from '../dominio/folio';
-import { textoFalloAnotar } from './textos-anotar';
+import { textoDuda, type Que, textoFallo } from './textos-intento';
 
 /** Qué pasó con lo que se mandó: no se sabe, o la API dijo que no. */
 export function AvisoIntento({
@@ -13,19 +13,14 @@ export function AvisoIntento({
   folio,
   accion,
 }: {
-  readonly que: 'consumo' | 'pago';
+  readonly que: Que;
   readonly error: ErrorAnotar;
   readonly duda: boolean;
   readonly folio: Folio;
   /** Fuera del diálogo, donde no están sus botones. */
   readonly accion?: { readonly texto: string; readonly alTocar: () => void };
 }) {
-  const { titulo, detalle } = duda
-    ? {
-        titulo: `No sabemos si quedó el ${que}`,
-        detalle: `${que === 'pago' ? 'No lo cobres otra vez. ' : ''}Reintentar no lo anota dos veces.`,
-      }
-    : textoFalloAnotar(error, folio);
+  const { titulo, detalle } = duda ? textoDuda(que) : textoFallo(que, error, folio);
   return (
     <ZonaEnfocada key={duda ? 'duda' : error}>
       <Aviso tono="advertencia" titulo={titulo}>

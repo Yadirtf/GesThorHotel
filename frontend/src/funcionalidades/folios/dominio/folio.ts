@@ -3,6 +3,16 @@ import { Dinero, type Fecha, type Resultado } from '@gesthor/dominio';
 export const MEDIOS = ['efectivo', 'tarjeta', 'nequi', 'transferencia'] as const;
 export type Medio = (typeof MEDIOS)[number];
 
+/** Por qué se anula. El último es solo de un pago. */
+export const MOTIVOS = [
+  'valor-equivocado',
+  'repetido',
+  'otra-cuenta',
+  'no-recibido',
+  'medio-equivocado',
+] as const;
+export type MotivoAnulacion = (typeof MOTIVOS)[number];
+
 export interface NocheCobrada {
   readonly fecha: Fecha;
   readonly precio: Dinero;
@@ -17,6 +27,8 @@ export interface Movimiento {
   /** Solo en un pago. */
   readonly medio: Medio | null;
   readonly registradoEn: Date;
+  /** Sigue a la vista, pero no suma (#87). */
+  readonly anulado: { readonly motivo: MotivoAnulacion; readonly registradoEn: Date } | null;
 }
 
 /** La cuenta de una reserva (#86). Las sumas las hace la API. */
@@ -37,6 +49,15 @@ export interface Folio {
 
 export const cargosDe = ({ alojamiento, penalidad, consumos }: Folio): Dinero =>
   alojamiento.sumar(penalidad ?? Dinero.cero()).sumar(consumos);
+
+/** Cuánto faltaría si ese renglón no contara. */
+export const saldoSin = ({ saldo }: Folio, { tipo, monto }: Movimiento): Dinero =>
+  tipo === 'consumo' ? saldo.restar(monto) : saldo.sumar(monto);
+
+/** La API solo deja anularlo a quien puede anular pagos. */
+export const pideAutorizacion = (folio: Folio, movimiento: Movimiento): boolean =>
+  movimiento.tipo === 'consumo' &&
+  (!folio.admiteConsumos || saldoSin(folio, movimiento).esNegativo());
 
 export const debe = ({ saldo }: Folio): boolean => !saldo.esCero() && !saldo.esNegativo();
 
@@ -60,6 +81,14 @@ export interface PedidoDePago {
   readonly saldoVisto: Dinero;
 }
 
+export interface PedidoDeAnulacion {
+  /** El renglón equivocado: repetirlo no lo anula dos veces. */
+  readonly movimientoId: string;
+  readonly reservaId: string;
+  readonly tipo: Movimiento['tipo'];
+  readonly motivo: MotivoAnulacion;
+}
+
 export type ErrorVer =
   'no-encontrada' | 'sin-permiso' | 'muy-seguido' | 'sin-conexion' | 'inesperado';
 
@@ -71,6 +100,8 @@ export type ErrorAnotar =
   | 'no-admite-consumos'
   | 'id-en-uso'
   | 'llena'
+  | 'ya-anulado'
+  | 'pide-autorizacion'
   | 'pide-contrasena'
   | 'datos';
 

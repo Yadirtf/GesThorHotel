@@ -35,7 +35,15 @@ export class CargarConsumo {
       this.folios,
       this.reloj,
       contextoDe(solicitante),
-      { id, reservaId, monto, tipo: 'consumo', concepto: concepto.valor, medio: null },
+      {
+        id,
+        reservaId,
+        monto,
+        tipo: 'consumo',
+        concepto: concepto.valor,
+        medio: null,
+        anulacion: null,
+      },
       {
         soloVigentes,
         impedimento: ({ admiteConsumos }) =>

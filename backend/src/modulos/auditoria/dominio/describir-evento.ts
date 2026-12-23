@@ -2,14 +2,10 @@ import { fechaEn } from '@gesthor/dominio';
 import { esRolSede } from '../../../compartido/dominio/permisos';
 import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import { cambiosDePrecio, preciosDeTemporada } from './cambios-de-precio';
+import { DE_LA_CUENTA, reserva, reservaCancelada } from './describir-cuenta';
+import { diferencias } from './diferencias';
 import { type Carga, lista, objeto, texto, textos, valorSimple } from './leer-carga';
-import {
-  type CampoCambiado,
-  type Cambio,
-  type Detalle,
-  type Nombres,
-  SIN_DETALLE,
-} from './movimiento';
+import { type Detalle, type Nombres, SIN_DETALLE } from './movimiento';
 
 const NOCHES_TEMPORADA = ['desde', 'hasta', 'estanciaMinima'] as const;
 const DATOS_TEMPORADA = ['nombre', ...NOCHES_TEMPORADA] as const;
@@ -22,21 +18,6 @@ const DATOS_POLITICA = [
   'recibeNinos',
   'recibeMascotas',
 ] as const;
-
-/** Los campos cuyo valor es distinto entre dos fotos de lo mismo. */
-const diferencias = (
-  campos: readonly CampoCambiado[],
-  antes: Carga,
-  despues: Carga,
-): readonly Cambio[] =>
-  campos
-    .map((campo) => ({
-      campo,
-      de: null,
-      antes: valorSimple(antes[campo]),
-      despues: valorSimple(despues[campo]),
-    }))
-    .filter((c) => c.antes !== c.despues);
 
 /** «201» o «201 a 208»: el lote se crea con los números seguidos. */
 function rangoDeNumeros(habitaciones: readonly Carga[]): string | null {
@@ -56,14 +37,6 @@ const nombrado =
   });
 const habitacion: Describir = (c) => ({ referencia: texto(c.numero), campos: textos(c.campos) });
 const huesped: Describir = (c) => ({ huespedId: texto(c.huespedId), campos: textos(c.campos) });
-const reserva = (c: Carga) => ({
-  referencia: valorSimple(c.numero),
-  huespedId: texto(c.huespedId),
-});
-const reservaCancelada = (c: Carga) => ({
-  ...reserva(c),
-  cambios: diferencias(['penalidad', 'penalidadPerdonada'], {}, c),
-});
 const temporada =
   (hecho: 'creada' | 'eliminada'): Describir =>
   (c, nombreDe) => ({
@@ -149,11 +122,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
     variante: c.motivo === 'hotel' ? 'por-el-hotel' : null,
   }),
   'reservas.no-show-marcado': (c) => reservaCancelada(c),
-  'folios.consumo-cargado': (c) => ({ ...reserva(c), cambios: diferencias(['consumo'], {}, c) }),
-  'folios.pago-registrado': (c) => ({
-    ...reserva(c),
-    cambios: diferencias(['pago', 'medio'], {}, c),
-  }),
+  ...DE_LA_CUENTA,
   'reservas.politicas-definidas': (c) => ({
     cambios: diferencias(DATOS_POLITICA, objeto(c.anterior), objeto(c.nueva)),
   }),

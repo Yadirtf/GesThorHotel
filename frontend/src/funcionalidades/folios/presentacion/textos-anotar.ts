@@ -30,6 +30,14 @@ export function textoFalloAnotar(error: ErrorAnotar, folio: Folio): TextoAviso {
       titulo: 'Esta cuenta ya no tiene espacio',
       detalle: 'Llegó al máximo de renglones. Suma lo que falta y escríbenos para ayudarte.',
     },
+    'ya-anulado': {
+      titulo: 'Ya estaba anulado',
+      detalle: 'No se anotó nada.',
+    },
+    'pide-autorizacion': {
+      titulo: 'Esto lo anula el dueño o el administrador',
+      detalle: 'Ya está pagado, o la estadía terminó. No se anuló nada.',
+    },
     'no-encontrada': {
       titulo: 'No encontramos esta cuenta',
       detalle: 'La reserva ya no está en esta sede. No se anotó nada.',

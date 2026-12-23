@@ -1,63 +1,13 @@
-import { Dinero, exito, fallo, leerFecha, type Resultado } from '@gesthor/dominio';
-import { z } from 'zod';
+import { exito, fallo, type Resultado } from '@gesthor/dominio';
+import type { z } from 'zod';
 
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 import { esquemaErrorApi } from '@/compartido/infraestructura/http/error-api';
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
 import type { ServicioFolios } from '../aplicacion/puertos/servicio-folios';
-import { type ErrorAnotar, type ErrorVer, type Folio, MEDIOS } from '../dominio/folio';
-
-const esquemaFolio = z.object({
-  noches: z.array(z.object({ fecha: z.string(), precio: z.string() })),
-  penalidad: z.string().nullable(),
-  movimientos: z.array(
-    z.object({
-      id: z.string(),
-      tipo: z.enum(['consumo', 'pago']),
-      monto: z.string(),
-      concepto: z.string().nullable(),
-      medio: z.enum(MEDIOS).nullable(),
-      registradoEn: z.string(),
-    }),
-  ),
-  totales: z.object({ alojamiento: z.string(), consumos: z.string(), pagos: z.string() }),
-  saldo: z.string(),
-  admiteConsumos: z.boolean(),
-});
-
-/** Un dato que no cumple el contrato: mejor decir que falló que mostrar otra cuenta. */
-class DatoIlegible extends Error {}
-function dinero(texto: string): Dinero {
-  const leido = Dinero.deTexto(texto);
-  if (!leido.ok) throw new DatoIlegible();
-  return leido.valor;
-}
-function fecha(texto: string) {
-  const leida = leerFecha(texto);
-  if (!leida) throw new DatoIlegible();
-  return leida;
-}
-function instante(texto: string): Date {
-  const leido = new Date(texto);
-  if (Number.isNaN(leido.getTime())) throw new DatoIlegible();
-  return leido;
-}
-
-const aFolio = (f: z.infer<typeof esquemaFolio>): Folio => ({
-  noches: f.noches.map((n) => ({ fecha: fecha(n.fecha), precio: dinero(n.precio) })),
-  penalidad: f.penalidad === null ? null : dinero(f.penalidad),
-  movimientos: f.movimientos.map((m) => ({
-    ...m,
-    monto: dinero(m.monto),
-    registradoEn: instante(m.registradoEn),
-  })),
-  alojamiento: dinero(f.totales.alojamiento),
-  consumos: dinero(f.totales.consumos),
-  pagos: dinero(f.totales.pagos),
-  saldo: dinero(f.saldo),
-  admiteConsumos: f.admiteConsumos,
-});
+import type { ErrorAnotar, ErrorVer, Folio } from '../dominio/folio';
+import { aFolio, DatoIlegible, esquemaFolio } from './leer-folio';
 
 const POR_ESTADO: Readonly<Record<number, ErrorVer>> = {
   403: 'sin-permiso',
@@ -70,6 +20,9 @@ const POR_CODIGO: Readonly<Record<string, ErrorAnotar>> = {
   'folio.no_admite_consumos': 'no-admite-consumos',
   'folio.id_en_uso': 'id-en-uso',
   'folio.lleno': 'llena',
+  'folio.ya_anulado': 'ya-anulado',
+  'folio.anular_pide_autorizacion': 'pide-autorizacion',
+  'folio.es_anulacion': 'ya-anulado',
   'cuenta.requiere_contrasena': 'pide-contrasena',
 };
 
@@ -119,6 +72,18 @@ export const crearServicioFoliosHttp = (cliente: ClienteHttp): ServicioFolios =>
         { ...pedido, monto: monto.aTexto(), saldoVisto: saldoVisto.aTexto() },
         esquemaFolio,
         { parametros: { reservaId } },
+      ),
+      alAnotar,
+    ),
+  anular: ({ reservaId, movimientoId, tipo, motivo }) =>
+    convertir(
+      cliente.enviar(
+        tipo === 'consumo'
+          ? `${RUTA}/consumos/{movimientoId}/anulacion`
+          : `${RUTA}/pagos/{movimientoId}/anulacion`,
+        { motivo },
+        esquemaFolio,
+        { parametros: { reservaId, movimientoId } },
       ),
       alAnotar,
     ),

@@ -1,21 +1,28 @@
 import { useState } from 'react';
 
-import type { PedidoDeConsumo, PedidoDePago, RespuestaAnotar } from '../dominio/folio';
+import type { Folio, RespuestaAnotar } from '../dominio/folio';
 import { alEnviar, alFallar, anotadoEn, enDuda, type Intento } from '../dominio/intento';
 import type { Cuenta } from './use-cuenta';
 
+/** Lo que se manda: su id dice de qué renglón se trata. */
+export interface Pedido {
+  readonly movimientoId: string;
+}
+
 /**
- * Mandar un consumo o un pago. Mientras no se sepa si quedó, se guarda el pedido entero: se reintenta el mismo, nunca
+ * Mandar un consumo, un pago o una anulación. Mientras no se sepa si quedó, se guarda el pedido entero: se reintenta el mismo, nunca
  * otro. Si aparece en la cuenta al volver a leerla, quedó.
  */
-export function useAnotar<P extends PedidoDeConsumo | PedidoDePago>(
+export function useAnotar<P extends Pedido>(
   { lectura, refrescar, anotar }: Cuenta,
   mandar: (pedido: P) => RespuestaAnotar,
+  quedoEn: (folio: Folio, pedido: P) => boolean = anotadoEn,
 ) {
   const [abierto, setAbierto] = useState(false);
   const [intento, setIntento] = useState<Intento<P> | null>(null);
   const [visto, setVisto] = useState<string | null>(null);
-  const quedo = anotadoEn(lectura?.folio ?? null, intento);
+  const folio = lectura?.folio;
+  const quedo = !!folio && intento !== null && quedoEn(folio, intento.pedido);
   const duda = !quedo && enDuda(intento, lectura?.leidoEn ?? 0);
   const enviando = intento?.error === null && !quedo;
 
@@ -39,19 +46,21 @@ export function useAnotar<P extends PedidoDeConsumo | PedidoDePago>(
     /** No se sabe si quedó: no se puede mandar otra cosa. */
     duda,
     /** Lo recién anotado, hasta que se empiece otro. */
-    hecho: quedo && intento && visto !== intento.pedido.movimientoId ? intento.pedido : null,
-    abrir: () => {
+    hecho: quedo && visto !== intento.pedido.movimientoId ? intento.pedido : null,
+    /** `otro`: es de un renglón distinto al del último intento. */
+    abrir: (otro = false) => {
       // Lo que estuvo en duda se retoma con su id: si el primer envío llega tarde, no se cobra dos veces.
-      if (quedo || (!enviando && intento?.dudaDesde == null)) setIntento(null);
+      if (otro || quedo || (!enviando && intento?.dudaDesde == null)) setIntento(null);
       setAbierto(true);
     },
     cerrar: () => {
       setAbierto(false);
     },
     olvidarHecho: () => {
-      setVisto(intento?.pedido.movimientoId ?? null);
+      // Lo que no se sabe si quedó no se olvida: al reintentarlo hay que decir que sí.
+      if (quedo) setVisto(intento.pedido.movimientoId);
     },
     enviar: (pedido: P) => void enviar(pedido),
   };
 }
-export type Anotar<P extends PedidoDeConsumo | PedidoDePago> = ReturnType<typeof useAnotar<P>>;
+export type Anotar<P extends Pedido> = ReturnType<typeof useAnotar<P>>;

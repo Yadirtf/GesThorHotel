@@ -37,7 +37,7 @@ export class RegistrarPago {
       this.folios,
       this.reloj,
       contextoDe(solicitante),
-      { id, reservaId, monto, tipo: 'pago', concepto: null, medio },
+      { id, reservaId, monto, tipo: 'pago', concepto: null, medio, anulacion: null },
       {
         soloVigentes: false,
         impedimento: ({ totales: { saldo } }) => {

@@ -281,6 +281,13 @@
       "when": 1799110404000,
       "tag": "0039_folios",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1799110405000,
+      "tag": "0040_anular_movimientos",
+      "breakpoints": true
     }
   ]
 }

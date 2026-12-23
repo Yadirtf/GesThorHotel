@@ -3,7 +3,7 @@ import { type Dinero, type Fecha, fechaEn } from '@gesthor/dominio';
 import { textoNoches } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
-import type { Folio, Medio, Movimiento, NocheCobrada } from '../dominio/folio';
+import type { Folio, Medio, MotivoAnulacion, Movimiento, NocheCobrada } from '../dominio/folio';
 
 const ZONA = 'America/Bogota';
 const DIA_Y_HORA = new Intl.DateTimeFormat('es-CO', {
@@ -18,14 +18,45 @@ export const TEXTO_MEDIO: Readonly<Record<Medio, string>> = {
   transferencia: 'Transferencia',
 };
 
+/** Lo dice de lo anotado: «Está repetido». */
+export const TEXTO_MOTIVO: Readonly<
+  Record<Movimiento['tipo'], Readonly<Record<MotivoAnulacion, string>>>
+> = {
+  consumo: {
+    ...{ 'valor-equivocado': 'El valor está mal', repetido: 'Está repetido' },
+    ...{ 'otra-cuenta': 'Es de otra reserva', 'no-recibido': 'No se consumió' },
+    'medio-equivocado': '',
+  },
+  pago: {
+    ...{ 'valor-equivocado': 'El valor está mal', repetido: 'Está repetido' },
+    ...{ 'otra-cuenta': 'Es de otra reserva', 'no-recibido': 'No se recibió' },
+    'medio-equivocado': 'La forma de pago está mal',
+  },
+};
+
 export interface Renglon {
   readonly id: string;
   readonly que: string;
   readonly detalle: string;
   readonly monto: Dinero;
+  /** null: sale de la reserva, y aquí no se anula. */
+  readonly movimiento: Movimiento | null;
 }
 
-const cuando = ({ registradoEn }: Movimiento): string => DIA_Y_HORA.format(registradoEn);
+const cuando = ({ registradoEn }: Pick<Movimiento, 'registradoEn'>): string =>
+  DIA_Y_HORA.format(registradoEn);
+
+/** «23 de dic, 11:02 a. m. · Está repetido» */
+export const textoAnulado = ({ tipo, anulado }: Movimiento): string | null =>
+  anulado && `${cuando(anulado)} · ${TEXTO_MOTIVO[tipo][anulado.motivo]}`;
+
+/** «2 gaseosas», o «el pago por Nequi». */
+export const nombreDe = ({ concepto, medio }: Movimiento): string =>
+  concepto ??
+  `el pago ${medio === 'efectivo' ? 'en' : medio === 'tarjeta' ? 'con' : 'por'} ${medio ? enFrase(medio) : ''}`;
+
+const enFrase = (medio: Medio): string =>
+  medio === 'nequi' ? 'Nequi' : TEXTO_MEDIO[medio].toLowerCase();
 
 /** «2 noches a $ 150.000 y 1 noche a $ 170.000»: para responder por qué vale eso. */
 function porNoche(noches: readonly NocheCobrada[]): string {
@@ -52,14 +83,29 @@ export function cargos(folio: Folio, noLlego: boolean): readonly Renglon[] {
             que: noLlego ? 'Cobro porque no llegó' : 'Cobro por cancelar',
             detalle: 'Según las condiciones con que reservó',
             monto: penalidad,
+            movimiento: null,
           },
         ]
-    : [{ id: 'hospedaje', que: 'Hospedaje', detalle: porNoche(noches), monto: alojamiento }];
+    : [
+        {
+          id: 'hospedaje',
+          que: 'Hospedaje',
+          detalle: porNoche(noches),
+          monto: alojamiento,
+          movimiento: null,
+        },
+      ];
   return [
     ...principal,
     ...movimientos
       .filter(({ tipo }) => tipo === 'consumo')
-      .map((m) => ({ id: m.id, que: m.concepto ?? '', detalle: cuando(m), monto: m.monto })),
+      .map((m) => ({
+        id: m.id,
+        que: m.concepto ?? '',
+        detalle: cuando(m),
+        monto: m.monto,
+        movimiento: m,
+      })),
   ];
 }
 
@@ -70,9 +116,10 @@ export const pagos = ({ movimientos }: Folio, entrada: Fecha): readonly Renglon[
       ? [
           {
             id: m.id,
-            que: `${fechaEn(m.registradoEn, ZONA) < entrada ? 'Anticipo' : 'Pago'}, ${TEXTO_MEDIO[m.medio].toLowerCase().replace('nequi', 'Nequi')}`,
+            que: `${fechaEn(m.registradoEn, ZONA) < entrada ? 'Anticipo' : 'Pago'}, ${enFrase(m.medio)}`,
             detalle: cuando(m),
             monto: m.monto,
+            movimiento: m,
           },
         ]
       : [],

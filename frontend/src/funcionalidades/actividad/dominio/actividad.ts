@@ -63,6 +63,8 @@ export const TIPOS = [
   'reservas.no-show-marcado',
   'folios.consumo-cargado',
   'folios.pago-registrado',
+  'folios.consumo-anulado',
+  'folios.pago-anulado',
   'reservas.politicas-definidas',
   'huespedes.huesped-registrado',
   'huespedes.huesped-actualizado',
@@ -117,6 +119,7 @@ export const CAMPOS = [
   'consumo',
   'pago',
   'medio',
+  'motivoAnulacion',
 ] as const;
 
 export const VARIANTES = [

@@ -4,7 +4,6 @@ import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import { cargosDe, type Folio } from '../dominio/folio';
-import type { Renglon } from './textos-folio';
 
 /** Lo primero que se busca: cuánto falta. */
 export function TarjetaSaldo({
@@ -41,38 +40,6 @@ export function TarjetaSaldo({
         </p>
       ) : null}
       {children}
-    </Tarjeta>
-  );
-}
-
-/** Los cargos o los pagos, uno debajo de otro como en una suma. */
-export function Renglones({
-  titulo,
-  renglones,
-  vacio,
-}: {
-  readonly titulo: string;
-  readonly renglones: readonly Renglon[];
-  readonly vacio: string;
-}) {
-  return (
-    <Tarjeta className="space-y-2" aria-label={titulo}>
-      <h2 className="font-titulo text-subtitulo font-semibold">{titulo}</h2>
-      {renglones.length === 0 ? (
-        <p className="text-texto-suave">{vacio}</p>
-      ) : (
-        <ul className="divide-y divide-borde">
-          {renglones.map(({ id, que, detalle, monto }) => (
-            <li key={id} className="flex flex-wrap items-start justify-between gap-x-4 py-3">
-              <div className="min-w-0 flex-1 basis-32">
-                <p className="font-medium wrap-break-word">{que}</p>
-                <p className="text-detalle text-texto-suave">{detalle}</p>
-              </div>
-              <p className="shrink-0 font-semibold tabular-nums">{textoDinero(monto)}</p>
-            </li>
-          ))}
-        </ul>
-      )}
     </Tarjeta>
   );
 }

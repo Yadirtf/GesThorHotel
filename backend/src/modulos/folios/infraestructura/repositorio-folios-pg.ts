@@ -19,13 +19,15 @@ import type {
 } from '../aplicacion/puertos/folios';
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import type { Cuenta } from '../dominio/folio';
-import type { Medio, Movimiento, MovimientoNuevo } from '../dominio/movimiento';
+import type { Medio, MotivoAnulacion, Movimiento, MovimientoNuevo } from '../dominio/movimiento';
 
 type FilaMovimiento = {
   readonly id: string;
   readonly reservaId: string;
   readonly monto: string;
   readonly registradoEn: string;
+  readonly anulaId: string | null;
+  readonly motivo: MotivoAnulacion | null;
 } & (
   | { readonly tipo: 'consumo'; readonly concepto: string; readonly medio: null }
   | { readonly tipo: 'pago'; readonly concepto: null; readonly medio: Medio }
@@ -65,12 +67,20 @@ export class RepositorioFoliosPg implements RepositorioFolios {
         }),
       );
     } catch (causa) {
-      // El id ya existe en otra sede de la empresa, que desde aquí no se ve.
-      if (causa instanceof ChoqueDeBase) return fallo(errorFolio('folio.id_en_uso'));
+      const codigo: unknown = causa instanceof ChoqueDeBase ? causa.codigo : null;
+      if (esChoque(codigo)) return fallo(errorFolio(codigo));
       throw causa;
     }
   }
 }
+
+const CHOQUES = {
+  // El id ya existe en otra sede de la empresa, que desde aquí no se ve.
+  movimientos_folio_pkey: 'folio.id_en_uso',
+  movimientos_folio_una_anulacion: 'folio.ya_anulado',
+} as const;
+const esChoque = (codigo: unknown): codigo is (typeof CHOQUES)[keyof typeof CHOQUES] =>
+  (Object.values(CHOQUES) as unknown[]).includes(codigo);
 
 async function conMovimientos(
   tx: Transaccion,
@@ -80,7 +90,8 @@ async function conMovimientos(
   return { cuenta, movimientos: await leer(tx, sql`AND reserva_id = ${cuenta.reservaId}`) };
 }
 
-const COLUMNAS = sql`id, reserva_id AS "reservaId", tipo, monto::text, concepto, medio,
+const COLUMNAS = sql`id, reserva_id AS "reservaId", tipo, monto::text, concepto, medio, motivo,
+  anula_id AS "anulaId",
   to_char(registrado_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "registradoEn"`;
 
 async function leer(tx: Transaccion, resto: SQL): Promise<readonly Movimiento[]> {
@@ -92,10 +103,12 @@ async function leer(tx: Transaccion, resto: SQL): Promise<readonly Movimiento[]>
 async function anotar(tx: Transaccion, m: MovimientoNuevo): Promise<Movimiento> {
   const { rows } = await traducirChoques(
     tx.execute<FilaMovimiento>(sql`
-      INSERT INTO movimientos_folio (empresa_id, sede_id, id, reserva_id, tipo, monto, concepto, medio)
-      VALUES (${LLAVE_SEDE}, ${m.id}, ${m.reservaId}, ${m.tipo}, ${m.monto.aTexto()}, ${m.concepto}, ${m.medio})
+      INSERT INTO movimientos_folio (empresa_id, sede_id, id, reserva_id, tipo, monto, concepto, medio,
+        anula_id, motivo)
+      VALUES (${LLAVE_SEDE}, ${m.id}, ${m.reservaId}, ${m.tipo}, ${m.monto.aTexto()}, ${m.concepto}, ${m.medio},
+        ${m.anulacion?.anulaId ?? null}, ${m.anulacion?.motivo ?? null})
       RETURNING ${COLUMNAS}`),
-    { movimientos_folio_pkey: 'id_en_uso' },
+    CHOQUES,
   );
   const [fila] = rows;
   if (!fila) throw new Error('El movimiento no se guardó');
@@ -104,10 +117,17 @@ async function anotar(tx: Transaccion, m: MovimientoNuevo): Promise<Movimiento> 
 
 const TIPOS: ReadonlySet<string> = new Set(['consumo', 'pago']);
 
-function aMovimiento({ monto, registradoEn, ...fila }: FilaMovimiento): Movimiento {
+function aMovimiento({
+  monto,
+  registradoEn,
+  anulaId,
+  motivo,
+  ...fila
+}: FilaMovimiento): Movimiento {
   const leido = Dinero.deTexto(monto);
   if (!leido.ok) throw new Error('La base devolvió un monto ilegible');
   // Uno que agregó una versión más nueva: saltárselo daría un saldo equivocado.
   if (!TIPOS.has(fila.tipo)) throw new Error('La base devolvió un tipo de movimiento desconocido');
-  return { ...fila, monto: leido.valor, registradoEn: new Date(registradoEn) };
+  const anulacion = anulaId && motivo ? { anulaId, motivo } : null;
+  return { ...fila, monto: leido.valor, anulacion, registradoEn: new Date(registradoEn) };
 }

@@ -1,7 +1,7 @@
 import { Dinero } from '@gesthor/dominio';
 import { z } from 'zod';
 import type { VistaFolio } from '../aplicacion/vista-folio';
-import { MEDIOS } from '../dominio/movimiento';
+import { MEDIOS, MOTIVOS_CONSUMO, MOTIVOS_PAGO } from '../dominio/movimiento';
 
 /** Pesos enteros, más de cero. */
 const cobro = z
@@ -33,6 +33,15 @@ export const esquemaPago = z.strictObject({
 });
 export type CuerpoPago = z.output<typeof esquemaPago>;
 
+export const esquemaAnularConsumo = z.strictObject({
+  motivo: z.enum(MOTIVOS_CONSUMO, 'Elige por qué lo anulas'),
+});
+export type CuerpoAnularConsumo = z.output<typeof esquemaAnularConsumo>;
+export const esquemaAnularPago = z.strictObject({
+  motivo: z.enum(MOTIVOS_PAGO, 'Elige por qué lo anulas'),
+});
+export type CuerpoAnularPago = z.output<typeof esquemaAnularPago>;
+
 const monto = z.string().regex(/^-?\d{1,16}\.\d{2}$/);
 
 export const esquemaFolio = z
@@ -48,10 +57,14 @@ export const esquemaFolio = z
         z.object({
           id: z.uuid(),
           tipo: z.enum(['consumo', 'pago']),
-          monto,
+          monto: monto.describe('Negativo si anula a otro'),
           concepto: z.string().nullable().describe('Solo en un consumo'),
           medio: z.enum(MEDIOS).nullable().describe('Solo en un pago'),
           registradoEn: z.iso.datetime(),
+          anulacion: z
+            .object({ anulaId: z.uuid(), motivo: z.enum(MOTIVOS_PAGO) })
+            .nullable()
+            .describe('El renglón que deshace y por qué. null: es un original'),
         }),
       )
       .describe('Del más antiguo al más nuevo'),
@@ -74,6 +87,7 @@ export const aRespuestaFolio = (v: VistaFolio): RespuestaFolio => ({
     concepto: m.concepto,
     medio: m.medio,
     registradoEn: m.registradoEn.toISOString(),
+    anulacion: m.anulacion,
   })),
   totales: {
     alojamiento: v.totales.alojamiento.aTexto(),
