@@ -8,6 +8,7 @@ import { Ficha } from '@/compartido/ui/lista-fichas';
 
 import { type Accion, accionesDe } from '../dominio/cancelacion';
 import type { Pregunta } from '../dominio/envio-cancelar';
+import { textoPlan } from '../dominio/planes';
 import type { Reserva } from '../dominio/reserva';
 import { textoEstadia } from '../dominio/textos-reserva';
 import { textoPorCobrar } from './textos-cancelar';
@@ -27,7 +28,7 @@ export function FichaReserva({
   readonly hoy: Fecha;
   readonly alPedir: (pregunta: Pregunta) => void;
 }) {
-  const { numero, tipo, personas, huesped, total, cancelacion, cancelable } = reserva;
+  const { numero, tipo, personas, huesped, plan, total, cancelacion, cancelable } = reserva;
   const nombre = huesped ?? 'Sin datos del huésped';
   return (
     <Ficha
@@ -43,6 +44,7 @@ export function FichaReserva({
       detalles={[
         `Reserva ${numero} · ${tipo} · ${textoPersonas(personas)}`,
         textoEstadia(reserva, hoy),
+        ...(plan ? [`Plan: ${textoPlan(plan)}`] : []),
       ]}
       accion={
         <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-col sm:items-end">

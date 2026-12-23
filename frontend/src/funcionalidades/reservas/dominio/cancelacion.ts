@@ -17,8 +17,10 @@ export interface PedidoDeCancelar {
 }
 
 export interface CostoDeCancelar {
-  /** El último minuto gratis, en la hora del hotel; null: cancelar nunca cuesta. */
+  /** El último minuto gratis, en la hora del hotel; null: no hay un límite. */
   readonly gratisHasta: { readonly fecha: Fecha; readonly hora: string } | null;
+  /** Cuesta desde que se reservó. Si no, y no hay límite, cancelar nunca cuesta. */
+  readonly nuncaGratis: boolean;
   /** Solo lo que hoy se puede hacer. */
   readonly opciones: readonly Cancelacion[];
 }

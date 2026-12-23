@@ -1,5 +1,6 @@
 import type { Dinero, Fecha } from '@gesthor/dominio';
 
+import type { Plan } from './planes';
 import type { PorPersonas, PrecioNoche } from './precio-por-personas';
 
 /** Lo que vale la noche de cada tipo en una sede (#71), tal como lo define la API. */
@@ -26,6 +27,8 @@ export interface Tarifas {
   readonly hoy: Fecha;
   readonly base: readonly PrecioDeTipo[];
   readonly temporadas: readonly Temporada[];
+  /** Los que se pueden elegir al reservar, por nombre. */
+  readonly planes: readonly Plan[];
 }
 
 /** El precio nuevo de un tipo; null lo quita de la temporada. Sin `porPersonas`: era fijo y sigue fijo. */
@@ -73,6 +76,7 @@ export const campoPrecio = (tipoId: string): string => `precio.${tipoId}`;
 export type ErrorTarifas =
   | { readonly tipo: 'sin-permiso' }
   | { readonly tipo: 'no-encontrado' }
+  | { readonly tipo: 'plan-no-encontrado' }
   | { readonly tipo: 'rechazado'; readonly mensaje: string }
   | { readonly tipo: 'datos'; readonly campos: Campos }
   | { readonly tipo: 'sin-conexion' }

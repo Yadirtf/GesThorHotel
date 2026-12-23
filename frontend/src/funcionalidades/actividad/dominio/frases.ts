@@ -19,6 +19,7 @@ const piso = (verbo: string) => con(verbo, 'el piso', 'un piso');
 const tipoDe = (verbo: string) => con(verbo, 'el tipo', 'un tipo de habitación');
 const habitacion = (verbo: string) => con(verbo, 'la habitación', 'una habitación');
 const temporada = (verbo: string) => con(verbo, 'la temporada', 'una temporada');
+const plan = (verbo: string) => con(verbo, 'el plan', 'un plan');
 const reserva = (verbo: string) => con(verbo, 'la reserva', 'una reserva');
 const persona = (verbo: string, preposicion = 'a') =>
   con(verbo, preposicion, `${preposicion} alguien del equipo`);
@@ -84,6 +85,9 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'tarifas.temporada-creada': temporada('creó'),
   'tarifas.temporada-actualizada': temporada('cambió'),
   'tarifas.temporada-eliminada': temporada('eliminó'),
+  'tarifas.plan-creado': plan('creó'),
+  'tarifas.plan-actualizado': plan('cambió'),
+  'tarifas.plan-archivado': plan('archivó'),
   'reservas.reserva-creada': reserva('creó'),
   'reservas.reserva-cancelada': (d) =>
     `${reserva('canceló')(d)}${d.variante === 'por-el-hotel' ? ' por un error o problema del hotel, sin cobro' : ''}`,

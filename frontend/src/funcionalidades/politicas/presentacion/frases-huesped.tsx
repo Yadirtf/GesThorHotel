@@ -1,11 +1,17 @@
-import { frasesPoliticas } from '../dominio/frases-politicas';
+import { frasesPoliticas, type NoReembolsable } from '../dominio/frases-politicas';
 import type { Politicas } from '../dominio/politicas';
 
 /** Las políticas, como se le dicen al huésped. */
-export function FrasesHuesped({ politicas }: { readonly politicas: Politicas }) {
+export function FrasesHuesped({
+  politicas,
+  noReembolsable = null,
+}: {
+  readonly politicas: Politicas;
+  readonly noReembolsable?: NoReembolsable | null;
+}) {
   return (
     <ul className="space-y-2">
-      {frasesPoliticas(politicas).map((frase) => (
+      {frasesPoliticas(politicas, noReembolsable).map((frase) => (
         <li key={frase}>{frase}</li>
       ))}
     </ul>

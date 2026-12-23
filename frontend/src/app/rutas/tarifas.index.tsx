@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 
-import { PaginaTarifas } from '@/funcionalidades/tarifas';
+import { type EnlacesPlanes, PaginaTarifas } from '@/funcionalidades/tarifas';
 
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { PantallaTarifas } from '../navegacion/pantalla-tarifas';
@@ -12,6 +12,24 @@ declare module '@tanstack/react-router' {
     tarifasHecho?: string;
   }
 }
+
+const ENLACES_PLANES: EnlacesPlanes = {
+  enlaceNuevoPlan: (
+    <Link to="/tarifas/planes/nuevo" className={clasesEnlaceSecundario}>
+      Crear un plan
+    </Link>
+  ),
+  enlacePlan: ({ planId, nombre }) => (
+    <Link
+      to="/tarifas/planes/$planId"
+      params={{ planId }}
+      className={clasesEnlaceSecundario}
+      aria-label={`Editar el plan ${nombre}`}
+    >
+      Editar
+    </Link>
+  ),
+};
 
 function RutaTarifas() {
   const enHistorial = useRouterState({ select: (s) => s.location.state.tarifasHecho });
@@ -57,6 +75,7 @@ function RutaTarifas() {
               Editar
             </Link>
           )}
+          {...ENLACES_PLANES}
           enlaceRepetir={({ temporadaId, nombre }) => (
             <Link
               to="/tarifas/temporadas/nueva"

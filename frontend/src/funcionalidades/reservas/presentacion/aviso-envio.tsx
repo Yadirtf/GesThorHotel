@@ -7,6 +7,7 @@ import { Boton } from '@/compartido/ui/boton';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
 import { type Envio, vistaDe } from '../dominio/bandeja';
+import { textoPlan } from '../dominio/planes';
 import type { Reserva } from '../dominio/reserva';
 import { textoEstadia } from '../dominio/textos-reserva';
 import { EnvioRechazado } from './envio-rechazado';
@@ -29,10 +30,14 @@ export function AvisoEnvio({
   readonly alDescartar: () => void;
 }) {
   const { estado, pedido, tipo } = envio;
+  const { plan } = envio.borrador;
   const estadia = (
-    <p>
-      {tipo} · {textoPersonas(pedido.personas)} · {textoEstadia(pedido, hoy)}
-    </p>
+    <>
+      <p>
+        {tipo} · {textoPersonas(pedido.personas)} · {textoEstadia(pedido, hoy)}
+      </p>
+      {plan ? <p>Plan: {textoPlan(plan)}</p> : null}
+    </>
   );
   if (estado.fase === 'quedo') {
     return <Quedo reserva={estado.reserva}>{estadia}</Quedo>;

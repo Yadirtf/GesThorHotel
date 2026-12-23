@@ -9,9 +9,10 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import { temporadaDe } from '../dominio/tarifas';
 import { ConTarifas, type TarifasListas } from './con-tarifas';
 import { ListaPreciosHoy } from './lista-precios-hoy';
+import { type EnlacesPlanes, ListaPlanes } from './lista-planes';
 import { type EnlacesTemporadas, ListaTemporadas } from './lista-temporadas';
 
-export interface PropiedadesPaginaTarifas extends EnlacesTemporadas {
+export interface PropiedadesPaginaTarifas extends EnlacesTemporadas, EnlacesPlanes {
   readonly sede: { readonly sedeId: string; readonly nombre: string };
   /** Lo que se acaba de hacer en otra pantalla (p. ej. «Creaste la temporada Fin de año»). */
   readonly hecho?: string | undefined;
@@ -45,6 +46,8 @@ function Contenido({
   tipos,
   enlacePrecios,
   enlaceHabitaciones,
+  enlaceNuevoPlan,
+  enlacePlan,
   ...enlaces
 }: PropiedadesPaginaTarifas & TarifasListas) {
   if (tipos.length === 0) {
@@ -58,7 +61,7 @@ function Contenido({
       />
     );
   }
-  if (tarifas.base.length === 0 && tarifas.temporadas.length === 0) {
+  if ([tarifas.base, tarifas.temporadas, tarifas.planes].every((lista) => lista.length === 0)) {
     return (
       <EstadoVacio
         nivel={1}
@@ -88,6 +91,7 @@ function Contenido({
         enlaceCambiar={enlacePrecios('Cambiar precio normal', false)}
       />
       <ListaTemporadas tarifas={tarifas} tipos={tipos} {...enlaces} />
+      <ListaPlanes planes={tarifas.planes} {...{ enlaceNuevoPlan, enlacePlan }} />
     </>
   );
 }

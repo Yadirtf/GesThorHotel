@@ -23,11 +23,21 @@ export const esquemaTemporada = z.object({
   precios: z.array(esquemaPrecio),
 });
 
+export const esquemaPlan = z.object({
+  planId: z.string(),
+  nombre: z.string(),
+  suplemento: z.string().nullable(),
+  descuento: z.number().nullable(),
+  noReembolsable: z.boolean(),
+});
+
 export const esquemaTarifas = z.object({
   hoy: z.string(),
   base: z.array(esquemaPrecio),
   temporadas: z.array(esquemaTemporada),
+  planes: z.array(esquemaPlan),
 });
 
 export type PrecioApi = z.infer<typeof esquemaPrecio>;
+export type PlanApi = z.infer<typeof esquemaPlan>;
 export type TemporadaApi = z.infer<typeof esquemaTemporada>;

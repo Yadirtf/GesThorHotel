@@ -25,6 +25,7 @@ export const tipoDe = (cambio: object = {}) => ({
   problema: null,
   total: '180000.00',
   tramos: [{ desde: HOY, noches: 1, precio: '180000.00' }],
+  planes: [] as readonly object[],
   ...cambio,
 });
 export const familiar = (cambio: object = {}) =>
@@ -44,6 +45,7 @@ export const cotiza =
     tipos: readonly object[],
     otrasFechas: readonly object[] = [],
     estanciaMinima: number | null = null,
+    planes: readonly object[] = [],
   ) =>
   (_cuerpo: unknown, _parametros: unknown, consulta?: Readonly<Record<string, string>>) =>
     exito({
@@ -52,6 +54,7 @@ export const cotiza =
       salida: consulta?.['salida'] ?? MANANA,
       estanciaMinima,
       tipos,
+      planes,
       otrasFechas,
     });
 
@@ -63,6 +66,7 @@ export const reservaDe = (cambio: object = {}) => ({
   personas: 2,
   tipo: 'Doble',
   huesped: 'Luz Marina Pérez',
+  plan: null,
   total: '180000.00',
   cancelacion: null,
   cancelable: ['huesped', 'hotel'],

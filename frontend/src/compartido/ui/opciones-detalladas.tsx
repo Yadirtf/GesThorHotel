@@ -7,7 +7,7 @@ export interface OpcionDetallada {
   readonly titulo: string;
   readonly detalle?: ReactNode;
   /** Lo que se compara entre opciones, a la derecha: el precio. */
-  readonly dato: ReactNode;
+  readonly dato?: ReactNode;
   readonly detalleDato?: ReactNode;
 }
 
@@ -46,12 +46,14 @@ export function OpcionesDetalladas({
                 <span className="block font-semibold break-words">{titulo}</span>
                 {detalle ? <span className="block text-texto-suave">{detalle}</span> : null}
               </span>
-              <span className="@md:text-right">
-                <span className="block font-semibold tabular-nums">{dato}</span>
-                {detalleDato ? (
-                  <span className="block text-detalle text-texto-suave">{detalleDato}</span>
-                ) : null}
-              </span>
+              {dato ? (
+                <span className="@md:text-right">
+                  <span className="block font-semibold tabular-nums">{dato}</span>
+                  {detalleDato ? (
+                    <span className="block text-detalle text-texto-suave">{detalleDato}</span>
+                  ) : null}
+                </span>
+              ) : null}
             </span>
           </label>
         ))}

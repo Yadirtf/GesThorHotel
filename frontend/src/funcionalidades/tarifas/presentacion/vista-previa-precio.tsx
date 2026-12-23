@@ -2,21 +2,18 @@ import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
 import { type PrecioNoche, type Tramo, tramosDe } from '../dominio/precio-por-personas';
 import type { NocheLeida } from '../dominio/precios-escritos';
+import { type FilaPrecio, FilasPrecio } from './filas-precio';
 import { textoTramo } from './textos-personas';
 
 const FILAS = 8;
 
-interface Fila {
-  readonly texto: string;
-  readonly valor: string;
-}
-const aFila = (tramo: Tramo): Fila => ({
+const aFila = (tramo: Tramo): FilaPrecio => ({
   texto: textoTramo(tramo),
   valor: textoDinero(tramo.precio),
 });
 
 /** Todas si son pocas; si no, las primeras, cuánto sube por persona y la habitación llena. */
-function filasDe(tramos: readonly Tramo[], { porPersonas }: PrecioNoche): readonly Fila[] {
+function filasDe(tramos: readonly Tramo[], { porPersonas }: PrecioNoche): readonly FilaPrecio[] {
   const adicional = porPersonas?.adicional;
   if (tramos.length <= FILAS || !adicional) return tramos.map(aFila);
   const [vistas, resto] = [tramos.slice(0, FILAS - 3), tramos.slice(FILAS - 3, -1)];
@@ -62,16 +59,10 @@ export function VistaPreviaPrecio({
   }
   const titulo = noche ? 'Así se cobra' : 'Vacío, sigue el normal';
   return (
-    <div className="space-y-1 border-t border-borde pt-3">
-      <p className="text-detalle font-medium">{titulo}</p>
-      <ul aria-label={`${titulo}: ${nombre}`} className="text-detalle">
-        {filasDe(tramos, mostrada).map(({ texto, valor }) => (
-          <li key={texto} className="flex items-baseline justify-between gap-2 py-0.5">
-            <span className="min-w-0 text-texto-suave">{texto}</span>
-            <span className="shrink-0 font-semibold tabular-nums">{valor}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <FilasPrecio
+      titulo={titulo}
+      etiqueta={`${titulo}: ${nombre}`}
+      filas={filasDe(tramos, mostrada)}
+    />
   );
 }

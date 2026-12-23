@@ -10,16 +10,16 @@ export interface CambioDePrecio {
 }
 
 /**
- * El primer total que se vio para estas fechas, personas y habitación: el que se le dijo a quien llama. La consulta se
+ * El primer total que se vio para estas fechas, personas, habitación y plan: el que se le dijo a quien llama. La consulta se
  * repite sola y puede traer otro; no se reserva con él hasta que se lo digan (ADR-0017 punto 3).
  */
 export function usePrecioDicho(
-  { entrada, salida, personas }: Borrador,
+  { entrada, salida, personas, plan }: Borrador,
   elegido: TipoOfrecible | null,
 ): { readonly cambio: CambioDePrecio | null; readonly yaSeDijo: () => void } {
   const [dicho, setDicho] = useState<{ clave: string; total: Dinero } | null>(null);
   const actual = elegido && {
-    clave: `${entrada}/${salida}/${personas}/${elegido.tipoId}`,
+    clave: `${entrada}/${salida}/${personas}/${elegido.tipoId}/${plan?.planId ?? ''}`,
     total: elegido.total,
   };
   if (actual && dicho?.clave !== actual.clave) setDicho(actual);

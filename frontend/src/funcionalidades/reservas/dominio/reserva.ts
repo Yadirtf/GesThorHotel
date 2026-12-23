@@ -1,6 +1,7 @@
 import type { Dinero, Fecha, Resultado } from '@gesthor/dominio';
 
 import type { Cancelacion, Motivo } from './cancelacion';
+import type { PlanDeReserva, PlanOfrecido } from './planes';
 
 /** De qué día a qué día. La noche de la salida no se ocupa. */
 export interface Estadia {
@@ -24,6 +25,8 @@ export interface TipoCotizado {
   readonly problema: 'no-caben' | 'sin-precio' | null;
   readonly total: Dinero | null;
   readonly tramos: readonly Tramo[];
+  /** El total con cada plan; vacío si no se le puede ofrecer. */
+  readonly planes: readonly { readonly planId: string; readonly total: Dinero }[];
 }
 
 export interface Cotizacion extends Estadia {
@@ -31,6 +34,7 @@ export interface Cotizacion extends Estadia {
   /** Las noches que hay que reservar para entrar ese día, si se pidieron menos (#79): así no se vende nada. */
   readonly estanciaMinima: number | null;
   readonly tipos: readonly TipoCotizado[];
+  readonly planes: readonly PlanOfrecido[];
   /** Solo si no se puede vender nada: las mismas noches, lo más cerca posible. */
   readonly otrasFechas: readonly Estadia[];
 }
@@ -43,6 +47,8 @@ export interface Reserva extends Estadia {
   readonly tipo: string;
   /** null: se reservó sin sus datos. */
   readonly huesped: string | null;
+  /** null: con la tarifa normal. */
+  readonly plan: PlanDeReserva | null;
   readonly total: Dinero;
   /** null: sigue en pie. */
   readonly cancelacion: Cancelacion | null;
@@ -61,6 +67,7 @@ export interface Pedido extends Estadia {
   readonly tipoId: string;
   readonly personas: number;
   readonly huespedId: string | null;
+  readonly planId: string | null;
   /** El que se le dijo a quien llama: si ya no es ese, no se reserva. */
   readonly totalVisto: Dinero;
 }
@@ -71,6 +78,7 @@ export type Rechazo =
   | 'precio-cambio'
   | 'sin-precio'
   | 'estancia-minima'
+  | 'plan-no-disponible'
   | 'huesped-no-disponible'
   | 'id-en-uso'
   | 'sede-inactiva'

@@ -60,7 +60,25 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
     un reintento recibe su reserva aunque entretanto se haya puesto un mínimo. Volver a una versión anterior de la API deja
    de exigirlo, sin borrarlo.
 
+### Planes de precio (#79)
+
+18. **Un plan es otra forma de cobrar la misma noche** en toda la sede: suma por persona (desayuno, media pensión),
+    descuenta un porcentaje, o las dos. Primero el descuento, en pesos enteros y sin bajar la noche de $ 1.000; después lo
+    que suma cada persona. Hasta 10 activos por sede.
+19. **Lo que se le prometió al huésped no cambia.** El nombre y si es reembolsable son fijos: para cambiarlos se archiva el
+    plan y se crea otro. Archivar no se deshace. La reserva guarda su plan y las noches con el precio ya calculado.
+20. **Sin plan se cobra la tarifa normal**, y nunca se pasa a ella en silencio: si archivan el plan mientras se habla, la
+    venta se rechaza (`reserva.plan_no_disponible`) y se vuelve a decir el total.
+21. **No reembolsable** es pagar el 20 % desde que se reserva, el máximo de la Ley 300 de 1996, art. 65; no el total. Por el
+    hotel sigue sin costar.
+22. **Derecho de retracto.** Una reserva no reembolsable se cancela sin costo hasta el quinto día hábil después de la venta
+    (Ley 1480 de 2011, art. 47), sin pasar de la entrada. No aplica si la estadía empieza antes de cinco días. Los festivos
+    se calculan con la Ley 51 de 1983. Es nuestra lectura de la norma: falta que la confirme un abogado.
+
 ## Consecuencias
+
+- Las reservas con la tarifa normal siguen las políticas de la sede, aunque el plazo sea más corto que el del retracto. Se
+  decide con el abogado.
 
 - Recepción, con su contraseña, puede quitar un cobro diciendo que fue error del hotel. Se acepta: queda en la actividad
   con su nombre y lo que dejó de cobrarse.

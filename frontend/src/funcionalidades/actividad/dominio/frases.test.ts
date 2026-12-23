@@ -135,6 +135,28 @@ describe('qué cambió', () => {
     ]);
   });
 
+  it('un plan nuevo dice cómo es; al cambiarlo, qué tenía antes', () => {
+    const lineas = (tipo: 'tarifas.plan-creado' | 'tarifas.plan-actualizado', cambios: Cambio[]) =>
+      detallesDe(movimientoDe({ tipo, detalle: { cambios } }), HOY).map((l) =>
+        l.replace(/\u00a0/g, ' '),
+      );
+    expect(
+      lineas('tarifas.plan-creado', [
+        { campo: 'descuento', de: null, antes: null, despues: '10' },
+        { campo: 'noReembolsable', de: null, antes: null, despues: 'true' },
+      ]),
+    ).toEqual(['Descuento: 10 %', 'No reembolsable: sí']);
+    expect(
+      lineas('tarifas.plan-actualizado', [
+        { campo: 'suplemento', de: null, antes: null, despues: '20000.00' },
+        { campo: 'descuento', de: null, antes: '10', despues: null },
+      ]),
+    ).toEqual([
+      'Suplemento por persona: antes sin suplemento, ahora $ 20.000',
+      'Descuento: antes 10 %, ahora sin descuento',
+    ]);
+  });
+
   it('con un solo tipo no repite cuál es', () => {
     const cambios: Cambio[] = [
       { campo: 'precio', de: 'Suite', antes: '1000.00', despues: '2000.00' },
