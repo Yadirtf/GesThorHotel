@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { entrarCon, limpiarDispositivos, marcado } from './apoyo-dispositivos';
-import { quitarOperadores, sedeA } from './apoyo-oferta';
+import { consultar } from './apoyo-habitaciones';
+import { operador, quitarOperadores, sedeA } from './apoyo-oferta';
 import {
   confirmar,
   crear,
   cuantasOrdenes,
   degradar,
+  fila,
   fotoOrden,
   ORDENES,
   orden,
@@ -33,9 +35,17 @@ let beto: string;
 let refreshDeAna: string;
 let deAna: { ordenId: string; referencia: string };
 
+/** Se paga por todas las sedes activas (#82): con una sola, los montos son los de los demás ataques. */
+const segundasSedes = (estado: 'activa' | 'inactiva') =>
+  consultar('UPDATE sedes SET estado = $1 WHERE id = ANY($2)', [
+    estado,
+    [hotelA.sedeSinRol, hotelB.sedeSinRol],
+  ]);
+
 usarIpsDesde(20);
 beforeAll(async () => {
   await quitarOperadores();
+  await segundasSedes('inactiva');
   venta = await publicarVenta();
   const sesion = await entrarCon(hotelA);
   [ana, refreshDeAna] = [sesion.token, sesion.refresh];
@@ -46,11 +56,12 @@ afterAll(async () => {
   await quitarOperadores();
   await limpiarDispositivos();
   await degradar();
+  await segundasSedes('activa');
 });
 
 /** Las cuatro rutas sobre la orden de Ana, con la transacción que la dejaría pagada. */
 const lasCuatro = async (token: string | null) => [
-  await crear(token, pedido(venta)),
+  await crear(token, pedido(ana, venta)),
   await ver(token, deAna.ordenId),
   await pagar(token, deAna.ordenId),
   await confirmar(token, deAna.ordenId, transaccion('APPROVED', deAna.referencia)),
@@ -104,7 +115,7 @@ describe('quién entra', () => {
   });
 
   it('el operador de la plataforma no ve ni paga la orden de un hotel ajeno', async () => {
-    const { token } = await entrarCon(hotelB.administrador);
+    const { token } = await operador(hotelB.administrador);
     for (const r of await lasCuatro(token)) rechaza(r, 403, 'operador');
   });
 });
@@ -136,14 +147,18 @@ describe('la orden de otro hotel', () => {
       const r = await enviar(beto, 'GET', ruta, undefined, cabeceras);
       expect([403, 404], r.texto).toContain(r.estado);
     }
-    rechaza(await crear(beto, pedido(venta, { empresaId: hotelA.empresaId })), 400, 'empresaId');
+    rechaza(
+      await crear(beto, pedido(beto, venta, { empresaId: hotelA.empresaId })),
+      400,
+      'empresaId',
+    );
   });
 
   it('crear con el mismo id hace la propia: no muestra, cambia ni bloquea la del otro', async () => {
     const [antes] = await fotoOrden(deAna.ordenId);
-    const cuerpo = pedido(venta, {
+    const cuerpo = pedido(beto, venta, {
       ordenId: deAna.ordenId,
-      sedes: [{ habitaciones: 50, modulos: [] }],
+      sedes: [fila(beto, 50)],
     });
     const r = await crear(beto, cuerpo);
     expect(r.estado, r.texto).toBe(200);

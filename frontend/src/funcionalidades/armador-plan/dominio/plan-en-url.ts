@@ -1,14 +1,17 @@
 import { MAXIMO_SEDES, type Oferta, type PlanOferta } from '@gesthor/catalogo';
 
 import { ajustar } from './eleccion';
-import { leerHabitaciones, type PedidoPlan, PLAN_VACIO, type PlanEscrito } from './plan-escrito';
+import { leerHabitaciones, PLAN_VACIO, type PlanEscrito, type SedeEscrita } from './plan-escrito';
 
 // El plan vive en la dirección: recargar, ir al registro y volver o compartir el enlace no lo pierden.
 // «20:facturacion-electronica,8» son dos sedes: una de 20 habitaciones con factura y otra de 8.
 const ENTRE_SEDES = ',';
 const ENTRE_MODULOS = '.';
 
-export function escribirPlanEnUrl(plan: PlanEscrito): string | undefined {
+// De qué sede es cada una no viaja: el enlace se puede compartir.
+export function escribirPlanEnUrl(
+  plan: readonly Pick<SedeEscrita, 'habitaciones' | 'modulos'>[],
+): string | undefined {
   const texto = plan
     .map(({ habitaciones, modulos }) =>
       [
@@ -21,9 +24,18 @@ export function escribirPlanEnUrl(plan: PlanEscrito): string | undefined {
 }
 
 /** La dirección del armador con un plan ya contratado, para cambiarlo sin escribirlo otra vez. */
-export const busquedaDePlan = ({ planId, sedes }: Pick<PedidoPlan, 'planId' | 'sedes'>) => {
+export const busquedaDePlan = ({
+  planId,
+  sedes,
+}: {
+  readonly planId: string;
+  readonly sedes: readonly {
+    readonly habitaciones: number;
+    readonly modulos: readonly string[];
+  }[];
+}) => {
   const plan = escribirPlanEnUrl(
-    sedes.map((s, clave) => ({ clave, habitaciones: String(s.habitaciones), modulos: s.modulos })),
+    sedes.map((s) => ({ habitaciones: String(s.habitaciones), modulos: s.modulos })),
   );
   return { con: planId, ...(plan === undefined ? {} : { plan }) };
 };
@@ -39,6 +51,7 @@ export function leerPlanDeUrl(
     const [habitaciones = '', modulos = ''] = sede.split(':', 2);
     return {
       clave,
+      sedeId: null,
       habitaciones: leerHabitaciones(habitaciones)?.toString() ?? '',
       modulos: ajustar(
         oferta,

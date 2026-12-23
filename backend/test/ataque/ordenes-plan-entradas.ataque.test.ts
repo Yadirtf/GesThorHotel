@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { registroDesde } from './apoyo-habitaciones';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { consultar, registroDesde } from './apoyo-habitaciones';
+import { hotelDe, sociaDe } from './apoyo-hotel-nuevo';
 import { quitarOperadores } from './apoyo-oferta';
 import {
   confirmarCon,
   crear,
   cuantasOrdenes,
-  degradar,
   duenaNueva,
+  fila,
   FUGA_COBROS,
   ordenConPago,
   pagar,
@@ -19,16 +20,16 @@ import {
   type Venta,
   ver,
 } from './apoyo-ordenes-plan';
+import { llenarHasta } from './apoyo-sedes';
 import { usarIpsDesde } from './cliente';
 
 /** Entradas hostiles del dueño (#75): el precio lo pone el servidor, y nada raro da 500 ni queda guardado. */
-const { hotelA } = inject('entorno');
 let vieja: Venta;
 let venta: Venta;
 let duenas: string[];
 let marca: number;
 let turno = 0;
-/** Entre varias dueñas: cada una crea hasta 30 órdenes por hora. */
+/** Entre varias dueñas del mismo hotel: cada una crea hasta 30 órdenes por hora. */
 const token = (): string => duenas[(turno += 1) % duenas.length]!;
 
 usarIpsDesde(60);
@@ -37,12 +38,11 @@ beforeAll(async () => {
   await quitarOperadores();
   vieja = await publicarVenta();
   venta = await publicarVenta();
-  duenas = [];
-  for (let i = 0; i < 4; i += 1) duenas.push(await duenaNueva());
+  duenas = [await duenaNueva()];
+  while (duenas.length < 4) duenas.push(await sociaDe(duenas[0]!));
 });
 afterAll(async () => {
   await quitarOperadores();
-  await degradar();
 });
 
 async function malos(casos: readonly (readonly [string, unknown])[]): Promise<void> {
@@ -50,8 +50,8 @@ async function malos(casos: readonly (readonly [string, unknown])[]): Promise<vo
   for (const [muestra, cuerpo] of casos) rechaza(await crear(token(), cuerpo), 400, muestra);
   expect(await cuantasOrdenes()).toBe(antes);
 }
-const conSedes = (sedes: unknown) => pedido(venta, { sedes });
-const sede = (habitaciones: unknown, modulos: unknown = []) => ({ habitaciones, modulos });
+const conSedes = (sedes: unknown) => pedido(duenas[0]!, venta, { sedes });
+const sede = (habitaciones: unknown, modulos?: unknown) => fila(duenas[0]!, habitaciones, modulos);
 
 describe('lo que decide el servidor', () => {
   it('precio, total, estado, empresa o pago en el cuerpo: 400', async () => {
@@ -61,11 +61,11 @@ describe('lo que decide el servidor', () => {
       subtotal: 1,
       iva: '0.00',
       estado: 'pagada',
-      empresaId: hotelA.empresaId,
+      empresaId: hotelDe(duenas[0]!).empresaId,
       catalogoVersion: '2020-01-01',
       pago: { estado: 'aprobado' },
     };
-    await malos(Object.entries(campos).map(([k, v]) => [k, pedido(venta, { [k]: v })]));
+    await malos(Object.entries(campos).map(([k, v]) => [k, pedido(duenas[0]!, venta, { [k]: v })]));
     await malos([
       ['precio en la sede', conSedes([{ ...sede(20), precio: '1' }])],
       ['__proto__', JSON.parse(`{"__proto__":{"total":"1"}}`) as object],
@@ -73,7 +73,7 @@ describe('lo que decide el servidor', () => {
   });
 
   it('un monto al abrir el pago o al confirmar no cambia lo que se cobra', async () => {
-    const t = token();
+    const t = await duenaNueva();
     const { ordenId, referencia } = await ordenConPago(t, venta);
     const r = await pagar(t, ordenId, { total: '1.00', 'amount-in-cents': 1, referencia: 'x' });
     expect([200, 400]).toContain(r.estado);
@@ -87,22 +87,22 @@ describe('lo que decide el servidor', () => {
 describe('qué se contrata', () => {
   it('oferta vieja, futura o el borrador, y el plan de la oferta vieja', async () => {
     const antes = await cuantasOrdenes();
-    const sola = pedido(vieja);
+    const sola = pedido(duenas[0]!, vieja);
     for (const cuerpo of [
       sola,
       { ...sola, oferta: venta.oferta + 1 },
-      { ...pedido(venta), oferta: vieja.oferta },
-      { ...pedido(venta), oferta: 2_147_483_647 },
+      { ...pedido(duenas[0]!, venta), oferta: vieja.oferta },
+      { ...pedido(duenas[0]!, venta), oferta: 2_147_483_647 },
     ])
       rechaza(await crear(token(), cuerpo), 409, `oferta ${cuerpo.oferta}`, 'orden.oferta_cambio');
     expect(await cuantasOrdenes()).toBe(antes);
     await malos([
-      ['borrador', pedido(venta, { oferta: 0 })],
-      ['oferta grande', pedido(venta, { oferta: 2_147_483_648 })],
-      ['oferta texto', pedido(venta, { oferta: String(venta.oferta) })],
-      ['plan viejo con oferta nueva', pedido(venta, { planId: vieja.planId })],
-      ['plan inventado', pedido(venta, { planId: randomUUID() })],
-      ['plan que todavía no se vende', pedido(venta, { planId: venta.planEnCamino })],
+      ['borrador', pedido(duenas[0]!, venta, { oferta: 0 })],
+      ['oferta grande', pedido(duenas[0]!, venta, { oferta: 2_147_483_648 })],
+      ['oferta texto', pedido(duenas[0]!, venta, { oferta: String(venta.oferta) })],
+      ['plan viejo con oferta nueva', pedido(duenas[0]!, venta, { planId: vieja.planId })],
+      ['plan inventado', pedido(duenas[0]!, venta, { planId: randomUUID() })],
+      ['plan que todavía no se vende', pedido(duenas[0]!, venta, { planId: venta.planEnCamino })],
     ]);
   });
 
@@ -136,8 +136,13 @@ describe('qué se contrata', () => {
   });
 
   it('200 sedes de 5.000 habitaciones: el total es exacto en la orden y en el enlace', async () => {
-    const t = token();
-    const cuerpo = conSedes(Array(200).fill(sede(5000)));
+    const t = await duenaNueva();
+    const { empresaId } = hotelDe(t);
+    await llenarHasta(empresaId, 200);
+    const sedes = await consultar<{ id: string }>('SELECT id FROM sedes WHERE empresa_id = $1', [
+      empresaId,
+    ]);
+    const cuerpo = conSedes(sedes.map(({ id }) => ({ ...sede(5000), sedeId: id })));
     const r = await crear(t, cuerpo);
     expect(r.json, r.texto.slice(0, 300)).toMatchObject({
       subtotal: '6000000000.00',

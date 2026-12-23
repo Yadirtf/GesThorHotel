@@ -14,10 +14,11 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { planPorDefecto } from '../dominio/eleccion';
 import type { OfertaVigente } from '../dominio/oferta-vigente';
 import type { PedidoPlan } from '../dominio/plan-escrito';
+import type { SedesHotel } from '../dominio/sedes-del-plan';
 import { CamposSedes } from './campos-sedes';
 import { ModulosPlan } from './modulos-plan';
 import { Desglose, SEDES_ABIERTAS } from './resumen-plan';
-import { resumenEscrito, textoFaltan } from './textos-armador';
+import { resumenEscrito, textoFaltaDeSedes, textoFaltan } from './textos-armador';
 import { BarraTotal, ID_RESUMEN, TotalAnunciado } from './total-plan';
 import { useOferta } from './use-oferta';
 import { type PlanEnDireccion, type PlanVivo, usePlan } from './use-plan';
@@ -26,8 +27,14 @@ export interface PropiedadesPaginaArmador extends PlanEnDireccion {
   readonly alCambiar: (nuevo: PlanEnDireccion) => void;
   readonly enlaceVolver: ReactNode;
   readonly enlaceLoQueViene: ReactNode;
-  /** Crear la cuenta o, con la sesión abierta, seguir trabajando. Recibe el plan si ya está completo. */
-  readonly enlaceSeguir: (pedido: PedidoPlan | null) => ReactNode;
+  readonly enlaceSedes: ReactNode;
+  /** Las sedes por las que se pagaría, o null si quien mira no puede pagar. */
+  readonly sedes: SedesHotel;
+  /**
+   * Crear la cuenta o, con la sesión abierta, seguir trabajando. Recibe el plan si ya se puede pagar y, si no, qué
+   * falta de las sedes.
+   */
+  readonly enlaceSeguir: (pedido: PedidoPlan | null, falta: string | null) => ReactNode;
   /** Abre WhatsApp con el plan ya contado; null si aún no hay precio. */
   readonly enlaceWhatsapp: (resumen: string | null) => ReactNode;
 }
@@ -85,7 +92,7 @@ function SinPublicar({ enlaceSeguir, enlaceWhatsapp }: PropiedadesPaginaArmador)
       descripcion="Hoy puedes usar GesThorHotel gratis."
       accion={
         <div className="flex flex-col gap-3">
-          {enlaceSeguir(null)}
+          {enlaceSeguir(null, null)}
           {enlaceWhatsapp(null)}
         </div>
       }
@@ -99,7 +106,7 @@ function Armador({
   ...propiedades
 }: PropiedadesPaginaArmador & { readonly oferta: OfertaVigente; readonly elegido: PlanOferta }) {
   const { con } = propiedades;
-  const vivo = usePlan(oferta, elegido, propiedades.plan, propiedades.alCambiar);
+  const vivo = usePlan(oferta, elegido, propiedades.plan, propiedades.sedes, propiedades.alCambiar);
   // Se mira una vez, al llegar: el enlace pudo guardarse hace meses.
   const [yaNoEsta] = useState(con !== undefined && con !== elegido.planId);
   return (
@@ -116,7 +123,7 @@ function Armador({
             titulo="Tu hotel"
             descripcion="El precio depende de las habitaciones de cada sede."
           >
-            <CamposSedes vivo={vivo} />
+            <CamposSedes vivo={vivo} enlaceSedes={propiedades.enlaceSedes} />
           </SeccionFormulario>
           <SeccionFormulario numero={2} titulo="Tu plan">
             <ModulosPlan vivo={vivo} enlaceLoQueViene={propiedades.enlaceLoQueViene} />
@@ -152,16 +159,16 @@ function Resumen({
         Cuánto pagarías
       </h2>
       {cotizacion ? (
-        <Desglose cotizacion={cotizacion} elegido={elegido} />
+        <Desglose cotizacion={cotizacion} elegido={elegido} nombres={vivo.nombres} />
       ) : (
-        <p className="text-texto-suave">{textoFaltan(faltan, plan.length)}</p>
+        <p className="text-texto-suave">{textoFaltan(faltan, plan.length, vivo.nombres)}</p>
       )}
       <p className="text-detalle text-texto-suave">
         {oferta.catalogo.ivaConfirmado ? '' : 'El IVA está por confirmar. '}
         Hoy no se cobra nada.
       </p>
       <div className="flex flex-col gap-3">
-        {enlaceSeguir(vivo.pedido)}
+        {enlaceSeguir(vivo.pedido, vivo.sinSedes && textoFaltaDeSedes(vivo.sinSedes))}
         {enlaceWhatsapp(cotizacion ? resumenEscrito(cotizacion, elegido) : null)}
       </div>
     </Tarjeta>

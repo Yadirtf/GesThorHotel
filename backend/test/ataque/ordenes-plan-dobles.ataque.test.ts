@@ -1,10 +1,10 @@
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { consultar, registroDesde } from './apoyo-habitaciones';
+import { hotelDe } from './apoyo-hotel-nuevo';
 import { quitarOperadores } from './apoyo-oferta';
 import {
   abrir,
   confirmar,
-  degradar,
   duenaNueva,
   hechosDe,
   orden,
@@ -21,7 +21,6 @@ import {
 import { usarIpsDesde } from './cliente';
 
 /** Que un hotel no pague dos veces lo mismo sin que nadie se entere (#75, ADR-0021 §4 y «Consecuencias»). */
-const { hotelA } = inject('entorno');
 let venta: Venta;
 let t: string;
 
@@ -29,11 +28,12 @@ usarIpsDesde(205);
 beforeAll(async () => {
   await quitarOperadores();
   venta = await publicarVenta();
+});
+beforeEach(async () => {
   t = await duenaNueva();
 });
 afterAll(async () => {
   await quitarOperadores();
-  await degradar();
 });
 
 /** El segundo pago se aprobó y después se devolvió. */
@@ -64,7 +64,7 @@ describe('dos pagos de una orden', () => {
   // ADR-0021 §4: «no se abre otro si hay uno en proceso». El pago viejo se hizo antes de vencer y sigue en proceso.
   it('con un pago anterior en proceso no se entrega el enlace de otro', async () => {
     const ordenId = await orden(t, venta);
-    const vieja = await pagoDeHace(hotelA.empresaId, ordenId, 31);
+    const vieja = await pagoDeHace(hotelDe(t).empresaId, ordenId, 31);
     const nueva = await abrir(t, ordenId);
     expect(nueva).not.toBe(vieja);
     await confirmar(t, ordenId, transaccion('PENDING', vieja));

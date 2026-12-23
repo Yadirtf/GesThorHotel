@@ -15,6 +15,8 @@ export interface Transaccion {
   readonly estado: Exclude<EstadoPago, 'creado'>;
   /** null: en una moneda que no se cobra. */
   readonly monto: Dinero | null;
+  /** Por qué se rechazó, con las palabras de la pasarela. Se muestra y no se guarda. */
+  readonly motivoRechazo: string | null;
 }
 
 /** El pago y su orden, leídos con la orden bloqueada. */

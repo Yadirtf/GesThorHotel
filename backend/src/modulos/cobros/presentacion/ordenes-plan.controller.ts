@@ -41,6 +41,7 @@ import { AbrirPago } from '../aplicacion/abrir-pago';
 import { ConfirmarPago } from '../aplicacion/confirmar-pago';
 import { CrearOrden } from '../aplicacion/crear-orden';
 import { REPOSITORIO_ORDENES, type RepositorioOrdenes } from '../aplicacion/puertos/ordenes';
+import { PASARELA, type Pasarela } from '../aplicacion/puertos/pasarela';
 import { errorCobro } from '../dominio/errores-cobro';
 import { valorDe } from './errores-cobro-http';
 import {
@@ -72,6 +73,7 @@ export class OrdenesPlanController {
     @Inject(AbrirPago) private readonly abrirPago: AbrirPago,
     @Inject(ConfirmarPago) private readonly confirmarPago: ConfirmarPago,
     @Inject(REPOSITORIO_ORDENES) private readonly ordenes: RepositorioOrdenes,
+    @Inject(PASARELA) private readonly pasarela: Pasarela | null,
   ) {}
 
   @Post()
@@ -85,7 +87,7 @@ export class OrdenesPlanController {
   })
   @ApiBadRequestResponse(error('El plan no se puede contratar así: dice por qué'))
   @ApiConflictResponse(
-    error('Cambiaron los precios, el pago está cerrado o el id es de otra orden'),
+    error('Cambiaron los precios o las sedes, el pago está cerrado o el id es de otra orden'),
   )
   async crear(
     @SesionActual() sesion: SesionDePeticion,
@@ -94,6 +96,7 @@ export class OrdenesPlanController {
   ): Promise<RespuestaOrden> {
     return aOrden(
       valorDe(await this.crearOrden.ejecutar(contextoDe({ ...sesion, acceso }), cuerpo)),
+      { modo: this.modo },
     );
   }
 
@@ -114,6 +117,7 @@ export class OrdenesPlanController {
           ? { ok: true, valor: orden }
           : { ok: false, error: errorCobro('orden.no_encontrada') },
       ),
+      { modo: this.modo },
     );
   }
 
@@ -127,7 +131,9 @@ export class OrdenesPlanController {
     standardSchema: esquemaEnlacePago,
   })
   @ApiNotFoundResponse(error('No es una orden de esta empresa'))
-  @ApiConflictResponse(error('Ya se pagó, hay un pago en proceso o cambiaron los precios'))
+  @ApiConflictResponse(
+    error('Ya se pagó, hay otro plan activo o en proceso, o cambiaron los precios o las sedes'),
+  )
   async pagar(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,
@@ -159,8 +165,13 @@ export class OrdenesPlanController {
     @Body(new CuerpoValidado(esquemaConfirmarPago)) { transaccionId }: CuerpoConfirmarPago,
   ): Promise<RespuestaOrden> {
     const contexto = contextoDe({ ...sesion, acceso });
-    return aOrden(
-      valorDe(await this.confirmarPago.ejecutar(contexto, ordenId, transaccionId ?? null)),
+    const { orden, motivoRechazo } = valorDe(
+      await this.confirmarPago.ejecutar(contexto, ordenId, transaccionId ?? null),
     );
+    return aOrden(orden, { modo: this.modo, motivoRechazo });
+  }
+
+  private get modo() {
+    return this.pasarela?.modo ?? null;
   }
 }

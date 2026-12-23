@@ -1,5 +1,6 @@
 import type { Resultado } from '@gesthor/dominio';
 
+import type { MiPlan } from '../../dominio/mi-plan';
 import type { ErrorPago, Orden, SedeContratada } from '../../dominio/orden';
 
 export interface PedidoOrden {
@@ -8,7 +9,7 @@ export interface PedidoOrden {
   /** El número de la oferta que se vio. */
   readonly oferta: number;
   readonly planId: string;
-  readonly sedes: readonly SedeContratada[];
+  readonly sedes: readonly (SedeContratada & { readonly sedeId: string })[];
 }
 type Respuesta<T> = Promise<Resultado<T, ErrorPago>>;
 
@@ -19,4 +20,6 @@ export interface ServicioPago {
   readonly confirmar: (ordenId: string, transaccion: string | undefined) => Respuesta<Orden>;
   /** Lleva a la página de la pasarela, que al terminar vuelve a la orden. */
   readonly irAPagar: (ordenId: string) => Respuesta<undefined>;
+  /** Qué tiene contratado el hotel y qué pago dejó a medias (#82). */
+  readonly miPlan: () => Respuesta<MiPlan>;
 }

@@ -26,8 +26,17 @@ const respuesta = z.object({
     status: z.enum(['PENDING', 'DECLINED', 'ERROR', 'APPROVED', 'VOIDED']),
     amount_in_cents: z.int().nonnegative(),
     currency: z.string(),
+    // Es un texto de ayuda: si llega raro, el pago se resuelve igual.
+    status_message: z.string().nullish().catch(null),
   }),
 });
+
+const MAXIMO_MOTIVO = 200;
+/** En una línea, sin caracteres de control y corto. */
+const limpiar = (texto: string | null | undefined): string | null =>
+  Array.from((texto ?? '').replace(/[\p{C}\s]+/gu, ' ').trim())
+    .slice(0, MAXIMO_MOTIVO)
+    .join('') || null;
 
 /** Pregunta a Wompi con la llave privada: con la pública responde 404 (docs.wompi.co, «Transacciones»). */
 export class PasarelaWompi implements Pasarela {
@@ -65,13 +74,15 @@ export class PasarelaWompi implements Pasarela {
     const leida = respuesta.safeParse(await r.json());
     // Sin el detalle: podría copiar datos de quien paga en los registros.
     if (!leida.success) throw new Error('Wompi respondió algo que no se entiende');
-    const { id, reference, status, amount_in_cents, currency } = leida.data.data;
+    const { id, reference, status, amount_in_cents, currency, status_message } = leida.data.data;
     if (id !== transaccionId) throw new Error('Wompi respondió por otra transacción');
+    const estado = ESTADOS[status];
     return {
       id,
       referencia: reference,
-      estado: ESTADOS[status],
+      estado,
       monto: currency === 'COP' ? Dinero.deCentavos(BigInt(amount_in_cents)) : null,
+      motivoRechazo: estado === 'rechazado' ? limpiar(status_message) : null,
     };
   }
 }

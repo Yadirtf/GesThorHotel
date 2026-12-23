@@ -11,8 +11,14 @@ const HUESPEDES = `huespedes(?:/nuevo|/autorizacion|/${UUID}(?:/corregir)?)?`;
 const RESERVAS = 'reservas(?:/nueva)?';
 /** Con la transacción que agrega Wompi al volver: sin ella no se sabe qué pago mirar. */
 const PAGAR = `pagar/${UUID}(?:\\?id=[\\w-]{1,64})?`;
+/** El armador con su plan: planId y, por sede, habitaciones y módulos («20:lavanderia,8»). */
+const MODULO = '[a-z0-9-]{1,60}';
+const SEDE_PLAN = `\\d{0,4}(?::${MODULO}(?:\\.${MODULO}){0,59})?`;
+const PLAN = `plan=${SEDE_PLAN}(?:,${SEDE_PLAN}){0,199}`;
+const ARMADOR = new RegExp(`^/arma-tu-plan(?:\\?(?:con=${UUID}(?:&${PLAN})?|${PLAN}))?$`);
+const LARGO_ARMADOR = 2_000;
 const DESTINOS = new RegExp(
-  `^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES}|${RESERVAS}|${PAGAR}|limpieza|politicas|actividad)?$`,
+  `^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES}|${RESERVAS}|${PAGAR}|limpieza|politicas|actividad|mi-plan)?$`,
 );
 
 export type Destino =
@@ -26,12 +32,32 @@ export type Destino =
   | `/pagar/${string}`
   | '/limpieza'
   | '/politicas'
-  | '/actividad';
+  | '/actividad'
+  | '/mi-plan'
+  | `/arma-tu-plan${string}`;
 
 export function destinoSeguro(valor: unknown): Destino {
-  return typeof valor === 'string' && valor.length <= 120 && DESTINOS.test(valor)
-    ? (valor as Destino)
-    : '/';
+  if (typeof valor !== 'string') return '/';
+  const conocido =
+    (valor.length <= 120 && DESTINOS.test(valor)) ||
+    (valor.length <= LARGO_ARMADOR && ARMADOR.test(valor));
+  return conocido ? (valor as Destino) : '/';
+}
+
+/** El armador con el plan que se lleva escrito, para seguir con él tras crear la cuenta o entrar (#82). */
+export function volverAlArmador({
+  con,
+  plan,
+}: {
+  readonly con?: string | undefined;
+  readonly plan?: string | undefined;
+}): Destino {
+  const cuales = [con && `con=${con}`, plan && `plan=${plan}`].filter(Boolean);
+  const completo = destinoSeguro(`/arma-tu-plan?${cuales.join('&')}`);
+  if (completo !== '/') return completo;
+  // Un plan demasiado largo o mal escrito se queda; el elegido y el armador, no.
+  const sinPlan = destinoSeguro(`/arma-tu-plan?con=${con ?? ''}`);
+  return sinPlan === '/' ? '/arma-tu-plan' : sinPlan;
 }
 
 export function leerVolver(busqueda: Record<string, unknown>): { volver?: Destino } {

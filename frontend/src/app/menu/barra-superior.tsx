@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 
 import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
@@ -8,21 +8,37 @@ import { AvisoSalida, MenuCuenta, useSalida, type Salida } from '@/funcionalidad
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { Marca } from '../componentes/marca';
 import { usePendientes } from '../navegacion/pendientes';
-import { leerVolver } from '../navegacion/volver';
+import { leerVolver, volverAlArmador } from '../navegacion/volver';
 import { SelectorDensidad } from '../preferencias/selector-densidad';
 import { SelectorTema } from '../preferencias/selector-tema';
 import type { EntradaVisible } from './armar-menu';
 import { MenuCelular } from './menu-celular';
 
+type Volver = ReturnType<typeof leerVolver>;
+
+/** Esta misma pantalla. Desde el armador, y desde el registro al que lleva, con el plan escrito. */
+function useVolver(ruta: string): Volver {
+  const busqueda = useRouterState({
+    select: (s): Record<string, unknown> => s.location.search,
+  });
+  if (ruta === '/registro') return leerVolver(busqueda);
+  if (ruta !== '/arma-tu-plan') return leerVolver({ volver: ruta });
+  const texto = (v: unknown) => (typeof v === 'string' ? v : undefined);
+  return { volver: volverAlArmador({ con: texto(busqueda.con), plan: texto(busqueda.plan) }) };
+}
+
 /** Quién entró, con el enlace a Tu cuenta, y Salir; sin sesión, «Entrar». */
 function Cuenta({
   ruta,
   salida,
+  volver,
   alNavegar,
   enHoja = false,
 }: {
   readonly ruta: string;
   readonly salida: Salida;
+  /** A dónde seguir tras entrar. */
+  readonly volver: Volver;
   readonly alNavegar?: () => void;
   readonly enHoja?: boolean;
 }) {
@@ -33,7 +49,7 @@ function Cuenta({
       enlaceEntrar={
         // En la página de entrar, el enlace llevaría a la misma página.
         ruta === '/entrar' ? null : (
-          <Link to="/entrar" className={cn(clasesEnlaceTexto, 'shrink-0')}>
+          <Link to="/entrar" search={volver} className={cn(clasesEnlaceTexto, 'shrink-0')}>
             Entrar
           </Link>
         )
@@ -76,6 +92,7 @@ export interface PropiedadesBarraSuperior {
 /** Marca, sede y cuenta. En el celular, con menú, las preferencias y la cuenta van dentro de la hoja. */
 export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
   const navegar = useNavigate();
+  const volver = useVolver(ruta);
   const { confirmar } = usePendientes();
   const salida = useSalida({
     antes: confirmar,
@@ -86,21 +103,19 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
       <div
         className={cn(
           'mx-auto flex max-w-6xl items-center justify-between gap-1 px-2 py-2 sm:gap-3 sm:px-6',
-          menu && 'lg:max-w-none',
+          menu && menu.length > 0 && 'lg:max-w-none',
         )}
       >
         <Marca />
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           {ruta === '/sede' ? null : (
-            <SelectorSede
-              alCambiar={() => void navegar({ to: '/sede', search: leerVolver({ volver: ruta }) })}
-            />
+            <SelectorSede alCambiar={() => void navegar({ to: '/sede', search: volver })} />
           )}
           <div className={cn('flex items-center gap-1 sm:gap-2', menu && 'max-lg:hidden')}>
             <SelectorTema />
             <SelectorDensidad />
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-borde sm:block" />
-            <Cuenta ruta={ruta} salida={salida} />
+            <Cuenta ruta={ruta} salida={salida} volver={volver} />
           </div>
           {menu ? (
             <MenuCelular
@@ -109,7 +124,7 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
               cuenta={(cerrar) => (
                 <div className="space-y-3">
                   <AvisoSalida salida={salida} />
-                  <Cuenta ruta={ruta} salida={salida} enHoja alNavegar={cerrar} />
+                  <Cuenta ruta={ruta} salida={salida} volver={volver} enHoja alNavegar={cerrar} />
                 </div>
               )}
             />

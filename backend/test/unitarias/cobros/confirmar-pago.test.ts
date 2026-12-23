@@ -13,7 +13,9 @@ describe('confirmar el pago', () => {
     t.responde();
     for (const id of ['tx-1', 'tx-1', null]) {
       const r = await t.confirmar.ejecutar(enA, ordenId, id);
-      expect(r).toMatchObject({ valor: { estado: 'pagada', pagos: [{ estado: 'aprobado' }] } });
+      expect(r).toMatchObject({
+        valor: { orden: { estado: 'pagada', vigencia: null, pagos: [{ estado: 'aprobado' }] } },
+      });
     }
     expect(t.eventos).toMatchObject([
       {

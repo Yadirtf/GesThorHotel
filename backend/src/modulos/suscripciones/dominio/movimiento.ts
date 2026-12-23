@@ -16,6 +16,7 @@ export interface MovimientoNuevo {
   /** null: no vence. Solo al otorgar una suscripción; en `revocar` siempre es null. */
   readonly venceEn: Date | null;
   readonly motivo: string | null;
+  /** El que otorgó la suscripción; en `revocar`, el que se devolvió y es lo único que se corta. */
   readonly pagoRef: string | null;
   /** La que generó la consola al dar una prueba o un regalo: repetirla no lo da dos veces (#74). */
   readonly solicitudId: string | null;

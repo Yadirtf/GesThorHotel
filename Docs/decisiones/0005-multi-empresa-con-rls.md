@@ -98,6 +98,9 @@ Condición de sede: `sede_id = ANY(string_to_array(nullif(current_setting('app.s
 Así un recepcionista de la sede A no ve los folios de la sede B, el dueño con todas las sedes en `app.sedes`
 ve el consolidado, y un huésped es uno solo para toda la cadena.
 
+**De la empresa, aunque nombre una sede.** `orden_plan_sedes` (#82) tiene `sede_id` solo para decir por qué sede se paga.
+La orden es de toda la empresa y solo la ve el dueño, así que sigue la primera fila: aísla por `empresa_id`.
+
 **Tablas de sede que se cambian o se borran (#187).** El `WITH CHECK` de la política permisiva mira cómo queda la
 fila, no de qué sede era, y no se aplica al borrar. Con varias sedes en `app.sedes`, eso dejaría cambiar o borrar
 filas de otra sede permitida. Por eso, si `gesthor_app`, `gesthor_worker` o `gesthor_lectura` tienen `UPDATE` (aun de

@@ -20,7 +20,7 @@ describe('crear la orden', () => {
     await t.crear.ejecutar(enA, pedido);
     t.vende.numero = 2;
     expect(codigo(await t.crear.ejecutar(enA, pedido))).toBe('ok');
-    const otras = { sedes: [{ habitaciones: 5, modulos: [] }] };
+    const otras = { sedes: [{ sedeId: IDS.sedeA1, habitaciones: 5, modulos: [] }] };
     for (const otro of [{ ordenId: IDS.sedeA2 }, otras].map((o) => ({ ...pedido, ...o }))) {
       expect(codigo(await t.crear.ejecutar(enA, otro))).toBe('orden.oferta_cambio');
     }
@@ -28,10 +28,10 @@ describe('crear la orden', () => {
 
   it('el mismo id con otro plan no cambia la orden', async () => {
     await t.crear.ejecutar(enA, pedido);
-    const sedes = [{ habitaciones: 90, modulos: [] }];
+    const sedes = [{ sedeId: IDS.sedeA1, habitaciones: 90, modulos: [] }];
     const r = await t.crear.ejecutar(enA, { ...pedido, sedes });
     expect(codigo(r)).toBe('orden.id_en_uso');
-    expect(t.orden()?.sedes).toEqual([{ habitaciones: 20, modulos: [] }]);
+    expect(t.orden()?.sedes).toEqual([{ sedeId: IDS.sedeA1, habitaciones: 20, modulos: [] }]);
   });
 
   it('dice qué está mal en el plan, y sin llaves o sin oferta no se crea nada', async () => {

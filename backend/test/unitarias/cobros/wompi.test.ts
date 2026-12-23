@@ -56,6 +56,7 @@ describe('Wompi', () => {
       referencia: 'gta-1',
       estado: 'aprobado',
       monto: Dinero.dePesos(117_810n),
+      motivoRechazo: null,
     });
     const [url, opciones] = pedir.mock.calls[0] ?? [];
     expect(url).toBe('https://sandbox.wompi.co/v1/transactions/1-2-3');
@@ -75,6 +76,22 @@ describe('Wompi', () => {
   it('otra moneda llega sin monto', async () => {
     const r = await consultar(responder({ data: { ...data, currency: 'USD' } }));
     expect(r?.monto).toBeNull();
+  });
+
+  it.each([
+    ['tal cual', 'Fondos insuficientes', 'Fondos insuficientes'],
+    ['en una línea y sin caracteres de control', ' Sin\u0000\n cupo\u202e ', 'Sin cupo'],
+    ['recortado', '🙂'.repeat(500), '🙂'.repeat(200)],
+    ['vacío', '  ', null],
+    ['que no es un texto', { a: 1 }, null],
+  ])('el motivo de un rechazo, %s', async (_caso, status_message, esperado) => {
+    const rechazo = { ...data, status: 'DECLINED', status_message };
+    expect(await consultar(responder({ data: rechazo }))).toMatchObject({
+      estado: 'rechazado',
+      motivoRechazo: esperado,
+    });
+    const aprobada = await consultar(responder({ data: { ...rechazo, status: 'APPROVED' } }));
+    expect(aprobada?.motivoRechazo).toBeNull();
   });
 
   it.each([

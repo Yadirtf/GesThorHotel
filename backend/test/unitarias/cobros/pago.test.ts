@@ -19,6 +19,7 @@ const tx = (estado: Transaccion['estado'], cambios: Partial<Transaccion> = {}): 
   referencia: 'gta-1',
   estado,
   monto: total,
+  motivoRechazo: null,
   ...cambios,
 });
 const pagada = { estado: 'pagada', total } as const;

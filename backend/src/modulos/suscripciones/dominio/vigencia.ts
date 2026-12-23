@@ -10,18 +10,24 @@ export interface Tramo {
   readonly hasta: number;
 }
 
-export type TramosPorOrigen = ReadonlyMap<OrigenDerecho, readonly Tramo[]>;
+/** Con el pago que lo encendió, si fue uno. */
+interface TramoDePago extends Tramo {
+  readonly pagoRef: string | null;
+}
+
+export type TramosPorOrigen = ReadonlyMap<OrigenDerecho, readonly TramoDePago[]>;
 
 /**
  * Lo que queda vigente de un módulo en una sede tras recorrer sus movimientos en orden de registro. Se guardan
  * tramos y no un solo vencimiento: pagar enero y luego marzo no regala febrero. Otorgar agrega un tramo, así que
- * nunca acorta otro; revocar corta los de su origen en ese instante, y otorgar después vuelve a abrir.
+ * nunca acorta otro; revocar corta los de su origen en ese instante, y otorgar después vuelve a abrir. Un corte con
+ * `pagoRef` solo toca lo que encendió ese pago: su devolución puede registrarse antes o después de otro pago (#82).
  */
 export function tramosDe(
   movimientos: readonly Movimiento[],
   modulo: CodigoModulo,
 ): TramosPorOrigen {
-  const porOrigen = new Map<OrigenDerecho, readonly Tramo[]>();
+  const porOrigen = new Map<OrigenDerecho, readonly TramoDePago[]>();
   for (const m of movimientos) {
     if (m.modulo !== modulo) continue;
     const previos = porOrigen.get(m.origen) ?? [];
@@ -29,10 +35,11 @@ export function tramosDe(
     porOrigen.set(
       m.origen,
       m.tipo === 'otorgar'
-        ? [...previos, { desde, hasta: m.venceEn?.getTime() ?? Infinity }]
-        : previos
-            .filter((t) => t.desde < desde)
-            .map((t) => ({ desde: t.desde, hasta: Math.min(t.hasta, desde) })),
+        ? [...previos, { desde, hasta: m.venceEn?.getTime() ?? Infinity, pagoRef: m.pagoRef }]
+        : previos.flatMap((t) => {
+            if (m.pagoRef !== null && t.pagoRef !== m.pagoRef) return [t];
+            return t.desde < desde ? [{ ...t, hasta: Math.min(t.hasta, desde) }] : [];
+          }),
     );
   }
   return porOrigen;

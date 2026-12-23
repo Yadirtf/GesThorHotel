@@ -30,7 +30,11 @@ describe('al volver de Wompi', () => {
       cuerpo: { transaccionId: '1234-567' },
       parametros: { ordenId: ORDEN_ID },
     });
-    await screen.findByRole('heading', { level: 1, name: 'Pago aprobado' }, { timeout: 5000 });
+    await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Pago de prueba aprobado' },
+      { timeout: 5000 },
+    );
     expect(screen.getByText('gta-abc')).toBeVisible();
   }, 10_000);
 
@@ -46,7 +50,11 @@ describe('al volver de Wompi', () => {
     await titulo('Estamos confirmando tu pago');
     await screen.findByText('Sin conexión. Seguimos intentando.', {}, { timeout: 5000 });
     expect(screen.getByText('Plan Esencial')).toBeVisible();
-    await screen.findByRole('heading', { level: 1, name: 'Pago aprobado' }, { timeout: 5000 });
+    await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Pago de prueba aprobado' },
+      { timeout: 5000 },
+    );
   }, 15_000);
 
   it('si tarda y Wompi no conoce el pago, deja volver a pagar; al final para y se revisa a mano', async () => {
@@ -90,7 +98,7 @@ describe('al volver de Wompi', () => {
     await userEvent.type(await screen.findByLabelText(/correo/i), 'ana@hotel.co');
     await userEvent.type(screen.getByLabelText(/^contraseña/i), 'una clave larga de prueba');
     await userEvent.click(screen.getByRole('button', { name: /^entrar/i }));
-    await titulo('Pago aprobado');
+    await titulo('Pago de prueba aprobado');
     expect(app.de(CONFIRMAR)[0]?.cuerpo).toEqual({ transaccionId: '1234-567' });
   });
 
@@ -98,7 +106,7 @@ describe('al volver de Wompi', () => {
     const app = abrir(`${RUTA_ORDEN}?id=12345`, {
       [CONFIRMAR]: () => exito(orden('pagada', 'aprobado')),
     });
-    await titulo('Pago aprobado');
+    await titulo('Pago de prueba aprobado');
     expect(app.de(CONFIRMAR)[0]?.cuerpo).toEqual({ transaccionId: '12345' });
   });
 

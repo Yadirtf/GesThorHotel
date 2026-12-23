@@ -13,9 +13,10 @@ const ESQUEMAS_FUERA = `('pg_catalog', 'information_schema', 'pg_toast', 'drizzl
 /**
  * Tablas con sede_id cuya política filtra solo por empresa (ADR-0013): roles_sede es el dato que produce
  * app.sedes, así que no puede filtrarse por él. El alcance por sede lo decide el dominio. auditoria (ADR-0016): la
- * consulta solo el dueño, que ve también las sedes desactivadas, y sus hechos de cuenta no son de ninguna.
+ * consulta solo el dueño, que ve también las sedes desactivadas, y sus hechos de cuenta no son de ninguna. orden_plan_sedes (ADR-0021): una orden
+ * es de la empresa entera y se lee completa; solo entra quien tiene suscripcion.ver o suscripcion.pagar.
  */
-const SIN_FILTRO_DE_SEDE = `('roles_sede', 'auditoria')`;
+const SIN_FILTRO_DE_SEDE = `('roles_sede', 'auditoria', 'orden_plan_sedes')`;
 const DE_SEDE = `(c.relname NOT IN ${SIN_FILTRO_DE_SEDE} AND EXISTS (SELECT 1 FROM pg_attribute a
   WHERE a.attrelid = c.oid AND a.attname = 'sede_id' AND NOT a.attisdropped))`;
 const DE_NEGOCIO = `n.nspname NOT IN ${ESQUEMAS_FUERA} AND n.nspname NOT LIKE 'pg_temp%' AND n.nspname NOT LIKE 'pg_toast_temp%'`;

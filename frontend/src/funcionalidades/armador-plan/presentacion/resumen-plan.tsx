@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/compartido/ui/cn';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
-import { explicarLinea, textoHabitaciones } from './textos-armador';
+import { explicarLinea, nombreDe, textoHabitaciones } from './textos-armador';
 
 /** Con más sedes que estas, cada una se abre solo si se quiere ver. */
 export const SEDES_ABIERTAS = 3;
@@ -13,9 +13,11 @@ export const SEDES_ABIERTAS = 3;
 export function Desglose({
   cotizacion,
   elegido,
+  nombres,
 }: {
   readonly cotizacion: Cotizacion;
   readonly elegido: PlanOferta;
+  readonly nombres: readonly string[] | null;
 }) {
   const { sedes, subtotal, iva, tasaIva, total, ivaConfirmado } = cotizacion;
   return (
@@ -24,7 +26,7 @@ export function Desglose({
         sedes.length > SEDES_ABIERTAS ? (
           <details key={sede.numero}>
             <summary className="min-h-11 cursor-pointer content-center font-semibold">
-              Sede {sede.numero}: {textoDinero(sede.subtotal)}
+              {nombreDe(sede.numero, nombres)}: {textoDinero(sede.subtotal)}
             </summary>
             <Lineas sede={sede} elegido={elegido} />
           </details>
@@ -32,7 +34,7 @@ export function Desglose({
           <div key={sede.numero} className="space-y-2">
             {sedes.length > 1 ? (
               <h3 className="font-semibold">
-                Sede {sede.numero}, {textoHabitaciones(sede.habitaciones)}
+                {nombreDe(sede.numero, nombres)}, {textoHabitaciones(sede.habitaciones)}
               </h3>
             ) : null}
             <Lineas sede={sede} elegido={elegido} />

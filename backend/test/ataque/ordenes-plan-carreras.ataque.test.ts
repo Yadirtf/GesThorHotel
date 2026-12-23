@@ -1,13 +1,14 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { consultar, estados } from './apoyo-habitaciones';
+import { sociaDe } from './apoyo-hotel-nuevo';
 import { quitarOperadores } from './apoyo-oferta';
 import {
   confirmar,
   crear,
   cuantasOrdenes,
-  degradar,
   duenaNueva,
   enlaceDe,
+  fila,
   fotoOrden,
   hechosDe,
   orden,
@@ -30,11 +31,13 @@ usarIpsDesde(180);
 beforeAll(async () => {
   await quitarOperadores();
   venta = await publicarVenta();
-  [ana, eva] = [await duenaNueva(), await duenaNueva()];
+});
+beforeEach(async () => {
+  ana = await duenaNueva();
+  eva = await sociaDe(ana);
 });
 afterAll(async () => {
   await quitarOperadores();
-  await degradar();
 });
 const aLaVez = <T>(n: number, hacer: (token: string, i: number) => Promise<T>): Promise<T[]> =>
   Promise.all(Array.from({ length: n }, (_, i) => hacer(i % 2 ? ana : eva, i)));
@@ -43,7 +46,7 @@ const pagosDe = (ordenId: string) =>
 
 describe('en paralelo', () => {
   it('la misma orden 10 veces: una sola, con sus sedes una vez, y repetirla después da la misma', async () => {
-    const p = pedido(venta);
+    const p = pedido(ana, venta);
     const antes = await cuantasOrdenes();
     const rs = await aLaVez(10, (t) => crear(t, p));
     expect(estados(rs)).toEqual({ 200: 10 });
@@ -55,10 +58,8 @@ describe('en paralelo', () => {
   });
 
   it('el mismo id con 8 planes distintos: gana uno, entero, y los demás dan 409', async () => {
-    const base = pedido(venta);
-    const rs = await aLaVez(8, (t, i) =>
-      crear(t, { ...base, sedes: [{ habitaciones: 20 + i, modulos: [] }] }),
-    );
+    const base = pedido(ana, venta);
+    const rs = await aLaVez(8, (t, i) => crear(t, { ...base, sedes: [fila(ana, 20 + i)] }));
     expect(estados(rs)).toEqual({ 200: 1, 409: 7 });
     expect(rs.filter((r) => r.estado === 409).map((r) => r.json?.codigo)).toEqual(
       Array(7).fill('orden.id_en_uso'),
@@ -111,11 +112,11 @@ describe('en paralelo', () => {
 
 describe('topes por cuenta, desde muchas redes', () => {
   it('30 órdenes por hora, 60 pagos por hora y 40 confirmaciones por minuto', async () => {
-    const uno = await duenaNueva();
+    const uno = ana;
     const ordenId = await orden(uno, venta);
     const lanzar = async (n: number, hacer: () => ReturnType<typeof ver>) =>
       estados(await Promise.all(Array.from({ length: n }, hacer)));
-    expect(await lanzar(40, () => crear(uno, pedido(venta)))).toEqual({ 200: 29, 429: 11 });
+    expect(await lanzar(40, () => crear(uno, pedido(ana, venta)))).toEqual({ 200: 29, 429: 11 });
     expect(await lanzar(70, () => pagar(uno, ordenId))).toEqual({ 200: 60, 429: 10 });
     expect(await lanzar(50, () => confirmar(uno, ordenId, 'no-existe'))).toEqual({
       200: 40,

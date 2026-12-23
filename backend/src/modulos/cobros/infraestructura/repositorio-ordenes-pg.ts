@@ -6,6 +6,7 @@ import { registrarEventos } from '../../../compartido/infraestructura/eventos/re
 import type { CambiosOrden, RepositorioOrdenes } from '../aplicacion/puertos/ordenes';
 import type { Orden, OrdenNueva } from '../dominio/orden';
 import { EN_EMPRESA, leerOrden } from './leer-ordenes-pg';
+import { leerOtras } from './leer-otras-ordenes-pg';
 
 /** Órdenes y pagos del plan (#75) con gesthor_app: RLS por empresa. */
 export class RepositorioOrdenesPg implements RepositorioOrdenes {
@@ -32,7 +33,11 @@ export class RepositorioOrdenesPg implements RepositorioOrdenes {
     trabajo: (cambios: CambiosOrden) => Promise<T>,
   ): Promise<T | null> {
     return this.ejecutor.ejecutar(contexto, async (tx) => {
-      // En dos pasos: tras esperar el bloqueo hay que ver los pagos que dejó el otro cambio.
+      // Toda la empresa, no solo la orden: dos planes no se pagan ni se activan a la vez. Va en su propia sentencia
+      // para leer después lo que dejó el otro cambio.
+      const llave = `ordenes_plan:${contexto.empresaId}`;
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${llave}, 0))`);
+      // Durante un despliegue, la versión anterior solo bloquea la orden.
       await tx.execute(
         sql`SELECT 1 FROM ordenes_plan WHERE ${EN_EMPRESA} AND id = ${ordenId} FOR UPDATE`,
       );
@@ -50,8 +55,8 @@ async function insertar(tx: Transaccion, o: OrdenNueva): Promise<void> {
     ON CONFLICT DO NOTHING`);
   if (rowCount !== 1) return;
   await tx.execute(sql`
-    INSERT INTO orden_plan_sedes (empresa_id, orden_id, numero, habitaciones, modulos)
-    SELECT public.app_empresa_id(), ${o.ordenId}, s.numero, (s.sede->>'habitaciones')::smallint,
+    INSERT INTO orden_plan_sedes (empresa_id, orden_id, numero, sede_id, habitaciones, modulos)
+    SELECT public.app_empresa_id(), ${o.ordenId}, s.numero, (s.sede->>'sedeId')::uuid, (s.sede->>'habitaciones')::smallint,
            ARRAY(SELECT jsonb_array_elements_text(s.sede->'modulos'))
       FROM jsonb_array_elements(${JSON.stringify(o.sedes)}::jsonb) WITH ORDINALITY AS s (sede, numero)`);
 }
@@ -63,14 +68,16 @@ function cambiosEn(tx: Transaccion, orden: Orden): CambiosOrden {
   };
   return {
     orden,
+    otras: (modo, ahora) => leerOtras(tx, orden.ordenId, modo, ahora),
     abrirPago: ({ referencia, modo, creadoEn, venceEn }) =>
       escribirUna(sql`INSERT INTO pagos_plan (empresa_id, referencia, orden_id, modo, creado_en, vence_en)
         VALUES (public.app_empresa_id(), ${referencia}, ${orden.ordenId}, ${modo}, ${creadoEn}, ${venceEn})`),
     resolverPago: ({ referencia, id, estado }) =>
       escribirUna(sql`UPDATE pagos_plan SET estado = ${estado}, transaccion_id = ${id}
         WHERE ${EN_EMPRESA} AND orden_id = ${orden.ordenId} AND referencia = ${referencia}`),
-    cambiarEstado: (estado) =>
-      escribirUna(sql`UPDATE ordenes_plan SET estado = ${estado}
+    cambiarEstado: (estado, vigencia) =>
+      escribirUna(sql`UPDATE ordenes_plan SET estado = ${estado},
+        vigente_desde = ${vigencia?.desde ?? null}::date, vigente_hasta = ${vigencia?.hasta ?? null}::date
         WHERE ${EN_EMPRESA} AND id = ${orden.ordenId}`),
     registrar: (evento) => registrarEventos(tx, [evento]),
   };
