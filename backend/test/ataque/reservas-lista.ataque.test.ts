@@ -139,6 +139,7 @@ describe('la lista y su cursor', () => {
       'personas',
       'tipo',
       'huesped',
+      'plan',
       'total',
       'cancelacion',
       'cancelable',

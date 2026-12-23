@@ -46,8 +46,8 @@ describe('planes por HTTP', () => {
     await pedir('post', '/planes', DESAYUNO).expect(201);
     const ajuste = { suplemento: null, descuento: 10 };
     await pedir('patch', PLAN, ajuste).expect(200, { ...guardado, ...ajuste });
-    const { body } = await pedir('get', '/tarifas').expect(200);
-    expect((body as { planes: unknown }).planes).toEqual([{ ...guardado, ...ajuste }]);
+    const vistas = await pedir('get', '/tarifas').expect(200);
+    expect((vistas.body as { planes: unknown }).planes).toEqual([{ ...guardado, ...ajuste }]);
     await pedir('post', `${PLAN}/archivar`).expect(204);
     await pedir('post', `${PLAN}/archivar`).expect(204);
     await pedir('patch', PLAN, ajuste).expect(404);

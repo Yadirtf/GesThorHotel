@@ -122,7 +122,7 @@ describe('lo cancelado', () => {
 
   it('motivos y penalidades imposibles: fuera de rango', () =>
     sinCambios(async () => {
-      for (const caso of 'otro:0 :0 hotel:1 huesped:-1 huesped:0.50 no-show:146400000001 huesped:NaN'.split(
+      for (const caso of 'otro:0 :0 hotel:1 huesped:-1 huesped:0.50 no-show:147864000001 huesped:NaN'.split(
         ' ',
       )) {
         const [motivo, penalidad] = caso.split(':');
