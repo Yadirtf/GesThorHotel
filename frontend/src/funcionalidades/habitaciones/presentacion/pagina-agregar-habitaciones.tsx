@@ -1,15 +1,14 @@
 import { Fragment, useState, type ReactNode } from 'react';
 
-import { Boton } from '@/compartido/ui/boton';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import type { Inventario } from '../dominio/inventario';
 import { expandirRango, type LoteHecho, siguientePiso } from '../dominio/numeros';
+import { Agregadas, type Hecho } from './agregadas';
 import { ConInventario } from './con-inventario';
 import { FormularioAgregar } from './formulario-agregar';
 import { PaginaNuevoTipo } from './pagina-nuevo-tipo';
-import { textoHabitaciones } from './textos-inventario';
 import { crearBorrador } from './use-agregar';
 
 export interface PropiedadesPaginaAgregar {
@@ -21,6 +20,8 @@ export interface PropiedadesPaginaAgregar {
   readonly alCrearTipo: (tipoId: string) => void;
   /** «Es de otro tipo»: lleva al paso 1. */
   readonly enlaceOtroTipo: ReactNode;
+  /** «¿Son muchas? Súbelas desde Excel». */
+  readonly enlaceImportar: ReactNode;
   readonly enlaceVolver: ReactNode;
   readonly enlaceVer: ReactNode;
 }
@@ -39,10 +40,6 @@ export function PaginaAgregarHabitaciones(propiedades: PropiedadesPaginaAgregar)
 }
 
 type PropiedadesPasos = PropiedadesPaginaAgregar & { readonly inventario: Inventario };
-
-interface Hecho extends LoteHecho {
-  readonly cantidad: number;
-}
 
 /** Cómo se llegó al formulario: al volver de un paso, el foco va a su título y no se queda en el aire. */
 type Llegada = 'entrada' | 'tras-crear-tipo' | 'otra-vuelta';
@@ -94,7 +91,7 @@ function Pasos(propiedades: PropiedadesPasos) {
         <EncabezadoPagina
           antetitulo={llegada === 'tras-crear-tipo' ? 'Paso 2 de 2' : sede.nombre}
           titulo="Agregar habitaciones"
-          descripcion="Las del mismo tipo y piso se agregan juntas: de la 101 a la 110 en un solo paso."
+          descripcion={<ComoSeAgregan enlaceImportar={propiedades.enlaceImportar} />}
         />
       </Zona>
       <FormularioAgregar
@@ -105,6 +102,15 @@ function Pasos(propiedades: PropiedadesPasos) {
         enlaceOtroTipo={propiedades.enlaceOtroTipo}
         alAgregar={setHecho}
       />
+    </>
+  );
+}
+
+function ComoSeAgregan({ enlaceImportar }: { readonly enlaceImportar: ReactNode }) {
+  return (
+    <>
+      <p>Las del mismo tipo y piso se agregan juntas: de la 101 a la 110 en un solo paso.</p>
+      {enlaceImportar}
     </>
   );
 }
@@ -120,50 +126,4 @@ function pisoPorProponer(hecho: LoteHecho, { habitaciones }: Inventario): LoteHe
   const proximo = siguientePiso(hecho);
   const rango = proximo && expandirRango(proximo.desde, proximo.hasta);
   return rango?.ok && !habitaciones.some((h) => rango.valor.includes(h.numero)) ? proximo : null;
-}
-
-function Agregadas({
-  hecho,
-  proximo,
-  alSeguir,
-  enlaceVer,
-}: {
-  readonly hecho: Hecho;
-  readonly proximo: LoteHecho | null;
-  readonly alSeguir: (proximo: LoteHecho | null) => void;
-  readonly enlaceVer: ReactNode;
-}) {
-  return (
-    <ZonaEnfocada className="space-y-8">
-      <EncabezadoPagina
-        antetitulo="Habitaciones"
-        titulo={`Listo. Agregaste ${textoHabitaciones(hecho.cantidad)}${hecho.nombrePiso ? ` a ${hecho.nombrePiso}` : ''}`}
-        descripcion={
-          proximo
-            ? `¿El ${proximo.nombrePiso} es igual? Te proponemos ${proximo.hasta ? `de la ${proximo.desde} a la ${proximo.hasta}` : `la ${proximo.desde}`} y lo revisas antes de agregarlas.`
-            : 'Sigue con otras o revisa cómo quedaron.'
-        }
-      />
-      <div className="flex flex-col gap-3 sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
-        {proximo ? (
-          <Boton
-            onClick={() => {
-              alSeguir(proximo);
-            }}
-          >
-            Agregar las del {proximo.nombrePiso}
-          </Boton>
-        ) : null}
-        <Boton
-          variante={proximo ? 'secundario' : 'primario'}
-          onClick={() => {
-            alSeguir(null);
-          }}
-        >
-          Agregar otras
-        </Boton>
-        {enlaceVer}
-      </div>
-    </ZonaEnfocada>
-  );
 }

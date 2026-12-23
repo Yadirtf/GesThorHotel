@@ -6,8 +6,8 @@ import { conCamas, personasEn, PUNTOS_DE_PARTIDA } from '../dominio/tipos';
 const SUGERIDOS: ReadonlySet<string> = new Set(['', ...PUNTOS_DE_PARTIDA.map((p) => p.nombre)]);
 
 /** Lo que se va llenando de un tipo. La capacidad sigue a las camas hasta que la persona la corrige. */
-export function useFormularioTipo(previo: TipoHabitacion | null) {
-  const [nombre, setNombre] = useState(previo?.nombre ?? '');
+export function useFormularioTipo(previo: TipoHabitacion | null, nombreInicial = '') {
+  const [nombre, setNombre] = useState(previo?.nombre ?? nombreInicial);
   const [camas, setCamas] = useState(previo?.camas ?? {});
   const [corregida, setCorregida] = useState<number | null>(
     previo && previo.capacidad !== personasEn(previo.camas) ? previo.capacidad : null,

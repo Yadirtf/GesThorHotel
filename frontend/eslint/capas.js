@@ -138,7 +138,8 @@ const politicasDependencias = [
       elemento('compartido-dominio'),
       DOMINIO_COMPARTIDO,
       elemento('compartido-infraestructura'),
-      paquetes('zod'),
+      // fflate: abre y arma el zip de un .xlsx en el dispositivo, sin dependencias (#78).
+      paquetes('zod', 'fflate'),
     ),
   },
   {

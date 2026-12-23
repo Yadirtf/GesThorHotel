@@ -17,6 +17,7 @@ export interface PropiedadesInventarioSede {
   readonly inventario: Inventario;
   /** A «Agregar habitaciones», con el texto que toque (lo pone la ruta). */
   readonly enlaceAgregar: (texto: string) => ReactNode;
+  readonly enlaceImportar: ReactNode;
   readonly enlaceNuevoTipo: ReactNode;
   readonly enlaceTipo: (tipo: TipoHabitacion) => ReactNode;
 }
@@ -31,6 +32,7 @@ export function InventarioSede({
   sede,
   inventario,
   enlaceAgregar,
+  enlaceImportar,
   enlaceNuevoTipo,
   enlaceTipo,
 }: PropiedadesInventarioSede) {
@@ -55,12 +57,7 @@ export function InventarioSede({
         {guardado}
       </p>
       {vacia ? (
-        <EstadoVacio
-          icono="cama"
-          titulo="Ya tienes tipos, faltan las habitaciones"
-          descripcion="Agrégalas por rango: de la 101 a la 110 en un solo paso."
-          accion={enlaceAgregar('Agregar habitaciones')}
-        />
+        <FaltanHabitaciones enlaceAgregar={enlaceAgregar} enlaceImportar={enlaceImportar} />
       ) : null}
       <Pisos inventario={inventario} alAbrir={setAbierto} />
       <ListaTipos {...inventario} enlaceNuevo={enlaceNuevoTipo} enlaceTipo={enlaceTipo} />
@@ -83,6 +80,25 @@ export function InventarioSede({
         }}
       />
     </>
+  );
+}
+
+function FaltanHabitaciones({
+  enlaceAgregar,
+  enlaceImportar,
+}: Pick<PropiedadesInventarioSede, 'enlaceAgregar' | 'enlaceImportar'>) {
+  return (
+    <EstadoVacio
+      icono="cama"
+      titulo="Ya tienes tipos, faltan las habitaciones"
+      descripcion="Agrégalas por rango: de la 101 a la 110 en un solo paso."
+      accion={
+        <>
+          {enlaceAgregar('Agregar habitaciones')}
+          {enlaceImportar}
+        </>
+      }
+    />
   );
 }
 

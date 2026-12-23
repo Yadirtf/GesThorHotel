@@ -37,12 +37,14 @@ export type RespuestaDe<
       : never
     : never;
 
-/** El cuerpo del 201 si existe, si no el del 200, y undefined si solo responde 204. */
+/** El cuerpo del 201 si existe, si no el del 200 o el del 202 (se hace en cola), y undefined si solo responde 204. */
 export type RespuestaExitoDe<P extends Rutas, R extends RutaDe<P, M>, M extends MetodoMutacion> = [
   RespuestaDe<P, R, M, 201>,
 ] extends [never]
   ? [RespuestaDe<P, R, M, 200>] extends [never]
-    ? undefined
+    ? [RespuestaDe<P, R, M, 202>] extends [never]
+      ? undefined
+      : RespuestaDe<P, R, M, 202>
     : RespuestaDe<P, R, M, 200>
   : RespuestaDe<P, R, M, 201>;
 

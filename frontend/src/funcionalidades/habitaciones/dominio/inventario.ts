@@ -69,6 +69,8 @@ export interface Lote {
 
 /** Los mismos topes que aplica la API. */
 export const MAXIMO_LOTE = 50;
+export const MAXIMO_HABITACIONES = 500;
+export const MAXIMO_PISOS = 50;
 export const MAXIMO_POR_CLASE = 10;
 export const MAXIMO_CAMAS = 20;
 export const MAXIMO_CAPACIDAD = 20;

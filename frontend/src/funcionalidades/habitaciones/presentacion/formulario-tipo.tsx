@@ -29,6 +29,8 @@ export interface PropiedadesFormularioTipo {
   readonly sedeId: string;
   /** null al crear: ofrece puntos de partida. */
   readonly previo: TipoHabitacion | null;
+  /** Al crear uno del que ya se sabe el nombre (venía en un Excel). */
+  readonly nombreInicial?: string;
   readonly textoBoton: string;
   readonly guardar: (datos: DatosTipo) => Promise<Resultado<TipoHabitacion, ErrorInventario>>;
   readonly alGuardar: (tipo: TipoHabitacion) => void;
@@ -38,12 +40,13 @@ export interface PropiedadesFormularioTipo {
 export function FormularioTipo({
   sedeId,
   previo,
+  nombreInicial,
   textoBoton,
   guardar,
   alGuardar,
 }: PropiedadesFormularioTipo) {
   const refFormulario = useRef<HTMLFormElement>(null);
-  const formulario = useFormularioTipo(previo);
+  const formulario = useFormularioTipo(previo, nombreInicial);
   const accion = useAccionInventario(sedeId, guardar);
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();

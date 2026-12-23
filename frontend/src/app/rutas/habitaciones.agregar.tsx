@@ -50,6 +50,11 @@ function RutaAgregarHabitaciones() {
                 Son de un tipo nuevo
               </Link>
             }
+            enlaceImportar={
+              <Link to="/habitaciones/importar" className={clasesEnlaceTexto}>
+                ¿Son muchas? Súbelas desde Excel
+              </Link>
+            }
             enlaceVolver={<EnlaceHabitaciones />}
             enlaceVer={
               <Link to="/habitaciones" className={clasesEnlaceSecundario}>

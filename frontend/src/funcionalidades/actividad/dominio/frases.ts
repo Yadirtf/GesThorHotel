@@ -55,6 +55,9 @@ function estadoDelDia(detalle: Detalle): string {
     : habitacion('cambió el estado de')(detalle);
 }
 
+const cuantasHabitaciones = (n: string | null): string =>
+  n === null ? 'habitaciones' : n === '1' ? '1 habitación' : `${n} habitaciones`;
+
 /** Exhaustivo: un hecho nuevo del contrato no compila hasta tener su frase. */
 const QUE: Readonly<Record<Tipo, Contar>> = {
   'empresas.empresa-registrada': fijo('registró el hotel'),
@@ -90,6 +93,10 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'habitaciones.desactivada': habitacion('desactivó'),
   'habitaciones.eliminada': habitacion('eliminó'),
   'habitaciones.estado-cambiado': estadoDelDia,
+  'habitaciones.importacion-solicitada': ({ referencia }) =>
+    `subió un Excel con ${cuantasHabitaciones(referencia)}`,
+  'habitaciones.importadas': ({ referencia }) =>
+    `creó ${cuantasHabitaciones(referencia)} desde Excel`,
   'tarifas.base-cambiada': precios,
   'tarifas.temporada-creada': temporada('creó'),
   'tarifas.temporada-actualizada': temporada('cambió'),
