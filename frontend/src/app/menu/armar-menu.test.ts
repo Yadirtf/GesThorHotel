@@ -22,6 +22,7 @@ const ADMINISTRADOR: readonly Permiso[] = [
   'tarifas.gestionar',
   'politicas.gestionar',
   'estados.inspeccionar',
+  'limpieza.asignar',
   ...RECEPCION,
 ];
 /** Los mismos permisos que da la API a cada rol (backend/src/compartido/dominio/permisos.ts). */
@@ -36,7 +37,14 @@ const PERMISOS_DE: Readonly<Record<RolEfectivo, readonly Permiso[]>> = {
   ],
   administrador: ADMINISTRADOR,
   recepcion: RECEPCION,
-  'ama-de-llaves': ['estados.gestionar', 'estados.limpiar', 'estados.inspeccionar'],
+  'ama-de-llaves': [
+    'estados.gestionar',
+    'estados.limpiar',
+    'estados.inspeccionar',
+    'limpieza.asignar',
+    'limpieza.propias',
+  ],
+  camarera: ['limpieza.propias'],
   mantenimiento: ['estados.gestionar'],
   contador: [],
 };
@@ -107,6 +115,7 @@ describe('menú según el rol', () => {
     ],
     ['recepcion', ['Llegadas', 'Calendario', 'Reservas', 'Huéspedes', 'Limpieza', 'Políticas']],
     ['ama-de-llaves', ['Limpieza']],
+    ['camarera', ['Limpieza']],
     ['mantenimiento', ['Limpieza']],
     ['contador', []],
   ] as const)('%s', (rol, esperado) => {
@@ -157,7 +166,7 @@ describe('menú según los módulos', () => {
     const activos = ROLES_SEDE.map((rol) =>
       opcionales(rol, [{ codigo: 'servicios', estado: 'activo' }]),
     );
-    expect(activos).toEqual([[['Servicios', false]], [], [], [], []]);
+    expect(activos).toEqual([[['Servicios', false]], [], [], [], [], []]);
   });
 
   it('un módulo en solo lectura sigue en el menú, pero no ofrece su tarea', () => {

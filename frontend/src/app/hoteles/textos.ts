@@ -97,7 +97,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
       'Crear, ver y cancelar reservas',
       'Calendario de habitaciones y llegadas del día',
       'Cuenta de cada reserva: consumos y pagos',
-      'Limpieza de habitaciones en vivo',
+      'Limpieza en vivo y reparto entre camareras',
       'Huéspedes',
       'Equipo y registro de actividad',
     ],
@@ -105,12 +105,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
   },
   {
     titulo: 'Vendrá incluido',
-    incluye: [
-      'Check-in y check-out',
-      'Cierre de caja por turno',
-      'Tareas del ama de llaves',
-      'Reporte de huéspedes (TRA)',
-    ],
+    incluye: ['Check-in y check-out', 'Cierre de caja por turno', 'Reporte de huéspedes (TRA)'],
     listo: false,
   },
   {

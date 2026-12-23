@@ -48,6 +48,7 @@ export const GRUPO_DE_EVENTO = {
   'habitaciones.desactivada': 'habitaciones',
   'habitaciones.eliminada': 'habitaciones',
   'habitaciones.estado-cambiado': 'limpieza',
+  'limpieza.habitaciones-asignadas': 'limpieza',
   'tarifas.base-cambiada': 'precios',
   'tarifas.temporada-creada': 'precios',
   'tarifas.temporada-actualizada': 'precios',

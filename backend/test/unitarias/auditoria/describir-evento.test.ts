@@ -64,6 +64,22 @@ describe('describir un hecho', () => {
     });
   });
 
+  it('el reparto: a quién, cuáles y cuáles quedaron por limpiar de nuevo', () => {
+    const carga = { fecha: '2026-12-23', numeros: ['101', '102'], ensuciadas: ['102'] };
+    const dado = describir('limpieza.habitaciones-asignadas', { ...carga, miembroId: 'm1' });
+    expect(dado).toMatchObject({ referencia: 'Marta Ruiz', variante: null });
+    expect(dado.cambios).toEqual([
+      { campo: 'habitaciones', de: null, antes: null, despues: '101, 102' },
+      { campo: 'quedaronSucias', de: null, antes: null, despues: '102' },
+    ]);
+    const quitado = { ...carga, miembroId: null, ensuciadas: [] };
+    expect(describir('limpieza.habitaciones-asignadas', quitado)).toMatchObject({
+      referencia: null,
+      variante: 'quitado',
+      cambios: [{ campo: 'habitaciones' }],
+    });
+  });
+
   it('un plan: al crearlo, al cambiarlo y al archivarlo', () => {
     const plan = { nombre: 'Económico', suplemento: null, descuento: 10, noReembolsable: true };
     const creado = describir('tarifas.plan-creado', plan);

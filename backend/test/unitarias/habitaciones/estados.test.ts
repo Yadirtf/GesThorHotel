@@ -92,6 +92,7 @@ describe('estado del día de una habitación', () => {
       administrador: [...ESTADOS_DEL_DIA],
       recepcion: ['sucia', 'limpia', 'fuera-de-servicio'],
       'ama-de-llaves': [...ESTADOS_DEL_DIA],
+      camarera: [],
       mantenimiento: ['sucia', 'fuera-de-servicio'],
       contador: [],
     });

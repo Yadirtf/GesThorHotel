@@ -17,12 +17,14 @@ import {
   NOMBRES_INVENTARIO,
   type NombresInventario,
 } from './aplicacion/puertos/nombres-inventario';
+import { ESTADOS_PARA_LIMPIEZA } from './aplicacion/puertos/estados-para-limpieza';
 import { HABITACIONES_VENDIBLES } from './aplicacion/puertos/habitaciones-vendibles';
 import {
   REPOSITORIO_INVENTARIO,
   type RepositorioInventario,
 } from './aplicacion/puertos/inventario';
 import { EstadosDelDiaPg } from './infraestructura/estados-del-dia-pg';
+import { estadosParaLimpiezaPg } from './infraestructura/estados-para-limpieza-pg';
 import { manejadorImportaciones } from './infraestructura/manejador-importaciones';
 import { NombresInventarioPg } from './infraestructura/nombres-inventario-pg';
 import { habitacionesVendiblesPg } from './infraestructura/habitaciones-vendibles-pg';
@@ -48,6 +50,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   ],
   providers: [
     ...PROVEEDORES_IMPORTACION,
+    { provide: ESTADOS_PARA_LIMPIEZA, useValue: estadosParaLimpiezaPg },
     { provide: HABITACIONES_VENDIBLES, useValue: habitacionesVendiblesPg },
     {
       provide: NOMBRES_INVENTARIO,
@@ -89,7 +92,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (inventario: RepositorioInventario, reloj: Reloj) => new Caso(inventario, reloj),
     })),
   ],
-  exports: [HABITACIONES_VENDIBLES, NOMBRES_INVENTARIO],
+  exports: [ESTADOS_PARA_LIMPIEZA, HABITACIONES_VENDIBLES, NOMBRES_INVENTARIO],
 })
 export class HabitacionesModule implements OnModuleInit {
   constructor(

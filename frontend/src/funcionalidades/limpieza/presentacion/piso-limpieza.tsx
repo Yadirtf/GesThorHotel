@@ -12,11 +12,13 @@ export function PisoLimpieza({
   piso: { nombre, habitaciones },
   fichas,
   marcas,
+  quienLimpia,
   alAbrir,
 }: {
   readonly piso: GrupoPiso;
   readonly fichas: readonly HabitacionTablero[];
   readonly marcas: Marcas;
+  readonly quienLimpia: (habitacionId: string) => string | undefined;
   readonly alAbrir: (habitacion: HabitacionTablero) => void;
 }) {
   const id = useId();
@@ -38,6 +40,7 @@ export function PisoLimpieza({
           <FichaLimpieza
             key={habitacion.habitacionId}
             habitacion={habitacion}
+            quien={quienLimpia(habitacion.habitacionId)}
             guardando={marcas.guardando.has(habitacion.habitacionId)}
             sinGuardar={marcas.sinGuardar.has(habitacion.habitacionId)}
             alAbrir={alAbrir}

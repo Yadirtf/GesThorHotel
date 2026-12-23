@@ -34,7 +34,12 @@ export function PuertaModulo({
   readonly children: ReactNode;
 }) {
   const entrada = entradaDe(entradas, ruta);
-  if (!entrada || !acceso.puede(entrada.permiso)) return children;
+  const abre =
+    entrada &&
+    [entrada.permiso, entrada.tambienCon?.permiso].some(
+      (permiso) => permiso && acceso.puede(permiso),
+    );
+  if (!abre) return children;
   return (
     <ConModulo
       acceso={acceso}

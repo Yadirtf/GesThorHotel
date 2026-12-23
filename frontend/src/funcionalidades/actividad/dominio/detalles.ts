@@ -66,6 +66,8 @@ const LECTURA: Readonly<
   recibeNinos: ['Niños', () => siNo, null],
   recibeMascotas: ['Mascotas', () => siNo, null],
   estadoDelDia: ['Estado', () => (v) => v.replaceAll('-', ' '), null],
+  habitaciones: ['Habitaciones', () => (v) => v, null],
+  quedaronSucias: ['Quedaron sucias, durmió alguien', () => (v) => v, null],
   ultimoDia: ['Último día', dia, null],
   habitacion: ['Habitación', () => (v) => v, null],
   entrada: ['Entrada', dia, null],

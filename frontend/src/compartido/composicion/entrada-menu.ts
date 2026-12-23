@@ -23,6 +23,8 @@ export interface EntradaMenu {
   /** Posición dentro del grupo; no se repite. */
   readonly orden: number;
   readonly permiso: Permiso;
+  /** También la abre este permiso, con una versión propia: quien limpia ve solo lo suyo (#89). */
+  readonly tambienCon?: { readonly permiso: Permiso; readonly atajo: AtajoMenu };
   /** Código del módulo opcional al que pertenece (ADR-0011). Sin él, es del núcleo y siempre está. */
   readonly modulo?: string;
   /** Se abre también con PIN en un dispositivo compartido (#66). Sin él, pide antes la contraseña, como la API. */

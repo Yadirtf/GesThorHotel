@@ -5,7 +5,7 @@ export type Aviso =
   | { readonly tipo: 'hecho' | 'deshecho'; readonly cambio: CambioEstado }
   /** `ahora`: cómo la dejó la otra persona; null si no se alcanzó a saber. */
   | { readonly tipo: 'cambio-otro'; readonly numero: string; readonly ahora: EstadoLimpieza | null }
-  | { readonly tipo: 'no-esta' | 'sin-permiso'; readonly numero: string };
+  | { readonly tipo: 'no-esta' | 'no-es-tuya' | 'sin-permiso'; readonly numero: string };
 
 export interface EstadoCambios {
   readonly enCurso: readonly CambioEstado[];
@@ -55,5 +55,7 @@ export function avisoDeError(
   ahora: EstadoLimpieza | null,
 ): Aviso | null {
   if (tipo === 'cambio-otro') return { tipo, numero, ahora };
-  return tipo === 'no-esta' || tipo === 'sin-permiso' ? { tipo, numero } : null;
+  return tipo === 'no-esta' || tipo === 'no-es-tuya' || tipo === 'sin-permiso'
+    ? { tipo, numero }
+    : null;
 }

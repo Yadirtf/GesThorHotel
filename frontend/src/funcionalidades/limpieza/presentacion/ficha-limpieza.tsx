@@ -27,11 +27,14 @@ export function MarcaEstado({
 /** Toda la ficha toma el color de su estado: de un vistazo se ve cómo va el piso. */
 export function FichaLimpieza({
   habitacion,
+  quien,
   guardando,
   sinGuardar,
   alAbrir,
 }: {
   readonly habitacion: HabitacionTablero;
+  /** Quién la limpia hoy, o que nadie la tiene; sin reparto, nada. */
+  readonly quien?: string | undefined;
   readonly guardando: boolean;
   /** Su último cambio no llegó: sigue como estaba. */
   readonly sinGuardar: boolean;
@@ -43,7 +46,7 @@ export function FichaLimpieza({
     <FichaBoton
       id={idFicha(habitacionId)}
       titulo={numero}
-      aria-label={`${numero}, ${guardando ? 'guardando' : texto}${sinGuardar ? ', cambio sin guardar' : ''}`}
+      aria-label={`${numero}, ${guardando ? 'guardando' : texto}${quien ? `, ${quien}` : ''}${sinGuardar ? ', cambio sin guardar' : ''}`}
       aria-haspopup="dialog"
       aria-disabled={guardando || undefined}
       insignia={
@@ -55,6 +58,7 @@ export function FichaLimpieza({
         ) : (
           <>
             <MarcaEstado estado={estado} compacta />
+            {quien ? <span className="text-detalle break-words">{quien}</span> : null}
             {sinGuardar ? (
               <span className="flex items-center gap-1.5 text-detalle font-semibold text-peligro-texto">
                 <Icono nombre="alerta" />

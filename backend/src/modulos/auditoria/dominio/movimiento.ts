@@ -48,6 +48,8 @@ export const CAMPOS_CAMBIADOS = [
   'penalidad',
   'penalidadPerdonada',
   'estadoDelDia',
+  'habitaciones',
+  'quedaronSucias',
   'ultimoDia',
   'habitacion',
   'entrada',

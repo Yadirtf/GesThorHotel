@@ -4,11 +4,12 @@ import type { CambioEstado, HabitacionTablero } from '../dominio/estado-limpieza
 import type { Filtros } from '../dominio/tablero';
 import { idFicha } from './ficha-limpieza';
 import { useCambiarEstado } from './use-cambiar-estado';
+import { useDestinoTablero } from './use-tablero';
 
 const NINGUNA: ReadonlySet<string> = new Set();
 
 /** El botón de la barra desaparece al tocarlo: el foco vuelve a la habitación o, si no se ve, al filtro. */
-const volverA = (cambio: CambioEstado | undefined) => {
+export const volverA = (cambio: CambioEstado | undefined) => {
   const ficha = cambio && document.getElementById(idFicha(cambio.habitacionId));
   (ficha ?? document.querySelector<HTMLElement>('main input[type="radio"]:checked'))?.focus();
 };
@@ -18,7 +19,7 @@ export interface Marcas {
   readonly guardando: ReadonlySet<string>;
   readonly sinGuardar: ReadonlySet<string>;
 }
-const idsDe = (cambios: readonly CambioEstado[]): ReadonlySet<string> =>
+export const idsDe = (cambios: readonly CambioEstado[]): ReadonlySet<string> =>
   new Set(cambios.map(({ habitacionId }) => habitacionId));
 
 /** Lo que pasa mientras se recorre el tablero: qué habitación está abierta y cómo van los cambios. */
@@ -35,7 +36,7 @@ export function useTrabajoLimpieza({
 }) {
   const [abierta, setAbierta] = useState<HabitacionTablero | null>(null);
   const [retenidas, setRetenidas] = useState(NINGUNA);
-  const cambios = useCambiarEstado(sedeId, refrescar);
+  const cambios = useCambiarEstado(useDestinoTablero(sedeId), refrescar);
   const { enCurso, fallidos, ultimo, cambiar, deshacer, cerrar } = cambios;
   const pendiente = enCurso.length + fallidos.length > 0;
   useEffect(() => {

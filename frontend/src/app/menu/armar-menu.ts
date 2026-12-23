@@ -6,6 +6,8 @@ export interface EntradaVisible extends EntradaMenu {
   readonly soloLectura: boolean;
   /** Entró con PIN y esta pantalla le pedirá la contraseña (#66). */
   readonly pideContrasena: boolean;
+  /** Solo ve su propia versión de la pantalla: no hay nada que buscar en ella. */
+  readonly soloLoSuyo: boolean;
 }
 
 /**
@@ -18,7 +20,13 @@ export function armarMenu(
   sesionConPin = false,
 ): readonly EntradaVisible[] {
   return entradas
-    .filter(({ permiso }) => sede.permisos.includes(permiso))
+    .flatMap((entrada) => {
+      const { permiso, tambienCon } = entrada;
+      if (sede.permisos.includes(permiso)) return [{ ...entrada, soloLoSuyo: false }];
+      return tambienCon && sede.permisos.includes(tambienCon.permiso)
+        ? [{ ...entrada, atajo: tambienCon.atajo, soloLoSuyo: true }]
+        : [];
+    })
     .flatMap((entrada) => {
       const estado = estadoModulo(sede, entrada.modulo);
       return estado === 'sin-contratar'

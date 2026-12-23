@@ -95,6 +95,7 @@ describe('autorización por rol y sede', () => {
             'estados.gestionar',
             'estados.limpiar',
             'estados.inspeccionar',
+            'limpieza.asignar',
             'tarifas.gestionar',
             'reservas.gestionar',
             'folios.gestionar',

@@ -4,6 +4,7 @@ const rolSede = z.enum([
   'administrador',
   'recepcion',
   'ama-de-llaves',
+  'camarera',
   'mantenimiento',
   'contador',
 ]);

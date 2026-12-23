@@ -71,6 +71,8 @@ export function textoAviso(aviso: Aviso): string {
     }
     case 'no-esta':
       return `La ${aviso.numero} ya no está en el inventario.`;
+    case 'no-es-tuya':
+      return `La ${aviso.numero} ya no está en tu lista. Tu cambio no se guardó.`;
     case 'sin-permiso':
       return `No tienes permiso para ese cambio en la ${aviso.numero}.`;
   }

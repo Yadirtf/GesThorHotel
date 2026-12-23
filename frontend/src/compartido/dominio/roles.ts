@@ -7,6 +7,7 @@ export const ROLES_SEDE = [
   'administrador',
   'recepcion',
   'ama-de-llaves',
+  'camarera',
   'mantenimiento',
   'contador',
 ] as const;
@@ -26,6 +27,8 @@ export const PERMISOS = [
   'estados.gestionar',
   'estados.limpiar',
   'estados.inspeccionar',
+  'limpieza.asignar',
+  'limpieza.propias',
   'tarifas.gestionar',
   'reservas.gestionar',
   'folios.gestionar',
@@ -49,6 +52,7 @@ export const ETIQUETA_ROL: Readonly<Record<RolEfectivo, string>> = {
   administrador: 'Administrador',
   recepcion: 'Recepción',
   'ama-de-llaves': 'Ama de llaves',
+  camarera: 'Camarera',
   mantenimiento: 'Mantenimiento',
   contador: 'Contador',
 };
@@ -57,13 +61,15 @@ export const ETIQUETA_ROL: Readonly<Record<RolEfectivo, string>> = {
 export const RESUMEN_ROL: Readonly<Record<RolSede, string>> = {
   administrador: 'Gestiona el equipo, las habitaciones, los precios y la operación de la sede',
   recepcion: 'Reservas, llegadas, salidas y cobros',
-  'ama-de-llaves': 'Limpieza y estado de las habitaciones',
+  'ama-de-llaves': 'Ve todas las habitaciones, las reparte y las inspecciona',
+  camarera:
+    'Ve solo las habitaciones que le asignan y marca las que limpió. Si nadie reparte, elige Ama de llaves',
   mantenimiento: 'Daños y arreglos de las habitaciones',
   contador: 'Consulta de cuentas e informes',
 };
 
 /** Un administrador solo da roles operativos; administrador y contador los nombra un dueño. */
-const OPERATIVOS: readonly RolSede[] = ['recepcion', 'ama-de-llaves', 'mantenimiento'];
+const OPERATIVOS: readonly RolSede[] = ['recepcion', 'ama-de-llaves', 'camarera', 'mantenimiento'];
 
 export function rolesAsignables(esDueno: boolean): readonly RolSede[] {
   return esDueno ? ROLES_SEDE : OPERATIVOS;

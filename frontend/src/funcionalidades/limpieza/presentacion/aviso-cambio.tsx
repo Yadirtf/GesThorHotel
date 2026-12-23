@@ -1,20 +1,19 @@
-import type { Permiso } from '@/compartido/dominio/roles';
 import { BarraAviso } from '@/compartido/ui/barra-aviso';
 
 import type { EstadoCambios } from '../dominio/avisos';
-import { type CambioEstado, puedeDejar } from '../dominio/estado-limpieza';
+import type { CambioEstado } from '../dominio/estado-limpieza';
 import { textoAviso, textoSinGuardar } from './textos-limpieza';
 
 /** Cómo le fue al último cambio. Los que no se guardaron mandan sobre lo demás hasta reintentar o descartar. */
 export function AvisoCambio({
   cambios: { enCurso, fallidos, ultimo },
-  permisos,
+  puedeDeshacer,
   alReintentar,
   alDeshacer,
   alCerrar,
 }: {
   readonly cambios: EstadoCambios;
-  readonly permisos: readonly Permiso[];
+  readonly puedeDeshacer: (cambio: CambioEstado) => boolean;
   readonly alReintentar: (cambios: readonly CambioEstado[]) => void;
   readonly alDeshacer: (cambio: CambioEstado) => void;
   readonly alCerrar: () => void;
@@ -42,8 +41,7 @@ export function AvisoCambio({
         : primero && `Guardando la ${primero.numero}…`;
     return <BarraAviso texto={guardando ?? null} />;
   }
-  const deshacible =
-    ultimo.tipo === 'hecho' && puedeDejar(ultimo.cambio.antes, permisos) ? ultimo.cambio : null;
+  const deshacible = ultimo.tipo === 'hecho' && puedeDeshacer(ultimo.cambio) ? ultimo.cambio : null;
   const bien = ultimo.tipo === 'hecho' || ultimo.tipo === 'deshecho';
   return (
     <BarraAviso

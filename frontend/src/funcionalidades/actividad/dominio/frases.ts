@@ -109,6 +109,10 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
     `subió un Excel con ${cuantasHabitaciones(referencia)}`,
   'habitaciones.importadas': ({ referencia }) =>
     `creó ${cuantasHabitaciones(referencia)} desde Excel`,
+  'limpieza.habitaciones-asignadas': (d) =>
+    d.variante === 'quitado'
+      ? 'dejó habitaciones sin quien las limpie'
+      : persona('asignó habitaciones')(d),
   'tarifas.base-cambiada': precios,
   'tarifas.temporada-creada': temporada('creó'),
   'tarifas.temporada-actualizada': temporada('cambió'),

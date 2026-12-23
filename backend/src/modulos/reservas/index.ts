@@ -1,6 +1,11 @@
 // API pública del módulo de reservas (#73, #70). Otros módulos solo pueden importar desde aquí.
 export { ReservasModule } from './reservas.module';
 export {
+  type Ocupacion,
+  OCUPACION_DEL_DIA,
+  type OcupacionDelDia,
+} from './aplicacion/puertos/ocupacion-del-dia';
+export {
   CUENTA_DE_RESERVA,
   type CuentaDeReserva,
   type CuentaReservada,

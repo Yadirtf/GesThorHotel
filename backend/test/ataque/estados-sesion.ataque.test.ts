@@ -131,6 +131,8 @@ describe('la excepción no se puede usar en otra ruta', () => {
       `get ${TABLERO}`,
       'get /api/v1/habitaciones/importaciones/ultima',
       'get /api/v1/habitaciones/importaciones/{importacionId}',
+      'get /api/v1/limpieza/mis-tareas',
+      'get /api/v1/limpieza/reparto',
     ]);
   });
 
