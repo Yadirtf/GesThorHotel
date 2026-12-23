@@ -1,0 +1,70 @@
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+
+import { leerVista, PaginaCalendario, type VistaCalendario } from '@/funcionalidades/calendario';
+import { type HuecoElegido, useReservarHabitacion } from '@/funcionalidades/reservas';
+import { useSesion } from '@/funcionalidades/sesion';
+import type { AccesoListo } from '@/funcionalidades/acceso';
+
+import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { PantallaReservas } from '../navegacion/pantalla-reservas';
+import { usePreferencias } from '../preferencias/proveedor-preferencias';
+
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    /** Los días que se miraban al tocar un hueco, para volver a ellos. */
+    delCalendario?: VistaCalendario;
+  }
+}
+
+function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
+  const vista = Route.useSearch();
+  const navegar = useNavigate();
+  const { sesion } = useSesion();
+  const { densidad } = usePreferencias();
+  const reservar = useReservarHabitacion(sede.sedeId);
+  return (
+    <PaginaCalendario
+      sede={sede}
+      vista={vista}
+      conPin={sesion.estado === 'activa' && sesion.perfil.conPin}
+      guiado={densidad === 'guiada'}
+      alCambiar={(nueva) =>
+        void navegar({ to: '/calendario', search: nueva, replace: true, resetScroll: false })
+      }
+      alReservar={(hueco: HuecoElegido) => {
+        reservar(hueco);
+        void navegar({ to: '/reservas/nueva', state: { delCalendario: vista } });
+      }}
+      enlaceReserva={(numero) => (
+        <Link
+          to="/reservas"
+          state={{ buscada: { que: 'reserva', id: String(numero), sedeId: sede.sedeId } }}
+          className={clasesEnlaceBoton}
+        >
+          Ver la reserva
+        </Link>
+      )}
+      enlaceNueva={
+        <Link to="/reservas/nueva" className={clasesEnlaceSecundario}>
+          Nueva reserva
+        </Link>
+      }
+      enlaceAgregar={
+        <Link to="/habitaciones/agregar" className={clasesEnlaceBoton}>
+          Agregar habitaciones
+        </Link>
+      }
+    />
+  );
+}
+
+const RutaCalendario = () => (
+  <PantallaReservas volver="/calendario" ancho="ancha">
+    {({ sede }) => <CalendarioDeSede key={sede.sedeId} sede={sede} />}
+  </PantallaReservas>
+);
+
+export const Route = createFileRoute('/calendario')({
+  validateSearch: (busqueda: Record<string, unknown>): VistaCalendario => leerVista(busqueda),
+  component: RutaCalendario,
+});

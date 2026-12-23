@@ -65,7 +65,7 @@ export function Resultados({
       <GrupoResultados
         titulo={`Reservas${enSede}`}
         grupo={reserva}
-        enlace={enlace('calendario', irAReserva(sede.sedeId))}
+        enlace={enlace('campana', irAReserva(sede.sedeId))}
       />
       <GrupoResultados
         titulo={`Habitaciones${enSede}`}

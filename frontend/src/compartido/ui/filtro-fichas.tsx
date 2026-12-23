@@ -27,7 +27,7 @@ export function FiltroFichas({
         {opciones.map(({ valor, texto, cantidad }) => (
           <label
             key={valor}
-            className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-borde-control bg-superficie px-3.5 text-texto transition-colors hover:border-texto-suave has-checked:border-primario has-checked:bg-primario has-checked:text-sobre-primario has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primario"
+            className="relative inline-flex min-h-(--altura-control) cursor-pointer items-center gap-2 rounded-full border border-borde-control bg-superficie px-3.5 text-texto transition-colors hover:border-texto-suave has-checked:border-primario has-checked:bg-primario has-checked:text-sobre-primario has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primario"
           >
             <input
               type="radio"

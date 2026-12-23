@@ -51,6 +51,17 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
     llegó. Una que ya terminó responde como si no existiera. Cancelar por el hotel pide la contraseña: es la forma de no
     cobrar.
 
+### Calendario (#85)
+
+- `GET /calendario` devuelve la ventana completa de la sede, sin páginas: hasta 31 noches, desde 31 días atrás hasta 730
+  adelante. Lo acota el tope de habitaciones por sede. Incluye a quien sale el primer día, porque esa mañana todavía
+  ocupa la habitación, y nunca las estadías liberadas.
+- El nombre sigue la regla del punto 6: desde el día siguiente a la salida ya no se muestra el de quien retiró su
+  autorización.
+- **Con PIN** se ve de ayer a 14 días: es lo que pide el turno. Más allá, la contraseña.
+- Reservar desde un espacio libre manda `habitacionId`. Si ya no está libre se rechaza (`reserva.habitacion_ocupada`) y
+  no se asigna otra: se la prometieron al huésped. Con `null` la elige el servidor.
+
 ### Estancia mínima (#79)
 
 15. **La pone la temporada**, con o sin precios propios: de 2 a 30 noches. Manda la temporada de la noche de entrada y
@@ -97,4 +108,4 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
   #85 debe cambiar las dos en la misma transacción.
 - Con PIN se podrían ocupar muchas noches de mala fe. Se acepta: hay tope por cuenta (120 ventas por hora), el PIN solo
   sirve en un equipo del hotel y cada venta queda a nombre de quien la hizo.
-- La habitación se asigna sola, la primera libre por número, y la app no la dice: moverla es de #85 y #103.
+- La habitación se asigna sola, la primera libre por número, salvo que se elija en el calendario (#85).

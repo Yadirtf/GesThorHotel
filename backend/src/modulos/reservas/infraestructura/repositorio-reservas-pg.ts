@@ -26,7 +26,13 @@ import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { Reserva } from '../dominio/reserva';
 import { cancelar } from './cancelar-pg';
 import { leerDeHuesped } from './historial-huesped-pg';
-import { leerParaCancelar, leerPorNumero, leerReserva, leerUltimas } from './leer-reservas-pg';
+import {
+  leerHabitacionDe,
+  leerParaCancelar,
+  leerPorNumero,
+  leerReserva,
+  leerUltimas,
+} from './leer-reservas-pg';
 import { fijarPoliticaVigente } from './politicas-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
 import { turnoDeReservas } from './turno-de-reservas';
@@ -105,6 +111,7 @@ export class RepositorioReservasPg implements RepositorioReservas {
   private cambiosEn(tx: Transaccion): CambiosReservas {
     return {
       leer: (reservaId) => leerReserva(tx, reservaId),
+      habitacionDe: (reservaId) => leerHabitacionDe(tx, reservaId),
       paraCancelar: (reservaId) => leerParaCancelar(tx, reservaId),
       cancelar: (reservaId, cancelacion) => cancelar(tx, reservaId, cancelacion),
       retenerSede: () => this.sede.retenerActiva(compartir(tx)),

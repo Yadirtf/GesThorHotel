@@ -4,6 +4,8 @@ import type { CodigoErrorDisponibilidad } from './errores-disponibilidad';
 const MENSAJES = {
   'reserva.precio_cambio': 'El precio de esas noches cambió. Díselo al huésped antes de reservar',
   'reserva.plan_no_disponible': 'Ese plan ya no se ofrece. Elige otro o la tarifa normal',
+  'reserva.habitacion_ocupada':
+    'Esa habitación ya no está libre esas noches. Elige otra en el calendario',
   'reserva.id_en_uso': 'Esta reserva ya se creó con otros datos. Mírala en la lista de reservas',
   'reserva.huesped_no_disponible':
     'No podemos usar los datos de ese huésped. Elige otro o reserva sin sus datos',

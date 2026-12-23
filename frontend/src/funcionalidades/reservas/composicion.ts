@@ -12,7 +12,7 @@ export const funcionalidad = definirFuncionalidad({
   menu: {
     ruta: '/reservas',
     texto: 'Reservas',
-    icono: 'calendario',
+    icono: 'campana',
     grupo: 'principal',
     orden: 5,
     permiso: 'reservas.gestionar',

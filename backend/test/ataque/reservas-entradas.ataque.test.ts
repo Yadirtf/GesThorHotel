@@ -163,7 +163,7 @@ describe('ids y forma del cuerpo', () => {
       const extras: Record<string, unknown> = {
         ...{ empresaId: hotelB.empresaId, sedeId: hotelB.sedeId, sede_id: hotelA.sedeSinRol },
         ...{ numero: 1, precio: '1000.00', total: '1000.00', noches: [], politica: 0 },
-        ...{ habitacionId: tipo.ids[1], estado: 'confirmada', rol: 'dueno', forzar: true },
+        ...{ estado: 'confirmada', rol: 'dueno', forzar: true },
         ...{ constructor: {}, toString: 'x', huesped: 'Nombre Libre', notas: 'a nombre de' },
       };
       for (const [campo, valor] of Object.entries(extras)) {

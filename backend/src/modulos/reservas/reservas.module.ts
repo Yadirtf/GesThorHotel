@@ -12,6 +12,7 @@ import { GestionarPoliticas } from './aplicacion/gestionar-politicas';
 import { REPOSITORIO_POLITICAS, type RepositorioPoliticas } from './aplicacion/puertos/politicas';
 import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
 import { PROVEEDORES_RESERVAS } from './infraestructura/proveedores-reservas';
+import { CalendarioController } from './presentacion/calendario.controller';
 import { CancelacionesController } from './presentacion/cancelaciones.controller';
 import { DisponibilidadController } from './presentacion/disponibilidad.controller';
 import { HistorialController } from './presentacion/historial.controller';
@@ -20,13 +21,14 @@ import { ReservasController } from './presentacion/reservas.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
-/** Composición de las reservas de la sede: disponibilidad (#73), reservas (#80, #95) y políticas (#70). */
+/** Composición de las reservas de la sede: disponibilidad (#73), reservas (#80, #95), calendario (#85) y políticas (#70). */
 @Module({
   imports: [EmpresasModule, HabitacionesModule, HuespedesModule, TarifasModule],
   controllers: [
     DisponibilidadController,
     ReservasController,
     CancelacionesController,
+    CalendarioController,
     HistorialController,
     PoliticasController,
   ],

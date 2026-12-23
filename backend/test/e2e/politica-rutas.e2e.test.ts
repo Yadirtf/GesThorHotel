@@ -162,6 +162,7 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
     const sinContarUso = new Set<string>();
     politicas(app, undefined, sinContarUso);
     expect([...sinContarUso].sort()).toEqual([
+      'GET calendario#ver',
       'GET disponibilidad#disponibilidad',
       'GET habitaciones#tablero',
       'GET habitaciones/importaciones#ultima',

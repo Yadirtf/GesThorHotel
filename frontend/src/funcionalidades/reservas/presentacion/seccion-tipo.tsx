@@ -10,8 +10,10 @@ import { type OpcionDetallada, OpcionesDetalladas } from '@/compartido/ui/opcion
 import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
 import type { Borrador } from '../dominio/borrador';
+import { habitacionDe } from '../dominio/borrador';
 import { conPlan, noOfrecibles, ofrecibles, type TipoOfrecible } from '../dominio/cotizacion';
 import type { Cotizacion } from '../dominio/reserva';
+import { HabitacionDelCalendario } from './habitacion-del-calendario';
 import { NoDisponibles, NoHay } from './no-hay-habitacion';
 import { detalleFallo, porQueNoSeOfrece, textoLibres, textoPorNoche } from './textos-precio';
 import type { useCotizacion } from './use-cotizacion';
@@ -139,9 +141,15 @@ function Opciones({
         error={error}
         elegida={elegido?.tipoId ?? null}
         alElegir={(tipoId) => {
-          alCambiar({ tipoId });
+          alCambiar({ tipoId, habitacion: habitacionDe(borrador, { tipoId }) });
         }}
         opciones={disponibles.map((tipo) => opcionDe(tipo, borrador.plan))}
+      />
+      <HabitacionDelCalendario
+        habitacion={habitacionDe(borrador, elegido)}
+        alSoltar={() => {
+          alCambiar({ habitacion: null });
+        }}
       />
       <NoDisponibles tipos={noOfrecibles(cotizacion)} />
     </>

@@ -22,6 +22,8 @@ export interface PedidoDeReserva extends Omit<DatosReserva, 'entrada' | 'salida'
   readonly reservaId: string;
   readonly entrada: string;
   readonly salida: string;
+  /** La que se tocó en el calendario (#85); null: la primera libre del tipo. */
+  readonly habitacionId: string | null;
   /** El que se le dijo a quien llama: se compara y nunca se guarda. */
   readonly totalVisto: string;
 }
@@ -48,7 +50,7 @@ export class CrearReserva {
 
   async ejecutar(
     solicitante: Solicitante,
-    { reservaId, totalVisto, ...pedido }: PedidoDeReserva,
+    { reservaId, totalVisto, habitacionId, ...pedido }: PedidoDeReserva,
   ): Promise<Resultado<VistaReserva, ErrorReserva>> {
     const noches = nochesEscritas(pedido);
     if (!noches.ok) return noches;
@@ -62,11 +64,16 @@ export class CrearReserva {
     const creada = await this.reservas.cambiar(contexto, async (cambios) => {
       const previa = await cambios.leer(reservaId);
       if (previa) {
-        return mismaReserva(previa, datos, totalVisto)
+        // Si se eligió otra habitación tampoco es el mismo pedido: no se dice que sí a la que no quedó.
+        const misma =
+          habitacionId === null || habitacionId === (await cambios.habitacionDe(reservaId));
+        return misma && mismaReserva(previa, datos, totalVisto)
           ? exito(previa)
           : fallo(errorReserva('reserva.id_en_uso'));
       }
-      return vendible.ok ? this.vender(cambios, reservaId, datos, vendible.valor) : vendible;
+      return vendible.ok
+        ? this.vender(cambios, { reservaId, habitacionId }, datos, vendible.valor)
+        : vendible;
     });
     if (!creada.ok) return creada;
     const [vista] = await this.nombrar.ejecutar(contexto, [creada.valor]);
@@ -129,15 +136,22 @@ export class CrearReserva {
 
   private async vender(
     cambios: CambiosReservas,
-    reservaId: string,
+    { reservaId, habitacionId: elegida }: Pick<PedidoDeReserva, 'reservaId' | 'habitacionId'>,
     datos: DatosReserva,
     { noches, total, plan, hoy }: Venta,
   ): Promise<Resultado<Reserva, ErrorReserva>> {
     if (!(await cambios.retenerSede())) return fallo(errorReserva('reserva.sede_inactiva'));
     const activas = await cambios.retenerActivas(datos.tipoId);
     const ocupadas = await cambios.ocupadas(datos, hoy);
-    const habitacionId = primeraLibre(activas, ocupadas, await cambios.fueraDeServicio());
-    if (!habitacionId) return fallo(errorDisponibilidad('disponibilidad.agotada'));
+    const candidatas = elegida === null ? activas : activas.filter((id) => id === elegida);
+    const habitacionId = primeraLibre(candidatas, ocupadas, await cambios.fueraDeServicio());
+    if (!habitacionId) {
+      return fallo(
+        elegida === null
+          ? errorDisponibilidad('disponibilidad.agotada')
+          : errorReserva('reserva.habitacion_ocupada'),
+      );
+    }
     const { numero, politica } = await cambios.crear({
       ...datos,
       ...{ reservaId, habitacionId, noches },

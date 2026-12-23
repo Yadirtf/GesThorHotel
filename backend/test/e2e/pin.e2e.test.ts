@@ -25,6 +25,7 @@ const cookie = { Cookie: `__Host-gesthor_dispositivo=${COOKIE}` };
 /** Lo único que acepta una sesión de PIN. Agregar una ruta aquí es una decisión de seguridad (ADR-0012). */
 const CON_PIN = [
   'autorizacion-datos',
+  'calendario',
   'disponibilidad',
   'habitaciones/estados',
   'mi-acceso',

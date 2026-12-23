@@ -12,6 +12,7 @@ const pedido = (cambios: Partial<PedidoDeReserva> = {}): PedidoDeReserva => ({
   personas: 2,
   huespedId: ANA,
   planId: null,
+  habitacionId: null,
   totalVisto: '360000.00',
   ...cambios,
 });
@@ -158,5 +159,24 @@ describe('últimas reservas', () => {
     const segunda = await sede.ultimas.ejecutar(quien, primera.siguiente);
     expect(segunda.reservas.map((r) => r.numero)).toEqual([1001]);
     expect(segunda.siguiente).toBeNull();
+  });
+
+  it('la habitación elegida en el calendario es la que se reserva, o ninguna (#85)', async () => {
+    const sede = sedeEnMemoria();
+    const elegida = { habitacionId: uuid(102) };
+    const primera = { reservaId: uuid(7001), ...elegida };
+    expect(await codigo(sede, pedido(primera))).toBe(1001);
+    // Repetir el mismo pedido la devuelve; con otra habitación, no se dice que sí.
+    expect(await codigo(sede, pedido(primera))).toBe(1001);
+    const otra = pedido({ ...primera, habitacionId: uuid(101) });
+    expect(await codigo(sede, otra)).toBe('reserva.id_en_uso');
+    expect(sede.ocupaciones[0]?.habitacionId).toBe(uuid(102));
+    // Queda la 101, pero no es la que se dijo.
+    expect(await codigo(sede, pedido(elegida))).toBe('reserva.habitacion_ocupada');
+    // De otro tipo, de otra sede o inventada: lo mismo.
+    expect(await codigo(sede, pedido({ habitacionId: uuid(201) }))).toBe(
+      'reserva.habitacion_ocupada',
+    );
+    expect(await codigo(sede, pedido())).toBe(1002);
   });
 });

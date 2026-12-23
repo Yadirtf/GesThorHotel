@@ -31,6 +31,8 @@ export interface ReservaConCondiciones {
 /** Dentro de la transacción que tiene el turno de reservas de la sede: lo que se lee no cambia hasta confirmar. */
 export interface CambiosReservas {
   leer(reservaId: string): Promise<Reserva | null>;
+  /** La habitación en que quedó. */
+  habitacionDe(reservaId: string): Promise<string | null>;
   paraCancelar(reservaId: string): Promise<ReservaConCondiciones | null>;
   /** Guarda por qué y cuánto, y suelta sus noches. */
   cancelar(reservaId: string, cancelacion: Cancelacion): Promise<void>;

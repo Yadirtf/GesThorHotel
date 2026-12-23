@@ -23,6 +23,14 @@ export const esquemaCrearReserva = z.strictObject({
     .nullable()
     .default(null)
     .describe('null o sin decirlo: tarifa normal'),
+  habitacionId: z
+    .uuid('Elige la habitación')
+    .toLowerCase()
+    .nullable()
+    .default(null)
+    .describe(
+      'La elegida en el calendario; si no está libre no se asigna otra. null: la primera libre',
+    ),
   totalVisto: monto.describe('El que se le dijo a quien llama. Si ya no es ese, no se reserva'),
 });
 export type CuerpoCrearReserva = z.output<typeof esquemaCrearReserva>;

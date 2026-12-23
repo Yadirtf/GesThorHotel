@@ -100,7 +100,7 @@ module.exports = [
         '^src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg\\.ts$',
         '^src/modulos/empresas/aplicacion/puertos/sede-vendible\\.ts$',
         '^src/modulos/empresas/infraestructura/sede-vendible-pg\\.ts$',
-        '^src/modulos/reservas/infraestructura/repositorio-(estadias|reservas)-pg\\.ts$',
+        '^src/modulos/reservas/infraestructura/(calendario|repositorio-(estadias|reservas))-pg\\.ts$',
       ],
     },
     to: {

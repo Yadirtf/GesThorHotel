@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './../rutas/__root';
 import { Route as IndexRouteImport } from './../rutas/index';
 import { Route as ActividadRouteImport } from './../rutas/actividad';
 import { Route as ArmaTuPlanRouteImport } from './../rutas/arma-tu-plan';
+import { Route as CalendarioRouteImport } from './../rutas/calendario';
 import { Route as CuentaRouteImport } from './../rutas/cuenta';
 import { Route as EntrarRouteImport } from './../rutas/entrar';
 import { Route as InvitacionRouteImport } from './../rutas/invitacion';
@@ -67,6 +68,11 @@ const ActividadRoute = ActividadRouteImport.update({
 const ArmaTuPlanRoute = ArmaTuPlanRouteImport.update({
   id: '/arma-tu-plan',
   path: '/arma-tu-plan',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const CalendarioRoute = CalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
   getParentRoute: () => rootRouteImport,
 } as any);
 const CuentaRoute = CuentaRouteImport.update({
@@ -281,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
   '/actividad': typeof ActividadRoute;
   '/arma-tu-plan': typeof ArmaTuPlanRoute;
+  '/calendario': typeof CalendarioRoute;
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
@@ -327,6 +334,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/actividad': typeof ActividadRoute;
   '/arma-tu-plan': typeof ArmaTuPlanRoute;
+  '/calendario': typeof CalendarioRoute;
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
@@ -374,6 +382,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute;
   '/actividad': typeof ActividadRoute;
   '/arma-tu-plan': typeof ArmaTuPlanRoute;
+  '/calendario': typeof CalendarioRoute;
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
@@ -422,6 +431,7 @@ export interface FileRouteTypes {
     | '/'
     | '/actividad'
     | '/arma-tu-plan'
+    | '/calendario'
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
@@ -468,6 +478,7 @@ export interface FileRouteTypes {
     | '/'
     | '/actividad'
     | '/arma-tu-plan'
+    | '/calendario'
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
@@ -514,6 +525,7 @@ export interface FileRouteTypes {
     | '/'
     | '/actividad'
     | '/arma-tu-plan'
+    | '/calendario'
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
@@ -561,6 +573,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   ActividadRoute: typeof ActividadRoute;
   ArmaTuPlanRoute: typeof ArmaTuPlanRoute;
+  CalendarioRoute: typeof CalendarioRoute;
   CuentaRoute: typeof CuentaRoute;
   EntrarRoute: typeof EntrarRoute;
   InvitacionRoute: typeof InvitacionRoute;
@@ -625,6 +638,13 @@ declare module '@tanstack/react-router' {
       path: '/arma-tu-plan';
       fullPath: '/arma-tu-plan';
       preLoaderRoute: typeof ArmaTuPlanRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/calendario': {
+      id: '/calendario';
+      path: '/calendario';
+      fullPath: '/calendario';
+      preLoaderRoute: typeof CalendarioRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/cuenta': {
@@ -921,6 +941,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActividadRoute: ActividadRoute,
   ArmaTuPlanRoute: ArmaTuPlanRoute,
+  CalendarioRoute: CalendarioRoute,
   CuentaRoute: CuentaRoute,
   EntrarRoute: EntrarRoute,
   InvitacionRoute: InvitacionRoute,

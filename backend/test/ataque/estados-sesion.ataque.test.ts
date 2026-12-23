@@ -126,6 +126,7 @@ describe('la excepción no se puede usar en otra ruta', () => {
       }
     expect(probadas).toBeGreaterThan(45);
     expect(noCuentan.sort()).toEqual([
+      'get /api/v1/calendario',
       'get /api/v1/disponibilidad',
       `get ${TABLERO}`,
       'get /api/v1/habitaciones/importaciones/ultima',

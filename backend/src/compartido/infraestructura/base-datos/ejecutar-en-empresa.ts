@@ -7,7 +7,7 @@ import type { Transaccion } from './transaccion';
 /**
  * Única puerta a los datos de negocio (ADR-0005). Abre una transacción, fija el contexto con
  * set_config(..., true) para que valga solo dentro de ella (seguro con el pooler de Neon) y ejecuta el trabajo.
- * Con soloLectura, la base misma impide escribir.
+ * Con soloLectura, la base misma impide escribir y todas las consultas de la transacción ven la misma foto.
  */
 export async function ejecutarEnEmpresa<T>(
   conexion: ConexionBaseDatos,
@@ -25,6 +25,8 @@ export async function ejecutarEnEmpresa<T>(
                set_config('app.dispositivo', ${dispositivoActual()}, true)`);
       return trabajo(tx);
     },
-    contexto.soloLectura ? { accessMode: 'read only' } : undefined,
+    contexto.soloLectura
+      ? { accessMode: 'read only', isolationLevel: 'repeatable read' }
+      : undefined,
   );
 }

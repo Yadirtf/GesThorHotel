@@ -105,6 +105,10 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     cambiar: (_, trabajo) =>
       trabajo({
         leer: (id) => Promise.resolve(reservas.find((r) => r.reservaId === id) ?? null),
+        habitacionDe: (id) =>
+          Promise.resolve(
+            ocupaciones[reservas.findIndex((r) => r.reservaId === id)]?.habitacionId ?? null,
+          ),
         paraCancelar,
         cancelar: (id, cancelacion) => {
           const i = reservas.findIndex((r) => r.reservaId === id);

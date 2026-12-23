@@ -1,6 +1,7 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, Link, useNavigate, useRouterState } from '@tanstack/react-router';
 
 import { Icono } from '@/compartido/ui/iconos';
+import { leerVista } from '@/funcionalidades/calendario';
 import { PaginaNuevaReserva } from '@/funcionalidades/reservas';
 
 import {
@@ -25,6 +26,27 @@ const enlacePrecios = (permisos: readonly string[]) =>
     </Link>
   ) : null;
 
+/** Al calendario, en los mismos días, si se vino de allá. */
+function EnlaceVolver() {
+  const vista = useRouterState({ select: (s) => s.location.state.delCalendario });
+  const contenido = (
+    <>
+      <Icono nombre="flecha" className="rotate-180" />
+      {vista ? 'Calendario' : 'Reservas'}
+    </>
+  );
+  const className = `${clasesEnlaceTexto} gap-2`;
+  return vista ? (
+    <Link to="/calendario" search={leerVista({ ...vista })} className={className}>
+      {contenido}
+    </Link>
+  ) : (
+    <Link to="/reservas" className={className}>
+      {contenido}
+    </Link>
+  );
+}
+
 function RutaNuevaReserva() {
   const navegar = useNavigate();
   const alPendiente = useSalidaConAviso();
@@ -34,12 +56,7 @@ function RutaNuevaReserva() {
         <PaginaNuevaReserva
           key={acceso.sede.sedeId}
           sede={acceso.sede}
-          enlaceVolver={
-            <Link to="/reservas" className={`${clasesEnlaceTexto} gap-2`}>
-              <Icono nombre="flecha" className="rotate-180" />
-              Reservas
-            </Link>
-          }
+          enlaceVolver={<EnlaceVolver />}
           enlaceHabitaciones={enlaceInventario(acceso.sede.permisos)}
           enlaceTarifas={enlacePrecios(acceso.sede.permisos)}
           enlaceContacto={enlaceContacto(acceso)}

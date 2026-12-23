@@ -4,14 +4,14 @@ import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
+import { EstadoLectura } from '@/compartido/ui/estado-lectura';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import type { Filtros } from '../dominio/tablero';
-import { EstadoTablero } from './estado-tablero';
 import type { Buscada } from './use-ir-a-la-buscada';
 import { TableroLimpieza } from './tablero-limpieza';
-import { useTablero } from './use-tablero';
+import { type Lectura, useTablero } from './use-tablero';
 
 export interface PropiedadesPaginaLimpieza {
   readonly sede: AccesoListo['sede'];
@@ -43,6 +43,11 @@ export function PaginaLimpieza(propiedades: PropiedadesPaginaLimpieza) {
   );
 }
 
+const comoSeLeyo = ({ leidoEn, error }: Lectura) => ({
+  leidoEn,
+  fallo: error && (error.tipo === 'sin-conexion' ? ('sin-conexion' as const) : ('otro' as const)),
+});
+
 function ConTablero(propiedades: PropiedadesPaginaLimpieza) {
   const { sede, enlaceAgregar } = propiedades;
   const enVivo = useTablero(sede.sedeId);
@@ -57,7 +62,7 @@ function ConTablero(propiedades: PropiedadesPaginaLimpieza) {
         titulo="Limpieza"
         descripcion={
           tablero ? (
-            <EstadoTablero {...enVivo} lectura={lectura} />
+            <EstadoLectura {...enVivo} {...comoSeLeyo(lectura)} />
           ) : (
             'Cómo está cada habitación hoy.'
           )

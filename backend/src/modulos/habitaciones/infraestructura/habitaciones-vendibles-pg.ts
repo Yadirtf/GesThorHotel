@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { recibir } from '../../../compartido/infraestructura/base-datos/compartir-transaccion';
 import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { HabitacionesVendibles } from '../aplicacion/puertos/habitaciones-vendibles';
+import { leerPlano } from './plano-sede-pg';
 import { ordenNatural } from '../dominio/numero-habitacion';
 
 /** Habitaciones activas para el módulo de reservas (#73), dentro de su transacción. */
@@ -35,4 +36,6 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
        WHERE ${EN_SEDE} AND estado = 'fuera-de-servicio'`);
     return rows.map((h) => h.id);
   },
+
+  plano: (tx) => leerPlano(recibir(tx)),
 };
