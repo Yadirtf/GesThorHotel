@@ -11,6 +11,11 @@ export interface TipoVendible {
   readonly habitaciones: readonly string[];
 }
 
+/** Una habitación activa y cuántas personas caben en ella. */
+export interface HabitacionActiva extends Pick<Habitacion, 'numero' | 'tipoId'> {
+  readonly capacidad: number;
+}
+
 export interface HabitacionDelPlano extends Pick<
   Habitacion,
   'habitacionId' | 'numero' | 'pisoId' | 'tipoId'
@@ -38,6 +43,10 @@ export interface HabitacionesVendibles {
    * cambia de tipo. Un tipo ajeno o que no existe no tiene ninguna.
    */
   retenerActivas(tx: TransaccionAbierta, tipoId: string): Promise<readonly string[]>;
+  /** Esa habitación, o null si está inactiva, es de otra sede o no existe (#85). */
+  activa(tx: TransaccionAbierta, habitacionId: string): Promise<HabitacionActiva | null>;
+  /** Lo mismo, y hasta que la transacción termine nadie la desactiva, elimina ni cambia de tipo. */
+  retenerActiva(tx: TransaccionAbierta, habitacionId: string): Promise<HabitacionActiva | null>;
   /** Las que hoy están fuera de servicio (#81): existen, pero hoy no se ofrecen. Al vender, después de retener. */
   fueraDeServicio(tx: TransaccionAbierta): Promise<readonly string[]>;
   /** También las habitaciones fuera del inventario: pueden tener reservas de antes (#85). */

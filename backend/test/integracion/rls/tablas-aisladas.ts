@@ -43,7 +43,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   { tabla: 'auditoria', conSede: true, pruebaPropia: 'aislamiento-auditoria.test.ts' },
   ...TABLAS_HABITACIONES,
   ...TABLAS_TARIFAS,
-  // Noches ocupadas (#73): solo cambia `liberada_por`, al cancelar (#95).
+  // Noches ocupadas (#73): se sueltan al cancelar (#95) y se mueven (#85). Las fechas exigen sus noches.
   {
     tabla: 'estadias',
     conSede: true,
@@ -54,11 +54,10 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
       salida: '2027-01-12',
       reserva_id: await sembrarReserva(empresaId, sedeId),
     }),
-    columnaEditable: 'salida',
-    sinCambiar: true,
+    columnaEditable: 'version',
     sinBorrar: true,
   },
-  // Reservas y el precio de cada noche (#80): hoy solo se insertan.
+  // Reservas y el precio de cada noche (#80). Una noche se quita al cambiar las fechas (#85); su precio no se edita.
   {
     tabla: 'reservas',
     conSede: true,
@@ -84,7 +83,6 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     columnaId: 'reserva_id',
     columnaEditable: 'precio',
     sinCambiar: true,
-    sinBorrar: true,
   },
   // Cancelaciones (#95): una por reserva, y no se tocan.
   {

@@ -74,5 +74,19 @@ export function ventanaDe(pedida: Fecha, hoy: Fecha, modo: Modo, conPin: boolean
   };
 }
 
+/** Lo más que la API muestra de una vez. */
+const MAXIMO_NOCHES = 31;
+
+/** Si esas noches caben en una sola lectura de quien mira. */
+export const seAlcanzaAVer = (
+  { entrada, salida }: { readonly entrada: Fecha; readonly salida: Fecha },
+  hoy: Fecha,
+  conPin: boolean,
+): boolean =>
+  diasEntre(entrada, salida) <= MAXIMO_NOCHES &&
+  entrada >= sumarDias(hoy, conPin ? CON_PIN.atras : LIMITES.atras) &&
+  entrada <= sumarDias(hoy, LIMITES.adelante) &&
+  (!conPin || salida <= sumarDias(hoy, CON_PIN.dias));
+
 export const diasDe = (desde: Fecha, hasta: Fecha): readonly Fecha[] =>
   Array.from({ length: diasEntre(desde, hasta) }, (_, i) => sumarDias(desde, i));

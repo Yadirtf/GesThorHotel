@@ -46,7 +46,8 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
   disparador.
 - #95 (cancelar) libera las noches sin borrar la fila: `estadias.liberada_por` apunta a la cancelación, se escribe una sola
   vez, y ni la exclusión ni los disparadores cuentan lo liberado (migración 0026).
-- #85 y #103 (mover o acortar) dan `UPDATE` sobre las demás columnas de `estadias`, y nunca sobre una liberada.
+- #85 (mover y cambiar fechas) da `UPDATE` sobre la habitación, las fechas y la versión de `estadias`, nunca sobre una
+  liberada. #103 (cambiar con el huésped adentro) usa el mismo camino.
 
 ### Lo que debe cumplir quien escriba `estadias`
 

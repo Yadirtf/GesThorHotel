@@ -17,6 +17,7 @@ import { como, restaurarHoteles } from './apoyo-sedes';
 import { precios, TARIFAS } from './apoyo-tarifas';
 import type { Respuesta } from './cliente';
 import { usarIpsDesde } from './cliente';
+import { correrEstadias } from '../integracion/rls/sembrar-estadia';
 
 /** Cuánto se cobra y hasta cuándo (#95, ADR-0017 puntos 9 a 11): nada de lo que mande la app lo decide. */
 const { hotelA, hotelB } = inject('entorno');
@@ -62,11 +63,7 @@ const vender = async (desde = 10) =>
   (await vendida(alguien(), tipoId, { entrada: dia(desde), salida: dia(desde + 2) })).p.reservaId;
 /** Las corre como si el tiempo hubiera pasado: la API usa el reloj de verdad. */
 const correr = (id: string, desde: number) =>
-  consultar('UPDATE estadias SET entrada = $2, salida = $3 WHERE reserva_id = $1', [
-    id,
-    dia(desde),
-    dia(desde + 2),
-  ]);
+  consultar(correrEstadias('reserva_id'), [id, dia(desde), dia(desde + 2)]);
 const filas = (id: string) =>
   consultar<{ motivo: string; penalidad: string }>(
     'SELECT motivo, penalidad FROM cancelaciones WHERE reserva_id = $1',

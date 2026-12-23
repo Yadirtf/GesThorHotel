@@ -6,6 +6,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import { vistaDe } from '../dominio/bandeja';
+import { seCambia, seVeEnCalendario } from '../dominio/cambio';
 import type { Pregunta } from '../dominio/envio-cancelar';
 import { hoyEnElHotel } from '../dominio/estadia';
 import type { Reserva } from '../dominio/reserva';
@@ -26,6 +27,8 @@ export interface PropiedadesPaginaReservas {
   /** La que se eligió en el buscador de la barra; `vez` cambia aunque se elija la misma. */
   readonly buscada: { readonly numero: number; readonly vez: string } | null;
   readonly enlaceNueva: (texto: string) => ReactNode;
+  /** A sus días en el calendario: ahí se cambia de habitación o de fechas. */
+  readonly enlaceCalendario: (entrada: Fecha, numero: number, texto: string) => ReactNode;
   readonly alRetomar: () => void;
 }
 
@@ -35,19 +38,32 @@ export function PaginaReservas({
   conPin,
   buscada,
   enlaceNueva,
+  enlaceCalendario,
   alRetomar,
 }: PropiedadesPaginaReservas) {
   const [hoy] = useState(hoyEnElHotel);
   const cancelar = useCancelar(sedeId);
   const { olvidarConfirmadas } = useBandeja(sedeId);
-  const { pregunta, hecha } = cancelar;
+  const { pregunta } = cancelar;
   const abrir = (nueva: Pregunta) => {
     // «Quedó la reserva» no puede seguir a la vista encima de la misma cancelada.
     olvidarConfirmadas();
     cancelar.abrir(nueva);
   };
   const ficha = (reserva: Reserva) => (
-    <FichaReserva key={reserva.reservaId} reserva={reserva} hoy={hoy} alPedir={abrir} />
+    <FichaReserva
+      key={reserva.reservaId}
+      reserva={reserva}
+      hoy={hoy}
+      enlaceCalendario={
+        reserva.cancelacion === null &&
+        seCambia(reserva, hoy) &&
+        seVeEnCalendario(reserva, hoy, conPin)
+          ? enlaceCalendario(reserva.entrada, reserva.numero, 'Cambiar habitación o fechas')
+          : null
+      }
+      alPedir={abrir}
+    />
   );
   return (
     <>
@@ -58,16 +74,7 @@ export function PaginaReservas({
         acciones={enlaceNueva('Crear una reserva')}
       />
       <Envios sedeId={sedeId} hoy={hoy} alRetomar={alRetomar} />
-      {cancelar.porRevisar.map((envio) => (
-        <ZonaEnfocada key={`${envio.reserva.reservaId}-${envio.error ?? ''}`}>
-          <AvisoPorRevisar envio={envio} conPin={conPin} alActualizar={cancelar.actualizar} />
-        </ZonaEnfocada>
-      ))}
-      {hecha ? (
-        <ZonaEnfocada key={hecha.reservaId}>
-          <AvisoHecha reserva={hecha} />
-        </ZonaEnfocada>
-      ) : null}
+      <Desenlaces cancelar={cancelar} conPin={conPin} />
       <BuscarReserva
         key={buscada?.vez}
         inicial={buscada?.numero ?? null}
@@ -83,6 +90,30 @@ export function PaginaReservas({
           key={`${pregunta.reserva.reservaId}-${pregunta.accion}`}
           {...{ pregunta, cancelar, sedeId, hoy, conPin }}
         />
+      ) : null}
+    </>
+  );
+}
+
+/** Cómo terminó lo que se canceló, o qué quedó sin saberse. */
+function Desenlaces({
+  cancelar: { porRevisar, hecha, actualizar },
+  conPin,
+}: {
+  readonly cancelar: ReturnType<typeof useCancelar>;
+  readonly conPin: boolean;
+}) {
+  return (
+    <>
+      {porRevisar.map((envio) => (
+        <ZonaEnfocada key={`${envio.reserva.reservaId}-${envio.error ?? ''}`}>
+          <AvisoPorRevisar envio={envio} conPin={conPin} alActualizar={actualizar} />
+        </ZonaEnfocada>
+      ))}
+      {hecha ? (
+        <ZonaEnfocada key={hecha.reservaId}>
+          <AvisoHecha reserva={hecha} />
+        </ZonaEnfocada>
       ) : null}
     </>
   );

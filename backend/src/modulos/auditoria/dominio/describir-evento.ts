@@ -13,6 +13,7 @@ import {
 
 const NOCHES_TEMPORADA = ['desde', 'hasta', 'estanciaMinima'] as const;
 const DATOS_TEMPORADA = ['nombre', ...NOCHES_TEMPORADA] as const;
+const DATOS_ESTADIA = ['habitacion', 'entrada', 'salida', 'total'] as const;
 const AJUSTES_PLAN = ['suplemento', 'descuento'] as const;
 const DATOS_POLITICA = [
   'horaEntrada',
@@ -139,6 +140,10 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   }),
   'tarifas.plan-archivado': nombrado('planId'),
   'reservas.reserva-creada': reserva,
+  'reservas.estadia-cambiada': (c) => ({
+    ...reserva(c),
+    cambios: diferencias(DATOS_ESTADIA, objeto(c.anterior), objeto(c.nueva)),
+  }),
   'reservas.reserva-cancelada': (c) => ({
     ...reservaCancelada(c),
     variante: c.motivo === 'hotel' ? 'por-el-hotel' : null,

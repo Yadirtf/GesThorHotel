@@ -29,9 +29,21 @@ describe('fechas de una reserva', () => {
 
   it('mover la entrada conserva las noches; a medio escribir no toca la salida', () => {
     const previas = de('2026-12-30', '2027-01-02');
-    expect(moverEntrada(previas, '2027-02-27')).toEqual(de('2027-02-27', '2027-03-02'));
-    expect(moverEntrada(previas, '')).toEqual(de('', '2027-01-02'));
-    expect(moverEntrada(de('2026-12-30', ''), '2027-01-01')).toEqual(de('2027-01-01', ''));
+    const mover = (antes: ReturnType<typeof de>, nueva: string) => moverEntrada(antes, nueva, null);
+    expect(mover(previas, '2027-02-27')).toMatchObject(de('2027-02-27', '2027-03-02'));
+    expect(mover(previas, '')).toMatchObject(de('', '2027-01-02'));
+    expect(mover(de('2026-12-30', ''), '2027-01-01')).toMatchObject(de('2027-01-01', ''));
+  });
+
+  it('teclear el mes pasa por vacío y por enero, y al final quedan las mismas noches', () => {
+    let fechas: ReturnType<typeof moverEntrada> = {
+      ...de('2026-12-27', '2026-12-30'),
+      noches: null,
+    };
+    for (const tecla of ['', '2026-01-27', '2026-12-27', '', '2027-02-01']) {
+      fechas = moverEntrada(fechas, tecla, fechas.noches);
+    }
+    expect(fechas).toEqual({ ...de('2027-02-01', '2027-02-04'), noches: 3 });
   });
 
   it.each([

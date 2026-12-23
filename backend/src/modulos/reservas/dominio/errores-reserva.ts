@@ -16,6 +16,17 @@ const MENSAJES = {
   'reserva.no_encontrada': 'No encontramos esa reserva en esta sede',
   'reserva.ya_cancelada': 'Esta reserva ya estaba cancelada',
   'reserva.penalidad_cambio': 'Lo que corresponde cobrar cambió. Díselo al huésped antes de seguir',
+  'reserva.cambio_entretanto': 'Alguien cambió esta reserva hace un momento. Mira cómo quedó',
+  'reserva.no_se_puede_mover':
+    'Esta reserva ya empezó: solo se pueden agregar noches al final, en la misma habitación',
+  'reserva.ya_termino': 'Esta reserva ya terminó: no se puede cambiar',
+  'reserva.quitar_noches_cuesta':
+    'Ya pasó el plazo para cancelar gratis: no se le pueden quitar noches',
+  'reserva.plan_archivado':
+    'Su plan ya no se ofrece: no se le pueden agregar noches. Haz otra reserva para esos días',
+  'reserva.habitacion_no_disponible': 'Esa habitación ya no se puede usar. Elige otra',
+  'reserva.habitacion_fuera_de_servicio': 'Esa habitación está fuera de servicio hoy. Elige otra',
+  'reserva.no_caben_en_habitacion': 'No caben todos en esa habitación. Elige una más grande',
   'reserva.no_se_puede_cancelar': 'Hoy no se puede hacer esto con la reserva. Recarga la lista',
 } as const;
 

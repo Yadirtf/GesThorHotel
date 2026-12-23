@@ -48,6 +48,7 @@ export const esquemaCalendario = z
                 .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue'),
               entrada: z.iso.date(),
               salida: z.iso.date(),
+              version: z.int().min(1).describe('Se manda al cambiarla, para no pisar otro cambio'),
               personas,
               tipoVendidoId: z
                 .uuid()

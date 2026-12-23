@@ -69,6 +69,7 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST reservas': 'reservas.reserva-creada',
   // Con motivo no-show deja `reservas.no-show-marcado`.
   'POST reservas/{reservaId}/cancelacion': 'reservas.reserva-cancelada',
+  'PUT reservas/{reservaId}/estadia': 'reservas.estadia-cambiada',
   'PUT politicas': 'reservas.politicas-definidas',
   // Si después se devuelve el dinero deja `cobros.orden-anulada`.
   'POST ordenes-plan/{ordenId}/confirmacion': 'cobros.orden-pagada',

@@ -17,6 +17,7 @@ import {
 } from './apoyo-reservas';
 import { como, restaurarHoteles } from './apoyo-sedes';
 import { type Respuesta, usarIpsDesde } from './cliente';
+import { correrEstadias } from '../integracion/rls/sembrar-estadia';
 
 /** Cancelar con PIN en un equipo compartido (#95, ADR-0017 punto 14) y los topes por cuenta. */
 const { hotelA, hotelB } = inject('entorno');
@@ -59,11 +60,7 @@ async function persona(): Promise<Persona & { conPin: Llamar; tokenPin: string; 
   return { ...p, tokenPin, token: p.sesion.token, conPin: conToken(tokenPin, hotelA.sedeId) };
 }
 const correr = (reservaId: string, desde: number, hasta: number) =>
-  consultar('UPDATE estadias SET entrada = $2, salida = $3 WHERE reserva_id = $1', [
-    reservaId,
-    dia(desde),
-    dia(hasta),
-  ]);
+  consultar(correrEstadias('reserva_id'), [reservaId, dia(desde), dia(hasta)]);
 const enPie = async (id: string) =>
   (await consultar('SELECT 1 FROM cancelaciones WHERE reserva_id = $1', [id])).length === 0;
 

@@ -43,7 +43,7 @@ export function Dialogo({
         if (bloqueado) evento.preventDefault();
       }}
       onClose={alCerrarNativo}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-panel border border-borde bg-superficie p-6 text-texto shadow-flotante"
+      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-panel border border-borde bg-superficie p-6 scroll-pb-28 text-texto shadow-flotante"
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
@@ -67,7 +67,8 @@ export function Dialogo({
         {children}
         {acciones ? (
           // En modo guiado a 320 px un botón largo parte su texto en vez de salirse del diálogo.
-          <div className="flex flex-wrap justify-end gap-3 *:max-w-full *:whitespace-normal">
+          // Al pie siempre a la vista: en una pantalla baja no hay que adivinar que falta bajar.
+          <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-wrap justify-end gap-3 bg-superficie px-6 pt-3 pb-6 *:max-w-full *:whitespace-normal">
             {acciones}
           </div>
         ) : null}

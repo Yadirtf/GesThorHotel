@@ -182,7 +182,8 @@ describe('lo que la base no deja hacer', () => {
       await comoApp(sql`UPDATE estadias SET liberada_por = NULL WHERE reserva_id = ${p.reservaId}`),
     ).toBe(0);
     for (const prohibida of [
-      sql`UPDATE estadias SET salida = salida + 1 WHERE reserva_id = ${q.reservaId}`,
+      sql`UPDATE estadias SET reserva_id = ${p.reservaId} WHERE reserva_id = ${q.reservaId}`,
+      sql`UPDATE noches_reserva SET precio = 1`,
       sql`UPDATE cancelaciones SET penalidad = 0`,
       sql`DELETE FROM cancelaciones`,
       sql`DELETE FROM estadias`,

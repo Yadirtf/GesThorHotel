@@ -29,6 +29,7 @@ const esquemaCalendario = z.object({
           huesped: z.string().nullable(),
           entrada: z.string(),
           salida: z.string(),
+          version: z.number(),
           personas: z.number(),
           tipoVendidoId: z.string().nullable(),
         }),

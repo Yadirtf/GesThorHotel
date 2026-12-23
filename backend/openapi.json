@@ -7731,6 +7731,305 @@
         ]
       }
     },
+    "/api/v1/reservas/{reservaId}/cambio": {
+      "get": {
+        "operationId": "CambiosController_cotizar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "salida",
+            "required": true,
+            "in": "query",
+            "description": "AAAA-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entrada",
+            "required": true,
+            "in": "query",
+            "description": "AAAA-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "habitacionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cómo quedaría. No guarda nada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CotizacionDeCambio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Está ocupada, no caben, no está disponible, alguien la cambió, cambió el precio o la reserva no lo admite\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/estadia": {
+      "put": {
+        "operationId": "CambiosController_cambiar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "habitacionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "entrada": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "salida": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "versionVista": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647,
+                    "description": "La del calendario que se miraba. Si alguien la cambió entretanto, no se cambia nada"
+                  },
+                  "totalVisto": {
+                    "nullable": true,
+                    "description": "El que se le dijo al huésped. null: no se habló de precio, y solo vale si no cambia",
+                    "type": "string",
+                    "pattern": "^\\d{1,16}\\.\\d{2}$"
+                  }
+                },
+                "required": [
+                  "habitacionId",
+                  "entrada",
+                  "salida",
+                  "versionVista",
+                  "totalVisto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó. Repetirlo no cambia nada. Con PIN no se puede bajar el total",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Está ocupada, no caben, no está disponible, alguien la cambió, cambió el precio o la reserva no lo admite\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
     "/api/v1/calendario": {
       "get": {
         "operationId": "CalendarioController_ver_v1",
@@ -13029,6 +13328,68 @@
         ],
         "additionalProperties": false
       },
+      "CotizacionDeCambio": {
+        "type": "object",
+        "properties": {
+          "totalAntes": {
+            "type": "string",
+            "pattern": "^\\d{1,16}\\.\\d{2}$"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^\\d{1,16}\\.\\d{2}$",
+            "description": "Las noches que se quedan conservan su precio; las nuevas valen lo de hoy"
+          },
+          "agregadas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "quitadas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "otroTipo": {
+            "type": "boolean",
+            "description": "La habitación es de otro tipo. El precio no cambia por eso"
+          },
+          "gratisHasta": {
+            "nullable": true,
+            "description": "Hasta cuándo se cancelaría gratis con esas fechas. null: siempre o nunca",
+            "type": "object",
+            "properties": {
+              "fecha": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "hora": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fecha",
+              "hora"
+            ],
+            "additionalProperties": false
+          },
+          "cancelarCuesta": {
+            "type": "boolean",
+            "description": "Con esas fechas cancelar ya cuesta, y después no se le podrían quitar noches"
+          }
+        },
+        "required": [
+          "totalAntes",
+          "total",
+          "agregadas",
+          "quitadas",
+          "otroTipo",
+          "gratisHasta",
+          "cancelarCuesta"
+        ],
+        "additionalProperties": false
+      },
       "Calendario": {
         "type": "object",
         "properties": {
@@ -13165,6 +13526,12 @@
                         "format": "date",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                       },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991,
+                        "description": "Se manda al cambiarla, para no pisar otro cambio"
+                      },
                       "personas": {
                         "type": "integer",
                         "minimum": 1,
@@ -13184,6 +13551,7 @@
                       "huesped",
                       "entrada",
                       "salida",
+                      "version",
                       "personas",
                       "tipoVendidoId"
                     ],
@@ -13667,6 +14035,7 @@
                     "tarifas.plan-actualizado",
                     "tarifas.plan-archivado",
                     "reservas.reserva-creada",
+                    "reservas.estadia-cambiada",
                     "reservas.reserva-cancelada",
                     "reservas.no-show-marcado",
                     "reservas.politicas-definidas",
@@ -13810,7 +14179,11 @@
                               "penalidad",
                               "penalidadPerdonada",
                               "estadoDelDia",
-                              "ultimoDia"
+                              "ultimoDia",
+                              "habitacion",
+                              "entrada",
+                              "salida",
+                              "total"
                             ]
                           },
                           "de": {

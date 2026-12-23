@@ -25,6 +25,7 @@ import type { HuespedConocido, NombresDeHuespedes } from './puertos/nombres';
 export interface EstadiaVisible extends Noches {
   readonly reservaId: string;
   readonly numero: number;
+  readonly version: number;
   readonly huesped: string | null;
   readonly personas: number;
   /** Solo si no es el de la habitación. */
@@ -101,6 +102,7 @@ const visible = (
 ): EstadiaVisible => ({
   reservaId: e.reservaId,
   numero: e.numero,
+  version: e.version,
   huesped: nombreVisible(huespedes, { ...e, cancelada: false }, hoy),
   entrada: e.entrada,
   salida: e.salida,

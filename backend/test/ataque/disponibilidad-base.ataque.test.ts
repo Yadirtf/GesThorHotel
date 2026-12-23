@@ -58,7 +58,8 @@ describe('estadías: permisos de la base', () => {
     intacta(async () => {
       for (const rol of ['gesthor_app', 'gesthor_worker', 'gesthor_lectura', 'gesthor_sesion']) {
         for (const sql of [
-          "UPDATE public.estadias SET salida = '2100-01-01'",
+          // Cambiar las fechas sí puede la API (#85): cambios-base.ataque lo ataca.
+          ...(rol === 'gesthor_app' ? [] : ["UPDATE public.estadias SET salida = '2100-01-01'"]),
           'UPDATE public.estadias SET sede_id = sede_id',
           'DELETE FROM public.estadias',
           'TRUNCATE public.estadias',
@@ -71,7 +72,7 @@ describe('estadías: permisos de la base', () => {
           expect(await resultadoSql(enCentro, sql, [], rol), `${rol} ${sql}`).toBe(SIN_PERMISO);
         }
       }
-      const upsert = `${INSERTAR} ON CONFLICT (empresa_id, id) DO UPDATE SET salida = excluded.salida`;
+      const upsert = `${INSERTAR} ON CONFLICT (empresa_id, id) DO UPDATE SET sede_id = excluded.sede_id`;
       const valores = fila(empresaId, centro, mio.ids[0]!);
       expect(await resultadoSql(enCentro, upsert, valores)).toBe(SIN_PERMISO);
     }));

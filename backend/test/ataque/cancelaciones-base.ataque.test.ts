@@ -152,15 +152,13 @@ describe('las noches', () => {
       expect(await resultadoSql(enCentro, 'UPDATE public.estadias SET liberada_por = NULL')).toBe(
         1,
       );
-      for (const campo of [
-        'entrada = entrada',
-        'habitacion_id = habitacion_id',
-        'reserva_id = reserva_id',
-        'sede_id = sede_id',
-      ])
+      for (const campo of ['id = id', 'reserva_id = reserva_id', 'sede_id = sede_id'])
         expect(await resultadoSql(enCentro, `UPDATE public.estadias SET ${campo}`), campo).toBe(
           SIN_PERMISO,
         );
+      // Moverla sí tiene permiso (#85), pero la política no deja tocar una ya suelta.
+      const mover = 'UPDATE public.estadias SET entrada = entrada, habitacion_id = habitacion_id';
+      expect(await resultadoSql(enCentro, `${mover} WHERE liberada_por IS NOT NULL`)).toBe(0);
       expect(await resultadoSql(enCentro, 'DELETE FROM public.estadias')).toBe(SIN_PERMISO);
     }));
 

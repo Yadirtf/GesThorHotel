@@ -267,6 +267,13 @@
       "when": 1799110402000,
       "tag": "0037_buscar_por_nombre",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1799110403000,
+      "tag": "0038_cambiar_estadias",
+      "breakpoints": true
     }
   ]
 }

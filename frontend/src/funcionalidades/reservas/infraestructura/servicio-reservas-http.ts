@@ -14,6 +14,7 @@ import {
   estadia,
   fecha,
 } from './leer-reserva';
+import { crearCambiosHttp } from './cambios-http';
 import { crearCancelacionesHttp } from './cancelaciones-http';
 import { traducirErrorBuscar, traducirErrorReservas } from './traducir-error-reservas';
 
@@ -121,4 +122,5 @@ export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReserva
       }),
     ),
   ...crearCancelacionesHttp(cliente),
+  ...crearCambiosHttp(cliente),
 });

@@ -1,10 +1,9 @@
-import { type Dinero, exito, fallo, fechaEn, horaEn, type Resultado } from '@gesthor/dominio';
+import { type Dinero, exito, fallo, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
-import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import {
   type Cancelacion,
   type Momento,
@@ -16,6 +15,7 @@ import {
 } from '../dominio/cancelacion';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { Reserva } from '../dominio/reserva';
+import { momento } from './momento';
 import type { RepositorioReservas, ReservaConCondiciones } from './puertos/reservas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
@@ -31,11 +31,6 @@ export interface CostoDeCancelar {
   /** Solo lo que hoy se puede hacer. */
   readonly opciones: readonly Cancelacion[];
 }
-
-const momento = (instante: Date): Momento => ({
-  fecha: fechaEn(instante, ZONA_HOTEL),
-  hora: horaEn(instante, ZONA_HOTEL),
-});
 
 /**
  * Cancela una reserva o marca que no llegó (#95, ADR-0017): libera sus noches y deja anotado lo que corresponde

@@ -1,4 +1,5 @@
 import type { Fecha } from '@gesthor/dominio';
+import type { ReactNode } from 'react';
 
 import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { Boton } from '@/compartido/ui/boton';
@@ -22,10 +23,12 @@ const TEXTO_ACCION: Readonly<Record<Accion, { readonly boton: string; readonly d
 export function FichaReserva({
   reserva,
   hoy,
+  enlaceCalendario,
   alPedir,
 }: {
   readonly reserva: Reserva;
   readonly hoy: Fecha;
+  readonly enlaceCalendario: ReactNode;
   readonly alPedir: (pregunta: Pregunta) => void;
 }) {
   const { numero, tipo, personas, huesped, plan, total, cancelacion, cancelable } = reserva;
@@ -50,6 +53,7 @@ export function FichaReserva({
             {cancelacion ? textoPorCobrar(cancelacion) : textoDinero(total)}
           </p>
           <div className="flex max-w-full flex-wrap justify-end gap-2 *:max-w-full *:whitespace-normal sm:flex-col sm:items-end">
+            {enlaceCalendario}
             {accionesDe(cancelable).map((accion) => (
               <Boton
                 key={accion}

@@ -5,6 +5,7 @@ import { type HuecoElegido, useReservarHabitacion } from '@/funcionalidades/rese
 import { useSesion } from '@/funcionalidades/sesion';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
+import { useBuscada } from '../buscador/use-buscada';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 import { usePreferencias } from '../preferencias/proveedor-preferencias';
@@ -21,6 +22,7 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
   const navegar = useNavigate();
   const { sesion } = useSesion();
   const { densidad } = usePreferencias();
+  const elegida = useBuscada('reserva')(sede.sedeId);
   const reservar = useReservarHabitacion(sede.sedeId);
   return (
     <PaginaCalendario
@@ -35,11 +37,12 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
         reservar(hueco);
         void navegar({ to: '/reservas/nueva', state: { delCalendario: vista } });
       }}
-      enlaceReserva={(numero) => (
+      porCambiar={elegida && { numero: Number(elegida.id), vez: elegida.vez }}
+      enlaceReserva={(numero, principal) => (
         <Link
           to="/reservas"
           state={{ buscada: { que: 'reserva', id: String(numero), sedeId: sede.sedeId } }}
-          className={clasesEnlaceBoton}
+          className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}
         >
           Ver la reserva
         </Link>

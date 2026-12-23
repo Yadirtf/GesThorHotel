@@ -1,4 +1,10 @@
 import type {
+  CotizacionDeCambio,
+  Lugar,
+  PedidoDeCambio,
+  RespuestaCambio,
+} from '../../dominio/cambio';
+import type {
   CostoDeCancelar,
   PedidoDeCancelar,
   RespuestaCancelar,
@@ -27,4 +33,8 @@ export interface ServicioReservas {
   readonly costoDeCancelar: (reservaId: string) => RespuestaCancelar<CostoDeCancelar>;
   /** Repetir el mismo pedido devuelve lo que quedó. No se deshace. */
   readonly cancelar: (pedido: PedidoDeCancelar) => RespuestaCancelar<Reserva>;
+  /** Cómo quedaría en otra habitación u otras fechas. No guarda nada. */
+  readonly cotizarCambio: (reservaId: string, lugar: Lugar) => RespuestaCambio<CotizacionDeCambio>;
+  /** Repetir el mismo pedido devuelve lo que quedó. */
+  readonly cambiar: (pedido: PedidoDeCambio) => RespuestaCambio<Reserva>;
 }

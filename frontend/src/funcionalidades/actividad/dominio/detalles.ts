@@ -59,6 +59,10 @@ const LECTURA: Readonly<
   recibeMascotas: ['Mascotas', () => siNo, null],
   estadoDelDia: ['Estado', () => (v) => v.replaceAll('-', ' '), null],
   ultimoDia: ['Último día', dia, null],
+  habitacion: ['Habitación', () => (v) => v, null],
+  entrada: ['Entrada', dia, null],
+  salida: ['Salida', dia, null],
+  total: ['Total', () => pesos, null],
   penalidad: ['Por cobrar', () => pesos, null],
   penalidadPerdonada: ['Dejó de cobrarse', () => pesos, null],
 };

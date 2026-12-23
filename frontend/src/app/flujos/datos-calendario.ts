@@ -15,6 +15,7 @@ export const estadiaDe = (cambio: object = {}) => ({
   huesped: 'Luz Marina Pérez' as string | null,
   entrada: dia(0),
   salida: dia(2),
+  version: 1,
   personas: 2,
   tipoVendidoId: null as string | null,
   ...cambio,

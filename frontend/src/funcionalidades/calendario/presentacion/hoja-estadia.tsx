@@ -2,8 +2,9 @@ import type { Fecha } from '@gesthor/dominio';
 import type { ReactNode } from 'react';
 
 import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { Boton } from '@/compartido/ui/boton';
 import { HojaInferior } from '@/compartido/ui/hoja-inferior';
-import { textoFechas } from '@/funcionalidades/reservas';
+import { seCambia, textoFechas } from '@/funcionalidades/reservas';
 
 import type {
   EstadiaCalendario,
@@ -25,12 +26,15 @@ export function HojaEstadia({
   tipos,
   hoy,
   enlaceReserva,
+  alMover,
   alCerrar,
 }: {
   readonly abierta: EstadiaAbierta | null;
   readonly tipos: readonly TipoCalendario[];
   readonly hoy: Fecha;
-  readonly enlaceReserva: (numero: number) => ReactNode;
+  readonly enlaceReserva: (numero: number, principal: boolean) => ReactNode;
+  /** Pasarla a otra habitación o a otras fechas. */
+  readonly alMover: (abierta: EstadiaAbierta) => void;
   readonly alCerrar: () => void;
 }) {
   return (
@@ -42,7 +46,16 @@ export function HojaEstadia({
     >
       {abierta ? (
         <Detalle {...abierta} tipos={tipos} hoy={hoy}>
-          {enlaceReserva(abierta.estadia.numero)}
+          {seCambia(abierta.estadia, hoy) ? (
+            <Boton
+              onClick={() => {
+                alMover(abierta);
+              }}
+            >
+              Cambiar habitación o fechas
+            </Boton>
+          ) : null}
+          {enlaceReserva(abierta.estadia.numero, !seCambia(abierta.estadia, hoy))}
         </Detalle>
       ) : null}
     </HojaInferior>
@@ -83,7 +96,7 @@ function Detalle({
           Se le vendió {nombre(estadia.tipoVendidoId)}.
         </p>
       ) : null}
-      <div className="flex flex-col">{children}</div>
+      <div className="flex flex-col gap-2">{children}</div>
     </>
   );
 }

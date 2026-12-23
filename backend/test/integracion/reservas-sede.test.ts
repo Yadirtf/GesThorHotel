@@ -6,6 +6,7 @@ import {
 import { RepositorioSedesPg } from '../../src/modulos/empresas/infraestructura/repositorio-sedes-pg';
 import { codigo, hotelNuevo, s, tipos } from './apoyo-habitaciones';
 import { crear, dia, ejecutor, hotel, pedido, tipoCon } from './apoyo-reservas';
+import { correrEstadias } from './rls/sembrar-estadia';
 
 /** Lo que ya tiene reservas no se apaga ni se elimina (#80, ADR-0017), tampoco a la vez que se vende. */
 const sedes = new RepositorioSedesPg(ejecutor);
@@ -25,10 +26,7 @@ describe('sede y tipo con reservas', () => {
       expect(codigo(await estadoSede(quien, centro, 'inactiva'))).toBe('sede.con_reservas');
     }
     expect(codigo(await estadoSede(otro.centro, playa, 'inactiva'))).toBe('ok');
-    await s.admin.pool.query(
-      'UPDATE estadias SET entrada = $2, salida = $3 WHERE empresa_id = $1',
-      [otro.empresaId, dia(-2), dia(0)],
-    );
+    await s.admin.pool.query(correrEstadias('empresa_id'), [otro.empresaId, dia(-2), dia(0)]);
     expect(codigo(await estadoSede(otro.centro, centro, 'inactiva'))).toBe('ok');
     expect(codigo(await crear.ejecutar(otro.centro, pedido(tipoId)))).toBe('reserva.sede_inactiva');
   });

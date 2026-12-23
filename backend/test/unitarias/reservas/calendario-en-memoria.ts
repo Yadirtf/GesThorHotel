@@ -28,6 +28,7 @@ export const estadia = (
   habitacionId: uuid(habitacionId),
   reservaId: uuid(5000 + n),
   numero: n,
+  version: 1,
   huespedId: ANA,
   personas: 2,
   tipoId: uuid(1),
