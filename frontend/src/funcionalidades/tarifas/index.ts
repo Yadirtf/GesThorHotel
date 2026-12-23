@@ -9,3 +9,4 @@ export { PaginaPlan } from './presentacion/pagina-plan';
 export { PaginaPrecios } from './presentacion/pagina-precios';
 export { PaginaTarifas } from './presentacion/pagina-tarifas';
 export { PaginaTemporada } from './presentacion/pagina-temporada';
+export { useTarifas } from './presentacion/use-tarifas';

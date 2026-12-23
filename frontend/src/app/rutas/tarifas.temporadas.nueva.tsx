@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { PaginaNuevaTemporada } from '@/funcionalidades/tarifas';
 
+import { EnlaceCrearHabitaciones } from '../navegacion/enlace-crear-habitaciones';
 import { EnlaceTarifas } from '../navegacion/enlace-tarifas';
 import { PantallaTarifas, useFormularioDeTarifas } from '../navegacion/pantalla-tarifas';
 
@@ -16,6 +17,7 @@ function RutaNuevaTemporada() {
           sedeId={sede.sedeId}
           repetir={repetir}
           enlaceVolver={<EnlaceTarifas />}
+          enlaceHabitaciones={<EnlaceCrearHabitaciones />}
           {...formulario}
         />
       )}

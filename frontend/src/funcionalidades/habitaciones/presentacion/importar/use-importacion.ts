@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
 
 import type { ErrorImportacion, Importacion } from '../../dominio/importacion';
 import { useCasosInventario } from '../contexto-inventario';
@@ -22,11 +21,15 @@ export function useImportacion(sedeId: string, importacionId: string | null) {
   const consultas = useQueryClient();
   const refrescarInventario = useRefrescarInventario(sedeId);
   const queryKey = ['importacion', sedeId, importacionId ?? 'ultima'];
-  const consulta = useQuery({
+  return useQuery({
     queryKey,
     queryFn: async (): Promise<Lectura> => {
       const r = await (importacionId ? casos.consultar(importacionId) : casos.ultima());
-      if (r.ok) return { importacion: r.valor, error: null };
+      if (r.ok) {
+        // Las habitaciones ya están: antes de decir «Listo», las demás pantallas deben verlas.
+        if (r.valor?.estado === 'lista') await refrescarInventario();
+        return { importacion: r.valor, error: null };
+      }
       const previa = consultas.getQueryData<Lectura>(queryKey);
       return { importacion: previa?.importacion ?? null, error: r.error.tipo };
     },
@@ -39,12 +42,6 @@ export function useImportacion(sedeId: string, importacionId: string | null) {
       return state.dataUpdateCount < LECTURAS_SEGUIDAS ? AL_COMIENZO_MS : DESPUES_MS;
     },
   });
-  // Las habitaciones ya están: las demás pantallas deben verlas.
-  const lista = consulta.data?.importacion?.estado === 'lista';
-  useEffect(() => {
-    if (lista) void refrescarInventario();
-  }, [lista, refrescarInventario]);
-  return consulta;
 }
 
 const seCayo = (error: Lectura['error'] | undefined): boolean =>

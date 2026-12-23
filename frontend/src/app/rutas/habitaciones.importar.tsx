@@ -5,6 +5,7 @@ import { ConPermisoHabitaciones, PaginaImportar } from '@/funcionalidades/habita
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { EnlaceHabitaciones } from '../navegacion/enlace-habitaciones';
 import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
+import { SiguientePaso } from '../navegacion/siguiente-paso';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 
 interface Busqueda {
@@ -46,9 +47,15 @@ function RutaImportar() {
             }
             enlaceVolver={<EnlaceHabitaciones />}
             enlaceVer={
-              <Link to="/habitaciones" className={clasesEnlaceBoton}>
-                Ver las habitaciones
-              </Link>
+              <SiguientePaso
+                tras="habitaciones"
+                className={clasesEnlaceBoton}
+                habitual={
+                  <Link to="/habitaciones" className={clasesEnlaceBoton}>
+                    Ver las habitaciones
+                  </Link>
+                }
+              />
             }
           />
         </ConPermisoHabitaciones>

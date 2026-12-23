@@ -16,13 +16,15 @@ export interface PropiedadesPaginaInvitar {
   readonly acceso: AccesoListo;
   /** «Volver a Tu equipo» (lo pone la ruta). */
   readonly enlaceEquipo: ReactNode;
+  /** «← Tu equipo», arriba del título: la salida sin invitar a nadie. */
+  readonly enlaceVolver: ReactNode;
 }
 
 /**
  * Invitar en dos datos: el nombre y el rol en cada sede. Sin correo: el enlace se manda por WhatsApp y la
  * persona elige su contraseña.
  */
-export function PaginaInvitar({ acceso, enlaceEquipo }: PropiedadesPaginaInvitar) {
+export function PaginaInvitar({ acceso, enlaceEquipo, enlaceVolver }: PropiedadesPaginaInvitar) {
   const refFormulario = useRef<HTMLFormElement>(null);
   const formulario = useFormularioInvitar(acceso, refFormulario);
   const { campos } = formulario;
@@ -33,6 +35,7 @@ export function PaginaInvitar({ acceso, enlaceEquipo }: PropiedadesPaginaInvitar
   }
   return (
     <>
+      {enlaceVolver}
       <EncabezadoPagina
         antetitulo="Equipo"
         titulo="Invitar a alguien"
