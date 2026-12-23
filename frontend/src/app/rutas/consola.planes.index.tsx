@@ -8,12 +8,14 @@ import {
   clasesEnlaceTexto,
 } from '../componentes/enlace-boton';
 import { EnlaceEditarPlan, EnlaceSueltos } from '../componentes/enlaces-planes';
+import { SeccionesConsola } from '../componentes/secciones-consola';
 import { PantallaConsola, useHechoConsola } from '../navegacion/pantalla-consola';
 
 function RutaPlanes() {
   const hecho = useHechoConsola();
   return (
     <PantallaConsola>
+      <SeccionesConsola />
       <PaginaPlanes
         hecho={hecho}
         enlaceNuevo={

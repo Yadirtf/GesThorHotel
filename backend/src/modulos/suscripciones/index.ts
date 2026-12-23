@@ -1,4 +1,8 @@
-// API pública del módulo de suscripciones (ADR-0011). Otros módulos consultan derechos; ninguno los cambia.
+// API pública del módulo de suscripciones (ADR-0011). Otros módulos consultan derechos; solo la consola da pruebas y regalos.
+export { ConsultarCoberturas, type CoberturaDeSede } from './aplicacion/consultar-coberturas';
 export { ConsultarDerechos, type EstadoPorSede } from './aplicacion/consultar-derechos';
+export { DarCortesia } from './aplicacion/dar-cortesia';
+export type { PeticionCortesia } from './dominio/cortesia';
+export type { CodigoErrorDerecho, ErrorDerecho } from './dominio/errores-derecho';
 export type { EstadoDerecho } from './dominio/vigencia';
 export { SuscripcionesModule } from './suscripciones.module';

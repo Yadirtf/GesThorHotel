@@ -2,6 +2,7 @@ import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
 
 /** Mensajes para quien opera la plataforma (la consola, #112): el hotel no enciende ni apaga módulos. */
 const MENSAJES = {
+  'derecho.solo_operador': 'Solo quien administra GesThorHotel puede hacer esto',
   'derecho.sin_modulos': 'Elige al menos un módulo',
   'derecho.sin_catalogo': 'No hay un catálogo de módulos vigente',
   'derecho.modulo_desconocido': 'Un módulo no está en el catálogo',
@@ -11,6 +12,13 @@ const MENSAJES = {
   'derecho.dependiente_activo': 'Otro módulo encendido lo necesita: apágalos juntos',
   'derecho.sin_derecho': 'La sede nunca ha tenido ese módulo',
   'derecho.vigencia_invalida': 'Las fechas del derecho no son válidas',
+  'derecho.dias_excedidos': 'Son más días de los que se pueden dar de una vez',
+  'derecho.prueba_ya_usada':
+    'Este hotel ya probó ese módulo o uno que necesita. Puedes darlo de regalo',
+  'derecho.ya_cubierto': 'La sede ya tiene ese módulo todo ese tiempo',
+  'derecho.tope_acumulado':
+    'La sede ya recibió ese módulo de cortesía todos los días que se pueden dar',
+  'derecho.solicitud_en_conflicto': 'Esa solicitud ya se usó para dar otra cosa',
   'derecho.motivo_invalido': 'Escribe el motivo, de 1 a 500 caracteres',
   'derecho.pago_invalido': 'La referencia del pago no es válida',
   'derecho.pago_en_conflicto': 'Ese pago ya otorgó el módulo con otras fechas',

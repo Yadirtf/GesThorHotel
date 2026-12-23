@@ -100,7 +100,13 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
         .filter(([, p]) => p === 'operador')
         .map(([r]) => r)
         .sort(),
-    ).toEqual(['consola/oferta#guardar', 'consola/oferta#publicar', 'consola/oferta#ver']);
+    ).toEqual([
+      'consola#consultar',
+      'consola#otorgar',
+      'consola/oferta#guardar',
+      'consola/oferta#publicar',
+      'consola/oferta#ver',
+    ]);
     expect(
       [...rutas]
         .filter(([, p]) => p === 'solo-sesion')

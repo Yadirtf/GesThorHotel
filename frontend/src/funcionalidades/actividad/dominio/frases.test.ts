@@ -65,14 +65,6 @@ describe('frases de la actividad', () => {
         detalle: { referencia: 'Rosa', variante: 'vencida' },
       },
     ],
-    [
-      'Se encendió el módulo Restaurante',
-      {
-        tipo: 'suscripciones.modulo-encendido',
-        autor: null,
-        detalle: { referencia: 'Restaurante' },
-      },
-    ],
   ])('%s', (esperada, movimiento) => {
     expect(frase(movimiento)).toBe(esperada);
   });

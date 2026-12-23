@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { CATALOGO_VIGENTE } from '@gesthor/catalogo';
 import { describe, expect, it } from 'vitest';
 import { CambiarDerechos } from '../../../src/modulos/suscripciones/aplicacion/cambiar-derechos';
@@ -9,8 +10,8 @@ import { derechosEnMemoria, dia, FUENTE } from './derechos-en-memoria';
 const enA = contexto(IDS.empresaA, IDS.sedeA1);
 const pago = (modulos: string[], pagoRef = 'wompi-1', venceEn: Date | null = dia('2026-02-01')) =>
   ({ modulos, origen: 'suscripcion', pagoRef, desde: dia('2026-01-01'), venceEn }) as const;
-const regalo = (modulos: string[], venceEn = dia('2026-01-20'), motivo = 'Feria hotelera') =>
-  ({ modulos, origen: 'regalo', motivo, venceEn }) as const;
+const regalo = (modulos: string[], dias = 10, motivo = 'Feria hotelera') =>
+  ({ modulos, origen: 'regalo', motivo, dias, solicitudId: randomUUID() }) as const;
 
 function armar(fuente: FuenteCatalogo = FUENTE) {
   let ahora = dia('2026-01-10');
@@ -57,19 +58,19 @@ describe('encender módulos', () => {
     expect(await a.encender(pago(['servicios'], 'wompi-2'))).toBe(1);
   });
 
-  it('un regalo que ya cubre el tiempo pedido no se repite', async () => {
+  it('un regalo que no agrega tiempo se rechaza; uno más largo sí se da', async () => {
     const a = armar();
     expect(await a.encender(regalo(['mantenimiento']))).toBe(1);
-    expect(await a.encender(regalo(['mantenimiento'], dia('2026-01-15')))).toBe(0);
-    expect(await a.encender(regalo(['mantenimiento'], dia('2026-01-25')))).toBe(1);
+    expect(await a.encender(regalo(['mantenimiento'], 5))).toBe('derecho.ya_cubierto');
+    expect(await a.encender(regalo(['mantenimiento'], 15))).toBe(1);
   });
 
   it('la dependencia debe cubrir todo el tiempo, sin contar lo que ya pasó', async () => {
     const a = armar();
     expect(await a.encender(pago(['lavanderia']))).toBe('derecho.dependencia_faltante');
-    await a.encender(regalo(['servicios'], dia('2026-01-20')));
+    await a.encender(regalo(['servicios'], 10));
     expect(await a.encender(pago(['lavanderia']))).toBe('derecho.dependencia_faltante');
-    await a.encender(regalo(['servicios'], dia('2026-02-01')));
+    await a.encender(regalo(['servicios'], 23));
     expect(await a.encender(pago(['lavanderia']))).toBe(1);
   });
 
@@ -85,13 +86,9 @@ describe('encender módulos', () => {
       'derecho.vigencia_invalida',
     ],
     ['fecha inválida', pago(['servicios'], 'p', new Date('x')), 'derecho.vigencia_invalida'],
-    ['regalo ya vencido', regalo(['servicios'], dia('2026-01-10')), 'derecho.vigencia_invalida'],
-    [
-      'regalo de más de 30 días',
-      regalo(['servicios'], dia('2026-02-10')),
-      'derecho.vigencia_invalida',
-    ],
-    ['regalo sin motivo', regalo(['servicios'], dia('2026-01-20'), ' '), 'derecho.motivo_invalido'],
+    ['regalo de cero días', regalo(['servicios'], 0), 'derecho.vigencia_invalida'],
+    ['regalo de más de 30 días', regalo(['servicios'], 31), 'derecho.dias_excedidos'],
+    ['regalo sin motivo', regalo(['servicios'], 10, ' '), 'derecho.motivo_invalido'],
   ])('rechaza %s sin guardar nada', async (_caso, peticion, esperado) => {
     const a = armar();
     expect(await a.encender(peticion)).toBe(esperado);
@@ -123,8 +120,8 @@ describe('encender módulos', () => {
 describe('apagar módulos', () => {
   it('corta cada origen vivo; repetir no cambia nada', async () => {
     const a = armar();
-    await a.encender(pago(['servicios']));
     await a.encender(regalo(['servicios']));
+    await a.encender(pago(['servicios']));
     expect(await a.apagar(['servicios'])).toBe(2);
     expect(await a.apagar(['servicios'])).toBe(0);
     expect(a.eventos.filter((e) => e.tipo === 'suscripciones.modulo-apagado')).toHaveLength(2);

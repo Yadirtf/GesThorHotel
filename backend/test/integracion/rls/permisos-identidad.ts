@@ -44,10 +44,13 @@ export const PERMISOS_IDENTIDAD: readonly (readonly string[])[] = [
   ['gesthor_identidad', 'dispositivos', 'UPDATE'],
   ['gesthor_identidad', 'dispositivos_de_sede', 'EXECUTE'],
   ['gesthor_identidad', 'emitir_token_invitacion', 'EXECUTE'],
+  // Pruebas y regalos (#74): del NIT exacto a un hotel, y quién los puede dar.
+  ['gesthor_identidad', 'empresa_para_operador', 'EXECUTE'],
   ['gesthor_identidad', 'equipo_de_empresa', 'EXECUTE'],
   ['gesthor_identidad', 'evento_dispositivo', 'EXECUTE'],
   ['gesthor_identidad', 'evento_segundo_factor', 'EXECUTE'],
   ['gesthor_identidad', 'exige_segundo_factor', 'EXECUTE'],
+  ['gesthor_identidad', 'exigir_operador_en_cortesia', 'EXECUTE'],
   ['gesthor_identidad', 'exigir_pertenencia', 'EXECUTE'],
   ['gesthor_identidad', 'frenos_pin', 'DELETE'],
   ['gesthor_identidad', 'frenos_pin', 'INSERT'],
@@ -61,7 +64,9 @@ export const PERMISOS_IDENTIDAD: readonly (readonly string[])[] = [
   ['gesthor_identidad', 'mi_pin', 'EXECUTE'],
   ['gesthor_identidad', 'mi_segundo_factor', 'EXECUTE'],
   ['gesthor_identidad', 'nits_registrados.empresa_id', 'INSERT'],
+  ['gesthor_identidad', 'nits_registrados.empresa_id', 'SELECT'],
   ['gesthor_identidad', 'nits_registrados.nit', 'INSERT'],
+  ['gesthor_identidad', 'nits_registrados.nit', 'SELECT'],
   // Quién administra la plataforma (#219): solo lo lee.
   ['gesthor_identidad', 'operador_vigente', 'EXECUTE'],
   ['gesthor_identidad', 'operadores', 'SELECT'],

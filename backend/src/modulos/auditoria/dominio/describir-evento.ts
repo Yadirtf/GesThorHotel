@@ -1,3 +1,4 @@
+import { fechaEn } from '@gesthor/dominio';
 import { esRolSede } from '../../../compartido/dominio/permisos';
 import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import { cambiosDePrecio, preciosDeTemporada } from './cambios-de-precio';
@@ -158,11 +159,22 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'identidad.pin-agotado': nombrado('dispositivoId'),
 };
 
+/** Una prueba o un regalo de GesThorHotel (#74): vence a medianoche, así que el último día que sirve es el anterior. */
+function cortesia({ origen, venceEn }: Carga): Partial<Detalle> {
+  if (origen !== 'prueba' && origen !== 'regalo') return {};
+  const fin = Date.parse(texto(venceEn) ?? '');
+  if (Number.isNaN(fin)) return { variante: origen };
+  const despues = fechaEn(new Date(fin - 1), 'America/Bogota');
+  return { variante: origen, cambios: [{ campo: 'ultimoDia', de: null, antes: null, despues }] };
+}
+
 /** Lo que se puede contar de un hecho con los nombres de hoy. */
 export function describirEvento(tipo: TipoEvento, carga: unknown, nombres: Nombres): Detalle {
   const leida = objeto(carga);
   if (tipo === 'suscripciones.modulo-encendido' || tipo === 'suscripciones.modulo-apagado') {
-    return { ...SIN_DETALLE, referencia: nombres.modulo(texto(leida.modulo) ?? '') };
+    const referencia = nombres.modulo(texto(leida.modulo) ?? '');
+    const dado = tipo === 'suscripciones.modulo-encendido' ? cortesia(leida) : {};
+    return { ...SIN_DETALLE, referencia, ...dado };
   }
   const nombreDe = (id: unknown) => nombres.porId.get(texto(id) ?? '') ?? null;
   return { ...SIN_DETALLE, ...DESCRIPTORES[tipo]?.(leida, nombreDe) };

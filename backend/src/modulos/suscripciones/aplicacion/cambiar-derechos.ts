@@ -4,21 +4,16 @@ import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import { type PeticionApagar, validarApagar } from '../dominio/apagar';
 import { type PeticionEncender, validarEncender } from '../dominio/encender';
 import type { ErrorDerecho } from '../dominio/errores-derecho';
-import type { MovimientoNuevo } from '../dominio/movimiento';
+import { fechaEnColombia, type MovimientoNuevo } from '../dominio/movimiento';
 import type {
   CambiosDerechos,
   EscritorDerechos,
   FuenteCatalogo,
 } from './puertos/escritor-derechos';
 
-const MS_HORA = 3_600_000;
-/** Fecha de Colombia (UTC-5 todo el año) en la que se elige la versión del catálogo. */
-const fechaEnColombia = (instante: Date): string =>
-  new Date(instante.getTime() - 5 * MS_HORA).toISOString().slice(0, 10);
-
 /**
  * Enciende y apaga módulos de la sede activa del contexto (#64, ADR-0011). Es interno: solo lo llamarán el pago
- * aprobado (#82) y la consola (#112), nunca una ruta con sesión del hotel; lo exige la regla
+ * aprobado (#82) y la consola (DarCortesia, #74), nunca una ruta con sesión del hotel; lo exige la regla
  * `derechos-sin-otros-caminos`. Cada sede va en su transacción: quien otorgue en varias reintenta las que falten,
  * porque repetir no cambia nada. Devuelve los movimientos que registró; ninguno si ya estaba hecho.
  */

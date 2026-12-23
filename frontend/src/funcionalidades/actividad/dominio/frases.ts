@@ -24,10 +24,17 @@ const reserva = (verbo: string) => con(verbo, 'la reserva', 'una reserva');
 const persona = (verbo: string, preposicion = 'a') =>
   con(verbo, preposicion, `${preposicion} alguien del equipo`);
 const modulo = (verbo: string) => con(verbo, 'el módulo', 'un módulo');
+const COMO_SE_DIO: Partial<Record<NonNullable<Detalle['variante']>, string>> = {
+  prueba: 'dio de prueba',
+  regalo: 'regaló',
+};
 const fijo =
   (texto: string): Contar =>
   () =>
     texto;
+
+/** Una prueba o un regalo lo da GesThorHotel; lo demás se encendió al pagarlo (#74). */
+const encendido: Contar = (d) => modulo((d.variante && COMO_SE_DIO[d.variante]) ?? 'encendió')(d);
 
 function roles({ referencia, roles: dados }: Detalle): string {
   const a = `a ${referencia ?? 'alguien del equipo'}`;
@@ -75,7 +82,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'empresas.invitacion-reenviada': persona('renovó la invitación', 'de'),
   'empresas.invitacion-anulada': persona('anuló la invitación', 'de'),
   'empresas.invitacion-aceptada': fijo('se unió al equipo'),
-  'suscripciones.modulo-encendido': modulo('encendió'),
+  'suscripciones.modulo-encendido': encendido,
   'suscripciones.modulo-apagado': modulo('apagó'),
   'habitaciones.piso-creado': piso('creó'),
   'habitaciones.piso-actualizado': piso('cambió'),
@@ -145,6 +152,9 @@ function sinAutor({ tipo, detalle }: Movimiento): string | null {
   }
   if (tipo === 'identidad.pin-agotado') {
     return `Hubo muchos PIN equivocados${referencia ? ` en «${referencia}»` : ''}: por un día solo acepta contraseña`;
+  }
+  if (tipo === 'suscripciones.modulo-encendido' && variante) {
+    return `GesThorHotel ${encendido(detalle)}`;
   }
   const estado = {
     'suscripciones.modulo-encendido': 'encendió',

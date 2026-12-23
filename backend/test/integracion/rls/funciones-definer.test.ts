@@ -35,10 +35,14 @@ const DEFINER_PERMITIDAS = [
   'plataforma.crear_desafio:gesthor_identidad',
   'plataforma.dispositivos_de_sede:gesthor_identidad',
   'plataforma.emitir_token_invitacion:gesthor_identidad',
+  // El hotel de un NIT, solo para un operador (#74).
+  'plataforma.empresa_para_operador:gesthor_identidad',
   'plataforma.equipo_de_empresa:gesthor_identidad',
   'plataforma.evento_dispositivo:gesthor_identidad',
   'plataforma.evento_segundo_factor:gesthor_identidad',
   'plataforma.exige_segundo_factor:gesthor_identidad',
+  // El disparador de pruebas y regalos de módulos (#74).
+  'plataforma.exigir_operador_en_cortesia:gesthor_identidad',
   'plataforma.exigir_pertenencia:gesthor_identidad',
   'plataforma.guardar_mi_pin:gesthor_identidad',
   // Los planes y precios de la plataforma (#219, ADR-0020): repiten la comprobación de operador.

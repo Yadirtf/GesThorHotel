@@ -3,7 +3,7 @@ import { CampoContrasena } from '@/compartido/ui/campo-contrasena';
 import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 import { SelectorLugar } from '@/compartido/ui/selector-lugar';
 
-import { verNit } from '../dominio/vista-nit';
+import { verNit } from '@/compartido/ui/vista-nit';
 import { ayudaContrasena, ayudaNit } from './textos-registro';
 import type { useFormularioRegistro } from './use-formulario-registro';
 

@@ -26,6 +26,8 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'crear_cuenta', 'EXECUTE'],
   // Invitaciones (#61 parte B): reservar el usuario, emitir y retirar el token, siempre de su empresa.
   ['gesthor_app', 'emitir_token_invitacion', 'EXECUTE'],
+  // El hotel de un NIT, solo para un operador (#74).
+  ['gesthor_app', 'empresa_para_operador', 'EXECUTE'],
   // Nombre y correo del equipo de su propia empresa (#61, ADR-0013).
   ['gesthor_app', 'equipo_de_empresa', 'EXECUTE'],
   // La oferta de planes (#219): la lee y la cambia solo por funciones que exigen un operador.

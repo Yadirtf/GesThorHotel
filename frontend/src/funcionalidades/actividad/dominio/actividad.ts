@@ -101,11 +101,19 @@ export const CAMPOS = [
   'recibeNinos',
   'recibeMascotas',
   'estadoDelDia',
+  'ultimoDia',
   'penalidad',
   'penalidadPerdonada',
 ] as const;
 
-export const VARIANTES = ['dado', 'quitado', 'vencida', 'por-el-hotel'] as const;
+export const VARIANTES = [
+  'dado',
+  'quitado',
+  'vencida',
+  'por-el-hotel',
+  'prueba',
+  'regalo',
+] as const;
 
 export interface Cambio {
   readonly campo: (typeof CAMPOS)[number];

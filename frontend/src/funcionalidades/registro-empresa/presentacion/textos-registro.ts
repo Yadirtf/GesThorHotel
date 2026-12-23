@@ -1,4 +1,4 @@
-import type { VistaNit } from '../dominio/vista-nit';
+import type { VistaNit } from '@/compartido/ui/vista-nit';
 import { largo, MINIMO_CONTRASENA } from '../dominio/validar-registro';
 import type { ErrorRegistro } from '../dominio/error-registro';
 

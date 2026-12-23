@@ -58,6 +58,7 @@ const LECTURA: Readonly<
   recibeNinos: ['Niños', () => siNo, null],
   recibeMascotas: ['Mascotas', () => siNo, null],
   estadoDelDia: ['Estado', () => (v) => v.replaceAll('-', ' '), null],
+  ultimoDia: ['Último día', dia, null],
   penalidad: ['Por cobrar', () => pesos, null],
   penalidadPerdonada: ['Dejó de cobrarse', () => pesos, null],
 };
