@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { EjecutorIdentidad } from '../../../src/compartido/infraestructura/base-datos/ejecutor-identidad';
 import type { Transaccion } from '../../../src/compartido/infraestructura/base-datos/transaccion';
 import { ConteoPasosPg } from '../../../src/modulos/conversion/infraestructura/conteo-pasos-pg';
 
