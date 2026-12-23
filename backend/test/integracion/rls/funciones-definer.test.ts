@@ -32,6 +32,8 @@ const DEFINER_PERMITIDAS = [
   'plataforma.contar_intento_desafio:gesthor_identidad',
   'plataforma.contar_intento_pin:gesthor_identidad',
   'plataforma.contar_intento_reinscripcion:gesthor_identidad',
+  // Hasta dónde llega quien arma su plan (#83, ADR-0022): suma uno, sin saber quién es.
+  'plataforma.contar_paso:gesthor_conversion',
   'plataforma.contar_reautenticacion:gesthor_identidad',
   'plataforma.crear_cuenta:gesthor_identidad',
   'plataforma.crear_desafio:gesthor_identidad',
@@ -51,6 +53,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.guardar_oferta:gesthor_oferta',
   'plataforma.iniciar_cambio_celular:gesthor_identidad',
   'plataforma.inscribir_dispositivo:gesthor_identidad',
+  'plataforma.leer_conversion:gesthor_conversion',
   'plataforma.leer_credencial:gesthor_identidad',
   'plataforma.mi_cuenta:gesthor_identidad',
   'plataforma.mi_pin:gesthor_identidad',
@@ -83,7 +86,13 @@ const DEFINER_PERMITIDAS = [
   'plataforma.ver_invitacion:gesthor_identidad',
 ];
 
-const DUENOS = ['gesthor_identidad', 'gesthor_auditoria', 'gesthor_oferta', 'gesthor_cobros'];
+const DUENOS = [
+  'gesthor_identidad',
+  'gesthor_auditoria',
+  'gesthor_oferta',
+  'gesthor_cobros',
+  'gesthor_conversion',
+];
 
 describe('funciones SECURITY DEFINER y gesthor_identidad', () => {
   it('son exactamente las de la lista, con su dueño y search_path fijo', async () => {

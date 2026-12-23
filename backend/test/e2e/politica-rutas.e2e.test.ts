@@ -103,6 +103,7 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
     ).toEqual([
       'consola#consultar',
       'consola#otorgar',
+      'consola/conversion#ver',
       'consola/oferta#guardar',
       'consola/oferta#publicar',
       'consola/oferta#ver',
@@ -130,6 +131,8 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
         .map(([r]) => r)
         .sort(),
     ).toEqual([
+      // Suma uno a un paso del armador (#83), sin saber de quién.
+      'conversion/pasos#recibir',
       'empresas#registro',
       'invitaciones#aceptar',
       'invitaciones#consultar',

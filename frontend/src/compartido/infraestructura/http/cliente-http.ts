@@ -27,6 +27,7 @@ interface OpcionesRuta {
   readonly consulta?: Readonly<Record<string, string | number | boolean | undefined>>;
   readonly conCookie?: boolean;
   readonly publica?: boolean;
+  readonly alSalir?: boolean;
 }
 
 /**
@@ -41,8 +42,7 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
     metodo: Metodo,
     ruta: string,
     cuerpo?: unknown,
-    conCookie = false,
-    publica = false,
+    { conCookie = false, publica = false, alSalir = false }: OpcionesRuta = {},
   ): Promise<Resultado<unknown, ErrorHttp>> {
     const controlador = new AbortController();
     const temporizador = setTimeout(() => {
@@ -58,6 +58,7 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
         ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
         // Las cookies (sesión y dispositivo compartido) solo viajan a las rutas que las piden.
         credentials: conCookie ? 'include' : 'same-origin',
+        ...(alSalir ? { keepalive: true } : {}),
         signal: controlador.signal,
       });
       return await interpretar(respuesta);
@@ -72,14 +73,14 @@ export function crearClienteHttp(opciones: OpcionesClienteHttp): ClienteHttp {
 
   return {
     async obtener(ruta, esquema, ...resto) {
-      const { parametros, consulta, conCookie } = (resto[0] ?? {}) as OpcionesRuta;
-      const destino = construirRuta(ruta, parametros, consulta);
-      return validar(await pedirJson('GET', destino, undefined, conCookie), esquema);
+      const opciones = (resto[0] ?? {}) as OpcionesRuta;
+      const destino = construirRuta(ruta, opciones.parametros, opciones.consulta);
+      return validar(await pedirJson('GET', destino, undefined, opciones), esquema);
     },
     async enviar(ruta, cuerpo, esquema, ...resto) {
-      const { parametros, conCookie, publica } = (resto[0] ?? {}) as OpcionesRuta;
-      const destino = construirRuta(ruta, parametros);
-      return validar(await pedirJson('POST', destino, cuerpo, conCookie, publica), esquema);
+      const opciones = (resto[0] ?? {}) as OpcionesRuta;
+      const destino = construirRuta(ruta, opciones.parametros);
+      return validar(await pedirJson('POST', destino, cuerpo, opciones), esquema);
     },
     async reemplazar(ruta, cuerpo, esquema, ...resto) {
       const { parametros } = (resto[0] ?? {}) as OpcionesRuta;

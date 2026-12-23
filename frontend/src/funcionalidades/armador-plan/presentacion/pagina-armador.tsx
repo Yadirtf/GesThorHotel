@@ -1,5 +1,5 @@
 import type { PlanOferta } from '@gesthor/catalogo';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
@@ -25,6 +25,8 @@ import { type PlanEnDireccion, type PlanVivo, usePlan } from './use-plan';
 
 export interface PropiedadesPaginaArmador extends PlanEnDireccion {
   readonly alCambiar: (nuevo: PlanEnDireccion) => void;
+  /** Vio los precios, y luego el total de su hotel. Puede avisar más de una vez. */
+  readonly alVer: (que: 'precios' | 'total') => void;
   readonly enlaceVolver: ReactNode;
   readonly enlaceLoQueViene: ReactNode;
   readonly enlaceSedes: ReactNode;
@@ -107,6 +109,12 @@ function Armador({
 }: PropiedadesPaginaArmador & { readonly oferta: OfertaVigente; readonly elegido: PlanOferta }) {
   const { con } = propiedades;
   const vivo = usePlan(oferta, elegido, propiedades.plan, propiedades.sedes, propiedades.alCambiar);
+  const conTotal = vivo.cotizacion !== null;
+  const { alVer } = propiedades;
+  useEffect(() => {
+    alVer('precios');
+    if (conTotal) alVer('total');
+  }, [alVer, conTotal]);
   // Se mira una vez, al llegar: el enlace pudo guardarse hace meses.
   const [yaNoEsta] = useState(con !== undefined && con !== elegido.planId);
   return (

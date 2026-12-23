@@ -52,10 +52,10 @@ describe('derechos: la API no los enciende, apaga ni prorroga', () => {
   it('el contrato publicado no trae ninguna ruta de módulos, derechos o suscripción', () => {
     const contrato = JSON.parse(readFileSync('openapi.json', 'utf8')) as { paths: object };
     // Los planes de la noche (#79) no son los de GesThorHotel, que el dueño solo paga (#75) y mira (#82).
-    // La consola pone precios (#219) y da pruebas y regalos (#74): solo un operador, y el dueño solo ve los avisos.
+    // La consola pone precios (#219) y da pruebas y regalos (#74), y mira la conversión (#83): solo un operador, y el dueño solo ve los avisos.
     const rutas = Object.keys(contrato.paths).filter(
       (ruta) =>
-        !/^\/api\/v1\/(planes\b|consola\/(oferta(\/borrador|\/publicaciones)?|hoteles\/consultas|cortesias)$|ordenes-plan\b|mi-plan$|avisos-de-modulos$)/.test(
+        !/^\/api\/v1\/(planes\b|consola\/(oferta(\/borrador|\/publicaciones)?|hoteles\/consultas|cortesias|conversion)$|ordenes-plan\b|mi-plan$|avisos-de-modulos$)/.test(
           ruta,
         ),
     );

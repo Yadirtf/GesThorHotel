@@ -253,6 +253,13 @@
       "when": 1799110400000,
       "tag": "0035_vigencia_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1799110401000,
+      "tag": "0036_conversion",
+      "breakpoints": true
     }
   ]
 }

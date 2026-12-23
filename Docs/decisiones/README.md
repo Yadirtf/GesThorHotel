@@ -26,3 +26,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0019](0019-carga-de-habitaciones-desde-excel.md) | Carga de habitaciones desde Excel, leída en el dispositivo y creada en cola | Aceptada |
 | [0020](0020-planes-y-precios-desde-la-consola.md) | Planes y precios editables desde la consola, con borrador y versiones publicadas que no cambian | Aceptada |
 | [0021](0021-pago-del-plan-con-wompi.md) | Pago del plan en la página de Wompi: orden con precio del servidor y estado que solo dice la pasarela | Aceptada |
+| [0022](0022-conversion-del-armador.md) | Conversión del armador: conteos por día y por paso, sin nada que identifique a nadie | Aceptada |

@@ -64,6 +64,26 @@ describe('crearClienteHttp().enviar', () => {
     });
   });
 
+  it('al salir de la página el envío termina, sin llevar la sesión si la ruta es pública', async () => {
+    const fetchSimulado = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    const cliente = crearClienteHttp({
+      urlBase: URL_BASE,
+      fetch: fetchSimulado,
+      tokenAcceso: () => 'secreto',
+    });
+    await expect(
+      cliente.enviar('/api/v1/conversion/pasos', { paso: 'armador-cuenta' }, z.undefined(), {
+        publica: true,
+        alSalir: true,
+      }),
+    ).resolves.toEqual({ ok: true, valor: undefined });
+    const opciones = fetchSimulado.mock.calls[0]?.[1];
+    expect(opciones?.keepalive).toBe(true);
+    expect(opciones?.headers).not.toHaveProperty('Authorization');
+  });
+
   it('un GET no manda cuerpo ni Content-Type', async () => {
     const fetchSimulado = vi.fn<typeof fetch>().mockResolvedValue(respuestaJson({ estado: 'ok' }));
     const cliente = crearClienteHttp({ urlBase: URL_BASE, fetch: fetchSimulado });
