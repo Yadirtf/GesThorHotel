@@ -16,9 +16,8 @@ import type { Temporada } from '../dominio/tarifario';
 import type { RepositorioTarifas } from './puertos/tarifario';
 
 /**
- * Temporadas de la sede activa (#71): noches en las que algunos tipos valen distinto o hay
- * una estancia mínima (#79). Cada cambio deja un evento
- * con lo que había antes; repetir una creación con el mismo id no crea otra.
+ * Temporadas de la sede activa (#71): noches en las que algunos tipos valen distinto o hay una estancia
+ * mínima (#79). Cada cambio deja un evento con lo que había antes; repetir una creación con el mismo id no crea otra.
  */
 export class GestionarTemporadas {
   constructor(

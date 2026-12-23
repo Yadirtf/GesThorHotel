@@ -47,6 +47,8 @@ export function validarBorrador(
   contexto: {
     readonly hoy: Fecha;
     readonly elegido: TipoOfrecible | null;
+    /** Qué hacer si no hay habitación elegida: depende de si hay de dónde elegir. */
+    readonly faltaTipo: string;
     /** Está llenando la ficha de un huésped nuevo. */
     readonly registrando: boolean;
   },
@@ -55,7 +57,7 @@ export function validarBorrador(
   const conHuesped = borrador.huesped !== null || borrador.sinDatos;
   return {
     ...fechas,
-    ...(contexto.elegido || Object.keys(fechas).length > 0 ? {} : { tipo: 'Elige la habitación.' }),
+    ...(contexto.elegido || Object.keys(fechas).length > 0 ? {} : { tipo: contexto.faltaTipo }),
     ...(conHuesped
       ? {}
       : {

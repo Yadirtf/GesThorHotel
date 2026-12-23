@@ -31,7 +31,7 @@ export function CampoEstanciaMinima({
       ayudaViva
       ayuda={
         elegida
-          ? `Quien entre en estas noches reserva ${elegida} o más; cuentan también las de fuera de la temporada. No se exige si llega hoy.`
+          ? `Quien entre en estas noches debe reservar ${elegida} o más, aunque algunas queden fuera de la temporada. No aplica a quien llega hoy ni a lo ya reservado.`
           : 'Se puede reservar desde una noche.'
       }
       onChange={(e) => {

@@ -26,7 +26,9 @@ describe('Estancia mínima de una temporada (#79)', () => {
     expect(await minima()).toHaveValue('');
     expect(screen.getByText('Se puede reservar desde una noche.')).toBeInTheDocument();
     await userEvent.selectOptions(await minima(), '3 noches');
-    expect(screen.getByText(/^Quien entre en estas noches reserva 3 o más;/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Quien entre en estas noches debe reservar 3 o más,/),
+    ).toBeInTheDocument();
     await guardar();
     expect(await screen.findByText('Guardaste la temporada Fin de año')).toBeInTheDocument();
     expect(de(`PATCH ${TEMPORADA}`)[0]?.cuerpo).toEqual({ estanciaMinima: 3 });
@@ -56,7 +58,7 @@ describe('Estancia mínima de una temporada (#79)', () => {
     renderizarApp('/tarifas', conMinimo({ estanciaMinima: 4, precios: [] }));
     const lista = await screen.findByRole('list', { name: 'Temporadas' });
     expect(within(lista).getByText('Estancia mínima: 4 noches')).toBeInTheDocument();
-    expect(within(lista).getByText('Precio normal')).toBeInTheDocument();
+    expect(within(lista).getByText('Se cobra el precio normal')).toBeInTheDocument();
   });
 });
 
@@ -80,8 +82,8 @@ describe('Reservar menos noches que las mínimas (#79)', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Del / })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Crear reserva' }));
-    expect(screen.getByText('Cambia a 3 noches o elige otras fechas.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /^Cambiar a 3 noches: salida el/ }));
+    expect(screen.getAllByText('Reserva 3 noches o más, o elige otras fechas.')).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button', { name: /^Ver 3 noches: salida el/ }));
     expect(screen.getByRole('group', { name: 'Lo que hay libre' })).toHaveFocus();
     expect(await screen.findByRole('radio', { name: /Doble/ })).toBeChecked();
     expect(screen.getByLabelText('Entrada')).toHaveValue(HOY);
@@ -94,8 +96,10 @@ describe('Reservar menos noches que las mínimas (#79)', () => {
       [COTIZAR]: cotiza([tipoDe({ libres: 0 })], [], 3),
     });
     expect(await screen.findByText('No queda nada en esas fechas')).toBeInTheDocument();
-    expect(screen.getByText('Tampoco hay en los 15 días cercanos.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Cambiar a/ })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Para entrar ese día, el mínimo es de 3 noches\.$/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Ver 3/ })).not.toBeInTheDocument();
   });
 
   it('si el mínimo se puso mientras hablaban, dice por qué no quedó y deja retomarla', async () => {

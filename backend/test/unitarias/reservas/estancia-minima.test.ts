@@ -66,6 +66,27 @@ describe('estancia mínima', () => {
     expect((await cotizar(sede, '2027-01-12', '2027-01-15')).otrasFechas).toEqual([]);
   });
 
+  it('no ofrece otras fechas donde falta el precio', async () => {
+    const sede = conMinimo();
+    const [doble] = sede.tarifas.base;
+    sede.tarifas.temporadas[0] = { ...sede.tarifas.temporadas[0]!, precios: [doble!] };
+    sede.tarifas.base.length = 0;
+    expect(await cotizar(sede, '2027-01-12', '2027-01-14')).toMatchObject({
+      estanciaMinima: 3,
+      otrasFechas: [],
+    });
+  });
+
+  it('a quien llega hoy se le vende aunque sean menos noches', async () => {
+    const sede = conMinimo('2026-12-20', '2026-12-31');
+    const hoy = pedido('2026-12-22', '2026-12-23', '180000.00');
+    expect((await sede.crear.ejecutar(quien, hoy)).ok).toBe(true);
+    const manana = pedido('2026-12-23', '2026-12-24', '180000.00', 1001);
+    expect(await sede.crear.ejecutar(quien, manana)).toMatchObject({
+      error: { codigo: 'reserva.estancia_minima' },
+    });
+  });
+
   it('no vende menos noches, lo dice antes que el precio y no escribe nada', async () => {
     const sede = conMinimo();
     for (const total of ['360000.00', '1.00']) {

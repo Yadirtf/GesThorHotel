@@ -69,7 +69,7 @@ function vacioDe(
       titulo: 'No queda nada en esas fechas',
       descripcion: hayOtras
         ? 'Ofrécele otras con las mismas noches:'
-        : `Tampoco hay en los 15 días cercanos.${estanciaMinima === null ? ' Prueba con menos noches.' : ''}`,
+        : `Tampoco hay para esas mismas noches en los 15 días cercanos. Prueba con otras fechas o con otra cantidad de noches.${estanciaMinima === null ? '' : ` Para entrar ese día, el mínimo es de ${minima}.`}`,
     },
     'no-caben': {
       titulo: `Ninguna habitación libre recibe a ${textoPersonas(personas)}`,
@@ -144,7 +144,7 @@ function CompletarNoches({
           alCambiar({ entrada, salida });
         }}
       >
-        {`Cambiar a ${textoNoches(estanciaMinima)}: salida el ${textoDiaSemana(salida, hoy)}`}
+        {`Ver ${textoNoches(estanciaMinima)}: salida el ${textoDiaSemana(salida, hoy)}`}
       </Boton>
       {otrasFechas.length > 0 ? (
         <p className="text-texto-suave">O las mismas noches en otras fechas:</p>

@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { MAXIMO_PRECIOS, type PrecioTipo, type Temporada } from '../dominio/tarifario';
+import {
+  MAXIMO_PRECIOS,
+  MAYOR_ESTANCIA_MINIMA,
+  MENOR_ESTANCIA_MINIMA,
+  type PrecioTipo,
+  type Temporada,
+} from '../dominio/tarifario';
 
 const MONTO = { description: 'Pesos por noche, con impuestos, en texto', example: '120000.00' };
 const DIA = {
@@ -35,8 +41,8 @@ const porPersonas = z
 /** Solo documenta, como INCLUIDAS. */
 const MINIMA = {
   type: 'integer',
-  minimum: 2,
-  maximum: 30,
+  minimum: MENOR_ESTANCIA_MINIMA,
+  maximum: MAYOR_ESTANCIA_MINIMA,
   description: 'Noches que reserva, como poco, quien entra en la temporada; null, sin mínimo',
 } as const;
 const listaDe = <T extends z.ZodType>(monto: T) =>

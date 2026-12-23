@@ -33,7 +33,9 @@ function textoPrecios({ precios, estanciaMinima }: Temporada, tipos: readonly Ti
       : [];
   });
   if (textos.length === 0) {
-    return estanciaMinima === null ? 'Sin precios: se cobra el normal' : 'Precio normal';
+    return estanciaMinima === null
+      ? 'Sin precios: se cobra el normal'
+      : 'Se cobra el precio normal';
   }
   const demas = textos.length - PRECIOS_A_LA_VISTA;
   const vistos = textos.slice(0, PRECIOS_A_LA_VISTA).join(' · ');

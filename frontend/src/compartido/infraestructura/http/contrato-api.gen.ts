@@ -5355,7 +5355,7 @@ export interface operations {
                     "application/json": components["schemas"]["TarifasTemporada"];
                 };
             };
-            /** @description Nombre, fechas, precios o tipos inválidos */
+            /** @description Nombre, fechas, precios, tipos o estancia mínima inválidos */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -5556,7 +5556,7 @@ export interface operations {
                     "application/json": components["schemas"]["TarifasTemporada"];
                 };
             };
-            /** @description Nombre, fechas, precios o tipos inválidos */
+            /** @description Nombre, fechas, precios, tipos o estancia mínima inválidos */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -5855,7 +5855,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description No quedan, cambió el precio, falta uno, el huésped no autoriza sus datos o el id es de otra reserva */
+            /** @description No quedan, cambió el precio, falta uno, no cumple la estancia mínima, el huésped no autoriza sus datos o el id es de otra reserva */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -14,6 +14,7 @@ import {
 } from '../dominio/borrador';
 import { elegir, ofrecibles } from '../dominio/cotizacion';
 import { hoyEnElHotel, leerEstadia, validarFechas } from '../dominio/estadia';
+import { queFaltaDelTipo } from './textos-precio';
 import { useBandeja } from './use-bandeja';
 import { useEnMemoria } from './use-en-memoria';
 import { usePrecioDicho } from './use-precio-dicho';
@@ -48,7 +49,14 @@ function useCotizado(sedeId: string, borrador: Borrador) {
   const hoy: Fecha = respuesta?.ok ? respuesta.valor.hoy : hoyLocal;
   const elegido = respuesta?.ok ? elegir(ofrecibles(respuesta.valor), borrador.tipoId) : null;
   const { cambio: cambioPrecio, yaSeDijo } = usePrecioDicho(borrador, elegido);
-  return { hoy, elegido, cotizacion, cambioPrecio, yaSeDijo };
+  return {
+    hoy,
+    elegido,
+    faltaTipo: queFaltaDelTipo(respuesta),
+    cotizacion,
+    cambioPrecio,
+    yaSeDijo,
+  };
 }
 
 /** Lo que se llena para reservar. Cambiar de pantalla no lo borra; al crearla sigue en la bandeja. */
@@ -61,9 +69,10 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const [registrando, setRegistrando] = useState(false);
   const { agregar } = useBandeja(sedeId);
   const buscado = useNumeroBuscado();
-  const { hoy, elegido, cotizacion, cambioPrecio, yaSeDijo } = useCotizado(sedeId, borrador);
+  const cotizado = useCotizado(sedeId, borrador);
+  const { hoy, elegido, faltaTipo, cotizacion, cambioPrecio, yaSeDijo } = cotizado;
   const errores: ErroresBorrador = intentada
-    ? validarBorrador(borrador, { hoy, elegido, registrando })
+    ? validarBorrador(borrador, { hoy, elegido, faltaTipo, registrando })
     : fechasRevisadas
       ? validarFechas(borrador, hoy)
       : {};

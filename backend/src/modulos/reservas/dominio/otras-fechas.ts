@@ -10,6 +10,10 @@ const MAXIMO_NOCHES_CORRIDAS = 30;
 export interface Ocupacion extends Noches {
   readonly habitacionId: string;
 }
+/** Las habitaciones que se podrían ofrecer esas noches, estén libres o no. */
+export interface Candidata extends Noches {
+  readonly habitaciones: readonly string[];
+}
 
 /** Las noches donde puede caer una alternativa; null si la estadía es muy larga para correrla. */
 export function ventanaCercana({ entrada, salida }: Noches): Noches | null {
@@ -17,34 +21,40 @@ export function ventanaCercana({ entrada, salida }: Noches): Noches | null {
   return { entrada: sumarDias(entrada, -DIAS_CERCANOS), salida: sumarDias(salida, DIAS_CERCANOS) };
 }
 
-/**
- * Las mismas noches corridas a la fecha libre más cercana, una antes (nunca antes de hoy) y otra después. Sirve
- * cualquiera de `habitaciones`; `ocupaciones` son las de la ventana cercana. Se saltan las que no cumplen su mínimo.
- */
-export function otrasFechas(
-  pedidas: Noches,
+/** Las mismas noches corridas, de la más cercana a la más lejana: desde hoy y solo donde cumplen su mínimo. */
+export function fechasCercanas(
+  { entrada, salida }: Noches,
   hoy: Fecha,
-  habitaciones: readonly string[],
-  ocupaciones: readonly Ocupacion[],
   minimos: readonly NochesConMinimo[],
 ): readonly Noches[] {
-  const porHabitacion = new Map<string, Ocupacion[]>(habitaciones.map((id) => [id, []]));
-  for (const o of ocupaciones) porHabitacion.get(o.habitacionId)?.push(o);
-  const agendas = [...porHabitacion.values()];
-  const hayLibre = ({ entrada, salida }: Noches): boolean =>
-    agendas.some((agenda) => agenda.every((o) => o.salida <= entrada || o.entrada >= salida));
+  return Array.from({ length: DIAS_CERCANOS }, (_, i) => [-(i + 1), i + 1])
+    .flat()
+    .map((dias) => ({ entrada: sumarDias(entrada, dias), salida: sumarDias(salida, dias) }))
+    .filter(
+      (corridas) =>
+        corridas.entrada >= hoy &&
+        vendiblesDesde(corridas, hoy).ok &&
+        minimaIncumplida(corridas, hoy, minimos) === null,
+    );
+}
 
-  const primera = (sentido: 1 | -1): readonly Noches[] => {
-    for (let dias = 1; dias <= DIAS_CERCANOS; dias += 1) {
-      const corridas = {
-        entrada: sumarDias(pedidas.entrada, sentido * dias),
-        salida: sumarDias(pedidas.salida, sentido * dias),
-      };
-      if (corridas.entrada < hoy || !vendiblesDesde(corridas, hoy).ok) return [];
-      if (minimaIncumplida(corridas, hoy, minimos) === null && hayLibre(corridas))
-        return [corridas];
-    }
-    return [];
-  };
-  return [...primera(-1), ...primera(1)];
+/** De las candidatas, en orden de cercanía, la primera con algo libre antes de lo pedido y la primera después. */
+export function otrasFechas(
+  pedidas: Noches,
+  candidatas: readonly Candidata[],
+  ocupaciones: readonly Ocupacion[],
+): readonly Noches[] {
+  const porHabitacion = new Map<string, Ocupacion[]>();
+  for (const o of ocupaciones) {
+    const suyas = porHabitacion.get(o.habitacionId);
+    if (suyas) suyas.push(o);
+    else porHabitacion.set(o.habitacionId, [o]);
+  }
+  const hayLibre = ({ entrada, salida, habitaciones }: Candidata): boolean =>
+    habitaciones.some((id) =>
+      (porHabitacion.get(id) ?? []).every((o) => o.salida <= entrada || o.entrada >= salida),
+    );
+  const antes = candidatas.find((c) => c.entrada < pedidas.entrada && hayLibre(c));
+  const despues = candidatas.find((c) => c.entrada > pedidas.entrada && hayLibre(c));
+  return [antes, despues].flatMap((c) => (c ? [{ entrada: c.entrada, salida: c.salida }] : []));
 }

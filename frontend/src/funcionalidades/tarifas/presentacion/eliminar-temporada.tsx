@@ -35,7 +35,7 @@ export function EliminarTemporada({
       </p>
       <Boton
         variante="secundario"
-        className="text-peligro-texto"
+        className="h-auto max-w-full py-2 whitespace-normal text-peligro-texto"
         onClick={() => {
           setAbierta({
             titulo: `¿Eliminar la temporada ${nombre}?`,

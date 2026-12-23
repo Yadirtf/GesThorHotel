@@ -5453,7 +5453,7 @@
             }
           },
           "400": {
-            "description": "Nombre, fechas, precios o tipos inválidos",
+            "description": "Nombre, fechas, precios, tipos o estancia mínima inválidos",
             "content": {
               "application/json": {
                 "schema": {
@@ -5662,7 +5662,7 @@
             }
           },
           "400": {
-            "description": "Nombre, fechas, precios o tipos inválidos",
+            "description": "Nombre, fechas, precios, tipos o estancia mínima inválidos",
             "content": {
               "application/json": {
                 "schema": {
@@ -6074,7 +6074,7 @@
             }
           },
           "409": {
-            "description": "No quedan, cambió el precio, falta uno, el huésped no autoriza sus datos o el id es de otra reserva",
+            "description": "No quedan, cambió el precio, falta uno, no cumple la estancia mínima, el huésped no autoriza sus datos o el id es de otra reserva",
             "content": {
               "application/json": {
                 "schema": {
@@ -9396,7 +9396,7 @@
             "description": "Las noches que hay que reservar para entrar ese día, solo si se pidieron menos",
             "type": "integer",
             "minimum": 2,
-            "maximum": 9007199254740991
+            "maximum": 30
           },
           "tipos": {
             "type": "array",

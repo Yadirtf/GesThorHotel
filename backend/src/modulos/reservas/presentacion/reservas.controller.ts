@@ -75,7 +75,7 @@ export class ReservasController {
   @ApiBadRequestResponse({ description: 'Datos inválidos', standardSchema: esquemaErrorApi })
   @ApiConflictResponse({
     description:
-      'No quedan, cambió el precio, falta uno, el huésped no autoriza sus datos o el id es de otra reserva',
+      'No quedan, cambió el precio, falta uno, no cumple la estancia mínima, el huésped no autoriza sus datos o el id es de otra reserva',
     standardSchema: esquemaErrorApi,
   })
   async crear(

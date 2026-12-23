@@ -61,7 +61,9 @@ export class TemporadasController {
     description: 'Temporada creada (o la misma, si se repite)',
     standardSchema: esquemaTemporada,
   })
-  @ApiBadRequestResponse(respuestaError('Nombre, fechas, precios o tipos inválidos'))
+  @ApiBadRequestResponse(
+    respuestaError('Nombre, fechas, precios, tipos o estancia mínima inválidos'),
+  )
   @ApiConflictResponse(
     respuestaError(
       'Se cruza con otra, tope alcanzado, id con otros datos o falta decir el precio por personas',
@@ -78,7 +80,9 @@ export class TemporadasController {
   @Patch(':temporadaId')
   @ApiBody({ schema: cuerpoOpenApi(esquemaEditarTemporada) })
   @ApiOkResponse({ description: 'La temporada como quedó', standardSchema: esquemaTemporada })
-  @ApiBadRequestResponse(respuestaError('Nombre, fechas, precios o tipos inválidos'))
+  @ApiBadRequestResponse(
+    respuestaError('Nombre, fechas, precios, tipos o estancia mínima inválidos'),
+  )
   @ApiNotFoundResponse(respuestaError('No es una temporada de la sede'))
   @ApiConflictResponse(respuestaError('Se cruza con otra o falta decir el precio por personas'))
   async editar(

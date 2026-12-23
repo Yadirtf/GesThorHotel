@@ -57,7 +57,8 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
 16. **No se le exige a quien llega hoy** o pasada la medianoche: una habitación vacía esta noche ya no se vende. A los
     demás, nadie se la puede saltar desde la app: para una excepción se cambia la temporada, y queda en la actividad.
 17. **Se comprueba al vender**, con las tarifas leídas antes de tomar el turno, como el precio. Lo ya reservado no cambia y
-    un reintento recibe su reserva aunque entretanto se haya puesto un mínimo.
+    un reintento recibe su reserva aunque entretanto se haya puesto un mínimo. Volver a una versión anterior de la API deja
+   de exigirlo, sin borrarlo.
 
 ## Consecuencias
 

@@ -36,6 +36,7 @@ export const esquemaDisponibilidad = z
     estanciaMinima: z
       .int()
       .min(2)
+      .max(30)
       .nullable()
       .describe('Las noches que hay que reservar para entrar ese día, solo si se pidieron menos'),
     tipos: z.array(

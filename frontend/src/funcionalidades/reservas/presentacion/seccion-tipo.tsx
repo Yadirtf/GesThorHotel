@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from 'react';
 
-import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
@@ -10,7 +10,7 @@ import { OpcionesDetalladas } from '@/compartido/ui/opciones-detalladas';
 import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
 import type { Borrador } from '../dominio/borrador';
-import { noOfrecibles, ofrecibles, porQueNoHay, type TipoOfrecible } from '../dominio/cotizacion';
+import { noOfrecibles, ofrecibles, type TipoOfrecible } from '../dominio/cotizacion';
 import type { Cotizacion } from '../dominio/reserva';
 import { NoDisponibles, NoHay } from './no-hay-habitacion';
 import { detalleFallo, porQueNoSeOfrece, textoLibres, textoPorNoche } from './textos-precio';
@@ -60,7 +60,7 @@ function Contenido({ cotizacion, conFechas, ...datos }: PropiedadesSeccionTipo) 
   if (!respuesta) return <CargandoFichas etiqueta="Buscando qué hay libre" cantidad={2} />;
   if (!respuesta.ok) {
     return (
-      <SinOpciones error={datos.error && 'Reintenta la consulta para elegir la habitación.'}>
+      <SinOpciones error={datos.error}>
         <Aviso tono="peligro" titulo="No pudimos consultar los precios">
           <p>{detalleFallo(respuesta.error)} Lo que elegiste sigue aquí.</p>
           <Boton variante="secundario" className="mt-3" cargando={cargando} onClick={reintentar}>
@@ -72,13 +72,8 @@ function Contenido({ cotizacion, conFechas, ...datos }: PropiedadesSeccionTipo) 
   }
   const disponibles = ofrecibles(respuesta.valor);
   if (disponibles.length === 0) {
-    const { estanciaMinima } = respuesta.valor;
-    const queFalta =
-      porQueNoHay(respuesta.valor) === 'estancia-minima' && estanciaMinima !== null
-        ? `Cambia a ${textoNoches(estanciaMinima)} o elige otras fechas.`
-        : 'No hay ninguna habitación que reservar.';
     return (
-      <SinOpciones error={datos.error && queFalta}>
+      <SinOpciones error={datos.error}>
         <NoHay {...datos} cotizacion={respuesta.valor} personas={datos.borrador.personas} />
       </SinOpciones>
     );
