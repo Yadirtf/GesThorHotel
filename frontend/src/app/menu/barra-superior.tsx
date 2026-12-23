@@ -39,17 +39,29 @@ function Cuenta({
         )
       }
       enlaceCuenta={(perfil) => (
-        <Link
-          to="/cuenta"
-          onClick={alNavegar}
-          aria-label={`Tu cuenta: ${perfil.nombre}`}
-          className={cn(clasesEnlaceTexto, 'min-w-11 justify-center gap-2 text-texto-suave')}
-        >
-          <Icono nombre="usuario" className="shrink-0" />
-          <span className={cn('max-w-48 truncate', !enHoja && 'max-sm:sr-only')}>
-            {perfil.nombre}
-          </span>
-        </Link>
+        <>
+          {perfil.operador ? (
+            <Link
+              to="/consola/planes"
+              onClick={alNavegar}
+              // Sin menú no cabe en el celular; con menú va en la hoja.
+              className={cn(clasesEnlaceTexto, 'text-texto-suave', !enHoja && 'max-sm:hidden')}
+            >
+              Consola
+            </Link>
+          ) : null}
+          <Link
+            to="/cuenta"
+            onClick={alNavegar}
+            aria-label={`Tu cuenta: ${perfil.nombre}`}
+            className={cn(clasesEnlaceTexto, 'min-w-11 justify-center gap-2 text-texto-suave')}
+          >
+            <Icono nombre="usuario" className="shrink-0" />
+            <span className={cn('max-w-48 truncate', !enHoja && 'max-sm:sr-only')}>
+              {perfil.nombre}
+            </span>
+          </Link>
+        </>
       )}
     />
   );

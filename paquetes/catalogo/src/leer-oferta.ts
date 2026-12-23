@@ -12,7 +12,8 @@ export interface ProblemaOferta {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const enPesos = (pesos: bigint): string => `$ ${pesos.toString().replace(/\B(?=(\d{3})+$)/g, '.')}`;
+const enPesos = (pesos: bigint): string =>
+  `$\u00a0${pesos.toString().replace(/\B(?=(\d{3})+$)/g, '.')}`;
 /** «Básico» y «basico» son el mismo nombre para quien compara. */
 const paraComparar = (nombre: string): string =>
   nombre.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();

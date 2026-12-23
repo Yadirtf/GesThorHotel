@@ -9,6 +9,7 @@ import {
   clasesEnlaceTexto,
 } from '../componentes/enlace-boton';
 import { ENLACE_WHATSAPP, enlaceWhatsappCon } from '../hoteles/contacto';
+import { EnlacePlanes } from '../navegacion/pantalla-consola';
 
 interface Busqueda {
   /** El plan elegido. */
@@ -31,12 +32,7 @@ function RutaArmador() {
           resetScroll: false,
         })
       }
-      // La página de presentación es otro documento, sin la app: se llega con un enlace normal.
-      enlaceVolver={
-        <a href="/hoteles" className={clasesEnlaceTexto}>
-          Volver a GesThorHotel
-        </a>
-      }
+      enlaceVolver={<Volver />}
       enlaceLoQueViene={
         <a href="/hoteles#plan" className="font-semibold text-primario underline">
           Ver lo que viene
@@ -53,6 +49,18 @@ function RutaArmador() {
         </a>
       )}
     />
+  );
+}
+
+function Volver() {
+  const { sesion } = useSesion();
+  // Quien administra los planes llega desde la consola, a ver cómo quedaron.
+  if (sesion.estado === 'activa' && sesion.perfil.operador) return <EnlacePlanes />;
+  // La página de presentación es otro documento, sin la app: se llega con un enlace normal.
+  return (
+    <a href="/hoteles" className={clasesEnlaceTexto}>
+      Volver a GesThorHotel
+    </a>
   );
 }
 

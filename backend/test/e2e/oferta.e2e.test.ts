@@ -80,7 +80,8 @@ describe('la oferta de planes por HTTP', () => {
       codigo: 'oferta.invalida',
       campos: {
         'planes.1.nombre': 'Ya hay un plan con ese nombre',
-        'planes.1.precioHabitacion': 'Escribe un valor entre $ 1.000 y $ 100.000, sin centavos',
+        'planes.1.precioHabitacion':
+          'Escribe un valor entre $\u00a01.000 y $\u00a0100.000, sin centavos',
       },
     });
     await guardar({ revision: 2, planes, sueltos: [], publicar: true }).expect(400);
