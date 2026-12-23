@@ -102,7 +102,7 @@ export function validarPermiso(
 export const esBuscable = (texto: string): boolean =>
   leerTelefono(texto) !== null || documentosPosibles(texto).length > 0;
 
-/** Lo que se buscó y no estaba ya queda escrito al registrar: en el celular si lo parece, si no en el documento. */
+/** Lo que se buscó y no estaba ya queda escrito al registrar: un nombre en su campo; un número, en el celular o en el documento. */
 export function empezarCon(buscado: string): HuespedEscrito {
   const vacio = {
     nombres: '',
@@ -112,6 +112,7 @@ export function empezarCon(buscado: string): HuespedEscrito {
     telefono: '',
   } as const;
   if (buscado === '') return vacio;
+  if (!/\p{N}/u.test(buscado)) return { ...vacio, nombres: buscado };
   if (leerTelefono(buscado)) return { ...vacio, telefono: buscado };
   const [unico, otro] = documentosPosibles(buscado);
   return { ...vacio, numero: buscado, tipoDocumento: unico && !otro ? unico.tipo : '' };

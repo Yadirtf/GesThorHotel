@@ -14,6 +14,12 @@ export interface ReservaNueva extends DatosReserva {
   readonly noReembolsableDesde: Fecha | null;
 }
 
+/** Lo que se muestra de una reserva en el historial de un huésped (#84). */
+export type ReservaPasada = Pick<
+  Reserva,
+  'reservaId' | 'numero' | 'entrada' | 'salida' | 'tipoId' | 'total' | 'cancelacion'
+> & { readonly sedeId: string };
+
 /** La reserva y las condiciones con que se vendió. */
 export interface ReservaConCondiciones {
   readonly reserva: Reserva;
@@ -50,6 +56,12 @@ export interface RepositorioReservas {
   ): Promise<readonly Reserva[]>;
   /** La de ese número en la sede activa. */
   porNumero(contexto: ContextoEmpresa, numero: number): Promise<Reserva | null>;
+  /** Las de ese huésped en las sedes permitidas del contexto, de la entrada más reciente a la más antigua. */
+  deHuesped(
+    contexto: ContextoEmpresa,
+    huespedId: string,
+    maximo: number,
+  ): Promise<readonly ReservaPasada[]>;
   paraCancelar(contexto: ContextoEmpresa, reservaId: string): Promise<ReservaConCondiciones | null>;
   /** Las ventas de una sede van de una en una; si `trabajo` falla, no queda nada escrito. */
   cambiar<T>(

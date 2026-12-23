@@ -56,6 +56,19 @@ export interface Reserva extends Estadia {
   readonly cancelable: readonly Motivo[];
 }
 
+/** Una reserva en el historial de un huésped (#84), en cualquiera de las sedes que lleva quien mira. */
+export interface ReservaDeHuesped extends Pick<
+  Reserva,
+  'reservaId' | 'numero' | 'entrada' | 'salida' | 'tipo' | 'total' | 'cancelacion'
+> {
+  readonly sedeId: string;
+  readonly sede: string;
+}
+export interface HistorialDeHuesped {
+  readonly reservas: readonly ReservaDeHuesped[];
+  readonly hayMas: boolean;
+}
+
 export interface PaginaReservas {
   readonly reservas: readonly Reserva[];
   readonly siguiente: string | null;

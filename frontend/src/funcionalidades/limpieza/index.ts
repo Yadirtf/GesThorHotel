@@ -2,3 +2,5 @@
 // La infraestructura se expone solo en composicion.ts, para app/.
 export { type Filtros, leerFiltros } from './dominio/tablero';
 export { PaginaLimpieza } from './presentacion/pagina-limpieza';
+export type { Buscada } from './presentacion/use-ir-a-la-buscada';
+export { useBuscarHabitaciones } from './presentacion/use-buscar-habitaciones';

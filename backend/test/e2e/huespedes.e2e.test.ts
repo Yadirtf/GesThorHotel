@@ -86,6 +86,11 @@ describe('huéspedes por HTTP', () => {
         },
       ],
     });
+    const porNombre = await enviar(`${RUTA}/busquedas-por-nombre`, { nombre: 'pér' }).expect(200);
+    expect(porNombre.body).toEqual(hallado.body);
+    expect(porNombre.headers['cache-control']).toContain('no-store');
+    const corto = await enviar(`${RUTA}/busquedas-por-nombre`, { nombre: 'pé' }).expect(400);
+    expect(corto.body).toMatchObject({ codigo: 'huesped.nombre_invalido' });
     const corregida = await a
       .con(a.api.patch(`${RUTA}/${h.huespedId}`), SEDE_1)
       .send({ version: 1, apellidos: null })
@@ -111,6 +116,7 @@ describe('huéspedes por HTTP', () => {
     const rutas = [
       () => a.api.post(RUTA),
       () => a.api.post(`${RUTA}/busquedas`),
+      () => a.api.post(`${RUTA}/busquedas-por-nombre`),
       () => a.api.get(`${RUTA}/${id}`),
       () => a.api.patch(`${RUTA}/${id}`),
       () => a.api.post(`${RUTA}/${id}/autorizaciones`),

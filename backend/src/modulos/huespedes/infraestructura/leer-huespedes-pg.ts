@@ -59,6 +59,33 @@ export async function buscarHuespedes(
   return rows.map(aHuesped);
 }
 
+/**
+ * Primero se eligen, leyendo solo el índice, y después se trae la ficha de esos pocos: con 10.000 huéspedes son
+ * milisegundos. Quien retiró su autorización se descarta antes de contar, o `maximo` no diría si hay más.
+ */
+export async function buscarPorNombre(
+  tx: Transaccion,
+  palabras: readonly string[],
+  maximo: number,
+): Promise<readonly Huesped[]> {
+  const coincide = palabras.map((palabra) => {
+    const buscada = sql`public.nombre_para_buscar(${palabra}::text)`;
+    // Una palabra que se queda sin letras coincidiría con todos.
+    return sql`${buscada} <> ' ' AND strpos(b.nombre_busqueda, ${buscada}) > 0`;
+  });
+  const { rows } = await tx.execute<FilaHuesped>(sql`
+    WITH elegidos AS MATERIALIZED (
+      SELECT b.id, b.nombre_busqueda FROM huespedes b
+       WHERE b.empresa_id = public.app_empresa_id() AND ${sql.join(coincide, sql` AND `)}
+         AND (SELECT u.decision FROM autorizaciones_huesped u
+               WHERE u.empresa_id = b.empresa_id AND u.huesped_id = b.id
+               ORDER BY u.numero DESC LIMIT 1) = 'otorgada'
+       ORDER BY b.nombre_busqueda, b.id LIMIT ${maximo})
+    ${huespedes(sql`h.id IN (SELECT id FROM elegidos)`)}
+    ORDER BY h.nombre_busqueda, h.id`);
+  return rows.map(aHuesped);
+}
+
 export async function leerResponsable(tx: Transaccion): Promise<Responsable | null> {
   const { rows } = await tx.execute<Responsable & Record<string, unknown>>(sql`
     SELECT numero, razon_social AS "razonSocial", nit, correo, telefono

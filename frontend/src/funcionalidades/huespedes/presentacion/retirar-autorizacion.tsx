@@ -65,7 +65,7 @@ export function RetirarAutorizacion(propiedades: Parameters<typeof useRetiro>[0]
     useRetiro(propiedades);
   return (
     <>
-      <Boton variante="secundario" onClick={abrir}>
+      <Boton variante="secundario" className="max-w-full py-2 whitespace-normal" onClick={abrir}>
         Registrar que la retira
       </Boton>
       <Dialogo

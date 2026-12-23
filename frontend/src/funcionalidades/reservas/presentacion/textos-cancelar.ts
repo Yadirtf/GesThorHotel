@@ -117,5 +117,8 @@ export function textoFalloCancelar(error: ErrorCancelar, numero: number): TextoA
   return TEXTOS[error];
 }
 
+export const textoCancelada = ({ motivo }: Cancelacion): string =>
+  motivo === 'no-show' ? 'No llegó' : 'Cancelada';
+
 export const textoPorCobrar = ({ penalidad }: Cancelacion): string =>
   penalidad.esCero() ? 'Sin cobro' : `Por cobrar: ${textoDinero(penalidad)}`;

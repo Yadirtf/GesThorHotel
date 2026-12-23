@@ -40,10 +40,18 @@ una copia de la base no debe entregar los documentos.
 7. **Los textos viven en el código, por fecha.** Uno publicado no se edita; una prueba guarda su huella. El contacto del
    hotel está en `responsables_datos`, también sin edición: cada autorización cita el que se leyó.
 
+8. **Por nombre se busca con la contraseña** (#84). Con PIN, solo por el número completo: quien toma el equipo de recepción
+   no puede recorrer la lista de huéspedes. Vale el comienzo de cada palabra, sin tildes ni mayúsculas, con una de tres
+   letras o más, hasta 10 resultados y con su propio tope por cuenta, también por día: nadie copia la lista del hotel. Quien retiró su autorización no aparece.
+9. **El buscador vive en la app, no en la API.** Cada módulo busca lo suyo con sus permisos y sus topes; la barra junta
+   lo que responden. Una ruta única tendría que conocer las reglas de todos.
+
 ## Consecuencias
 
 - Si se pierde la llave, los documentos guardados quedan ilegibles. Hay que guardar una copia fuera de Render.
-- No hay búsqueda por parte del número. Por nombre llega con #84.
+- No hay búsqueda por parte del número: está cifrado.
+- `huespedes.nombre_busqueda` repite el nombre sin tildes para poder buscarlo rápido. Lo calcula la base: no se
+  desactualiza y se borra con la ficha.
 - El celular va sin cifrar: se usa para contactar y hay que listarlo. Lo protegen RLS y los permisos.
 - Registrar huéspedes está cerrado en producción (`HUESPEDES_ABIERTO`) hasta aprobar el texto.
 - `huespedes.documento-revelado` es la constancia de quién vio un número. La retención de la outbox (#190) no puede

@@ -10,6 +10,7 @@ import {
 } from '../../compartido/infraestructura/configuracion/configuracion';
 import { DATOS_LEGALES_EMPRESA, type DatosLegalesEmpresa, EmpresasModule } from '../empresas';
 import { BuscarHuespedes } from './aplicacion/buscar-huespedes';
+import { BuscarPorNombre } from './aplicacion/buscar-por-nombre';
 import { CambiarAutorizacion } from './aplicacion/cambiar-autorizacion';
 import { EditarHuesped } from './aplicacion/editar-huesped';
 import { GestionarContacto } from './aplicacion/gestionar-contacto';
@@ -24,6 +25,7 @@ import { PROVEEDOR_NOMBRES } from './infraestructura/nombres-huespedes-pg';
 import { NOMBRES_HUESPEDES } from './aplicacion/puertos/nombres-huespedes';
 import { ProtectorDocumentosNode } from './infraestructura/protector-documentos-node';
 import { RepositorioHuespedesPg } from './infraestructura/repositorio-huespedes-pg';
+import { BusquedasNombreController } from './presentacion/busquedas-nombre.controller';
 import { DatosPersonalesController } from './presentacion/datos-personales.controller';
 import { HuespedesController } from './presentacion/huespedes.controller';
 
@@ -32,7 +34,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
 /** Composición de los huéspedes de la empresa (#72, ADR-0015): perfil, documento cifrado y autorización de datos. */
 @Module({
   imports: [EmpresasModule],
-  controllers: [HuespedesController, DatosPersonalesController],
+  controllers: [HuespedesController, BusquedasNombreController, DatosPersonalesController],
   providers: [
     PROVEEDOR_NOMBRES,
     {
@@ -41,7 +43,13 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (ejecutor: EjecutorEmpresa | null): RepositorioHuespedes =>
         ejecutor
           ? new RepositorioHuespedesPg(ejecutor)
-          : { responsable: sinBase, leer: sinBase, buscar: sinBase, cambiar: sinBase },
+          : {
+              responsable: sinBase,
+              leer: sinBase,
+              buscar: sinBase,
+              buscarPorNombre: sinBase,
+              cambiar: sinBase,
+            },
     },
     {
       provide: PROTECTOR_DOCUMENTOS,
@@ -75,7 +83,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         { huespedesAbiertos }: Configuracion,
       ) => new Caso(huespedes, protector, reloj, huespedesAbiertos),
     })),
-    ...[BuscarHuespedes, EditarHuesped, RevelarDocumento].map((Caso) => ({
+    ...[BuscarHuespedes, BuscarPorNombre, EditarHuesped, RevelarDocumento].map((Caso) => ({
       provide: Caso,
       inject: [REPOSITORIO_HUESPEDES, PROTECTOR_DOCUMENTOS, RELOJ],
       useFactory: (

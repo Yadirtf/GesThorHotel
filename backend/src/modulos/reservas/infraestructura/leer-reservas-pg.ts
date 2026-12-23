@@ -94,7 +94,7 @@ function aReserva({ total, motivo, penalidad, ...fila }: FilaReserva): Reserva {
   };
 }
 
-function aDinero(texto: string): Dinero {
+export function aDinero(texto: string): Dinero {
   const leido = Dinero.deTexto(texto);
   if (!leido.ok) throw new Error('La base devolvió un monto ilegible');
   return leido.valor;

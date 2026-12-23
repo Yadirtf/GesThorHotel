@@ -7,6 +7,10 @@ import type { Reserva } from '../dominio/reserva';
 
 export const esquemaMotivo = z.enum(['huesped', 'hotel', 'no-show']);
 
+export const esquemaCancelacion = z
+  .object({ motivo: esquemaMotivo, penalidad: z.string() })
+  .nullable();
+
 /** Una reserva como la manda la API, en la lista y al crearla, buscarla o cancelarla. */
 export const esquemaReserva = z.object({
   reservaId: z.string(),
@@ -18,7 +22,7 @@ export const esquemaReserva = z.object({
   huesped: z.string().nullable(),
   plan: z.object({ nombre: z.string(), noReembolsable: z.boolean() }).nullable(),
   total: z.string(),
-  cancelacion: z.object({ motivo: esquemaMotivo, penalidad: z.string() }).nullable(),
+  cancelacion: esquemaCancelacion,
   cancelable: z.array(esquemaMotivo),
 });
 
@@ -40,8 +44,10 @@ export const estadia = (e: { entrada: string; salida: string }) => ({
   salida: fecha(e.salida),
 });
 
-export const aReserva = (r: z.infer<typeof esquemaReserva>): Reserva => ({
-  ...r,
+/** Las fechas y los montos, ya leídos. */
+export const conMontos = (
+  r: Pick<z.infer<typeof esquemaReserva>, 'entrada' | 'salida' | 'total' | 'cancelacion'>,
+): Pick<Reserva, 'entrada' | 'salida' | 'total' | 'cancelacion'> => ({
   ...estadia(r),
   total: dinero(r.total),
   cancelacion: r.cancelacion && {
@@ -49,6 +55,8 @@ export const aReserva = (r: z.infer<typeof esquemaReserva>): Reserva => ({
     penalidad: dinero(r.cancelacion.penalidad),
   },
 });
+
+export const aReserva = (r: z.infer<typeof esquemaReserva>): Reserva => ({ ...r, ...conMontos(r) });
 
 /** De la respuesta HTTP al dominio, con los errores en los términos de cada tarea. */
 export const convertirCon =

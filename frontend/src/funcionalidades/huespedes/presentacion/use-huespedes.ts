@@ -31,13 +31,16 @@ async function oLoAnterior<T>(
 }
 
 /**
- * El número que se buscó, para no volver a escribirlo al registrar ni al volver de una ficha. Vive en el caché de
+ * Lo que se buscó, para no volver a escribirlo al registrar ni al volver de una ficha. Vive en el caché de
  * consultas: se borra al cerrar sesión y a los minutos de no usarlo. Nunca va en la dirección ni en el historial.
  */
 export function useNumeroBuscado() {
   const consultas = useQueryClient();
+  const leer = () => consultas.getQueryData<string>(CLAVE_BUSCADO) ?? '';
   return {
-    leer: () => consultas.getQueryData<string>(CLAVE_BUSCADO) ?? '',
+    leer,
+    /** Solo si fue un número: por nombre se busca en la barra (#84). */
+    leerNumero: () => (/\p{N}/u.test(leer()) ? leer() : ''),
     poner: (numero: string) => {
       consultas.setQueryData(CLAVE_BUSCADO, numero);
     },

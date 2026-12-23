@@ -35,6 +35,10 @@ export function crearServicioHuespedesHttp(cliente: ClienteHttp): ServicioHuespe
       ),
     buscar: (texto) =>
       traducir(cliente.enviar('/api/v1/huespedes/busquedas', { texto }, esquemaEncontrados)),
+    buscarPorNombre: (nombre) =>
+      traducir(
+        cliente.enviar('/api/v1/huespedes/busquedas-por-nombre', { nombre }, esquemaEncontrados),
+      ),
     consultar: (id) => traducir(cliente.obtener(FICHA, esquemaHuesped, una(id))),
     registrar: (huespedId, datos, autorizacion) =>
       traducir(

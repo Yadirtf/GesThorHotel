@@ -6,13 +6,7 @@ import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import { type Encontrado, type Encontrados, nombreCompleto } from '../dominio/huespedes';
-import { textoDocumento } from './textos-huespedes';
-
-/** Lo justo para reconocer a la persona: el documento y el celular, solo el final. */
-const detallesDe = ({ documento, telefonoTerminaEn }: Encontrado): readonly string[] => [
-  documento ? textoDocumento(documento) : 'Sin documento',
-  ...(telefonoTerminaEn ? [`Celular terminado en ${telefonoTerminaEn}`] : []),
-];
+import { detallesDe } from './textos-huespedes';
 
 export function ResultadosBusqueda({
   encontrados: { huespedes, hayMas },

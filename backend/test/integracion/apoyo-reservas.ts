@@ -45,7 +45,8 @@ const nombrar = new NombrarReservas(
   new NombresPlanesPg(ejecutor),
   reloj,
 );
-const reservas = () => new RepositorioReservasPg(ejecutor, habitacionesVendiblesPg, sedeVendiblePg);
+export const reservas = () =>
+  new RepositorioReservasPg(ejecutor, habitacionesVendiblesPg, sedeVendiblePg);
 /** Cada una tiene sus propios turnos en memoria, como dos procesos de la API. */
 const instancia = () => new CrearReserva(reservas(), estadias, precios, huespedes, nombrar, reloj);
 export const crear = instancia();

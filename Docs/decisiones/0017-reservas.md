@@ -30,9 +30,10 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
    desde el día siguiente a la salida ya no se muestra. Si la retira en el mismo instante en que se vende, la venta puede
    quedar con su huésped: rige esta misma regla.
 7. **Lo vendido no se apaga.** Una sede con noches vendidas desde hoy no se desactiva y un tipo con reservas no se elimina.
-8. **Con PIN** se cotiza, se reserva y se ven las 20 últimas reservas, no las anteriores; también se busca a un huésped por su número exacto y se
-   registra uno nuevo. Es la tarea del turno, tiene tope por cuenta y queda a nombre de la persona. Abrir una ficha,
-   corregirla, revelar el documento o cambiar una autorización siguen pidiendo la contraseña.
+8. **Con PIN** se cotiza, se reserva y se ven las 20 últimas reservas, no las anteriores; también se busca a un huésped
+   por su número exacto y se registra uno nuevo. Es la tarea del turno, tiene tope por cuenta y queda a nombre de la
+   persona. Buscarlo por nombre, abrir su ficha, ver sus reservas (#84), corregirla, revelar el documento o cambiar una
+   autorización siguen pidiendo la contraseña.
 
 ### Cancelar y «No llegó» (#95)
 

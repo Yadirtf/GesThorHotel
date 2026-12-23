@@ -26,7 +26,7 @@ export function useBusqueda({
   const buscado = useNumeroBuscado();
   const refFormulario = useRef<HTMLFormElement>(null);
   // Al volver de una ficha que no era, el número sigue escrito.
-  const [texto, setTexto] = useState(buscado.leer);
+  const [texto, setTexto] = useState(buscado.leerNumero);
   const { data, mutate, reset, isPending, submittedAt } = useMutation({
     mutationFn: casos.buscar,
     gcTime: 0,

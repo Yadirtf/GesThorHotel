@@ -9,6 +9,7 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import type { Filtros } from '../dominio/tablero';
 import { EstadoTablero } from './estado-tablero';
+import type { Buscada } from './use-ir-a-la-buscada';
 import { TableroLimpieza } from './tablero-limpieza';
 import { useTablero } from './use-tablero';
 
@@ -17,6 +18,8 @@ export interface PropiedadesPaginaLimpieza {
   readonly filtros: Filtros;
   readonly alFiltrar: (filtros: Filtros) => void;
   readonly alPendiente: (pendiente: boolean) => void;
+  /** La que se eligió en el buscador; `vez` cambia aunque se elija la misma. */
+  readonly buscada: Buscada | null;
   readonly enlaceInicio: ReactNode;
   readonly enlaceAgregar: ReactNode;
 }

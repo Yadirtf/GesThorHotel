@@ -7,6 +7,7 @@ import type {
 } from '../../../src/modulos/huespedes/aplicacion/puertos/huespedes';
 import type { ProtectorDocumentos } from '../../../src/modulos/huespedes/aplicacion/puertos/protector-documentos';
 import { BuscarHuespedes } from '../../../src/modulos/huespedes/aplicacion/buscar-huespedes';
+import { BuscarPorNombre } from '../../../src/modulos/huespedes/aplicacion/buscar-por-nombre';
 import { CambiarAutorizacion } from '../../../src/modulos/huespedes/aplicacion/cambiar-autorizacion';
 import { EditarHuesped } from '../../../src/modulos/huespedes/aplicacion/editar-huesped';
 import { GestionarContacto } from '../../../src/modulos/huespedes/aplicacion/gestionar-contacto';
@@ -57,6 +58,20 @@ export function huespedesEnMemoria() {
           )
           .slice(0, maximo),
       ),
+    // Lo que hace la base con tildes se prueba en integración.
+    buscarPorNombre: (_, palabras, maximo) =>
+      Promise.resolve(
+        [...perfiles.keys()]
+          .flatMap((id) => leer(id) ?? [])
+          .filter((h) => {
+            const nombre = ` ${h.nombres} ${h.apellidos ?? ''}`.toLowerCase();
+            return (
+              h.autorizacion.decision === 'otorgada' &&
+              palabras.every((p) => nombre.includes(` ${p.toLowerCase()}`))
+            );
+          })
+          .slice(0, maximo),
+      ),
     cambiar: (_, trabajo) =>
       trabajo({
         responsable: () => Promise.resolve(responsables.at(-1) ?? null),
@@ -105,6 +120,7 @@ export function armar(
     registrar: new RegistrarHuesped(repositorio, protector, reloj, abierto),
     editar: new EditarHuesped(repositorio, protector, reloj),
     buscar: new BuscarHuespedes(repositorio, protector),
+    porNombre: new BuscarPorNombre(repositorio, protector),
     autorizacion: new CambiarAutorizacion(repositorio, protector, reloj, abierto),
     revelar: new RevelarDocumento(repositorio, protector, reloj),
   };

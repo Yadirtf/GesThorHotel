@@ -9,6 +9,7 @@ const MENSAJES = {
   'huesped.sin_identificar':
     'Escribe el documento o el celular: sin uno no se puede encontrar después',
   'huesped.busqueda_invalida': 'Escribe el número del documento o el celular completo',
+  'huesped.nombre_invalido': 'Escribe al menos 3 letras del nombre o del apellido, sin números',
   'huesped.no_encontrado': 'No encontramos esa ficha',
   'huesped.sin_documento': 'Esta ficha no tiene documento',
   'huesped.documento_en_uso': 'Ese documento ya está registrado',

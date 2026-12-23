@@ -17,6 +17,7 @@ import { CancelarReserva } from '../aplicacion/cancelar-reserva';
 import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../aplicacion/consultar-reservas';
 import { CrearReserva } from '../aplicacion/crear-reserva';
+import { HistorialDeHuesped } from '../aplicacion/historial-de-huesped';
 import { REPOSITORIO_ESTADIAS, type RepositorioEstadias } from '../aplicacion/puertos/estadias';
 import {
   PRECIOS_DE_ESTADIA,
@@ -52,7 +53,13 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
     ): RepositorioReservas =>
       ejecutor
         ? new RepositorioReservasPg(ejecutor, habitaciones, sede)
-        : { ultimas: sinBase, porNumero: sinBase, paraCancelar: sinBase, cambiar: sinBase },
+        : {
+            ultimas: sinBase,
+            porNumero: sinBase,
+            deHuesped: sinBase,
+            paraCancelar: sinBase,
+            cambiar: sinBase,
+          },
   },
   { provide: PRECIOS_DE_ESTADIA, useExisting: CotizarEstadias },
   {
@@ -76,6 +83,15 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
     inject: [REPOSITORIO_RESERVAS, NombrarReservas, RELOJ],
     useFactory: (reservas: RepositorioReservas, nombrar: NombrarReservas, reloj: Reloj) =>
       new ConsultarReservas(reservas, nombrar, reloj),
+  },
+  {
+    provide: HistorialDeHuesped,
+    inject: [REPOSITORIO_RESERVAS, NOMBRES_INVENTARIO, NOMBRES_HUESPEDES],
+    useFactory: (
+      reservas: RepositorioReservas,
+      inventario: NombresInventario,
+      huespedes: NombresHuespedes,
+    ) => new HistorialDeHuesped(reservas, inventario, huespedes),
   },
   {
     provide: CancelarReserva,

@@ -20,6 +20,8 @@ export interface PropiedadesPaginaHuesped {
   readonly enlaceCorregir: ReactNode;
   readonly enlaceContacto: ReactNode;
   readonly claseEnlace: string;
+  /** Sus estadías, si quien mira lleva reservas. */
+  readonly reservas: ReactNode;
 }
 
 export function PaginaHuesped({ huespedId, enlaceVolver, ...ficha }: PropiedadesPaginaHuesped) {
@@ -67,6 +69,7 @@ function FichaHuesped({
   enlaceCorregir,
   enlaceContacto,
   claseEnlace,
+  reservas,
 }: { readonly huesped: Huesped } & Omit<PropiedadesPaginaHuesped, 'huespedId' | 'enlaceVolver'>) {
   const [aviso, setAviso] = useState(hecho);
   const bloqueada = huesped.autorizacion.estado === 'revocada';
@@ -90,6 +93,7 @@ function FichaHuesped({
         </Aviso>
       ) : null}
       <DatosFicha huesped={huesped} bloqueada={bloqueada} />
+      {bloqueada ? null : reservas}
       <SeccionPermiso
         key={huesped.autorizacion.registradaEn}
         huesped={huesped}

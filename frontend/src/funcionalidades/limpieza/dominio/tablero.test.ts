@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { reducirCambios, SIN_CAMBIOS } from './avisos';
 import type { CambioEstado, HabitacionTablero } from './estado-limpieza';
-import { leerFiltros, porPiso } from './tablero';
+import { leerFiltros, porNumero, porPiso } from './tablero';
 
 const PISO = '10000000-0000-4000-8000-000000000001';
 const habitacion = (numero: string, pisoId: string | null): HabitacionTablero => ({
@@ -16,6 +16,15 @@ const cambio = (numero: string): CambioEstado => ({
   numero,
   antes: 'sucia',
   nuevo: 'limpia',
+});
+
+describe('habitaciones por número (#84)', () => {
+  const todas = ['1010', '101', 'Suite 1'].map((numero) => habitacion(numero, null));
+  it('las que empiezan así, y primero la que se llama justo así', () => {
+    expect(porNumero(todas, ' 101 ').map((h) => h.numero)).toEqual(['101', '1010']);
+    expect(porNumero(todas, 'suite  1')).toHaveLength(1);
+    expect(porNumero(todas, '  ')).toEqual([]);
+  });
 });
 
 describe('tablero por piso', () => {

@@ -19,11 +19,13 @@ import type {
   RepositorioReservas,
   ReservaConCondiciones,
   ReservaNueva,
+  ReservaPasada,
 } from '../aplicacion/puertos/reservas';
 import { errorDisponibilidad } from '../dominio/errores-disponibilidad';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { Reserva } from '../dominio/reserva';
 import { cancelar } from './cancelar-pg';
+import { leerDeHuesped } from './historial-huesped-pg';
 import { leerParaCancelar, leerPorNumero, leerReserva, leerUltimas } from './leer-reservas-pg';
 import { fijarPoliticaVigente } from './politicas-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
@@ -66,6 +68,16 @@ export class RepositorioReservasPg implements RepositorioReservas {
   porNumero(contexto: ContextoEmpresa, numero: number): Promise<Reserva | null> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
       leerPorNumero(tx, numero),
+    );
+  }
+
+  deHuesped(
+    contexto: ContextoEmpresa,
+    huespedId: string,
+    maximo: number,
+  ): Promise<readonly ReservaPasada[]> {
+    return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
+      leerDeHuesped(tx, huespedId, maximo),
     );
   }
 
