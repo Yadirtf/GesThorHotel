@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FilaEscrita } from '../../dominio/columnas';
 import type { ErrorLectura, FilaPorCrear } from '../../dominio/importacion';
 import type { Inventario } from '../../dominio/inventario';
-import { revisarFilas } from '../../dominio/revisar-filas';
+import { type Revision, revisarFilas } from '../../dominio/revisar-filas';
 import { useCasosInventario } from '../contexto-inventario';
 import { useRefrescarInventario } from '../use-inventario';
 
@@ -87,9 +87,10 @@ export type ImportarVivo = ReturnType<typeof useImportar>;
 
 /** Avisa a la página si salir perdería el archivo ya leído. */
 export function useAvisarPendiente(
-  pendiente: boolean,
+  revision: Revision | null,
   alPendiente: (pendiente: boolean) => void,
 ): void {
+  const pendiente = revision !== null && (revision.porCrear.length > 0 || revision.filasMalas > 0);
   useEffect(() => {
     alPendiente(pendiente);
   }, [pendiente, alPendiente]);

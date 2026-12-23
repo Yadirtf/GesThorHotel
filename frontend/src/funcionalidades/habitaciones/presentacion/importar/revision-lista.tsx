@@ -62,7 +62,7 @@ export function RevisionLista({
         />
         <BarraAcciones fija>
           <Boton
-            className="flex-1 sm:flex-none"
+            className="min-w-0 flex-1 py-2 whitespace-normal sm:flex-none"
             cargando={envio.isPending}
             onClick={() => {
               envio.mutate(porCrear);

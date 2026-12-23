@@ -37,37 +37,51 @@ export function PaginaImportar(propiedades: PropiedadesPaginaImportar) {
   );
 }
 
-function Pasos({
-  sede,
-  inventario,
-  importacionId,
-  alPendiente,
-  alSeguir,
-  enlaceVolver,
-  enlaceVer,
-}: PropiedadesPaginaImportar & { readonly inventario: Inventario }) {
+type PropiedadesPasos = PropiedadesPaginaImportar & { readonly inventario: Inventario };
+
+/** El archivo leído y si se está creando un tipo. Todo vive aquí: ir y volver de un paso no lo pierde. */
+function usePasos({ sede, inventario, importacionId, alPendiente, alSeguir }: PropiedadesPasos) {
   // Se decide al entrar: con el primer tipo creado se pasa al archivo, no antes.
   const [sinTipos] = useState(inventario.tipos.length === 0);
   const [creando, setCreando] = useState<string | null>(sinTipos && !importacionId ? '' : null);
   const [volvio, setVolvio] = useState(false);
   const importar = useImportar(sede.sedeId, inventario, alSeguir);
-  const { revision } = importar;
-  const porPerder = revision !== null && (revision.porCrear.length > 0 || revision.filasMalas > 0);
-  useAvisarPendiente(importacionId === undefined && porPerder, alPendiente);
+  useAvisarPendiente(importacionId === undefined ? importar.revision : null, alPendiente);
+  return {
+    importar,
+    creando,
+    setCreando,
+    volvio,
+    primero: sinTipos && !volvio,
+    volver: () => {
+      setCreando(null);
+      setVolvio(true);
+    },
+    reintentar: () => {
+      importar.renovar();
+      alSeguir(null);
+    },
+  };
+}
 
+function Pasos(propiedades: PropiedadesPasos) {
+  const { sede, inventario, importacionId, alSeguir, enlaceVolver, enlaceVer } = propiedades;
+  const { importar, creando, setCreando, volvio, primero, volver, reintentar } =
+    usePasos(propiedades);
+  const { revision } = importar;
   if (importacionId) {
     return (
-      <ImportacionEnCurso
-        key={importacionId}
-        sedeId={sede.sedeId}
-        importacionId={importacionId}
-        enlaceVer={enlaceVer}
-        conArchivo={revision !== null}
-        alReintentar={() => {
-          importar.renovar();
-          alSeguir(null);
-        }}
-      />
+      <>
+        {enlaceVolver}
+        <ImportacionEnCurso
+          key={importacionId}
+          sedeId={sede.sedeId}
+          importacionId={importacionId}
+          enlaceVer={enlaceVer}
+          conArchivo={revision !== null}
+          alReintentar={reintentar}
+        />
+      </>
     );
   }
   if (creando !== null) {
@@ -75,19 +89,16 @@ function Pasos({
       <CrearTipo
         sedeId={sede.sedeId}
         nombre={creando}
-        primero={sinTipos && !volvio}
+        primero={primero}
         enlaceVolver={enlaceVolver}
-        alVolver={() => {
-          setCreando(null);
-          setVolvio(true);
-        }}
+        alVolver={volver}
       />
     );
   }
   return (
     <>
       {enlaceVolver}
-      <Encabezado enfocado={volvio && !revision} sede={sede.nombre} />
+      <Encabezado enfocado={volvio} sede={sede.nombre} leido={revision !== null} />
       <Archivo
         inventario={inventario}
         importar={importar}
@@ -133,14 +144,26 @@ function Archivo({
 }
 
 /** Al volver de crear un tipo, el foco va al título y no se queda en el aire. */
-function Encabezado({ enfocado, sede }: { readonly enfocado: boolean; readonly sede: string }) {
-  const Zona = enfocado ? ZonaEnfocada : Fragment;
+function Encabezado({
+  enfocado,
+  sede,
+  leido,
+}: {
+  readonly enfocado: boolean;
+  readonly sede: string;
+  readonly leido: boolean;
+}) {
+  const Zona = enfocado && !leido ? ZonaEnfocada : Fragment;
   return (
     <Zona>
       <EncabezadoPagina
         antetitulo={sede}
         titulo="Subir desde Excel"
-        descripcion="Llena la plantilla con tus habitaciones y súbela. Antes de crearlas te mostramos cómo quedan."
+        descripcion={
+          leido
+            ? undefined
+            : 'Llena la plantilla con tus habitaciones y súbela. Antes de crearlas te mostramos cómo quedan.'
+        }
       />
     </Zona>
   );

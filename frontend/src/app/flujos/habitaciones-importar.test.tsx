@@ -74,7 +74,7 @@ describe('Subir habitaciones desde Excel (#78)', () => {
     );
     await subir(excel(['101', '', ''], ['301', '', 'Suite'], ['302', '', 'suite']));
     expect(await screen.findByText('Falta crear un tipo de habitación')).toBeInTheDocument();
-    expect(screen.getByText('Está en las filas 3 a 4.')).toBeInTheDocument();
+    expect(screen.getByText('Está en las filas 3 y 4.')).toBeInTheDocument();
     expect((await axe.run(document.body, SIN_CONTRASTE)).violations).toEqual([]);
     await userEvent.click(await boton('Crear el tipo Suite'));
     expect(await screen.findByRole('textbox', { name: /Nombre/ })).toHaveValue('Suite');

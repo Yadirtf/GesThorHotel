@@ -92,7 +92,7 @@ function Plantilla({
     <>
       <Boton
         variante="secundario"
-        className="w-full sm:w-auto"
+        className="w-full py-2 whitespace-normal sm:w-auto"
         cargando={descarga.isPending}
         onClick={() => {
           descarga.mutate();

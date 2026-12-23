@@ -67,7 +67,7 @@ export const ERROR_ENVIO: Readonly<Record<ErrorImportacion['tipo'], Texto>> = {
 export function textoFilas(filas: readonly number[]): string {
   if (filas.length === 1) return `fila ${String(filas[0])}`;
   const seguidas = filas.every((fila, i) => i === 0 || fila === (filas[i - 1] ?? 0) + 1);
-  if (seguidas) return `filas ${String(filas[0])} a ${String(filas.at(-1))}`;
+  if (seguidas && filas.length > 2) return `filas ${String(filas[0])} a ${String(filas.at(-1))}`;
   const [aLaVista, resto] = [filas.slice(0, 4), filas.length - 4];
   const cosas = resto > 0 ? [...aLaVista, `${resto} más`] : aLaVista;
   return `filas ${new Intl.ListFormat('es-CO').format(cosas.map(String))}`;
