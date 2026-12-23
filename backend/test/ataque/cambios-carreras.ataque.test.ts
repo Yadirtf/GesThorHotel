@@ -1,6 +1,7 @@
 import { setTimeout as esperar } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import {
+  atacadas,
   cancelar,
   correr,
   cuerpo,
@@ -167,8 +168,8 @@ describe('mover contra lo demás', () => {
       }
       const mal = await consultar(
         `SELECT 1 FROM habitaciones h JOIN estadias e ON e.habitacion_id = h.id
-          WHERE h.estado = 'inactiva' AND e.liberada_por IS NULL`,
-        [],
+          WHERE h.estado = 'inactiva' AND e.liberada_por IS NULL AND h.empresa_id = ANY($1)`,
+        [atacadas()],
       );
       expect(mal).toEqual([]);
     }

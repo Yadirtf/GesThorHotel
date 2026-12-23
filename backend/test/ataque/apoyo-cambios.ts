@@ -71,11 +71,10 @@ export async function guardada(reservaId: string): Promise<Guardada> {
 
 /** Todo lo vendido en los dos hoteles y los cambios anotados. */
 const foto = () => {
-  const { hotelA, hotelB } = inject('entorno');
   return consultar(
     `${['estadias', 'noches_reserva', 'cancelaciones', 'reservas'].map((t) => `SELECT to_jsonb(x)::text AS fila FROM ${t} x WHERE empresa_id = ANY($1)`).join(' UNION ALL ')}
      UNION ALL SELECT id::text FROM plataforma.outbox WHERE empresa_id = ANY($1) AND tipo LIKE 'reservas.%' ORDER BY 1`,
-    [[hotelA.empresaId, hotelB.empresaId]],
+    [atacadas()],
   );
 };
 export async function sinCambios(trabajo: () => Promise<void>): Promise<void> {
@@ -83,14 +82,21 @@ export async function sinCambios(trabajo: () => Promise<void>): Promise<void> {
   await trabajo();
   expect(await foto()).toEqual(antes);
 }
+/** Las empresas atacadas: la base del CI trae además lo que sembraron las pruebas de integración. */
+export const atacadas = () => [
+  inject('entorno').hotelA.empresaId,
+  inject('entorno').hotelB.empresaId,
+];
+
 /** Estadías cuyas noches con precio no son exactamente las que ocupan. Siempre 0. */
 export const descuadradas = async () =>
   (
     await consultar(
       `SELECT 1 FROM estadias e LEFT JOIN noches_reserva n USING (empresa_id, sede_id, reserva_id)
+        WHERE e.empresa_id = ANY($1)
         GROUP BY e.empresa_id, e.id, e.entrada, e.salida
        HAVING count(n.fecha) <> e.salida - e.entrada OR min(n.fecha) <> e.entrada OR max(n.fecha) <> e.salida - 1`,
-      [],
+      [atacadas()],
     )
   ).length;
 
@@ -107,8 +113,7 @@ export async function condiciones(dueno: Llamar, cambios: Record<string, unknown
 
 /** Lo cancelado apunta a su reserva y la estadía a lo cancelado: se van antes de restaurar los hoteles. */
 export async function limpiar(): Promise<void> {
-  const { hotelA, hotelB } = inject('entorno');
-  const empresas = [[hotelA.empresaId, hotelB.empresaId]];
+  const empresas = [atacadas()];
   await consultar('DELETE FROM estadias WHERE empresa_id = ANY($1)', empresas);
   await consultar('DELETE FROM cancelaciones WHERE empresa_id = ANY($1)', empresas);
   await restaurarHoteles();
