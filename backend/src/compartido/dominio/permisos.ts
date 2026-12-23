@@ -9,6 +9,7 @@ export const ROLES_SEDE = [
   'administrador',
   'recepcion',
   'ama-de-llaves',
+  'camarera',
   'mantenimiento',
   'contador',
 ] as const;
@@ -33,6 +34,8 @@ export const PERMISOS = [
   'estados.gestionar',
   'estados.limpiar',
   'estados.inspeccionar',
+  'limpieza.asignar',
+  'limpieza.propias',
   'tarifas.gestionar',
   'reservas.gestionar',
   'folios.gestionar',
@@ -61,6 +64,8 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'estados.gestionar': CODIGO_NUCLEO,
   'estados.limpiar': CODIGO_NUCLEO,
   'estados.inspeccionar': CODIGO_NUCLEO,
+  'limpieza.asignar': CODIGO_NUCLEO,
+  'limpieza.propias': CODIGO_NUCLEO,
   'tarifas.gestionar': CODIGO_NUCLEO,
   'reservas.gestionar': CODIGO_NUCLEO,
   'folios.gestionar': CODIGO_NUCLEO,
@@ -82,6 +87,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'estados.gestionar',
     'estados.limpiar',
     'estados.inspeccionar',
+    'limpieza.asignar',
     'tarifas.gestionar',
     'reservas.gestionar',
     'folios.gestionar',
@@ -96,7 +102,15 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'folios.gestionar',
     'huespedes.gestionar',
   ],
-  'ama-de-llaves': ['estados.gestionar', 'estados.limpiar', 'estados.inspeccionar'],
+  'ama-de-llaves': [
+    'estados.gestionar',
+    'estados.limpiar',
+    'estados.inspeccionar',
+    'limpieza.asignar',
+    'limpieza.propias',
+  ],
+  // Solo lo que le asignan (#89): ni el tablero completo ni el calendario.
+  camarera: ['limpieza.propias'],
   mantenimiento: ['estados.gestionar'],
   contador: [],
 };
@@ -118,9 +132,14 @@ export const tienePermiso = (rol: RolEfectivo, permiso: Permiso): boolean =>
 export const esRolSede = (valor: unknown): valor is RolSede =>
   typeof valor === 'string' && (ROLES_SEDE as readonly string[]).includes(valor);
 
+/** Los roles de sede que tienen ese permiso. */
+export const rolesCon = (permiso: Permiso): readonly RolSede[] =>
+  ROLES_SEDE.filter((rol) => MATRIZ[rol].includes(permiso));
+
 /** Roles que un administrador puede dar: los operativos. Administrador y contador solo los da un dueño. */
 export const ROLES_QUE_ASIGNA_ADMINISTRADOR: readonly RolSede[] = [
   'recepcion',
   'ama-de-llaves',
+  'camarera',
   'mantenimiento',
 ];

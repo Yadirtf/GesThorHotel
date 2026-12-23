@@ -54,6 +54,8 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST habitaciones/{habitacionId}/desactivar': 'habitaciones.desactivada',
   'POST habitaciones/{habitacionId}/reactivar': 'habitaciones.reactivada',
   'PUT habitaciones/{habitacionId}/estado': 'habitaciones.estado-cambiado',
+  'PUT limpieza/reparto': 'limpieza.habitaciones-asignadas',
+  'PUT limpieza/mis-tareas/{habitacionId}/estado': 'habitaciones.estado-cambiado',
   'PATCH pisos/{pisoId}': 'habitaciones.piso-actualizado',
   'DELETE pisos/{pisoId}': 'habitaciones.piso-eliminado',
   'POST tipos-habitacion': 'habitaciones.tipo-creado',

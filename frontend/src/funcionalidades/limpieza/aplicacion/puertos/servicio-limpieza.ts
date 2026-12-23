@@ -1,4 +1,5 @@
 import type { EstadoLimpieza, Respuesta, Tablero } from '../../dominio/estado-limpieza';
+import type { MisTareas } from '../../dominio/reparto';
 
 export interface ServicioLimpieza {
   readonly consultar: () => Respuesta<Tablero>;
@@ -7,5 +8,12 @@ export interface ServicioLimpieza {
     habitacionId: string,
     estado: EstadoLimpieza,
     estadoVisto: EstadoLimpieza,
+  ) => Respuesta<undefined>;
+  /** Solo las de quien pregunta, hoy. */
+  readonly misTareas: () => Respuesta<MisTareas>;
+  readonly marcarTarea: (
+    habitacionId: string,
+    estado: 'sucia' | 'limpia',
+    estadoVisto: 'sucia' | 'limpia',
   ) => Respuesta<undefined>;
 }

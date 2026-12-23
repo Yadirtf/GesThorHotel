@@ -23,14 +23,20 @@ export function leerFiltros(busqueda: Readonly<Record<string, unknown>>): Filtro
   };
 }
 
-export interface GrupoPiso {
+export interface GrupoPiso<H extends HabitacionTablero = HabitacionTablero> {
   readonly pisoId: string | null;
   readonly nombre: string;
-  readonly habitaciones: readonly HabitacionTablero[];
+  readonly habitaciones: readonly H[];
 }
 
 /** Las habitaciones por piso, en el orden de la API: nada cambia de lugar al cambiar de estado. */
-export function porPiso({ pisos, habitaciones }: Tablero): readonly GrupoPiso[] {
+export function porPiso<H extends HabitacionTablero>({
+  pisos,
+  habitaciones,
+}: {
+  readonly pisos: Tablero['pisos'];
+  readonly habitaciones: readonly H[];
+}): readonly GrupoPiso<H>[] {
   const conPiso = pisos.map(({ pisoId, nombre }) => ({
     pisoId,
     nombre,

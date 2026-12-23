@@ -63,6 +63,8 @@ import { PROVEEDORES_DATOS_LEGALES } from './infraestructura/proveedores-datos-l
 import { PROVEEDORES_SEDES } from './infraestructura/proveedores-sedes';
 import { BUSCADOR_HOTELES } from './aplicacion/puertos/hotel-para-operador';
 import { PROVEEDOR_BUSCADOR_HOTELES } from './infraestructura/buscador-hoteles-pg';
+import { PERSONAL_DE_SEDE } from './aplicacion/puertos/personal-de-sede';
+import { PROVEEDOR_PERSONAL_DE_SEDE } from './infraestructura/personal-de-sede-pg';
 import { SEDE_VENDIBLE } from './aplicacion/puertos/sede-vendible';
 import { PROVEEDOR_SEDE_VENDIBLE } from './infraestructura/sede-vendible-pg';
 
@@ -164,6 +166,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     ...PROVEEDORES_SEDES,
     ...PROVEEDORES_DATOS_LEGALES,
     PROVEEDOR_DIRECTORIO,
+    PROVEEDOR_PERSONAL_DE_SEDE,
     PROVEEDOR_SEDE_VENDIBLE,
     PROVEEDOR_BUSCADOR_HOTELES,
     { provide: APP_GUARD, useClass: AutorizacionGuard },
@@ -173,6 +176,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     ConsultarAccesoASede,
     DATOS_LEGALES_EMPRESA,
     DIRECTORIO_EMPRESA,
+    PERSONAL_DE_SEDE,
     SEDE_VENDIBLE,
   ],
 })

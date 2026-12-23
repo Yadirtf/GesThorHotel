@@ -21,7 +21,7 @@ export function useBuscarHabitaciones(
     staleTime: 20_000,
     refetchOnWindowFocus: false,
   });
-  const tablero = data?.tablero;
+  const tablero = data?.datos;
   const encontradas = sirve && tablero ? porNumero(tablero.habitaciones, texto) : [];
   const conFallo = data?.error?.tipo === 'sin-conexion' ? 'sin-conexion' : 'fallo';
   return {

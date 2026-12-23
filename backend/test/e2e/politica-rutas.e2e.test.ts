@@ -167,6 +167,8 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
       'GET habitaciones#tablero',
       'GET habitaciones/importaciones#ultima',
       'GET habitaciones/importaciones#ver',
+      'GET limpieza/mis-tareas#ver',
+      'GET limpieza/reparto#ver',
     ]);
   });
 

@@ -13,7 +13,9 @@ export type EstadoBuscador = ReturnType<typeof useBuscador>;
  */
 export function useBuscador(ruta: string, menu: readonly EntradaVisible[] | null) {
   const [abiertoEn, setAbiertoEn] = useState<string | null>(null);
-  const donde = (menu ?? []).filter((entrada) => CON_BUSQUEDA.includes(entrada.ruta));
+  const donde = (menu ?? []).filter(
+    (entrada) => CON_BUSQUEDA.includes(entrada.ruta) && !entrada.soloLoSuyo,
+  );
   const disponible = donde.length > 0;
   useEffect(() => {
     if (!disponible) return;

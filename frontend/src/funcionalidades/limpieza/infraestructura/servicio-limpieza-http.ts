@@ -7,25 +7,15 @@ import { esquemaErrorApi } from '@/compartido/infraestructura/http/error-api';
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
 import type { ServicioLimpieza } from '../aplicacion/puertos/servicio-limpieza';
-import { type ErrorLimpieza, ESTADOS } from '../dominio/estado-limpieza';
-
-/** El cliente HTTP exige que coincida exactamente con el contrato generado. */
-const esquemaTablero = z.object({
-  pisos: z.array(z.object({ pisoId: z.string(), nombre: z.string() })),
-  habitaciones: z.array(
-    z.object({
-      habitacionId: z.string(),
-      numero: z.string(),
-      pisoId: z.string().nullable(),
-      estado: z.enum(ESTADOS),
-    }),
-  ),
-});
+import type { ErrorLimpieza } from '../dominio/estado-limpieza';
+import { esquemaMisTareas, esquemaTablero } from './esquemas-limpieza';
 
 const POR_CODIGO: Readonly<Record<string, ErrorLimpieza['tipo']>> = {
   'habitacion.estado_cambio': 'cambio-otro',
   'habitacion.no_encontrada': 'no-esta',
   'habitacion.inactiva': 'no-esta',
+  'limpieza.tarea_no_encontrada': 'no-es-tuya',
+  'limpieza.estado_cambio': 'cambio-otro',
 };
 
 function traducir(error: ErrorHttp): ErrorLimpieza {
@@ -51,6 +41,16 @@ export const crearServicioLimpiezaHttp = (cliente: ClienteHttp): ServicioLimpiez
     convertir(
       cliente.reemplazar(
         '/api/v1/habitaciones/{habitacionId}/estado',
+        { estado, estadoVisto },
+        z.undefined(),
+        { parametros: { habitacionId } },
+      ),
+    ),
+  misTareas: () => convertir(cliente.obtener('/api/v1/limpieza/mis-tareas', esquemaMisTareas)),
+  marcarTarea: (habitacionId, estado, estadoVisto) =>
+    convertir(
+      cliente.reemplazar(
+        '/api/v1/limpieza/mis-tareas/{habitacionId}/estado',
         { estado, estadoVisto },
         z.undefined(),
         { parametros: { habitacionId } },

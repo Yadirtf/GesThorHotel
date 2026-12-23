@@ -44,6 +44,8 @@ const TEMAS_DE_EVENTO: Readonly<Record<TipoEvento, readonly TemaAviso[]>> = {
   'habitaciones.desactivada': LOS_DOS,
   'habitaciones.eliminada': LOS_DOS,
   'habitaciones.estado-cambiado': LOS_DOS,
+  // Repartir deja sucias las que durmió alguien: también cambia el calendario.
+  'limpieza.habitaciones-asignadas': LOS_DOS,
   'tarifas.base-cambiada': NADA,
   'tarifas.temporada-creada': NADA,
   'tarifas.temporada-actualizada': NADA,

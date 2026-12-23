@@ -29,3 +29,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0022](0022-conversion-del-armador.md) | Conversión del armador: conteos por día y por paso, sin nada que identifique a nadie | Aceptada |
 | [0023](0023-cambios-en-vivo.md) | Cambios en vivo: un WebSocket que solo avisa qué releer, después de guardar | Aceptada |
 | [0024](0024-cuenta-de-la-reserva.md) | Cuenta de la reserva: el saldo se calcula y lo anotado solo se agrega | Aceptada |
+| [0025](0025-reparto-de-la-limpieza.md) | Reparto de la limpieza: quién tiene cada habitación hoy; si está hecha lo dice la habitación | Aceptada |

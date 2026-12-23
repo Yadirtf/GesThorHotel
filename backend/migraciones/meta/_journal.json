@@ -288,6 +288,13 @@
       "when": 1799110405000,
       "tag": "0040_anular_movimientos",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1799110406000,
+      "tag": "0041_repartir_limpieza",
+      "breakpoints": true
     }
   ]
 }

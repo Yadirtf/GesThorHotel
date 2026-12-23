@@ -19,6 +19,7 @@ export const esquemaMiAcceso = z.object({
         'administrador',
         'recepcion',
         'ama-de-llaves',
+        'camarera',
         'mantenimiento',
         'contador',
         'dueno',

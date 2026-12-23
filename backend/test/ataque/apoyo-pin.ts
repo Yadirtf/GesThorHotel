@@ -22,6 +22,8 @@ export const CON_PIN = [
   'get calendario',
   'get disponibilidad',
   'get habitaciones/estados',
+  'get limpieza/mis-tareas',
+  'get limpieza/reparto',
   'get mi-acceso',
   'get politicas',
   'get reservas',
@@ -37,6 +39,8 @@ export const CON_PIN = [
   'post reservas/{reservaId}/cancelacion',
   'post reservas/{reservaId}/folio/consumos',
   'put habitaciones/{habitacionId}/estado',
+  'put limpieza/mis-tareas/{habitacionId}/estado',
+  'put limpieza/reparto',
   'put reservas/{reservaId}/estadia',
 ];
 

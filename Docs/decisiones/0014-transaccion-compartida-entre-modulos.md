@@ -25,7 +25,8 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
    confirma ni revierte.
 3. **Cada par se autoriza** en `transaccion-compartida-solo-con-adr` (dependency-cruiser). Hoy: `reservas` →
    `habitaciones`, con `HabitacionesVendibles`, y `reservas` → `empresas`, con `SedeVendible` (#80, ADR-0017); y `folios` → `reservas`,
-   con `CuentaDeReserva` (#86, ADR-0024).
+   con `CuentaDeReserva` (#86, ADR-0024); y `limpieza` → `habitaciones` y `reservas`, con `EstadosParaLimpieza` y `OcupacionDelDia`
+   (#89, ADR-0025).
    El calendario (#85) lee habitaciones (`plano`) y estadías en la misma foto (`REPEATABLE READ`, solo lectura): en dos
    transacciones, una venta o un cambio de tipo entre ambas lecturas mostraría algo que nunca existió.
 4. **Regla inversa.** Si cumplirla crearía un ciclo, el módulo dependiente puede poner en la tabla del otro un

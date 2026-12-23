@@ -16,7 +16,6 @@ import { Route as CalendarioRouteImport } from './../rutas/calendario';
 import { Route as CuentaRouteImport } from './../rutas/cuenta';
 import { Route as EntrarRouteImport } from './../rutas/entrar';
 import { Route as InvitacionRouteImport } from './../rutas/invitacion';
-import { Route as LimpiezaRouteImport } from './../rutas/limpieza';
 import { Route as LlegadasRouteImport } from './../rutas/llegadas';
 import { Route as MiPlanRouteImport } from './../rutas/mi-plan';
 import { Route as PoliticasRouteImport } from './../rutas/politicas';
@@ -34,6 +33,8 @@ import { Route as HabitacionesImportarRouteImport } from './../rutas/habitacione
 import { Route as HuespedesIndexRouteImport } from './../rutas/huespedes.index';
 import { Route as HuespedesAutorizacionRouteImport } from './../rutas/huespedes.autorizacion';
 import { Route as HuespedesNuevoRouteImport } from './../rutas/huespedes.nuevo';
+import { Route as LimpiezaIndexRouteImport } from './../rutas/limpieza.index';
+import { Route as LimpiezaRepartirRouteImport } from './../rutas/limpieza.repartir';
 import { Route as PagarOrdenIdRouteImport } from './../rutas/pagar.$ordenId';
 import { Route as ReservasIndexRouteImport } from './../rutas/reservas.index';
 import { Route as ReservasNuevaRouteImport } from './../rutas/reservas.nueva';
@@ -90,11 +91,6 @@ const EntrarRoute = EntrarRouteImport.update({
 const InvitacionRoute = InvitacionRouteImport.update({
   id: '/invitacion',
   path: '/invitacion',
-  getParentRoute: () => rootRouteImport,
-} as any);
-const LimpiezaRoute = LimpiezaRouteImport.update({
-  id: '/limpieza',
-  path: '/limpieza',
   getParentRoute: () => rootRouteImport,
 } as any);
 const LlegadasRoute = LlegadasRouteImport.update({
@@ -180,6 +176,16 @@ const HuespedesAutorizacionRoute = HuespedesAutorizacionRouteImport.update({
 const HuespedesNuevoRoute = HuespedesNuevoRouteImport.update({
   id: '/huespedes/nuevo',
   path: '/huespedes/nuevo',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LimpiezaIndexRoute = LimpiezaIndexRouteImport.update({
+  id: '/limpieza/',
+  path: '/limpieza/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LimpiezaRepartirRoute = LimpiezaRepartirRouteImport.update({
+  id: '/limpieza/repartir',
+  path: '/limpieza/repartir',
   getParentRoute: () => rootRouteImport,
 } as any);
 const PagarOrdenIdRoute = PagarOrdenIdRouteImport.update({
@@ -303,7 +309,6 @@ export interface FileRoutesByFullPath {
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
-  '/limpieza': typeof LimpiezaRoute;
   '/llegadas': typeof LlegadasRoute;
   '/mi-plan': typeof MiPlanRoute;
   '/politicas': typeof PoliticasRoute;
@@ -318,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
+  '/limpieza/repartir': typeof LimpiezaRepartirRoute;
   '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
@@ -326,6 +332,7 @@ export interface FileRoutesByFullPath {
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
   '/huespedes/': typeof HuespedesIndexRoute;
+  '/limpieza/': typeof LimpiezaIndexRoute;
   '/reservas/': typeof ReservasIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
   '/tarifas/': typeof TarifasIndexRoute;
@@ -352,7 +359,6 @@ export interface FileRoutesByTo {
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
-  '/limpieza': typeof LimpiezaRoute;
   '/llegadas': typeof LlegadasRoute;
   '/mi-plan': typeof MiPlanRoute;
   '/politicas': typeof PoliticasRoute;
@@ -367,6 +373,7 @@ export interface FileRoutesByTo {
   '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
+  '/limpieza/repartir': typeof LimpiezaRepartirRoute;
   '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
@@ -375,6 +382,7 @@ export interface FileRoutesByTo {
   '/equipo': typeof EquipoIndexRoute;
   '/habitaciones': typeof HabitacionesIndexRoute;
   '/huespedes': typeof HuespedesIndexRoute;
+  '/limpieza': typeof LimpiezaIndexRoute;
   '/reservas': typeof ReservasIndexRoute;
   '/sedes': typeof SedesIndexRoute;
   '/tarifas': typeof TarifasIndexRoute;
@@ -402,7 +410,6 @@ export interface FileRoutesById {
   '/cuenta': typeof CuentaRoute;
   '/entrar': typeof EntrarRoute;
   '/invitacion': typeof InvitacionRoute;
-  '/limpieza': typeof LimpiezaRoute;
   '/llegadas': typeof LlegadasRoute;
   '/mi-plan': typeof MiPlanRoute;
   '/politicas': typeof PoliticasRoute;
@@ -417,6 +424,7 @@ export interface FileRoutesById {
   '/habitaciones/importar': typeof HabitacionesImportarRoute;
   '/huespedes/autorizacion': typeof HuespedesAutorizacionRoute;
   '/huespedes/nuevo': typeof HuespedesNuevoRoute;
+  '/limpieza/repartir': typeof LimpiezaRepartirRoute;
   '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
@@ -425,6 +433,7 @@ export interface FileRoutesById {
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
   '/huespedes/': typeof HuespedesIndexRoute;
+  '/limpieza/': typeof LimpiezaIndexRoute;
   '/reservas/': typeof ReservasIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
   '/tarifas/': typeof TarifasIndexRoute;
@@ -453,7 +462,6 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
-    | '/limpieza'
     | '/llegadas'
     | '/mi-plan'
     | '/politicas'
@@ -468,6 +476,7 @@ export interface FileRouteTypes {
     | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
+    | '/limpieza/repartir'
     | '/pagar/$ordenId'
     | '/reservas/nueva'
     | '/sedes/$sedeId'
@@ -476,6 +485,7 @@ export interface FileRouteTypes {
     | '/equipo/'
     | '/habitaciones/'
     | '/huespedes/'
+    | '/limpieza/'
     | '/reservas/'
     | '/sedes/'
     | '/tarifas/'
@@ -502,7 +512,6 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
-    | '/limpieza'
     | '/llegadas'
     | '/mi-plan'
     | '/politicas'
@@ -517,6 +526,7 @@ export interface FileRouteTypes {
     | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
+    | '/limpieza/repartir'
     | '/pagar/$ordenId'
     | '/reservas/nueva'
     | '/sedes/$sedeId'
@@ -525,6 +535,7 @@ export interface FileRouteTypes {
     | '/equipo'
     | '/habitaciones'
     | '/huespedes'
+    | '/limpieza'
     | '/reservas'
     | '/sedes'
     | '/tarifas'
@@ -551,7 +562,6 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/entrar'
     | '/invitacion'
-    | '/limpieza'
     | '/llegadas'
     | '/mi-plan'
     | '/politicas'
@@ -566,6 +576,7 @@ export interface FileRouteTypes {
     | '/habitaciones/importar'
     | '/huespedes/autorizacion'
     | '/huespedes/nuevo'
+    | '/limpieza/repartir'
     | '/pagar/$ordenId'
     | '/reservas/nueva'
     | '/sedes/$sedeId'
@@ -574,6 +585,7 @@ export interface FileRouteTypes {
     | '/equipo/'
     | '/habitaciones/'
     | '/huespedes/'
+    | '/limpieza/'
     | '/reservas/'
     | '/sedes/'
     | '/tarifas/'
@@ -601,7 +613,6 @@ export interface RootRouteChildren {
   CuentaRoute: typeof CuentaRoute;
   EntrarRoute: typeof EntrarRoute;
   InvitacionRoute: typeof InvitacionRoute;
-  LimpiezaRoute: typeof LimpiezaRoute;
   LlegadasRoute: typeof LlegadasRoute;
   MiPlanRoute: typeof MiPlanRoute;
   PoliticasRoute: typeof PoliticasRoute;
@@ -616,6 +627,7 @@ export interface RootRouteChildren {
   HabitacionesImportarRoute: typeof HabitacionesImportarRoute;
   HuespedesAutorizacionRoute: typeof HuespedesAutorizacionRoute;
   HuespedesNuevoRoute: typeof HuespedesNuevoRoute;
+  LimpiezaRepartirRoute: typeof LimpiezaRepartirRoute;
   PagarOrdenIdRoute: typeof PagarOrdenIdRoute;
   ReservasNuevaRoute: typeof ReservasNuevaRoute;
   SedesSedeIdRoute: typeof SedesSedeIdRoute;
@@ -624,6 +636,7 @@ export interface RootRouteChildren {
   EquipoIndexRoute: typeof EquipoIndexRoute;
   HabitacionesIndexRoute: typeof HabitacionesIndexRoute;
   HuespedesIndexRoute: typeof HuespedesIndexRoute;
+  LimpiezaIndexRoute: typeof LimpiezaIndexRoute;
   ReservasIndexRoute: typeof ReservasIndexRoute;
   SedesIndexRoute: typeof SedesIndexRoute;
   TarifasIndexRoute: typeof TarifasIndexRoute;
@@ -692,13 +705,6 @@ declare module '@tanstack/react-router' {
       path: '/invitacion';
       fullPath: '/invitacion';
       preLoaderRoute: typeof InvitacionRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    '/limpieza': {
-      id: '/limpieza';
-      path: '/limpieza';
-      fullPath: '/limpieza';
-      preLoaderRoute: typeof LimpiezaRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/llegadas': {
@@ -818,6 +824,20 @@ declare module '@tanstack/react-router' {
       path: '/huespedes/nuevo';
       fullPath: '/huespedes/nuevo';
       preLoaderRoute: typeof HuespedesNuevoRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/limpieza/': {
+      id: '/limpieza/';
+      path: '/limpieza';
+      fullPath: '/limpieza/';
+      preLoaderRoute: typeof LimpiezaIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/limpieza/repartir': {
+      id: '/limpieza/repartir';
+      path: '/limpieza/repartir';
+      fullPath: '/limpieza/repartir';
+      preLoaderRoute: typeof LimpiezaRepartirRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/pagar/$ordenId': {
@@ -985,7 +1005,6 @@ const rootRouteChildren: RootRouteChildren = {
   CuentaRoute: CuentaRoute,
   EntrarRoute: EntrarRoute,
   InvitacionRoute: InvitacionRoute,
-  LimpiezaRoute: LimpiezaRoute,
   LlegadasRoute: LlegadasRoute,
   MiPlanRoute: MiPlanRoute,
   PoliticasRoute: PoliticasRoute,
@@ -1000,6 +1019,7 @@ const rootRouteChildren: RootRouteChildren = {
   HabitacionesImportarRoute: HabitacionesImportarRoute,
   HuespedesAutorizacionRoute: HuespedesAutorizacionRoute,
   HuespedesNuevoRoute: HuespedesNuevoRoute,
+  LimpiezaRepartirRoute: LimpiezaRepartirRoute,
   PagarOrdenIdRoute: PagarOrdenIdRoute,
   ReservasNuevaRoute: ReservasNuevaRoute,
   SedesSedeIdRoute: SedesSedeIdRoute,
@@ -1008,6 +1028,7 @@ const rootRouteChildren: RootRouteChildren = {
   EquipoIndexRoute: EquipoIndexRoute,
   HabitacionesIndexRoute: HabitacionesIndexRoute,
   HuespedesIndexRoute: HuespedesIndexRoute,
+  LimpiezaIndexRoute: LimpiezaIndexRoute,
   ReservasIndexRoute: ReservasIndexRoute,
   SedesIndexRoute: SedesIndexRoute,
   TarifasIndexRoute: TarifasIndexRoute,

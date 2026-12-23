@@ -15,4 +15,9 @@ export {
   type BuscadorHoteles,
   type HotelParaOperador,
 } from './aplicacion/puertos/hotel-para-operador';
+export {
+  PERSONAL_DE_SEDE,
+  type PersonaDeSede,
+  type PersonalDeSede,
+} from './aplicacion/puertos/personal-de-sede';
 export { SEDE_VENDIBLE, type SedeVendible } from './aplicacion/puertos/sede-vendible';

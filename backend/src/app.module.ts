@@ -20,6 +20,7 @@ import { FoliosModule } from './modulos/folios';
 import { HabitacionesModule } from './modulos/habitaciones';
 import { HuespedesModule } from './modulos/huespedes';
 import { IdentidadModule } from './modulos/identidad';
+import { LimpiezaModule } from './modulos/limpieza';
 import { OfertaModule } from './modulos/oferta';
 import { ReservasModule } from './modulos/reservas';
 import { SaludModule } from './modulos/salud';
@@ -50,6 +51,7 @@ import { TiempoRealModule } from './modulos/tiempo-real';
     TarifasModule,
     ReservasModule,
     FoliosModule,
+    LimpiezaModule,
     HuespedesModule,
     AuditoriaModule,
     OfertaModule,

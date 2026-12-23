@@ -3,6 +3,7 @@ import {
   PERMISOS,
   permisosDe,
   ROLES_SEDE,
+  rolesCon,
   tienePermiso,
 } from '../../../src/compartido/dominio/permisos';
 import type { AccesosMiembro } from '../../../src/modulos/empresas/aplicacion/puertos/accesos';
@@ -129,6 +130,7 @@ describe('resolver el acceso de una petición', () => {
         'estados.gestionar',
         'estados.limpiar',
         'estados.inspeccionar',
+        'limpieza.asignar',
         'tarifas.gestionar',
         'reservas.gestionar',
         'folios.gestionar',
@@ -150,5 +152,13 @@ describe('resolver el acceso de una petición', () => {
     ).ejecutar(QUIEN);
     expect(mio.miembroId).toBe('m');
     expect(nada).toEqual({ miembroId: null, esDueno: false, sedes: [] });
+  });
+});
+
+describe('quién reparte la limpieza y quién la hace (#89)', () => {
+  it('reparten el administrador y el ama de llaves; les toca a ella y a las camareras', () => {
+    expect(rolesCon('limpieza.asignar')).toEqual(['administrador', 'ama-de-llaves']);
+    expect(rolesCon('limpieza.propias')).toEqual(['ama-de-llaves', 'camarera']);
+    expect(permisosDe('camarera')).toEqual(['limpieza.propias']);
   });
 });

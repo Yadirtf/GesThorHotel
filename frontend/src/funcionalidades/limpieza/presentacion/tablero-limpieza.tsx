@@ -1,6 +1,6 @@
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
-import type { Tablero } from '../dominio/estado-limpieza';
+import { puedeDejar, type Tablero } from '../dominio/estado-limpieza';
 import { contar, type Filtros, porPiso, visibles } from '../dominio/tablero';
 import { AvisoCambio } from './aviso-cambio';
 import { FiltrosLimpieza } from './filtros-limpieza';
@@ -18,6 +18,7 @@ export interface PropiedadesTableroLimpieza {
   readonly alPendiente: (pendiente: boolean) => void;
   readonly refrescar: () => Promise<void>;
   readonly buscada: Buscada | null;
+  readonly quienLimpia: (habitacionId: string) => string | undefined;
 }
 
 export function TableroLimpieza({
@@ -25,6 +26,7 @@ export function TableroLimpieza({
   tablero,
   filtros: { estado, piso },
   buscada,
+  quienLimpia,
   ...resto
 }: PropiedadesTableroLimpieza) {
   const trabajo = useTrabajoLimpieza({ sedeId, ...resto });
@@ -57,6 +59,7 @@ export function TableroLimpieza({
           piso={grupo}
           fichas={fichas}
           marcas={marcas}
+          quienLimpia={quienLimpia}
           alAbrir={trabajo.abrir}
         />
       ))}
@@ -73,7 +76,7 @@ export function TableroLimpieza({
       />
       <AvisoCambio
         cambios={cambios}
-        permisos={permisos}
+        puedeDeshacer={({ antes }) => puedeDejar(antes, permisos)}
         alReintentar={trabajo.reintentar}
         alDeshacer={trabajo.deshacer}
         alCerrar={trabajo.cerrarAviso}

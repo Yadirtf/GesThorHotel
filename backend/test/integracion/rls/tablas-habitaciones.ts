@@ -47,6 +47,17 @@ export const TABLAS_HABITACIONES: readonly TablaAislada[] = [
     columnaEditable: 'estado',
     sinBorrar: true,
   },
+  {
+    tabla: 'asignaciones_limpieza',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      habitacion_id: await sembrarHabitacion(empresaId, sedeId),
+      fecha: '2026-12-23',
+    }),
+    columnaId: 'habitacion_id',
+    columnaEditable: 'miembro_id',
+    sinBorrar: true,
+  },
   // Solo cabe una pendiente por sede: la anterior se cierra antes de crear otra.
   {
     tabla: 'importaciones_habitaciones',

@@ -90,6 +90,15 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
     referencia: texto(c.numero),
     cambios: diferencias(['estadoDelDia'], { estadoDelDia: c.anterior }, { estadoDelDia: c.nuevo }),
   }),
+  'limpieza.habitaciones-asignadas': (c, nombreDe) => {
+    const numeros = (llave: string) => textos(c[llave]).join(', ') || null;
+    const ahora = { habitaciones: numeros('numeros'), quedaronSucias: numeros('ensuciadas') };
+    return {
+      referencia: nombreDe(c.miembroId),
+      variante: c.miembroId === null ? 'quitado' : null,
+      cambios: diferencias(['habitaciones', 'quedaronSucias'], {}, ahora),
+    };
+  },
   'tarifas.base-cambiada': (c, nombreDe) => ({ cambios: cambiosDePrecio(c.precios, nombreDe) }),
   'tarifas.temporada-creada': temporada('creada'),
   'tarifas.temporada-eliminada': temporada('eliminada'),

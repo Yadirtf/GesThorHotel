@@ -9,7 +9,14 @@ const esquemaRoles = z.object({
   roles: z.array(
     z.object({
       sedeId: z.string(),
-      rol: z.enum(['administrador', 'recepcion', 'ama-de-llaves', 'mantenimiento', 'contador']),
+      rol: z.enum([
+        'administrador',
+        'recepcion',
+        'ama-de-llaves',
+        'camarera',
+        'mantenimiento',
+        'contador',
+      ]),
     }),
   ),
 });
