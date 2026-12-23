@@ -7,20 +7,32 @@ import {
   type EjecutorEmpresa,
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import { CambiarDerechos } from './aplicacion/cambiar-derechos';
+import { ConsultarCoberturas } from './aplicacion/consultar-coberturas';
 import { ConsultarDerechos } from './aplicacion/consultar-derechos';
+import { DarCortesia } from './aplicacion/dar-cortesia';
 import { ESCRITOR_DERECHOS, type EscritorDerechos } from './aplicacion/puertos/escritor-derechos';
 import { LECTOR_DERECHOS, type LectorDerechos } from './aplicacion/puertos/lector-derechos';
 import { RepositorioDerechosPg } from './infraestructura/repositorio-derechos-pg';
+import { AvisosModulosController } from './presentacion/avisos-modulos.controller';
 import { ModulosGuard } from './presentacion/modulos.guard';
+
+const OPCIONALES = [
+  ...new Set(
+    VERSIONES.flatMap((v) => v.modulos)
+      .filter((m) => m.tipo === 'opcional')
+      .map((m) => m.codigo),
+  ),
+];
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
 /**
  * Composición de suscripciones (#64, ADR-0011): derechos por módulo y sede, y la guarda global que los exige.
- * CambiarDerechos no se exporta: aún no hay camino que encienda módulos (llega con #82 y #112). Ningún módulo que
+ * CambiarDerechos no se exporta: por fuera solo se dan pruebas y regalos (DarCortesia, #74). Ningún módulo que
  * vaya antes de EmpresasModule en AppModule puede importar este: adelantaría la guarda (una prueba lo comprueba).
  */
 @Module({
+  controllers: [AvisosModulosController],
   providers: [
     {
       provide: LECTOR_DERECHOS,
@@ -46,8 +58,19 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (derechos: EscritorDerechos) =>
         new CambiarDerechos(derechos, { vigenteEn: catalogoVigenteEn, versiones: VERSIONES }),
     },
+    {
+      provide: DarCortesia,
+      inject: [CambiarDerechos],
+      useFactory: (derechos: CambiarDerechos) => new DarCortesia(derechos),
+    },
+    {
+      provide: ConsultarCoberturas,
+      inject: [LECTOR_DERECHOS, RELOJ],
+      useFactory: (derechos: LectorDerechos, reloj: Reloj) =>
+        new ConsultarCoberturas(derechos, reloj, OPCIONALES),
+    },
     { provide: APP_GUARD, useClass: ModulosGuard },
   ],
-  exports: [ConsultarDerechos],
+  exports: [ConsultarDerechos, ConsultarCoberturas, DarCortesia],
 })
 export class SuscripcionesModule {}

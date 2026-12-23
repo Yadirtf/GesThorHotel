@@ -144,6 +144,7 @@ describe('derechos por módulo y sede', () => {
           venceEn: null,
           motivo: null,
           pagoRef: 'pago-fallido',
+          solicitudId: null,
         },
       ]);
       await c.registrar([{ tipo: null as never, ocurridoEn: c.ahora, carga: {} }]);

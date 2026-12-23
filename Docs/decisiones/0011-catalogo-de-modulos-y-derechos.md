@@ -170,8 +170,6 @@ A y II.
   un defecto de la ruta, que deja al hotel sin ver lo suyo.
 - **Reloj.** Los cambios usan la hora de la base y la guarda, la de la API: un cambio puede tardar en verse lo que
   difieran, normalmente milisegundos. Se acepta.
-- **Pendiente antes de abrir la consola (#74, #112).** Un regalo o una prueba no tiene llave de idempotencia (un
-  reintento tardío después de apagar lo reenciende) y el tope de días es por movimiento, no acumulado.
 
 ### Precisiones de #65
 
@@ -196,6 +194,37 @@ A y II.
 - **Sentido de la dependencia.** `empresas` usa `ConsultarDerechos` por el `index` de `suscripciones`, detrás de su
   puerto `ModulosDeSede`. `suscripciones` ya no puede importar `empresas`: sería un ciclo.
 - Si la lectura de los derechos falla, mi acceso falla. No se inventa un menú sin los módulos que el hotel paga.
+
+### Precisiones de #74
+
+Donde esta sección difiere de «Los derechos» y de «Precisiones de #64» (`prorrogar`, el token de plataforma y el
+segundo operador), manda esta.
+
+- **Sin token de plataforma.** Cada petición de la consola lleva el NIT, y `plataforma.empresa_para_operador` comprueba
+  en la base que la sesión es de un operador vigente (cuenta nombrada, contraseña y código, ADR-0020) antes de decir de
+  qué hotel es. No queda abierto un permiso sobre un hotel entre una petición y otra, que es lo que el token acotado
+  buscaba limitar. #112 lo revisa si la consola llega a mostrar datos de operación del hotel.
+- **El NIT viaja en el cuerpo**, nunca en la dirección ni en los registros: el de una persona natural es su cédula. No
+  hay lista de hoteles; llega con #112.
+- **No hay `prorrogar`.** Alargar es dar otro regalo: un tramo nuevo dice lo mismo, con su motivo y su autor.
+- **Tampoco hay segundo operador.** Lo que se pasa de un tope se rechaza. Los topes: los días por entrega de la versión
+  del catálogo (30) y, sumando pruebas y regalos, dos veces eso por módulo y sede (60). Lo encimado cuenta una vez y lo
+  revocado no cuenta. Se mide en tiempo, no en días sueltos: el día en que se da cuenta solo lo que le quedaba.
+- **Una prueba por módulo y hotel**, en cualquiera de sus sedes: índice único por empresa y módulo. El NIT ya es único
+  entre empresas.
+- **Idempotencia.** La pantalla genera `solicitudId`. Repetirla no da nada, ni después de apagar; con otros datos, o en otra
+  sede, es un conflicto (la restricción `movimientos_derecho_solicitud_en_una_sede` lo asegura entre sedes).
+- **Vence a medianoche de Colombia** contando el día en que se da, para no cortar un turno.
+- **La base también exige al operador**: un disparador rechaza una prueba o un regalo cuyo autor no lo sea. Frena un
+  error del código, no una inyección SQL, que podría fijar otro autor (ADR-0005, límite conocido).
+- **Se acepta** que una sede desactivada en el instante en que se le da el módulo se quede con él: no tiene efecto
+  mientras esté inactiva.
+- **El aviso se calcula al leer** (`GET /api/v1/avisos-de-modulos`), sin cron: desde 7 días antes hasta 15 después, solo
+  al dueño (`suscripcion.ver`), en Inicio. Cuando exista el correo saliente se podrá avisar también por ahí.
+- **En el registro del hotel** queda que GesThorHotel lo dio y hasta cuándo; el motivo, no.
+- **Hoy no se puede dar nada**: todos los opcionales están `proximamente`. El primero que pase a `disponible` se puede
+  dar sin más cambios.
+- **Pendiente para #112:** retirar una prueba o un regalo antes de tiempo.
 
 ### Precisiones de #77
 

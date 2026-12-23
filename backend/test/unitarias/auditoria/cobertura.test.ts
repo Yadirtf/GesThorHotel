@@ -13,6 +13,7 @@ const SIN_REGISTRO: Readonly<Record<string, string>> = {
   'POST invitaciones/consultar': 'lee; es POST para no dejar el token en la dirección',
   'PUT consola/oferta/borrador': 'es de la plataforma, no de un hotel; nadie lo ve sin publicar',
   'POST consola/oferta/publicaciones': 'la publicación guarda quién y cuándo, y no cambia',
+  'POST consola/hoteles/consultas': 'lee; es POST para no dejar el NIT en la dirección',
   'POST huespedes/busquedas': 'lee; es POST para no dejar el documento en la dirección',
 };
 const REGISTRO: Readonly<Record<string, TipoEvento>> = {
@@ -65,6 +66,7 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   // Con motivo no-show deja `reservas.no-show-marcado`.
   'POST reservas/{reservaId}/cancelacion': 'reservas.reserva-cancelada',
   'PUT politicas': 'reservas.politicas-definidas',
+  'POST consola/cortesias': 'suscripciones.modulo-encendido',
   'POST huespedes': 'huespedes.huesped-registrado',
   'PATCH huespedes/{huespedId}': 'huespedes.huesped-actualizado',
   'PUT autorizacion-datos/contacto': 'huespedes.contacto-definido',

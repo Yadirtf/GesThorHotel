@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { CambiarDerechos } from '../../../src/modulos/suscripciones/aplicacion/cambiar-derechos';
 import { validarApagar } from '../../../src/modulos/suscripciones/dominio/apagar';
@@ -32,8 +33,8 @@ const pago = (modulo: string, desde: string, vence: string | null, pagoRef = 'wo
     desde: dia(desde),
     venceEn: vence === null ? null : dia(vence),
   }) as const;
-const regalo = (vence: string, motivo = 'Feria') =>
-  ({ modulos: ['servicios'], origen: 'regalo', motivo, venceEn: dia(vence) }) as const;
+const regalo = (dias: number, motivo = 'Feria') =>
+  ({ modulos: ['servicios'], origen: 'regalo', motivo, dias, solicitudId: randomUUID() }) as const;
 const encender = (
   peticion: PeticionEncender,
   movimientos: readonly Movimiento[] = [],
@@ -112,9 +113,9 @@ describe('bordes de encender', () => {
 
   it('los topes son inclusivos: pago de 100, motivo de 500 y regalo de 30 días justos', () => {
     expect(encender(pago('servicios', '2026-01-01', null, 'x'.repeat(100)))).toBe(1);
-    expect(encender(regalo('2026-01-20', 'x'.repeat(500)))).toBe(1);
-    expect(encender(regalo('2026-01-20', 'x'.repeat(501)))).toBe('derecho.motivo_invalido');
-    expect(encender(regalo('2026-02-09'))).toBe(1);
+    expect(encender(regalo(10, 'x'.repeat(500)))).toBe(1);
+    expect(encender(regalo(10, 'x'.repeat(501)))).toBe('derecho.motivo_invalido');
+    expect(encender(regalo(30))).toBe(1);
   });
 
   it.each([

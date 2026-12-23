@@ -149,9 +149,26 @@ describe('describir un hecho', () => {
     const dueno = describir('empresas.dueno-cambiado', { miembroId: 'm1', esDueno: false });
     expect(dueno.variante).toBe('quitado');
     const modulo = describir('suscripciones.modulo-encendido', { modulo: 'servicios' });
-    expect(modulo.referencia).toBe('Servicios');
+    expect(modulo).toEqual({ ...SIN_DETALLE, referencia: 'Servicios' });
     const vencida = { invitacionId: 'i1', motivo: 'vencida' };
     expect(describir('empresas.invitacion-anulada', vencida).variante).toBe('vencida');
+  });
+
+  it('un módulo de prueba o de regalo dice hasta qué día sirve', () => {
+    const dado = (origen: string, venceEn: unknown) => {
+      const { variante, cambios } = describir('suscripciones.modulo-encendido', {
+        modulo: 'servicios',
+        origen,
+        venceEn,
+      });
+      return [variante, cambios.map((c) => `${c.campo} ${c.despues}`)];
+    };
+    expect(dado('prueba', '2026-12-29T05:00:00.000Z')).toEqual([
+      'prueba',
+      ['ultimoDia 2026-12-28'],
+    ]);
+    expect(dado('regalo', 'mañana')).toEqual(['regalo', []]);
+    expect(dado('suscripcion', '2026-12-29T05:00:00.000Z')).toEqual([null, []]);
   });
 
   it('del huésped solo sale su id, aunque la carga trajera más', () => {

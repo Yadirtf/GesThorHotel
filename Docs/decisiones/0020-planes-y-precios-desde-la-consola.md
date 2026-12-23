@@ -64,5 +64,5 @@ mal a todos, y el precio que se ve debe ser el que se cobra.
 - **Pendiente si hay más de un operador:** hoy queda quién publicó, no quién escribió cada precio del borrador.
 - Las dos funciones que escriben entran por el ejecutor de identidad, que pone la cuenta en la transacción:
   dependency-cruiser abre esa excepción solo para `oferta`.
-- Pendiente para #112: `@SoloOperador()` es la puerta de toda la consola. El token acotado por empresa de ADR-0011 sigue
-  siendo necesario para otorgar derechos a un hotel.
+- `@SoloOperador()` es la puerta de toda la consola. Las pruebas y los regalos (#74) la usan y no necesitan el token
+  acotado por empresa que preveía ADR-0011: ver allí «Precisiones de #74».

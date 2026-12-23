@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { CATALOGO_VIGENTE, type Catalogo } from '@gesthor/catalogo';
 import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
 import type {
@@ -44,6 +45,7 @@ export const otorgar = (
   desde: dia(desde),
   venceEn: venceEn === null ? null : dia(venceEn),
   pagoRef: origen === 'suscripcion' ? `pago-${modulo}-${desde}` : null,
+  solicitudId: origen === 'suscripcion' ? null : randomUUID(),
 });
 
 export const revocar = (
@@ -57,6 +59,7 @@ export const revocar = (
   desde: dia(en),
   venceEn: null,
   pagoRef: null,
+  solicitudId: null,
 });
 
 /** Bitácora de derechos en memoria: la sede activa del contexto recibe los movimientos. */

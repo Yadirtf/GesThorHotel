@@ -38,6 +38,7 @@ export function validarApagar(
         venceEn: null,
         motivo,
         pagoRef: null,
+        solicitudId: null,
       })),
   );
   const apagados = new Set(cortes.map((c) => c.modulo));

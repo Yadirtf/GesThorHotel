@@ -8,4 +8,9 @@ export {
   DATOS_LEGALES_EMPRESA,
   type DatosLegalesEmpresa,
 } from './aplicacion/puertos/datos-legales-empresa';
+export {
+  BUSCADOR_HOTELES,
+  type BuscadorHoteles,
+  type HotelParaOperador,
+} from './aplicacion/puertos/hotel-para-operador';
 export { SEDE_VENDIBLE, type SedeVendible } from './aplicacion/puertos/sede-vendible';
