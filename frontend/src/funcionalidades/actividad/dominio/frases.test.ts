@@ -186,7 +186,7 @@ describe('qué cambió', () => {
 });
 
 describe('reservas canceladas (#95)', () => {
-  it('dice si fue decisión del hotel, si no llegó y cuánto quedó por cobrar', () => {
+  it('dice si fue decisión del hotel, si no llegó y cuánto se cobra', () => {
     const referencia = '1042';
     const cancelada = 'reservas.reserva-cancelada';
     expect(frase({ tipo: cancelada, detalle: { referencia } })).toBe(
@@ -199,7 +199,7 @@ describe('reservas canceladas (#95)', () => {
       'Luis Pérez marcó que no llegó el huésped de la reserva 1042',
     );
     expect(detalle([{ campo: 'penalidad', de: null, antes: null, despues: '84000.00' }])).toEqual([
-      'Por cobrar: $ 84.000',
+      'Cobro: $ 84.000',
     ]);
   });
 });

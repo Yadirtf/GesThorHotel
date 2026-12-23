@@ -98,6 +98,21 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinCambiar: true,
     sinBorrar: true,
   },
+  // Consumos y pagos (#86): se anulan con otro igual en contra, nunca se tocan.
+  {
+    tabla: 'movimientos_folio',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      id: randomUUID(),
+      reserva_id: await sembrarReserva(empresaId, sedeId),
+      tipo: 'pago',
+      monto: '50000',
+      medio: 'efectivo',
+    }),
+    columnaEditable: 'monto',
+    sinCambiar: true,
+    sinBorrar: true,
+  },
   // Políticas de la sede (#70): cada cambio es una fila nueva.
   {
     tabla: 'politicas_sede',

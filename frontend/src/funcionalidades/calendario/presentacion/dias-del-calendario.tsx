@@ -41,6 +41,7 @@ interface PropiedadesDias {
   readonly alCambiar: (vista: VistaCalendario) => void;
   readonly alReservar: (hueco: HuecoElegido) => void;
   readonly enlaceReserva: PropiedadesPaginaCalendario['enlaceReserva'];
+  readonly enlaceCuenta: PropiedadesPaginaCalendario['enlaceCuenta'];
   readonly porCambiar: PropiedadesPaginaCalendario['porCambiar'];
 }
 
@@ -60,6 +61,7 @@ export function DiasDelCalendario({
   alReservar,
   alCambiar,
   enlaceReserva,
+  enlaceCuenta,
   porCambiar,
 }: PropiedadesDias) {
   const [abierta, setAbierta] = useState<EstadiaAbierta | null>(null);
@@ -94,6 +96,7 @@ export function DiasDelCalendario({
         tipos={tipos}
         hoy={hoy}
         enlaceReserva={enlaceReserva}
+        enlaceCuenta={enlaceCuenta}
         alMover={(que) => {
           setAbierta(null);
           mover(que);

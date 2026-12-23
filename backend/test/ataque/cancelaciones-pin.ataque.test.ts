@@ -78,6 +78,17 @@ describe('con PIN', () => {
     sinFuga(await cancelar(conPin, p.reservaId, 'hotel'), 403, 'ya cancelada');
   });
 
+  it('«No llegó» pide la contraseña: cambiaría el hospedaje por un cobro menor (#86)', async () => {
+    const { conPin } = await persona();
+    const { p } = await vendida(vendedora, tipoId);
+    await correr(p.reservaId, -1, 1);
+    const r = await cancelar(conPin, p.reservaId, 'no-show');
+    sinFuga(r, 403, 'no-show');
+    expect(r.json?.codigo).toBe('cuenta.requiere_contrasena');
+    expect(await enPie(p.reservaId)).toBe(true);
+    sinFuga(await cancelar(vendedora, p.reservaId, 'no-show'), 200, 'con contraseña');
+  });
+
   it('cancelar queda a su nombre', async () => {
     const { conPin, cuentaId } = await persona();
     const { p } = await vendida(vendedora, tipoId);

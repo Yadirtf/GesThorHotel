@@ -7380,6 +7380,110 @@
         ]
       }
     },
+    "/api/v1/reservas/{reservaId}": {
+      "get": {
+        "operationId": "ReservasController_una_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La de ese id. Con PIN, solo si sigue en pie y no ha terminado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
     "/api/v1/reservas/numero/{numero}": {
       "get": {
         "operationId": "CancelacionesController_porNumero_v1",
@@ -9720,6 +9824,414 @@
         ]
       }
     },
+    "/api/v1/reservas/{reservaId}/folio": {
+      "get": {
+        "operationId": "FoliosController_ver_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cuánto falta por pagar y por qué. Con PIN, solo si sigue en pie y no ha terminado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/folio/consumos": {
+      "post": {
+        "operationId": "FoliosController_consumo_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "movimientoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Lo genera la app: repetirlo no cobra dos veces"
+                  },
+                  "concepto": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "monto": {
+                    "description": "El total, con impuestos",
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,12}\\.00$"
+                  }
+                },
+                "required": [
+                  "movimientoId",
+                  "concepto",
+                  "monto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. El mismo pedido repetido no se cobra otra vez",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hoy no se le agregan consumos, o el id ya se usó",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/folio/pagos": {
+      "post": {
+        "operationId": "FoliosController_pago_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "movimientoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Lo genera la app: repetirlo no cobra dos veces"
+                  },
+                  "medio": {
+                    "type": "string",
+                    "enum": [
+                      "efectivo",
+                      "tarjeta",
+                      "nequi",
+                      "transferencia"
+                    ]
+                  },
+                  "monto": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,12}\\.00$"
+                  },
+                  "saldoVisto": {
+                    "description": "Lo que faltaba en la pantalla. Si ya no es eso, no se guarda",
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,12}\\.00$"
+                  }
+                },
+                "required": [
+                  "movimientoId",
+                  "medio",
+                  "monto",
+                  "saldoVisto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. El mismo pedido repetido no se anota otra vez",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cambió lo que falta, el pago es mayor que eso o el id ya se usó",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
     "/api/v1/auditoria": {
       "get": {
         "operationId": "AuditoriaController_consultar_v1",
@@ -9749,6 +10261,7 @@
             "schema": {
               "enum": [
                 "reservas",
+                "cuentas",
                 "precios",
                 "habitaciones",
                 "limpieza",
@@ -12317,6 +12830,7 @@
                       "estados.inspeccionar",
                       "tarifas.gestionar",
                       "reservas.gestionar",
+                      "folios.gestionar",
                       "politicas.gestionar",
                       "huespedes.gestionar",
                       "huespedes.configurar",
@@ -13975,6 +14489,136 @@
         ],
         "additionalProperties": false
       },
+      "Folio": {
+        "type": "object",
+        "properties": {
+          "noches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fecha": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "precio": {
+                  "type": "string",
+                  "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                }
+              },
+              "required": [
+                "fecha",
+                "precio"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Lo que se cobra de hospedaje. Vacío si se canceló"
+          },
+          "penalidad": {
+            "nullable": true,
+            "description": "Lo que se cobra por cancelar o no llegar. null: sigue en pie",
+            "type": "string",
+            "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+          },
+          "movimientos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "consumo",
+                    "pago"
+                  ]
+                },
+                "monto": {
+                  "type": "string",
+                  "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                },
+                "concepto": {
+                  "nullable": true,
+                  "description": "Solo en un consumo",
+                  "type": "string"
+                },
+                "medio": {
+                  "nullable": true,
+                  "description": "Solo en un pago",
+                  "type": "string",
+                  "enum": [
+                    "efectivo",
+                    "tarjeta",
+                    "nequi",
+                    "transferencia"
+                  ]
+                },
+                "registradoEn": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "tipo",
+                "monto",
+                "concepto",
+                "medio",
+                "registradoEn"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Del más antiguo al más nuevo"
+          },
+          "totales": {
+            "type": "object",
+            "properties": {
+              "alojamiento": {
+                "type": "string",
+                "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+              },
+              "consumos": {
+                "type": "string",
+                "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+              },
+              "pagos": {
+                "type": "string",
+                "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+              }
+            },
+            "required": [
+              "alojamiento",
+              "consumos",
+              "pagos"
+            ],
+            "additionalProperties": false
+          },
+          "saldo": {
+            "type": "string",
+            "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+            "description": "Lo que falta por pagar. Negativo: a favor del huésped"
+          },
+          "admiteConsumos": {
+            "type": "boolean",
+            "description": "Si hoy se le pueden agregar consumos"
+          }
+        },
+        "required": [
+          "noches",
+          "penalidad",
+          "movimientos",
+          "totales",
+          "saldo",
+          "admiteConsumos"
+        ],
+        "additionalProperties": false
+      },
       "Actividad": {
         "type": "object",
         "properties": {
@@ -14039,6 +14683,8 @@
                     "reservas.reserva-cancelada",
                     "reservas.no-show-marcado",
                     "reservas.politicas-definidas",
+                    "folios.consumo-cargado",
+                    "folios.pago-registrado",
                     "huespedes.huesped-registrado",
                     "huespedes.huesped-actualizado",
                     "huespedes.documento-revelado",
@@ -14183,7 +14829,10 @@
                               "habitacion",
                               "entrada",
                               "salida",
-                              "total"
+                              "total",
+                              "consumo",
+                              "pago",
+                              "medio"
                             ]
                           },
                           "de": {

@@ -1,0 +1,28 @@
+import type { Resultado } from '@gesthor/dominio';
+import { HttpStatus } from '@nestjs/common';
+import { ExcepcionPublica } from '../../../compartido/presentacion/filtros/excepcion-publica';
+import type { CodigoErrorFolio, ErrorFolio } from '../dominio/errores-folio';
+
+const { BAD_REQUEST, CONFLICT, NOT_FOUND } = HttpStatus;
+
+/** Estado HTTP y campo que se marca. */
+const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?: string]>> = {
+  'folio.reserva_no_encontrada': [NOT_FOUND],
+  'folio.concepto_invalido': [BAD_REQUEST, 'concepto'],
+  'folio.monto_invalido': [BAD_REQUEST, 'monto'],
+  'folio.no_admite_consumos': [CONFLICT],
+  'folio.saldo_cambio': [CONFLICT],
+  'folio.pago_mayor_al_saldo': [CONFLICT, 'monto'],
+  'folio.id_en_uso': [CONFLICT],
+  'folio.lleno': [CONFLICT],
+};
+
+export function valorDe<T>(resultado: Resultado<T, ErrorFolio>): T {
+  if (resultado.ok) return resultado.valor;
+  const { codigo, mensaje } = resultado.error;
+  const [estado, campo] = RESPUESTAS[codigo];
+  throw new ExcepcionPublica(estado, mensaje, {
+    codigo,
+    ...(campo ? { campos: { [campo]: mensaje } } : {}),
+  });
+}

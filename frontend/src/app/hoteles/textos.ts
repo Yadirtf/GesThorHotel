@@ -96,6 +96,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
       'Precios, temporadas, estancia mínima y planes',
       'Crear, ver y cancelar reservas',
       'Calendario de habitaciones',
+      'Cuenta de cada reserva: consumos y pagos',
       'Limpieza de habitaciones en vivo',
       'Huéspedes',
       'Equipo y registro de actividad',
@@ -106,7 +107,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
     titulo: 'Vendrá incluido',
     incluye: [
       'Check-in y check-out',
-      'Cuentas y caja',
+      'Cierre de caja por turno',
       'Tareas del ama de llaves',
       'Reporte de huéspedes (TRA)',
     ],
@@ -127,7 +128,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
 
 export const PASOS_FACTURA: readonly { readonly titulo: string; readonly detalle: string }[] = [
   { titulo: 'Eliges a nombre de quién.', detalle: 'Del huésped o de su empresa.' },
-  { titulo: 'Revisas la cuenta.', detalle: 'Lo consumido ya estará ahí.' },
+  { titulo: 'Revisas la cuenta.', detalle: 'Lo consumido ya está ahí.' },
   {
     titulo: 'La enviamos a la DIAN.',
     detalle: 'Por medio de CONTA, el servicio de facturación.',

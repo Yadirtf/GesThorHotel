@@ -77,6 +77,12 @@ export class RepositorioReservasPg implements RepositorioReservas {
     );
   }
 
+  porId(contexto: ContextoEmpresa, reservaId: string): Promise<Reserva | null> {
+    return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
+      leerReserva(tx, reservaId),
+    );
+  }
+
   deHuesped(
     contexto: ContextoEmpresa,
     huespedId: string,

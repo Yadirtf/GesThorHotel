@@ -1,0 +1,94 @@
+import { Dinero, exito } from '@gesthor/dominio';
+
+import { type Manejadores, renderizarApp } from './app-falsa';
+import { conReservas, HOY, reservaDe } from './datos-reservas';
+
+// Datos de ejemplo de los flujos de la cuenta (solo pruebas).
+const RESERVA_ID = '40000000-0000-4000-8000-000000000001';
+export const RUTA = `/reservas/${RESERVA_ID}/cuenta`;
+export const FOLIO = 'GET /api/v1/reservas/{reservaId}/folio';
+export const POR_ID = 'GET /api/v1/reservas/{reservaId}';
+export const CONSUMO = 'POST /api/v1/reservas/{reservaId}/folio/consumos';
+export const PAGO = 'POST /api/v1/reservas/{reservaId}/folio/pagos';
+
+interface Renglon {
+  readonly id: string;
+  readonly tipo: 'consumo' | 'pago';
+  readonly monto: string;
+  readonly concepto: string | null;
+  readonly medio: string | null;
+  readonly registradoEn: string;
+}
+export const renglon = (cambio: Partial<Renglon>): Renglon => ({
+  id: crypto.randomUUID(),
+  tipo: 'consumo',
+  monto: '12000.00',
+  concepto: '2 gaseosas',
+  medio: null,
+  registradoEn: new Date().toISOString(),
+  ...cambio,
+});
+const leer = (texto: string): Dinero => {
+  const leido = Dinero.deTexto(texto);
+  if (!leido.ok) throw new Error(texto);
+  return leido.valor;
+};
+const suma = (montos: readonly string[]): Dinero =>
+  montos.reduce((total, m) => total.sumar(leer(m)), Dinero.cero());
+
+/** La cuenta como la arma la API: una noche de $ 180.000, o lo que cueste cancelar. */
+export function folioDe(
+  movimientos: readonly Renglon[] = [],
+  { penalidad = null, ...cambio }: { penalidad?: string | null; admiteConsumos?: boolean } = {},
+) {
+  const de = (tipo: string) => suma(movimientos.flatMap((m) => (m.tipo === tipo ? m.monto : [])));
+  const alojamiento = penalidad ? '0.00' : '180000.00';
+  return {
+    noches: penalidad ? [] : [{ fecha: HOY, precio: '180000.00' }],
+    penalidad,
+    movimientos,
+    totales: {
+      alojamiento,
+      consumos: de('consumo').aTexto(),
+      pagos: de('pago').aTexto(),
+    },
+    saldo: suma([alojamiento, penalidad ?? '0.00'])
+      .sumar(de('consumo'))
+      .restar(de('pago'))
+      .aTexto(),
+    admiteConsumos: penalidad === null,
+    ...cambio,
+  };
+}
+
+/** Una API que guarda lo que le anotan, y no lo repite. */
+export function conCuenta(cambio: Manejadores = {}, reserva: object = {}) {
+  const movimientos: Renglon[] = [];
+  const anotar = (tipo: Renglon['tipo']) => (cuerpo: unknown) => {
+    const { movimientoId, monto, concepto, medio } = cuerpo as Record<string, string>;
+    if (!movimientos.some(({ id }) => id === movimientoId)) {
+      movimientos.push(
+        renglon({
+          ...{ id: movimientoId ?? '', tipo, monto: monto ?? '' },
+          ...{ concepto: concepto ?? null, medio: medio ?? null },
+        }),
+      );
+    }
+    return exito(folioDe([...movimientos]));
+  };
+  return {
+    movimientos,
+    manejadores: {
+      ...conReservas('folios.gestionar'),
+      [POR_ID]: () => exito(reservaDe(reserva)),
+      [FOLIO]: () => exito(folioDe([...movimientos])),
+      [CONSUMO]: anotar('consumo'),
+      [PAGO]: anotar('pago'),
+      ...cambio,
+    } satisfies Manejadores,
+  };
+}
+export const abrirCuenta = (cambio: Manejadores = {}, reserva: object = {}) => {
+  const { manejadores, movimientos } = conCuenta(cambio, reserva);
+  return { ...renderizarApp(RUTA, manejadores), movimientos };
+};

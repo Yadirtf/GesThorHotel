@@ -149,6 +149,11 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
     variante: c.motivo === 'hotel' ? 'por-el-hotel' : null,
   }),
   'reservas.no-show-marcado': (c) => reservaCancelada(c),
+  'folios.consumo-cargado': (c) => ({ ...reserva(c), cambios: diferencias(['consumo'], {}, c) }),
+  'folios.pago-registrado': (c) => ({
+    ...reserva(c),
+    cambios: diferencias(['pago', 'medio'], {}, c),
+  }),
   'reservas.politicas-definidas': (c) => ({
     cambios: diferencias(DATOS_POLITICA, objeto(c.anterior), objeto(c.nueva)),
   }),

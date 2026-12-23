@@ -43,7 +43,7 @@ export function Dialogo({
         if (bloqueado) evento.preventDefault();
       }}
       onClose={alCerrarNativo}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-panel border border-borde bg-superficie p-6 scroll-pb-28 text-texto shadow-flotante"
+      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-panel border border-borde bg-superficie p-6 scroll-pb-44 text-texto shadow-flotante"
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">

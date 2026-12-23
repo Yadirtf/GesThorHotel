@@ -115,7 +115,12 @@ describe('sesión, rol y sede', () => {
       const cuerpo = pedido(centro.tipoId, { reservaId: r!.id });
       for (const metodo of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
         for (const cola of ['', '/cancelar', '/noches'])
-          sinFuga(await dueno(metodo, `${RESERVAS}/${r!.id}${cola}`, cuerpo), 404, metodo + cola);
+          // Leer una por su id sí existe, desde la cuenta (#86).
+          sinFuga(
+            await dueno(metodo, `${RESERVAS}/${r!.id}${cola}`, cuerpo),
+            metodo === 'GET' && cola === '' ? 200 : 404,
+            metodo + cola,
+          );
     }));
 });
 

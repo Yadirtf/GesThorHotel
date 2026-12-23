@@ -1,0 +1,39 @@
+import { Dinero, exito, fallo, leerTextoVisible, type Resultado } from '@gesthor/dominio';
+import { type ErrorFolio, errorFolio } from './errores-folio';
+
+export const MEDIOS = ['efectivo', 'tarjeta', 'nequi', 'transferencia'] as const;
+export type Medio = (typeof MEDIOS)[number];
+
+/** Lo que se anota en la cuenta. No se edita ni se borra: se anula con otro igual en contra (#87). */
+export type MovimientoNuevo = {
+  readonly id: string;
+  readonly reservaId: string;
+  readonly monto: Dinero;
+} & (
+  | { readonly tipo: 'consumo'; readonly concepto: string; readonly medio: null }
+  | { readonly tipo: 'pago'; readonly concepto: null; readonly medio: Medio }
+);
+
+export type Movimiento = MovimientoNuevo & { readonly registradoEn: Date };
+
+/** El tope frena un cero de más; el de un pago es lo que falta. */
+const MAXIMO_CONSUMO = Dinero.dePesos(100_000_000n);
+
+export function leerConsumo(pedido: {
+  readonly concepto: string;
+  readonly monto: Dinero;
+}): Resultado<string, ErrorFolio> {
+  const concepto = leerTextoVisible(pedido.concepto.normalize('NFC'), { minimo: 2, maximo: 80 });
+  if (concepto === null) return fallo(errorFolio('folio.concepto_invalido'));
+  if (pedido.monto.esMayorQue(MAXIMO_CONSUMO)) return fallo(errorFolio('folio.monto_invalido'));
+  return exito(concepto);
+}
+
+/** El mismo pedido enviado otra vez, y no otro que usa su id. */
+export const mismoMovimiento = (uno: MovimientoNuevo, otro: MovimientoNuevo): boolean =>
+  uno.id === otro.id &&
+  uno.reservaId === otro.reservaId &&
+  uno.tipo === otro.tipo &&
+  uno.concepto === otro.concepto &&
+  uno.medio === otro.medio &&
+  uno.monto.esIgualA(otro.monto);

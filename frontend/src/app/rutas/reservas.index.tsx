@@ -4,6 +4,7 @@ import { PaginaReservas } from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { useBuscada } from '../buscador/use-buscada';
+import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 
@@ -28,6 +29,9 @@ function RutaReservas() {
               {texto}
             </Link>
           )}
+          enlaceCuenta={(reserva) =>
+            sede.permisos.includes('folios.gestionar') ? <EnlaceCuenta reserva={reserva} /> : null
+          }
           enlaceCalendario={(entrada, numero, texto) => (
             <Link
               to="/calendario"

@@ -27,10 +27,15 @@ export interface PropiedadesPaginaReservas {
   /** La que se eligió en el buscador de la barra; `vez` cambia aunque se elija la misma. */
   readonly buscada: { readonly numero: number; readonly vez: string } | null;
   readonly enlaceNueva: (texto: string) => ReactNode;
+  /** null si quien mira no atiende las cuentas. */
+  readonly enlaceCuenta: (reserva: Reserva) => ReactNode;
   /** A sus días en el calendario: ahí se cambia de habitación o de fechas. */
   readonly enlaceCalendario: (entrada: Fecha, numero: number, texto: string) => ReactNode;
   readonly alRetomar: () => void;
 }
+
+const sePuedeMover = (reserva: Reserva, hoy: Fecha, conPin: boolean): boolean =>
+  reserva.cancelacion === null && seCambia(reserva, hoy) && seVeEnCalendario(reserva, hoy, conPin);
 
 /** Las últimas reservas creadas, buscar una y cancelarla; arriba, cómo va la que se acaba de pedir. */
 export function PaginaReservas({
@@ -38,6 +43,7 @@ export function PaginaReservas({
   conPin,
   buscada,
   enlaceNueva,
+  enlaceCuenta,
   enlaceCalendario,
   alRetomar,
 }: PropiedadesPaginaReservas) {
@@ -55,10 +61,9 @@ export function PaginaReservas({
       key={reserva.reservaId}
       reserva={reserva}
       hoy={hoy}
+      enlaceCuenta={enlaceCuenta(reserva)}
       enlaceCalendario={
-        reserva.cancelacion === null &&
-        seCambia(reserva, hoy) &&
-        seVeEnCalendario(reserva, hoy, conPin)
+        sePuedeMover(reserva, hoy, conPin)
           ? enlaceCalendario(reserva.entrada, reserva.numero, 'Cambiar habitación o fechas')
           : null
       }

@@ -64,4 +64,4 @@ no se improvisa dentro de una funcionalidad.
 - El botón dice lo que pasa: «Registrar mi hotel», «Hacer check-in», nunca «Enviar» ni «Aceptar».
 - Mientras ocurre, en gerundio: «Registrando tu hotel…». Al terminar, qué pasó y qué sigue.
 - El error dice cómo corregir: «Escribe el NIT sin el dígito de verificación», no «NIT inválido».
-- El mismo concepto se llama igual en toda la app (huésped, folio, sede, check-in).
+- El mismo concepto se llama igual en toda la app (huésped, cuenta, sede, check-in). «Folio» queda en el código: en pantalla es «la cuenta».

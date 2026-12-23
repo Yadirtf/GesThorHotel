@@ -28,6 +28,7 @@ export const PERMISOS = [
   'estados.inspeccionar',
   'tarifas.gestionar',
   'reservas.gestionar',
+  'folios.gestionar',
   'politicas.gestionar',
   'huespedes.gestionar',
   'huespedes.configurar',

@@ -1,5 +1,6 @@
 import {
   type InfiniteData,
+  keepPreviousData,
   useInfiniteQuery,
   useQuery,
   useQueryClient,
@@ -50,6 +51,21 @@ export function useReservaPorNumero(sedeId: string, numero: number | null) {
     queryFn: () => (numero === null ? null : servicio.porNumero(numero)),
     enabled: numero !== null,
     staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+}
+
+/**
+ * La de una cuenta (#86). `leidoEn` es de cuándo es la cuenta: se vuelve a leer con ella, por si la movieron o cancelaron.
+ */
+export function useReservaPorId(sedeId: string, reservaId: string, leidoEn = 0) {
+  const servicio = useServicioReservas();
+  return useQuery({
+    queryKey: ['reservas', 'id', sedeId, reservaId, leidoEn],
+    queryFn: () => servicio.porId(reservaId),
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,
   });

@@ -9,7 +9,9 @@ import { HabitacionesModule } from '../habitaciones';
 import { HuespedesModule } from '../huespedes';
 import { TarifasModule } from '../tarifas';
 import { GestionarPoliticas } from './aplicacion/gestionar-politicas';
+import { CUENTA_DE_RESERVA } from './aplicacion/puertos/cuenta-de-reserva';
 import { REPOSITORIO_POLITICAS, type RepositorioPoliticas } from './aplicacion/puertos/politicas';
+import { PROVEEDOR_CUENTA_DE_RESERVA } from './infraestructura/cuenta-de-reserva-pg';
 import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
 import { PROVEEDORES_CAMBIOS } from './infraestructura/proveedores-cambios';
 import { PROVEEDORES_RESERVAS } from './infraestructura/proveedores-reservas';
@@ -38,6 +40,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   providers: [
     ...PROVEEDORES_RESERVAS,
     ...PROVEEDORES_CAMBIOS,
+    PROVEEDOR_CUENTA_DE_RESERVA,
     {
       provide: REPOSITORIO_POLITICAS,
       inject: [EJECUTOR_EMPRESA],
@@ -51,5 +54,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         new GestionarPoliticas(politicas, reloj),
     },
   ],
+  exports: [CUENTA_DE_RESERVA],
 })
 export class ReservasModule {}

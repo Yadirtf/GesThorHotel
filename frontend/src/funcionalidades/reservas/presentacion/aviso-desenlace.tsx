@@ -47,7 +47,7 @@ export function AvisoHecha({
   const { motivo, penalidad } = cancelacion;
   const cobro = penalidad.esCero()
     ? 'No se cobra nada.'
-    : `Corresponde cobrar ${textoDinero(penalidad)}; queda anotado en la reserva.`;
+    : `Corresponde cobrar ${textoDinero(penalidad)}; queda en la cuenta de la reserva.`;
   return (
     <Aviso
       tono="exito"

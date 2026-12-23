@@ -62,6 +62,7 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
         : {
             ultimas: sinBase,
             porNumero: sinBase,
+            porId: sinBase,
             deHuesped: sinBase,
             paraCancelar: sinBase,
             cambiar: sinBase,

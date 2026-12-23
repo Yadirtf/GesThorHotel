@@ -28,3 +28,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0021](0021-pago-del-plan-con-wompi.md) | Pago del plan en la página de Wompi: orden con precio del servidor y estado que solo dice la pasarela | Aceptada |
 | [0022](0022-conversion-del-armador.md) | Conversión del armador: conteos por día y por paso, sin nada que identifique a nadie | Aceptada |
 | [0023](0023-cambios-en-vivo.md) | Cambios en vivo: un WebSocket que solo avisa qué releer, después de guardar | Aceptada |
+| [0024](0024-cuenta-de-la-reserva.md) | Cuenta de la reserva: el saldo se calcula y lo anotado solo se agrega | Aceptada |

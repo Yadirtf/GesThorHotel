@@ -158,8 +158,8 @@ export class CancelacionesController {
     @Param('reservaId') reservaId: string,
     @Body(new CuerpoValidado(esquemaCancelar)) cuerpo: CuerpoCancelar,
   ): Promise<RespuestaReserva> {
-    // Es la forma de no cobrar: queda a nombre de alguien que escribió su contraseña.
-    if (sesion.metodo === 'pin' && cuerpo.motivo === 'hotel') throw requiereContrasena();
+    // Bajan lo que se debe, también de quien ya durmió ahí: quedan a nombre de alguien que escribió su contraseña.
+    if (sesion.metodo === 'pin' && cuerpo.motivo !== 'huesped') throw requiereContrasena();
     const id = idDeRuta(reservaId, noEncontrada);
     return aRespuestaReserva(
       valorDe(

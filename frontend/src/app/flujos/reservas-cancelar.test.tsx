@@ -79,7 +79,7 @@ describe('Cancelar una reserva (#95)', () => {
     await tocar('Marcar que no llegó');
     expect(await screen.findByText('Reserva 1042: no llegó')).toBeInTheDocument();
     expect(de(CANCELAR)[0]?.cuerpo).toEqual({ motivo: 'no-show', penalidadVista: COBRO });
-    expect(screen.getByText(/^Por cobrar: \$\s36\.000$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Cobro: \$\s36\.000$/)).toBeInTheDocument();
   });
 
   it('si el cobro cambia mientras hablan, no cancela hasta que se lo digan', async () => {

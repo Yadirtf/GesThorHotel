@@ -1,0 +1,19 @@
+import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
+
+const MENSAJES = {
+  'folio.reserva_no_encontrada': 'No encontramos esa reserva en esta sede',
+  'folio.concepto_invalido': 'Escribe qué consumió, entre 2 y 80 letras',
+  'folio.monto_invalido': 'Escribe el valor en pesos, mayor que cero y hasta $ 100.000.000',
+  'folio.no_admite_consumos':
+    'A esta reserva hoy no se le agregan consumos: van desde el día de entrada hasta el siguiente a la salida',
+  'folio.saldo_cambio': 'Cambió lo que falta por pagar. Díselo al huésped antes de seguir',
+  'folio.pago_mayor_al_saldo': 'El pago es mayor que lo que falta por pagar',
+  'folio.id_en_uso': 'Esto ya se registró con otros datos. Mira cómo quedó la cuenta',
+  'folio.lleno': 'Esta cuenta ya tiene el máximo de renglones',
+} as const;
+
+export type CodigoErrorFolio = keyof typeof MENSAJES;
+export type ErrorFolio = ErrorDominio<CodigoErrorFolio>;
+
+export const errorFolio = (codigo: CodigoErrorFolio): ErrorFolio =>
+  errorDominio(codigo, MENSAJES[codigo]);

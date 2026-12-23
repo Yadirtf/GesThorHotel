@@ -269,7 +269,8 @@ Precisiones al implementarlo (2026-12-16):
   `sesiones.activa_en`. En la base son 16, porque el uso se anota a lo sumo una vez por minuto y no debe cortar
   antes de lo que la app promete. Renovar el token no cuenta como uso, o la pestaña olvidada se mantendría abierta sola.
   Tampoco una consulta que la app repite sola: su ruta lleva `@SinContarUso()` (#81, ADR-0018). Las dos rutas del
-  estado de las habitaciones se abren con PIN: es lo que más se hace durante el turno.
+  estado de las habitaciones se abren con PIN: es lo que más se hace durante el turno. También ver la cuenta de una
+  reserva y agregarle consumos; registrar un pago, no (#86, ADR-0024).
 - **La app lo dice antes.** Cuenta tocar, escribir o desplazarse, entre todas las pestañas; avisa en el último minuto y
   cierra. Como se puede escribir mucho rato sin pedir nada, si hubo uso le pregunta a la API quién es cada minuto. Lo
   que no se guardó se pierde a propósito: la pantalla puede tener datos de huéspedes.

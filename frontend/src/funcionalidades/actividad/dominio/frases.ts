@@ -21,6 +21,8 @@ const habitacion = (verbo: string) => con(verbo, 'la habitación', 'una habitaci
 const temporada = (verbo: string) => con(verbo, 'la temporada', 'una temporada');
 const plan = (verbo: string) => con(verbo, 'el plan', 'un plan');
 const reserva = (verbo: string) => con(verbo, 'la reserva', 'una reserva');
+const enCuenta = (verbo: string) =>
+  con(verbo, 'en la cuenta de la reserva', 'en la cuenta de una reserva');
 const persona = (verbo: string, preposicion = 'a') =>
   con(verbo, preposicion, `${preposicion} alguien del equipo`);
 const modulo = (verbo: string) => con(verbo, 'el módulo', 'un módulo');
@@ -120,6 +122,8 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
     `${reserva('canceló')(d)}${d.variante === 'por-el-hotel' ? ' por un error o problema del hotel, sin cobro' : ''}`,
   'reservas.no-show-marcado': ({ referencia }) =>
     `marcó que no llegó el huésped de ${referencia ? `la reserva ${referencia}` : 'una reserva'}`,
+  'folios.consumo-cargado': enCuenta('agregó un consumo'),
+  'folios.pago-registrado': enCuenta('registró un pago'),
   'reservas.politicas-definidas': fijo('cambió las políticas'),
   'huespedes.huesped-registrado': fijo('registró un huésped'),
   'huespedes.huesped-actualizado': fijo('corrigió los datos de un huésped'),

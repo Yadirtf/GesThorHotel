@@ -1,4 +1,4 @@
-import { fallo, type Fecha, type Resultado } from '@gesthor/dominio';
+import { fallo, type Resultado } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import {
@@ -21,7 +21,8 @@ import type {
   ReservaParaCambiar,
 } from '../aplicacion/puertos/cambio-de-estadia';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
-import { aDinero, leerParaCancelar } from './leer-reservas-pg';
+import { leerNoches } from './cuenta-de-reserva-pg';
+import { leerParaCancelar } from './leer-reservas-pg';
 import { turnoDeReservas } from './turno-de-reservas';
 
 /** Mover reservas en PostgreSQL, con gesthor_app y RLS. Comparte el turno con las ventas (ADR-0014). */
@@ -91,9 +92,6 @@ async function leerParaCambiar(
   const { rows: estadias } = await tx.execute<{ habitacionId: string; version: number }>(sql`
     SELECT habitacion_id AS "habitacionId", version FROM estadias
      WHERE ${EN_SEDE} AND reserva_id = ${reservaId}`);
-  const { rows: noches } = await tx.execute<{ fecha: Fecha; precio: string }>(sql`
-    SELECT fecha::text, precio::text FROM noches_reserva
-     WHERE ${EN_SEDE} AND reserva_id = ${reservaId} ORDER BY fecha`);
   const [estadia] = estadias;
   if (!estadia) throw new Error('La reserva no tiene su estadía');
   const { entrada, salida } = leida.reserva;
@@ -101,7 +99,7 @@ async function leerParaCambiar(
     ...leida,
     lugar: { habitacionId: estadia.habitacionId, entrada, salida },
     version: estadia.version,
-    noches: noches.map(({ fecha, precio }) => ({ fecha, precio: aDinero(precio) })),
+    noches: await leerNoches(tx, reservaId),
   };
 }
 
