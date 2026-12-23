@@ -34,6 +34,8 @@ export interface CambiosReservas {
   retenerActivas(tipoId: string): Promise<readonly string[]>;
   /** Habitaciones con alguna de esas noches ocupada, o fuera de servicio si toca hoy. */
   ocupadas(noches: Noches, hoy: Fecha): Promise<ReadonlySet<string>>;
+  /** Las que hoy no se pueden usar (#81): para otro día se venden de últimas. Después de retenerlas. */
+  fueraDeServicio(): Promise<ReadonlySet<string>>;
   /** Reserva, estadía y noches, con el número que sigue y la política vigente. */
   crear(reserva: ReservaNueva): Promise<{ readonly numero: number; readonly politica: number }>;
   registrar(evento: EventoDominio): Promise<void>;

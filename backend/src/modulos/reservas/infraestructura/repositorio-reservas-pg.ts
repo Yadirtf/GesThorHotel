@@ -98,6 +98,7 @@ export class RepositorioReservasPg implements RepositorioReservas {
       retenerSede: () => this.sede.retenerActiva(compartir(tx)),
       retenerActivas: (tipoId) => this.habitaciones.retenerActivas(compartir(tx), tipoId),
       ocupadas: (noches, hoy) => sinOfrecer(tx, this.habitaciones, noches, hoy),
+      fueraDeServicio: async () => new Set(await this.habitaciones.fueraDeServicio(compartir(tx))),
       crear: (reserva) => crear(tx, reserva),
       registrar: (evento) => registrarEventos(tx, [evento]),
     };

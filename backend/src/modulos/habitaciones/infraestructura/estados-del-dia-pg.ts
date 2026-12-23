@@ -4,6 +4,7 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import { EN_SEDE, LLAVE_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
+import { SemaforoPorLlave } from '../../../compartido/infraestructura/concurrencia/semaforo-por-llave';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type {
   CambiosEstado,
@@ -23,8 +24,16 @@ const TABLERO = sql`
     (SELECT coalesce(jsonb_agg(jsonb_build_object('habitacionId', habitacion_id, 'estado', estado)), '[]')
        FROM estados_habitacion WHERE ${EN_SEDE}) AS estados`;
 
+/**
+ * Cuántos cambios de una sede van a la vez; los demás esperan sin conexión. Si algo retiene una habitación, los que la
+ * esperan no dejan sin conexiones a los otros hoteles.
+ */
+const TURNOS_POR_SEDE = { maximo: 3, enEspera: 100, esperaMs: 3_000 };
+
 /** El estado del día (#81) con gesthor_app y RLS (ADR-0005, ADR-0018). */
 export class EstadosDelDiaPg implements RepositorioEstados {
+  private readonly turnos = new SemaforoPorLlave(TURNOS_POR_SEDE);
+
   constructor(private readonly ejecutor: EjecutorEmpresa) {}
 
   leer(contexto: ContextoEmpresa): Promise<EstadosDeLaSede> {
@@ -45,7 +54,7 @@ export class EstadosDelDiaPg implements RepositorioEstados {
       actual: HabitacionRetenida | null,
     ) => Promise<Resultado<T, ErrorInventario>>,
   ): Promise<Resultado<T, ErrorInventario>> {
-    return this.ejecutor.ejecutar(contexto, async (tx) =>
+    const enLaBase = async (tx: Transaccion) =>
       trabajo(
         {
           guardar: async (estado) => {
@@ -57,7 +66,9 @@ export class EstadosDelDiaPg implements RepositorioEstados {
           registrar: (evento) => registrarEventos(tx, [evento]),
         },
         await retener(tx, habitacionId),
-      ),
+      );
+    return this.turnos.ejecutar(`${contexto.empresaId}:${contexto.sedeActivaId}`, () =>
+      this.ejecutor.ejecutar(contexto, enLaBase),
     );
   }
 }

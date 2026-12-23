@@ -108,6 +108,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
         retenerActivas: (tipoId) =>
           Promise.resolve(tipos.find((t) => t.tipoId === tipoId)?.habitaciones ?? []),
         ocupadas: (noches, hoy) => Promise.resolve(ocupadas(noches, hoy)),
+        fueraDeServicio: () => Promise.resolve(new Set(cerradas)),
         crear: ({ habitacionId, noches, noReembolsableDesde, ...datos }) => {
           const numero = 1001 + reservas.length;
           const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());

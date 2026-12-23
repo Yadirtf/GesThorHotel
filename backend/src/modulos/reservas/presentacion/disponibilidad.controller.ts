@@ -16,6 +16,7 @@ import {
   LimitePorCuenta,
   MINUTO,
 } from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
+import { SinContarUso } from '../../../compartido/presentacion/seguridad/sin-contar-uso.decorador';
 import { solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad';
@@ -39,6 +40,8 @@ export class DisponibilidadController {
 
   @Get()
   @PermitidoConPin()
+  // Con una cotización abierta la app la repite cada minuto.
+  @SinContarUso()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'disponibilidad', topes: [[60, MINUTO]] })
   @ApiQuery({

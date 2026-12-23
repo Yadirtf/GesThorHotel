@@ -46,7 +46,7 @@ describe('tablero por piso', () => {
 });
 
 describe('cambios en curso', () => {
-  it('uno sin guardar no lo tapa el siguiente que sí se guardó, y se cierran uno por uno', () => {
+  it('uno sin guardar no lo tapa el siguiente que sí se guardó, y al cerrar se descarta todo', () => {
     let estado = reducirCambios(SIN_CAMBIOS, { tipo: 'falla', cambio: cambio('101') });
     estado = reducirCambios(estado, { tipo: 'empieza', cambio: cambio('102') });
     estado = reducirCambios(estado, {
@@ -55,8 +55,6 @@ describe('cambios en curso', () => {
       aviso: { tipo: 'hecho', cambio: cambio('102') },
     });
     expect(estado).toMatchObject({ enCurso: [], fallidos: [{ numero: '101' }] });
-    estado = reducirCambios(estado, { tipo: 'cerrar' });
-    expect(estado).toMatchObject({ fallidos: [], ultimo: { tipo: 'hecho' } });
-    expect(reducirCambios(estado, { tipo: 'cerrar' }).ultimo).toBeNull();
+    expect(reducirCambios(estado, { tipo: 'cerrar' })).toEqual(SIN_CAMBIOS);
   });
 });

@@ -28,10 +28,13 @@ export function MarcaEstado({
 export function FichaLimpieza({
   habitacion,
   guardando,
+  sinGuardar,
   alAbrir,
 }: {
   readonly habitacion: HabitacionTablero;
   readonly guardando: boolean;
+  /** Su último cambio no llegó: sigue como estaba. */
+  readonly sinGuardar: boolean;
   readonly alAbrir: (habitacion: HabitacionTablero) => void;
 }) {
   const { habitacionId, numero, estado } = habitacion;
@@ -40,7 +43,7 @@ export function FichaLimpieza({
     <FichaBoton
       id={idFicha(habitacionId)}
       titulo={numero}
-      aria-label={`${numero}, ${guardando ? 'guardando' : texto}`}
+      aria-label={`${numero}, ${guardando ? 'guardando' : texto}${sinGuardar ? ', cambio sin guardar' : ''}`}
       aria-haspopup="dialog"
       aria-disabled={guardando || undefined}
       insignia={
@@ -50,7 +53,15 @@ export function FichaLimpieza({
             Guardando…
           </span>
         ) : (
-          <MarcaEstado estado={estado} compacta />
+          <>
+            <MarcaEstado estado={estado} compacta />
+            {sinGuardar ? (
+              <span className="flex items-center gap-1.5 text-detalle font-semibold text-peligro-texto">
+                <Icono nombre="alerta" />
+                Sin guardar
+              </span>
+            ) : null}
+          </>
         )
       }
       className={cn(estilosTono[tono].clases, 'min-h-20 border-current/25')}

@@ -23,7 +23,7 @@ export function SinCoincidencias({
       descripcion={piso ? `En ${piso}, por ahora.` : 'Por ahora.'}
       accion={
         <Boton variante="secundario" onClick={alVerTodas}>
-          Ver todas
+          {piso ? `Ver todo ${piso}` : 'Ver todas'}
         </Boton>
       }
     />

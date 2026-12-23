@@ -2,6 +2,10 @@ import { Boton } from './boton';
 import { cn } from './cn';
 import { Icono } from './iconos';
 import { estilosTono, type Tono } from './tonos';
+import { useToqueDeliberado } from './use-toque-deliberado';
+
+/** Sale donde estaba el botón que se acaba de tocar: un doble toque no debe deshacer lo hecho. */
+const ESPERA_MS = 400;
 
 /**
  * Lo que acaba de pasar, pegado abajo mientras se sigue trabajando, con su acción («Deshacer»). La zona que se anuncia
@@ -20,6 +24,7 @@ export function BarraAviso({
   readonly alCerrar?: () => void;
 }) {
   const { clases, icono } = estilosTono[tono];
+  const siEsDeliberado = useToqueDeliberado(`${texto ?? ''} ${accion?.texto ?? ''}`, ESPERA_MS);
   return (
     <div
       className={cn(
@@ -30,7 +35,7 @@ export function BarraAviso({
     >
       <p
         role="status"
-        className={cn(texto && 'flex min-h-11 min-w-0 flex-1 basis-48 items-center gap-2')}
+        className={cn(texto && 'flex min-h-11 min-w-0 flex-1 basis-36 items-center gap-2')}
       >
         {texto ? (
           <>
@@ -40,14 +45,25 @@ export function BarraAviso({
         ) : null}
       </p>
       {texto && (accion || alCerrar) ? (
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
           {accion ? (
-            <Boton variante="secundario" onClick={accion.alTocar}>
+            <Boton
+              variante="secundario"
+              onClick={() => {
+                siEsDeliberado(accion.alTocar);
+              }}
+            >
               {accion.texto}
             </Boton>
           ) : null}
           {alCerrar ? (
-            <Boton variante="fantasma" aria-label="Cerrar el aviso" onClick={alCerrar}>
+            <Boton
+              variante="fantasma"
+              aria-label="Cerrar el aviso"
+              onClick={() => {
+                siEsDeliberado(alCerrar);
+              }}
+            >
               <span aria-hidden="true">✕</span>
             </Boton>
           ) : null}

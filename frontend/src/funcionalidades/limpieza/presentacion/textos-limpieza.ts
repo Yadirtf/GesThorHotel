@@ -45,10 +45,24 @@ export function textoSucias(sucias: number, habitaciones: number): string {
   return `${sucias} ${sucias === 1 ? 'sucia' : 'sucias'} de ${habitaciones}`;
 }
 
+const LISTA = new Intl.ListFormat('es-CO');
+
+/** «No se guardaron 5 cambios: 103, 105 y 3 más». */
+export function textoSinGuardar(numeros: readonly string[]): string {
+  const [unico] = numeros;
+  if (numeros.length === 1) return `No se guardó el cambio de la ${unico ?? ''}`;
+  const nombradas =
+    numeros.length > 3 ? [...numeros.slice(0, 2), `${numeros.length - 2} más`] : numeros;
+  return `No se guardaron ${numeros.length} cambios: ${LISTA.format(nombradas)}`;
+}
+
 export function textoAviso(aviso: Aviso): string {
   switch (aviso.tipo) {
-    case 'hecho':
-      return `La ${aviso.cambio.numero} quedó ${ASPECTO[aviso.cambio.nuevo].enFrase}`;
+    case 'hecho': {
+      const { numero, nuevo } = aviso.cambio;
+      const efecto = nuevo === 'fuera-de-servicio' ? '. Hoy no se vende.' : '';
+      return `La ${numero} quedó ${ASPECTO[nuevo].enFrase}${efecto}`;
+    }
     case 'deshecho':
       return `La ${aviso.cambio.numero} volvió a estar ${ASPECTO[aviso.cambio.nuevo].enFrase}`;
     case 'cambio-otro': {
@@ -68,7 +82,7 @@ const HORA = new Intl.DateTimeFormat('es-CO', {
   hour12: true,
   timeZone: 'America/Bogota',
 });
-/** «las 10:42 a. m.» de un instante. */
+/** «las 10:42 a. m.» de un instante. Ya termina en punto. */
 export function textoALas(instante: number): string {
   const hora = HORA.format(instante);
   return `${/^1:/.test(hora) ? 'la' : 'las'} ${hora}`;

@@ -43,10 +43,8 @@ export function reducirCambios(previo: EstadoCambios, suceso: Suceso): EstadoCam
         ultimo,
       };
     case 'cerrar':
-      // Se cierra lo que está a la vista: primero los fallidos, uno por uno.
-      return fallidos.length > 0
-        ? { ...previo, fallidos: fallidos.slice(1) }
-        : { ...previo, ultimo: null };
+      // La barra ya nombró los fallidos: cerrarla los descarta todos.
+      return { ...previo, fallidos: [], ultimo: null };
   }
 }
 

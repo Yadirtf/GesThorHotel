@@ -21,7 +21,7 @@ export function EstadoTablero({
     return (
       <EstadoEnVivo
         situacion="pausa"
-        texto={`Ves lo de ${textoALas(leidoEn)}.`}
+        texto={`Ves lo de ${textoALas(leidoEn)}`}
         accion={{ ...actualizar, texto: 'Toca para actualizar' }}
       />
     );
@@ -32,7 +32,7 @@ export function EstadoTablero({
   return (
     <EstadoEnVivo
       situacion="atrasado"
-      texto={`${causa}. Ves lo de ${textoALas(leidoEn)}.`}
+      texto={`${causa}. Ves lo de ${textoALas(leidoEn)}`}
       accion={actualizar}
     />
   );

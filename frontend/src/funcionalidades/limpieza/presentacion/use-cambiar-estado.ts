@@ -30,6 +30,8 @@ export function useCambiarEstado(sedeId: string, refrescar: () => Promise<void>)
     if (r.error.tipo === 'cambio-otro' || r.error.tipo === 'no-esta') await refrescar();
     const aviso = avisoDeError(r.error, cambio.numero, comoEsta(cambio.habitacionId));
     despachar(aviso ? { tipo: 'termina', cambio, aviso } : { tipo: 'falla', cambio });
+    // Si se cayó el internet, que el tablero no siga diciendo «Al día» hasta la próxima consulta.
+    if (!aviso) void refrescar();
   };
 
   return {

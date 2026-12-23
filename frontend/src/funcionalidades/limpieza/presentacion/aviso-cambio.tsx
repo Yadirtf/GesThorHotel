@@ -3,9 +3,9 @@ import { BarraAviso } from '@/compartido/ui/barra-aviso';
 
 import type { EstadoCambios } from '../dominio/avisos';
 import { type CambioEstado, puedeDejar } from '../dominio/estado-limpieza';
-import { textoAviso } from './textos-limpieza';
+import { textoAviso, textoSinGuardar } from './textos-limpieza';
 
-/** Cómo le fue al último cambio. Uno sin guardar manda sobre lo demás hasta que se reintente o se descarte. */
+/** Cómo le fue al último cambio. Los que no se guardaron mandan sobre lo demás hasta reintentar o descartar. */
 export function AvisoCambio({
   cambios: { enCurso, fallidos, ultimo },
   permisos,
@@ -15,20 +15,19 @@ export function AvisoCambio({
 }: {
   readonly cambios: EstadoCambios;
   readonly permisos: readonly Permiso[];
-  readonly alReintentar: (cambio: CambioEstado) => void;
+  readonly alReintentar: (cambios: readonly CambioEstado[]) => void;
   readonly alDeshacer: (cambio: CambioEstado) => void;
   readonly alCerrar: () => void;
 }) {
-  const [fallido] = fallidos;
-  if (fallido) {
+  if (fallidos.length > 0) {
     return (
       <BarraAviso
-        texto={`No se guardó el cambio de la ${fallido.numero}`}
+        texto={textoSinGuardar(fallidos.map(({ numero }) => numero))}
         tono="peligro"
         accion={{
-          texto: 'Reintentar',
+          texto: fallidos.length === 1 ? 'Reintentar' : 'Reintentar todos',
           alTocar: () => {
-            alReintentar(fallido);
+            alReintentar(fallidos);
           },
         }}
         alCerrar={alCerrar}
@@ -37,7 +36,11 @@ export function AvisoCambio({
   }
   if (!ultimo) {
     const [primero] = enCurso;
-    return <BarraAviso texto={primero ? `Guardando la ${primero.numero}…` : null} />;
+    const guardando =
+      enCurso.length > 1
+        ? `Guardando ${enCurso.length} habitaciones…`
+        : primero && `Guardando la ${primero.numero}…`;
+    return <BarraAviso texto={guardando ?? null} />;
   }
   const deshacible =
     ultimo.tipo === 'hecho' && puedeDejar(ultimo.cambio.antes, permisos) ? ultimo.cambio : null;

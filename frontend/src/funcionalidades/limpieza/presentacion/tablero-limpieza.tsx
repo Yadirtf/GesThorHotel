@@ -25,7 +25,7 @@ export function TableroLimpieza({
   ...resto
 }: PropiedadesTableroLimpieza) {
   const trabajo = useTrabajoLimpieza({ sedeId, ...resto });
-  const { abierta, retenidas, cambios, guardando } = trabajo;
+  const { abierta, retenidas, cambios, marcas } = trabajo;
   const pisos = porPiso(tablero);
   // Un piso que ya no existe, o de otra sede, no filtra nada.
   const elegido = pisos.find(({ pisoId }) => pisoId !== null && pisoId === piso);
@@ -47,7 +47,7 @@ export function TableroLimpieza({
           key={grupo.pisoId ?? 'sin-piso'}
           piso={grupo}
           fichas={fichas}
-          guardando={guardando}
+          marcas={marcas}
           alAbrir={trabajo.abrir}
         />
       ))}
@@ -56,7 +56,9 @@ export function TableroLimpieza({
           estado={estado}
           piso={elegido?.nombre}
           alVerTodas={() => {
-            trabajo.filtrar({});
+            trabajo.filtrar(elegido && piso ? { piso } : {});
+            // El botón desaparece: el foco pasa a «Todas».
+            document.querySelector<HTMLElement>('main input[value="todas"]')?.focus();
           }}
         />
       ) : null}
@@ -73,7 +75,7 @@ export function TableroLimpieza({
         permisos={permisos}
         alReintentar={trabajo.reintentar}
         alDeshacer={trabajo.deshacer}
-        alCerrar={cambios.cerrar}
+        alCerrar={trabajo.cerrarAviso}
       />
     </div>
   );

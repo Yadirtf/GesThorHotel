@@ -7,10 +7,19 @@ import { useCambiarEstado } from './use-cambiar-estado';
 
 const NINGUNA: ReadonlySet<string> = new Set();
 
-/** El botón de la barra desaparece al tocarlo: el foco vuelve a la habitación. */
-const volverA = ({ habitacionId }: CambioEstado) => {
-  document.getElementById(idFicha(habitacionId))?.focus();
+/** El botón de la barra desaparece al tocarlo: el foco vuelve a la habitación o, si no se ve, al filtro. */
+const volverA = (cambio: CambioEstado | undefined) => {
+  const ficha = cambio && document.getElementById(idFicha(cambio.habitacionId));
+  (ficha ?? document.querySelector<HTMLElement>('main input[type="radio"]:checked'))?.focus();
 };
+
+/** Las que no están quietas: se dice en su ficha. */
+export interface Marcas {
+  readonly guardando: ReadonlySet<string>;
+  readonly sinGuardar: ReadonlySet<string>;
+}
+const idsDe = (cambios: readonly CambioEstado[]): ReadonlySet<string> =>
+  new Set(cambios.map(({ habitacionId }) => habitacionId));
 
 /** Lo que pasa mientras se recorre el tablero: qué habitación está abierta y cómo van los cambios. */
 export function useTrabajoLimpieza({
@@ -27,7 +36,7 @@ export function useTrabajoLimpieza({
   const [abierta, setAbierta] = useState<HabitacionTablero | null>(null);
   const [retenidas, setRetenidas] = useState(NINGUNA);
   const cambios = useCambiarEstado(sedeId, refrescar);
-  const { enCurso, fallidos, cambiar, deshacer } = cambios;
+  const { enCurso, fallidos, ultimo, cambiar, deshacer, cerrar } = cambios;
   const pendiente = enCurso.length + fallidos.length > 0;
   useEffect(() => {
     alPendiente(pendiente);
@@ -41,7 +50,7 @@ export function useTrabajoLimpieza({
     },
     retenidas,
     cambios,
-    guardando: new Set(enCurso.map(({ habitacionId }) => habitacionId)),
+    marcas: { guardando: idsDe(enCurso), sinGuardar: idsDe(fallidos) },
     filtrar: (nuevos: Filtros) => {
       setRetenidas(NINGUNA);
       alFiltrar(nuevos);
@@ -51,9 +60,13 @@ export function useTrabajoLimpieza({
       setAbierta(null);
       cambiar(cambio);
     },
-    reintentar: (cambio: CambioEstado) => {
-      volverA(cambio);
-      cambiar(cambio);
+    reintentar: (pendientes: readonly CambioEstado[]) => {
+      volverA(pendientes[0]);
+      for (const cambio of pendientes) cambiar(cambio);
+    },
+    cerrarAviso: () => {
+      volverA(fallidos[0] ?? (ultimo && 'cambio' in ultimo ? ultimo.cambio : undefined));
+      cerrar();
     },
     deshacer: (cambio: CambioEstado) => {
       volverA(cambio);

@@ -1,16 +1,14 @@
-import { useEffect, useRef } from 'react';
-
 import type { Permiso } from '@/compartido/dominio/roles';
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { HojaInferior } from '@/compartido/ui/hoja-inferior';
+import { useToqueDeliberado } from '@/compartido/ui/use-toque-deliberado';
 
 import { accionesDe, type CambioEstado, type HabitacionTablero } from '../dominio/estado-limpieza';
 import { MarcaEstado } from './ficha-limpieza';
 import { ASPECTO } from './textos-limpieza';
 
-/** Un segundo toque apurado sobre la ficha caería en el botón que acaba de aparecer. */
-const TOQUE_EN_CAMINO_MS = 300;
+const ESPERA_MS = 300;
 
 export function HojaHabitacion({
   vista,
@@ -69,10 +67,7 @@ function Opciones({
   readonly permisos: readonly Permiso[];
   readonly alElegir: (cambio: CambioEstado) => void;
 }) {
-  const aparecio = useRef(0);
-  useEffect(() => {
-    aparecio.current = performance.now();
-  }, []);
+  const siEsDeliberado = useToqueDeliberado(estado, ESPERA_MS);
   const acciones = accionesDe(estado, permisos);
   return (
     <>
@@ -80,7 +75,7 @@ function Opciones({
       {estado === 'fuera-de-servicio' ? (
         <p className="text-texto-suave">
           Hoy no se vende. Desde mañana se siguen recibiendo reservas. Si el arreglo va a tardar,
-          avísale al administrador.
+          avísale al administrador. Al volver a usarla queda sucia, para limpiarla.
         </p>
       ) : null}
       <div className="flex flex-col gap-3">
@@ -89,8 +84,9 @@ function Opciones({
             key={nuevo}
             variante={i === 0 ? 'primario' : 'secundario'}
             onClick={() => {
-              if (performance.now() - aparecio.current < TOQUE_EN_CAMINO_MS) return;
-              alElegir({ habitacionId, numero, antes: estado, nuevo });
+              siEsDeliberado(() => {
+                alElegir({ habitacionId, numero, antes: estado, nuevo });
+              });
             }}
           >
             {texto}

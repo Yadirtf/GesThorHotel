@@ -1,4 +1,3 @@
-import { sumarDias } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
 import type { Solicitante } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import { permisosDe } from '../../src/compartido/dominio/permisos';
@@ -7,7 +6,7 @@ import { ConsultarEstados } from '../../src/modulos/habitaciones/aplicacion/cons
 import type { EstadoDelDia } from '../../src/modulos/habitaciones/dominio/estado-del-dia';
 import { EstadosDelDiaPg } from '../../src/modulos/habitaciones/infraestructura/estados-del-dia-pg';
 import { codigo, habitaciones, s } from './apoyo-habitaciones';
-import { crear, dia, ejecutor, hotel, libres, pedido, tipoCon } from './apoyo-reservas';
+import { crear, ejecutor, hotel, libres, pedido, tipoCon } from './apoyo-reservas';
 
 /** El estado del día (#81) sobre la base real: gesthor_app con RLS y el candado de la habitación. */
 const estados = new EstadosDelDiaPg(ejecutor);
@@ -96,16 +95,41 @@ describe('estado del día en PostgreSQL', () => {
     expect(codigo(await crear.ejecutar(hotel.centro, pedido(tipoId, 1, 2)))).toBe('ok');
   });
 
-  it('marcar mientras se vende: o se vendió antes, o ya no se ofrece', async () => {
-    const { tipoId, ids } = await tipoCon(4);
-    const ventas = await Promise.all(
-      ids.flatMap((id) => [
-        marcar(id, 'fuera-de-servicio', 'sucia'),
-        crear.ejecutar(hotel.centro, pedido(tipoId, 0, 1)).then(codigo),
-      ]),
+  it('para mañana se vende de última', async () => {
+    const { tipoId, ids } = await tipoCon(2);
+    await marcar(ids[0]!, 'fuera-de-servicio', 'sucia');
+    const vendida = async () => {
+      const p = pedido(tipoId, 1, 2);
+      expect(codigo(await crear.ejecutar(hotel.centro, p))).toBe('ok');
+      const { rows } = await s.admin.pool.query<{ id: string }>(
+        'SELECT habitacion_id AS id FROM estadias WHERE reserva_id = $1',
+        [p.reservaId],
+      );
+      return rows[0]?.id;
+    };
+    expect([await vendida(), await vendida()]).toEqual([ids[1], ids[0]]);
+  });
+
+  it('si la están sacando de servicio, la venta de hoy espera y ya no la ofrece', async () => {
+    const { tipoId, ids } = await tipoCon(1);
+    let venta: Promise<string | undefined> | undefined;
+    const alMarcar = { estado: 'fuera-de-servicio', estadoVisto: 'sucia' } as const;
+    const lento = new CambiarEstadoDelDia(
+      {
+        leer: (contexto) => estados.leer(contexto),
+        cambiar: (contexto, id, trabajo) =>
+          estados.cambiar(contexto, id, async (cambios, actual) => {
+            const r = await trabajo(cambios, actual);
+            // Ya está escrita y sin confirmar: la venta debe esperar aquí.
+            venta = crear.ejecutar(hotel.centro, pedido(tipoId, 0, 1)).then(codigo);
+            const pasado = new Promise((listo) => setTimeout(listo, 400, 'espera'));
+            expect(await Promise.race([venta, pasado])).toBe('espera');
+            return r;
+          }),
+      },
+      { ahora: () => new Date() },
     );
-    expect(ventas.every((v) => v === 'ok' || v === 'disponibilidad.agotada')).toBe(true);
-    expect(await libres(tipoId, 0, 1)).toBe(0);
-    expect(sumarDias(dia(0), 1)).toBe(dia(1));
+    expect(codigo(await lento.ejecutar(conTodo(hotel.centro), ids[0]!, alMarcar))).toBe('ok');
+    expect(await venta).toBe('disponibilidad.agotada');
   });
 });

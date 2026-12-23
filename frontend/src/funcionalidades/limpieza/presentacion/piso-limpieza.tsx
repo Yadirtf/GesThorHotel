@@ -6,16 +6,17 @@ import type { HabitacionTablero } from '../dominio/estado-limpieza';
 import { contar, type GrupoPiso } from '../dominio/tablero';
 import { FichaLimpieza } from './ficha-limpieza';
 import { textoSucias } from './textos-limpieza';
+import type { Marcas } from './use-trabajo-limpieza';
 
 export function PisoLimpieza({
   piso: { nombre, habitaciones },
   fichas,
-  guardando,
+  marcas,
   alAbrir,
 }: {
   readonly piso: GrupoPiso;
   readonly fichas: readonly HabitacionTablero[];
-  readonly guardando: ReadonlySet<string>;
+  readonly marcas: Marcas;
   readonly alAbrir: (habitacion: HabitacionTablero) => void;
 }) {
   const id = useId();
@@ -37,7 +38,8 @@ export function PisoLimpieza({
           <FichaLimpieza
             key={habitacion.habitacionId}
             habitacion={habitacion}
-            guardando={guardando.has(habitacion.habitacionId)}
+            guardando={marcas.guardando.has(habitacion.habitacionId)}
+            sinGuardar={marcas.sinGuardar.has(habitacion.habitacionId)}
             alAbrir={alAbrir}
           />
         ))}

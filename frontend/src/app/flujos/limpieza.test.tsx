@@ -11,8 +11,8 @@ import { CAMBIAR, hotelVivo, idDe, PISO_2, TABLERO } from './datos-limpieza';
 /** jsdom no calcula estilos: el contraste se prueba aparte. */
 const SIN_CONTRASTE = { rules: { 'color-contrast': { enabled: false } } };
 const ficha = (nombre: string) => screen.findByRole('button', { name: nombre });
-/** Los primeros instantes de la hoja no cuentan: un toque de más no debe marcar nada. */
-const lista = () => new Promise((listo) => setTimeout(listo, 320));
+/** Lo que acaba de aparecer ignora los primeros instantes: un toque de más no debe hacer nada. */
+const lista = () => new Promise((listo) => setTimeout(listo, 420));
 
 async function marcar(nombre: string, accion: string) {
   await userEvent.click(await ficha(nombre));
@@ -45,12 +45,19 @@ describe('Estado de las habitaciones (#81)', () => {
   it('se deshace, y el foco vuelve a la habitación', async () => {
     abrir();
     await marcar('204, Sucia', 'Ya está limpia');
-    await userEvent.click(await screen.findByRole('button', { name: 'Deshacer' }));
+    const deshacer = await screen.findByRole('button', { name: 'Deshacer' });
+    // El segundo toque de un doble toque cae aquí: no debe deshacer.
+    await userEvent.click(deshacer);
+    expect(screen.getByText('La 204 quedó limpia')).toBeInTheDocument();
+    await lista();
+    await userEvent.click(deshacer);
     expect(await screen.findByText('La 204 volvió a estar sucia')).toBeInTheDocument();
     expect(await ficha('204, Sucia')).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Deshacer' })).not.toBeInTheDocument();
+    await lista();
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar el aviso' }));
     expect(screen.queryByText('La 204 volvió a estar sucia')).not.toBeInTheDocument();
+    expect(await ficha('204, Sucia')).toHaveFocus();
   });
 
   it('un segundo toque apurado no marca nada', async () => {
@@ -100,7 +107,7 @@ describe('Estado de las habitaciones (#81)', () => {
 });
 
 describe('Cuando algo no sale (#81)', () => {
-  it('sin red no se da por guardado: queda pendiente y se reintenta', async () => {
+  it('sin red no se da por guardado: queda a la vista y se reintenta todo junto', async () => {
     let hayRed = false;
     const vivo = hotelVivo();
     const { enrutador } = renderizarApp('/limpieza', {
@@ -112,7 +119,9 @@ describe('Cuando algo no sale (#81)', () => {
     });
     await marcar('204, Sucia', 'Ya está limpia');
     expect(await screen.findByText('No se guardó el cambio de la 204')).toBeInTheDocument();
-    expect(await ficha('204, Sucia')).toBeInTheDocument();
+    expect(await ficha('204, Sucia, cambio sin guardar')).toBeInTheDocument();
+    await marcar('101, Sucia', 'Ya está limpia');
+    expect(await screen.findByText('No se guardaron 2 cambios: 204 y 101')).toBeInTheDocument();
     const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
     act(() => {
       void enrutador.navigate({ to: '/' });
@@ -123,8 +132,10 @@ describe('Cuando algo no sale (#81)', () => {
     expect(enrutador.state.location.pathname).toBe('/limpieza');
     confirmar.mockRestore();
     hayRed = true;
-    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByText('La 204 quedó limpia')).toBeInTheDocument();
+    await lista();
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar todos' }));
+    expect(await ficha('204, Limpia')).toHaveFocus();
+    expect(await ficha('101, Limpia')).toBeInTheDocument();
   });
 
   it('si otra persona la cambió primero, dice cómo quedó', async () => {
