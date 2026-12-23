@@ -9,7 +9,7 @@ Cualquier persona o agente lo sigue. Cambiar una regla exige un ADR en `Docs/dec
 | --- | --- | --- | --- |
 | API del núcleo PMS | `backend/` | NestJS 12, TypeScript, Drizzle ORM | Render (servicio web) |
 | Dominio compartido | `paquetes/dominio/` | TypeScript sin dependencias (`@gesthor/dominio`) | Lo importan backend, frontend y Workers ([ADR-0007](../decisiones/0007-paquete-de-dominio-compartido.md)) |
-| Catálogo de módulos | `paquetes/catalogo/` | TypeScript; solo depende de `@gesthor/dominio` (`@gesthor/catalogo`) | Política comercial: precios, dependencias y cotización para landing, consola, API y Workers ([ADR-0011](../decisiones/0011-catalogo-de-modulos-y-derechos.md)). Cada capa de dominio lo habilita en sus reglas, con fixture, en su primer uso (#64 backend, #77 frontend, el Worker de cobro en #75) |
+| Catálogo de módulos | `paquetes/catalogo/` | TypeScript; solo depende de `@gesthor/dominio` (`@gesthor/catalogo`) | Módulos, dependencias y cotización para landing, consola, API y Workers ([ADR-0011](../decisiones/0011-catalogo-de-modulos-y-derechos.md)); los planes y precios están en la base ([ADR-0020](../decisiones/0020-planes-y-precios-desde-la-consola.md)). Cada capa de dominio lo habilita en sus reglas, con fixture, en su primer uso (#64 backend, #77 frontend, el Worker de cobro en #75) |
 | Base de datos | `backend/migraciones/` | PostgreSQL | Neon |
 | Aplicación del hotel | `frontend/` | React 19, Vite, TanStack Router y Query, Tailwind 4 | Cloudflare Workers (archivos estáticos) |
 | Microservicios de borde | `workers/` | Hono en Cloudflare Workers, firma HMAC con el núcleo ([ADR-0010](../decisiones/0010-workers-de-borde-y-firma.md)) | Cloudflare |
@@ -77,7 +77,7 @@ frontend/src/
   compartido/{dominio,infraestructura,ui,composicion}/
   funcionalidades/<funcionalidad>/{dominio,aplicacion,infraestructura,presentacion}/ + index.ts
 paquetes/firma-borde/src/    # firma HMAC entre borde y núcleo (Web Crypto)
-paquetes/catalogo/src/       # módulos, precios, dependencias y cotizarPlan; datos/ con las versiones publicadas
+paquetes/catalogo/src/       # módulos, dependencias, leerOferta y cotizarPlan; datos/ con las versiones publicadas
 workers/compartido/src/      # @gesthor/borde: app Hono base, cliente firmado y reglas de capas
 workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + composicion.ts + index.ts
 ```

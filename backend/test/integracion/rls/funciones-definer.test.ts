@@ -41,15 +41,19 @@ const DEFINER_PERMITIDAS = [
   'plataforma.exige_segundo_factor:gesthor_identidad',
   'plataforma.exigir_pertenencia:gesthor_identidad',
   'plataforma.guardar_mi_pin:gesthor_identidad',
+  // Los planes y precios de la plataforma (#219, ADR-0020): repiten la comprobación de operador.
+  'plataforma.guardar_oferta:gesthor_oferta',
   'plataforma.iniciar_cambio_celular:gesthor_identidad',
   'plataforma.inscribir_dispositivo:gesthor_identidad',
   'plataforma.leer_credencial:gesthor_identidad',
   'plataforma.mi_cuenta:gesthor_identidad',
   'plataforma.mi_pin:gesthor_identidad',
   'plataforma.mi_segundo_factor:gesthor_identidad',
+  'plataforma.operador_vigente:gesthor_identidad',
   'plataforma.personas_con_pin:gesthor_identidad',
   'plataforma.personas_del_dispositivo:gesthor_identidad',
   'plataforma.probar_reautenticacion:gesthor_identidad',
+  'plataforma.publicar_oferta:gesthor_oferta',
   'plataforma.purgar_desafios:gesthor_identidad',
   'plataforma.purgar_invitaciones:gesthor_identidad',
   'plataforma.purgar_sesiones:gesthor_identidad',
@@ -72,7 +76,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.ver_invitacion:gesthor_identidad',
 ];
 
-const DUENOS = ['gesthor_identidad', 'gesthor_auditoria'];
+const DUENOS = ['gesthor_identidad', 'gesthor_auditoria', 'gesthor_oferta'];
 
 describe('funciones SECURITY DEFINER y gesthor_identidad', () => {
   it('son exactamente las de la lista, con su dueño y search_path fijo', async () => {

@@ -1,18 +1,16 @@
-import { CATALOGO_VIGENTE as CATALOGO, type Modulo } from '@gesthor/catalogo';
+import type { Modulo, PlanOferta } from '@gesthor/catalogo';
 import type { ReactNode } from 'react';
 
 import { Casilla } from '@/compartido/ui/casilla';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
+import { OpcionesDetalladas } from '@/compartido/ui/opciones-detalladas';
 
-import { EN_CAMINO, FACTURA } from './textos-armador';
+import { seElige, sumables } from '../dominio/eleccion';
+import { FACTURA, nombresDeModulos } from './textos-armador';
 import type { PlanVivo } from './use-plan';
 
-const OPCIONALES = CATALOGO.modulos.filter(
-  (m) => m.tipo === 'opcional' && m.estado === 'disponible',
-);
-
-/** Lo que va siempre y lo que se puede sumar. */
+/** Los planes para comparar y lo que se le puede sumar al elegido. */
 export function ModulosPlan({
   vivo,
   enlaceLoQueViene,
@@ -20,50 +18,92 @@ export function ModulosPlan({
   readonly vivo: PlanVivo;
   readonly enlaceLoQueViene: ReactNode;
 }) {
+  const { oferta, elegido } = vivo;
+  const hayEnCamino = oferta.planes.some((p) => !seElige(oferta, p));
+  const conFactura = oferta.planes.some((p) => p.modulos.includes(FACTURA));
   return (
     <>
-      <p>Siempre incluido: habitaciones, precios, reservas, huéspedes y limpieza.</p>
-      {OPCIONALES.map((m) => (
-        <Opcional key={m.codigo} modulo={m} vivo={vivo} />
-      ))}
-      <p className="text-detalle text-texto-suave">
-        Hay más módulos en camino. Aún no se pueden pedir ni suman al precio. {enlaceLoQueViene}
-      </p>
+      <p>Todos traen habitaciones, precios, reservas, huéspedes y limpieza.</p>
+      <OpcionesDetalladas
+        titulo="Elige un plan"
+        elegida={elegido.planId}
+        alElegir={vivo.elegir}
+        opciones={oferta.planes.map((plan) => ({
+          valor: plan.planId,
+          titulo: plan.nombre,
+          insignia: <Insignia plan={plan} listo={seElige(oferta, plan)} />,
+          deshabilitada: !seElige(oferta, plan),
+          detalle: <Detalle plan={plan} vivo={vivo} />,
+          dato: textoDinero(plan.precioHabitacion),
+          detalleDato: (
+            <>
+              <span className="block">por habitación al mes</span>
+              <span className="block">mínimo {textoDinero(plan.minimoSede)} por sede</span>
+            </>
+          ),
+        }))}
+      />
+      {sumables(oferta, elegido).map(({ modulo, precio }) => {
+        const suelto = oferta.catalogo.buscar(modulo);
+        return suelto ? (
+          <Suelto key={modulo} modulo={suelto} precio={textoDinero(precio)} vivo={vivo} />
+        ) : null;
+      })}
+      <div className="space-y-1 text-detalle text-texto-suave">
+        {conFactura ? <p>Para facturar, tu hotel debe estar habilitado ante la DIAN.</p> : null}
+        <p>
+          {hayEnCamino ? 'Lo que está en camino todavía no se puede elegir. ' : null}
+          {enlaceLoQueViene}
+        </p>
+      </div>
     </>
   );
 }
 
-function Opcional({ modulo, vivo }: { readonly modulo: Modulo; readonly vivo: PlanVivo }) {
-  const { codigo, nombre, precio } = modulo;
-  const { plan } = vivo;
-  const puesto = plan.some((s) => s.modulos.includes(codigo));
+function Insignia({ plan, listo }: { readonly plan: PlanOferta; readonly listo: boolean }) {
+  if (!listo) {
+    return (
+      <InsigniaEstado tono="neutro" icono="reloj">
+        En camino
+      </InsigniaEstado>
+    );
+  }
+  return plan.recomendado ? <InsigniaEstado tono="exito">Recomendado</InsigniaEstado> : null;
+}
+
+function Detalle({ plan, vivo }: { readonly plan: PlanOferta; readonly vivo: PlanVivo }) {
+  const trae = nombresDeModulos(vivo.oferta.catalogo, plan.modulos);
+  return (
+    <>
+      {plan.frase}
+      {trae ? <span className="block text-detalle">Trae además: {trae}.</span> : null}
+    </>
+  );
+}
+
+function Suelto({
+  modulo,
+  precio,
+  vivo,
+}: {
+  readonly modulo: Modulo;
+  readonly precio: string;
+  readonly vivo: PlanVivo;
+}) {
+  const { codigo, nombre } = modulo;
+  const puesto = vivo.plan.some((s) => s.modulos.includes(codigo));
   return (
     <div className="space-y-2 rounded-control border border-borde p-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <Casilla
-          etiqueta={nombre}
-          className="font-semibold"
-          checked={puesto}
-          onChange={() => {
-            vivo.cambiarModulo({ codigo, puesto: !puesto });
-          }}
-        />
-        {EN_CAMINO.has(codigo) ? (
-          <InsigniaEstado tono="neutro" icono="reloj">
-            En camino
-          </InsigniaEstado>
-        ) : null}
-      </div>
-      <div className="space-y-1 text-detalle text-texto-suave">
-        {precio.forma === 'fijo' ? <p>{textoDinero(precio.porSede)} al mes por sede.</p> : null}
-        {EN_CAMINO.has(codigo) ? (
-          <p>Todavía no se puede usar. Súmala para saber cuánto pagarías.</p>
-        ) : null}
-        {codigo === FACTURA ? (
-          <p>Para facturar, tu hotel debe estar habilitado ante la DIAN.</p>
-        ) : null}
-      </div>
-      {puesto && plan.length > 1 ? <EnQueSedes modulo={modulo} vivo={vivo} /> : null}
+      <Casilla
+        etiqueta={nombre}
+        className="font-semibold"
+        checked={puesto}
+        onChange={() => {
+          vivo.cambiarModulo({ codigo, puesto: !puesto });
+        }}
+      />
+      <p className="text-detalle text-texto-suave">{precio} al mes por sede.</p>
+      {puesto && vivo.plan.length > 1 ? <EnQueSedes modulo={modulo} vivo={vivo} /> : null}
     </div>
   );
 }

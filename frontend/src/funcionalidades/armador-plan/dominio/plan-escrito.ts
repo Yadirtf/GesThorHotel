@@ -1,19 +1,21 @@
 import {
-  agregarModulo,
-  type Catalogo,
   type CodigoModulo,
   type Cotizacion,
   cotizarPlan,
   MAXIMO_HABITACIONES,
   MAXIMO_SEDES,
-  quitarModulo,
+  type Oferta,
+  type PlanOferta,
 } from '@gesthor/catalogo';
+
+import { ajustar, restar, sumar } from './eleccion';
 
 /** Una sede como se va escribiendo: las habitaciones siguen siendo texto hasta que se cotizan. */
 export interface SedeEscrita {
   /** Solo para reconocerla en la pantalla; no sale de ella. */
   readonly clave: number;
   readonly habitaciones: string;
+  /** Lo que se suma a lo que el plan ya trae. */
   readonly modulos: readonly CodigoModulo[];
 }
 export type PlanEscrito = readonly SedeEscrita[];
@@ -30,18 +32,20 @@ export function leerHabitaciones(texto: string): number | null {
 
 /** El precio del plan, o en qué sedes (desde 1) falta decir las habitaciones. Nunca un total a medias. */
 export function cotizarEscrito(
-  catalogo: Catalogo,
+  oferta: Oferta,
+  elegido: PlanOferta,
   plan: PlanEscrito,
 ): Cotizacion | { readonly faltan: readonly number[] } {
   const faltan = plan.flatMap((s, i) => (leerHabitaciones(s.habitaciones) === null ? [i + 1] : []));
   if (faltan.length > 0) return { faltan };
-  const cotizacion = cotizarPlan(catalogo, {
+  const cotizacion = cotizarPlan(oferta, {
+    planId: elegido.planId,
     sedes: plan.map(({ habitaciones, modulos }) => ({
       habitaciones: Number(habitaciones),
       modulos,
     })),
   });
-  // El plan solo se arma con lo que el catálogo ofrece: si lo rechaza, es un defecto de esta pantalla.
+  // El plan solo se arma con lo que la oferta permite: si lo rechaza, es un defecto de esta pantalla.
   if (!cotizacion.ok) throw new Error(cotizacion.error.mensaje);
   return cotizacion.valor;
 }
@@ -67,14 +71,25 @@ export const quitarSede = (plan: PlanEscrito, clave: number): PlanEscrito =>
 
 /** Pone o quita un módulo, con lo que necesita o lo que depende de él. Sin `clave`, en todas las sedes. */
 export const cambiarModulo = (
-  catalogo: Catalogo,
+  oferta: Oferta,
+  elegido: PlanOferta,
   plan: PlanEscrito,
   { codigo, puesto, clave }: { codigo: CodigoModulo; puesto: boolean; clave?: number },
-): PlanEscrito => {
-  const cambiar = puesto ? agregarModulo : quitarModulo;
-  return plan.map((s) =>
+): PlanEscrito =>
+  plan.map((s) =>
     clave === undefined || s.clave === clave
-      ? { ...s, modulos: cambiar(catalogo, s.modulos, codigo) }
+      ? {
+          ...s,
+          modulos: puesto
+            ? sumar(oferta, elegido, s.modulos, codigo)
+            : restar(oferta.catalogo, s.modulos, codigo),
+        }
       : s,
   );
-};
+
+/** Al cambiar de plan se conserva lo que todavía tiene sentido sumar. */
+export const ajustarAlPlan = (
+  oferta: Oferta,
+  elegido: PlanOferta,
+  plan: PlanEscrito,
+): PlanEscrito => plan.map((s) => ({ ...s, modulos: ajustar(oferta, elegido, s.modulos) }));

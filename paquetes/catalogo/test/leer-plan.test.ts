@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAXIMO_SEDES, type Plan, cotizarPlan } from '../src/index.js';
-import { catalogoPrueba } from './ayuda.js';
+import { PLAN_BASE, catalogoPrueba, cotizarBase, ofertaPrueba } from './ayuda.js';
 
 const catalogo = catalogoPrueba();
 
@@ -12,7 +12,13 @@ const hueco = (valor: unknown): unknown[] => {
 };
 
 /** Simula lo que llega sin tipar desde el navegador. */
-const cotizarSinTipo = (entrada: unknown) => cotizarPlan(catalogo, entrada as Plan);
+const { planId } = PLAN_BASE;
+const conPlan = (entrada: unknown): unknown =>
+  typeof entrada === 'object' && entrada !== null && !Array.isArray(entrada)
+    ? { planId, ...entrada }
+    : entrada;
+const cotizarSinTipo = (entrada: unknown) =>
+  cotizarPlan(ofertaPrueba({ catalogo }), conPlan(entrada) as Plan);
 const codigo = (entrada: unknown) => {
   const r = cotizarSinTipo(entrada);
   return r.ok ? 'ok' : r.error.codigo;
@@ -23,6 +29,7 @@ describe('lectura del plan sin tipar', () => {
     ['null', null],
     ['un texto', 'plan'],
     ['un arreglo', []],
+    ['sin plan', { planId: undefined, sedes: [] }],
     ['sin sedes', {}],
     ['sedes que no son arreglo', { sedes: 'muchas' }],
     ['una sede nula', { sedes: [null] }],
@@ -59,11 +66,11 @@ describe('lectura del plan sin tipar', () => {
     };
     const r = cotizarSinTipo({ sedes: [sede] });
     expect(lecturas).toBe(1);
-    expect(r.ok && r.valor.sedes[0]?.lineas.map((l) => l.modulo)).toEqual(['nucleo', 'spa']);
+    expect(r.ok && r.valor.sedes[0]?.lineas.map((l) => l.modulo)).toEqual([null, 'spa']);
   });
 
   it('devuelve la referencia de cada sede tal como llegó, y no la inventa si no llegó', () => {
-    const r = cotizarPlan(catalogo, {
+    const r = cotizarBase(catalogo, {
       sedes: [
         { referencia: 'sede-centro', habitaciones: 10, modulos: [] },
         { habitaciones: 5, modulos: [] },

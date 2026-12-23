@@ -3,7 +3,7 @@ import {
   ChoqueDeBase,
   traducirChoques,
 } from '../../../src/compartido/infraestructura/base-datos/choques';
-import { esRechazoDe } from '../../../src/modulos/identidad/infraestructura/rechazo';
+import { esRechazoDe } from '../../../src/compartido/infraestructura/base-datos/rechazo';
 
 /** Como los envuelve Drizzle: el de PostgreSQL va en `cause`. */
 const deLaBase = (cause: object) => new Error('Failed query', { cause });

@@ -24,3 +24,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0017](0017-reservas.md) | Reservas: precio por noche congelado, número por sede y reserva sin datos del huésped | Aceptada |
 | [0018](0018-estado-del-dia-de-las-habitaciones.md) | Estado del día de las habitaciones, venta de hoy y tablero que se consulta cada 20 segundos | Aceptada |
 | [0019](0019-carga-de-habitaciones-desde-excel.md) | Carga de habitaciones desde Excel, leída en el dispositivo y creada en cola | Aceptada |
+| [0020](0020-planes-y-precios-desde-la-consola.md) | Planes y precios editables desde la consola, con borrador y versiones publicadas que no cambian | Aceptada |

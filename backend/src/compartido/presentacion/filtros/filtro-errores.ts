@@ -41,6 +41,8 @@ export class FiltroErrores implements ExceptionFilter {
     if (excepcion instanceof ServicioSaturado) {
       respuesta.setHeader('Retry-After', String(excepcion.segundosReintento));
     }
+    // La ruta pudo pedir caché para su respuesta buena: un tropiezo no se queda guardado.
+    respuesta.setHeader('Cache-Control', 'no-store');
     const cuerpo = this.construirCuerpo(this.traducir(excepcion, host));
     respuesta.status(cuerpo.estado).json(cuerpo);
   }

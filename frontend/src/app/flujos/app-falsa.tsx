@@ -39,6 +39,7 @@ export const PERFIL = {
   empresaId: 'e1',
   dispositivo: null as string | null,
   conPin: false,
+  operador: false,
 };
 
 /** La sesión se recupera sola con la cookie, como al abrir la app con una sesión viva. */

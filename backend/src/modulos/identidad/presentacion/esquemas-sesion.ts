@@ -67,6 +67,8 @@ export const esquemaPerfil = z
     dispositivo: z.string().nullable(),
     /** Entró con PIN: lo demás le pide la contraseña (#66). */
     conPin: z.boolean(),
+    /** Administra la plataforma: la app le muestra la consola (#219). */
+    operador: z.boolean(),
   })
   .meta({ id: 'PerfilSesion' });
 

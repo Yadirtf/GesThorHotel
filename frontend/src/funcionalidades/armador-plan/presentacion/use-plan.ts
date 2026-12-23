@@ -1,9 +1,11 @@
-import { CATALOGO_VIGENTE as CATALOGO } from '@gesthor/catalogo';
+import type { Oferta, PlanOferta } from '@gesthor/catalogo';
 import { useMemo, useState } from 'react';
 
+import { planPorDefecto } from '../dominio/eleccion';
 import { escribirPlanEnUrl, leerPlanDeUrl } from '../dominio/plan-en-url';
 import {
   agregarSede,
+  ajustarAlPlan,
   cambiarModulo,
   cotizarEscrito,
   escribirHabitaciones,
@@ -12,26 +14,49 @@ import {
   quitarSede,
 } from '../dominio/plan-escrito';
 
+/** Lo que viaja en la dirección. */
+export interface PlanEnDireccion {
+  readonly con?: string;
+  readonly plan?: string;
+}
+
 /** El plan que se va armando. Cada cambio queda en la dirección para no perderse. */
-export function usePlan(inicial: string | undefined, alCambiar: (plan?: string) => void) {
-  const [plan, setPlan] = useState(() => leerPlanDeUrl(CATALOGO, inicial));
+export function usePlan(
+  oferta: Oferta,
+  porDefecto: PlanOferta,
+  inicial: string | undefined,
+  alCambiar: (nuevo: PlanEnDireccion) => void,
+) {
+  const [estado, setEstado] = useState(() => ({
+    planId: porDefecto.planId,
+    plan: leerPlanDeUrl(oferta, porDefecto, inicial),
+  }));
   const [antes, setAntes] = useState<{
     plan: PlanEscrito;
     clave: number;
     habitaciones: number | null;
   } | null>(null);
-  const resultado = useMemo(() => cotizarEscrito(CATALOGO, plan), [plan]);
-  const poner = (nuevo: PlanEscrito) => {
-    setPlan(nuevo);
+  const { plan } = estado;
+  const elegido = planPorDefecto(oferta, estado.planId) ?? porDefecto;
+  const resultado = useMemo(() => cotizarEscrito(oferta, elegido, plan), [oferta, elegido, plan]);
+  const poner = (nuevo: PlanEscrito, con = elegido.planId) => {
+    setEstado({ planId: con, plan: nuevo });
     setAntes(null);
-    alCambiar(escribirPlanEnUrl(nuevo));
+    const escrito = escribirPlanEnUrl(nuevo);
+    alCambiar({ con, ...(escrito === undefined ? {} : { plan: escrito }) });
   };
   return {
+    oferta,
+    elegido,
     plan,
     cotizacion: 'faltan' in resultado ? null : resultado,
     faltan: 'faltan' in resultado ? resultado.faltan : [],
     /** La sede que se acaba de quitar, mientras se puede deshacer. */
     quitada: antes && { clave: antes.clave, habitaciones: antes.habitaciones },
+    elegir: (planId: string) => {
+      const nuevo = planPorDefecto(oferta, planId) ?? elegido;
+      poner(ajustarAlPlan(oferta, nuevo, plan), nuevo.planId);
+    },
     escribir: (clave: number, texto: string) => {
       poner(escribirHabitaciones(plan, clave, texto.replace(/\D/g, '').slice(0, 5)));
     },
@@ -46,8 +71,8 @@ export function usePlan(inicial: string | undefined, alCambiar: (plan?: string) 
     deshacer: () => {
       if (antes) poner(antes.plan);
     },
-    cambiarModulo: (cambio: Parameters<typeof cambiarModulo>[2]) => {
-      poner(cambiarModulo(CATALOGO, plan, cambio));
+    cambiarModulo: (cambio: Parameters<typeof cambiarModulo>[3]) => {
+      poner(cambiarModulo(oferta, elegido, plan, cambio));
     },
   };
 }

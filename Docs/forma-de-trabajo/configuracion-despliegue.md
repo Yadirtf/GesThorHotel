@@ -143,6 +143,29 @@ personales en la app.
 La cookie de sesión es `SameSite=Strict`: solo viaja si la app y la API comparten dominio. Hasta tener el
 dominio propio (sección 6), iniciar sesión en producción no funciona.
 
+## 5d-quater. Nombrar al operador de la consola (#219)
+
+El operador crea y publica los planes y precios de GesThorHotel (ADR-0020). Se nombra a mano, en Neon, y ninguna pantalla
+puede hacerlo. La cuenta ya debe existir y tener su app de códigos conectada; si no, la orden falla.
+
+Entra primero a la app con esa cuenta: así compruebas que es tuya. Luego, en Neon › **SQL Editor**, con la rama de
+producción, mira que salga una sola fila, con tu nombre:
+
+```sql
+SELECT id, nombre, estado, creada_en FROM plataforma.cuentas WHERE correo = 'tu-correo@ejemplo.com';
+```
+
+Y nómbrala:
+
+```sql
+INSERT INTO plataforma.operadores (cuenta_id)
+SELECT id FROM plataforma.cuentas WHERE correo = 'tu-correo@ejemplo.com';
+```
+
+Debe responder `INSERT 0 1`. Con `INSERT 0 0`, el correo no es el de la cuenta. Luego hay que cerrar la sesión y volver a
+entrar con contraseña y código. Para quitarlo: `DELETE FROM plataforma.operadores WHERE cuenta_id = …`. Restablecer el
+segundo factor de la cuenta también le quita la consola: hay que nombrarla otra vez.
+
 ## 5e. Turnstile y apertura del registro (#153)
 
 El registro público y el tope suave del inicio de sesión exigen [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile).

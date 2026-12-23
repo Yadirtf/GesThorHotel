@@ -49,6 +49,7 @@ export const esquemaPerfil = z.object({
   empresaId: z.string(),
   dispositivo: z.string().nullable(),
   conPin: z.boolean(),
+  operador: z.boolean(),
 });
 
 /** PersonasDelDispositivo del contrato. */

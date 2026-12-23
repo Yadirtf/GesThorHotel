@@ -17,6 +17,7 @@ const ROLES = [
   'gesthor_identidad',
   'gesthor_sesion',
   'gesthor_auditoria',
+  'gesthor_oferta',
 ];
 
 const PERMISOS_ESPERADOS = [
@@ -27,12 +28,19 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'emitir_token_invitacion', 'EXECUTE'],
   // Nombre y correo del equipo de su propia empresa (#61, ADR-0013).
   ['gesthor_app', 'equipo_de_empresa', 'EXECUTE'],
+  // La oferta de planes (#219): la lee y la cambia solo por funciones que exigen un operador.
+  ['gesthor_app', 'guardar_oferta', 'EXECUTE'],
   ['gesthor_app', 'mi_cuenta', 'EXECUTE'],
+  ['gesthor_app', 'oferta_planes', 'SELECT'],
+  ['gesthor_app', 'oferta_sueltos', 'SELECT'],
+  ['gesthor_app', 'ofertas', 'SELECT'],
+  ['gesthor_app', 'operador_vigente', 'EXECUTE'],
   ['gesthor_app', 'outbox.carga', 'INSERT'],
   ['gesthor_app', 'outbox.ocurrido_en', 'INSERT'],
   ['gesthor_app', 'outbox.tipo', 'INSERT'],
   ['gesthor_app', 'outbox.version', 'INSERT'],
   ['gesthor_app', 'plataforma', 'USAGE'],
+  ['gesthor_app', 'publicar_oferta', 'EXECUTE'],
   // Retiro de invitaciones vencidas (#170): la función solo acepta fechas de hace 30 días o más.
   ['gesthor_app', 'purgar_invitaciones', 'EXECUTE'],
   ['gesthor_app', 'reservar_usuario', 'EXECUTE'],
@@ -43,6 +51,20 @@ const PERMISOS_ESPERADOS = [
   // gesthor_auditoria: dueño de la función que copia cada evento (#67). Ni siquiera usa el esquema.
   ['gesthor_auditoria', 'auditar_evento', 'EXECUTE'],
   ...PERMISOS_IDENTIDAD,
+  // gesthor_oferta: dueño de las dos funciones que cambian la oferta (#219). Ni nombra operadores ni borra publicaciones.
+  ['gesthor_oferta', 'guardar_oferta', 'EXECUTE'],
+  ['gesthor_oferta', 'oferta_planes', 'DELETE'],
+  ['gesthor_oferta', 'oferta_planes', 'INSERT'],
+  ['gesthor_oferta', 'oferta_planes', 'SELECT'],
+  ['gesthor_oferta', 'oferta_sueltos', 'DELETE'],
+  ['gesthor_oferta', 'oferta_sueltos', 'INSERT'],
+  ['gesthor_oferta', 'oferta_sueltos', 'SELECT'],
+  ['gesthor_oferta', 'ofertas', 'INSERT'],
+  ['gesthor_oferta', 'ofertas', 'SELECT'],
+  ['gesthor_oferta', 'ofertas.revision', 'UPDATE'],
+  ['gesthor_oferta', 'operador_vigente', 'EXECUTE'],
+  ['gesthor_oferta', 'plataforma', 'USAGE'],
+  ['gesthor_oferta', 'publicar_oferta', 'EXECUTE'],
   // gesthor_sesion: el único que lee credenciales y abre, rota y cierra sesiones, y lleva los frenos (#59).
   ['gesthor_sesion', 'abrir_sesion', 'EXECUTE'],
   ['gesthor_sesion', 'abrir_sesion_pin', 'EXECUTE'],

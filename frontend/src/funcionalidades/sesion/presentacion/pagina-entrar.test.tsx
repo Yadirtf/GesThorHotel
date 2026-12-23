@@ -24,7 +24,7 @@ const PESTANAS: Pestanas = {
   fijarCierrePendiente: vi.fn(),
 };
 
-const EQUIPO_PROPIO = { dispositivo: null, conPin: false };
+const EQUIPO_PROPIO = { dispositivo: null, conPin: false, operador: false };
 const PERFIL = { nombre: 'Ana Gómez', correo: 'ana@hotel.co', empresaId: 'e1', ...EQUIPO_PROPIO };
 const VENCE = new Date(Date.now() + 10 * 60_000);
 

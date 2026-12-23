@@ -7,6 +7,8 @@ export interface Perfil {
   readonly dispositivo: string | null;
   /** Entró con PIN: casi todo le pide antes la contraseña (#66). */
   readonly conPin: boolean;
+  /** Administra GesThorHotel: puede abrir la consola (#219). */
+  readonly operador: boolean;
 }
 
 /** Alguien del turno que entra con PIN en este dispositivo. */

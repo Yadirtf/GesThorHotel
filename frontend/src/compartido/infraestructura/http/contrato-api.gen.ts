@@ -1044,6 +1044,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/oferta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OfertaController_vigente_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consola/oferta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ConsolaOfertaController_ver_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consola/oferta/borrador": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ConsolaOfertaController_guardar_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consola/oferta/publicaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConsolaOfertaController_publicar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1089,6 +1153,7 @@ export interface components {
             empresaId: string;
             dispositivo: string | null;
             conPin: boolean;
+            operador: boolean;
         };
         SesionVerificada: {
             tokenAcceso: string;
@@ -1633,6 +1698,113 @@ export interface components {
             }[];
             /** @description Cursor de la página siguiente; null si no hay más */
             siguiente: string | null;
+        };
+        Oferta: {
+            numero: number;
+            /** Format: date-time */
+            publicadaEn: string;
+            planes: {
+                /** Format: uuid */
+                planId: string;
+                nombre: string;
+                frase: string;
+                /**
+                 * @description Pesos al mes, sin IVA ni centavos
+                 * @example 6000.00
+                 */
+                precioHabitacion: string;
+                /**
+                 * @description Pesos al mes, sin IVA ni centavos
+                 * @example 99000.00
+                 */
+                minimoSede: string;
+                modulos: string[];
+                recomendado: boolean;
+            }[];
+            /** @description Módulos que se venden aparte del plan, por sede */
+            sueltos: {
+                modulo: string;
+                /**
+                 * @description Pesos al mes, sin IVA ni centavos
+                 * @example 39000.00
+                 */
+                precio: string;
+            }[];
+        };
+        OfertaConsola: {
+            borrador: {
+                /** @description La del borrador que se leyó: si ya no es la misma, no se guarda */
+                revision: number;
+                planes: {
+                    /** Format: uuid */
+                    planId: string;
+                    nombre: string;
+                    frase: string;
+                    /**
+                     * @description Pesos al mes, sin IVA ni centavos
+                     * @example 6000.00
+                     */
+                    precioHabitacion: string;
+                    /**
+                     * @description Pesos al mes, sin IVA ni centavos
+                     * @example 99000.00
+                     */
+                    minimoSede: string;
+                    modulos: string[];
+                    recomendado: boolean;
+                }[];
+                /** @description Módulos que se venden aparte del plan, por sede */
+                sueltos: {
+                    modulo: string;
+                    /**
+                     * @description Pesos al mes, sin IVA ni centavos
+                     * @example 39000.00
+                     */
+                    precio: string;
+                }[];
+            };
+            publicada: {
+                numero: number;
+                /** Format: date-time */
+                publicadaEn: string;
+                planes: {
+                    /** Format: uuid */
+                    planId: string;
+                    nombre: string;
+                    frase: string;
+                    /**
+                     * @description Pesos al mes, sin IVA ni centavos
+                     * @example 6000.00
+                     */
+                    precioHabitacion: string;
+                    /**
+                     * @description Pesos al mes, sin IVA ni centavos
+                     * @example 99000.00
+                     */
+                    minimoSede: string;
+                    modulos: string[];
+                    recomendado: boolean;
+                }[];
+                /** @description Módulos que se venden aparte del plan, por sede */
+                sueltos: {
+                    modulo: string;
+                    /**
+                     * @description Pesos al mes, sin IVA ni centavos
+                     * @example 39000.00
+                     */
+                    precio: string;
+                }[];
+                /** @description La del borrador que se leyó: si ya no es la misma, no se guarda */
+                revision: number;
+            } | null;
+        };
+        RevisionOferta: {
+            /** @description La del borrador que se leyó: si ya no es la misma, no se guarda */
+            revision: number;
+        };
+        PublicacionOferta: {
+            /** @description Número de la publicación */
+            numero: number;
         };
     };
     responses: never;
@@ -7982,6 +8154,298 @@ export interface operations {
                 };
             };
             /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    OfertaController_vigente_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La última oferta publicada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Oferta"];
+                };
+            };
+            /** @description Todavía no se ha publicado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    ConsolaOfertaController_ver_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El borrador y lo que está publicado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfertaConsola"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No administra la plataforma */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    ConsolaOfertaController_guardar_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description La del borrador que se leyó: si ya no es la misma, no se guarda */
+                    revision: number;
+                    planes: {
+                        /** Format: uuid */
+                        planId: string;
+                        nombre: string;
+                        frase: string;
+                        /**
+                         * @description Pesos al mes, sin IVA ni centavos
+                         * @example 6000.00
+                         */
+                        precioHabitacion: string;
+                        /**
+                         * @description Pesos al mes, sin IVA ni centavos
+                         * @example 99000.00
+                         */
+                        minimoSede: string;
+                        modulos: string[];
+                        recomendado: boolean;
+                    }[];
+                    /** @description Módulos que se venden aparte del plan, por sede */
+                    sueltos: {
+                        modulo: string;
+                        /**
+                         * @description Pesos al mes, sin IVA ni centavos
+                         * @example 39000.00
+                         */
+                        precio: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Guardado. Nadie lo ve hasta que se publique */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionOferta"];
+                };
+            };
+            /** @description Un plan o un precio no sirve: dice cuál */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No administra la plataforma */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description El borrador cambió en otra pestaña */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    ConsolaOfertaController_publicar_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description La del borrador que se leyó: si ya no es la misma, no se guarda */
+                    revision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Publicada (o la misma, si se repite). Ya no cambia */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicacionOferta"];
+                };
+            };
+            /** @description La revisión no es un número entero */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No administra la plataforma */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description El borrador cambió o todavía no se puede publicar */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -1,5 +1,3 @@
-import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
-import { ARMADOR_ABIERTO, RUTA_ARMADOR } from './armador';
 import { EnlaceRegistro } from './enlaces';
 import { Disponible, Seccion } from './piezas';
 import { GRUPOS_PLAN, PASOS_FACTURA } from './textos';
@@ -36,11 +34,6 @@ export function Plan() {
       </p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <EnlaceRegistro />
-        {ARMADOR_ABIERTO ? (
-          <a href={RUTA_ARMADOR} className={clasesEnlaceSecundario}>
-            Mira cuánto pagarías
-          </a>
-        ) : null}
       </div>
     </Seccion>
   );

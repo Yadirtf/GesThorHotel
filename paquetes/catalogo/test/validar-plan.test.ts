@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { MAXIMO_HABITACIONES, MAXIMO_SEDES, type Plan, cotizarPlan } from '../src/index.js';
-import { catalogoPrueba } from './ayuda.js';
+import { MAXIMO_HABITACIONES, MAXIMO_SEDES } from '../src/index.js';
+import { type Sedes, cotizarBase, catalogoPrueba } from './ayuda.js';
 
 const catalogo = catalogoPrueba();
 
-const error = (plan: Plan) => {
-  const resultado = cotizarPlan(catalogo, plan);
+const error = (plan: Sedes) => {
+  const resultado = cotizarBase(catalogo, plan);
   return resultado.ok ? null : resultado.error;
 };
 
-const unaSede = (modulos: readonly string[], habitaciones = 20): Plan => ({
+const unaSede = (modulos: readonly string[], habitaciones = 20): Sedes => ({
   sedes: [{ habitaciones, modulos }],
 });
 
@@ -36,7 +36,7 @@ describe('validación del plan', () => {
   });
 
   it('dice en qué sede está el problema', () => {
-    const plan: Plan = {
+    const plan: Sedes = {
       sedes: [
         { habitaciones: 10, modulos: [] },
         { habitaciones: 0, modulos: [] },
@@ -67,7 +67,7 @@ describe('validación del plan', () => {
   });
 
   it('las dependencias se exigen en la misma sede', () => {
-    const plan: Plan = {
+    const plan: Sedes = {
       sedes: [
         { habitaciones: 10, modulos: ['servicios'] },
         { habitaciones: 10, modulos: ['lavanderia'] },

@@ -1,6 +1,6 @@
-import { type Dinero, type ErrorDominio, errorDominio } from '@gesthor/dominio';
+import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
 import { buscarCiclo } from './grafo.js';
-import { CODIGO_NUCLEO, CODIGO_VALIDO, type Modulo, type PrecioModulo } from './modulo.js';
+import { CODIGO_NUCLEO, CODIGO_VALIDO, type Modulo } from './modulo.js';
 
 export type ErrorCatalogo = ErrorDominio<
   | 'catalogo.version_invalida'
@@ -9,7 +9,6 @@ export type ErrorCatalogo = ErrorDominio<
   | 'catalogo.codigo_repetido'
   | 'catalogo.codigo_retirado'
   | 'catalogo.nucleo_invalido'
-  | 'catalogo.precio_invalido'
   | 'catalogo.dependencia_invalida'
   | 'catalogo.ciclo'
 >;
@@ -39,7 +38,7 @@ export function validarEncabezado(
       );
 }
 
-/** Revisa códigos, núcleo, precios y dependencias. Los mensajes solo nombran códigos ya validados. */
+/** Revisa códigos, núcleo y dependencias. Los mensajes solo nombran códigos ya validados. */
 export function validarModulos(
   modulos: readonly Modulo[],
   retirados: readonly string[],
@@ -56,9 +55,6 @@ export function validarModulos(
       return error('catalogo.codigo_retirado', `El código ${modulo.codigo} fue retirado`);
     }
     codigos.add(modulo.codigo);
-    if (!precioValido(modulo.precio)) {
-      return error('catalogo.precio_invalido', `El precio de ${modulo.codigo} no es válido`);
-    }
   }
   return validarNucleo(modulos) ?? validarDependencias(modulos);
 }
@@ -70,14 +66,10 @@ function validarNucleo(modulos: readonly Modulo[]): ErrorCatalogo | null {
     nucleos.length === 1 &&
     nucleo?.codigo === CODIGO_NUCLEO &&
     nucleo.estado === 'disponible' &&
-    nucleo.dependencias.length === 0 &&
-    nucleo.precio.forma === 'por-habitacion';
+    nucleo.dependencias.length === 0;
   return valido
     ? null
-    : error(
-        'catalogo.nucleo_invalido',
-        'Debe haber un solo núcleo, disponible, sin dependencias y con precio por habitación',
-      );
+    : error('catalogo.nucleo_invalido', 'Debe haber un solo núcleo, disponible y sin dependencias');
 }
 
 function validarDependencias(modulos: readonly Modulo[]): ErrorCatalogo | null {
@@ -103,15 +95,3 @@ function validarDependencias(modulos: readonly Modulo[]): ErrorCatalogo | null {
     ? null
     : error('catalogo.ciclo', `Las dependencias de ${ciclo} forman un ciclo`);
 }
-
-function precioValido(precio: PrecioModulo): boolean {
-  if (precio.forma === 'fijo') return pesosPositivos(precio.porSede);
-  return (
-    pesosPositivos(precio.porHabitacion) &&
-    pesosPositivos(precio.minimoPorSede) &&
-    !precio.minimoPorSede.esMenorQue(precio.porHabitacion)
-  );
-}
-
-const pesosPositivos = (monto: Dinero): boolean =>
-  monto.centavos > 0n && monto.centavos % 100n === 0n;

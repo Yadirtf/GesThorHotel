@@ -1,5 +1,6 @@
-import { agregarModulo, type Catalogo, type CodigoModulo, MAXIMO_SEDES } from '@gesthor/catalogo';
+import { MAXIMO_SEDES, type Oferta, type PlanOferta } from '@gesthor/catalogo';
 
+import { ajustar } from './eleccion';
 import { leerHabitaciones, PLAN_VACIO, type PlanEscrito } from './plan-escrito';
 
 // El plan vive en la dirección: recargar, ir al registro y volver o compartir el enlace no lo pierden.
@@ -20,16 +21,22 @@ export function escribirPlanEnUrl(plan: PlanEscrito): string | undefined {
 }
 
 /** Lo que no se entiende o ya no se vende se descarta sin error: la dirección la puede escribir cualquiera. */
-export function leerPlanDeUrl(catalogo: Catalogo, texto: string | undefined): PlanEscrito {
+export function leerPlanDeUrl(
+  oferta: Oferta,
+  elegido: PlanOferta,
+  texto: string | undefined,
+): PlanEscrito {
   if (!texto) return PLAN_VACIO;
   return texto.split(ENTRE_SEDES, MAXIMO_SEDES).map((sede, clave) => {
     const [habitaciones = '', modulos = ''] = sede.split(':', 2);
     return {
       clave,
       habitaciones: leerHabitaciones(habitaciones)?.toString() ?? '',
-      modulos: modulos
-        .split(ENTRE_MODULOS, catalogo.modulos.length)
-        .reduce<readonly CodigoModulo[]>((ya, m) => agregarModulo(catalogo, ya, m), []),
+      modulos: ajustar(
+        oferta,
+        elegido,
+        modulos.split(ENTRE_MODULOS, oferta.catalogo.modulos.length),
+      ),
     };
   });
 }

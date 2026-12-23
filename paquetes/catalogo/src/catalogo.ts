@@ -3,12 +3,10 @@ import { alcanzables } from './grafo.js';
 import { CODIGO_NUCLEO, type CodigoModulo, type Modulo } from './modulo.js';
 import { type ErrorCatalogo, validarEncabezado, validarModulos } from './validar-catalogo.js';
 
-/** Una versión del catálogo. Publicada, no cambia nunca: un precio nuevo es una versión nueva. */
+/** Una versión del catálogo. Publicada, no cambia nunca: lo que cambie es una versión nueva. */
 export interface DefinicionCatalogo {
   /** Fecha desde la que rige, `AAAA-MM-DD`. */
   readonly version: string;
-  /** Precios aún sin validar con hoteles (#43). */
-  readonly provisional: boolean;
   /** Mientras sea falso, no hay cobro real (#75): la tasa la confirma un contador (ADR-0011). */
   readonly ivaConfirmado: boolean;
   readonly tasaIva: Porcentaje;
@@ -55,12 +53,11 @@ export function crearCatalogo(
   );
 }
 
-/** Copia congelada en profundidad: nadie cambia un precio ni un estado en tiempo de ejecución. */
+/** Copia congelada en profundidad: nadie cambia un estado en tiempo de ejecución. */
 const congelarModulo = (modulo: Modulo): Modulo =>
   Object.freeze({
     ...modulo,
     dependencias: Object.freeze([...modulo.dependencias]),
-    precio: Object.freeze({ ...modulo.precio }),
   });
 
 /** Para las versiones escritas en el código: un catálogo inválido es un error de programación. */

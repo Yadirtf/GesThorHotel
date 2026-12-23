@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { PaginaNoEncontrada } from '../componentes/pagina-no-encontrada';
-import { RUTA_ARMADOR } from '../hoteles/armador';
 import { BarraSuperior } from '../menu/barra-superior';
 import { ListaMenu } from '../menu/lista-menu';
 import { useFocoAlNavegar } from '../menu/use-foco-al-navegar';
@@ -15,7 +14,7 @@ import { ProveedorPendientes } from '../navegacion/pendientes';
 import { ProveedorPreferencias } from '../preferencias/proveedor-preferencias';
 
 /** Pantallas de antes de empezar a trabajar: el menú ahí solo distrae. */
-const SIN_MENU = new Set(['/entrar', '/registro', '/invitacion', '/sede', RUTA_ARMADOR]);
+const SIN_MENU = new Set(['/entrar', '/registro', '/invitacion', '/sede', '/arma-tu-plan']);
 
 /** Si la sesión termina sola (la cerraron desde otro equipo o dieron de baja al miembro), lleva a entrar. */
 function useIrAEntrarSiTermina(ruta: string) {

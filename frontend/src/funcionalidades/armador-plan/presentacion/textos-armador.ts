@@ -1,10 +1,10 @@
-import {
-  CODIGO_NUCLEO,
-  type CodigoModulo,
-  type Cotizacion,
-  type CotizacionSede,
-  type LineaCotizacion,
-  type Modulo,
+import type {
+  Catalogo,
+  CodigoModulo,
+  Cotizacion,
+  CotizacionSede,
+  LineaCotizacion,
+  PlanOferta,
 } from '@gesthor/catalogo';
 
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
@@ -14,32 +14,28 @@ const LISTA = new Intl.ListFormat('es-CO');
 
 export const FACTURA = 'facturacion-electronica';
 
-/**
- * Tienen precio en el catálogo, pero la app aún no los trae: se dice en todas partes, para no vender lo que no hay.
- * Al entregar uno, se quita de aquí.
- */
-export const EN_CAMINO: ReadonlySet<CodigoModulo> = new Set([FACTURA]);
-
-/** «Núcleo» es palabra nuestra, no del hotel. */
-export const nombreDeLinea = ({ modulo, nombre }: LineaCotizacion): string =>
-  modulo === CODIGO_NUCLEO ? 'Lo que siempre va incluido' : nombre;
+/** Los nombres para leer de corrido; null si no hay ninguno. */
+export const nombresDeModulos = (
+  catalogo: Catalogo,
+  codigos: readonly CodigoModulo[],
+): string | null =>
+  codigos.length === 0
+    ? null
+    : LISTA.format(codigos.map((c) => (catalogo.buscar(c)?.nombre ?? c).toLowerCase()));
 
 export const textoHabitaciones = (n: number): string =>
   n === 1 ? '1 habitación' : `${MILES.format(n)} habitaciones`;
 
 /** Cómo salió el precio de una línea. */
 export function explicarLinea(
-  { base, modulo }: LineaCotizacion,
+  { base }: LineaCotizacion,
   { habitaciones }: CotizacionSede,
-  { precio }: Modulo,
+  { precioHabitacion }: PlanOferta,
 ): string {
-  if (base === 'fijo' || precio.forma === 'fijo') {
-    const aviso = EN_CAMINO.has(modulo) ? 'En camino: todavía no se puede usar. ' : '';
-    return `${aviso}Valor fijo por sede.`;
-  }
+  if (base === 'fijo') return 'Valor fijo por sede.';
   return base === 'minimo-por-sede'
     ? `${textoHabitaciones(habitaciones)}. Se aplica el mínimo por sede.`
-    : `${textoHabitaciones(habitaciones)} × ${textoDinero(precio.porHabitacion)}`;
+    : `${textoHabitaciones(habitaciones)} × ${textoDinero(precioHabitacion)}`;
 }
 
 export const textoFaltan = (faltan: readonly number[], sedes: number): string => {
@@ -55,20 +51,18 @@ export const textoFaltan = (faltan: readonly number[], sedes: number): string =>
 const SEDES_EN_MENSAJE = 10;
 
 /** Lo que la persona manda por WhatsApp para no volver a contar su plan. */
-export function resumenEscrito(cotizacion: Cotizacion): string {
+export function resumenEscrito(cotizacion: Cotizacion, { nombre }: PlanOferta): string {
   const { sedes, total, ivaConfirmado } = cotizacion;
   const detalle =
     sedes.length > SEDES_EN_MENSAJE
       ? `Son ${sedes.length} sedes con ${textoHabitaciones(sedes.reduce((n, s) => n + s.habitaciones, 0))} en total.`
       : sedes
           .map(({ numero, habitaciones, lineas }) => {
-            const extras = lineas.filter((l) => l.modulo !== CODIGO_NUCLEO);
-            const con = extras.map(
-              (l) => `${l.nombre.toLowerCase()}${EN_CAMINO.has(l.modulo) ? ' (en camino)' : ''}`,
-            );
+            const extras = lineas.filter((l) => l.modulo !== null);
+            const con = extras.map((l) => l.nombre.toLowerCase());
             return `Sede ${numero}: ${textoHabitaciones(habitaciones)}${con.length > 0 ? `, con ${LISTA.format(con)}` : ''}.`;
           })
           .join(' ');
   const iva = ivaConfirmado ? 'con IVA' : 'con IVA por confirmar';
-  return `Hola, armé este plan en GesThorHotel. ${detalle} Total de referencia: ${textoDinero(total).replace('\u00a0', ' ')} al mes, ${iva}.`;
+  return `Hola, armé este plan en GesThorHotel: ${nombre}. ${detalle} Total: ${textoDinero(total).replace('\u00a0', ' ')} al mes, ${iva}.`;
 }

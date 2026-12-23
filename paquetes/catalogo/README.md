@@ -1,35 +1,37 @@
 # @gesthor/catalogo
 
-Catálogo de módulos de GesThorHotel: qué se vende, cuánto cuesta por sede y de qué depende cada módulo
-([ADR-0011](../../Docs/decisiones/0011-catalogo-de-modulos-y-derechos.md)). Solo depende de `@gesthor/dominio`,
-así que la landing, la consola, la API y los Workers calculan el mismo precio con el mismo código.
+Qué sabe hacer GesThorHotel (módulos, dependencias, IVA) y cómo se calcula el precio de un plan
+([ADR-0011](../../Docs/decisiones/0011-catalogo-de-modulos-y-derechos.md)). Los planes y sus precios **no** van aquí: los
+publica el operador desde la consola y se leen con `leerOferta`
+([ADR-0020](../../Docs/decisiones/0020-planes-y-precios-desde-la-consola.md)). Solo depende de `@gesthor/dominio`, así que
+la consola, la página pública, la API y los Workers calculan el mismo precio con el mismo código.
 
 ```ts
-import { CATALOGO_VIGENTE, agregarModulo, cotizarPlan } from '@gesthor/catalogo';
+import { CATALOGO_VIGENTE, cotizarPlan, leerOferta } from '@gesthor/catalogo';
 
-// En el armador de plan: encender un módulo enciende lo que necesita.
-const modulos = agregarModulo(CATALOGO_VIGENTE, [], 'facturacion-electronica');
+const oferta = leerOferta(CATALOGO_VIGENTE, respuestaDeLaApi);
+if (!oferta.ok) throw new Error(oferta.error[0]?.mensaje); // todos los problemas, con su campo
 
-const r = cotizarPlan(CATALOGO_VIGENTE, { sedes: [{ habitaciones: 25, modulos }] });
+const r = cotizarPlan(oferta.valor, { planId, sedes: [{ habitaciones: 25, modulos: [] }] });
 if (r.ok) {
   r.valor.total; // Dinero: subtotal + IVA redondeado a pesos
 } else {
-  r.error.mensaje; // "Lavandería necesita Servicios configurables en la sede 1"
+  r.error.mensaje; // "Ese plan ya no se ofrece"
 }
 ```
 
-| Regla        | Valor                                                                                                               |
-| ------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Núcleo       | Siempre incluido, no se lista en el plan. $6.000 por habitación, mínimo $99.000 por sede                            |
-| Opcionales   | Precio fijo mensual por sede; solo los `disponible` se pueden contratar                                             |
-| Dependencias | En la misma sede, directas e indirectas; sin ciclos (lo valida `crearCatalogo`)                                     |
-| IVA          | Una vez sobre el subtotal, redondeo comercial a pesos                                                               |
-| Límites      | 1 a 200 sedes, 1 a 5.000 habitaciones por sede                                                                      |
-| Versiones    | `src/datos/`: una publicada no se edita (lo vigila una huella en las pruebas); un precio nuevo es una versión nueva |
+| Regla        | Valor                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| Plan         | Precio por habitación con un mínimo por sede; incluye el núcleo y los módulos que diga     |
+| Sueltos      | Precio fijo mensual por sede; se suman a un plan que no los trae                           |
+| En camino    | Lo que no está `disponible` se muestra, pero no se puede contratar                         |
+| Dependencias | En la misma sede, directas e indirectas; sin ciclos (lo valida `crearCatalogo`)            |
+| IVA          | Una vez sobre el subtotal, redondeo comercial a pesos                                      |
+| Límites      | 1 a 200 sedes, 1 a 5.000 habitaciones por sede; los de la oferta están en `LIMITES_OFERTA` |
+| Versiones    | `src/datos/`: una publicada no se edita (lo vigila una huella en las pruebas)              |
 
 ## Lo que falta validar
 
-- Los precios de los módulos opcionales son provisionales hasta #43.
 - La tasa de IVA (19 %) solo sirve para mostrar: la DIAN trata la nube (SaaS) como excluida y debe
   confirmarlo un contador. Mientras `ivaConfirmado` sea falso no hay cobro real (#75).
 - Lo que se cobra lo calcula el núcleo con las habitaciones de su inventario; en el navegador

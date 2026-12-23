@@ -12,7 +12,7 @@ import type {
 import type { SecretoCifrado } from '../aplicacion/puertos/totp';
 import { atarSesion } from './atar-sesion';
 import { huella } from './huella';
-import { esRechazoDe } from './rechazo';
+import { esRechazoDe } from '../../../compartido/infraestructura/base-datos/rechazo';
 
 const SIN_CONTEXTO = { cuentaId: null, empresaId: null } as const;
 // Códigos de las funciones de la migración 0012.

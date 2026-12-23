@@ -52,7 +52,10 @@ describe('derechos: la API no los enciende, apaga ni prorroga', () => {
   it('el contrato publicado no trae ninguna ruta de módulos, derechos o suscripción', () => {
     const contrato = JSON.parse(readFileSync('openapi.json', 'utf8')) as { paths: object };
     // Los planes de precio de la noche (#79) no son los de GesThorHotel.
-    const rutas = Object.keys(contrato.paths).filter((ruta) => !/^\/api\/v1\/planes\b/.test(ruta));
+    // La consola de la oferta (#219) pone precios; no enciende nada en un hotel.
+    const rutas = Object.keys(contrato.paths).filter(
+      (ruta) => !/^\/api\/v1\/(planes\b|consola\/oferta(\/borrador|\/publicaciones)?$)/.test(ruta),
+    );
     expect(rutas).toContain(SEDES);
     const sospechosa = /modul|derecho|suscrip|plan|prueba|prorrog|regalo|consola|plataforma/i;
     expect(rutas.filter((ruta) => sospechosa.test(ruta))).toEqual([]);

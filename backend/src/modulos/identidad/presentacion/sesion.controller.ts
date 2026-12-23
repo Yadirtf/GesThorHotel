@@ -25,6 +25,10 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
+import {
+  VERIFICADOR_OPERADOR,
+  type VerificadorOperador,
+} from '../../../compartido/aplicacion/puertos/verificador-operador';
 import { cuerpoOpenApi } from '../../../compartido/presentacion/contrato/cuerpo-openapi';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
@@ -77,6 +81,7 @@ export class SesionController {
     @Inject(RenovarSesion) private readonly renovar: RenovarSesion,
     @Inject(CerrarSesion) private readonly cerrar: CerrarSesion,
     @Inject(REPOSITORIO_PERFIL) private readonly perfiles: RepositorioPerfil,
+    @Inject(VERIFICADOR_OPERADOR) private readonly operadores: VerificadorOperador,
   ) {}
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -152,13 +157,19 @@ export class SesionController {
   @Header('Cache-Control', SIN_CACHE)
   @ApiOkResponse({ description: 'Quién tiene la sesión', standardSchema: esquemaPerfil })
   async yo(@SesionActual() sesion: SesionDePeticion): Promise<RespuestaPerfil> {
-    const perfil = await this.perfiles.leer(sesion);
+    // Solo puede serlo quien dio el código en su propio equipo: a los demás no se les hace esperar otra consulta.
+    const puedeSerOperador = sesion.metodo === 'otp' && sesion.dispositivo === null;
+    const [perfil, operador] = await Promise.all([
+      this.perfiles.leer(sesion),
+      puedeSerOperador && this.operadores.esOperador(sesion),
+    ]);
     if (!perfil)
       throw excepcionDeSesion({ codigo: 'sesion.invalida', mensaje: 'Tu sesión terminó' });
     return {
       ...perfil,
       dispositivo: sesion.dispositivo,
       conPin: sesion.metodo === 'pin',
+      operador,
     };
   }
 }

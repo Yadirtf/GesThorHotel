@@ -84,6 +84,7 @@ describe('sesión por HTTP (e2e, ADR-0012)', () => {
       empresaId: EMPRESA,
       dispositivo: null,
       conPin: false,
+      operador: false,
     });
     await api.get('/api/v1/sesion/yo').expect(401);
     const falso = await api

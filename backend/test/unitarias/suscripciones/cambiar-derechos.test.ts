@@ -101,7 +101,10 @@ describe('encender módulos', () => {
   it('con el catálogo real solo enciende lo que está a la venta; sin catálogo falla cerrado', async () => {
     const real = armar({ vigenteEn: () => CATALOGO_VIGENTE, versiones: [CATALOGO_VIGENTE] });
     expect(await real.encender(pago(['servicios']))).toBe('derecho.modulo_no_disponible');
-    expect(await real.encender(pago(['facturacion-electronica']))).toBe(1);
+    // Hoy la app solo trae el núcleo: ningún opcional se puede encender (ADR-0020).
+    expect(await real.encender(pago(['facturacion-electronica']))).toBe(
+      'derecho.modulo_no_disponible',
+    );
     const sin = armar({ vigenteEn: () => undefined, versiones: [] });
     expect(await sin.encender(pago(['servicios']))).toBe('derecho.sin_catalogo');
   });

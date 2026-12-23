@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { agregarModulo, arrastraAlQuitar, cotizarPlan, quitarModulo } from '../src/index.js';
-import { catalogoPrueba } from './ayuda.js';
+import { agregarModulo, arrastraAlQuitar, quitarModulo } from '../src/index.js';
+import { cotizarBase, catalogoPrueba } from './ayuda.js';
 
 const catalogo = catalogoPrueba();
 
@@ -45,7 +45,7 @@ describe('selección de módulos sin fricción', () => {
               : quitarModulo(catalogo, sel, a.codigo),
           [],
         );
-        expect(cotizarPlan(catalogo, { sedes: [{ habitaciones: 5, modulos: seleccion }] }).ok).toBe(
+        expect(cotizarBase(catalogo, { sedes: [{ habitaciones: 5, modulos: seleccion }] }).ok).toBe(
           true,
         );
       }),

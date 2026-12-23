@@ -1,20 +1,22 @@
-import {
-  CATALOGO_VIGENTE as CATALOGO,
-  type Cotizacion,
-  type CotizacionSede,
-} from '@gesthor/catalogo';
+import type { Cotizacion, CotizacionSede, PlanOferta } from '@gesthor/catalogo';
 import type { ReactNode } from 'react';
 
 import { cn } from '@/compartido/ui/cn';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
-import { explicarLinea, nombreDeLinea, textoHabitaciones } from './textos-armador';
+import { explicarLinea, textoHabitaciones } from './textos-armador';
 
 /** Con más sedes que estas, cada una se abre solo si se quiere ver. */
 export const SEDES_ABIERTAS = 3;
 
 /** El desglose tal como lo da el catálogo: aquí no se calcula nada. */
-export function Desglose({ cotizacion }: { readonly cotizacion: Cotizacion }) {
+export function Desglose({
+  cotizacion,
+  elegido,
+}: {
+  readonly cotizacion: Cotizacion;
+  readonly elegido: PlanOferta;
+}) {
   const { sedes, subtotal, iva, tasaIva, total, ivaConfirmado } = cotizacion;
   return (
     <div className="space-y-4">
@@ -24,7 +26,7 @@ export function Desglose({ cotizacion }: { readonly cotizacion: Cotizacion }) {
             <summary className="min-h-11 cursor-pointer content-center font-semibold">
               Sede {sede.numero}: {textoDinero(sede.subtotal)}
             </summary>
-            <Lineas sede={sede} />
+            <Lineas sede={sede} elegido={elegido} />
           </details>
         ) : (
           <div key={sede.numero} className="space-y-2">
@@ -33,7 +35,7 @@ export function Desglose({ cotizacion }: { readonly cotizacion: Cotizacion }) {
                 Sede {sede.numero}, {textoHabitaciones(sede.habitaciones)}
               </h3>
             ) : null}
-            <Lineas sede={sede} />
+            <Lineas sede={sede} elegido={elegido} />
           </div>
         ),
       )}
@@ -53,20 +55,23 @@ export function Desglose({ cotizacion }: { readonly cotizacion: Cotizacion }) {
   );
 }
 
-function Lineas({ sede }: { readonly sede: CotizacionSede }) {
+function Lineas({
+  sede,
+  elegido,
+}: {
+  readonly sede: CotizacionSede;
+  readonly elegido: PlanOferta;
+}) {
   return (
     <dl className="space-y-2">
-      {sede.lineas.map((linea) => {
-        const modulo = CATALOGO.buscar(linea.modulo);
-        return (
-          <Linea
-            key={linea.modulo}
-            nombre={nombreDeLinea(linea)}
-            valor={textoDinero(linea.precio)}
-            detalle={modulo ? explicarLinea(linea, sede, modulo) : null}
-          />
-        );
-      })}
+      {sede.lineas.map((linea) => (
+        <Linea
+          key={linea.modulo}
+          nombre={linea.nombre}
+          valor={textoDinero(linea.precio)}
+          detalle={explicarLinea(linea, sede, elegido)}
+        />
+      ))}
     </dl>
   );
 }

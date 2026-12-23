@@ -218,6 +218,13 @@
       "when": 1798678400000,
       "tag": "0030_importar_habitaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798764800000,
+      "tag": "0031_oferta",
+      "breakpoints": true
     }
   ]
 }
