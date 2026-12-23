@@ -52,6 +52,8 @@ const LECTURA: Readonly<
   diasCancelacionGratis: ['Cancelación gratis', () => cancelacion, 'siempre'],
   recibeNinos: ['Niños', () => siNo, null],
   recibeMascotas: ['Mascotas', () => siNo, null],
+  penalidad: ['Por cobrar', () => pesos, null],
+  penalidadPerdonada: ['Dejó de cobrarse', () => pesos, null],
 };
 
 const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);

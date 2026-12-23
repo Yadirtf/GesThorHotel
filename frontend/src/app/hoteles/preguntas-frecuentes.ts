@@ -13,7 +13,8 @@ export const PREGUNTAS: readonly { readonly pregunta: string; readonly respuesta
   },
   {
     pregunta: '¿Puedo cancelar una reserva?',
-    respuesta: 'Todavía no. Por ahora puedes crearlas y verlas; cancelarlas viene en camino.',
+    respuesta:
+      'Sí. La app te dice si corresponde cobrar según tus políticas, y la habitación queda libre al instante. El cobro lo haces tú.',
   },
   {
     pregunta: '¿De quién son los datos?',

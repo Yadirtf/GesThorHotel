@@ -17,7 +17,7 @@ import { hoyEnElHotel, leerEstadia, validarFechas } from '../dominio/estadia';
 import { useBandeja } from './use-bandeja';
 import { useEnMemoria } from './use-en-memoria';
 import { usePrecioDicho } from './use-precio-dicho';
-import { useCotizacion } from './use-reservas';
+import { useCotizacion } from './use-cotizacion';
 
 const MINUTOS_BORRADOR = 15;
 const nuevo = (): Borrador => borradorVacio(crypto.randomUUID(), hoyEnElHotel());

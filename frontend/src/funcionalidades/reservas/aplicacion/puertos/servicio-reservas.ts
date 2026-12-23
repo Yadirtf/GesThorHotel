@@ -1,10 +1,16 @@
 import type {
+  CostoDeCancelar,
+  PedidoDeCancelar,
+  RespuestaCancelar,
+} from '../../dominio/cancelacion';
+import type {
   Cotizacion,
   Estadia,
   PaginaReservas,
   Pedido,
   Reserva,
   Respuesta,
+  RespuestaBuscar,
 } from '../../dominio/reserva';
 
 /** Lo que la app necesita de la API para reservar. La sede la pone el cliente en cada petición. */
@@ -14,4 +20,8 @@ export interface ServicioReservas {
   readonly crear: (pedido: Pedido) => Respuesta<Reserva>;
   /** Las últimas creadas, por páginas. */
   readonly ultimas: (cursor?: string) => Respuesta<PaginaReservas>;
+  readonly porNumero: (numero: number) => RespuestaBuscar;
+  readonly costoDeCancelar: (reservaId: string) => RespuestaCancelar<CostoDeCancelar>;
+  /** Repetir el mismo pedido devuelve lo que quedó. No se deshace. */
+  readonly cancelar: (pedido: PedidoDeCancelar) => RespuestaCancelar<Reserva>;
 }

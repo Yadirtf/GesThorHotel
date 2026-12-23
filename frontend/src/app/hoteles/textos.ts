@@ -94,7 +94,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
     incluye: [
       'Habitaciones y sedes',
       'Precios y temporadas',
-      'Crear y ver reservas',
+      'Crear, ver y cancelar reservas',
       'Huéspedes',
       'Equipo y registro de actividad',
     ],
@@ -103,7 +103,6 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
   {
     titulo: 'Vendrá incluido',
     incluye: [
-      'Cancelar reservas',
       'Calendario de habitaciones',
       'Check-in y check-out',
       'Cuentas y caja',

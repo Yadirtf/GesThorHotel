@@ -183,6 +183,13 @@
       "when": 1798246400000,
       "tag": "0025_reservas",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798332800000,
+      "tag": "0026_cancelaciones",
+      "breakpoints": true
     }
   ]
 }

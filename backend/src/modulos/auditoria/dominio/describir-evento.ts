@@ -53,6 +53,14 @@ const nombrado =
   });
 const habitacion: Describir = (c) => ({ referencia: texto(c.numero), campos: textos(c.campos) });
 const huesped: Describir = (c) => ({ huespedId: texto(c.huespedId), campos: textos(c.campos) });
+const reserva = (c: Carga) => ({
+  referencia: valorSimple(c.numero),
+  huespedId: texto(c.huespedId),
+});
+const reservaCancelada = (c: Carga) => ({
+  ...reserva(c),
+  cambios: diferencias(['penalidad', 'penalidadPerdonada'], {}, c),
+});
 const temporada =
   (hecho: 'creada' | 'eliminada'): Describir =>
   (c, nombreDe) => ({
@@ -108,10 +116,12 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
       ...cambiosDePrecio(c.precios, nombreDe),
     ],
   }),
-  'reservas.reserva-creada': (c) => ({
-    referencia: valorSimple(c.numero),
-    huespedId: texto(c.huespedId),
+  'reservas.reserva-creada': reserva,
+  'reservas.reserva-cancelada': (c) => ({
+    ...reservaCancelada(c),
+    variante: c.motivo === 'hotel' ? 'por-el-hotel' : null,
   }),
+  'reservas.no-show-marcado': (c) => reservaCancelada(c),
   'reservas.politicas-definidas': (c) => ({
     cambios: diferencias(DATOS_POLITICA, objeto(c.anterior), objeto(c.nueva)),
   }),

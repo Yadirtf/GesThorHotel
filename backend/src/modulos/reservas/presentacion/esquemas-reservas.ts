@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { VistaReserva } from '../aplicacion/vista-reserva';
+import { MOTIVOS } from '../dominio/cancelacion';
 import { fecha, monto, personas } from './esquemas-disponibilidad';
 
 export const esquemaCrearReserva = z.strictObject({
@@ -20,6 +21,10 @@ export const esquemaCrearReserva = z.strictObject({
 });
 export type CuerpoCrearReserva = z.output<typeof esquemaCrearReserva>;
 
+const motivo = z
+  .enum(MOTIVOS)
+  .describe('huesped: lo pidió; hotel: error o no puede recibirlo, sin costo; no-show: no llegó');
+
 export const esquemaReserva = z
   .object({
     reservaId: z.uuid(),
@@ -31,8 +36,16 @@ export const esquemaReserva = z
     huesped: z
       .string()
       .nullable()
-      .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue'),
+      .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló'),
     total: monto,
+    cancelacion: z
+      .object({
+        motivo,
+        penalidad: monto.describe('Lo que corresponde cobrar; no dice si se cobró'),
+      })
+      .nullable()
+      .describe('null: sigue en pie'),
+    cancelable: z.array(motivo).describe('Con qué motivos se puede cancelar hoy'),
   })
   .meta({ id: 'Reserva' });
 export type RespuestaReserva = z.output<typeof esquemaReserva>;
@@ -56,4 +69,26 @@ export const aRespuestaReserva = (v: VistaReserva): RespuestaReserva => ({
   tipo: v.tipo,
   huesped: v.huesped,
   total: v.total.aTexto(),
+  cancelacion: v.cancelacion && {
+    motivo: v.cancelacion.motivo,
+    penalidad: v.cancelacion.penalidad.aTexto(),
+  },
+  cancelable: [...v.cancelable],
 });
+
+export const esquemaCancelar = z.strictObject({
+  motivo,
+  penalidadVista: monto.describe('Lo que se le dijo a quien llama. Si ya no es eso, no se cancela'),
+});
+export type CuerpoCancelar = z.output<typeof esquemaCancelar>;
+
+export const esquemaCostoCancelar = z
+  .object({
+    gratisHasta: z
+      .object({ fecha: z.iso.date(), hora: z.string() })
+      .nullable()
+      .describe('Hora del hotel, incluida. null: cancelar nunca cuesta'),
+    opciones: z.array(z.object({ motivo, penalidad: monto })),
+  })
+  .meta({ id: 'CostoDeCancelar' });
+export type RespuestaCostoCancelar = z.output<typeof esquemaCostoCancelar>;

@@ -7,7 +7,7 @@ import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
 import type { ServicioActividad } from '../aplicacion/puertos/servicio-actividad';
-import { CAMPOS, type ErrorActividad, TIPOS } from '../dominio/actividad';
+import { CAMPOS, type ErrorActividad, TIPOS, VARIANTES } from '../dominio/actividad';
 
 const texto = z.string().nullable();
 const SIN_DETALLE = {
@@ -33,7 +33,7 @@ const esquemaActividad = z.object({
       detalle: z
         .object({
           referencia: texto,
-          variante: z.enum(['dado', 'quitado', 'vencida']).nullable(),
+          variante: z.enum(VARIANTES).nullable(),
           huespedId: texto,
           roles: z.array(z.object({ sede: texto, rol: z.enum(ROLES_SEDE) })),
           campos: z.array(z.string()),

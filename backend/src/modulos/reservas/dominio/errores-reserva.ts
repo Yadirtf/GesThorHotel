@@ -7,6 +7,10 @@ const MENSAJES = {
   'reserva.huesped_no_disponible':
     'No podemos usar los datos de ese huésped. Elige otro o reserva sin sus datos',
   'reserva.sede_inactiva': 'Esta sede está desactivada: no recibe reservas',
+  'reserva.no_encontrada': 'No encontramos esa reserva en esta sede',
+  'reserva.ya_cancelada': 'Esta reserva ya estaba cancelada',
+  'reserva.penalidad_cambio': 'Lo que corresponde cobrar cambió. Díselo al huésped antes de seguir',
+  'reserva.no_se_puede_cancelar': 'Hoy no se puede hacer esto con la reserva. Recarga la lista',
 } as const;
 
 type CodigoPropio = keyof typeof MENSAJES;

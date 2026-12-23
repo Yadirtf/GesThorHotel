@@ -31,7 +31,10 @@ const CON_PIN = [
   'post huespedes',
   'post huespedes/busquedas',
   'post reservas',
+  'post reservas/ID/cancelacion',
   'reservas',
+  'reservas/ID/cancelacion',
+  'reservas/numero/ID',
   'sesion/yo',
 ];
 
@@ -134,7 +137,8 @@ describe('entrar con PIN por HTTP (e2e, #66)', () => {
       const r = await a.con(a.api[metodo](`/api/v1/${ruta}`), SEDE_1).set(deLaApp);
       const codigo = (r.body as { codigo?: string }).codigo;
       if (r.status !== 403 || codigo !== 'cuenta.requiere_contrasena') {
-        abiertas.add(metodo === 'get' ? ruta : `${metodo} ${ruta}`);
+        const nombre = ruta.replaceAll(LUIS, 'ID');
+        abiertas.add(metodo === 'get' ? nombre : `${metodo} ${nombre}`);
       }
     }
     expect([...abiertas].sort()).toEqual(CON_PIN);

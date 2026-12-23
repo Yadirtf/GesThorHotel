@@ -48,6 +48,8 @@ export const TIPOS = [
   'tarifas.temporada-actualizada',
   'tarifas.temporada-eliminada',
   'reservas.reserva-creada',
+  'reservas.reserva-cancelada',
+  'reservas.no-show-marcado',
   'reservas.politicas-definidas',
   'huespedes.huesped-registrado',
   'huespedes.huesped-actualizado',
@@ -87,7 +89,11 @@ export const CAMPOS = [
   'diasCancelacionGratis',
   'recibeNinos',
   'recibeMascotas',
+  'penalidad',
+  'penalidadPerdonada',
 ] as const;
+
+export const VARIANTES = ['dado', 'quitado', 'vencida', 'por-el-hotel'] as const;
 
 export interface Cambio {
   readonly campo: (typeof CAMPOS)[number];
@@ -99,7 +105,7 @@ export interface Cambio {
 
 export interface Detalle {
   readonly referencia: string | null;
-  readonly variante: 'dado' | 'quitado' | 'vencida' | null;
+  readonly variante: (typeof VARIANTES)[number] | null;
   readonly huespedId: string | null;
   readonly roles: readonly { readonly sede: string | null; readonly rol: RolSede }[];
   readonly campos: readonly string[];

@@ -41,6 +41,8 @@ describe('crear una reserva', () => {
       tipo: 'Doble',
       huesped: 'Ana Pérez',
       total: '360000.00',
+      cancelacion: null,
+      cancelable: ['huesped', 'hotel'],
     });
     expect(sede.eventos).toHaveLength(1);
     expect(sede.eventos[0]).toMatchObject({

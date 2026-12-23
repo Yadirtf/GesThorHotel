@@ -13,6 +13,7 @@ import {
 } from '../../habitaciones';
 import { NOMBRES_HUESPEDES, type NombresHuespedes } from '../../huespedes';
 import { CotizarEstadias } from '../../tarifas';
+import { CancelarReserva } from '../aplicacion/cancelar-reserva';
 import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../aplicacion/consultar-reservas';
 import { CrearReserva } from '../aplicacion/crear-reserva';
@@ -51,7 +52,7 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
     ): RepositorioReservas =>
       ejecutor
         ? new RepositorioReservasPg(ejecutor, habitaciones, sede)
-        : { ultimas: sinBase, cambiar: sinBase },
+        : { ultimas: sinBase, porNumero: sinBase, paraCancelar: sinBase, cambiar: sinBase },
   },
   { provide: PRECIOS_DE_ESTADIA, useExisting: CotizarEstadias },
   {
@@ -68,9 +69,15 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
   },
   {
     provide: ConsultarReservas,
-    inject: [REPOSITORIO_RESERVAS, NombrarReservas],
-    useFactory: (reservas: RepositorioReservas, nombrar: NombrarReservas) =>
-      new ConsultarReservas(reservas, nombrar),
+    inject: [REPOSITORIO_RESERVAS, NombrarReservas, RELOJ],
+    useFactory: (reservas: RepositorioReservas, nombrar: NombrarReservas, reloj: Reloj) =>
+      new ConsultarReservas(reservas, nombrar, reloj),
+  },
+  {
+    provide: CancelarReserva,
+    inject: [REPOSITORIO_RESERVAS, NombrarReservas, RELOJ],
+    useFactory: (reservas: RepositorioReservas, nombrar: NombrarReservas, reloj: Reloj) =>
+      new CancelarReserva(reservas, nombrar, reloj),
   },
   {
     provide: CrearReserva,

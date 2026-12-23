@@ -10,6 +10,10 @@ export const ULTIMAS = 'GET /api/v1/reservas';
 export const DOBLE = '30000000-0000-4000-8000-000000000001';
 export const FAMILIAR = '30000000-0000-4000-8000-000000000002';
 
+export const POR_NUMERO = 'GET /api/v1/reservas/numero/{numero}';
+export const COSTO = 'GET /api/v1/reservas/{reservaId}/cancelacion';
+export const CANCELAR = 'POST /api/v1/reservas/{reservaId}/cancelacion';
+
 export const HOY = fechaEn(new Date(), 'America/Bogota');
 export const MANANA = sumarDias(HOY, 1);
 
@@ -55,6 +59,8 @@ export const reservaDe = (cambio: object = {}) => ({
   tipo: 'Doble',
   huesped: 'Luz Marina Pérez',
   total: '180000.00',
+  cancelacion: null,
+  cancelable: ['huesped', 'hotel'],
   ...cambio,
 });
 

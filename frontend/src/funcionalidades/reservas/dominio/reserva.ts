@@ -1,5 +1,7 @@
 import type { Dinero, Fecha, Resultado } from '@gesthor/dominio';
 
+import type { Cancelacion, Motivo } from './cancelacion';
+
 /** De qué día a qué día. La noche de la salida no se ocupa. */
 export interface Estadia {
   readonly entrada: Fecha;
@@ -40,6 +42,10 @@ export interface Reserva extends Estadia {
   /** null: se reservó sin sus datos. */
   readonly huesped: string | null;
   readonly total: Dinero;
+  /** null: sigue en pie. */
+  readonly cancelacion: Cancelacion | null;
+  /** Con qué motivos se puede cancelar hoy. */
+  readonly cancelable: readonly Motivo[];
 }
 
 export interface PaginaReservas {
@@ -75,3 +81,7 @@ export type ErrorReservas =
   | { readonly tipo: 'rechazada'; readonly rechazo: Rechazo };
 
 export type Respuesta<T> = Promise<Resultado<T, ErrorReservas>>;
+
+export type ErrorBuscar =
+  'no-encontrada' | 'muy-seguido' | 'sin-permiso' | 'sin-conexion' | 'inesperado';
+export type RespuestaBuscar = Promise<Resultado<Reserva, ErrorBuscar>>;

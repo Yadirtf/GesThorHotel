@@ -1,4 +1,5 @@
 import type { Dinero, Fecha } from '@gesthor/dominio';
+import type { Cancelacion } from './cancelacion';
 import type { Noches } from './noches';
 
 /** Lo que se pide al reservar: una habitación de un tipo, para unas noches y unas personas (#80). */
@@ -19,6 +20,8 @@ export interface Reserva extends DatosReserva {
   /** El que se dicta por teléfono: consecutivo por sede, desde 1001. */
   readonly numero: number;
   readonly total: Dinero;
+  /** null: sigue en pie. */
+  readonly cancelacion: Cancelacion | null;
 }
 
 /** El mismo pedido enviado otra vez (un reintento), y no otro que usa su id. */

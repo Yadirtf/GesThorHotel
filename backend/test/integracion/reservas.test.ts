@@ -145,6 +145,8 @@ describe('leer', () => {
   it('la lista usa el índice del número y las otras fechas salen de lo ocupado', async () => {
     const plan = await ejecutor.ejecutar(contextoDe(hotel.centro), async (tx) => {
       await tx.execute(sql`SET LOCAL enable_seqscan = off`);
+      // Con una tabla casi vacía, ordenar cuesta lo mismo que el índice y el plan varía entre corridas.
+      await tx.execute(sql`SET LOCAL enable_sort = off`);
       const { rows } = await tx.execute(
         sql`EXPLAIN ${reservas(sql`ORDER BY numero DESC LIMIT 21`)}`,
       );
