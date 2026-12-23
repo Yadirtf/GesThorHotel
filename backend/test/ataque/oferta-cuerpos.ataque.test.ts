@@ -64,10 +64,14 @@ describe('forma y tamaño', () => {
     ])
       await malo(cuerpo, JSON.stringify(cuerpo).slice(0, 80));
     const bueno = JSON.stringify(oferta([plan()]));
+    const colar = (tras: string, extra: string) => {
+      const i = bueno.indexOf(tras) + tras.length;
+      return bueno.slice(0, i) + extra + bueno.slice(i);
+    };
     for (const crudo of [
-      bueno.replace('{', '{"__proto__":{"rol":"dueno"},'),
-      bueno.replace('[{', '[{"__proto__":{"recomendado":true},'),
-      bueno.replace('[{', '[{"constructor":{"prototype":{"x":1}},'),
+      colar('{', '"__proto__":{"rol":"dueno"},'),
+      colar('[{', '"__proto__":{"recomendado":true},'),
+      colar('[{', '"constructor":{"prototype":{"x":1}},'),
       bueno.slice(0, -1),
       '"texto"',
       '',
