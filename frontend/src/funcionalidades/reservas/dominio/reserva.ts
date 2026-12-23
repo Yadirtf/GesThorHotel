@@ -78,6 +78,8 @@ export interface Pedido extends Estadia {
   /** Lo genera la app: repetirlo no reserva dos veces. */
   readonly reservaId: string;
   readonly tipoId: string;
+  /** null: la primera libre del tipo. */
+  readonly habitacionId: string | null;
   readonly personas: number;
   readonly huespedId: string | null;
   readonly planId: string | null;
@@ -88,6 +90,7 @@ export interface Pedido extends Estadia {
 /** La API dijo que no y hay algo que decidir. */
 export type Rechazo =
   | 'agotada'
+  | 'habitacion-ocupada'
   | 'precio-cambio'
   | 'sin-precio'
   | 'estancia-minima'

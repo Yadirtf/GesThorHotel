@@ -77,6 +77,7 @@ describe('menú según el rol', () => {
     [
       'dueno',
       [
+        'Calendario',
         'Reservas',
         'Huéspedes',
         'Limpieza',
@@ -91,9 +92,18 @@ describe('menú según el rol', () => {
     ],
     [
       'administrador',
-      ['Reservas', 'Huéspedes', 'Limpieza', 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo'],
+      [
+        'Calendario',
+        'Reservas',
+        'Huéspedes',
+        'Limpieza',
+        'Habitaciones',
+        'Tarifas',
+        'Políticas',
+        'Equipo',
+      ],
     ],
-    ['recepcion', ['Reservas', 'Huéspedes', 'Limpieza', 'Políticas']],
+    ['recepcion', ['Calendario', 'Reservas', 'Huéspedes', 'Limpieza', 'Políticas']],
     ['ama-de-llaves', ['Limpieza']],
     ['mantenimiento', ['Limpieza']],
     ['contador', []],

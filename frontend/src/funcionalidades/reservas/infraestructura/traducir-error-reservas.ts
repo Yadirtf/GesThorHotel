@@ -5,6 +5,7 @@ import type { ErrorBuscar, ErrorReservas, Rechazo } from '../dominio/reserva';
 
 const RECHAZOS: Readonly<Record<string, Rechazo>> = {
   'disponibilidad.agotada': 'agotada',
+  'reserva.habitacion_ocupada': 'habitacion-ocupada',
   'reserva.precio_cambio': 'precio-cambio',
   'reserva.huesped_no_disponible': 'huesped-no-disponible',
   'reserva.id_en_uso': 'id-en-uso',

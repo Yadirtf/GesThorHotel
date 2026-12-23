@@ -75,15 +75,3 @@ export function textoAviso(aviso: Aviso): string {
       return `No tienes permiso para ese cambio en la ${aviso.numero}.`;
   }
 }
-
-const HORA = new Intl.DateTimeFormat('es-CO', {
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
-  timeZone: 'America/Bogota',
-});
-/** «las 10:42 a. m.» de un instante. Ya termina en punto. */
-export function textoALas(instante: number): string {
-  const hora = HORA.format(instante);
-  return `${/^1:/.test(hora) ? 'la' : 'las'} ${hora}`;
-}

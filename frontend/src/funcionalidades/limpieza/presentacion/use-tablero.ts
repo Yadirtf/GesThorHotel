@@ -1,10 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { usePausaSinUso } from '@/compartido/ui/use-pausa-sin-uso';
+
 import type { ErrorLimpieza, EstadoLimpieza, Tablero } from '../dominio/estado-limpieza';
 import { conEstado } from '../dominio/tablero';
 import { useCasosLimpieza } from './contexto-limpieza';
-import { usePausaSinUso } from './use-pausa-sin-uso';
 
 const CADA_MS = 20_000;
 const PAUSA_MS = 30 * 60_000;

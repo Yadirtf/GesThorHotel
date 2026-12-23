@@ -4,6 +4,7 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { type Motivo, motivosPosibles } from '../dominio/cancelacion';
 import type { Reserva } from '../dominio/reserva';
+import { nombreVisible } from './nombre-visible';
 import type { NombresDeHuespedes, NombresDelInventario, NombresDePlanes } from './puertos/nombres';
 
 /** Una reserva con los nombres que la pantalla dice. */
@@ -41,13 +42,6 @@ export class NombrarReservas {
       this.planes.leer(contexto, unicos(reservas.map(({ planId }) => planId))),
     ]);
     const hoy = fechaEn(this.reloj.ahora(), ZONA_HOTEL);
-    const nombre = ({ huespedId, salida, cancelacion }: Reserva): string | null => {
-      const huesped = huespedId === null ? undefined : huespedes.get(huespedId);
-      // Sin su permiso, el nombre solo se usa para cumplirle la estadía (ADR-0017 punto 6).
-      return huesped && (huesped.autoriza || (salida >= hoy && !cancelacion))
-        ? huesped.nombre
-        : null;
-    };
     return reservas.map((r) => ({
       reservaId: r.reservaId,
       numero: r.numero,
@@ -61,7 +55,7 @@ export class NombrarReservas {
           : { nombre: planes.get(r.planId) ?? '', noReembolsable: r.noReembolsable },
       cancelacion: r.cancelacion,
       tipo: inventario.get(r.tipoId) ?? '',
-      huesped: nombre(r),
+      huesped: nombreVisible(huespedes, { ...r, cancelada: r.cancelacion !== null }, hoy),
       cancelable: r.cancelacion ? [] : motivosPosibles(r, hoy),
     }));
   }

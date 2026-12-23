@@ -10,12 +10,20 @@ export interface HuespedDeReserva {
   readonly nombre: string;
 }
 
+/** La que se tocó en el calendario (#85). */
+export interface HabitacionElegida {
+  readonly habitacionId: string;
+  readonly numero: string;
+}
+
 /** Lo que se va llenando. Vive solo en la memoria de la app: lleva el nombre de un huésped. */
 export interface Borrador extends FechasEscritas {
   /** El mismo en cada intento de esta reserva. */
   readonly reservaId: string;
   readonly personas: number;
   readonly tipoId: string | null;
+  /** null: la primera libre del tipo. */
+  readonly habitacion: HabitacionElegida | null;
   /** null: la tarifa normal. */
   readonly plan: PlanOfrecido | null;
   readonly huesped: HuespedDeReserva | null;
@@ -35,6 +43,7 @@ export const borradorVacio = (reservaId: string, hoy: Fecha): Borrador => ({
   salida: sumarDias(hoy, 1),
   personas: 2,
   tipoId: null,
+  habitacion: null,
   plan: null,
   huesped: null,
   sinDatos: false,
@@ -75,6 +84,12 @@ export function validarBorrador(
   };
 }
 
+/** Solo si sigue siendo del tipo que se va a reservar. */
+export const habitacionDe = (
+  { habitacion, tipoId }: Borrador,
+  elegido: Pick<TipoOfrecible, 'tipoId'> | null,
+): HabitacionElegida | null => (elegido?.tipoId === tipoId ? habitacion : null);
+
 /** Lo que se le manda a la API; null si aún falta algo. */
 export function pedidoDe(
   borrador: Borrador,
@@ -87,6 +102,7 @@ export function pedidoDe(
     ...estadia,
     reservaId: borrador.reservaId,
     tipoId: elegido.tipoId,
+    habitacionId: habitacionDe(borrador, elegido)?.habitacionId ?? null,
     personas: borrador.personas,
     huespedId: borrador.huesped?.huespedId ?? null,
     planId: borrador.plan?.planId ?? null,

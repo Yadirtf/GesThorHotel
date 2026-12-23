@@ -26,3 +26,15 @@ export function textoHora(hora: string): string {
 /** «las 3:00 p. m.» o «la 1:00 p. m.», para decir hasta cuándo o desde cuándo. */
 export const conArticulo = (hora: string): string =>
   `${/^(?:01|13):/.test(hora) ? 'la' : 'las'} ${textoHora(hora)}`;
+
+const HORA_HOTEL = new Intl.DateTimeFormat('es-CO', {
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+  timeZone: 'America/Bogota',
+});
+/** «las 10:42 a. m.» de un instante. Ya termina en punto. */
+export function textoALas(instante: number): string {
+  const hora = HORA_HOTEL.format(instante);
+  return `${/^1:/.test(hora) ? 'la' : 'las'} ${hora}`;
+}

@@ -1,4 +1,6 @@
 import type { TransaccionAbierta } from '../../../../compartido/aplicacion/puertos/transaccion-abierta';
+import type { EstadoDelDia } from '../../dominio/estado-del-dia';
+import type { Habitacion, Piso, TipoHabitacion } from '../../dominio/inventario';
 
 export interface TipoVendible {
   readonly tipoId: string;
@@ -7,6 +9,21 @@ export interface TipoVendible {
   readonly capacidad: number;
   /** Ids de sus habitaciones activas, sin orden; nunca vacío. */
   readonly habitaciones: readonly string[];
+}
+
+export interface HabitacionDelPlano extends Pick<
+  Habitacion,
+  'habitacionId' | 'numero' | 'pisoId' | 'tipoId'
+> {
+  /** Cómo está hoy; null si está fuera del inventario. */
+  readonly estado: EstadoDelDia | null;
+}
+
+/** Todo lo que hay en la sede, en el orden en que se lee: pisos y habitaciones por número, tipos por nombre. */
+export interface PlanoSede {
+  readonly pisos: readonly Piso[];
+  readonly tipos: readonly Pick<TipoHabitacion, 'tipoId' | 'nombre' | 'capacidad'>[];
+  readonly habitaciones: readonly HabitacionDelPlano[];
 }
 
 /**
@@ -23,6 +40,8 @@ export interface HabitacionesVendibles {
   retenerActivas(tx: TransaccionAbierta, tipoId: string): Promise<readonly string[]>;
   /** Las que hoy están fuera de servicio (#81): existen, pero hoy no se ofrecen. Al vender, después de retener. */
   fueraDeServicio(tx: TransaccionAbierta): Promise<readonly string[]>;
+  /** También las habitaciones fuera del inventario: pueden tener reservas de antes (#85). */
+  plano(tx: TransaccionAbierta): Promise<PlanoSede>;
 }
 
 export const HABITACIONES_VENDIBLES = Symbol('HabitacionesVendibles');

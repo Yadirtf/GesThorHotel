@@ -41,6 +41,10 @@ export function textoRechazo(motivo: Rechazo, tipo: string): TextoAviso {
       titulo: `Se acaba de llenar: ${tipo}`,
       detalle: 'Ofrécele otra habitación u otras fechas.',
     },
+    'habitacion-ocupada': {
+      titulo: 'La habitación que elegiste ya no está libre',
+      detalle: `Puedes reservar otra (${tipo}) o elegir una en el calendario.`,
+    },
     'precio-cambio': {
       titulo: 'El precio cambió',
       detalle: 'Díselo antes de crearla.',

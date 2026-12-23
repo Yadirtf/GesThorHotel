@@ -35,7 +35,14 @@ describe('vender con habitaciones fuera de servicio', () => {
     sede.cerradas.push(uuid(101));
     const vender = (n: number) =>
       sede.crear.ejecutar(quien, {
-        ...{ reservaId: uuid(n), tipoId: uuid(1), personas: 2, huespedId: null, planId: null },
+        ...{
+          reservaId: uuid(n),
+          tipoId: uuid(1),
+          personas: 2,
+          huespedId: null,
+          planId: null,
+          habitacionId: null,
+        },
         ...{ entrada: '2026-12-22', salida: '2026-12-23', totalVisto: '180000.00' },
       });
     expect((await vender(1)).ok).toBe(true);

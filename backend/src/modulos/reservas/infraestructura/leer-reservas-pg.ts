@@ -1,5 +1,6 @@
 import { Dinero, type Fecha } from '@gesthor/dominio';
 import { type SQL, sql } from 'drizzle-orm';
+import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { ReservaConCondiciones } from '../aplicacion/puertos/reservas';
 import type { Condiciones, Motivo } from '../dominio/cancelacion';
@@ -98,4 +99,12 @@ export function aDinero(texto: string): Dinero {
   const leido = Dinero.deTexto(texto);
   if (!leido.ok) throw new Error('La base devolvió un monto ilegible');
   return leido.valor;
+}
+
+/** La habitación de una reserva de la sede, aunque ya la haya soltado. */
+export async function leerHabitacionDe(tx: Transaccion, reservaId: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ id: string }>(
+    sql`SELECT habitacion_id AS id FROM estadias WHERE ${EN_SEDE} AND reserva_id = ${reservaId}`,
+  );
+  return rows[0]?.id ?? null;
 }

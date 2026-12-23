@@ -22,6 +22,7 @@ const RESPUESTAS: Readonly<
   'reserva.precio_cambio': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.plan_no_disponible': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.estancia_minima': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.habitacion_ocupada': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.huesped_no_disponible': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.huesped_no_encontrado': { estado: HttpStatus.NOT_FOUND, campos: [] },

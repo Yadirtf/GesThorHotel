@@ -916,6 +916,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CalendarioController_ver_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservas/de-huesped/{huespedId}": {
         parameters: {
             query?: never;
@@ -1775,6 +1791,66 @@ export interface components {
                  */
                 motivo: "huesped" | "hotel" | "no-show";
                 penalidad: string;
+            }[];
+        };
+        Calendario: {
+            /**
+             * Format: date
+             * @description El día de hoy en el hotel
+             */
+            hoy: string;
+            /** Format: date */
+            desde: string;
+            /**
+             * Format: date
+             * @description Este día ya no está
+             */
+            hasta: string;
+            /** @description En orden */
+            pisos: {
+                /** Format: uuid */
+                pisoId: string;
+                nombre: string;
+            }[];
+            /** @description Por nombre */
+            tipos: {
+                /** Format: uuid */
+                tipoId: string;
+                nombre: string;
+                capacidad: number;
+            }[];
+            /** @description Por número, con sus reservas en pie que tocan esos días */
+            habitaciones: {
+                /** Format: uuid */
+                habitacionId: string;
+                numero: string;
+                /** Format: uuid */
+                pisoId: string | null;
+                /** Format: uuid */
+                tipoId: string;
+                /**
+                 * @description Cómo está hoy; null: ya no se vende y solo viene porque tiene reservas
+                 * @enum {string|null}
+                 */
+                estado: "sucia" | "limpia" | "inspeccionada" | "fuera-de-servicio" | null;
+                estadias: {
+                    /** Format: uuid */
+                    reservaId: string;
+                    /** @description El que se dicta por teléfono */
+                    numero: number;
+                    /** @description null: no autorizó sus datos, o retiró el permiso y ya se fue */
+                    huesped: string | null;
+                    /** Format: date */
+                    entrada: string;
+                    /** Format: date */
+                    salida: string;
+                    personas: number;
+                    /**
+                     * Format: uuid
+                     * @description El tipo que se le vendió, solo si no es el de la habitación
+                     */
+                    tipoVendidoId: string | null;
+                }[];
             }[];
         };
         ReservasDeHuesped: {
@@ -7270,6 +7346,12 @@ export interface operations {
                      * @default null
                      */
                     planId?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description La elegida en el calendario; si no está libre no se asigna otra. null: la primera libre
+                     * @default null
+                     */
+                    habitacionId?: string | null;
                     /** @description El que se le dijo a quien llama. Si ya no es ese, no se reserva */
                     totalVisto: string;
                 };
@@ -7571,6 +7653,87 @@ export interface operations {
                 };
             };
             /** @description Ya estaba cancelada, cambió lo que se cobra o hoy no se puede */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    CalendarioController_ver_v1: {
+        parameters: {
+            query?: {
+                noches?: number;
+                /** @description AAAA-MM-DD. Sin él, hoy */
+                desde?: string;
+            };
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Habitaciones con sus reservas. Con PIN, solo de ayer a 14 días */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calendario"];
+                };
+            };
+            /** @description Fechas inválidas */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
             409: {
                 headers: {
                     [name: string]: unknown;

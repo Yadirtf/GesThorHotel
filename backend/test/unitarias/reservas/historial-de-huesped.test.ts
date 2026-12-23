@@ -28,7 +28,7 @@ describe('historial de un huésped', () => {
       const fechas = { entrada: `2027-${mes}-10`, salida: `2027-${mes}-12` };
       const r = await sede.crear.ejecutar(quien, {
         ...{ reservaId: uuid(n + 1), tipoId: uuid(1), ...fechas, personas: 2 },
-        ...{ huespedId: ANA, planId: null, totalVisto: '360000.00' },
+        ...{ huespedId: ANA, planId: null, habitacionId: null, totalVisto: '360000.00' },
       });
       expect(r.ok).toBe(true);
     }

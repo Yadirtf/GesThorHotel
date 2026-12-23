@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+
+import { estadia, f, habitacion } from './apoyo-pruebas';
+import type { HabitacionCalendario } from './calendario';
+import { type Celda, celdasDe, nochesDelHueco } from './celdas';
+
+const HOY = f('2026-12-22');
+const ver = (h: HabitacionCalendario, desde = '2026-12-22', dias = 7) =>
+  celdasDe(h, { desde: f(desde), dias, hoy: HOY });
+const forma = (celdas: readonly Celda[]) =>
+  celdas.map((c) => [
+    c.tipo === 'estadia' ? c.estadia.numero : c.tipo === 'hueco' ? c.hueco.entrada : '-',
+    c.inicio,
+    c.medios,
+  ]);
+
+describe('celdas de una habitación', () => {
+  it('va de la mitad del día en que llega a la mitad del que sale, sin espacios perdidos', () => {
+    const celdas = ver(
+      habitacion(
+        {},
+        estadia(1, '2026-12-23', '2026-12-25'),
+        estadia(2, '2026-12-25', '2026-12-26'),
+      ),
+    );
+    expect(forma(celdas)).toEqual([
+      ['2026-12-22', 0, 3],
+      [1, 3, 4],
+      [2, 7, 2],
+      ['2026-12-26', 9, 5],
+    ]);
+    expect(celdas.reduce((n, c) => n + c.medios, 0)).toBe(14);
+  });
+
+  it('la que viene de antes o sigue después se recorta y lo dice', () => {
+    const [antes, , despues] = ver(
+      habitacion(
+        {},
+        estadia(1, '2026-12-20', '2026-12-23'),
+        estadia(2, '2026-12-27', '2027-01-03'),
+      ),
+    );
+    expect(antes).toMatchObject({ inicio: 0, medios: 3, vieneDeAntes: true, sigueDespues: false });
+    expect(despues).toMatchObject({
+      inicio: 11,
+      medios: 3,
+      vieneDeAntes: false,
+      sigueDespues: true,
+    });
+  });
+
+  it('quien sale el primer día ocupa solo esa mañana, y esa noche se puede vender', () => {
+    expect(forma(ver(habitacion({}, estadia(1, '2026-12-20', '2026-12-22'))))).toEqual([
+      [1, 0, 1],
+      ['2026-12-22', 1, 13],
+    ]);
+  });
+
+  it('la mañana antes de quien llega el primer día no es una noche libre', () => {
+    expect(forma(ver(habitacion({}, estadia(1, '2026-12-22', '2026-12-29'))))).toEqual([
+      ['-', 0, 1],
+      [1, 1, 13],
+    ]);
+  });
+
+  it('no ofrece noches que ya pasaron, ni la de hoy si está fuera de servicio', () => {
+    const pasado = habitacion({}, estadia(1, '2026-12-22', '2026-12-23'));
+    expect(forma(ver(pasado, '2026-12-20', 4))).toEqual([
+      ['-', 0, 5],
+      [1, 5, 2],
+      ['2026-12-23', 7, 1],
+    ]);
+    expect(forma(ver(habitacion({}), '2026-12-20', 4))).toEqual([
+      ['-', 0, 4],
+      ['2026-12-22', 4, 4],
+    ]);
+    expect(forma(ver(habitacion({ estado: 'fuera-de-servicio' })))).toEqual([
+      ['-', 0, 2],
+      ['2026-12-23', 2, 12],
+    ]);
+    expect(forma(ver(habitacion({ estado: null })))).toEqual([['-', 0, 14]]);
+  });
+
+  it('distingue lo que no se vende de lo que ya pasó', () => {
+    const cerradas = (h: HabitacionCalendario) =>
+      ver(h, '2026-12-21').map((c) => [c.inicio, c.medios, c.tipo === 'nada' && c.cerrada]);
+    expect(cerradas(habitacion({ estado: 'fuera-de-servicio' }))).toEqual([
+      [0, 2, false],
+      [2, 2, true],
+      [4, 10, false],
+    ]);
+    expect(cerradas(habitacion({ estado: null }))).toEqual([
+      [0, 2, false],
+      [2, 12, true],
+    ]);
+  });
+
+  it('en un hueco ancho cada noche tiene su parte, y juntas lo llenan', () => {
+    const partes = (entrada: string, salida: string) =>
+      ver(habitacion({}, estadia(1, entrada, salida))).flatMap((c) =>
+        c.tipo === 'hueco'
+          ? [nochesDelHueco(c, c.hueco).map((n) => `${n.noche.slice(8)}:${n.medios}`)]
+          : [],
+      );
+    expect(partes('2026-12-24', '2026-12-27')).toEqual([
+      ['22:2', '23:3'],
+      ['27:1', '28:2'],
+    ]);
+    expect(partes('2026-12-23', '2026-12-27')[0]).toEqual(['22:3']);
+  });
+});

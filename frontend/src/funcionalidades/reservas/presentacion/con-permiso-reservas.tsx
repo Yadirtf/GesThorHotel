@@ -17,7 +17,7 @@ export function ConPermisoReservas({
   return (
     <EstadoVacio
       nivel={1}
-      icono="calendario"
+      icono="campana"
       titulo="Las reservas las atiende recepción"
       descripcion="Si necesitas hacer una, pídeselo al administrador."
       accion={enlaceInicio}

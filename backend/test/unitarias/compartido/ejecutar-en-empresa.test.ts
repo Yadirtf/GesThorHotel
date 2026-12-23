@@ -51,7 +51,10 @@ describe('ejecutarEnEmpresa', () => {
   it('abre la transacción en solo lectura cuando el contexto lo pide', async () => {
     const { transaction, conexion } = conexionFalsa();
     await ejecutarEnEmpresa(conexion, contexto(true), () => Promise.resolve());
-    expect(transaction.mock.calls[0]?.[1]).toEqual({ accessMode: 'read only' });
+    expect(transaction.mock.calls[0]?.[1]).toEqual({
+      accessMode: 'read only',
+      isolationLevel: 'repeatable read',
+    });
   });
 
   it('propaga el error del trabajo para que la transacción se revierta', async () => {

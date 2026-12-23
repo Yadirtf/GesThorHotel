@@ -14,10 +14,15 @@ import {
 import { NOMBRES_HUESPEDES, type NombresHuespedes } from '../../huespedes';
 import { CotizarEstadias, NOMBRES_PLANES, type NombresPlanes } from '../../tarifas';
 import { CancelarReserva } from '../aplicacion/cancelar-reserva';
+import { ConsultarCalendario } from '../aplicacion/consultar-calendario';
 import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../aplicacion/consultar-reservas';
 import { CrearReserva } from '../aplicacion/crear-reserva';
 import { HistorialDeHuesped } from '../aplicacion/historial-de-huesped';
+import {
+  REPOSITORIO_CALENDARIO,
+  type RepositorioCalendario,
+} from '../aplicacion/puertos/calendario';
 import { REPOSITORIO_ESTADIAS, type RepositorioEstadias } from '../aplicacion/puertos/estadias';
 import {
   PRECIOS_DE_ESTADIA,
@@ -25,6 +30,7 @@ import {
 } from '../aplicacion/puertos/precios-de-estadia';
 import { REPOSITORIO_RESERVAS, type RepositorioReservas } from '../aplicacion/puertos/reservas';
 import { NombrarReservas } from '../aplicacion/vista-reserva';
+import { CalendarioPg } from './calendario-pg';
 import { RepositorioEstadiasPg } from './repositorio-estadias-pg';
 import { RepositorioReservasPg } from './repositorio-reservas-pg';
 
@@ -60,6 +66,21 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
             paraCancelar: sinBase,
             cambiar: sinBase,
           },
+  },
+  {
+    provide: REPOSITORIO_CALENDARIO,
+    inject: [EJECUTOR_EMPRESA, HABITACIONES_VENDIBLES],
+    useFactory: (
+      ejecutor: EjecutorEmpresa | null,
+      habitaciones: HabitacionesVendibles,
+    ): RepositorioCalendario =>
+      ejecutor ? new CalendarioPg(ejecutor, habitaciones) : { leer: sinBase },
+  },
+  {
+    provide: ConsultarCalendario,
+    inject: [REPOSITORIO_CALENDARIO, NOMBRES_HUESPEDES, RELOJ],
+    useFactory: (calendario: RepositorioCalendario, huespedes: NombresHuespedes, reloj: Reloj) =>
+      new ConsultarCalendario(calendario, huespedes, reloj),
   },
   { provide: PRECIOS_DE_ESTADIA, useExisting: CotizarEstadias },
   {

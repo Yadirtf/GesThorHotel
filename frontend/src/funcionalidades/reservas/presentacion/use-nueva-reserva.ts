@@ -23,11 +23,18 @@ import { useCotizacion } from './use-cotizacion';
 const MINUTOS_BORRADOR = 15;
 const nuevo = (): Borrador => borradorVacio(crypto.randomUUID(), hoyEnElHotel());
 
-const useBorrador = (sedeId: string) =>
+export const useBorrador = (sedeId: string) =>
   useEnMemoria(`borrador-reserva/${sedeId}`, nuevo, MINUTOS_BORRADOR);
 
 /** Si ya se había empezado: con lo que viene puesto no hay nada que retomar. */
-function empezado({ huesped, sinDatos, tipoId, plan, rechazo, ...resto }: Borrador): boolean {
+export function empezado({
+  huesped,
+  sinDatos,
+  tipoId,
+  plan,
+  rechazo,
+  ...resto
+}: Borrador): boolean {
   const vacio = borradorVacio(resto.reservaId, hoyEnElHotel());
   return (
     !rechazo &&
@@ -39,6 +46,15 @@ function empezado({ huesped, sinDatos, tipoId, plan, rechazo, ...resto }: Borrad
       resto.salida !== vacio.salida ||
       resto.personas !== vacio.personas)
   );
+}
+
+/** Hay algo de antes que avisar. Las fechas y el tipo no, si los puso el hueco que se tocó (#85). */
+const vieneDeAntes = (b: Borrador): boolean =>
+  empezado(b) && (!b.habitacion || b.huesped !== null || b.sinDatos || b.plan !== null);
+
+/** Empezar de nuevo, sin perder el hueco que se tocó en el calendario. */
+function desdeCero({ habitacion, tipoId, entrada, salida }: Borrador): Borrador {
+  return habitacion ? { ...nuevo(), habitacion, tipoId, entrada, salida } : nuevo();
 }
 
 /** Lo que se le puede ofrecer con lo que va escrito, y lo elegido con su precio en el plan que lleve. */
@@ -67,7 +83,7 @@ function useCotizado(sedeId: string, borrador: Borrador) {
 export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const refPantalla = useRef<HTMLDivElement>(null);
   const [borrador, cambiarBorrador] = useBorrador(sedeId);
-  const [retomado, setRetomado] = useState(() => empezado(borrador));
+  const [retomado, setRetomado] = useState(() => vieneDeAntes(borrador));
   const [intentada, setIntentada] = useState(false);
   const [fechasRevisadas, setFechasRevisadas] = useState(false);
   const [registrando, setRegistrando] = useState(false);
@@ -88,7 +104,7 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   };
   const vaciar = () => {
     buscado.poner('');
-    cambiarBorrador(nuevo);
+    cambiarBorrador(desdeCero);
     setIntentada(false);
     setFechasRevisadas(false);
     setRetomado(false);
@@ -132,6 +148,7 @@ export function useRetomar(sedeId: string) {
     cambiarBorrador(() => ({
       ...borrador,
       tipoId: pedido.tipoId,
+      habitacion: estado.rechazo === 'habitacion-ocupada' ? null : borrador.habitacion,
       huesped: sinHuesped ? null : borrador.huesped,
       rechazo: { motivo: estado.rechazo, tipo, total: pedido.totalVisto },
     }));

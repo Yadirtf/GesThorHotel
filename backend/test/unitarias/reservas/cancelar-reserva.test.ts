@@ -9,7 +9,7 @@ beforeEach(async () => {
   sede = sedeEnMemoria();
   const r = await sede.crear.ejecutar(quien, {
     ...{ reservaId: ID, tipoId: uuid(1), entrada: '2027-01-10', salida: '2027-01-12' },
-    ...{ personas: 2, huespedId: ANA, planId: null, totalVisto: '360000.00' },
+    ...{ personas: 2, huespedId: ANA, planId: null, habitacionId: null, totalVisto: '360000.00' },
   });
   expect(r.ok).toBe(true);
 });

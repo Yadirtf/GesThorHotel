@@ -1,22 +1,22 @@
-import { EstadoEnVivo } from '@/compartido/ui/estado-en-vivo';
-
-import { textoALas } from './textos-limpieza';
-import type { Lectura } from './use-tablero';
+import { textoALas } from '../dominio/textos-tiempo';
+import { EstadoEnVivo } from './estado-en-vivo';
 
 /** Si lo que se ve es de ahora: al día, en pausa o de hace un rato porque no hay conexión. */
-export function EstadoTablero({
-  lectura,
+export function EstadoLectura({
+  leidoEn,
+  fallo,
   cargando,
   enPausa,
   refrescar,
 }: {
-  readonly lectura: Lectura;
+  readonly leidoEn: number;
+  /** Por qué no se pudo leer la última vez; null si lo que se ve es lo último. */
+  readonly fallo: 'sin-conexion' | 'otro' | null;
   readonly cargando: boolean;
   readonly enPausa: boolean;
   readonly refrescar: () => Promise<void>;
 }) {
   const actualizar = { texto: 'Actualizar', alTocar: () => void refrescar() };
-  const { error, leidoEn } = lectura;
   if (enPausa) {
     return (
       <EstadoEnVivo
@@ -26,9 +26,9 @@ export function EstadoTablero({
       />
     );
   }
-  if (!error) return <EstadoEnVivo situacion="al-dia" texto="Al día. Se actualiza solo." />;
+  if (!fallo) return <EstadoEnVivo situacion="al-dia" texto="Al día. Se actualiza solo." />;
   if (cargando) return <EstadoEnVivo situacion="cargando" texto="Actualizando…" />;
-  const causa = error.tipo === 'sin-conexion' ? 'Sin conexión' : 'No se pudo actualizar';
+  const causa = fallo === 'sin-conexion' ? 'Sin conexión' : 'No se pudo actualizar';
   return (
     <EstadoEnVivo
       situacion="atrasado"

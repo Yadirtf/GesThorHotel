@@ -19,6 +19,7 @@ export const FUGA_PIN =
 /** Cotizar, reservar, ver las últimas y buscar o registrar al huésped (ADR-0017, punto 8). Nada más. */
 export const CON_PIN = [
   'get autorizacion-datos',
+  'get calendario',
   'get disponibilidad',
   'get habitaciones/estados',
   'get mi-acceso',

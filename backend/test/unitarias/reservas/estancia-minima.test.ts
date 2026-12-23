@@ -30,6 +30,7 @@ const pedido = (entrada: string, salida: string, totalVisto: string, n = 1000) =
   personas: 2,
   huespedId: null,
   planId: null,
+  habitacionId: null,
   totalVisto,
 });
 
