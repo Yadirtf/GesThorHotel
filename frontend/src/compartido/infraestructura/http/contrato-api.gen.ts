@@ -900,6 +900,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/grupos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GruposController_vigentes_v1"];
+        put?: never;
+        post: operations["GruposController_crear_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grupos/{grupoId}/reservas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GruposController_agregar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grupos/{grupoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GruposController_uno_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservas/numero/{numero}": {
         parameters: {
             query?: never;
@@ -2008,6 +2056,15 @@ export interface components {
             tipo: string;
             /** @description null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló */
             huesped: string | null;
+            /** @description null: es una reserva suelta */
+            grupo: {
+                /** Format: uuid */
+                grupoId: string;
+                /** @description Para nombrarlo si no hay responsable que mostrar */
+                numero: number;
+                /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+                responsable: string | null;
+            } | null;
             total: string;
             /** @description Con el que se vendió; null: tarifa normal */
             plan: {
@@ -2030,6 +2087,42 @@ export interface components {
         Reservas: {
             reservas: components["schemas"]["Reserva"][];
             siguiente: string | null;
+        };
+        Grupo: {
+            /** Format: uuid */
+            grupoId: string;
+            /** @description Para nombrarlo si no hay responsable que mostrar */
+            numero: number;
+            /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+            responsable: string | null;
+            /** @description Por número, también las canceladas */
+            reservas: components["schemas"]["Reserva"][];
+            /** @description El hospedaje de las que siguen en pie */
+            total: string;
+        };
+        Grupos: {
+            /** @description Los que no han terminado; primero el que entra antes */
+            grupos: {
+                /** Format: uuid */
+                grupoId: string;
+                /** @description Para nombrarlo si no hay responsable que mostrar */
+                numero: number;
+                /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+                responsable: string | null;
+                /**
+                 * Format: date
+                 * @description La primera
+                 */
+                entrada: string;
+                /**
+                 * Format: date
+                 * @description La última
+                 */
+                salida: string;
+                /** @description Las que siguen en pie */
+                habitaciones: number;
+            }[];
+            hayMas: boolean;
         };
         CostoDeCancelar: {
             /** @description Hora del hotel, incluida. null: no hay un límite, mira nuncaGratis */
@@ -2113,6 +2206,15 @@ export interface components {
                     numero: number;
                     /** @description null: no autorizó sus datos, o retiró el permiso y ya se fue */
                     huesped: string | null;
+                    /** @description null: es una reserva suelta */
+                    grupo: {
+                        /** Format: uuid */
+                        grupoId: string;
+                        /** @description Para nombrarlo si no hay responsable que mostrar */
+                        numero: number;
+                        /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+                        responsable: string | null;
+                    } | null;
                     /** Format: date */
                     entrada: string;
                     /** Format: date */
@@ -2304,7 +2406,7 @@ export interface components {
                 /** Format: date-time */
                 ocurridoEn: string;
                 /** @enum {string} */
-                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "reservas.reserva-creada" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
+                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
                 autor: {
                     /** Format: uuid */
                     miembroId: string;
@@ -7811,6 +7913,372 @@ export interface operations {
                 };
             };
             /** @description No hay esa reserva en la sede */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GruposController_vigentes_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hasta 50 que no han terminado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Grupos"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GruposController_crear_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Lo genera la app: repetirlo no vende dos veces
+                     */
+                    grupoId: string;
+                    /**
+                     * Format: uuid
+                     * @description Un huésped; null: no autorizó sus datos
+                     */
+                    responsableId: string | null;
+                    entrada: string;
+                    salida: string;
+                    /**
+                     * Format: uuid
+                     * @description Uno para todas; null: tarifa normal
+                     */
+                    planId: string | null;
+                    /** @description La suma que se dijo. Si ya no es esa, no se reserva ninguna */
+                    totalVisto: string;
+                    /** @description Una por habitación; el id de cada reserva lo genera la app */
+                    habitaciones: {
+                        /** Format: uuid */
+                        reservaId: string;
+                        /** Format: uuid */
+                        tipoId: string;
+                        personas: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Todas o ninguna. El mismo pedido repetido devuelve el mismo grupo */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Grupo"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No alcanzan, cambió el precio, no cumple la estancia mínima o el id ya se usó */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GruposController_agregar_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                grupoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    entrada: string;
+                    salida: string;
+                    /**
+                     * Format: uuid
+                     * @description Uno para todas; null: tarifa normal
+                     */
+                    planId: string | null;
+                    /** @description La suma que se dijo. Si ya no es esa, no se reserva ninguna */
+                    totalVisto: string;
+                    /** @description Una por habitación; el id de cada reserva lo genera la app */
+                    habitaciones: {
+                        /** Format: uuid */
+                        reservaId: string;
+                        /** Format: uuid */
+                        tipoId: string;
+                        personas: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description El grupo con las nuevas, al precio de hoy; las que ya tenía no cambian */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Grupo"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay ese grupo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No alcanzan, cambió el precio, no cumple la estancia mínima o el id ya se usó */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GruposController_uno_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                grupoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Con PIN, solo si no ha terminado y sin lo cancelado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Grupo"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay ese grupo */
             404: {
                 headers: {
                     [name: string]: unknown;

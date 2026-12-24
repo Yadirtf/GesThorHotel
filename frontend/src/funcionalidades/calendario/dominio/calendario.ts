@@ -9,6 +9,12 @@ export interface EstadiaCalendario {
   readonly numero: number;
   /** null: se reservó sin sus datos. */
   readonly huesped: string | null;
+  /** null: no es de un grupo (#93). */
+  readonly grupo: {
+    readonly grupoId: string;
+    readonly numero: number;
+    readonly responsable: string | null;
+  } | null;
   readonly entrada: Fecha;
   readonly salida: Fecha;
   /** Sube con cada cambio: se manda al cambiarla. */

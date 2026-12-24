@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { Boton } from '@/compartido/ui/boton';
 import { HojaInferior } from '@/compartido/ui/hoja-inferior';
-import { seCambia, textoFechas } from '@/funcionalidades/reservas';
+import { quienEs, seCambia, textoFechas } from '@/funcionalidades/reservas';
 
 import type {
   EstadiaCalendario,
@@ -13,7 +13,6 @@ import type {
 } from '../dominio/calendario';
 import { situacionDe } from '../dominio/situacion';
 import { MarcaSituacion } from './leyenda';
-import { quienEs } from './textos-calendario';
 
 export interface EstadiaAbierta {
   readonly estadia: EstadiaCalendario;

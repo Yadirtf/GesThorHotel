@@ -2,6 +2,7 @@ import type { Dinero, Fecha, Resultado } from '@gesthor/dominio';
 
 import type { Cancelacion, Motivo } from './cancelacion';
 import type { PlanDeReserva, PlanOfrecido } from './planes';
+import type { GrupoDeReserva } from './quien-es';
 
 /** De qué día a qué día. La noche de la salida no se ocupa. */
 export interface Estadia {
@@ -54,6 +55,8 @@ export interface Reserva extends Estadia {
   readonly cancelacion: Cancelacion | null;
   /** Con qué motivos se puede cancelar hoy. */
   readonly cancelable: readonly Motivo[];
+  /** null: no es de un grupo. */
+  readonly grupo: GrupoDeReserva | null;
 }
 
 /** Una reserva en el historial de un huésped (#84), en cualquiera de las sedes que lleva quien mira. */

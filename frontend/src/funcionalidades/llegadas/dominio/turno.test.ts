@@ -6,6 +6,7 @@ import { type Estadia, type Habitacion, leerVistaLlegadas, turnoDe } from './tur
 const HOY = '2026-12-31' as Fecha;
 const estadia = (numero: number, entrada: string, salida: string): Estadia => ({
   ...{ reservaId: `r${numero}`, numero, huesped: null, personas: 2, tipoVendidoId: null },
+  grupo: null,
   ...{ entrada: entrada as Fecha, salida: salida as Fecha },
 });
 const habitacion = (

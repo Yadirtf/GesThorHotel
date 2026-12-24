@@ -2,11 +2,12 @@ import type { Fecha } from '@gesthor/dominio';
 
 import { Boton } from '@/compartido/ui/boton';
 import { Icono, type NombreIcono } from '@/compartido/ui/iconos';
+import { quienEs } from '@/funcionalidades/reservas';
 
 import type { EstadiaCalendario } from '../dominio/calendario';
 import type { HabitacionDelDia } from '../dominio/del-dia';
 import type { AccionesCalendario } from './cuadricula';
-import { quienEs, textoLibre } from './textos-calendario';
+import { textoLibre } from './textos-calendario';
 
 function Movimiento({
   que,

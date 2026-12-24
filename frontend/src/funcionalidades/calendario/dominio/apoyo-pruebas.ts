@@ -9,6 +9,7 @@ export const estadia = (numero: number, entrada: string, salida: string): Estadi
   reservaId: `r${numero}`,
   numero,
   huesped: null,
+  grupo: null,
   entrada: f(entrada),
   salida: f(salida),
   version: 1,

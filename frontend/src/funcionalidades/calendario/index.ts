@@ -10,5 +10,4 @@ export type {
 export { leerVista, type VistaCalendario } from './dominio/ventana';
 export { SinHabitaciones } from './presentacion/avisos-calendario';
 export { PaginaCalendario } from './presentacion/pagina-calendario';
-export { quienEs } from './presentacion/textos-calendario';
 export { useCalendario } from './presentacion/use-calendario';

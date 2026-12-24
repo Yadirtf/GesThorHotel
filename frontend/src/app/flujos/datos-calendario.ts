@@ -13,6 +13,7 @@ export const estadiaDe = (cambio: object = {}) => ({
   reservaId: '40000000-0000-4000-8000-000000000001',
   numero: 1042,
   huesped: 'Luz Marina Pérez' as string | null,
+  grupo: null as object | null,
   entrada: dia(0),
   salida: dia(2),
   version: 1,

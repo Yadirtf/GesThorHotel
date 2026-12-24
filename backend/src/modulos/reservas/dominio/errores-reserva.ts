@@ -28,6 +28,9 @@ const MENSAJES = {
   'reserva.habitacion_fuera_de_servicio': 'Esa habitación está fuera de servicio hoy. Elige otra',
   'reserva.no_caben_en_habitacion': 'No caben todos en esa habitación. Elige una más grande',
   'reserva.no_se_puede_cancelar': 'Hoy no se puede hacer esto con la reserva. Recarga la lista',
+  'grupo.no_encontrado': 'No encontramos ese grupo en esta sede',
+  'grupo.id_en_uso': 'Este grupo ya se creó con otros datos. Míralo en la lista de grupos',
+  'grupo.tope_alcanzado': 'Un grupo tiene hasta 100 habitaciones. Haz otro para las demás',
 } as const;
 
 type CodigoPropio = keyof typeof MENSAJES;
@@ -41,7 +44,11 @@ export type CodigoErrorPrecio =
 export type ErrorPrecio = ErrorDominio<CodigoErrorPrecio>;
 
 export type CodigoErrorReserva =
-  CodigoPropio | 'reserva.estancia_minima' | CodigoErrorPrecio | CodigoErrorDisponibilidad;
+  | CodigoPropio
+  | 'reserva.estancia_minima'
+  | 'grupo.sin_cupo'
+  | CodigoErrorPrecio
+  | CodigoErrorDisponibilidad;
 export type ErrorReserva = ErrorDominio<CodigoErrorReserva>;
 
 export const errorReserva = (codigo: CodigoPropio): ErrorReserva =>
@@ -49,3 +56,10 @@ export const errorReserva = (codigo: CodigoPropio): ErrorReserva =>
 
 export const errorEstanciaMinima = (noches: number): ErrorReserva =>
   errorDominio('reserva.estancia_minima', `Quien llega ese día se queda al menos ${noches} noches`);
+
+/** Dice cuántas alcanzan: con eso quien llama decide sin volver a empezar. */
+export const errorSinCupo = (tipo: string, quedan: number, pedidas: number): ErrorReserva =>
+  errorDominio(
+    'grupo.sin_cupo',
+    `De ${tipo} ${quedan === 0 ? 'no quedan' : `solo ${quedan === 1 ? 'queda' : 'quedan'} ${quedan}`} y pediste ${pedidas}. No se reservó ninguna`,
+  );

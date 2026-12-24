@@ -10,12 +10,12 @@ import type { ErrorFolio } from '../../src/modulos/folios/dominio/errores-folio'
 import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
 import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
 import { codigo, s } from './apoyo-habitaciones';
-import { crear, ejecutor, hotel, pedido, tipoCon } from './apoyo-reservas';
+import { crear, hotel, otroEjecutor, pedido, tipoCon } from './apoyo-reservas';
 
 /** Anular sobre la base real (#87): una sola vez aunque se pida a la vez, y siempre igual al original. */
 const reloj = { ahora: () => new Date() };
 const instancia = () => {
-  const repositorio = new RepositorioFoliosPg(ejecutor, cuentaDeReservaPg);
+  const repositorio = new RepositorioFoliosPg(otroEjecutor(), cuentaDeReservaPg);
   return {
     cargar: new CargarConsumo(repositorio, reloj),
     pagar: new RegistrarPago(repositorio, reloj),

@@ -27,6 +27,7 @@ const CON_PIN = [
   'autorizacion-datos',
   'calendario',
   'disponibilidad',
+  'grupos/ID',
   'habitaciones/estados',
   'limpieza/mis-tareas',
   'limpieza/reparto',

@@ -10,7 +10,8 @@ import { conPlan, ofrecibles, planPerdido, type TipoOfrecible } from '../dominio
 import type { PlanOfrecido } from '../dominio/planes';
 import type { Cotizacion } from '../dominio/reserva';
 
-type Ofrecido = ReturnType<typeof conPlan>;
+/** Una habitación, o la suma de las de un grupo. */
+type Vendible = Pick<TipoOfrecible, 'total' | 'planes'>;
 const NORMAL = 'normal';
 
 function textoDiferencia(total: Dinero, normal: Dinero): string {
@@ -21,7 +22,7 @@ function textoDiferencia(total: Dinero, normal: Dinero): string {
 }
 
 /** Cuánto vale con ese plan y cuánto cambia frente a la tarifa normal. */
-function precioCon(plan: PlanOfrecido, habitacion: TipoOfrecible | null, normal: Ofrecido) {
+function precioCon(plan: PlanOfrecido, habitacion: Vendible | null, normal: Vendible | null) {
   const cotizada = habitacion && conPlan(habitacion, plan);
   if (!cotizada || !normal) return {};
   return {
@@ -36,11 +37,13 @@ export function SeccionPlan({
   habitacion,
   plan,
   error,
+  ayuda = 'Elige la habitación para ver cuánto vale con cada plan.',
   alCambiar,
 }: {
+  readonly ayuda?: string;
   readonly cotizacion: Cotizacion | null;
   /** Hasta elegirla no hay total que comparar. */
-  readonly habitacion: TipoOfrecible | null;
+  readonly habitacion: Vendible | null;
   readonly plan: PlanOfrecido | null;
   readonly error: string | undefined;
   readonly alCambiar: (cambio: Pick<Borrador, 'plan'>) => void;
@@ -60,9 +63,7 @@ export function SeccionPlan({
       <OpcionesDetalladas
         titulo="Planes disponibles"
         tituloOculto
-        {...(habitacion
-          ? {}
-          : { ayuda: 'Elige la habitación para ver cuánto vale con cada plan.' })}
+        {...(habitacion ? {} : { ayuda })}
         error={error}
         elegida={perdido ? null : (plan?.planId ?? NORMAL)}
         alElegir={(valor) => {

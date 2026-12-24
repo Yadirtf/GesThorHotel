@@ -1,21 +1,23 @@
-import { finDeRetracto } from '@gesthor/dominio';
-import { type ReactNode, useCallback, useId } from 'react';
+import type { ReactNode } from 'react';
 
+import { Contador } from '@/compartido/ui/contador';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { ErrorCampo } from '@/compartido/ui/partes-campo';
 import { ResumenErrores } from '@/compartido/ui/resumen-errores';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 import type { AccesoListo } from '@/funcionalidades/acceso';
-import { ElegirHuesped, type PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
+import type { PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
-import { leerEstadia } from '../dominio/estadia';
+import { leerEstadia, MAXIMO_PERSONAS } from '../dominio/estadia';
 import { AvisoCambioPrecio } from './aviso-cambio-precio';
 import { AvisoRetomar } from './aviso-retomar';
 import { BarraCrear } from './barra-crear';
+import { useLlevarFechasAGrupo } from './grupos/use-borrador-grupo';
 import { SeccionFechas } from './seccion-fechas';
+import { SeccionHuesped } from './seccion-huesped';
 import { SeccionPlan } from './seccion-plan';
 import { SeccionTipo } from './seccion-tipo';
+import { noReembolsable } from './textos-precio';
 import { useNuevaReserva } from './use-nueva-reserva';
 
 export interface PropiedadesPaginaNuevaReserva extends Pick<
@@ -27,6 +29,8 @@ export interface PropiedadesPaginaNuevaReserva extends Pick<
   /** null si no le corresponde: se le dice a quién pedirlo. */
   readonly enlaceHabitaciones: ReactNode;
   readonly enlaceTarifas: ReactNode;
+  /** Para quien pide varias habitaciones; null con PIN. */
+  readonly enlaceGrupo: ((alIr: () => void) => ReactNode) | null;
   readonly alCrear: () => void;
 }
 
@@ -34,16 +38,24 @@ export interface PropiedadesPaginaNuevaReserva extends Pick<
 export function PaginaNuevaReserva({
   sede,
   enlaceVolver,
+  enlaceGrupo,
   alCrear,
   ...enlaces
 }: PropiedadesPaginaNuevaReserva) {
   const reserva = useNuevaReserva(sede.sedeId, alCrear);
   const { refPantalla, borrador, errores, elegido } = reserva;
+  const llevarFechas = useLlevarFechasAGrupo(sede.sedeId);
   const mensajes = Object.values(errores);
   return (
     <>
       {enlaceVolver}
-      <EncabezadoPagina antetitulo={sede.nombre} titulo="Nueva reserva" />
+      <EncabezadoPagina
+        antetitulo={sede.nombre}
+        titulo="Nueva reserva"
+        descripcion={enlaceGrupo?.(() => {
+          llevarFechas(borrador);
+        })}
+      />
       <div ref={refPantalla} className="@container space-y-6">
         <AvisoRetomar
           rechazo={borrador.rechazo}
@@ -61,8 +73,18 @@ export function PaginaNuevaReserva({
         >
           <QueSeReserva {...enlaces} reserva={reserva} />
           <div className="space-y-6">
-            <SeccionHuesped {...enlaces} reserva={reserva} />
-            <FrasesDeLaSede sedeId={sede.sedeId} noReembolsable={noReembolsableDe(reserva)} />
+            <SeccionHuesped
+              {...enlaces}
+              titulo="¿A nombre de quién?"
+              elegido={borrador}
+              error={errores.huesped}
+              alElegir={reserva.cambiar}
+              alRegistrar={reserva.setRegistrando}
+            />
+            <FrasesDeLaSede
+              sedeId={sede.sedeId}
+              noReembolsable={noReembolsable(borrador, reserva)}
+            />
           </div>
         </div>
         {reserva.cambioPrecio ? (
@@ -72,14 +94,6 @@ export function PaginaNuevaReserva({
       </div>
     </>
   );
-}
-
-/** Si el plan no es reembolsable, si aun así alcanza a arrepentirse sin costo. */
-function noReembolsableDe({ borrador, hoy, sinPlan }: Reserva) {
-  // Del plan que ya no se ofrece no hay nada que decirle.
-  if (sinPlan || !borrador.plan?.noReembolsable) return null;
-  const estadia = leerEstadia(borrador, hoy);
-  return { conRetracto: estadia !== null && finDeRetracto(hoy, estadia.entrada) !== null };
 }
 
 type Reserva = ReturnType<typeof useNuevaReserva>;
@@ -96,10 +110,22 @@ function QueSeReserva({
   return (
     <Tarjeta aria-label="Fechas y habitación" className="space-y-8">
       <SeccionFechas
-        {...{ borrador, errores, hoy }}
+        titulo="¿Cuándo y cuántos?"
+        escritas={borrador}
+        {...{ errores, hoy }}
         alCambiar={cambiar}
         alSalir={reserva.revisarFechas}
-      />
+      >
+        <Contador
+          etiqueta="Personas"
+          cantidad={borrador.personas}
+          minimo={1}
+          maximo={MAXIMO_PERSONAS}
+          alCambiar={(personas) => {
+            cambiar({ personas });
+          }}
+        />
+      </SeccionFechas>
       <SeccionTipo
         borrador={borrador}
         elegido={habitacion}
@@ -117,54 +143,6 @@ function QueSeReserva({
         error={errores.plan}
         alCambiar={cambiar}
       />
-    </Tarjeta>
-  );
-}
-
-function SeccionHuesped({
-  reserva: { borrador, errores, cambiar, setRegistrando },
-  enlaceContacto,
-  claseEnlace,
-  alPendiente,
-}: Pick<PropiedadesPaginaNuevaReserva, 'enlaceContacto' | 'claseEnlace' | 'alPendiente'> & {
-  readonly reserva: Reserva;
-}) {
-  const id = useId();
-  const error = errores.huesped;
-  const alLlenarFicha = useCallback(
-    (pendiente: boolean) => {
-      setRegistrando(pendiente);
-      alPendiente(pendiente);
-    },
-    [setRegistrando, alPendiente],
-  );
-  return (
-    <Tarjeta aria-labelledby={id}>
-      <div
-        role="group"
-        aria-labelledby={id}
-        aria-describedby={error ? `${id}-error` : undefined}
-        {...(error ? { 'data-invalido': '', tabIndex: -1 } : {})}
-        className="space-y-5 rounded-control"
-      >
-        <h2 id={id} className="font-titulo text-subtitulo font-semibold">
-          ¿A nombre de quién?
-        </h2>
-        <ElegirHuesped
-          elegido={borrador.huesped}
-          sinDatos={borrador.sinDatos}
-          enlaceContacto={enlaceContacto}
-          claseEnlace={claseEnlace}
-          alElegir={(huesped) => {
-            cambiar({ huesped, sinDatos: false });
-          }}
-          alSeguirSinDatos={() => {
-            cambiar({ huesped: null, sinDatos: true });
-          }}
-          alPendiente={alLlenarFicha}
-        />
-        {error ? <ErrorCampo id={`${id}-error`}>{error}</ErrorCampo> : null}
-      </div>
     </Tarjeta>
   );
 }

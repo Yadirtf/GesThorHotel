@@ -1,9 +1,11 @@
-import type { Dinero, Resultado } from '@gesthor/dominio';
+import { type Dinero, type Fecha, finDeRetracto, type Resultado } from '@gesthor/dominio';
 
 import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
 import { ofrecibles, porQueNoHay } from '../dominio/cotizacion';
+import { type FechasEscritas, leerEstadia } from '../dominio/estadia';
+import type { PlanOfrecido } from '../dominio/planes';
 import type { Cotizacion, ErrorReservas, Rechazo, TipoCotizado, Tramo } from '../dominio/reserva';
 
 /** De dónde sale el total: una frase, aunque las noches valgan distinto. */
@@ -105,4 +107,15 @@ export function queFaltaDelTipo(respuesta: Resultado<Cotizacion, ErrorReservas> 
   return porQueNoHay(respuesta.valor) === 'estancia-minima' && estanciaMinima !== null
     ? `Reserva ${textoNoches(estanciaMinima)} o más, o elige otras fechas.`
     : 'No hay ninguna habitación que reservar.';
+}
+
+/** Si el plan no es reembolsable, si aun así alcanza a arrepentirse sin costo. */
+export function noReembolsable(
+  borrador: FechasEscritas & { readonly plan: PlanOfrecido | null },
+  { hoy, sinPlan }: { readonly hoy: Fecha; readonly sinPlan: boolean },
+) {
+  // Del plan que ya no se ofrece no hay nada que decirle.
+  if (sinPlan || !borrador.plan?.noReembolsable) return null;
+  const estadia = leerEstadia(borrador, hoy);
+  return { conRetracto: estadia !== null && finDeRetracto(hoy, estadia.entrada) !== null };
 }

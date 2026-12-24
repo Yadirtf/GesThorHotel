@@ -3,6 +3,7 @@ import { type Dinero, diasEntre, type Fecha, leerFecha, type Resultado } from '@
 import { type ErroresFechas, type FechasEscritas, validarFechas } from './estadia';
 import type { CostoDeCancelar } from './cancelacion';
 import type { Estadia, Reserva } from './reserva';
+import type { GrupoDeReserva } from './quien-es';
 
 /** Dónde y cuándo se queda. */
 export interface Lugar extends Estadia {
@@ -21,6 +22,7 @@ export interface ReservaPorCambiar {
   readonly reservaId: string;
   readonly numero: number;
   readonly huesped: string | null;
+  readonly grupo: GrupoDeReserva | null;
   readonly lugar: Lugar;
   readonly habitacion: string;
   readonly version: number;

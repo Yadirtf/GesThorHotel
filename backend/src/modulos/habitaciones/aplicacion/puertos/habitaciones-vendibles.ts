@@ -39,10 +39,13 @@ export interface HabitacionesVendibles {
   /** Tipos con alguna habitación activa, por nombre. */
   activas(tx: TransaccionAbierta): Promise<readonly TipoVendible[]>;
   /**
-   * Habitaciones activas de ese tipo, en orden de número (2 antes que 10). Hasta que la transacción termine nadie las desactiva, elimina ni
-   * cambia de tipo. Un tipo ajeno o que no existe no tiene ninguna.
+   * Habitaciones activas de esos tipos, en orden de número (2 antes que 10). Hasta que la transacción termine nadie
+   * las desactiva, elimina ni cambia de tipo. Un tipo ajeno, que no existe o sin ninguna no está en la respuesta.
    */
-  retenerActivas(tx: TransaccionAbierta, tipoId: string): Promise<readonly string[]>;
+  retenerActivas(
+    tx: TransaccionAbierta,
+    tipoIds: readonly string[],
+  ): Promise<ReadonlyMap<string, readonly string[]>>;
   /** Esa habitación, o null si está inactiva, es de otra sede o no existe (#85). */
   activa(tx: TransaccionAbierta, habitacionId: string): Promise<HabitacionActiva | null>;
   /** Lo mismo, y hasta que la transacción termine nadie la desactiva, elimina ni cambia de tipo. */

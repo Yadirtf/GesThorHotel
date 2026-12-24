@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { VistaReserva } from '../aplicacion/vista-reserva';
 import { MOTIVOS } from '../dominio/cancelacion';
+import { esquemaGrupoDeReserva } from './esquema-grupo-de-reserva';
 import { fecha, monto, personas } from './esquemas-disponibilidad';
 
 export const esquemaCrearReserva = z.strictObject({
@@ -51,6 +52,7 @@ export const esquemaReserva = z
       .string()
       .nullable()
       .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló'),
+    grupo: esquemaGrupoDeReserva.nullable().describe('null: es una reserva suelta'),
     total: monto,
     plan: z
       .object({ nombre: z.string(), noReembolsable: z.boolean() })
@@ -86,6 +88,7 @@ export const aRespuestaReserva = (v: VistaReserva): RespuestaReserva => ({
   personas: v.personas,
   tipo: v.tipo,
   huesped: v.huesped,
+  grupo: v.grupo && { ...v.grupo },
   total: v.total.aTexto(),
   plan: v.plan && { ...v.plan },
   cancelacion: v.cancelacion && {

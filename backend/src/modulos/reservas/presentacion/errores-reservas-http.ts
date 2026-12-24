@@ -40,6 +40,10 @@ const RESPUESTAS: Readonly<
   'reserva.habitacion_fuera_de_servicio': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.no_caben_en_habitacion': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.no_se_puede_cancelar': { estado: HttpStatus.CONFLICT, campos: [] },
+  'grupo.no_encontrado': { estado: HttpStatus.NOT_FOUND, campos: [] },
+  'grupo.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
+  'grupo.tope_alcanzado': { estado: HttpStatus.CONFLICT, campos: [] },
+  'grupo.sin_cupo': { estado: HttpStatus.CONFLICT, campos: [] },
 };
 
 export function valorDe<T>(resultado: Resultado<T, ErrorDominio<CodigoErrorReserva>>): T {

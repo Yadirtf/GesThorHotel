@@ -16,23 +16,26 @@ import { PROVEEDOR_CUENTA_DE_RESERVA } from './infraestructura/cuenta-de-reserva
 import { PROVEEDOR_OCUPACION_DEL_DIA } from './infraestructura/ocupacion-del-dia-pg';
 import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
 import { PROVEEDORES_CAMBIOS } from './infraestructura/proveedores-cambios';
+import { PROVEEDORES_GRUPOS } from './infraestructura/proveedores-grupos';
 import { PROVEEDORES_RESERVAS } from './infraestructura/proveedores-reservas';
 import { CalendarioController } from './presentacion/calendario.controller';
 import { CambiosController } from './presentacion/cambios.controller';
 import { CancelacionesController } from './presentacion/cancelaciones.controller';
 import { DisponibilidadController } from './presentacion/disponibilidad.controller';
+import { GruposController } from './presentacion/grupos.controller';
 import { HistorialController } from './presentacion/historial.controller';
 import { PoliticasController } from './presentacion/politicas.controller';
 import { ReservasController } from './presentacion/reservas.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
-/** Composición de las reservas de la sede: disponibilidad (#73), reservas (#80, #95), calendario (#85) y políticas (#70). */
+/** Composición de las reservas de la sede: disponibilidad (#73), reservas (#80, #95), grupos (#93), calendario (#85) y políticas (#70). */
 @Module({
   imports: [EmpresasModule, HabitacionesModule, HuespedesModule, TarifasModule],
   controllers: [
     DisponibilidadController,
     ReservasController,
+    GruposController,
     CancelacionesController,
     CambiosController,
     CalendarioController,
@@ -42,6 +45,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   providers: [
     ...PROVEEDORES_RESERVAS,
     ...PROVEEDORES_CAMBIOS,
+    ...PROVEEDORES_GRUPOS,
     PROVEEDOR_CUENTA_DE_RESERVA,
     PROVEEDOR_OCUPACION_DEL_DIA,
     {

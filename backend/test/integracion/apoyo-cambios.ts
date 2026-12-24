@@ -9,12 +9,12 @@ import {
 import { PrecioDeLasNoches } from '../../src/modulos/reservas/aplicacion/precio-del-cambio';
 import { RepositorioCambiosPg } from '../../src/modulos/reservas/infraestructura/repositorio-cambios-pg';
 import { codigo, s } from './apoyo-habitaciones';
-import { crear, dia, ejecutor, hotel, nombrar, pedido, precios } from './apoyo-reservas';
+import { crear, dia, hotel, nombrar, otroEjecutor, pedido, precios } from './apoyo-reservas';
 
 /** Mover y cambiar fechas sobre la base real (#85). */
 const instancia = () =>
   new CambiarEstadia(
-    new RepositorioCambiosPg(ejecutor, habitacionesVendiblesPg, sedeVendiblePg),
+    new RepositorioCambiosPg(otroEjecutor(), habitacionesVendiblesPg, sedeVendiblePg),
     new PrecioDeLasNoches(precios),
     nombrar,
     { ahora: () => new Date() },

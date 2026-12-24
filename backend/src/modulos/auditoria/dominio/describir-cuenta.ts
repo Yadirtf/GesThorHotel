@@ -6,6 +6,12 @@ export const reserva = (c: Carga) => ({
   referencia: valorSimple(c.numero),
   huespedId: texto(c.huespedId),
 });
+/** El responsable de un grupo es un huésped (#93). */
+export const grupo = (c: Carga) => ({
+  referencia: valorSimple(c.numero),
+  huespedId: texto(c.responsableId),
+  cambios: diferencias(['habitaciones', 'entrada', 'salida', 'total'], {}, c),
+});
 export const reservaCancelada = (c: Carga) => ({
   ...reserva(c),
   cambios: diferencias(['penalidad', 'penalidadPerdonada'], {}, c),

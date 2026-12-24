@@ -27,6 +27,13 @@ const esquemaCalendario = z.object({
           reservaId: z.string(),
           numero: z.number(),
           huesped: z.string().nullable(),
+          grupo: z
+            .object({
+              grupoId: z.string(),
+              numero: z.number(),
+              responsable: z.string().nullable(),
+            })
+            .nullable(),
           entrada: z.string(),
           salida: z.string(),
           version: z.number(),

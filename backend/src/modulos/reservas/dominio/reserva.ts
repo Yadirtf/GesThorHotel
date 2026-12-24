@@ -1,5 +1,6 @@
 import type { Dinero, Fecha } from '@gesthor/dominio';
 import type { Cancelacion } from './cancelacion';
+import type { Grupo } from './grupo';
 import type { Noches } from './noches';
 
 /** Lo que se pide al reservar: una habitación de un tipo, para unas noches y unas personas (#80). */
@@ -24,6 +25,8 @@ export interface Reserva extends DatosReserva {
   readonly total: Dinero;
   /** Se vendió con un plan no reembolsable: no cambia después. */
   readonly noReembolsable: boolean;
+  /** null: es una reserva suelta (#93). */
+  readonly grupo: Grupo | null;
   /** null: sigue en pie. */
   readonly cancelacion: Cancelacion | null;
 }

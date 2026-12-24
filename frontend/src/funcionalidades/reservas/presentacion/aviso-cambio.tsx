@@ -14,12 +14,11 @@ import {
   type ReservaPorCambiar,
   seDeshace,
 } from '../dominio/cambio';
+import { quienEs } from '../dominio/quien-es';
 import type { Estadia } from '../dominio/reserva';
 import { textoFechas } from '../dominio/textos-reserva';
 import { textoSinDeshacer } from './textos-cambio';
 import type { useCambiar } from './use-cambiar';
-
-const quienEs = ({ huesped, numero }: ReservaPorCambiar): string => huesped ?? `Reserva ${numero}`;
 
 /** Con el aviso arriba, arrastrar algo del último piso llevaría la página hasta el primero. */
 const FLOTANTE =

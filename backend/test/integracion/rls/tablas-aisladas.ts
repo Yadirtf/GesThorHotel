@@ -72,6 +72,15 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinCambiar: true,
     sinBorrar: true,
   },
+  // Grupos (#93): lo que se vendió junto. Nadie los cambia ni los borra.
+  {
+    tabla: 'grupos',
+    conSede: true,
+    columnas: () => Promise.resolve({ id: randomUUID(), numero: numeroAlAzar() }),
+    columnaEditable: 'numero',
+    sinCambiar: true,
+    sinBorrar: true,
+  },
   {
     tabla: 'noches_reserva',
     conSede: true,

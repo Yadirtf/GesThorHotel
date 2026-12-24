@@ -25,11 +25,11 @@ export const elegir = (
 ): TipoOfrecible | null =>
   tipos.find((t) => t.tipoId === tipoId) ?? (tipos.length === 1 ? (tipos[0] ?? null) : null);
 
-/** La misma habitación con lo que vale en ese plan; null: el plan ya no se ofrece. */
-export function conPlan(
-  tipo: TipoOfrecible,
+/** La misma habitación, o la suma de varias, con lo que vale en ese plan; null: el plan ya no se ofrece. */
+export function conPlan<T extends Pick<TipoOfrecible, 'total' | 'planes'>>(
+  tipo: T,
   plan: Pick<PlanOfrecido, 'planId'> | null,
-): TipoOfrecible | null {
+): T | null {
   if (!plan) return tipo;
   const suyo = tipo.planes.find(({ planId }) => planId === plan.planId);
   return suyo ? { ...tipo, total: suyo.total } : null;

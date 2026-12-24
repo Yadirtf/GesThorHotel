@@ -1,15 +1,15 @@
 import { type Fecha, sumarDias } from '@gesthor/dominio';
+import type { ReactNode } from 'react';
 
 import { Campo } from '@/compartido/ui/campo';
-import { Contador } from '@/compartido/ui/contador';
 import { FilaCampos, SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
-import type { Borrador, ErroresBorrador } from '../dominio/borrador';
 import {
+  type ErroresFechas,
+  type FechasEscritas,
   leerEstadia,
   MAXIMO_DIAS_DE_ANTICIPACION,
   MAXIMO_NOCHES,
-  MAXIMO_PERSONAS,
   primeraEntrada,
 } from '../dominio/estadia';
 import { textoEstadia } from '../dominio/textos-reserva';
@@ -20,26 +20,30 @@ const conRaton = () =>
   typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(pointer: fine)').matches;
 
 interface PropiedadesSeccionFechas {
-  readonly borrador: Borrador;
-  readonly errores: ErroresBorrador;
+  readonly titulo: string;
+  readonly escritas: FechasEscritas;
+  readonly errores: ErroresFechas;
   readonly hoy: Fecha;
-  readonly alCambiar: (cambio: Partial<Borrador>) => void;
+  readonly alCambiar: (cambio: Partial<FechasEscritas>) => void;
   readonly alSalir: () => void;
+  readonly children?: ReactNode;
 }
 
 export function SeccionFechas({
-  borrador,
+  titulo,
+  escritas,
   errores,
   hoy,
   alCambiar,
   alSalir,
+  children,
 }: PropiedadesSeccionFechas) {
-  const { entrada, salida, personas } = borrador;
-  const estadia = leerEstadia(borrador, hoy);
-  const { conEntrada, conSalida } = useFechasEscritas(borrador);
+  const { entrada, salida } = escritas;
+  const estadia = leerEstadia(escritas, hoy);
+  const { conEntrada, conSalida } = useFechasEscritas(escritas);
   const ultimaEntrada = sumarDias(hoy, MAXIMO_DIAS_DE_ANTICIPACION);
   return (
-    <SeccionFormulario titulo="¿Cuándo y cuántos?">
+    <SeccionFormulario titulo={titulo}>
       <FilaCampos>
         <Campo
           type="date"
@@ -72,15 +76,7 @@ export function SeccionFechas({
       <p aria-live="polite" className="min-h-5 text-detalle text-texto-suave">
         {estadia ? textoEstadia(estadia, hoy) : ''}
       </p>
-      <Contador
-        etiqueta="Personas"
-        cantidad={personas}
-        minimo={1}
-        maximo={MAXIMO_PERSONAS}
-        alCambiar={(cuantas) => {
-          alCambiar({ personas: cuantas });
-        }}
-      />
+      {children}
     </SeccionFormulario>
   );
 }

@@ -21,6 +21,7 @@ export const CON_PIN = [
   'get autorizacion-datos',
   'get calendario',
   'get disponibilidad',
+  'get grupos/{grupoId}',
   'get habitaciones/estados',
   'get limpieza/mis-tareas',
   'get limpieza/reparto',

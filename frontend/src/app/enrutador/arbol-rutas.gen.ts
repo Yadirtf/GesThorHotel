@@ -56,10 +56,13 @@ import { Route as HabitacionesTiposNuevoRouteImport } from './../rutas/habitacio
 import { Route as HuespedesHuespedIdIndexRouteImport } from './../rutas/huespedes.$huespedId.index';
 import { Route as HuespedesHuespedIdCorregirRouteImport } from './../rutas/huespedes.$huespedId.corregir';
 import { Route as ReservasReservaIdCuentaRouteImport } from './../rutas/reservas.$reservaId.cuenta';
+import { Route as ReservasGruposNuevoRouteImport } from './../rutas/reservas.grupos.nuevo';
 import { Route as TarifasPlanesPlanIdRouteImport } from './../rutas/tarifas.planes.$planId';
 import { Route as TarifasPlanesNuevoRouteImport } from './../rutas/tarifas.planes.nuevo';
 import { Route as TarifasTemporadasTemporadaIdRouteImport } from './../rutas/tarifas.temporadas.$temporadaId';
 import { Route as TarifasTemporadasNuevaRouteImport } from './../rutas/tarifas.temporadas.nueva';
+import { Route as ReservasGruposGrupoIdIndexRouteImport } from './../rutas/reservas.grupos.$grupoId.index';
+import { Route as ReservasGruposGrupoIdAgregarRouteImport } from './../rutas/reservas.grupos.$grupoId.agregar';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -297,6 +300,11 @@ const ReservasReservaIdCuentaRoute = ReservasReservaIdCuentaRouteImport.update({
   path: '/reservas/$reservaId/cuenta',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ReservasGruposNuevoRoute = ReservasGruposNuevoRouteImport.update({
+  id: '/reservas/grupos/nuevo',
+  path: '/reservas/grupos/nuevo',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const TarifasPlanesPlanIdRoute = TarifasPlanesPlanIdRouteImport.update({
   id: '/tarifas/planes/$planId',
   path: '/tarifas/planes/$planId',
@@ -318,6 +326,18 @@ const TarifasTemporadasNuevaRoute = TarifasTemporadasNuevaRouteImport.update({
   path: '/tarifas/temporadas/nueva',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ReservasGruposGrupoIdIndexRoute =
+  ReservasGruposGrupoIdIndexRouteImport.update({
+    id: '/reservas/grupos/$grupoId/',
+    path: '/reservas/grupos/$grupoId/',
+    getParentRoute: () => rootRouteImport,
+  } as any);
+const ReservasGruposGrupoIdAgregarRoute =
+  ReservasGruposGrupoIdAgregarRouteImport.update({
+    id: '/reservas/grupos/$grupoId/agregar',
+    path: '/reservas/grupos/$grupoId/agregar',
+    getParentRoute: () => rootRouteImport,
+  } as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
@@ -365,12 +385,15 @@ export interface FileRoutesByFullPath {
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
   '/reservas/$reservaId/cuenta': typeof ReservasReservaIdCuentaRoute;
+  '/reservas/grupos/nuevo': typeof ReservasGruposNuevoRoute;
   '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
   '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
   '/consola/planes/': typeof ConsolaPlanesIndexRoute;
   '/huespedes/$huespedId/': typeof HuespedesHuespedIdIndexRoute;
+  '/reservas/grupos/$grupoId/agregar': typeof ReservasGruposGrupoIdAgregarRoute;
+  '/reservas/grupos/$grupoId/': typeof ReservasGruposGrupoIdIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -418,12 +441,15 @@ export interface FileRoutesByTo {
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
   '/reservas/$reservaId/cuenta': typeof ReservasReservaIdCuentaRoute;
+  '/reservas/grupos/nuevo': typeof ReservasGruposNuevoRoute;
   '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
   '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
   '/consola/planes': typeof ConsolaPlanesIndexRoute;
   '/huespedes/$huespedId': typeof HuespedesHuespedIdIndexRoute;
+  '/reservas/grupos/$grupoId/agregar': typeof ReservasGruposGrupoIdAgregarRoute;
+  '/reservas/grupos/$grupoId': typeof ReservasGruposGrupoIdIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -472,12 +498,15 @@ export interface FileRoutesById {
   '/habitaciones/tipos/nuevo': typeof HabitacionesTiposNuevoRoute;
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
   '/reservas/$reservaId/cuenta': typeof ReservasReservaIdCuentaRoute;
+  '/reservas/grupos/nuevo': typeof ReservasGruposNuevoRoute;
   '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
   '/tarifas/planes/nuevo': typeof TarifasPlanesNuevoRoute;
   '/tarifas/temporadas/$temporadaId': typeof TarifasTemporadasTemporadaIdRoute;
   '/tarifas/temporadas/nueva': typeof TarifasTemporadasNuevaRoute;
   '/consola/planes/': typeof ConsolaPlanesIndexRoute;
   '/huespedes/$huespedId/': typeof HuespedesHuespedIdIndexRoute;
+  '/reservas/grupos/$grupoId/agregar': typeof ReservasGruposGrupoIdAgregarRoute;
+  '/reservas/grupos/$grupoId/': typeof ReservasGruposGrupoIdIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -527,12 +556,15 @@ export interface FileRouteTypes {
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
     | '/reservas/$reservaId/cuenta'
+    | '/reservas/grupos/nuevo'
     | '/tarifas/planes/$planId'
     | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
     | '/consola/planes/'
-    | '/huespedes/$huespedId/';
+    | '/huespedes/$huespedId/'
+    | '/reservas/grupos/$grupoId/agregar'
+    | '/reservas/grupos/$grupoId/';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -580,12 +612,15 @@ export interface FileRouteTypes {
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
     | '/reservas/$reservaId/cuenta'
+    | '/reservas/grupos/nuevo'
     | '/tarifas/planes/$planId'
     | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
     | '/consola/planes'
-    | '/huespedes/$huespedId';
+    | '/huespedes/$huespedId'
+    | '/reservas/grupos/$grupoId/agregar'
+    | '/reservas/grupos/$grupoId';
   id:
     | '__root__'
     | '/'
@@ -633,12 +668,15 @@ export interface FileRouteTypes {
     | '/habitaciones/tipos/nuevo'
     | '/huespedes/$huespedId/corregir'
     | '/reservas/$reservaId/cuenta'
+    | '/reservas/grupos/nuevo'
     | '/tarifas/planes/$planId'
     | '/tarifas/planes/nuevo'
     | '/tarifas/temporadas/$temporadaId'
     | '/tarifas/temporadas/nueva'
     | '/consola/planes/'
-    | '/huespedes/$huespedId/';
+    | '/huespedes/$huespedId/'
+    | '/reservas/grupos/$grupoId/agregar'
+    | '/reservas/grupos/$grupoId/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -687,12 +725,15 @@ export interface RootRouteChildren {
   HabitacionesTiposNuevoRoute: typeof HabitacionesTiposNuevoRoute;
   HuespedesHuespedIdCorregirRoute: typeof HuespedesHuespedIdCorregirRoute;
   ReservasReservaIdCuentaRoute: typeof ReservasReservaIdCuentaRoute;
+  ReservasGruposNuevoRoute: typeof ReservasGruposNuevoRoute;
   TarifasPlanesPlanIdRoute: typeof TarifasPlanesPlanIdRoute;
   TarifasPlanesNuevoRoute: typeof TarifasPlanesNuevoRoute;
   TarifasTemporadasTemporadaIdRoute: typeof TarifasTemporadasTemporadaIdRoute;
   TarifasTemporadasNuevaRoute: typeof TarifasTemporadasNuevaRoute;
   ConsolaPlanesIndexRoute: typeof ConsolaPlanesIndexRoute;
   HuespedesHuespedIdIndexRoute: typeof HuespedesHuespedIdIndexRoute;
+  ReservasGruposGrupoIdAgregarRoute: typeof ReservasGruposGrupoIdAgregarRoute;
+  ReservasGruposGrupoIdIndexRoute: typeof ReservasGruposGrupoIdIndexRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -1026,6 +1067,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReservasReservaIdCuentaRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/reservas/grupos/nuevo': {
+      id: '/reservas/grupos/nuevo';
+      path: '/reservas/grupos/nuevo';
+      fullPath: '/reservas/grupos/nuevo';
+      preLoaderRoute: typeof ReservasGruposNuevoRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/tarifas/planes/$planId': {
       id: '/tarifas/planes/$planId';
       path: '/tarifas/planes/$planId';
@@ -1052,6 +1100,20 @@ declare module '@tanstack/react-router' {
       path: '/tarifas/temporadas/nueva';
       fullPath: '/tarifas/temporadas/nueva';
       preLoaderRoute: typeof TarifasTemporadasNuevaRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/reservas/grupos/$grupoId/': {
+      id: '/reservas/grupos/$grupoId/';
+      path: '/reservas/grupos/$grupoId';
+      fullPath: '/reservas/grupos/$grupoId/';
+      preLoaderRoute: typeof ReservasGruposGrupoIdIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/reservas/grupos/$grupoId/agregar': {
+      id: '/reservas/grupos/$grupoId/agregar';
+      path: '/reservas/grupos/$grupoId/agregar';
+      fullPath: '/reservas/grupos/$grupoId/agregar';
+      preLoaderRoute: typeof ReservasGruposGrupoIdAgregarRouteImport;
       parentRoute: typeof rootRouteImport;
     };
   }
@@ -1103,12 +1165,15 @@ const rootRouteChildren: RootRouteChildren = {
   HabitacionesTiposNuevoRoute: HabitacionesTiposNuevoRoute,
   HuespedesHuespedIdCorregirRoute: HuespedesHuespedIdCorregirRoute,
   ReservasReservaIdCuentaRoute: ReservasReservaIdCuentaRoute,
+  ReservasGruposNuevoRoute: ReservasGruposNuevoRoute,
   TarifasPlanesPlanIdRoute: TarifasPlanesPlanIdRoute,
   TarifasPlanesNuevoRoute: TarifasPlanesNuevoRoute,
   TarifasTemporadasTemporadaIdRoute: TarifasTemporadasTemporadaIdRoute,
   TarifasTemporadasNuevaRoute: TarifasTemporadasNuevaRoute,
   ConsolaPlanesIndexRoute: ConsolaPlanesIndexRoute,
   HuespedesHuespedIdIndexRoute: HuespedesHuespedIdIndexRoute,
+  ReservasGruposGrupoIdAgregarRoute: ReservasGruposGrupoIdAgregarRoute,
+  ReservasGruposGrupoIdIndexRoute: ReservasGruposGrupoIdIndexRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
