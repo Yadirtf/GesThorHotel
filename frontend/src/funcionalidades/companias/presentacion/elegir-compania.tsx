@@ -94,7 +94,7 @@ function Encontradas({
         nivel={3}
         icono="maletin"
         titulo="Aún no hay empresas activas"
-        descripcion={enlaceNueva ? 'Regístrala primero y vuelve a esta ficha.' : PEDIRLA}
+        descripcion={enlaceNueva ? 'Regístrala primero y vuelve aquí.' : PEDIRLA}
         accion={enlaceNueva}
       />
     );

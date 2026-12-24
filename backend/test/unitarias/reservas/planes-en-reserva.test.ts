@@ -19,6 +19,7 @@ const pedido = (cambios: Partial<PedidoDeReserva> = {}): PedidoDeReserva => ({
   personas: 2,
   huespedId: null,
   planId: DESAYUNO.planId,
+  companiaId: null,
   habitacionId: null,
   totalVisto: '440000.00',
   ...cambios,

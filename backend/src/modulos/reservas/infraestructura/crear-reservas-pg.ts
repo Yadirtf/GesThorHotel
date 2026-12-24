@@ -42,18 +42,19 @@ export async function crearReservas(
   const { rows } = await traducirChoques(
     tx.execute<{ id: string; numero: number }>(sql`
       INSERT INTO reservas (empresa_id, sede_id, id, numero, tipo_id, personas, huesped_id, politica,
-                            plan_id, no_reembolsable_desde, grupo_id)
+                            plan_id, no_reembolsable_desde, grupo_id, compania_id)
       SELECT ${LLAVE_SEDE}, n.id,
              (coalesce((SELECT max(numero) + 1 FROM reservas WHERE ${EN_SEDE}), ${PRIMER_NUMERO})
                + n.orden - 1)::integer,
-             n.tipo_id, n.personas, n.huesped_id, ${politica}, n.plan_id, n.desde, ${grupoId}::uuid
+             n.tipo_id, n.personas, n.huesped_id, ${politica}, n.plan_id, n.desde, ${grupoId}::uuid, n.compania_id
         FROM unnest(${columna(ids)}::uuid[],
                     ${columna(reservas.map((r) => r.tipoId))}::uuid[],
                     ${columna(reservas.map((r) => r.personas))}::smallint[],
                     ${columna(reservas.map((r) => r.huespedId))}::uuid[],
                     ${columna(reservas.map((r) => r.planId))}::uuid[],
-                    ${columna(reservas.map((r) => r.noReembolsableDesde))}::date[])
-             WITH ORDINALITY AS n (id, tipo_id, personas, huesped_id, plan_id, desde, orden)
+                    ${columna(reservas.map((r) => r.noReembolsableDesde))}::date[],
+                    ${columna(reservas.map((r) => r.companiaId))}::uuid[])
+             WITH ORDINALITY AS n (id, tipo_id, personas, huesped_id, plan_id, desde, compania_id, orden)
       RETURNING id, numero`),
     RESERVA,
   );

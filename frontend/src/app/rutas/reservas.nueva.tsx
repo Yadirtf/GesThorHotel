@@ -5,6 +5,7 @@ import { useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { enlaceInventario, enlacePrecios } from '../componentes/enlaces-inventario';
+import { enlaceNuevaCompania } from '../componentes/enlace-nueva-compania';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
@@ -14,6 +15,7 @@ function RutaNuevaReserva() {
   const navegar = useNavigate();
   const { sesion } = useSesion();
   const alPendiente = useSalidaConAviso();
+  const conPin = sesion.estado === 'activa' && sesion.perfil.conPin;
   return (
     <PantallaReservas volver="/reservas/nueva" escribe>
       {(acceso) => (
@@ -22,7 +24,7 @@ function RutaNuevaReserva() {
           sede={acceso.sede}
           enlaceVolver={<EnlaceVolverReservas />}
           enlaceGrupo={
-            sesion.estado === 'activa' && sesion.perfil.conPin
+            conPin
               ? null
               : (alIr) => (
                   <>
@@ -35,6 +37,11 @@ function RutaNuevaReserva() {
           }
           enlaceHabitaciones={enlaceInventario(acceso.sede.permisos)}
           enlaceTarifas={enlacePrecios(acceso.sede.permisos)}
+          empresa={
+            conPin || !acceso.sede.permisos.includes('companias.ver')
+              ? null
+              : { enlaceNueva: enlaceNuevaCompania(acceso, true) }
+          }
           enlaceContacto={enlaceContacto(acceso)}
           claseEnlace={clasesEnlaceSecundario}
           alPendiente={alPendiente}

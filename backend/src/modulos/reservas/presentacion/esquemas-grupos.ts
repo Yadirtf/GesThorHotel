@@ -97,9 +97,9 @@ const deGrupo = ({ grupoId, numero, responsable }: VistaGrupo) => ({
   responsable,
 });
 
-export const aRespuestaGrupo = (g: GrupoCompleto): RespuestaGrupo => ({
+export const aRespuestaGrupo = (g: GrupoCompleto, conPin: boolean): RespuestaGrupo => ({
   ...deGrupo(g),
-  reservas: g.reservas.map(aRespuestaReserva),
+  reservas: g.reservas.map((r) => aRespuestaReserva(r, conPin)),
   total: g.total.aTexto(),
   apartadas: g.apartadas.map((b) => ({ ...b, habitaciones: [...b.habitaciones] })),
 });

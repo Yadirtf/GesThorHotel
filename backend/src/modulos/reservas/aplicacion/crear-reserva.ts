@@ -40,6 +40,7 @@ export class CrearReserva {
   async ejecutar(
     solicitante: Solicitante,
     { reservaId, totalVisto, habitacionId, ...pedido }: PedidoDeReserva,
+    conPin = false,
   ): Promise<Resultado<VistaReserva, ErrorReserva>> {
     const noches = nochesEscritas(pedido);
     if (!noches.ok) return noches;
@@ -62,7 +63,9 @@ export class CrearReserva {
         // Si se eligió otra habitación tampoco es el mismo pedido: no se dice que sí a la que no quedó.
         const misma =
           habitacionId === null || habitacionId === (await cambios.habitacionDe(reservaId));
-        return misma && previa.grupo === null && mismaReserva(previa, datos, totalVisto)
+        // Con PIN la empresa no se ve: que sea otra tampoco se puede deducir del rechazo (ADR-0026).
+        const pedida = conPin ? { ...datos, companiaId: previa.companiaId } : datos;
+        return misma && previa.grupo === null && mismaReserva(previa, pedida, totalVisto)
           ? exito(previa)
           : fallo(errorReserva('reserva.id_en_uso'));
       }

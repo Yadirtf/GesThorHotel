@@ -50,6 +50,7 @@ una copia de la base no debe entregar los documentos.
    autorización la oculta, no la borra: la API permite quitarla, la pantalla no lo ofrece y reaparece si autoriza otra vez.
    Borrarla del todo va con la supresión de datos. Con PIN no se ve ni se cambia. El evento dice que cambió, no cuál es: una persona y su
    empresa juntas son un dato personal. Las búsquedas no la llevan.
+   Una reserva con huésped y empresa exige el mismo texto; con empresa y sin huésped no hay dato personal. `reserva-creada` no la lleva.
 
 ## Consecuencias
 

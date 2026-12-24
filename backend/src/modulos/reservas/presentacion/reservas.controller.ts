@@ -87,7 +87,7 @@ export class ReservasController {
   @ApiBadRequestResponse({ description: 'Datos inválidos', standardSchema: esquemaErrorApi })
   @ApiConflictResponse({
     description:
-      'No quedan, cambió el precio, falta uno, no cumple la estancia mínima, el huésped no autoriza sus datos o el id es de otra reserva',
+      'No quedan, cambió el precio, falta uno, no cumple la estancia mínima, la empresa no está activa, el huésped no autoriza sus datos o el id es de otra reserva',
     standardSchema: esquemaErrorApi,
   })
   async crear(
@@ -95,8 +95,11 @@ export class ReservasController {
     @AccesoActual() acceso: AccesoDePeticion,
     @Body(new CuerpoValidado(esquemaCrearReserva)) cuerpo: CuerpoCrearReserva,
   ): Promise<RespuestaReserva> {
+    const conPin = sesion.metodo === 'pin';
+    if (conPin && cuerpo.companiaId !== null) throw requiereContrasena();
     return aRespuestaReserva(
-      valorDe(await this.crearReserva.ejecutar(solicitante(sesion, acceso), cuerpo)),
+      valorDe(await this.crearReserva.ejecutar(solicitante(sesion, acceso), cuerpo, conPin)),
+      conPin,
     );
   }
 
@@ -129,7 +132,7 @@ export class ReservasController {
       antesDe,
     );
     return {
-      reservas: reservas.map(aRespuestaReserva),
+      reservas: reservas.map((r) => aRespuestaReserva(r, conPin)),
       siguiente: conPin || siguiente === null ? null : escribirCursor(siguiente),
     };
   }
@@ -151,13 +154,14 @@ export class ReservasController {
     @AccesoActual() acceso: AccesoDePeticion,
     @Param('reservaId') reservaId: string,
   ): Promise<RespuestaReserva> {
+    const conPin = sesion.metodo === 'pin';
     const encontrada = await this.consultar.porId(
       solicitante(sesion, acceso),
       idDeRuta(reservaId, () =>
         valorDe({ ok: false, error: errorReserva('reserva.no_encontrada') }),
       ),
-      sesion.metodo === 'pin',
+      conPin,
     );
-    return aRespuestaReserva(valorDe(encontrada));
+    return aRespuestaReserva(valorDe(encontrada), conPin);
   }
 }

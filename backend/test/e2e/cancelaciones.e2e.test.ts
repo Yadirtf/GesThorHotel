@@ -44,6 +44,7 @@ beforeAll(async () => {
         personas: 2,
         huespedId: ANA,
         planId: null,
+        companiaId: null,
         habitacionId: null,
       },
       totalVisto: '360000.00',

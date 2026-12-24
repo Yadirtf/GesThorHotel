@@ -6,6 +6,8 @@ import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
 import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutor-empresa';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
 import { sedeVendiblePg } from '../../src/modulos/empresas/infraestructura/sede-vendible-pg';
+import { CompaniasBrevesPg } from '../../src/modulos/companias/infraestructura/companias-breves-pg';
+import { NombresCompaniasPg } from '../../src/modulos/companias/infraestructura/repositorio-companias-pg';
 import { NombresHuespedesPg } from '../../src/modulos/huespedes/infraestructura/nombres-huespedes-pg';
 import { NombresInventarioPg } from '../../src/modulos/habitaciones/infraestructura/nombres-inventario-pg';
 import { habitacionesVendiblesPg } from '../../src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg';
@@ -50,11 +52,14 @@ export const dia = (n: number) => sumarDias(HOY, n);
 const estadias = new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
 export const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
 const huespedes = new NombresHuespedesPg(ejecutor);
-const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes);
+const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes, (ctx, id) =>
+  new CompaniasBrevesPg(ejecutor).leer(ctx, id),
+);
 export const nombrar = new NombrarReservas(
   new NombresInventarioPg(ejecutor),
   huespedes,
   new NombresPlanesPg(ejecutor),
+  new NombresCompaniasPg(ejecutor),
   reloj,
 );
 export const reservas = () =>
@@ -121,6 +126,7 @@ export const pedido = (tipoId: string, desde = 10, hasta = 12) => ({
   personas: 2,
   huespedId: null as string | null,
   planId: null as string | null,
+  companiaId: null as string | null,
   habitacionId: null as string | null,
   totalVisto: `${(hasta - desde) * 120_000}.00`,
 });

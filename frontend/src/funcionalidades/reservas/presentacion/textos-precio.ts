@@ -36,9 +36,61 @@ export interface TextoAviso {
   readonly detalle: string;
 }
 
+const FIJOS: Readonly<Record<Exclude<Rechazo, 'agotada' | 'habitacion-ocupada'>, TextoAviso>> = {
+  'precio-cambio': {
+    titulo: 'El precio cambió',
+    detalle: 'Díselo antes de crearla.',
+  },
+  'sin-precio': {
+    titulo: 'Falta un precio para esas noches',
+    detalle: 'Pídele al administrador que lo ponga, u ofrécele otra habitación.',
+  },
+  'estancia-minima': {
+    titulo: 'Ahora hay una estancia mínima',
+    detalle: 'Ofrécele más noches u otras fechas.',
+  },
+  'plan-no-disponible': {
+    titulo: 'El plan ya no se ofrece',
+    detalle: 'Ofrécele otro plan o la tarifa normal, y dile el total nuevo.',
+  },
+  'huesped-no-disponible': {
+    titulo: 'Retiró su autorización',
+    detalle: 'No podemos usar sus datos. Elige a otra persona o reserva sin ellos.',
+  },
+  'compania-no-disponible': {
+    titulo: 'Esa empresa ya no está activa',
+    detalle: 'Elige otra o sigue sin empresa.',
+  },
+  'falta-permiso-empresa': {
+    titulo: 'Falta su permiso para guardar la empresa',
+    detalle: 'Léele el texto nuevo o sigue sin empresa.',
+  },
+  'id-en-uso': {
+    titulo: 'Ya había quedado',
+    detalle: 'Se guardó con los primeros datos. Mírala en la lista.',
+  },
+  'sede-inactiva': {
+    titulo: 'Esta sede está desactivada',
+    detalle: 'No recibe reservas hasta que el dueño la reactive.',
+  },
+  'sin-permiso': {
+    titulo: 'No tienes permiso para reservar',
+    detalle: 'Pídele al dueño que revise tu rol.',
+  },
+  incierta: {
+    titulo: 'No sabemos si quedó',
+    detalle: 'Búscala en la lista antes de volver a crearla.',
+  },
+  datos: {
+    titulo: 'Revisa la reserva',
+    detalle: 'Algo de lo elegido ya no es válido. Vuelve a elegir las fechas y la habitación.',
+  },
+};
+
 /** Por qué no quedó y qué hacer. */
 export function textoRechazo(motivo: Rechazo, tipo: string): TextoAviso {
-  const TEXTOS: Readonly<Record<Rechazo, TextoAviso>> = {
+  const textos: Readonly<Record<Rechazo, TextoAviso>> = {
+    ...FIJOS,
     agotada: {
       titulo: `Se acaba de llenar: ${tipo}`,
       detalle: 'Ofrécele otra habitación u otras fechas.',
@@ -47,48 +99,8 @@ export function textoRechazo(motivo: Rechazo, tipo: string): TextoAviso {
       titulo: 'La habitación que elegiste ya no está libre',
       detalle: `Puedes reservar otra (${tipo}) o elegir una en el calendario.`,
     },
-    'precio-cambio': {
-      titulo: 'El precio cambió',
-      detalle: 'Díselo antes de crearla.',
-    },
-    'sin-precio': {
-      titulo: 'Falta un precio para esas noches',
-      detalle: 'Pídele al administrador que lo ponga, u ofrécele otra habitación.',
-    },
-    'estancia-minima': {
-      titulo: 'Ahora hay una estancia mínima',
-      detalle: 'Ofrécele más noches u otras fechas.',
-    },
-    'plan-no-disponible': {
-      titulo: 'El plan ya no se ofrece',
-      detalle: 'Ofrécele otro plan o la tarifa normal, y dile el total nuevo.',
-    },
-    'huesped-no-disponible': {
-      titulo: 'Retiró su autorización',
-      detalle: 'No podemos usar sus datos. Elige a otra persona o reserva sin ellos.',
-    },
-    'id-en-uso': {
-      titulo: 'Ya había quedado',
-      detalle: 'Se guardó con los primeros datos. Mírala en la lista.',
-    },
-    'sede-inactiva': {
-      titulo: 'Esta sede está desactivada',
-      detalle: 'No recibe reservas hasta que el dueño la reactive.',
-    },
-    'sin-permiso': {
-      titulo: 'No tienes permiso para reservar',
-      detalle: 'Pídele al dueño que revise tu rol.',
-    },
-    incierta: {
-      titulo: 'No sabemos si quedó',
-      detalle: 'Búscala en la lista antes de volver a crearla.',
-    },
-    datos: {
-      titulo: 'Revisa la reserva',
-      detalle: 'Algo de lo elegido ya no es válido. Vuelve a elegir las fechas y la habitación.',
-    },
   };
-  return TEXTOS[motivo];
+  return textos[motivo];
 }
 
 /** Por qué no se pudo consultar. */

@@ -30,12 +30,13 @@ export function AvisoEnvio({
   readonly alDescartar: () => void;
 }) {
   const { estado, pedido, tipo } = envio;
-  const { plan } = envio.borrador;
+  const { plan, compania } = envio.borrador;
   const estadia = (
     <>
       <p>
         {tipo} · {textoPersonas(pedido.personas)} · {textoEstadia(pedido, hoy)}
       </p>
+      {compania ? <p>Empresa: {compania.razonSocial}</p> : null}
       {plan ? <p>Plan: {textoPlan(plan)}</p> : null}
     </>
   );

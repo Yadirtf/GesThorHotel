@@ -5,7 +5,7 @@ import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ResumenErrores } from '@/compartido/ui/resumen-errores';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 import type { AccesoListo } from '@/funcionalidades/acceso';
-import type { PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
+import { PermisoParaEmpresa, type PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
 import { leerEstadia, MAXIMO_PERSONAS } from '../dominio/estadia';
@@ -13,6 +13,7 @@ import { AvisoCambioPrecio } from './aviso-cambio-precio';
 import { AvisoRetomar } from './aviso-retomar';
 import { BarraCrear } from './barra-crear';
 import { useLlevarFechasAGrupo } from './grupos/use-borrador-grupo';
+import { SeccionEmpresa } from './seccion-empresa';
 import { SeccionFechas } from './seccion-fechas';
 import { SeccionHuesped } from './seccion-huesped';
 import { SeccionPlan } from './seccion-plan';
@@ -31,6 +32,8 @@ export interface PropiedadesPaginaNuevaReserva extends Pick<
   readonly enlaceTarifas: ReactNode;
   /** Para quien pide varias habitaciones; null con PIN. */
   readonly enlaceGrupo: ((alIr: () => void) => ReactNode) | null;
+  /** null si no puede decir por cuál empresa viene: con PIN, o sin el permiso. */
+  readonly empresa: { readonly enlaceNueva: ReactNode } | null;
   readonly alCrear: () => void;
 }
 
@@ -72,20 +75,7 @@ export function PaginaNuevaReserva({
           className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 @4xl:grid-cols-2"
         >
           <QueSeReserva {...enlaces} reserva={reserva} />
-          <div className="space-y-6">
-            <SeccionHuesped
-              {...enlaces}
-              titulo="¿A nombre de quién?"
-              elegido={borrador}
-              error={errores.huesped}
-              alElegir={reserva.cambiar}
-              alRegistrar={reserva.setRegistrando}
-            />
-            <FrasesDeLaSede
-              sedeId={sede.sedeId}
-              noReembolsable={noReembolsable(borrador, reserva)}
-            />
-          </div>
+          <AQuien {...enlaces} sede={sede} reserva={reserva} />
         </div>
         {reserva.cambioPrecio ? (
           <AvisoCambioPrecio cambio={reserva.cambioPrecio} alDecirlo={reserva.yaSeDijo} />
@@ -98,11 +88,52 @@ export function PaginaNuevaReserva({
 
 type Reserva = ReturnType<typeof useNuevaReserva>;
 
+/** A nombre de quién, y lo que hay que decirle. */
+function AQuien({
+  sede,
+  reserva,
+  ...enlaces
+}: Pick<
+  PropiedadesPaginaNuevaReserva,
+  'sede' | 'enlaceContacto' | 'claseEnlace' | 'alPendiente'
+> & {
+  readonly reserva: Reserva;
+}) {
+  const { borrador, errores, cambiar } = reserva;
+  const { compania, huesped } = borrador;
+  return (
+    <div className="space-y-6">
+      <SeccionHuesped
+        {...enlaces}
+        titulo="¿A nombre de quién?"
+        elegido={borrador}
+        error={errores.huesped}
+        alElegir={cambiar}
+        alRegistrar={reserva.setRegistrando}
+      />
+      {compania && huesped ? (
+        <PermisoParaEmpresa
+          key={huesped.huespedId}
+          huespedId={huesped.huespedId}
+          enlaceContacto={enlaces.enlaceContacto}
+          claseEnlace={enlaces.claseEnlace}
+          error={errores.permiso}
+          alFaltar={reserva.setFaltaPermiso}
+          alSeguirSinEmpresa={() => {
+            cambiar({ compania: null });
+          }}
+        />
+      ) : null}
+      <FrasesDeLaSede sedeId={sede.sedeId} noReembolsable={noReembolsable(borrador, reserva)} />
+    </div>
+  );
+}
+
 /** Cuándo, qué habitación y con qué plan. */
 function QueSeReserva({
   reserva,
   ...enlaces
-}: Pick<PropiedadesPaginaNuevaReserva, 'enlaceHabitaciones' | 'enlaceTarifas'> & {
+}: Pick<PropiedadesPaginaNuevaReserva, 'enlaceHabitaciones' | 'enlaceTarifas' | 'empresa'> & {
   readonly reserva: Reserva;
 }) {
   const { borrador, errores, hoy, habitacion, cotizacion, cambiar } = reserva;
@@ -136,6 +167,18 @@ function QueSeReserva({
         enlaceTarifas={enlaces.enlaceTarifas}
         alCambiar={cambiar}
       />
+      {enlaces.empresa ? (
+        <SeccionEmpresa
+          compania={borrador.compania}
+          eligiendo={reserva.eligiendoEmpresa}
+          error={errores.compania}
+          enlaceNueva={enlaces.empresa.enlaceNueva}
+          alEligiendo={reserva.setEligiendoEmpresa}
+          alElegir={(compania) => {
+            cambiar({ compania });
+          }}
+        />
+      ) : null}
       <SeccionPlan
         cotizacion={respuesta?.ok ? respuesta.valor : null}
         habitacion={habitacion}

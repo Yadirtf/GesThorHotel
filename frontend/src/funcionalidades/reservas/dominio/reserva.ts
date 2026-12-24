@@ -48,6 +48,8 @@ export interface Reserva extends Estadia {
   readonly tipo: string;
   /** null: se reservó sin sus datos. */
   readonly huesped: string | null;
+  /** Por cuál empresa o agencia viene (#92); null: por ninguna, o se mira con PIN. */
+  readonly compania: string | null;
   /** null: con la tarifa normal. */
   readonly plan: PlanDeReserva | null;
   readonly total: Dinero;
@@ -86,6 +88,7 @@ export interface Pedido extends Estadia {
   readonly personas: number;
   readonly huespedId: string | null;
   readonly planId: string | null;
+  readonly companiaId: string | null;
   /** El que se le dijo a quien llama: si ya no es ese, no se reserva. */
   readonly totalVisto: Dinero;
 }
@@ -99,6 +102,8 @@ export type Rechazo =
   | 'estancia-minima'
   | 'plan-no-disponible'
   | 'huesped-no-disponible'
+  | 'compania-no-disponible'
+  | 'falta-permiso-empresa'
   | 'id-en-uso'
   | 'sede-inactiva'
   | 'sin-permiso'

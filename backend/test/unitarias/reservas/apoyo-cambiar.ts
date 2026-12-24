@@ -11,7 +11,15 @@ let cambios: ReturnType<typeof cambiosEnMemoria>;
 export const LUGAR = { habitacionId: H101, entrada: '2027-01-10', salida: '2027-01-12' };
 export const vender = (cambio: object = {}) =>
   sede.crear.ejecutar(quien, {
-    ...{ reservaId: ID, tipoId: uuid(1), ...LUGAR, personas: 2, huespedId: ANA, planId: null },
+    ...{
+      reservaId: ID,
+      tipoId: uuid(1),
+      ...LUGAR,
+      personas: 2,
+      huespedId: ANA,
+      planId: null,
+      companiaId: null,
+    },
     ...{ totalVisto: '360000.00', ...cambio },
   });
 export const mover = async (pedido: Partial<PedidoDeCambio>, conPin = false) => {

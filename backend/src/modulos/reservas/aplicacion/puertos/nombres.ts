@@ -11,10 +11,23 @@ export interface NombresDePlanes {
   leer(contexto: ContextoEmpresa, ids: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }
 
+export interface NombresDeCompanias {
+  /** Razón social por id, también de las archivadas. */
+  leer(contexto: ContextoEmpresa, ids: readonly string[]): Promise<ReadonlyMap<string, string>>;
+}
+
+/** null: no es de este hotel. */
+export type LeerCompania = (
+  contexto: ContextoEmpresa,
+  companiaId: string,
+) => Promise<{ readonly archivada: boolean } | null>;
+
 export interface HuespedConocido {
   readonly nombre: string;
   /** false si retiró su autorización: no se le hace una reserva nueva con sus datos (ADR-0015). */
   readonly autoriza: boolean;
+  /** Si lo que autorizó incluye guardar por cuál empresa viene (#92). */
+  readonly cubreCompania: boolean;
 }
 
 export interface NombresDeHuespedes {

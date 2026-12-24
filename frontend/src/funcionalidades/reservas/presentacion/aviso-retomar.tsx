@@ -26,15 +26,17 @@ export function AvisoRetomar({
   );
   if (rechazo) {
     const { titulo, detalle } = textoRechazo(rechazo.motivo, rechazo.tipo);
-    const cambio =
+    const cual =
       rechazo.motivo === 'precio-cambio' && elegido && !elegido.total.esIgualA(rechazo.total)
         ? `Antes ${textoDinero(rechazo.total)}, ahora ${textoDinero(elegido.total)}. `
-        : '';
+        : rechazo.motivo === 'compania-no-disponible' && rechazo.compania
+          ? `Era ${rechazo.compania}. `
+          : '';
     return (
       <ZonaEnfocada>
         <Aviso tono="advertencia" titulo={titulo}>
           <p>
-            {cambio}
+            {cual}
             {detalle}
           </p>
           {deNuevo}

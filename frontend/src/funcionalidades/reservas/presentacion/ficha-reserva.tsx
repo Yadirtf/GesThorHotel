@@ -76,7 +76,7 @@ export function FichaReserva({
   readonly enlaceCalendario: ReactNode;
   readonly alPedir: (pregunta: Pregunta) => void;
 }) {
-  const { plan, total, cancelacion } = reserva;
+  const { compania, plan, total, cancelacion } = reserva;
   const { nombre, datos } = rotulos(reserva, porNumero);
   const mismasFechas =
     fechasDelGrupo?.entrada === reserva.entrada && fechasDelGrupo.salida === reserva.salida;
@@ -92,6 +92,7 @@ export function FichaReserva({
       detalles={[
         datos,
         ...(mismasFechas ? [] : [textoEstadia(reserva, hoy)]),
+        ...(compania ? [`Empresa: ${compania}`] : []),
         ...(plan ? [`Plan: ${textoPlan(plan)}`] : []),
       ]}
       accion={

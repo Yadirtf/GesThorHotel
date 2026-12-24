@@ -66,6 +66,7 @@ export const reservaDe = (cambio: object = {}) => ({
   personas: 2,
   tipo: 'Doble',
   huesped: 'Luz Marina Pérez',
+  compania: null as string | null,
   plan: null,
   total: '180000.00',
   cancelacion: null,

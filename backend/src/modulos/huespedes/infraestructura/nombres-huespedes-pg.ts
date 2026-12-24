@@ -10,9 +10,11 @@ import {
   type NombreHuesped,
   type NombresHuespedes,
 } from '../aplicacion/puertos/nombres-huespedes';
+import { cubreCompania } from '../dominio/textos-autorizacion';
 
-interface Fila extends NombreHuesped, Record<string, unknown> {
+interface Fila extends Omit<NombreHuesped, 'cubreCompania'>, Record<string, unknown> {
   readonly id: string;
+  readonly version: string;
 }
 
 /** Con gesthor_app y RLS: solo huéspedes de la empresa del contexto. Rige la última autorización. */
@@ -26,14 +28,20 @@ export class NombresHuespedesPg implements NombresHuespedes {
     if (ids.length === 0) return new Map();
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
       const { rows } = await tx.execute<Fila>(sql`
-        SELECT h.id, concat_ws(' ', h.nombres, h.apellidos) AS nombre, a.decision = 'otorgada' AS autoriza
+        SELECT h.id, concat_ws(' ', h.nombres, h.apellidos) AS nombre, a.decision = 'otorgada' AS autoriza,
+               a.version_texto AS version
           FROM huespedes h
           CROSS JOIN LATERAL (
-            SELECT decision FROM autorizaciones_huesped u
+            SELECT decision, version_texto FROM autorizaciones_huesped u
              WHERE u.empresa_id = h.empresa_id AND u.huesped_id = h.id
              ORDER BY u.numero DESC LIMIT 1) a
          WHERE h.empresa_id = public.app_empresa_id() AND h.id = ANY(${sql.param(ids)}::uuid[])`);
-      return new Map(rows.map(({ id, nombre, autoriza }) => [id, { nombre, autoriza }]));
+      return new Map(
+        rows.map(({ id, nombre, autoriza, version }) => [
+          id,
+          { nombre, autoriza, cubreCompania: autoriza && cubreCompania(version) },
+        ]),
+      );
     });
   }
 }

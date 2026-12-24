@@ -8,6 +8,7 @@ import { type Envio, nuevoEnvio } from '../dominio/bandeja';
 import {
   type Borrador,
   borradorVacio,
+  type CompaniaDeReserva,
   type ErroresBorrador,
   pedidoDe,
   validarBorrador,
@@ -32,6 +33,7 @@ export function empezado({
   sinDatos,
   tipoId,
   plan,
+  compania,
   rechazo,
   ...resto
 }: Borrador): boolean {
@@ -42,6 +44,7 @@ export function empezado({
       sinDatos ||
       tipoId !== null ||
       plan !== null ||
+      compania !== null ||
       resto.entrada !== vacio.entrada ||
       resto.salida !== vacio.salida ||
       resto.personas !== vacio.personas)
@@ -50,7 +53,8 @@ export function empezado({
 
 /** Hay algo de antes que avisar. Las fechas y el tipo no, si los puso el hueco que se tocó (#85). */
 const vieneDeAntes = (b: Borrador): boolean =>
-  empezado(b) && (!b.habitacion || b.huesped !== null || b.sinDatos || b.plan !== null);
+  empezado(b) &&
+  (!b.habitacion || b.huesped !== null || b.sinDatos || b.plan !== null || b.compania !== null);
 
 /** Empezar de nuevo, sin perder el hueco que se tocó en el calendario. */
 function desdeCero({ habitacion, tipoId, entrada, salida }: Borrador): Borrador {
@@ -79,6 +83,17 @@ function useCotizado(sedeId: string, borrador: Borrador) {
   };
 }
 
+/** Lo que está a medias y no va en el borrador: hay que terminarlo o dejarlo antes de crear. */
+function useAMedias() {
+  const [registrando, setRegistrando] = useState(false);
+  const [eligiendoEmpresa, setEligiendoEmpresa] = useState(false);
+  const [faltaPermiso, setFaltaPermiso] = useState(false);
+  return {
+    aMedias: { registrando, eligiendoEmpresa, faltaPermiso },
+    alAMedias: { setRegistrando, setEligiendoEmpresa, setFaltaPermiso },
+  };
+}
+
 /** Lo que se llena para reservar. Cambiar de pantalla no lo borra; al crearla sigue en la bandeja. */
 export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const refPantalla = useRef<HTMLDivElement>(null);
@@ -86,14 +101,14 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const [retomado, setRetomado] = useState(() => vieneDeAntes(borrador));
   const [intentada, setIntentada] = useState(false);
   const [fechasRevisadas, setFechasRevisadas] = useState(false);
-  const [registrando, setRegistrando] = useState(false);
+  const { aMedias, alAMedias } = useAMedias();
   const { agregar } = useBandeja(sedeId);
   const buscado = useNumeroBuscado();
   const cotizado = useCotizado(sedeId, borrador);
   const { faltaTipo, ...visto } = cotizado;
   const { sinPlan, hoy, habitacion, elegido, cotizacion, cambioPrecio } = visto;
   const errores: ErroresBorrador = intentada
-    ? validarBorrador(borrador, { hoy, habitacion, sinPlan, faltaTipo, registrando })
+    ? validarBorrador(borrador, { hoy, habitacion, sinPlan, faltaTipo, ...aMedias })
     : fechasRevisadas
       ? validarFechas(borrador, hoy)
       : {};
@@ -108,6 +123,7 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
     setIntentada(false);
     setFechasRevisadas(false);
     setRetomado(false);
+    alAMedias.setEligiendoEmpresa(false);
   };
   return {
     refPantalla,
@@ -115,10 +131,10 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
     retomado,
     errores,
     ...visto,
-    registrando,
+    ...aMedias,
+    ...alAMedias,
     cambiar,
     vaciar,
-    setRegistrando,
     revisarFechas: () => {
       setFechasRevisadas(true);
     },
@@ -126,7 +142,7 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
       // Aún no se sabe el precio: no hay qué confirmar.
       if (!cotizacion.respuesta && leerEstadia(borrador, hoy)) return;
       const pedido = pedidoDe(borrador, elegido, hoy);
-      if (!pedido || !elegido || cambioPrecio) {
+      if (!pedido || !elegido || cambioPrecio || aMedias.eligiendoEmpresa || aMedias.faltaPermiso) {
         setIntentada(true);
         enfocarPrimerError(refPantalla.current);
         return;
@@ -135,6 +151,14 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
       cambiarBorrador(nuevo);
       alCrear();
     },
+  };
+}
+
+/** La que se acaba de registrar para esta reserva queda puesta al volver (#92). */
+export function usePonerEmpresa(sedeId: string) {
+  const [, cambiarBorrador] = useBorrador(sedeId);
+  return (compania: CompaniaDeReserva) => {
+    cambiarBorrador((previo) => ({ ...previo, compania }));
   };
 }
 
@@ -149,8 +173,14 @@ export function useRetomar(sedeId: string) {
       ...borrador,
       tipoId: pedido.tipoId,
       habitacion: estado.rechazo === 'habitacion-ocupada' ? null : borrador.habitacion,
+      compania: estado.rechazo === 'compania-no-disponible' ? null : borrador.compania,
       huesped: sinHuesped ? null : borrador.huesped,
-      rechazo: { motivo: estado.rechazo, tipo, total: pedido.totalVisto },
+      rechazo: {
+        motivo: estado.rechazo,
+        compania: borrador.compania?.razonSocial ?? null,
+        tipo,
+        total: pedido.totalVisto,
+      },
     }));
     quitar(pedido.reservaId);
   };

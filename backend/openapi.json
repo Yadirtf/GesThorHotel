@@ -7169,6 +7169,14 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
+                  "companiaId": {
+                    "default": null,
+                    "description": "Por cuál empresa o agencia viene; no admite PIN. null o sin decirlo: por ninguna",
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
                   "habitacionId": {
                     "default": null,
                     "description": "La elegida en el calendario; si no está libre no se asigna otra. null: la primera libre",
@@ -7239,7 +7247,7 @@
             }
           },
           "409": {
-            "description": "No quedan, cambió el precio, falta uno, no cumple la estancia mínima, el huésped no autoriza sus datos o el id es de otra reserva",
+            "description": "No quedan, cambió el precio, falta uno, no cumple la estancia mínima, la empresa no está activa, el huésped no autoriza sus datos o el id es de otra reserva",
             "content": {
               "application/json": {
                 "schema": {
@@ -16629,6 +16637,11 @@
             "description": "null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló",
             "type": "string"
           },
+          "compania": {
+            "nullable": true,
+            "description": "La empresa o agencia por la que viene; null: ninguna, o se mira con PIN",
+            "type": "string"
+          },
           "grupo": {
             "nullable": true,
             "description": "null: es una reserva suelta",
@@ -16728,6 +16741,7 @@
           "personas",
           "tipo",
           "huesped",
+          "compania",
           "grupo",
           "total",
           "plan",

@@ -8,7 +8,7 @@ import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import { type Grupo, type HabitacionPedida, MAXIMO_POR_GRUPO } from '../dominio/grupo';
 import { type Noches, nochesEscritas, vendiblesDesde } from '../dominio/noches';
-import { mismaReserva, type Reserva } from '../dominio/reserva';
+import { mismaReserva, type Reserva, SIN_HUESPED_NI_EMPRESA } from '../dominio/reserva';
 import { type PrecioDeVenta, sumar, type Venta } from './precio-de-venta';
 import type { CambiosGrupos, GrupoPorVender, RepositorioGrupos } from './puertos/grupos';
 import type { ReservaNueva } from './puertos/reservas';
@@ -90,7 +90,14 @@ export class VenderGrupo {
     const vendible = aTiempo.ok
       ? await this.precio.comprobar(
           contexto,
-          { ...pedido, noches: noches.valor, huespedId, totalVisto, sinEstanciaMinima },
+          {
+            ...pedido,
+            noches: noches.valor,
+            huespedId,
+            companiaId: null,
+            totalVisto,
+            sinEstanciaMinima,
+          },
           hoy,
         )
       : aTiempo;
@@ -135,7 +142,7 @@ export class VenderGrupo {
         throw new Error('Falta la habitación o el precio de una reserva');
       return {
         ...{ ...h, entrada, salida, planId, habitacionId, noches: precio.noches },
-        huespedId: null,
+        ...SIN_HUESPED_NI_EMPRESA,
         noReembolsableDesde: plan?.noReembolsable ? hoy : null,
       };
     });
@@ -183,7 +190,7 @@ function esReintento(
     sumar(previas).aTexto() === totalVisto &&
     habitaciones.every(({ reservaId, tipoId, personas }) => {
       const previa = previas.find((r) => r.reservaId === reservaId);
-      const pedida = { tipoId, personas, planId, entrada, salida, huespedId: null };
+      const pedida = { tipoId, personas, planId, entrada, salida, ...SIN_HUESPED_NI_EMPRESA };
       return (
         previa?.grupo?.grupoId === grupo.grupoId &&
         mismaReserva(previa, pedida, previa.total.aTexto())

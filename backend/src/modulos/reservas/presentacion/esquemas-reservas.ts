@@ -24,6 +24,12 @@ export const esquemaCrearReserva = z.strictObject({
     .nullable()
     .default(null)
     .describe('null o sin decirlo: tarifa normal'),
+  companiaId: z
+    .uuid('Elige la empresa')
+    .toLowerCase()
+    .nullable()
+    .default(null)
+    .describe('Por cuál empresa o agencia viene; no admite PIN. null o sin decirlo: por ninguna'),
   habitacionId: z
     .uuid('Elige la habitación')
     .toLowerCase()
@@ -52,6 +58,10 @@ export const esquemaReserva = z
       .string()
       .nullable()
       .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló'),
+    compania: z
+      .string()
+      .nullable()
+      .describe('La empresa o agencia por la que viene; null: ninguna, o se mira con PIN'),
     grupo: esquemaGrupoDeReserva.nullable().describe('null: es una reserva suelta'),
     total: monto,
     plan: z
@@ -80,7 +90,8 @@ export const esquemaReservas = z
   .meta({ id: 'Reservas' });
 export type RespuestaReservas = z.output<typeof esquemaReservas>;
 
-export const aRespuestaReserva = (v: VistaReserva): RespuestaReserva => ({
+/** Con PIN no se ve por cuál empresa viene (ADR-0026): lo pide para que ninguna ruta lo olvide. */
+export const aRespuestaReserva = (v: VistaReserva, conPin: boolean): RespuestaReserva => ({
   reservaId: v.reservaId,
   numero: v.numero,
   entrada: v.entrada,
@@ -88,6 +99,7 @@ export const aRespuestaReserva = (v: VistaReserva): RespuestaReserva => ({
   personas: v.personas,
   tipo: v.tipo,
   huesped: v.huesped,
+  compania: conPin ? null : v.compania,
   grupo: v.grupo && { ...v.grupo },
   total: v.total.aTexto(),
   plan: v.plan && { ...v.plan },

@@ -41,6 +41,7 @@ describe('vender con habitaciones fuera de servicio', () => {
           personas: 2,
           huespedId: null,
           planId: null,
+          companiaId: null,
           habitacionId: null,
         },
         ...{ entrada: '2026-12-22', salida: '2026-12-23', totalVisto: '180000.00' },

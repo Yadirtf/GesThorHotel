@@ -25,6 +25,7 @@ export function NuevaAutorizacion({
   autorizacion,
   claseEnlace,
   textos = TEXTOS,
+  enfocar = true,
   alCancelar,
   alLograr,
 }: {
@@ -32,6 +33,8 @@ export function NuevaAutorizacion({
   readonly autorizacion: AutorizacionLista;
   readonly claseEnlace: string;
   readonly textos?: typeof TEXTOS;
+  /** La pregunta toma el foco, si no lo tomó antes lo que la explica. */
+  readonly enfocar?: boolean;
   readonly alCancelar: () => void;
   readonly alLograr: () => void;
 }) {
@@ -58,7 +61,7 @@ export function NuevaAutorizacion({
       <PreguntaAutorizacion
         texto={autorizacion.texto}
         telefono={null}
-        enfocar
+        enfocar={enfocar}
         escrito={escrito}
         errores={errores.telefono ? { ...errores, canal: SIN_CELULAR } : errores}
         claseEnlace={claseEnlace}
@@ -66,7 +69,7 @@ export function NuevaAutorizacion({
           cambiar((previo) => ({ ...previo, ...cambio }), campos);
         }}
       />
-      <div className="flex flex-wrap justify-end gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
         <Boton variante="secundario" onClick={alCancelar}>
           {textos.cancelar}
         </Boton>
