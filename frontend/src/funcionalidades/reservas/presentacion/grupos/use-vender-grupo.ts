@@ -79,7 +79,10 @@ function useEnvio(agregarA: string | null, alResponder: (r: Resultado, p: Pedido
 }
 
 /** Sin respuesta clara, pudo quedar. Si ya se dudaba, un «no» que la API da sin mirar lo anterior no lo aclara. */
-const sigueEnDuda = (error: ErrorGrupo, dudaba: boolean): boolean =>
+export const sigueEnDuda = (
+  error: { readonly tipo: string; readonly rechazo?: string },
+  dudaba: boolean,
+): boolean =>
   error.tipo === 'rechazada'
     ? dudaba && (error.rechazo === 'sin-permiso' || error.rechazo === 'datos')
     : error.tipo !== 'muy-seguido' || dudaba;

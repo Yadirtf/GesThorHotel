@@ -22,6 +22,8 @@ const temporada = (verbo: string) => con(verbo, 'la temporada', 'una temporada')
 const plan = (verbo: string) => con(verbo, 'el plan', 'un plan');
 const compania = (verbo: string) => con(verbo, 'la empresa', 'una empresa');
 const reserva = (verbo: string) => con(verbo, 'la reserva', 'una reserva');
+const paraGrupo = (verbo: string, preposicion: 'para el' | 'del') =>
+  con(verbo, `${preposicion} grupo`, preposicion === 'del' ? 'de un grupo' : 'para un grupo');
 const enCuenta = (verbo: string) =>
   con(verbo, 'en la cuenta de la reserva', 'en la cuenta de una reserva');
 const persona = (verbo: string, preposicion = 'a') =>
@@ -123,6 +125,15 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'tarifas.plan-archivado': plan('archivó'),
   'reservas.reserva-creada': reserva('creó'),
   'reservas.grupo-creado': con('creó', 'el grupo', 'un grupo'),
+  'reservas.habitaciones-apartadas': paraGrupo('apartó habitaciones', 'para el'),
+  'reservas.apartadas-prorrogadas': paraGrupo(
+    'cambió hasta cuándo se apartan las habitaciones',
+    'del',
+  ),
+  'reservas.apartadas-liberadas': paraGrupo(
+    'devolvió a la venta las habitaciones apartadas',
+    'del',
+  ),
   'reservas.estadia-cambiada': reserva('cambió'),
   'reservas.reserva-cancelada': (d) =>
     `${reserva('canceló')(d)}${d.variante === 'por-el-hotel' ? ' por un error o problema del hotel, sin cobro' : ''}`,

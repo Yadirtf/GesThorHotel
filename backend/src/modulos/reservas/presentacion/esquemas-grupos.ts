@@ -3,6 +3,7 @@ import type { GrupoCompleto, GrupoEnLista } from '../aplicacion/consultar-grupos
 import type { VistaGrupo } from '../aplicacion/vista-grupo';
 import { MAXIMO_POR_ENVIO } from '../dominio/grupo';
 import { fecha, monto, personas } from './esquemas-disponibilidad';
+import { esquemaBloqueo } from './esquemas-bloqueos';
 import { esquemaGrupoDeReserva } from './esquema-grupo-de-reserva';
 import { aRespuestaReserva, esquemaReserva } from './esquemas-reservas';
 
@@ -62,6 +63,7 @@ export const esquemaGrupo = z
     ...esquemaGrupoDeReserva.shape,
     reservas: z.array(esquemaReserva).describe('Por número, también las canceladas'),
     total: monto.describe('El hospedaje de las que siguen en pie'),
+    apartadas: z.array(esquemaBloqueo).describe('Lo que sigue apartado sin vender; no suma'),
   })
   .meta({ id: 'Grupo' });
 export type RespuestaGrupo = z.output<typeof esquemaGrupo>;
@@ -74,7 +76,8 @@ export const esquemaGrupos = z
           ...esquemaGrupoDeReserva.shape,
           entrada: z.iso.date().describe('La primera'),
           salida: z.iso.date().describe('La última'),
-          habitaciones: z.int().min(1).describe('Las que siguen en pie'),
+          habitaciones: z.int().min(0).describe('Las reservas que siguen en pie'),
+          apartadas: z.int().min(0).describe('Las que siguen apartadas sin vender'),
         }),
       )
       .describe('Los que no han terminado; primero el que entra antes'),
@@ -93,6 +96,7 @@ export const aRespuestaGrupo = (g: GrupoCompleto): RespuestaGrupo => ({
   ...deGrupo(g),
   reservas: g.reservas.map(aRespuestaReserva),
   total: g.total.aTexto(),
+  apartadas: g.apartadas.map((b) => ({ ...b, habitaciones: [...b.habitaciones] })),
 });
 
 export const aRespuestaGrupos = ({
@@ -103,8 +107,8 @@ export const aRespuestaGrupos = ({
   readonly hayMas: boolean;
 }): RespuestaGrupos => ({
   hayMas,
-  grupos: grupos.map(({ entrada, salida, habitaciones: cuantas, ...g }) => ({
+  grupos: grupos.map(({ entrada, salida, habitaciones: cuantas, apartadas, ...g }) => ({
     ...deGrupo(g),
-    ...{ entrada, salida, habitaciones: cuantas },
+    ...{ entrada, salida, habitaciones: cuantas, apartadas },
   })),
 });

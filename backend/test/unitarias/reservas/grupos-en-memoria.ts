@@ -1,10 +1,13 @@
 import type { Fecha } from '@gesthor/dominio';
+import { ApartarHabitaciones } from '../../../src/modulos/reservas/aplicacion/apartar-habitaciones';
+import { CambiarApartadas } from '../../../src/modulos/reservas/aplicacion/cambiar-apartadas';
 import { ConsultarGrupos } from '../../../src/modulos/reservas/aplicacion/consultar-grupos';
 import type { RepositorioGrupos } from '../../../src/modulos/reservas/aplicacion/puertos/grupos';
 import {
   type PedidoDeGrupo,
   VenderGrupo,
 } from '../../../src/modulos/reservas/aplicacion/vender-grupo';
+import { bloqueosEnMemoria } from './bloqueos-en-memoria';
 import { ANA, sedeEnMemoria, uuid } from './reservas-en-memoria';
 
 /** Dos Dobles por dos noches, a $ 180.000. */
@@ -44,7 +47,7 @@ export function gruposEnMemoria(sede = sedeEnMemoria()) {
               .sort()
               .at(-1);
             return entrada && salida
-              ? [{ ...g, entrada, salida, habitaciones: enPie.length }]
+              ? [{ ...g, entrada, salida, habitaciones: enPie.length, apartadas: 0 }]
               : ([] as never[]);
           })
           .sort((a, b) => a.entrada.localeCompare(b.entrada))
@@ -78,11 +81,33 @@ export function gruposEnMemoria(sede = sedeEnMemoria()) {
         registrar: (eventos) => Promise.resolve(void sede.eventos.push(...eventos)),
       }),
   };
+  const bloqueos = bloqueosEnMemoria(sede, leer);
   return {
     ...sede,
+    ...bloqueos,
     sueltas: sede.crear,
     repositorioGrupos: repositorio,
     vender: new VenderGrupo(repositorio, sede.precioDeVenta, sede.reloj),
-    consultar: new ConsultarGrupos(repositorio, sede.huespedes, sede.nombrar, sede.reloj),
+    consultar: new ConsultarGrupos(
+      repositorio,
+      bloqueos.repositorioBloqueos,
+      sede.inventario,
+      sede.huespedes,
+      sede.nombrar,
+      sede.reloj,
+    ),
+    apartar: new ApartarHabitaciones(
+      bloqueos.repositorioBloqueos,
+      repositorio,
+      sede.estadias,
+      sede.precios,
+      sede.huespedes,
+      sede.reloj,
+    ),
+    cambiarApartadas: new CambiarApartadas(
+      bloqueos.repositorioBloqueos,
+      sede.huespedes,
+      sede.reloj,
+    ),
   };
 }

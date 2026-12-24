@@ -113,7 +113,7 @@ describe('Huésped nuevo sin salir de la reserva (#80)', () => {
     await buscar('1098764321');
     await registrar();
     expect(await screen.findByText(titulo)).toBeInTheDocument();
-    await userEvent.click(boton('Reservar sin sus datos'));
+    await userEvent.click(boton('Seguir sin sus datos'));
     expect(screen.getByText('Sin datos del huésped')).toBeInTheDocument();
   });
 });

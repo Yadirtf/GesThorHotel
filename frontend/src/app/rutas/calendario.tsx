@@ -55,6 +55,11 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
             )
           : null
       }
+      enlaceGrupo={({ grupoId }) => (
+        <Link to="/reservas/grupos/$grupoId" params={{ grupoId }} className={clasesEnlaceBoton}>
+          Ver el grupo
+        </Link>
+      )}
       enlaceNueva={
         <Link to="/reservas/nueva" className={clasesEnlaceSecundario}>
           Nueva reserva

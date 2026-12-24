@@ -24,7 +24,8 @@ const MENSAJES = {
   'tipo_habitacion.no_encontrado': 'Ese tipo no existe en esta sede',
   'tipo_habitacion.con_habitaciones':
     'Hay habitaciones de este tipo. Cámbialas de tipo antes de eliminarlo',
-  'tipo_habitacion.con_reservas': 'Este tipo ya tiene reservas: no se puede eliminar',
+  'tipo_habitacion.con_reservas':
+    'Este tipo ya tiene reservas o se apartó para un grupo: no se puede eliminar',
   'habitacion.numero_invalido':
     'Escribe el número con letras, números, espacios o guiones, hasta 20 caracteres',
   'habitacion.numero_repetido': 'Ya hay una habitación con ese número en esta sede',
@@ -40,7 +41,7 @@ const MENSAJES = {
   'habitacion.estado_cambio':
     'Otra persona cambió el estado de esta habitación. Mira cómo quedó y decide de nuevo',
   'habitacion.con_reservas':
-    'Esta habitación tiene reservas desde hoy: todavía no se puede desactivar',
+    'Esta habitación tiene reservas o está apartada desde hoy: todavía no se puede desactivar',
   'habitacion.con_historia': 'Esta habitación ya tiene historia: desactívala en vez de eliminarla',
 } as const;
 

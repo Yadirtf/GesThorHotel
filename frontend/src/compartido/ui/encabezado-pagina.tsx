@@ -28,9 +28,12 @@ export function EncabezadoPagina({
 }: PropiedadesEncabezadoPagina) {
   return (
     <header
-      className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}
+      className={cn(
+        'flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between',
+        className,
+      )}
     >
-      <div className="max-w-2xl space-y-2">
+      <div className="max-w-2xl space-y-2 sm:flex-1 sm:basis-80">
         {antetitulo ? (
           <p className="text-etiqueta font-semibold text-acento-texto uppercase">{antetitulo}</p>
         ) : null}

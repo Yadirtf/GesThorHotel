@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { estadia, f, habitacion } from './apoyo-pruebas';
+import { apartada, estadia, f, habitacion } from './apoyo-pruebas';
 import { porQueNo, posiblesPara } from './posibles';
 
 const luz = estadia(1, '2026-12-24', '2026-12-26');
@@ -52,5 +52,16 @@ describe('a dónde se puede pasar una reserva', () => {
       'ya-empezo',
     );
     expect(porQueNo(CALENDARIO, alojada, habitacion({}, alojada), noches)).toBeNull();
+  });
+
+  it('a una apartada en esas noches no se puede pasar', () => {
+    const guardada = habitacion({
+      habitacionId: 'guardada',
+      apartadas: [apartada('2026-12-25', '2026-12-27')],
+    });
+    const en = (entrada: string, salida: string) =>
+      porQueNo(CALENDARIO, luz, guardada, { entrada: f(entrada), salida: f(salida) });
+    expect(en('2026-12-24', '2026-12-26')).toBe('ocupada');
+    expect(en('2026-12-27', '2026-12-28')).toBeNull();
   });
 });

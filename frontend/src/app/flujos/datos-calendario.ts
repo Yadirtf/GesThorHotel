@@ -21,6 +21,19 @@ export const estadiaDe = (cambio: object = {}) => ({
   tipoVendidoId: null as string | null,
   ...cambio,
 });
+/** Guardada para un grupo desde hoy, sin vender. */
+export const apartadaDe = (cambio: object = {}) => ({
+  bloqueoId: 'b1',
+  grupo: {
+    grupoId: '70000000-0000-4000-8000-000000000001',
+    numero: 12,
+    responsable: 'Luz Marina Pérez',
+  },
+  entrada: dia(0),
+  salida: dia(2),
+  hasta: dia(0),
+  ...cambio,
+});
 export const habitacionDe = (numero: string, estadias: readonly object[] = [], cambio = {}) => ({
   habitacionId: `60000000-0000-4000-8000-000000000${numero}`,
   numero,
@@ -28,6 +41,7 @@ export const habitacionDe = (numero: string, estadias: readonly object[] = [], c
   tipoId: DOBLE,
   estado: 'limpia',
   estadias,
+  apartadas: [] as readonly object[],
   ...cambio,
 });
 

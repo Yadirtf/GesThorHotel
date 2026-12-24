@@ -12,6 +12,28 @@ export const grupo = (c: Carga) => ({
   huespedId: texto(c.responsableId),
   cambios: diferencias(['habitaciones', 'entrada', 'salida', 'total'], {}, c),
 });
+/** Lo que se aparta para un grupo y hasta cuándo (#93). */
+export const DE_LO_APARTADO = {
+  'reservas.habitaciones-apartadas': (c: Carga) => ({
+    ...grupo(c),
+    cambios: [
+      ...grupo(c).cambios,
+      ...diferencias(['apartadasHasta'], {}, { apartadasHasta: c.hasta }),
+    ],
+  }),
+  'reservas.apartadas-prorrogadas': (c: Carga) => ({
+    referencia: valorSimple(c.numero),
+    cambios: diferencias(
+      ['apartadasHasta'],
+      { apartadasHasta: c.anterior },
+      { apartadasHasta: c.nueva },
+    ),
+  }),
+  'reservas.apartadas-liberadas': (c: Carga) => ({
+    referencia: valorSimple(c.numero),
+    cambios: diferencias(['habitaciones'], {}, c),
+  }),
+};
 export const reservaCancelada = (c: Carga) => ({
   ...reserva(c),
   cambios: diferencias(['penalidad', 'penalidadPerdonada'], {}, c),

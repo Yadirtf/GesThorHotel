@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ResumenErrores } from '@/compartido/ui/resumen-errores';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
@@ -7,14 +8,17 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 import type { PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
+import { textoEstadia } from '../../dominio/textos-reserva';
 import { AvisoCambioPrecio } from '../aviso-cambio-precio';
 import { SeccionFechas } from '../seccion-fechas';
+import { useLlevarAApartar } from '../apartadas/use-apartar';
 import { SeccionHuesped } from '../seccion-huesped';
 import { SeccionPlan } from '../seccion-plan';
 import { noReembolsable } from '../textos-precio';
 import { AvisoFallo, EnDuda } from './avisos-venta';
 import { BarraGrupo } from './barra-grupo';
 import { type EnlacesDeVenta, SeccionHabitaciones } from './seccion-habitaciones';
+import { textoHabitaciones } from './textos-grupo';
 import type { GrupoExistente } from './use-borrador-grupo';
 import { useVenderGrupo, type VentaDeGrupo } from './use-vender-grupo';
 
@@ -29,6 +33,8 @@ export interface PropiedadesVenderGrupo extends DeLaRuta {
   readonly enlaceVolver: ReactNode;
   readonly enlaceGrupos: ReactNode;
   readonly enlaceGrupo: (grupoId: string) => ReactNode;
+  /** A guardarlas sin venderlas, si todavía no confirman. Se lleva lo elegido. */
+  readonly enlaceApartar: (alTocar: () => void) => ReactNode;
   readonly alQuedar: (grupoId: string) => void;
 }
 
@@ -46,25 +52,46 @@ export function PaginaVenderGrupo({
   enlaceVolver,
   enlaceGrupos,
   enlaceGrupo,
+  enlaceApartar,
   alQuedar,
   ...enlaces
 }: PropiedadesVenderGrupo) {
   const grupo = useVenderGrupo(sede.sedeId, existente, alQuedar);
   const { borrador, venta, envio } = grupo;
+  const llevarAApartar = useLlevarAApartar(sede.sedeId, existente);
   return (
     <>
       {enlaceVolver}
       <EncabezadoPagina
         antetitulo={sede.nombre}
         titulo={titulo}
-        descripcion="Todas con las mismas fechas. Se reservan todas o ninguna."
+        descripcion="Todas con las mismas fechas. Se reservan todas o ninguna. ¿Aún no confirman? Apártalas."
+        acciones={
+          borrador.enDuda
+            ? null
+            : enlaceApartar(() => {
+                llevarAApartar(borrador);
+              })
+        }
       />
       {borrador.enDuda ? (
         <EnDuda
-          pedido={borrador.enDuda}
-          hoy={venta.hoy}
+          resumen={
+            <>
+              <p className="font-medium">
+                {textoHabitaciones(borrador.enDuda.habitaciones.length)} ·{' '}
+                {textoEstadia(borrador.enDuda, venta.hoy)}
+              </p>
+              <p>Total: {textoDinero(borrador.enDuda.totalVisto)}</p>
+            </>
+          }
+          promesa="No se reservará dos veces."
+          siNoAparece={
+            existente
+              ? 'Si en el grupo no aparecen estas habitaciones'
+              : 'Si en la lista de grupos no aparece'
+          }
           {...{ envio, enlaceGrupos }}
-          agregando={existente !== null}
           repetir={grupo.repetir}
           alDescartar={grupo.vaciar}
         />

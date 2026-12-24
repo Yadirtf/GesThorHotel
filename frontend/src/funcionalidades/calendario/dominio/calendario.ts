@@ -2,6 +2,12 @@ import type { Fecha, Resultado } from '@gesthor/dominio';
 
 export const ESTADOS_HOY = ['sucia', 'limpia', 'inspeccionada', 'fuera-de-servicio'] as const;
 
+interface GrupoCalendario {
+  readonly grupoId: string;
+  readonly numero: number;
+  readonly responsable: string | null;
+}
+
 /** Una reserva en su habitación. La noche de la salida no se ocupa. */
 export interface EstadiaCalendario {
   readonly reservaId: string;
@@ -10,11 +16,7 @@ export interface EstadiaCalendario {
   /** null: se reservó sin sus datos. */
   readonly huesped: string | null;
   /** null: no es de un grupo (#93). */
-  readonly grupo: {
-    readonly grupoId: string;
-    readonly numero: number;
-    readonly responsable: string | null;
-  } | null;
+  readonly grupo: GrupoCalendario | null;
   readonly entrada: Fecha;
   readonly salida: Fecha;
   /** Sube con cada cambio: se manda al cambiarla. */
@@ -22,6 +24,16 @@ export interface EstadiaCalendario {
   readonly personas: number;
   /** El tipo que se le vendió, solo si no es el de la habitación. */
   readonly tipoVendidoId: string | null;
+}
+
+/** Guardada para un grupo sin venderla: no se puede vender, pero tampoco llega nadie todavía (#93). */
+export interface ApartadaCalendario {
+  readonly bloqueoId: string;
+  readonly grupo: GrupoCalendario;
+  readonly entrada: Fecha;
+  readonly salida: Fecha;
+  /** El último día en que sigue apartada. */
+  readonly hasta: Fecha;
 }
 
 export interface HabitacionCalendario {
@@ -32,6 +44,7 @@ export interface HabitacionCalendario {
   /** Cómo está hoy; null: ya no se vende y solo se ve porque tiene reservas. */
   readonly estado: (typeof ESTADOS_HOY)[number] | null;
   readonly estadias: readonly EstadiaCalendario[];
+  readonly apartadas: readonly ApartadaCalendario[];
 }
 
 export interface TipoCalendario {

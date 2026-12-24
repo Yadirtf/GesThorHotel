@@ -9,6 +9,9 @@ import { sedeVendiblePg } from '../../src/modulos/empresas/infraestructura/sede-
 import { NombresHuespedesPg } from '../../src/modulos/huespedes/infraestructura/nombres-huespedes-pg';
 import { NombresInventarioPg } from '../../src/modulos/habitaciones/infraestructura/nombres-inventario-pg';
 import { habitacionesVendiblesPg } from '../../src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg';
+import { ApartarHabitaciones } from '../../src/modulos/reservas/aplicacion/apartar-habitaciones';
+import { CambiarApartadas } from '../../src/modulos/reservas/aplicacion/cambiar-apartadas';
+import { RepositorioBloqueosPg } from '../../src/modulos/reservas/infraestructura/repositorio-bloqueos-pg';
 import { CancelarReserva } from '../../src/modulos/reservas/aplicacion/cancelar-reserva';
 import { ConsultarDisponibilidad } from '../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../../src/modulos/reservas/aplicacion/consultar-reservas';
@@ -60,9 +63,28 @@ export const reservas = () =>
 const instancia = () => new CrearReserva(reservas(), precioDeVenta, nombrar, reloj);
 const repositorioGrupos = () =>
   new RepositorioGruposPg(otroEjecutor(), habitacionesVendiblesPg, sedeVendiblePg);
+const repositorioBloqueos = () =>
+  new RepositorioBloqueosPg(otroEjecutor(), habitacionesVendiblesPg, sedeVendiblePg);
 /** Con sus propios turnos, como otro proceso de la API. */
 export const vendedorDeGrupos = () => new VenderGrupo(repositorioGrupos(), precioDeVenta, reloj);
-export const consultarGrupos = new ConsultarGrupos(repositorioGrupos(), huespedes, nombrar, reloj);
+export const consultarGrupos = new ConsultarGrupos(
+  repositorioGrupos(),
+  repositorioBloqueos(),
+  new NombresInventarioPg(ejecutor),
+  huespedes,
+  nombrar,
+  reloj,
+);
+export const apartador = () =>
+  new ApartarHabitaciones(
+    repositorioBloqueos(),
+    repositorioGrupos(),
+    estadias,
+    precios,
+    huespedes,
+    reloj,
+  );
+export const cambiarApartadas = new CambiarApartadas(repositorioBloqueos(), huespedes, reloj);
 export const crear = instancia();
 export const otraInstancia = instancia();
 export const cotizar = new ConsultarDisponibilidad(estadias, precios, reloj);

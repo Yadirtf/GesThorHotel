@@ -18,9 +18,12 @@ export interface GrupoPorVender extends Grupo {
   readonly enPie: number;
 }
 
-/** Un grupo que no ha terminado, con lo que sigue en pie. */
+/** Un grupo que no ha terminado, con lo que sigue en pie o apartado. */
 export interface GrupoVigente extends Grupo, Noches {
+  /** Las reservadas. */
   readonly habitaciones: number;
+  /** Las que siguen apartadas, sin vender. */
+  readonly apartadas: number;
 }
 
 /** Dentro de la transacción que tiene el turno de reservas de la sede. */
@@ -41,7 +44,7 @@ export interface CambiosGrupos extends Pick<
 
 export interface RepositorioGrupos {
   leer(contexto: ContextoEmpresa, grupoId: string): Promise<GrupoConReservas | null>;
-  /** Con alguna reserva en pie que sale hoy o después; primero el que entra antes. */
+  /** Con alguna reserva en pie que sale hoy o después, o algo apartado; primero el que entra antes. */
   vigentes(contexto: ContextoEmpresa, hoy: Fecha, maximo: number): Promise<readonly GrupoVigente[]>;
   /** Usa el mismo turno de las ventas; si `trabajo` falla, no queda nada escrito. */
   cambiar<T>(

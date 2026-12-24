@@ -8,6 +8,7 @@ import {
   sembrarTipo,
 } from './semillas';
 import type { TablaAislada } from './probar-aislamiento';
+import { TABLAS_GRUPOS } from './tablas-grupos';
 import { TABLAS_COBROS } from './tablas-cobros';
 import { TABLAS_HABITACIONES } from './tablas-habitaciones';
 import { TABLAS_TARIFAS } from './tablas-tarifas';
@@ -69,15 +70,6 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
       politica: await sembrarPolitica(empresaId, sedeId),
     }),
     columnaEditable: 'personas',
-    sinCambiar: true,
-    sinBorrar: true,
-  },
-  // Grupos (#93): lo que se vendió junto. Nadie los cambia ni los borra.
-  {
-    tabla: 'grupos',
-    conSede: true,
-    columnas: () => Promise.resolve({ id: randomUUID(), numero: numeroAlAzar() }),
-    columnaEditable: 'numero',
     sinCambiar: true,
     sinBorrar: true,
   },
@@ -195,4 +187,5 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinBorrar: true,
   },
   ...TABLAS_COBROS,
+  ...TABLAS_GRUPOS,
 ];

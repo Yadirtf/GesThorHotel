@@ -3,7 +3,12 @@ import { type MouseEvent, useMemo, useRef } from 'react';
 
 import { cn } from '@/compartido/ui/cn';
 
-import type { Calendario, EstadiaCalendario, HabitacionCalendario } from '../dominio/calendario';
+import type {
+  ApartadaCalendario,
+  Calendario,
+  EstadiaCalendario,
+  HabitacionCalendario,
+} from '../dominio/calendario';
 import { cuadriculaDe, type FilaCuadricula } from '../dominio/cuadricula';
 import { diasDe } from '../dominio/ventana';
 import { CabeceraDias } from './cabecera-dias';
@@ -15,6 +20,7 @@ import { lugarDe, useFocoCuadricula } from './use-foco-cuadricula';
 
 export interface AccionesCalendario {
   readonly alAbrir: (estadia: EstadiaCalendario, habitacion: HabitacionCalendario) => void;
+  readonly alVerApartada: (apartada: ApartadaCalendario, habitacion: HabitacionCalendario) => void;
   readonly alReservar: (habitacion: HabitacionCalendario, noche: Fecha) => void;
   readonly alSoltar: AlSoltar;
 }
@@ -22,7 +28,7 @@ export interface AccionesCalendario {
 function alTocar(
   evento: MouseEvent,
   filas: readonly FilaCuadricula[],
-  { alAbrir, alReservar }: AccionesCalendario,
+  { alAbrir, alVerApartada, alReservar }: AccionesCalendario,
 ): void {
   const lugar = lugarDe(evento.target);
   if (!lugar) return;
@@ -31,6 +37,10 @@ function alTocar(
   if (!celda || celda.tipo === 'nada') return;
   if (celda.tipo === 'estadia') {
     alAbrir(celda.estadia, fila.habitacion);
+    return;
+  }
+  if (celda.tipo === 'apartada') {
+    alVerApartada(celda.apartada, fila.habitacion);
     return;
   }
   // Con el teclado no hay una noche tocada: es la primera libre.

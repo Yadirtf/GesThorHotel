@@ -59,7 +59,7 @@ const elegir = async (name: RegExp) => {
   await userEvent.click(await screen.findByRole('radio', { name }));
 };
 const crear = async () => {
-  await userEvent.click(screen.getByRole('button', { name: 'Reservar sin sus datos' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Seguir sin sus datos' }));
   await userEvent.click(screen.getByRole('button', { name: 'Crear reserva' }));
 };
 

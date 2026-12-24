@@ -23,6 +23,29 @@ export const EnlaceNuevoGrupo = ({ texto }: { readonly texto: string }) => (
   </Link>
 );
 
+/** Guardar habitaciones sin venderlas: para un grupo nuevo o para el que se dé. */
+export const EnlaceApartar = ({
+  grupoId,
+  alTocar,
+}: {
+  readonly grupoId?: string;
+  readonly alTocar?: () => void;
+}) =>
+  grupoId ? (
+    <Link
+      to="/reservas/grupos/$grupoId/apartar"
+      params={{ grupoId }}
+      className={clasesEnlaceSecundario}
+      onClick={alTocar}
+    >
+      Apartar habitaciones
+    </Link>
+  ) : (
+    <Link to="/reservas/grupos/apartar" className={clasesEnlaceSecundario} onClick={alTocar}>
+      Apartar habitaciones
+    </Link>
+  );
+
 export const EnlaceListaGrupos = ({ texto }: { readonly texto: string }) => (
   <Link to="/reservas" search={{ ver: 'grupos' }} className={clasesEnlaceSecundario}>
     {texto}

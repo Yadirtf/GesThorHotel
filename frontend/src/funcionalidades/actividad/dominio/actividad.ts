@@ -61,6 +61,9 @@ export const TIPOS = [
   'tarifas.plan-archivado',
   'reservas.reserva-creada',
   'reservas.grupo-creado',
+  'reservas.habitaciones-apartadas',
+  'reservas.apartadas-prorrogadas',
+  'reservas.apartadas-liberadas',
   'reservas.estadia-cambiada',
   'reservas.reserva-cancelada',
   'reservas.no-show-marcado',
@@ -131,6 +134,7 @@ export const CAMPOS = [
   'motivoAnulacion',
   'plazoDias',
   'cupo',
+  'apartadasHasta',
 ] as const;
 
 export const VARIANTES = [

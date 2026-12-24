@@ -49,6 +49,7 @@ export const CAMPOS_CAMBIADOS = [
   'recibeMascotas',
   'penalidad',
   'penalidadPerdonada',
+  'apartadasHasta',
   'estadoDelDia',
   'habitaciones',
   'quedaronSucias',

@@ -1,17 +1,14 @@
-import type { Fecha } from '@gesthor/dominio';
 import type { ReactNode } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
-import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
-import type { PedidoGrupo } from '../../dominio/grupo';
+import type { ErrorGrupo } from '../../dominio/grupo';
 import { noAlcanza } from '../../dominio/lineas-grupo';
-import { textoEstadia } from '../../dominio/textos-reserva';
 import { textoLibres } from '../textos-precio';
-import { textoFalloGrupo, textoHabitaciones } from './textos-grupo';
+import { textoFalloGrupo } from './textos-grupo';
 import type { VentaDeGrupo } from './use-vender-grupo';
 
 /** Por qué no quedó. Lo elegido sigue ahí para ajustarlo. */
@@ -59,17 +56,27 @@ export function AvisoFallo({
 
 /** Se mandó y no hubo respuesta: pudo quedar. Hasta saberlo no se cambia nada, para no vender dos veces. */
 export function EnDuda({
-  pedido,
-  hoy,
+  resumen,
+  promesa,
+  siNoAparece,
   envio: { enviando, error },
-  agregando,
   repetir,
   alDescartar,
   enlaceGrupos,
-}: Pick<VentaDeGrupo, 'envio' | 'repetir'> & {
-  readonly pedido: PedidoGrupo;
-  readonly hoy: Fecha;
-  readonly agregando: boolean;
+}: {
+  /** Lo que se había pedido. */
+  readonly resumen: ReactNode;
+  /** Por qué es seguro reintentar. */
+  readonly promesa: string;
+  readonly siNoAparece: string;
+  readonly envio: {
+    readonly enviando: boolean;
+    readonly error: {
+      readonly causa: { readonly tipo: ErrorGrupo['tipo'] };
+      readonly vez: number;
+    } | null;
+  };
+  readonly repetir: () => void;
   readonly alDescartar: () => void;
   readonly enlaceGrupos: ReactNode;
 }) {
@@ -82,12 +89,9 @@ export function EnDuda({
             {muySeguido
               ? 'Espera un minuto y vuelve a intentarlo.'
               : 'No recibimos respuesta. Revisa tu internet y reintenta.'}{' '}
-            No se reservará dos veces.
+            {promesa}
           </p>
-          <p className="mt-2 font-medium">
-            {textoHabitaciones(pedido.habitaciones.length)} · {textoEstadia(pedido, hoy)}
-          </p>
-          <p>Total: {textoDinero(pedido.totalVisto)}</p>
+          <div className="mt-2">{resumen}</div>
           <div className="mt-3 flex flex-wrap gap-3">
             <Boton cargando={enviando} onClick={repetir}>
               {enviando ? 'Reintentando…' : 'Reintentar'}
@@ -95,11 +99,7 @@ export function EnDuda({
             {enlaceGrupos}
           </div>
         </Aviso>
-        <p className="mt-4 text-texto-suave">
-          {agregando
-            ? 'Si en el grupo no aparecen estas habitaciones, puedes empezar de nuevo.'
-            : 'Si en la lista de grupos no aparece, puedes empezar de nuevo.'}
-        </p>
+        <p className="mt-4 text-texto-suave">{siNoAparece}, puedes empezar de nuevo.</p>
         <Boton variante="fantasma" disabled={enviando} onClick={alDescartar}>
           Empezar de nuevo
         </Boton>

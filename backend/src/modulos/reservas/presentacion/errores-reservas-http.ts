@@ -43,6 +43,14 @@ const RESPUESTAS: Readonly<
   'grupo.no_encontrado': { estado: HttpStatus.NOT_FOUND, campos: [] },
   'grupo.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
   'grupo.tope_alcanzado': { estado: HttpStatus.CONFLICT, campos: [] },
+  'bloqueo.no_encontrado': { estado: HttpStatus.NOT_FOUND, campos: [] },
+  'bloqueo.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
+  'bloqueo.ya_liberado': { estado: HttpStatus.CONFLICT, campos: [] },
+  'bloqueo.cambio_entretanto': { estado: HttpStatus.CONFLICT, campos: [] },
+  'bloqueo.muy_largo': { estado: HttpStatus.BAD_REQUEST, campos: ['salida'] },
+  'bloqueo.plazo_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['hasta'] },
+  'bloqueo.tope_del_grupo': { estado: HttpStatus.CONFLICT, campos: [] },
+  'bloqueo.tope_de_la_sede': { estado: HttpStatus.CONFLICT, campos: [] },
   'grupo.sin_cupo': { estado: HttpStatus.CONFLICT, campos: [] },
 };
 

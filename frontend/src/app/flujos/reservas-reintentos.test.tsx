@@ -26,7 +26,7 @@ describe('Lo que pasa con el tiempo (#80)', () => {
       [COTIZAR]: (...datos) => cotiza([tipoDe({ total }), familiar()])(...datos),
     });
     await usuario.click(await screen.findByRole('radio', { name: /Doble/ }));
-    await usuario.click(boton('Reservar sin sus datos'));
+    await usuario.click(boton('Seguir sin sus datos'));
     total = '200000.00';
     await act(() => vi.advanceTimersByTimeAsync(61_000));
     expect(await screen.findByText('El precio acaba de cambiar')).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe('Lo que pasa con el tiempo (#80)', () => {
     const usuario = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
     const { de } = renderizarApp('/reservas/nueva', { ...conReservas(), [RESERVAR]: sinSenal });
     await usuario.click(await screen.findByRole('radio', { name: /Doble/ }));
-    await usuario.click(boton('Reservar sin sus datos'));
+    await usuario.click(boton('Seguir sin sus datos'));
     await usuario.click(boton('Crear reserva'));
     await screen.findByText('Todavía no está confirmada');
     for (const [ms, veces] of [

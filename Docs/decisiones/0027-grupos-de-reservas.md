@@ -20,9 +20,21 @@ Eventos y agencias piden varias habitaciones en una llamada, con una persona que
 8. **Agregar habitaciones usa los datos del responsable.** Si retiró su autorización no se le vende más a su nombre (ADR-0017, punto 6): las nuevas van en otro grupo.
 9. **Vender un grupo pide la contraseña.** Con PIN se ve uno que no ha terminado, sin lo cancelado.
 
+### Apartar sin vender
+
+10. **Lo apartado no es una reserva.** Va en `bloqueos` y `habitaciones_apartadas`, con habitaciones concretas: no tiene número, cuenta, huésped ni llegada. Un grupo puede existir solo con habitaciones apartadas.
+11. **Vence solo.** Está vivo mientras nadie lo libere y `hasta` no haya pasado en la hora del hotel. Cada lectura lo calcula: no hay tarea programada que pueda fallar. Lo vencido o liberado no revive; se aparta de nuevo.
+12. **La fecha límite no pasa del día de la llegada.** La app propone siete días antes. Alargarla exige que quien responde siga autorizando sus datos; acortar y liberar, no. Se cambia mandando la fecha que se veía, para no pisar el cambio de otra persona.
+13. **La base impide el cruce.** Dos disparadores rechazan una estadía sobre una habitación apartada y al revés, con el mismo error que dos estadías cruzadas. El turno de reservas ordena los envíos; el disparador es el respaldo.
+14. **Sin precio.** Rige el del día en que confirmen, y la pantalla lo dice. Por eso se puede apartar un tipo que aún no tiene tarifa. La estancia mínima sí se exige.
+15. **Topes:** 50 habitaciones y 31 noches por envío, 20 envíos vivos por grupo y 100 por sede. Evitan retirar mucho por error, no a alguien con contraseña que insista: eso queda en Actividad y se libera.
+16. **Apartar, prorrogar y liberar piden la contraseña:** quitan o devuelven inventario. Con PIN solo se ven.
+
 ## Consecuencias
 
 - Cuentas, llegadas, limpieza y cancelaciones no cambian.
 - La lista muestra los 50 grupos que llegan primero, sin más páginas: a los demás se llega por sus reservas o el calendario.
 - La fecha de hoy se lee antes de esperar el turno, como en una reserva suelta: un envío que cruza la medianoche conserva la del día en que se pidió.
-- Quedan para después: apartar habitaciones con fecha límite, una empresa como responsable, la cuenta única (#96, #101) y la factura única (#113).
+- Una habitación o una sede con algo apartado vivo no se puede desactivar.
+- Si hay que volver a una versión anterior de la API, primero se libera lo vivo: esa versión no lo ve y ofrecería habitaciones que la base rechaza. No hay venta doble.
+- Quedan para después: convertir lo apartado en reservas, una empresa como responsable, la cuenta única (#96, #101) y la factura única (#113).

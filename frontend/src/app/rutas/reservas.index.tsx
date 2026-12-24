@@ -4,7 +4,7 @@ import { PaginaReservas, type VistaReservas } from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { useBuscada } from '../buscador/use-buscada';
-import { EnlaceGrupo, EnlaceNuevoGrupo } from '../componentes/enlaces-grupo';
+import { EnlaceApartar, EnlaceGrupo, EnlaceNuevoGrupo } from '../componentes/enlaces-grupo';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { EnlaceACalendario } from '../componentes/enlace-a-calendario';
 import { clasesEnlaceBoton } from '../componentes/enlace-boton';
@@ -38,6 +38,7 @@ function RutaReservas() {
           }
           enlaceGrupo={(grupo) => <EnlaceGrupo grupo={grupo} />}
           enlaceNuevoGrupo={(texto) => <EnlaceNuevoGrupo texto={texto} />}
+          enlaceApartar={<EnlaceApartar />}
           enlaceNueva={(texto) => (
             <Link to="/reservas/nueva" className={clasesEnlaceBoton}>
               {texto}

@@ -1,23 +1,16 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import type { AccesoListo } from '@/funcionalidades/acceso';
-import {
-  fechasParaAgregar,
-  type GrupoCompleto,
-  GrupoSinCargar,
-  nombreGrupo,
-  PaginaVenderGrupo,
-  useGrupo,
-} from '@/funcionalidades/reservas';
+import { PaginaVenderGrupo } from '@/funcionalidades/reservas';
 
+import { ConGrupo } from '../componentes/con-grupo';
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
-import { VolverAlGrupo } from '../componentes/enlaces-grupo';
+import { EnlaceApartar } from '../componentes/enlaces-grupo';
 import { enlaceInventario, enlacePrecios } from '../componentes/enlaces-inventario';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 
-/** Las fechas del grupo vienen puestas, sin los días que ya pasaron. */
+const NADA = () => undefined;
+
 function Agregar({
   sede,
   grupoId,
@@ -26,54 +19,29 @@ function Agregar({
   readonly grupoId: string;
 }) {
   const navegar = useNavigate();
-  const { data, isFetching, refetch } = useGrupo(sede.sedeId, grupoId);
-  // Si luego falla al volver a leerlo, lo que se está llenando sigue ahí.
-  const [grupo, setGrupo] = useState<GrupoCompleto | null>(null);
-  if (data?.ok && data.valor !== grupo) setGrupo(data.valor);
-  const enlaceGrupo = (
-    <Link to="/reservas/grupos/$grupoId" params={{ grupoId }} className={clasesEnlaceSecundario}>
-      Ver el grupo
-    </Link>
-  );
-  const enlaceVolver = <VolverAlGrupo grupoId={grupoId} />;
-  if (!grupo) {
-    return (
-      <>
-        {enlaceVolver}
-        {data?.ok === false ? (
-          <GrupoSinCargar
-            error={data.error}
-            conPin={false}
-            cargando={isFetching}
-            alReintentar={() => void refetch()}
-          />
-        ) : (
-          <CargandoFichas etiqueta="Cargando el grupo" />
-        )}
-      </>
-    );
-  }
   return (
-    <PaginaVenderGrupo
-      sede={sede}
-      titulo={`Agregar al ${nombreGrupo(grupo).replace(/^G/, 'g')}`}
-      existente={{ grupoId, fechas: fechasParaAgregar(grupo) }}
-      enlaceVolver={enlaceVolver}
-      enlaceGrupos={enlaceGrupo}
-      enlaceGrupo={() => enlaceGrupo}
-      enlaceHabitaciones={enlaceInventario(sede.permisos)}
-      enlaceTarifas={enlacePrecios(sede.permisos)}
-      enlaceUnaSola={null}
-      enlaceContacto={null}
-      claseEnlace={clasesEnlaceSecundario}
-      alPendiente={NADA}
-      alQuedar={() =>
-        void navegar({ to: '/reservas/grupos/$grupoId', params: { grupoId }, replace: true })
-      }
-    />
+    <ConGrupo sedeId={sede.sedeId} grupoId={grupoId}>
+      {({ nombre, existente, enlaceVolver, enlaceGrupo }) => (
+        <PaginaVenderGrupo
+          {...{ sede, existente, enlaceVolver }}
+          titulo={`Agregar al ${nombre}`}
+          enlaceGrupos={enlaceGrupo}
+          enlaceGrupo={() => enlaceGrupo}
+          enlaceHabitaciones={enlaceInventario(sede.permisos)}
+          enlaceTarifas={enlacePrecios(sede.permisos)}
+          enlaceApartar={(alTocar) => <EnlaceApartar grupoId={grupoId} alTocar={alTocar} />}
+          enlaceUnaSola={null}
+          enlaceContacto={null}
+          claseEnlace={clasesEnlaceSecundario}
+          alPendiente={NADA}
+          alQuedar={() =>
+            void navegar({ to: '/reservas/grupos/$grupoId', params: { grupoId }, replace: true })
+          }
+        />
+      )}
+    </ConGrupo>
   );
 }
-const NADA = () => undefined;
 
 function RutaAgregar() {
   const { grupoId } = Route.useParams();

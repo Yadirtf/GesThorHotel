@@ -6,7 +6,7 @@ import { EstadoLectura } from '@/compartido/ui/estado-lectura';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 import type { HuecoElegido } from '@/funcionalidades/reservas';
 
-import type { EstadiaCalendario } from '../dominio/calendario';
+import type { ApartadaCalendario, EstadiaCalendario } from '../dominio/calendario';
 import { conCambio, type VistaCalendario } from '../dominio/ventana';
 import { NoCargo, SinHabitaciones } from './avisos-calendario';
 import { Controles } from './controles';
@@ -28,6 +28,8 @@ export interface PropiedadesPaginaCalendario {
   readonly enlaceCuenta: ((estadia: EstadiaCalendario, principal: boolean) => ReactNode) | null;
   /** La que se eligió en la lista de reservas para cambiarla; `vez` cambia aunque sea la misma. */
   readonly porCambiar: { readonly numero: number; readonly vez: string } | null;
+  /** Al grupo que tiene apartada una habitación. */
+  readonly enlaceGrupo: (grupo: ApartadaCalendario['grupo']) => ReactNode;
   readonly enlaceNueva: ReactNode;
   readonly enlaceAgregar: ReactNode;
 }

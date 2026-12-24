@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { estadia, f, habitacion } from './apoyo-pruebas';
+import { apartada, estadia, f, habitacion } from './apoyo-pruebas';
 import { cumple, delDia } from './del-dia';
 import { situacionDe } from './situacion';
 
@@ -46,5 +46,14 @@ describe('una habitación un día', () => {
     ['2026-12-20', '2026-12-21', 'terminada'],
   ])('del %s al %s: %s', (entrada, salida, situacion) => {
     expect(situacionDe({ entrada: f(entrada), salida: f(salida) }, dias.hoy)).toBe(situacion);
+  });
+
+  it('apartada no está libre, y el hueco de antes termina donde empieza', () => {
+    const h = habitacion({ apartadas: [apartada('2026-12-24', '2026-12-26')] });
+    const antes = delDia(h, dias);
+    expect([antes.apartada, antes.libre?.noches]).toEqual([null, 2]);
+    const esaNoche = delDia(h, { ...dias, desde: f('2026-12-25') });
+    expect(esaNoche.apartada?.bloqueoId).toBe('b2026-12-24');
+    expect([esaNoche.libre, esaNoche.llega]).toEqual([null, null]);
   });
 });

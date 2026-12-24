@@ -5,10 +5,16 @@ import {
   type EjecutorEmpresa,
 } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import { SEDE_VENDIBLE, type SedeVendible } from '../../empresas';
-import { HABITACIONES_VENDIBLES, type HabitacionesVendibles } from '../../habitaciones';
+import {
+  HABITACIONES_VENDIBLES,
+  type HabitacionesVendibles,
+  NOMBRES_INVENTARIO,
+  type NombresInventario,
+} from '../../habitaciones';
 import { NOMBRES_HUESPEDES, type NombresHuespedes } from '../../huespedes';
 import { ConsultarGrupos } from '../aplicacion/consultar-grupos';
 import { PrecioDeVenta } from '../aplicacion/precio-de-venta';
+import { REPOSITORIO_BLOQUEOS, type RepositorioBloqueos } from '../aplicacion/puertos/bloqueos';
 import { REPOSITORIO_GRUPOS, type RepositorioGrupos } from '../aplicacion/puertos/grupos';
 import { VenderGrupo } from '../aplicacion/vender-grupo';
 import { NombrarReservas } from '../aplicacion/vista-reserva';
@@ -38,12 +44,21 @@ export const PROVEEDORES_GRUPOS: Provider[] = [
   },
   {
     provide: ConsultarGrupos,
-    inject: [REPOSITORIO_GRUPOS, NOMBRES_HUESPEDES, NombrarReservas, RELOJ],
+    inject: [
+      REPOSITORIO_GRUPOS,
+      REPOSITORIO_BLOQUEOS,
+      NOMBRES_INVENTARIO,
+      NOMBRES_HUESPEDES,
+      NombrarReservas,
+      RELOJ,
+    ],
     useFactory: (
       grupos: RepositorioGrupos,
+      bloqueos: RepositorioBloqueos,
+      inventario: NombresInventario,
       huespedes: NombresHuespedes,
       nombrar: NombrarReservas,
       reloj: Reloj,
-    ) => new ConsultarGrupos(grupos, huespedes, nombrar, reloj),
+    ) => new ConsultarGrupos(grupos, bloqueos, inventario, huespedes, nombrar, reloj),
   },
 ];

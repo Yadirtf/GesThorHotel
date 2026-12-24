@@ -8,6 +8,7 @@ import type { HuecoElegido } from '@/funcionalidades/reservas';
 import type { Calendario, HabitacionCalendario } from '../dominio/calendario';
 import { DIAS, type Modo, type VistaCalendario } from '../dominio/ventana';
 import { type AccionesCalendario, Cuadricula } from './cuadricula';
+import { useHojaApartada } from './hoja-apartada';
 import { type EstadiaAbierta, HojaEstadia } from './hoja-estadia';
 import { Leyenda } from './leyenda';
 import { ListaDia } from './lista-dia';
@@ -42,6 +43,7 @@ interface PropiedadesDias {
   readonly alReservar: (hueco: HuecoElegido) => void;
   readonly enlaceReserva: PropiedadesPaginaCalendario['enlaceReserva'];
   readonly enlaceCuenta: PropiedadesPaginaCalendario['enlaceCuenta'];
+  readonly enlaceGrupo: PropiedadesPaginaCalendario['enlaceGrupo'];
   readonly porCambiar: PropiedadesPaginaCalendario['porCambiar'];
 }
 
@@ -62,9 +64,11 @@ export function DiasDelCalendario({
   alCambiar,
   enlaceReserva,
   enlaceCuenta,
+  enlaceGrupo,
   porCambiar,
 }: PropiedadesDias) {
   const [abierta, setAbierta] = useState<EstadiaAbierta | null>(null);
+  const { alVerApartada, hojaApartada } = useHojaApartada(calendario.hoy, enlaceGrupo);
   const { mover, soltar, moviendo } = useMover({
     calendario,
     sedeId: sede.sedeId,
@@ -76,6 +80,7 @@ export function DiasDelCalendario({
     alAbrir: (estadia: EstadiaAbierta['estadia'], habitacion: HabitacionCalendario) => {
       setAbierta({ estadia, habitacion });
     },
+    alVerApartada,
     alReservar: (habitacion: HabitacionCalendario, noche: Fecha) => {
       alReservar(huecoDe(habitacion, noche, calendario));
     },
@@ -91,12 +96,10 @@ export function DiasDelCalendario({
     >
       {moviendo}
       <LosDias {...{ calendario, modo, vista, alCambiar }} {...acciones} alSoltar={soltar} />
+      {hojaApartada}
       <HojaEstadia
         abierta={abierta}
-        tipos={tipos}
-        hoy={hoy}
-        enlaceReserva={enlaceReserva}
-        enlaceCuenta={enlaceCuenta}
+        {...{ tipos, hoy, enlaceReserva, enlaceCuenta }}
         alMover={(que) => {
           setAbierta(null);
           mover(que);

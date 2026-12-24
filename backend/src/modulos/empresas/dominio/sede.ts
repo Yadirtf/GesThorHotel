@@ -65,7 +65,8 @@ const MENSAJES: Readonly<Record<CodigoErrorSede, string>> = {
   'sede.fuera_de_alcance': 'Las sedes las gestiona un dueño del hotel',
   'sede.invitaciones_pendientes':
     'Hay invitaciones pendientes a esta sede. Anúlalas en Tu equipo antes de desactivarla',
-  'sede.con_reservas': 'Esta sede tiene reservas desde hoy. Podrás desactivarla cuando terminen',
+  'sede.con_reservas':
+    'Esta sede tiene reservas o habitaciones apartadas desde hoy. Podrás desactivarla cuando terminen',
 };
 
 export const errorSede = (codigo: CodigoErrorSede): ErrorSede =>

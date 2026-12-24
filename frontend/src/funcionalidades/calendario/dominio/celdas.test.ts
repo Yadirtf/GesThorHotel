@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { estadia, f, habitacion } from './apoyo-pruebas';
+import { apartada, estadia, f, habitacion } from './apoyo-pruebas';
 import type { HabitacionCalendario } from './calendario';
 import { type Celda, celdasDe, nochesDelHueco } from './celdas';
 
@@ -107,5 +107,20 @@ describe('celdas de una habitación', () => {
       ['27:1', '28:2'],
     ]);
     expect(partes('2026-12-23', '2026-12-27')[0]).toEqual(['22:3']);
+  });
+
+  it('lo apartado ocupa sus noches entre las reservas, en orden', () => {
+    const celdas = ver(
+      habitacion(
+        { apartadas: [apartada('2026-12-23', '2026-12-25')] },
+        estadia(1, '2026-12-25', '2026-12-27'),
+      ),
+    );
+    expect(celdas.map((c) => [c.tipo, c.inicio, c.medios])).toEqual([
+      ['hueco', 0, 3],
+      ['apartada', 3, 4],
+      ['estadia', 7, 4],
+      ['hueco', 11, 3],
+    ]);
   });
 });

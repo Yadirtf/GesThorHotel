@@ -29,7 +29,7 @@ describe('Precios y fechas de un grupo (#93)', () => {
     await tocar('Agregar: Habitaciones, Doble');
     expect(await screen.findByText('No pudimos consultar el precio')).toBeInTheDocument();
     expect(screen.getAllByText('Sin precio por ahora').length).toBeGreaterThan(0);
-    await tocar('Reservar sin sus datos');
+    await tocar('Seguir sin sus datos');
     expect(screen.getByText('Sin datos de quien responde')).toBeInTheDocument();
     await tocar('Reservar el grupo');
     const aviso = screen.getByText('No pudimos consultar algunos precios');

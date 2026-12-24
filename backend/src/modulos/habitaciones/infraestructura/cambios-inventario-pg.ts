@@ -27,9 +27,10 @@ const HABITACION: Choques<CodigoErrorInventario> = {
   habitaciones_piso: 'habitacion.piso_invalido',
 };
 
-/** Llave de `reservas` (migración 0025): el tipo que se prometió no se elimina. */
+/** Llaves de `reservas` (migraciones 0025 y 0044): el tipo que se prometió no se elimina. */
 const TIPO_VENDIDO: Choques<CodigoErrorInventario> = {
   reservas_tipo: 'tipo_habitacion.con_reservas',
+  habitaciones_apartadas_tipo: 'tipo_habitacion.con_reservas',
 };
 
 /** Disparador que pone el módulo de reservas (migración 0018, ADR-0014): no se desactiva lo ya vendido. */

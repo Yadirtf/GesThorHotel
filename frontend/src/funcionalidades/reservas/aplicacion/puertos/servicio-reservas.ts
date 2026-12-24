@@ -19,10 +19,11 @@ import type {
   Respuesta,
   RespuestaBuscar,
 } from '../../dominio/reserva';
+import type { ServicioApartadas } from './servicio-apartadas';
 import type { ServicioGrupos } from './servicio-grupos';
 
 /** Lo que la app necesita de la API para reservar. La sede la pone el cliente en cada petición. */
-export interface ServicioReservas extends ServicioGrupos {
+export interface ServicioReservas extends ServicioGrupos, ServicioApartadas {
   readonly cotizar: (estadia: Estadia, personas: number) => Respuesta<Cotizacion>;
   /** Repetir el mismo pedido devuelve la misma reserva. */
   readonly crear: (pedido: Pedido) => Respuesta<Reserva>;

@@ -13,15 +13,16 @@ export interface Existencias {
 
 /** Una habitación distinta para cada reserva pedida, por su id; o por qué no alcanzan. */
 export function repartirHabitaciones(
-  pedidas: readonly HabitacionPedida[],
+  pedidas: readonly Omit<HabitacionPedida, 'personas'>[],
   { activas, ocupadas, alFinal }: Existencias,
   tipos: readonly TipoConHabitaciones[],
+  desenlace: 'reservó' | 'apartó' = 'reservó',
 ): Resultado<ReadonlyMap<string, string>, ErrorReserva> {
   for (const [tipoId, cuantas] of cuantasPorTipo(pedidas)) {
     const quedan = cuantasLibres(activas.get(tipoId) ?? [], ocupadas);
     if (quedan < cuantas) {
       const nombre = tipos.find((t) => t.tipoId === tipoId)?.nombre ?? '';
-      return fallo(errorSinCupo(nombre, quedan, cuantas));
+      return fallo(errorSinCupo(nombre, quedan, cuantas, desenlace));
     }
   }
   const tomadas = new Set(ocupadas);

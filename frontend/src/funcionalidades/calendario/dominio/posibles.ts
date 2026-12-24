@@ -26,8 +26,9 @@ export function porQueNo(
   }
   const capacidad = tipos.find((t) => t.tipoId === habitacion.tipoId)?.capacidad ?? 0;
   if (!esSuya && capacidad < personas) return 'no-caben';
-  const libre = habitacion.estadias.every(
-    (e) => e.reservaId === reservaId || e.salida <= entrada || e.entrada >= salida,
+  const otras = habitacion.estadias.filter((e) => e.reservaId !== reservaId);
+  const libre = [...otras, ...habitacion.apartadas].every(
+    (e) => e.salida <= entrada || e.entrada >= salida,
   );
   return libre ? null : 'ocupada';
 }

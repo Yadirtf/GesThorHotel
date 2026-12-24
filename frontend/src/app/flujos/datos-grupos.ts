@@ -1,4 +1,4 @@
-import { exito } from '@gesthor/dominio';
+import { exito, sumarDias } from '@gesthor/dominio';
 
 import type { Manejadores } from './app-falsa';
 import {
@@ -8,6 +8,7 @@ import {
   DOBLE,
   FAMILIAR,
   familiar,
+  HOY,
   reservaDe,
   tipoDe,
 } from './datos-reservas';
@@ -17,6 +18,9 @@ export const CREAR_GRUPO = 'POST /api/v1/grupos';
 export const AGREGAR = 'POST /api/v1/grupos/{grupoId}/reservas';
 export const GRUPOS = 'GET /api/v1/grupos';
 export const GRUPO = 'GET /api/v1/grupos/{grupoId}';
+export const APARTAR = 'POST /api/v1/bloqueos';
+export const PLAZO = 'PUT /api/v1/bloqueos/{bloqueoId}/plazo';
+export const LIBERAR = 'POST /api/v1/bloqueos/{bloqueoId}/liberacion';
 export const G = '70000000-0000-4000-8000-000000000001';
 
 interface Pedido {
@@ -33,6 +37,7 @@ export const grupoDe = (cuantas = 2, responsable: string | null = 'Luz Marina PÃ
   return {
     ...grupo,
     total: `${180_000 * cuantas}.00`,
+    apartadas: [] as readonly object[],
     reservas: Array.from({ length: cuantas }, (_, i) =>
       reservaDe({
         reservaId: `40000000-0000-4000-8000-00000000000${i}`,
@@ -65,6 +70,7 @@ export function conGrupos(cambio: Manejadores = {}): Manejadores {
     guardado = {
       ...grupo,
       total: '680000.00',
+      apartadas: guardado.apartadas,
       reservas: [
         ...previas,
         ...habitaciones.map(({ reservaId, personas, tipoId }, i) =>
@@ -85,6 +91,55 @@ export function conGrupos(cambio: Manejadores = {}): Manejadores {
     [AGREGAR]: vender,
     [GRUPO]: () => exito(guardado),
     [GRUPOS]: () => exito({ grupos: [], hayMas: false }),
+    ...cambio,
+  };
+}
+
+export const loteDe = (cambio: object = {}) => ({
+  bloqueoId: 'b1',
+  entrada: sumarDias(HOY, 10),
+  salida: sumarDias(HOY, 12),
+  hasta: sumarDias(HOY, 3),
+  habitaciones: [
+    { tipo: 'Doble', cuantas: 2 },
+    { tipo: 'Familiar', cuantas: 1 },
+  ],
+  ...cambio,
+});
+
+interface PorApartar {
+  readonly bloqueoId: string;
+  readonly grupoId: string;
+  readonly responsableId?: string | null;
+  readonly entrada: string;
+  readonly salida: string;
+  readonly hasta: string;
+  readonly habitaciones: readonly { tipoId: string; cuantas: number }[];
+}
+
+/** La API aparta lo que le pidan y luego lo devuelve. */
+export function conApartadas(cambio: Manejadores = {}): Manejadores {
+  let guardado: object = grupoDe();
+  return {
+    ...conGrupos(),
+    [GRUPO]: () => exito(guardado),
+    [APARTAR]: (cuerpo) => {
+      const { grupoId, responsableId, habitaciones, ...fechas } = cuerpo as PorApartar;
+      const base =
+        responsableId === undefined
+          ? grupoDe()
+          : { ...grupoDe(0, responsableId ? 'Luz Marina PÃ©rez' : null), grupoId };
+      const { bloqueoId, entrada, salida, hasta } = fechas;
+      const lote = {
+        ...{ bloqueoId, entrada, salida, hasta },
+        habitaciones: habitaciones.map(({ tipoId, cuantas }) => ({
+          tipo: tipoId === DOBLE ? 'Doble' : 'Familiar',
+          cuantas,
+        })),
+      };
+      guardado = { ...base, apartadas: [lote] };
+      return exito(guardado);
+    },
     ...cambio,
   };
 }

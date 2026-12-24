@@ -16,7 +16,7 @@ export async function comprobarDestino(
   if (antes.habitacionId !== despues.habitacionId && personas > destino.capacidad) {
     return fallo(errorReserva('reserva.no_caben_en_habitacion'));
   }
-  if (await lectura.ocupadaPorOtra(reservaId, despues)) {
+  if (await lectura.ocupadaPorOtra(reservaId, despues, hoy)) {
     return fallo(errorReserva('reserva.habitacion_ocupada'));
   }
   return destino.fueraDeServicio && empiezaAUsarla(antes, despues, hoy)

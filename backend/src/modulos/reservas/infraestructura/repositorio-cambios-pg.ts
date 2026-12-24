@@ -21,6 +21,7 @@ import type {
   ReservaParaCambiar,
 } from '../aplicacion/puertos/cambio-de-estadia';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
+import { apartadasEn } from './bloqueos-vivos';
 import { leerNoches } from './cuenta-de-reserva-pg';
 import { leerParaCancelar } from './leer-reservas-pg';
 import { turnoDeReservas } from './turno-de-reservas';
@@ -71,12 +72,15 @@ export class RepositorioCambiosPg implements RepositorioCambios {
         const cerradas = await this.habitaciones.fueraDeServicio(compartir(tx));
         return { ...habitacion, fueraDeServicio: cerradas.includes(habitacionId) };
       },
-      ocupadaPorOtra: async (reservaId, { habitacionId, entrada, salida }) => {
+      ocupadaPorOtra: async (reservaId, { habitacionId, entrada, salida }, hoy) => {
         const { rowCount } = await tx.execute(sql`
           SELECT 1 FROM estadias
            WHERE ${EN_SEDE} AND salida > ${entrada} AND entrada < ${salida}
              AND habitacion_id = ${habitacionId} AND reserva_id <> ${reservaId}
-             AND liberada_por IS NULL LIMIT 1`);
+             AND liberada_por IS NULL
+          UNION ALL
+          SELECT 1 ${apartadasEn({ entrada, salida }, hoy)} AND a.habitacion_id = ${habitacionId}
+           LIMIT 1`);
         return rowCount !== 0;
       },
     };
