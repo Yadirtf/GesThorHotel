@@ -2207,7 +2207,7 @@ export interface components {
                 grupoId: string;
                 /** @description Para nombrarlo si no hay responsable que mostrar */
                 numero: number;
-                /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+                /** @description La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa */
                 responsable: string | null;
             } | null;
             total: string;
@@ -2238,8 +2238,16 @@ export interface components {
             grupoId: string;
             /** @description Para nombrarlo si no hay responsable que mostrar */
             numero: number;
-            /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+            /** @description La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa */
             responsable: string | null;
+            /** @description La empresa que responde. null: es una persona, nadie, o se entró con PIN */
+            empresa: {
+                /** Format: uuid */
+                companiaId: string;
+                nit: string;
+                /** @description Ya no se le puede vender ni apartar más */
+                archivada: boolean;
+            } | null;
             /** @description Por número, también las canceladas */
             reservas: components["schemas"]["Reserva"][];
             /** @description El hospedaje de las que siguen en pie */
@@ -2273,7 +2281,7 @@ export interface components {
                 grupoId: string;
                 /** @description Para nombrarlo si no hay responsable que mostrar */
                 numero: number;
-                /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+                /** @description La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa */
                 responsable: string | null;
                 /**
                  * Format: date
@@ -2380,7 +2388,7 @@ export interface components {
                         grupoId: string;
                         /** @description Para nombrarlo si no hay responsable que mostrar */
                         numero: number;
-                        /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+                        /** @description La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa */
                         responsable: string | null;
                     } | null;
                     /** Format: date */
@@ -2405,7 +2413,7 @@ export interface components {
                         grupoId: string;
                         /** @description Para nombrarlo si no hay responsable que mostrar */
                         numero: number;
-                        /** @description null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló */
+                        /** @description La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa */
                         responsable: string | null;
                     };
                     /** Format: date */
@@ -2603,7 +2611,7 @@ export interface components {
                     campos: string[];
                     cambios: {
                         /** @enum {string} */
-                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "soloConvenio" | "convenio" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada" | "apartadasHasta" | "estadoDelDia" | "habitaciones" | "quedaronSucias" | "ultimoDia" | "habitacion" | "entrada" | "salida" | "total" | "consumo" | "pago" | "medio" | "motivoAnulacion" | "plazoDias" | "cupo";
+                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "soloConvenio" | "convenio" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada" | "apartadasHasta" | "estadoDelDia" | "habitaciones" | "quedaronSucias" | "ultimoDia" | "habitacion" | "entrada" | "salida" | "total" | "consumo" | "pago" | "medio" | "motivoAnulacion" | "plazoDias" | "cupo" | "compania";
                         /** @description Tipo de habitación, si el campo es un precio */
                         de: string | null;
                         antes: string | null;
@@ -8990,9 +8998,15 @@ export interface operations {
                     grupoId: string;
                     /**
                      * Format: uuid
-                     * @description Un huésped; null: no autorizó sus datos
+                     * @description Un huésped; null: no autorizó sus datos, o responde una empresa
                      */
                     responsableId: string | null;
+                    /**
+                     * Format: uuid
+                     * @description La empresa o agencia que responde, en lugar de una persona
+                     * @default null
+                     */
+                    companiaId?: string | null;
                     entrada: string;
                     salida: string;
                     /**
@@ -9301,6 +9315,11 @@ export interface operations {
                      * @description Solo si el grupo es nuevo. null: no autorizó sus datos
                      */
                     responsableId?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description La empresa o agencia que responde, en lugar de una persona
+                     */
+                    companiaId?: string | null;
                     entrada: string;
                     salida: string;
                     /** @description El último día en que siguen apartadas: entre hoy y la entrada */

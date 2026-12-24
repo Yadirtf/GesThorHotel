@@ -15,6 +15,7 @@ const pedido = (
 ): PedidoDeGrupo => ({
   grupoId: randomUUID(),
   responsableId: null,
+  companiaId: null,
   entrada: dia(10),
   salida: dia(12),
   planId: null,

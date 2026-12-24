@@ -65,12 +65,13 @@ export class CalendarioController {
     @AccesoActual() acceso: AccesoDePeticion,
     @Query(new CuerpoValidado(esquemaVerCalendario)) { desde, noches }: ConsultaCalendario,
   ): Promise<RespuestaCalendario> {
+    const conPin = sesion.metodo === 'pin';
     const leido = await this.consultar.ejecutar(
       solicitante(sesion, acceso),
       { desde: desde ?? null, noches },
-      sesion.metodo === 'pin',
+      conPin,
     );
-    if (leido.ok) return aRespuestaCalendario(leido.valor);
+    if (leido.ok) return aRespuestaCalendario(leido.valor, conPin);
     if (leido.error === 'requiere-contrasena') throw requiereContrasena();
     const { codigo, mensaje } = leido.error;
     throw new ExcepcionPublica(HttpStatus.BAD_REQUEST, mensaje, {

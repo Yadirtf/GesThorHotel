@@ -1,12 +1,12 @@
 import { createFileRoute, Link, useRouterState } from '@tanstack/react-router';
 
-import { Icono } from '@/compartido/ui/iconos';
-import { type CompaniaOpcion, PaginaNuevaCompania } from '@/funcionalidades/companias';
+import { PaginaNuevaCompania } from '@/funcionalidades/companias';
 import { usePonerEmpresa } from '@/funcionalidades/reservas';
 
-import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
+import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import {
   EnlaceCompanias,
+  EnlaceLoQueSeLlenaba,
   PantallaCompanias,
   useFormularioDeCompanias,
 } from '../navegacion/pantalla-companias';
@@ -19,18 +19,14 @@ function RutaNuevaEmpresa() {
   );
 }
 
-/** Al terminar se vuelve a la lista, o a la reserva desde la que se vino, con la empresa ya puesta. */
+/** Al terminar se vuelve a la lista, o a lo que se estaba llenando, con la empresa ya puesta. */
 function Nueva({ sedeId }: { readonly sedeId: string }) {
-  const { alPendiente, volver, volverALaReserva } = useFormularioDeCompanias();
-  const paraReserva = useRouterState({ select: (s) => s.location.state.paraReserva === true });
+  const { alPendiente, volver, seguirCon } = useFormularioDeCompanias();
+  const para = useRouterState({ select: (s) => s.location.state.empresaPara });
   const ponerEmpresa = usePonerEmpresa(sedeId);
-  const usar = ({ companiaId, nit, razonSocial }: CompaniaOpcion) => {
-    ponerEmpresa({ companiaId, nit, razonSocial });
-    volverALaReserva();
-  };
   return (
     <PaginaNuevaCompania
-      enlaceVolver={paraReserva ? <EnlaceReserva /> : <EnlaceCompanias />}
+      enlaceVolver={para ? <EnlaceLoQueSeLlenaba para={para} /> : <EnlaceCompanias />}
       enlaceRepetida={({ companiaId, razonSocial }) => (
         <Link
           to="/empresas/$companiaId"
@@ -44,24 +40,15 @@ function Nueva({ sedeId }: { readonly sedeId: string }) {
       )}
       alPendiente={alPendiente}
       alTerminar={(registrada) => {
-        if (paraReserva) usar(registrada);
-        else volver({ texto: `Registraste ${registrada.razonSocial}` });
+        const { companiaId, nit, razonSocial } = registrada;
+        if (para) {
+          ponerEmpresa(para, { companiaId, nit, razonSocial });
+          seguirCon(para);
+        } else volver({ texto: `Registraste ${razonSocial}` });
       }}
     />
   );
 }
-
-/** «← La reserva»: sigue como se dejó. */
-const EnlaceReserva = () => (
-  <Link
-    to="/reservas/nueva"
-    state={(antes) => ({ ...antes, paraReserva: false })}
-    className={`${clasesEnlaceTexto} gap-2`}
-  >
-    <Icono nombre="flecha" className="rotate-180" />
-    La reserva
-  </Link>
-);
 
 export const Route = createFileRoute('/empresas/nueva')({
   component: RutaNuevaEmpresa,

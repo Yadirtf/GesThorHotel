@@ -3,6 +3,7 @@ import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-em
 import type { EventoDominio } from '../../../../compartido/dominio/evento-dominio';
 import type { Bloqueo, BloqueoConHabitaciones, HabitacionApartada } from '../../dominio/bloqueo';
 import type { ErrorReserva } from '../../dominio/errores-reserva';
+import type { Responsable } from '../../dominio/grupo';
 import type { CambiosGrupos } from './grupos';
 
 /** Dentro de la transacción que tiene el turno de reservas de la sede: lo que se lee no cambia hasta confirmar. */
@@ -31,8 +32,8 @@ export interface CambiosBloqueos extends Pick<
 }
 
 export interface RepositorioBloqueos {
-  /** Quien responde por el grupo de ese bloqueo; null si no hay o no existe. */
-  responsableDe(contexto: ContextoEmpresa, bloqueoId: string): Promise<string | null>;
+  /** Quien responde por el grupo de ese bloqueo; null si no existe. */
+  responsableDe(contexto: ContextoEmpresa, bloqueoId: string): Promise<Responsable | null>;
   /** Los del grupo que siguen apartados ese día; primero el que entra antes. */
   vivosDe(
     contexto: ContextoEmpresa,

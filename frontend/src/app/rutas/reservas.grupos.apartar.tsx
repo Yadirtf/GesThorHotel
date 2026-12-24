@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { PaginaApartar } from '@/funcionalidades/reservas';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { empresasPara } from '../componentes/enlace-nueva-compania';
 import { EnlaceListaGrupos, VolverAGrupos } from '../componentes/enlaces-grupo';
 import { enlaceInventario, enlacePrecios } from '../componentes/enlaces-inventario';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
@@ -20,6 +21,7 @@ function RutaApartar() {
           sede={acceso.sede}
           titulo="Apartar habitaciones"
           existente={null}
+          empresas={empresasPara(acceso, 'apartar')}
           enlaceVolver={<VolverAGrupos />}
           enlaceGrupos={<EnlaceListaGrupos texto="Ver los grupos" />}
           enlaceGrupo={(grupoId) => (

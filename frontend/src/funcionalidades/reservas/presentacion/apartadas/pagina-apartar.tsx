@@ -13,9 +13,9 @@ import { plazoDe } from '../../dominio/borrador-apartar';
 import { textoEstadia } from '../../dominio/textos-reserva';
 import { EnDuda } from '../grupos/avisos-venta';
 import { textoHabitaciones } from '../grupos/textos-grupo';
+import { type EmpresasDelHotel, SeccionResponsable } from '../grupos/seccion-responsable';
 import type { GrupoExistente } from '../grupos/use-borrador-grupo';
 import { SeccionFechas } from '../seccion-fechas';
-import { SeccionHuesped } from '../seccion-huesped';
 import { CampoHasta } from './campo-hasta';
 import { BarraApartar, FalloApartar } from './partes-apartar';
 import { type EnlacesDeApartar, SeccionQueApartar } from './seccion-que-apartar';
@@ -29,6 +29,7 @@ export interface PropiedadesApartar extends DeLaRuta {
   readonly titulo: string;
   /** null: se crea uno nuevo. */
   readonly existente: GrupoExistente | null;
+  readonly empresas: EmpresasDelHotel;
   readonly enlaceVolver: ReactNode;
   readonly enlaceGrupos: ReactNode;
   readonly enlaceGrupo: (grupoId: string) => ReactNode;
@@ -46,6 +47,7 @@ export function PaginaApartar({
   sede,
   titulo,
   existente,
+  empresas,
   enlaceVolver,
   enlaceGrupos,
   enlaceGrupo,
@@ -83,7 +85,7 @@ export function PaginaApartar({
       ) : (
         <Formulario
           {...enlaces}
-          porApartar={porApartar}
+          {...{ porApartar, empresas }}
           conResponsable={existente === null}
           enlaceGrupo={enlaceGrupo(borrador.grupoId)}
         />
@@ -94,11 +96,13 @@ export function PaginaApartar({
 
 function Formulario({
   porApartar,
+  empresas,
   conResponsable,
   enlaceGrupo,
   ...enlaces
 }: DeLaRuta & {
   readonly porApartar: PorApartar;
+  readonly empresas: EmpresasDelHotel;
   readonly conResponsable: boolean;
   /** Al que ya había quedado, si lo dice la API. */
   readonly enlaceGrupo: ReactNode;
@@ -128,7 +132,7 @@ function Formulario({
             enlaceTarifas={enlaces.enlaceTarifas}
           />
         </Tarjeta>
-        <HastaCuandoYQuien {...enlaces} {...{ porApartar, conResponsable }} />
+        <HastaCuandoYQuien {...enlaces} {...{ porApartar, empresas, conResponsable }} />
       </div>
       <BarraApartar porApartar={porApartar} />
     </div>
@@ -137,9 +141,14 @@ function Formulario({
 
 function HastaCuandoYQuien({
   porApartar,
+  empresas,
   conResponsable,
   ...enlaces
-}: DeLaRuta & { readonly porApartar: PorApartar; readonly conResponsable: boolean }) {
+}: DeLaRuta & {
+  readonly porApartar: PorApartar;
+  readonly empresas: EmpresasDelHotel;
+  readonly conResponsable: boolean;
+}) {
   const { borrador, errores, hoy, cambiar } = porApartar;
   return (
     <div className="space-y-6">
@@ -158,14 +167,14 @@ function HastaCuandoYQuien({
         </SeccionFormulario>
       </Tarjeta>
       {conResponsable ? (
-        <SeccionHuesped
+        <SeccionResponsable
           {...enlaces}
-          titulo="¿Quién responde por el grupo?"
-          ayuda="Con su nombre se encuentra el grupo. No tiene que hospedarse."
           textos={DE_QUIEN_RESPONDE}
-          elegido={borrador}
+          quien={borrador}
           error={errores.huesped}
-          alElegir={cambiar}
+          empresas={empresas}
+          conPrecio={false}
+          alResponder={cambiar}
           alRegistrar={porApartar.setRegistrando}
         />
       ) : null}

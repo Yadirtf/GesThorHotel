@@ -7,6 +7,7 @@ import { ConsultarGrupos } from '../../src/modulos/reservas/aplicacion/consultar
 import { VenderGrupo } from '../../src/modulos/reservas/aplicacion/vender-grupo';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
 import { gruposEnMemoria } from '../unitarias/reservas/grupos-en-memoria';
+import { ANDINOS } from '../unitarias/reservas/a-quien-en-memoria';
 import { ANA, uuid } from '../unitarias/reservas/reservas-en-memoria';
 import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
 
@@ -106,6 +107,14 @@ describe('apartar por HTTP', () => {
       '',
       pedido({ bloqueoId: uuid(901), grupoId: uuid(701), ...cambios }),
     ).expect(400);
+  });
+
+  it('responde una persona o una empresa, no las dos', async () => {
+    const r = await pedir('post', '', pedido({ grupoId: uuid(701), companiaId: ANDINOS }));
+    expect([r.status, JSON.stringify(r.body)]).toEqual([
+      400,
+      expect.stringContaining('companiaId'),
+    ]);
   });
 
   it('lo que no existe es 404, también con un id que no lo es', async () => {

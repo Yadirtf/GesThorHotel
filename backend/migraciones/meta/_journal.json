@@ -344,6 +344,13 @@
       "when": 1799110413000,
       "tag": "0048_convenios",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1799110414000,
+      "tag": "0049_grupo_compania",
+      "breakpoints": true
     }
   ]
 }

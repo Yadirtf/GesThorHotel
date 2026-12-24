@@ -1,3 +1,4 @@
+import { QuienResponde } from '../../../src/modulos/reservas/aplicacion/quien-responde';
 import type {
   HuespedConocido,
   LeerCompania,
@@ -16,8 +17,13 @@ export function aQuienEnMemoria() {
     [RETIRADO, { nombre: 'Luis', autoriza: false, cubreCompania: false }],
   ];
   const companias = [
-    { companiaId: ANDINOS, razonSocial: 'Transportes Andinos', archivada: false },
-    { companiaId: uuid(402), razonSocial: 'Archivada', archivada: true },
+    {
+      companiaId: ANDINOS,
+      razonSocial: 'Transportes Andinos',
+      nit: '900123456-8',
+      archivada: false,
+    },
+    { companiaId: uuid(402), razonSocial: 'Archivada', nit: '800197268-4', archivada: true },
   ];
   const huespedes: NombresDeHuespedes = {
     leer: (_, ids) => Promise.resolve(new Map(conocidos.filter(([id]) => ids.includes(id)))),
@@ -27,5 +33,6 @@ export function aQuienEnMemoria() {
   };
   const leerCompania: LeerCompania = (_, id) =>
     Promise.resolve(companias.find((c) => c.companiaId === id) ?? null);
-  return { autorizado, companias, huespedes, nombresCompanias, leerCompania };
+  const quienResponde = new QuienResponde(huespedes, leerCompania);
+  return { autorizado, companias, quienResponde, huespedes, nombresCompanias, leerCompania };
 }

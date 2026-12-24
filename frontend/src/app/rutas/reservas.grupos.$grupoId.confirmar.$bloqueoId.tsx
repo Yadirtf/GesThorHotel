@@ -66,6 +66,7 @@ function Confirmar({ sede, grupoId, bloqueoId }: Cual) {
               enlaceHabitaciones={enlaceInventario(sede.permisos)}
               enlaceTarifas={enlacePrecios(sede.permisos)}
               enlaceApartar={null}
+              empresas={null}
               enlaceUnaSola={null}
               enlaceContacto={null}
               claseEnlace={clasesEnlaceSecundario}

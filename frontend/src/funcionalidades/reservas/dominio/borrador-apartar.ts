@@ -8,13 +8,18 @@ import {
   type PedidoApartar,
   plazoPropuesto,
 } from './apartadas';
-import type { HuespedDeReserva } from './borrador';
 import type { BorradorGrupo } from './borrador-grupo';
 import { type FechasEscritas, leerEstadia, validarFechas } from './estadia';
 import type { Cotizacion, TipoCotizado } from './reserva';
+import {
+  faltaResponsable,
+  type QuienResponde,
+  responsableDe,
+  SIN_RESPONSABLE,
+} from './responsable-grupo';
 
 /** Lo que se va llenando para apartar. Vive solo en la memoria de la app: lleva el nombre de un huésped. */
-export interface BorradorApartar extends FechasEscritas {
+export interface BorradorApartar extends FechasEscritas, QuienResponde {
   /** Los mismos en cada intento: repetirlo no aparta dos veces. */
   readonly bloqueoId: string;
   readonly grupoId: string;
@@ -22,8 +27,6 @@ export interface BorradorApartar extends FechasEscritas {
   readonly hasta: string | null;
   /** Cuántas de cada tipo. */
   readonly cuantas: Readonly<Record<string, number>>;
-  readonly huesped: HuespedDeReserva | null;
-  readonly sinDatos: boolean;
   /** Lo que se mandó sin tener respuesta: pudo quedar. Hasta saberlo solo se repite igual, no se cambia. */
   readonly enDuda: PedidoApartar | null;
 }
@@ -39,21 +42,21 @@ export const borradorApartar = (
   salida: existente?.fechas?.salida ?? sumarDias(hoy, 1),
   hasta: null,
   cuantas: {},
-  huesped: null,
-  sinDatos: false,
+  ...SIN_RESPONSABLE,
   enDuda: null,
 });
 
 /** Lo que ya había elegido para reservar, si aquí no ha empezado otra cosa. */
 export function desdeGrupo(
   previo: BorradorApartar,
-  { entrada, salida, elecciones, huesped, sinDatos }: BorradorGrupo,
+  { entrada, salida, elecciones, responde, huesped, sinDatos, compania }: BorradorGrupo,
 ): BorradorApartar {
   if (previo.enDuda || totalPorApartar(previo) > 0) return previo;
   const cuantas = Object.fromEntries(
     Object.entries(elecciones).map(([tipoId, eleccion]) => [tipoId, eleccion.cuantas]),
   );
-  return { ...previo, entrada, salida, hasta: null, cuantas, huesped, sinDatos };
+  const quien = { responde, huesped, sinDatos, compania };
+  return { ...previo, entrada, salida, hasta: null, cuantas, ...quien };
 }
 
 /** Lo que hay libre. Sin precio también se aparta: se le pone antes de que confirmen. */
@@ -147,18 +150,14 @@ export function validarApartar(
   const bien = Object.keys(fechas).length === 0 && entrada !== null;
   const habitaciones = bien ? faltaElegir(borrador, cotizacion) : null;
   const hasta = bien ? errorPlazo(plazoDe(borrador, hoy), entrada, hoy) : null;
-  const responde = agregando || borrador.huesped !== null || borrador.sinDatos;
+  const huesped = agregando
+    ? null
+    : faltaResponsable(borrador, registrando ? 'Guarda al huésped antes de apartar.' : null);
   return {
     ...fechas,
     ...(habitaciones ? { habitaciones } : {}),
     ...(hasta ? { hasta } : {}),
-    ...(responde
-      ? {}
-      : {
-          huesped: registrando
-            ? 'Guarda al huésped antes de apartar.'
-            : 'Busca a quien responde por el grupo o sigue sin sus datos.',
-        }),
+    ...(huesped ? { huesped } : {}),
   };
 }
 
@@ -172,10 +171,10 @@ export function pedidoApartar(
   const hasta = leerFecha(plazoDe(borrador, hoy));
   if (!estadia || !hasta) return null;
   if (Object.keys(validarApartar(borrador, contexto)).length > 0) return null;
-  const { bloqueoId, grupoId, huesped, cuantas } = borrador;
+  const { bloqueoId, grupoId, cuantas } = borrador;
   return {
     ...{ ...estadia, bloqueoId, grupoId, hasta },
-    ...(agregando ? {} : { responsableId: huesped?.huespedId ?? null }),
+    ...(agregando ? {} : responsableDe(borrador)),
     habitaciones: Object.entries(cuantas)
       .filter(([, n]) => n > 0)
       .map(([tipoId, n]) => ({ tipoId, cuantas: n })),

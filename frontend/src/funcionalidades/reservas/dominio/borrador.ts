@@ -23,18 +23,22 @@ export interface CompaniaDeReserva {
   readonly razonSocial: string;
 }
 
+/** Con qué plan se cobra. */
+export interface ConPlan {
+  /** null: la tarifa normal. */
+  readonly plan: PlanOfrecido | null;
+  /** Alguien tocó el plan: ya no se pone solo el de convenio (#92). */
+  readonly planElegido: boolean;
+}
+
 /** Lo que se va llenando. Vive solo en la memoria de la app: lleva el nombre de un huésped. */
-export interface Borrador extends FechasEscritas {
+export interface Borrador extends FechasEscritas, ConPlan {
   /** El mismo en cada intento de esta reserva. */
   readonly reservaId: string;
   readonly personas: number;
   readonly tipoId: string | null;
   /** null: la primera libre del tipo. */
   readonly habitacion: HabitacionElegida | null;
-  /** null: la tarifa normal. */
-  readonly plan: PlanOfrecido | null;
-  /** Alguien tocó el plan: ya no se pone solo el de convenio (#92). */
-  readonly planElegido: boolean;
   /** null: no viene por una empresa. */
   readonly compania: CompaniaDeReserva | null;
   readonly huesped: HuespedDeReserva | null;
@@ -66,14 +70,20 @@ export const borradorVacio = (reservaId: string, hoy: Fecha): Borrador => ({
 });
 
 /** Lo elegido con una empresa no vale para la siguiente: ni su convenio, ni haberlo cambiado por la tarifa normal. */
-export const conEmpresa = (borrador: Borrador, compania: CompaniaDeReserva | null): Borrador => ({
+export const conEmpresa = <T extends ConPlan>(
+  borrador: T,
+  compania: CompaniaDeReserva | null,
+): T & { readonly compania: CompaniaDeReserva | null } => ({
   ...borrador,
   compania,
   ...(borrador.plan === null || borrador.plan.convenio ? { plan: null, planElegido: false } : {}),
 });
 
 /** Si nadie ha tocado el plan, se cobra con el convenio de la empresa por la que viene. */
-export const conConvenio = (borrador: Borrador, ofrecidos: readonly PlanOfrecido[]): Borrador =>
+export const conConvenio = <T extends ConPlan>(
+  borrador: T,
+  ofrecidos: readonly PlanOfrecido[],
+): T =>
   borrador.planElegido
     ? borrador
     : { ...borrador, plan: ofrecidos.find(({ convenio }) => convenio) ?? null };

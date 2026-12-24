@@ -45,7 +45,7 @@ export interface CambiosGrupos extends Pick<
     todas: boolean,
   ): Promise<void>;
   /** Con el número que sigue. */
-  crearGrupo(grupo: Pick<Grupo, 'grupoId' | 'responsableId'>): Promise<Grupo>;
+  crearGrupo(grupo: Omit<Grupo, 'numero'>): Promise<Grupo>;
   /** Todos de una vez: la sede entera espera este turno. */
   registrar(eventos: readonly EventoDominio[]): Promise<void>;
 }

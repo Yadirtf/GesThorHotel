@@ -60,7 +60,7 @@ describe('consultar grupos', () => {
 
   it('si el responsable retira su permiso, su nombre deja de verse cuando se van', async () => {
     const m = armar();
-    m.grupos.push({ grupoId: uuid(702), numero: 9, responsableId: RETIRADO });
+    m.grupos.push({ grupoId: uuid(702), numero: 9, responsableId: RETIRADO, companiaId: null });
     await m.crear();
     m.reservas[0] = { ...m.reservas[0]!, grupo: m.grupos[0]! };
     const ver = async () => {

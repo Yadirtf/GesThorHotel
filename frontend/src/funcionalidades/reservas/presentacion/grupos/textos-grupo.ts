@@ -16,6 +16,9 @@ export function textoNumeros(reservas: readonly Pick<Reserva, 'numero'>[]): stri
   return numeros.length === 1 ? `${primero}` : `${numeros.slice(0, -1).join(', ')} y ${ultimo}`;
 }
 
+export const VOLVER_A_USARLA =
+  'El dueño o el administrador puede volver a usarla en Empresas y agencias. Si no, haz otro grupo.';
+
 const PROPIOS: Readonly<Partial<Record<RechazoGrupo, TextoAviso>>> = {
   agotada: {
     titulo: 'Ya no alcanzan. No se reservó ninguna',
@@ -33,6 +36,14 @@ const PROPIOS: Readonly<Partial<Record<RechazoGrupo, TextoAviso>>> = {
   'huesped-no-disponible': {
     titulo: 'Quien responde por el grupo retiró su autorización',
     detalle: 'No podemos usar sus datos. Haz otro grupo con otra persona o sin sus datos.',
+  },
+  'compania-no-disponible': {
+    titulo: 'Esa empresa ya no está activa. No se reservó ninguna',
+    detalle: 'Elige otra, o a una persona que responda por el grupo.',
+  },
+  'compania-archivada': {
+    titulo: 'La empresa de este grupo ya no está activa. No se agregó ninguna',
+    detalle: VOLVER_A_USARLA,
   },
   tope: {
     titulo: 'Un grupo tiene hasta 100 habitaciones',
@@ -57,14 +68,26 @@ const PROPIOS: Readonly<Partial<Record<RechazoGrupo, TextoAviso>>> = {
 };
 
 /** Lo apartado no se le vende a nadie más: decir que «alguien la vendió» sería falso. */
-const MENOS_APARTADAS: TextoAviso = {
-  titulo: 'Ya no se pueden confirmar tantas. No se confirmó ninguna',
-  detalle:
-    'Alguien ya confirmó algunas de este grupo, o hay una fuera de servicio esta noche. Confirma menos o mira el grupo.',
+const AL_CONFIRMAR: Readonly<Partial<Record<RechazoGrupo, TextoAviso>>> = {
+  agotada: {
+    titulo: 'Ya no se pueden confirmar tantas. No se confirmó ninguna',
+    detalle:
+      'Alguien ya confirmó algunas de este grupo, o hay una fuera de servicio esta noche. Confirma menos o mira el grupo.',
+  },
+  'compania-archivada': {
+    titulo: 'La empresa de este grupo ya no está activa. No se confirmó ninguna',
+    detalle: VOLVER_A_USARLA,
+  },
 };
 
 const esDeGrupo = (rechazo: RechazoGrupo): rechazo is Exclude<RechazoGrupo, Rechazo> =>
-  ['tope', 'grupo-no-encontrado', 'apartadas-no-encontradas', 'ya-liberadas'].includes(rechazo);
+  [
+    'compania-archivada',
+    'tope',
+    'grupo-no-encontrado',
+    'apartadas-no-encontradas',
+    'ya-liberadas',
+  ].includes(rechazo);
 
 /** Cuántas se pueden tomar: de las libres, o de las que ya tiene apartadas. */
 export const textoHay = (n: number, deLoApartado: boolean): string =>
@@ -80,8 +103,7 @@ export function textoFalloGrupo(error: ErrorGrupo, deLoApartado = false): TextoA
   }
   if (error.tipo === 'rechazada') {
     const { rechazo } = error;
-    if (deLoApartado && rechazo === 'agotada') return MENOS_APARTADAS;
-    const propio = PROPIOS[rechazo];
+    const propio = (deLoApartado ? AL_CONFIRMAR[rechazo] : undefined) ?? PROPIOS[rechazo];
     if (propio) return propio;
     if (!esDeGrupo(rechazo)) return textoRechazo(rechazo, '');
   }

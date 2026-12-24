@@ -31,8 +31,9 @@ export const cuantasApartadas = ({
 export interface PedidoApartar extends Estadia {
   readonly bloqueoId: string;
   readonly grupoId: string;
-  /** Sin este campo, el grupo ya existe. null: no autorizó sus datos. */
+  /** Sin este campo, el grupo ya existe. null: no autorizó sus datos, o responde una empresa. */
   readonly responsableId?: string | null;
+  readonly companiaId?: string;
   readonly hasta: Fecha;
   readonly habitaciones: readonly { readonly tipoId: string; readonly cuantas: number }[];
 }

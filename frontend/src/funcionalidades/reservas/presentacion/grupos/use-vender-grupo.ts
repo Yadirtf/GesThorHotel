@@ -4,16 +4,22 @@ import { useRef, useState } from 'react';
 
 import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
 
-import type { Apartadas } from '../../dominio/apartadas';
 import { type BorradorGrupo, pedidoGrupo } from '../../dominio/borrador-grupo';
+import { conConvenio } from '../../dominio/borrador';
 import { conPlan, planPerdido } from '../../dominio/cotizacion';
 import { hoyEnElHotel, leerEstadia } from '../../dominio/estadia';
 import type { ErrorGrupo, GrupoCompleto, PedidoGrupo } from '../../dominio/grupo';
 import { ajustadas, lineasDe, perdidas, PERSONAS_BASE, sumaDe } from '../../dominio/lineas-grupo';
 import type { Reserva } from '../../dominio/reserva';
+import {
+  companiaQueResponde,
+  companiaRechazada,
+  conResponsable,
+  type QuienResponde,
+} from '../../dominio/responsable-grupo';
 import { useServicioReservas } from '../contexto-reservas';
 import { useEnMemoria } from '../use-en-memoria';
-import { useTotalDicho } from '../use-precio-dicho';
+import { claveDelPlan, useTotalDicho } from '../use-precio-dicho';
 import { type GrupoExistente, useBorradorGrupo } from './use-borrador-grupo';
 import { useCotizacionesGrupo } from './use-cotizaciones-grupo';
 
@@ -26,22 +32,34 @@ export const useRecienVendidas = (sedeId: string) =>
   useEnMemoria<RecienVendidas | null>(`recien-vendidas/${sedeId}`, () => null, 5);
 
 /** Lo que hay libre y lo que vale lo elegido. */
-function useVenta(sedeId: string, borrador: BorradorGrupo, lote: Apartadas | null) {
+function useVenta(sedeId: string, escrito: BorradorGrupo, existente: GrupoExistente | null) {
   const [hoyLocal] = useState(hoyEnElHotel);
-  const { elecciones, plan } = borrador;
-  const estadia = leerEstadia(borrador, hoyLocal);
-  const cotizaciones = useCotizacionesGrupo(sedeId, estadia, elecciones, lote);
+  const { elecciones } = escrito;
+  const companiaId = existente
+    ? existente.companiaId
+    : (companiaQueResponde(escrito)?.companiaId ?? null);
+  const cotizaciones = useCotizacionesGrupo(
+    sedeId,
+    leerEstadia(escrito, hoyLocal),
+    elecciones,
+    existente?.lote ?? null,
+    companiaId,
+  );
+  const { buscandoConvenio } = cotizaciones;
   const base = cotizaciones.porPersonas.get(PERSONAS_BASE) ?? null;
+  const borrador = buscandoConvenio ? escrito : conConvenio(escrito, base?.planes ?? []);
+  const { plan } = borrador;
   const hoy: Fecha = base?.hoy ?? hoyLocal;
   const lineas = lineasDe(cotizaciones.porPersonas, elecciones);
   const seFueron = perdidas(base, elecciones);
   const suma = sumaDe(lineas, base?.planes ?? []);
-  const total = (suma && conPlan(suma, plan)?.total) ?? null;
-  const clave = JSON.stringify([borrador.entrada, borrador.salida, elecciones, plan?.planId]);
+  const total = (!buscandoConvenio && suma && conPlan(suma, plan)?.total) || null;
+  const delPlan = claveDelPlan(borrador, companiaId);
+  const clave = JSON.stringify([borrador.entrada, borrador.salida, elecciones, delPlan]);
   return {
-    ...{ hoy, base, lineas, suma, total, cotizaciones },
+    ...{ borrador, hoy, base, lineas, suma, total, cotizaciones },
     perdidas: seFueron,
-    sinPlan: base !== null && planPerdido(base, plan) !== null,
+    sinPlan: base !== null && !buscandoConvenio && planPerdido(base, plan) !== null,
     precio: useTotalDicho(clave, seFueron.length > 0 ? null : total),
   };
 }
@@ -61,11 +79,12 @@ function useEnvio(
   );
   const enviar = async (pedido: PedidoGrupo) => {
     setEnviando(true);
-    const { grupoId, responsableId, ...venta } = pedido;
+    const { grupoId, responsableId, companiaId, ...venta } = pedido;
+    const deEmpresa = companiaId === undefined ? {} : { companiaId };
     const deLoApartado = existente?.lote ? { bloqueoId: existente.lote.bloqueoId } : {};
     const r = await (existente
       ? servicio.agregarAlGrupo(existente.grupoId, { ...venta, ...deLoApartado })
-      : servicio.crearGrupo({ grupoId, responsableId, ...venta }));
+      : servicio.crearGrupo({ grupoId, responsableId, ...deEmpresa, ...venta }));
     setEnviando(false);
     // Quedara o no, lo que hay libre ya no es lo que se veía.
     void consultas.invalidateQueries({ queryKey: ['reservas'] });
@@ -91,6 +110,14 @@ export const sigueEnDuda = (
     ? dudaba && (error.rechazo === 'sin-permiso' || error.rechazo === 'datos')
     : error.tipo !== 'muy-seguido' || dudaba;
 
+const trasFallar =
+  (error: ErrorGrupo, pedido: PedidoGrupo) =>
+  (previo: BorradorGrupo): BorradorGrupo => ({
+    // Sin esa empresa tampoco vale su convenio.
+    ...(companiaRechazada(error) ? conResponsable(previo, { compania: null }) : previo),
+    enDuda: sigueEnDuda(error, previo.enDuda !== null) ? pedido : null,
+  });
+
 const lasNuevas = ({ reservas }: GrupoCompleto, { habitaciones }: PedidoGrupo) => {
   const pedidas = new Set(habitaciones.map(({ reservaId }) => reservaId));
   return reservas.filter(({ reservaId }) => pedidas.has(reservaId));
@@ -103,10 +130,10 @@ export function useVenderGrupo(
   alQuedar: (grupoId: string) => void,
 ) {
   const refPantalla = useRef<HTMLDivElement>(null);
-  const { borrador, cambiarBorrador, setRevisar, ...llenado } = useBorradorGrupo(sedeId, existente);
+  const { cambiarBorrador, setRevisar, ...llenado } = useBorradorGrupo(sedeId, existente);
   const [, anunciar] = useRecienVendidas(sedeId);
   const [registrando, setRegistrando] = useState(false);
-  const venta = useVenta(sedeId, borrador, existente?.lote ?? null);
+  const { borrador, ...venta } = useVenta(sedeId, llenado.borrador, existente);
   const { lineas, precio } = venta;
   const contexto = {
     ...venta,
@@ -114,10 +141,7 @@ export function useVenderGrupo(
   };
   const envio = useEnvio(existente, (r, pedido) => {
     if (!r.ok) {
-      cambiarBorrador((previo) => ({
-        ...previo,
-        enDuda: sigueEnDuda(r.error, previo.enDuda !== null) ? pedido : null,
-      }));
+      cambiarBorrador(trasFallar(r.error, pedido));
       return;
     }
     const { grupoId, apartadas } = r.valor;
@@ -136,6 +160,10 @@ export function useVenderGrupo(
   return {
     lote: existente?.lote ?? null,
     ...{ refPantalla, borrador, venta, envio, registrando, setRegistrando, cambiar, ajustar },
+    /** Al cambiar de empresa cambia el convenio. */
+    responder: (cambio: Partial<QuienResponde>) => {
+      cambiar(conResponsable(llenado.borrador, cambio));
+    },
     errores: llenado.erroresDe(contexto),
     vaciar: () => {
       envio.olvidarError();

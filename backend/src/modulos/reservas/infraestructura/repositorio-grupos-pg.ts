@@ -28,7 +28,11 @@ import { leerDeGrupo, leerVarias } from './leer-reservas-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
 import { turnoDeReservas } from './turno-de-reservas';
 
-const GRUPO: Choques<ChoqueAlVender> = { grupos_pkey: 'grupo_en_uso', grupos_huesped: 'huesped' };
+const GRUPO: Choques<ChoqueAlVender> = {
+  grupos_pkey: 'grupo_en_uso',
+  grupos_huesped: 'huesped',
+  grupos_compania: 'compania',
+};
 
 /** Los grupos de la sede en PostgreSQL, con gesthor_app y RLS (ADR-0005, ADR-0027). */
 export class RepositorioGruposPg implements RepositorioGrupos {
@@ -68,12 +72,12 @@ export class RepositorioGruposPg implements RepositorioGrupos {
                      AND NOT a.confirmada)
             FROM bloqueos b WHERE ${bloqueosVivos(hoy)}
         )
-        SELECT g.id AS "grupoId", g.numero, g.huesped_id AS "responsableId",
+        SELECT g.id AS "grupoId", g.numero, g.huesped_id AS "responsableId", g.compania_id AS "companiaId",
                min(p.entrada)::text AS entrada, max(p.salida)::text AS salida,
                sum(p.habitaciones)::integer AS habitaciones, sum(p.apartadas)::integer AS apartadas
           FROM partes p
           JOIN grupos g ON g.empresa_id = p.empresa_id AND g.sede_id = p.sede_id AND g.id = p.grupo_id
-         GROUP BY g.id, g.numero, g.huesped_id
+         GROUP BY g.id, g.numero, g.huesped_id, g.compania_id
          ORDER BY min(p.entrada), g.numero
          LIMIT ${maximo}`);
       return rows;
@@ -116,7 +120,8 @@ export class RepositorioGruposPg implements RepositorioGrupos {
 
 async function leerGrupo(tx: Transaccion, grupoId: string): Promise<GrupoConReservas | null> {
   const { rows } = await tx.execute<Grupo & Record<string, unknown>>(sql`
-    SELECT id AS "grupoId", numero, huesped_id AS "responsableId" FROM grupos
+    SELECT id AS "grupoId", numero, huesped_id AS "responsableId", compania_id AS "companiaId"
+      FROM grupos
      WHERE ${EN_SEDE} AND id = ${grupoId}`);
   const [grupo] = rows;
   return grupo ? { ...grupo, reservas: await leerDeGrupo(tx, grupoId) } : null;
@@ -127,7 +132,7 @@ export async function leerPorVender(
   grupoId: string,
 ): Promise<GrupoPorVender | null> {
   const { rows } = await tx.execute<GrupoPorVender & Record<string, unknown>>(sql`
-    SELECT g.id AS "grupoId", g.numero, g.huesped_id AS "responsableId",
+    SELECT g.id AS "grupoId", g.numero, g.huesped_id AS "responsableId", g.compania_id AS "companiaId",
            (SELECT count(*)::integer FROM reservas r
              WHERE r.empresa_id = g.empresa_id AND r.sede_id = g.sede_id AND r.grupo_id = g.id
                AND NOT EXISTS (SELECT 1 FROM cancelaciones c
@@ -141,17 +146,17 @@ export async function leerPorVender(
 /** El número lo asigna quien tiene el turno de reservas. */
 export async function crearGrupo(
   tx: Transaccion,
-  { grupoId, responsableId }: Pick<Grupo, 'grupoId' | 'responsableId'>,
+  { grupoId, responsableId, companiaId }: Omit<Grupo, 'numero'>,
 ): Promise<Grupo> {
   const { rows } = await traducirChoques(
     tx.execute<{ numero: number }>(sql`
-      INSERT INTO grupos (empresa_id, sede_id, id, numero, huesped_id)
+      INSERT INTO grupos (empresa_id, sede_id, id, numero, huesped_id, compania_id)
       SELECT ${LLAVE_SEDE}, ${grupoId},
-             coalesce((SELECT max(numero) + 1 FROM grupos WHERE ${EN_SEDE}), 1), ${responsableId}
+             coalesce((SELECT max(numero) + 1 FROM grupos WHERE ${EN_SEDE}), 1), ${responsableId}, ${companiaId}
       RETURNING numero`),
     GRUPO,
   );
   const [fila] = rows;
   if (!fila) throw new Error('El grupo no devolvió su número');
-  return { grupoId, responsableId, numero: fila.numero };
+  return { grupoId, responsableId, companiaId, numero: fila.numero };
 }

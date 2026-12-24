@@ -15,8 +15,14 @@ import {
 } from '../../dominio/apartadas';
 import { textoFechas } from '../../dominio/textos-reserva';
 import { CampoHasta } from './campo-hasta';
+import { VOLVER_A_USARLA } from '../grupos/textos-grupo';
 import { textoFalloApartar, textoTipos } from './textos-apartadas';
 import type { CambioDeApartadas } from './use-cambiar-apartadas';
+
+const EMPRESA_ARCHIVADA = {
+  titulo: 'La empresa de este grupo ya no está activa. La fecha no cambió',
+  detalle: VOLVER_A_USARLA,
+};
 
 /** Lo que cambió por debajo: insistir con lo mismo no sirve. */
 const sinSalida = (error: ErrorApartar | null): boolean =>
@@ -153,7 +159,9 @@ function Fallo({ cambio: { error } }: Pick<PropiedadesContenido, 'cambio'>) {
   const { titulo, detalle } =
     causa.tipo === 'sin-conexion'
       ? { titulo: 'Sin conexión', detalle: 'Revisa tu internet y vuelve a intentarlo.' }
-      : textoFalloApartar(causa);
+      : causa.tipo === 'rechazada' && causa.rechazo === 'compania-archivada'
+        ? EMPRESA_ARCHIVADA
+        : textoFalloApartar(causa);
   return (
     <ZonaEnfocada key={vez}>
       <Aviso tono="advertencia" titulo={titulo}>

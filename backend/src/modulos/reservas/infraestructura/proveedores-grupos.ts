@@ -4,6 +4,12 @@ import {
   EJECUTOR_EMPRESA,
   type EjecutorEmpresa,
 } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import {
+  COMPANIAS_BREVES,
+  type CompaniasBreves,
+  NOMBRES_COMPANIAS,
+  type NombresCompanias,
+} from '../../companias';
 import { SEDE_VENDIBLE, type SedeVendible } from '../../empresas';
 import {
   HABITACIONES_VENDIBLES,
@@ -49,6 +55,8 @@ export const PROVEEDORES_GRUPOS: Provider[] = [
       REPOSITORIO_BLOQUEOS,
       NOMBRES_INVENTARIO,
       NOMBRES_HUESPEDES,
+      NOMBRES_COMPANIAS,
+      COMPANIAS_BREVES,
       NombrarReservas,
       RELOJ,
     ],
@@ -57,8 +65,20 @@ export const PROVEEDORES_GRUPOS: Provider[] = [
       bloqueos: RepositorioBloqueos,
       inventario: NombresInventario,
       huespedes: NombresHuespedes,
+      companias: NombresCompanias,
+      breves: CompaniasBreves,
       nombrar: NombrarReservas,
       reloj: Reloj,
-    ) => new ConsultarGrupos(grupos, bloqueos, inventario, huespedes, nombrar, reloj),
+    ) =>
+      new ConsultarGrupos(
+        grupos,
+        bloqueos,
+        inventario,
+        huespedes,
+        companias,
+        (ctx, id) => breves.leer(ctx, id),
+        nombrar,
+        reloj,
+      ),
   },
 ];

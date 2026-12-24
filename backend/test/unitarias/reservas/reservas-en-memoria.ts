@@ -169,7 +169,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
   return {
     cerradas,
     convenios,
-    ...aQuien,
+    ...{ ...aQuien, nombresCompanias, leerCompania },
     ocupaciones,
     reservas,
     eventos,

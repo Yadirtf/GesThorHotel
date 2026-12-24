@@ -80,6 +80,7 @@ describe('grupos por HTTP', () => {
     ['una sola habitación', { habitaciones: dos.slice(0, 1) }],
     ['más de 20', { habitaciones: Array.from({ length: 21 }, (_, i) => una(900 + i)) }],
     ['el mismo id dos veces', { habitaciones: [una(900), una(900)] }],
+    ['una persona y una empresa', { companiaId: uuid(401) }],
     ['un dato de más', { nombre: 'Matrimonio Pérez' }],
   ])('rechaza %s', async (_, cambios) => {
     await pedir('post', '', { ...pedidoGrupo({ grupoId: uuid(777) }), ...cambios }).expect(400);

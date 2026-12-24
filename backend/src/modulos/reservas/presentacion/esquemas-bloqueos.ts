@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAXIMO_POR_BLOQUEO } from '../dominio/bloqueo';
+import { companiaQueResponde, UNO_SOLO } from './esquema-grupo-de-reserva';
 import { fecha } from './esquemas-disponibilidad';
 
 const id = (mensaje: string) => z.uuid(mensaje).toLowerCase();
@@ -24,20 +25,23 @@ const habitaciones = z
     error: `Hasta ${MAXIMO_POR_BLOQUEO} habitaciones a la vez`,
   });
 
-export const esquemaApartar = z.strictObject({
-  bloqueoId: id('Falta el identificador').describe(
-    'Lo genera la app: repetirlo no aparta dos veces',
-  ),
-  grupoId: id('Falta el identificador').describe('El de un grupo que ya existe, o uno nuevo'),
-  responsableId: id('Elige al responsable')
-    .nullable()
-    .optional()
-    .describe('Solo si el grupo es nuevo. null: no autorizó sus datos'),
-  entrada: fecha,
-  salida: fecha,
-  hasta: fecha.describe('El último día en que siguen apartadas: entre hoy y la entrada'),
-  habitaciones: habitaciones.describe('Cuántas de cada tipo, todas o ninguna'),
-});
+export const esquemaApartar = z
+  .strictObject({
+    bloqueoId: id('Falta el identificador').describe(
+      'Lo genera la app: repetirlo no aparta dos veces',
+    ),
+    grupoId: id('Falta el identificador').describe('El de un grupo que ya existe, o uno nuevo'),
+    responsableId: id('Elige al responsable')
+      .nullable()
+      .optional()
+      .describe('Solo si el grupo es nuevo. null: no autorizó sus datos'),
+    companiaId: companiaQueResponde.optional(),
+    entrada: fecha,
+    salida: fecha,
+    hasta: fecha.describe('El último día en que siguen apartadas: entre hoy y la entrada'),
+    habitaciones: habitaciones.describe('Cuántas de cada tipo, todas o ninguna'),
+  })
+  .refine((b) => !b.companiaId || !b.responsableId, UNO_SOLO);
 export type CuerpoApartar = z.output<typeof esquemaApartar>;
 
 export const esquemaCambiarPlazo = z.strictObject({

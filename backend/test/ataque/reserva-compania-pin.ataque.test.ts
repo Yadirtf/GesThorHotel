@@ -124,12 +124,13 @@ describe('verla', () => {
     expect((await ana('GET', una)).json?.compania).toBe('Viajes Con Clave');
   });
 
-  it('un grupo tampoco, aunque la base la tuviera en una de sus reservas', async () => {
-    const { p, ids } = await vendido(ana, tipo.tipoId);
-    await consultar('UPDATE reservas SET compania_id = $2 WHERE id = $1', [
+  it('un grupo tampoco, y la base no deja ponerla en una de sus reservas', async () => {
+    const { p, ids } = await vendido(ana, tipo.tipoId, 2, { companiaId: agencia.companiaId });
+    const ponerla = consultar('UPDATE reservas SET compania_id = $2 WHERE id = $1', [
       ids[0],
       agencia.companiaId,
     ]);
+    await expect(ponerla).rejects.toMatchObject({ constraint: 'reservas_compania_o_grupo' });
     callada(await ver(conPin, p.grupoId), 200, 'grupo con PIN');
     expect((await ver(ana, p.grupoId)).texto).toContain('Con Clave');
   });

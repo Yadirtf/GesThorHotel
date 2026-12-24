@@ -18,6 +18,7 @@ import {
 import { traducirErrorBuscar, traducirErrorReservas } from './traducir-error-reservas';
 
 export const esquemaGrupo = esquemaGrupoDeReserva.extend({
+  empresa: z.object({ companiaId: z.string(), nit: z.string(), archivada: z.boolean() }).nullable(),
   reservas: z.array(esquemaReserva),
   total: z.string(),
   apartadas: z.array(
@@ -47,6 +48,7 @@ const esquemaGrupos = z.object({
 const PROPIOS = {
   'grupo.sin_cupo': 'agotada',
   'grupo.id_en_uso': 'id-en-uso',
+  'grupo.compania_archivada': 'compania-archivada',
   'grupo.tope_alcanzado': 'tope',
   'grupo.no_encontrado': 'grupo-no-encontrado',
   'bloqueo.no_encontrado': 'apartadas-no-encontradas',
@@ -81,11 +83,14 @@ const cuerpoDe = ({ entrada, salida, planId, totalVisto, habitaciones }: PedidoA
 });
 
 export const crearGruposHttp = (cliente: ClienteHttp): ServicioGrupos => ({
-  crearGrupo: ({ grupoId, responsableId, ...venta }) =>
+  crearGrupo: ({ grupoId, responsableId, companiaId, ...venta }) =>
     convertir(
       cliente.enviar(
         '/api/v1/grupos',
-        { grupoId, responsableId, ...cuerpoDe(venta) },
+        {
+          ...{ grupoId, responsableId, ...cuerpoDe(venta) },
+          ...(companiaId === undefined ? {} : { companiaId }),
+        },
         esquemaGrupo,
       ),
       aGrupo,

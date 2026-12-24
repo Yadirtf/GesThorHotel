@@ -26,7 +26,11 @@ const pedido = (
   cuantas: number,
   cambios: Partial<PedidoDeApartar> = {},
 ): PedidoDeApartar => ({
-  ...{ bloqueoId: randomUUID(), grupoId: randomUUID(), responsableId: null },
+  ...{
+    bloqueoId: randomUUID(),
+    grupoId: randomUUID(),
+    responsable: { responsableId: null, companiaId: null },
+  },
   ...{ entrada: dia(10), salida: dia(12), hasta: dia(5) },
   habitaciones: [{ tipoId, cuantas }],
   ...cambios,

@@ -36,7 +36,9 @@ export function FalloApartar({
             Ajustar a lo que queda
           </Boton>
         ) : null}
-        {rechazo === 'id-en-uso' ? <div className="mt-3">{enlaceGrupo}</div> : null}
+        {rechazo === 'id-en-uso' || rechazo === 'compania-archivada' ? (
+          <div className="mt-3">{enlaceGrupo}</div>
+        ) : null}
       </Aviso>
     </ZonaEnfocada>
   );
@@ -44,7 +46,8 @@ export function FalloApartar({
 
 /** Cuántas y hasta cuándo, siempre a la vista junto al botón. */
 export function BarraApartar({ porApartar }: { readonly porApartar: PorApartar }) {
-  const { borrador, envio, estadia, hoy, registrando } = porApartar;
+  const { borrador, envio, estadia, hoy } = porApartar;
+  const registrando = porApartar.registrando && borrador.responde === 'persona';
   const total = totalPorApartar(borrador);
   const hasta = leerFecha(plazoDe(borrador, hoy));
   return (

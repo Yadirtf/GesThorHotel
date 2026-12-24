@@ -97,9 +97,11 @@ export class BloqueosController {
     @Body(new CuerpoValidado(esquemaApartar)) cuerpo: CuerpoApartar,
   ): Promise<RespuestaGrupo> {
     const quien = solicitante(sesion, acceso);
-    valorDe(
-      await this.apartarlas.ejecutar(quien, { ...cuerpo, responsableId: cuerpo.responsableId }),
-    );
+    const { responsableId, companiaId = null, ...pedido } = cuerpo;
+    // Sin decir quién responde es para un grupo que ya existe.
+    const nuevo = responsableId !== undefined || companiaId !== null;
+    const responsable = nuevo ? { responsableId: responsableId ?? null, companiaId } : undefined;
+    valorDe(await this.apartarlas.ejecutar(quien, { ...pedido, responsable }));
     return this.leer(sesion, acceso, cuerpo.grupoId);
   }
 

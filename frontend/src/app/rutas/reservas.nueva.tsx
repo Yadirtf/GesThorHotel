@@ -5,7 +5,7 @@ import { useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { enlaceInventario, enlacePrecios } from '../componentes/enlaces-inventario';
-import { enlaceNuevaCompania } from '../componentes/enlace-nueva-compania';
+import { empresasPara } from '../componentes/enlace-nueva-compania';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
@@ -37,11 +37,7 @@ function RutaNuevaReserva() {
           }
           enlaceHabitaciones={enlaceInventario(acceso.sede.permisos)}
           enlaceTarifas={enlacePrecios(acceso.sede.permisos)}
-          empresa={
-            conPin || !acceso.sede.permisos.includes('companias.ver')
-              ? null
-              : { enlaceNueva: enlaceNuevaCompania(acceso, true) }
-          }
+          empresa={conPin ? null : empresasPara(acceso, 'reserva')}
           enlaceContacto={enlaceContacto(acceso)}
           claseEnlace={clasesEnlaceSecundario}
           alPendiente={alPendiente}

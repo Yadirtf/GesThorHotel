@@ -13,7 +13,7 @@ import { fijarPoliticaVigente } from './politicas-pg';
 const PRIMER_NUMERO = 1001;
 
 /** Con el turno tomado casi nunca pasan: son el respaldo de la base. */
-export type ChoqueAlVender = 'agotada' | 'id_en_uso' | 'grupo_en_uso' | 'huesped';
+export type ChoqueAlVender = 'agotada' | 'id_en_uso' | 'grupo_en_uso' | 'huesped' | 'compania';
 const RESERVA: Choques<ChoqueAlVender> = {
   reservas_pkey: 'id_en_uso',
   reservas_huesped: 'huesped',
@@ -24,6 +24,7 @@ export const ERRORES_AL_VENDER: Readonly<Record<ChoqueAlVender, ErrorReserva>> =
   id_en_uso: errorReserva('reserva.id_en_uso'),
   grupo_en_uso: errorReserva('grupo.id_en_uso'),
   huesped: errorReserva('reserva.huesped_no_disponible'),
+  compania: errorReserva('reserva.compania_no_disponible'),
 };
 
 const columna = <T>(filas: readonly T[]) => sql.param(filas);

@@ -3,11 +3,13 @@ import type { PedidoDeApartar } from '../../../src/modulos/reservas/aplicacion/a
 import { gruposEnMemoria } from './grupos-en-memoria';
 import { ANA, quien, RETIRADO, uuid } from './reservas-en-memoria';
 
+const persona = (responsableId: string | null) => ({ responsableId, companiaId: null });
+
 /** Hoy es 2026-12-22. Dos Dobles del 10 al 12 de enero, apartadas hasta el 3. */
 const pedido = (cambios: Partial<PedidoDeApartar> = {}): PedidoDeApartar => ({
   bloqueoId: uuid(900),
   grupoId: uuid(700),
-  responsableId: ANA,
+  responsable: persona(ANA),
   entrada: '2027-01-10',
   salida: '2027-01-12',
   hasta: '2027-01-03',
@@ -57,7 +59,7 @@ describe('apartar habitaciones para un grupo', () => {
     expect(await m.pedir({ habitaciones: [{ tipoId: uuid(1), cuantas: 1 }] })).toBe(
       'bloqueo.id_en_uso',
     );
-    expect(await m.pedir({ responsableId: null })).toBe('bloqueo.id_en_uso');
+    expect(await m.pedir({ responsable: persona(null) })).toBe('bloqueo.id_en_uso');
   });
 
   it('todas o ninguna, y dice cuántas quedan', async () => {
@@ -95,7 +97,9 @@ describe('apartar habitaciones para un grupo', () => {
     expect(await armar().pedir({ habitaciones: [{ tipoId: uuid(77), cuantas: 1 }] })).toBe(
       'disponibilidad.agotada',
     );
-    expect(await armar().pedir({ responsableId: RETIRADO })).toBe('reserva.huesped_no_disponible');
+    expect(await armar().pedir({ responsable: persona(RETIRADO) })).toBe(
+      'reserva.huesped_no_disponible',
+    );
     const cerrada = armar();
     cerrada.estado.sedeActiva = false;
     expect(await cerrada.pedir()).toBe('reserva.sede_inactiva');
@@ -110,10 +114,10 @@ describe('apartar habitaciones para un grupo', () => {
   it('se aparta para un grupo que ya existe, sin cambiar quién responde', async () => {
     const m = armar();
     const mas = { bloqueoId: uuid(901), entrada: '2027-02-10', salida: '2027-02-12' };
-    expect(await m.pedir({ ...mas, responsableId: undefined })).toBe('grupo.no_encontrado');
+    expect(await m.pedir({ ...mas, responsable: undefined })).toBe('grupo.no_encontrado');
     await m.pedir();
-    expect(await m.pedir({ ...mas, responsableId: null })).toBe('grupo.id_en_uso');
-    expect(await m.pedir({ ...mas, responsableId: undefined })).toBe('ok');
+    expect(await m.pedir({ ...mas, responsable: persona(null) })).toBe('grupo.id_en_uso');
+    expect(await m.pedir({ ...mas, responsable: undefined })).toBe('ok');
     expect(m.grupos).toHaveLength(1);
   });
 
@@ -125,7 +129,7 @@ describe('apartar habitaciones para un grupo', () => {
       Array.from({ length: n }, () => ({ ...uno!, grupoId, habitaciones: [] }));
     m.bloqueos.push(...copias(19, uuid(700)));
     const mas = { bloqueoId: uuid(901), entrada: '2027-02-10', salida: '2027-02-12' };
-    expect(await m.pedir({ ...mas, responsableId: undefined })).toBe('bloqueo.tope_del_grupo');
+    expect(await m.pedir({ ...mas, responsable: undefined })).toBe('bloqueo.tope_del_grupo');
     m.bloqueos.push(...copias(80, uuid(701)));
     expect(await m.pedir({ ...mas, grupoId: uuid(702) })).toBe('bloqueo.tope_de_la_sede');
   });

@@ -86,9 +86,13 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
   },
   {
     provide: ConsultarCalendario,
-    inject: [REPOSITORIO_CALENDARIO, NOMBRES_HUESPEDES, RELOJ],
-    useFactory: (calendario: RepositorioCalendario, huespedes: NombresHuespedes, reloj: Reloj) =>
-      new ConsultarCalendario(calendario, huespedes, reloj),
+    inject: [REPOSITORIO_CALENDARIO, NOMBRES_HUESPEDES, NOMBRES_COMPANIAS, RELOJ],
+    useFactory: (
+      calendario: RepositorioCalendario,
+      huespedes: NombresHuespedes,
+      companias: NombresCompanias,
+      reloj: Reloj,
+    ) => new ConsultarCalendario(calendario, huespedes, companias, reloj),
   },
   { provide: PRECIOS_DE_ESTADIA, useExisting: CotizarEstadias },
   {

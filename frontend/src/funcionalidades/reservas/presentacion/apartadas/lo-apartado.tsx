@@ -31,7 +31,8 @@ export function LoApartado({
   readonly hoy: Fecha;
   /** Con PIN solo se mira: cambiarlo pide la contraseña. */
   readonly conPin: boolean;
-  readonly enlaceConfirmar: EnlaceConfirmar;
+  /** null: la empresa que responde está archivada (#246). */
+  readonly enlaceConfirmar: EnlaceConfirmar | null;
 }) {
   const cambio = useCambiarApartadas(sedeId, grupoId);
   const [recien, cambiarRecien] = useRecienApartadas(sedeId);
@@ -75,7 +76,7 @@ function Lista({
   readonly hoy: Fecha;
   readonly conPin: boolean;
   readonly cambio: CambioDeApartadas;
-  readonly enlaceConfirmar: EnlaceConfirmar;
+  readonly enlaceConfirmar: EnlaceConfirmar | null;
 }) {
   return (
     <section aria-labelledby="lo-apartado" className="space-y-3">
@@ -97,7 +98,7 @@ function Lista({
             accion={
               conPin ? null : (
                 <>
-                  {enlaceConfirmar(lote, `Confirmar: ${textoTipos(lote)}`)}
+                  {enlaceConfirmar?.(lote, `Confirmar: ${textoTipos(lote)}`)}
                   <Acciones lote={lote} cambio={cambio} />
                 </>
               )

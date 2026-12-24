@@ -90,7 +90,7 @@ describe('de quién es', () => {
     }
   });
 
-  it('un grupo o unas apartadas no lo usan por ningún camino', async () => {
+  it('un grupo o unas apartadas sin esa empresa no lo usan por ningún camino', async () => {
     const { p } = await vendido(ana, tipo.tipoId);
     const apartadas = await lote(ana, tipo.tipoId, 2);
     const suma = { planId: deUna.planId, totalVisto: '432000.00' };
@@ -99,8 +99,9 @@ describe('de quién es', () => {
       choque(await crear(ana, pedidoGrupo(pares, suma)), NO_HAY);
       choque(await agregar(ana, p.grupoId, venta(pares, suma)), NO_HAY);
       choque(await confirmar(ana, apartadas, 2, suma), NO_HAY);
-      for (const extra of [{ companiaId: una.companiaId }, { convenio: true }])
-        sinFuga(await crear(ana, pedidoGrupo(pares, { ...suma, ...extra })), 400, 'de más');
+      const deOtraEmpresa = { ...suma, companiaId: otra.companiaId };
+      choque(await crear(ana, pedidoGrupo(pares, deOtraEmpresa)), NO_HAY);
+      sinFuga(await crear(ana, pedidoGrupo(pares, { ...suma, convenio: true })), 400, 'de más');
     });
   });
 });

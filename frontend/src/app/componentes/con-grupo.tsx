@@ -20,6 +20,7 @@ interface GrupoListo {
   readonly existente: {
     readonly grupoId: string;
     readonly fechas: ReturnType<typeof fechasParaAgregar>;
+    readonly companiaId: string | null;
   };
   readonly apartadas: GrupoCompleto['apartadas'];
   readonly enlaceVolver: ReactNode;
@@ -44,7 +45,10 @@ export function ConGrupo({
   if (grupo) {
     return children({
       nombre: nombreGrupo(grupo).replace(/^G/, 'g'),
-      existente: { grupoId, fechas: fechasParaAgregar(grupo) },
+      existente: {
+        ...{ grupoId, fechas: fechasParaAgregar(grupo) },
+        companiaId: grupo.empresa?.companiaId ?? null,
+      },
       apartadas: grupo.apartadas,
       enlaceVolver,
       enlaceGrupo: (

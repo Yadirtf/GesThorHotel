@@ -11,7 +11,12 @@ async function armar() {
   const m = gruposEnMemoria();
   const fechas = { entrada: '2027-01-10', salida: '2027-01-12' };
   const apartado = await m.apartar.ejecutar(quien, {
-    ...{ bloqueoId: uuid(900), grupoId: uuid(700), responsableId: ANA, ...fechas },
+    ...{
+      bloqueoId: uuid(900),
+      grupoId: uuid(700),
+      responsable: { responsableId: ANA, companiaId: null },
+      ...fechas,
+    },
     ...{ hasta: '2027-01-03', habitaciones: [{ tipoId: uuid(1), cuantas: 2 }] },
   });
   expect(apartado.ok).toBe(true);
@@ -105,7 +110,7 @@ describe('confirmar lo apartado', () => {
     const corta = { salida: '2027-01-11', totalVisto: '180000.00' };
     expect(await m.confirmar(1, corta)).toBe('bloqueo.no_encontrado');
     expect(await m.confirmar(1, { totalVisto: '1.00' })).toBe('reserva.precio_cambio');
-    m.grupos.push({ grupoId: uuid(701), numero: 2, responsableId: null });
+    m.grupos.push({ grupoId: uuid(701), numero: 2, responsableId: null, companiaId: null });
     expect(await m.confirmar(1, { grupoId: uuid(701) })).toBe('bloqueo.no_encontrado');
     m.grupos[0] = { ...m.grupos[0]!, responsableId: RETIRADO };
     expect(await m.confirmar(1)).toBe('reserva.huesped_no_disponible');

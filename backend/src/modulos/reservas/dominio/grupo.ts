@@ -3,13 +3,22 @@ export const MAXIMO_POR_ENVIO = 20;
 /** Reservas en pie en un grupo. */
 export const MAXIMO_POR_GRUPO = 100;
 
+/** Quién responde por el grupo: una persona o una empresa, nunca las dos (#246). */
+export interface Responsable {
+  /** Un huésped. */
+  readonly responsableId: string | null;
+  /** Una empresa o agencia. Las dos en null: la persona no autorizó el uso de sus datos. */
+  readonly companiaId: string | null;
+}
+
+export const mismoResponsable = (a: Responsable, b: Responsable): boolean =>
+  a.responsableId === b.responsableId && a.companiaId === b.companiaId;
+
 /** Varias reservas, una por habitación, con un responsable (#93, ADR-0027). */
-export interface Grupo {
+export interface Grupo extends Responsable {
   readonly grupoId: string;
   /** El que se dice si no hay nombre que mostrar: consecutivo por sede, desde 1. */
   readonly numero: number;
-  /** El huésped que responde; null: no autorizó el uso de sus datos. */
-  readonly responsableId: string | null;
 }
 
 /** Una de las habitaciones que se piden juntas. */

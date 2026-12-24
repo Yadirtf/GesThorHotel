@@ -19,7 +19,7 @@ export { PaginaVenderGrupo } from './presentacion/grupos/pagina-vender-grupo';
 export { useGrupo } from './presentacion/grupos/use-grupos';
 export { fechasParaAgregar, type GrupoCompleto } from './dominio/grupo';
 export { PaginaNuevaReserva } from './presentacion/pagina-nueva-reserva';
-export { usePonerEmpresa } from './presentacion/use-nueva-reserva';
+export { type ParaQueEmpresa, usePonerEmpresa } from './presentacion/use-poner-empresa';
 export { PaginaReservas, type VistaReservas } from './presentacion/pagina-reservas';
 export { ReservasDeHuesped } from './presentacion/reservas-de-huesped';
 export type { Reserva } from './dominio/reserva';

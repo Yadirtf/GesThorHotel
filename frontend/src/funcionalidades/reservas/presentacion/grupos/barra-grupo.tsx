@@ -11,6 +11,7 @@ import type { VentaDeGrupo } from './use-vender-grupo';
 /** Por qué todavía no hay un total. */
 function sinTotal({ borrador, venta, lote }: VentaDeGrupo): string {
   if (!leerEstadia(borrador, venta.hoy)) return 'Elige las fechas';
+  if (venta.cotizaciones.buscandoConvenio) return 'Buscando su tarifa de convenio…';
   if (!venta.cotizaciones.base.respuesta) {
     return lote ? 'Calculando el precio…' : 'Buscando qué hay libre…';
   }
@@ -49,7 +50,8 @@ export function BarraGrupo({
   readonly grupo: VentaDeGrupo;
   readonly agregando: boolean;
 }) {
-  const { venta, envio, registrando } = grupo;
+  const { venta, envio } = grupo;
+  const registrando = grupo.registrando && grupo.borrador.responde === 'persona';
   const total = venta.perdidas.length > 0 || venta.lineas.some(noAlcanza) ? null : venta.total;
   const { cambio } = venta.precio;
   return (

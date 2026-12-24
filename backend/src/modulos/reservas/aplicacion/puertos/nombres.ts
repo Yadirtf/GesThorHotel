@@ -23,7 +23,11 @@ export interface NombresDeCompanias {
 export type LeerCompania = (
   contexto: ContextoEmpresa,
   companiaId: string,
-) => Promise<{ readonly archivada: boolean } | null>;
+) => Promise<{
+  readonly archivada: boolean;
+  readonly nit: string;
+  readonly razonSocial: string;
+} | null>;
 
 export interface HuespedConocido {
   readonly nombre: string;

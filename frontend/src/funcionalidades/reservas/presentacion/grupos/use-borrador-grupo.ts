@@ -16,7 +16,7 @@ import { useEnMemoria } from '../use-en-memoria';
 const MINUTOS_BORRADOR = 15;
 const nuevoId = () => crypto.randomUUID();
 
-const useEscrito = (sedeId: string, existente: GrupoExistente | null) => {
+export const useEscritoGrupo = (sedeId: string, existente: GrupoExistente | null) => {
   const nuevo = (lote = existente?.lote) =>
     lote
       ? borradorGrupo(nuevoId, hoyEnElHotel(), lote, todasLasApartadas(lote))
@@ -32,13 +32,15 @@ const useEscrito = (sedeId: string, existente: GrupoExistente | null) => {
 export interface GrupoExistente {
   readonly grupoId: string;
   readonly fechas: FechasEscritas | null;
+  /** La que responde por él: se cobra con su convenio. */
+  readonly companiaId: string | null;
   /** Las que tiene apartadas y ahora confirma: solo se toman de ahí, con sus fechas. */
   readonly lote?: Apartadas;
 }
 
 /** Lo escrito, y qué errores ya toca mostrar. */
 export function useBorradorGrupo(sedeId: string, existente: GrupoExistente | null) {
-  const [borrador, cambiarBorrador, nuevo] = useEscrito(sedeId, existente);
+  const [borrador, cambiarBorrador, nuevo] = useEscritoGrupo(sedeId, existente);
   const [revisar, setRevisar] = useState<'nada' | 'fechas' | 'todo'>('nada');
   return {
     ...{ borrador, cambiarBorrador, setRevisar },
@@ -63,7 +65,7 @@ export function useBorradorGrupo(sedeId: string, existente: GrupoExistente | nul
 
 /** Quien llamó ya dio las fechas y luego dijo que eran varias: no se le preguntan otra vez. */
 export function useLlevarFechasAGrupo(sedeId: string) {
-  const [, cambiarBorrador] = useEscrito(sedeId, null);
+  const [, cambiarBorrador] = useEscritoGrupo(sedeId, null);
   return ({ entrada, salida }: FechasEscritas) => {
     cambiarBorrador((previo) =>
       previo.enDuda || cuantasElegidas(previo.elecciones) > 0

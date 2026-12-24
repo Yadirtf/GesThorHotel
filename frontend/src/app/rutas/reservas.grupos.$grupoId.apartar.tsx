@@ -28,6 +28,7 @@ function Apartar({
           enlaceGrupo={() => enlaceGrupo}
           enlaceHabitaciones={enlaceInventario(sede.permisos)}
           enlaceTarifas={enlacePrecios(sede.permisos)}
+          empresas={null}
           enlaceContacto={null}
           claseEnlace={clasesEnlaceSecundario}
           alPendiente={NADA}

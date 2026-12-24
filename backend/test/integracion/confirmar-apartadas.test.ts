@@ -26,7 +26,13 @@ async function apartadas(cuantas: number, noches = NOCHES, hasta = dia(5)) {
   const { tipoId, ids } = await tipoCon(cuantas);
   const [bloqueoId, grupoId] = [randomUUID(), randomUUID()];
   const r = await apartar.ejecutar(hotel.centro, {
-    ...{ bloqueoId, grupoId, responsableId: null, ...noches, hasta },
+    ...{
+      bloqueoId,
+      grupoId,
+      responsable: { responsableId: null, companiaId: null },
+      ...noches,
+      hasta,
+    },
     habitaciones: [{ tipoId, cuantas }],
   });
   expect(codigo(r)).toBe('ok');

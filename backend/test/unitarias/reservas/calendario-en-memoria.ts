@@ -6,7 +6,7 @@ import type {
   HabitacionDelCalendario,
 } from '../../../src/modulos/reservas/aplicacion/puertos/calendario';
 import type { Ventana } from '../../../src/modulos/reservas/dominio/ventana-calendario';
-import { ANA, RETIRADO, uuid } from './reservas-en-memoria';
+import { ANA, ANDINOS, RETIRADO, uuid } from './reservas-en-memoria';
 
 export const habitacion = (
   n: number,
@@ -67,6 +67,7 @@ export function calendarioEnMemoria(
         );
       },
     },
+    { leer: () => Promise.resolve(new Map([[ANDINOS, 'Transportes Andinos']])) },
     { ahora: () => new Date(ahora) },
   );
   return { consultar, pedidos, nombrados };

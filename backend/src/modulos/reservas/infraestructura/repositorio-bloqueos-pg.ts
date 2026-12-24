@@ -16,6 +16,7 @@ import type { HabitacionesVendibles } from '../../habitaciones';
 import type { CambiosBloqueos, RepositorioBloqueos } from '../aplicacion/puertos/bloqueos';
 import type { BloqueoConHabitaciones, Bloqueo, HabitacionApartada } from '../dominio/bloqueo';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
+import type { Responsable } from '../dominio/grupo';
 import { bloqueosVivos, leerBloqueo, leerBloqueos } from './bloqueos-vivos';
 import { type ChoqueAlVender, ERRORES_AL_VENDER } from './crear-reservas-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
@@ -50,14 +51,14 @@ export class RepositorioBloqueosPg implements RepositorioBloqueos {
     );
   }
 
-  responsableDe(contexto: ContextoEmpresa, bloqueoId: string): Promise<string | null> {
+  responsableDe(contexto: ContextoEmpresa, bloqueoId: string): Promise<Responsable | null> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
-      const { rows } = await tx.execute<{ responsableId: string | null }>(sql`
-        SELECT g.huesped_id AS "responsableId"
+      const { rows } = await tx.execute<Responsable & Record<string, unknown>>(sql`
+        SELECT g.huesped_id AS "responsableId", g.compania_id AS "companiaId"
           FROM bloqueos b
           JOIN grupos g ON (g.empresa_id, g.sede_id, g.id) = (b.empresa_id, b.sede_id, b.grupo_id)
          WHERE (b.empresa_id, b.sede_id) = (${LLAVE_SEDE}) AND b.id = ${bloqueoId}`);
-      return rows[0]?.responsableId ?? null;
+      return rows[0] ?? null;
     });
   }
 
