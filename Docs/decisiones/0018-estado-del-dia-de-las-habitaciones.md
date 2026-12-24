@@ -11,11 +11,11 @@ estado cambia muchas veces al día, lo cambian varias personas y debe verse en l
 
 ## Alternativas para verlo en vivo
 
-| Opción | Resultado |
-| --- | --- |
-| **Preguntar cada 20 segundos con ETag (elegida)** | Una ruta normal, con su guarda y RLS; si nada cambió, la respuesta es un 304 sin cuerpo |
-| WebSocket o eventos del servidor | Conexiones abiertas por equipo, otra forma de autorizar y de cortar una sesión, y un canal entre instancias, para ganar unos segundos |
-| Actualizar a mano | Se decide con datos viejos |
+| Opción                                            | Resultado                                                                                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Preguntar cada 20 segundos con ETag (elegida)** | Una ruta normal, con su guarda y RLS; si nada cambió, la respuesta es un 304 sin cuerpo                                               |
+| WebSocket o eventos del servidor                  | Conexiones abiertas por equipo, otra forma de autorizar y de cortar una sesión, y un canal entre instancias, para ganar unos segundos |
+| Actualizar a mano                                 | Se decide con datos viejos                                                                                                            |
 
 ## Decisión
 

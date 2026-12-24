@@ -146,7 +146,8 @@ export class FoliosController {
   })
   @ApiBadRequestResponse({ description: 'Datos inválidos', standardSchema: esquemaErrorApi })
   @ApiConflictResponse({
-    description: 'Cambió lo que falta, el pago es mayor que eso o el id ya se usó',
+    description:
+      'No tiene su caja abierta, cambió lo que falta, el pago es mayor que eso o el id ya se usó',
     standardSchema: esquemaErrorApi,
   })
   async pago(

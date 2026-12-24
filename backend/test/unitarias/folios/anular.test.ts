@@ -29,7 +29,14 @@ async function conAnotaciones() {
     n: number,
     motivo: MotivoAnulacion = 'repetido',
     autoriza = true,
-  ) => f.anular.ejecutar(quien, RESERVA, { movimientoId: uuid(n), tipo, motivo }, autoriza);
+    tambienPropios = true,
+  ) =>
+    f.anular.ejecutar(
+      quien,
+      RESERVA,
+      { movimientoId: uuid(n), tipo, motivo },
+      { autoriza, tambienPropios },
+    );
   return { ...f, agua, anular };
 }
 
@@ -49,6 +56,18 @@ describe('anular', () => {
     const f = await conAnotaciones();
     expect(como(await f.anular('pago', 2, 'medio-equivocado'))).toBe('545000.00');
     expect(f.movimientos[2]).toMatchObject({ medio: 'nequi', concepto: null });
+  });
+
+  it('lo que recibió en su propia caja lo anula otra persona, salvo el dueño (#97)', async () => {
+    const f = await conAnotaciones();
+    f.suyos.add(uuid(1)).add(uuid(2));
+    expect(como(await f.anular('pago', 2, 'repetido', true, false))).toBe('folio.anular_propio');
+    expect(f.movimientos).toHaveLength(2);
+    // Un consumo no es dinero de la caja.
+    expect(como(await f.anular('consumo', 1, 'repetido', true, false))).toBe('240000.00');
+    expect((await f.anular('pago', 2)).ok).toBe(true);
+    // Repetir lo que ya se anuló no es anularlo otra vez.
+    expect((await f.anular('pago', 2, 'repetido', true, false)).ok).toBe(true);
   });
 
   it('repetir el mismo pedido no lo anula dos veces; con otro motivo, avisa', async () => {

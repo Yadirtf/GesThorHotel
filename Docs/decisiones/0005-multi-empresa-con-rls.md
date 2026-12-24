@@ -13,23 +13,23 @@ modo transacción, así que cualquier ajuste de sesión puede pasar de una petic
 
 ## Alternativas
 
-| Opción | A favor | En contra |
-| --- | --- | --- |
-| **RLS con rol de aplicación no dueño y contexto por transacción (elegida)** | La base rechaza lo que el código olvide; un solo esquema; funciona con el pooler | Exige disciplina en migraciones y una prueba por tabla |
-| Solo filtro en el código | Simple | Un olvido es una fuga; no hay segunda barrera |
-| Un esquema por empresa | Aislamiento fuerte | Migrar 500 esquemas, conexiones y consultas consolidadas de cadenas se vuelven caras |
-| Una base por empresa | Aislamiento total | Costo y operación impagables en la capa gratuita y para 1 o 2 personas |
+| Opción                                                                      | A favor                                                                          | En contra                                                                            |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **RLS con rol de aplicación no dueño y contexto por transacción (elegida)** | La base rechaza lo que el código olvide; un solo esquema; funciona con el pooler | Exige disciplina en migraciones y una prueba por tabla                               |
+| Solo filtro en el código                                                    | Simple                                                                           | Un olvido es una fuga; no hay segunda barrera                                        |
+| Un esquema por empresa                                                      | Aislamiento fuerte                                                               | Migrar 500 esquemas, conexiones y consultas consolidadas de cadenas se vuelven caras |
+| Una base por empresa                                                        | Aislamiento total                                                                | Costo y operación impagables en la capa gratuita y para 1 o 2 personas               |
 
 ## Decisión
 
 ### 1. Dos roles en PostgreSQL
 
-| Rol | Lo usa | Permisos |
-| --- | --- | --- |
-| Dueño (el rol por defecto de Neon) | Solo las migraciones (`NEON_DATABASE_URL_MIGRACIONES`) | Crea y altera tablas; es dueño de todo |
-| `gesthor_app` | La API (`DATABASE_URL` en Render) | `SELECT, INSERT, UPDATE, DELETE` sobre tablas de negocio; solo `INSERT` en la outbox. No es dueño, no tiene `BYPASSRLS` ni `CREATE` en ningún esquema |
-| `gesthor_worker` | El despachador de la outbox | Lee la outbox y procesa cada evento dentro de `ejecutarEnEmpresa` con el `empresa_id` de la fila |
-| `gesthor_lectura` | Workers de Cloudflare vía Hyperdrive | Solo `SELECT`, con el mismo contexto por transacción; caché de Hyperdrive desactivada |
+| Rol                                | Lo usa                                                 | Permisos                                                                                                                                              |
+| ---------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dueño (el rol por defecto de Neon) | Solo las migraciones (`NEON_DATABASE_URL_MIGRACIONES`) | Crea y altera tablas; es dueño de todo                                                                                                                |
+| `gesthor_app`                      | La API (`DATABASE_URL` en Render)                      | `SELECT, INSERT, UPDATE, DELETE` sobre tablas de negocio; solo `INSERT` en la outbox. No es dueño, no tiene `BYPASSRLS` ni `CREATE` en ningún esquema |
+| `gesthor_worker`                   | El despachador de la outbox                            | Lee la outbox y procesa cada evento dentro de `ejecutarEnEmpresa` con el `empresa_id` de la fila                                                      |
+| `gesthor_lectura`                  | Workers de Cloudflare vía Hyperdrive                   | Solo `SELECT`, con el mismo contexto por transacción; caché de Hyperdrive desactivada                                                                 |
 
 - Una migración crea `gesthor_app` con `NOLOGIN` si no existe y le da los permisos. Inge lo habilita una sola
   vez en el editor SQL de Neon con `ALTER ROLE gesthor_app LOGIN PASSWORD '...'` y pone esa URL en Render.
@@ -80,6 +80,7 @@ empresa_id = nullif(current_setting('app.empresa_id', true), '')::uuid
 Sin contexto, `current_setting` devuelve vacío o nulo y la tabla no muestra ni acepta filas: falla cerrada.
 
 Además, porque las claves foráneas y los índices únicos se comprueban sin RLS:
+
 - Claves foráneas compuestas `(empresa_id, id)`, y `(empresa_id, sede_id, id)` en datos de sede. Así una
   empresa no puede apuntar a filas de otra ni averiguar por el error si existen.
 - Todo índice único empieza por `empresa_id` (p. ej. documento del huésped único por empresa, no global).
@@ -90,10 +91,10 @@ Además, porque las claves foráneas y los índices únicos se comprueban sin RL
 
 Condición de sede: `sede_id = ANY(string_to_array(nullif(current_setting('app.sedes', true), ''), ',')::uuid[])`.
 
-| Tipo de dato | Columna `sede_id` | Política adicional |
-| --- | --- | --- |
-| De la empresa, compartido entre sedes (huéspedes, empresas cliente, tarifas corporativas) | No tiene | Solo `empresa_id` |
-| De una sede (habitaciones, reservas, folios, caja) | `not null` | Lectura: `sede_id` está en `app.sedes`. Escritura: `sede_id = app.sede_id` |
+| Tipo de dato                                                                              | Columna `sede_id` | Política adicional                                                         |
+| ----------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------- |
+| De la empresa, compartido entre sedes (huéspedes, empresas cliente, tarifas corporativas) | No tiene          | Solo `empresa_id`                                                          |
+| De una sede (habitaciones, reservas, folios, caja)                                        | `not null`        | Lectura: `sede_id` está en `app.sedes`. Escritura: `sede_id = app.sede_id` |
 
 Así un recepcionista de la sede A no ve los folios de la sede B, el dueño con todas las sedes en `app.sedes`
 ve el consolidado, y un huésped es uno solo para toda la cadena.

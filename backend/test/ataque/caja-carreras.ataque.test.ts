@@ -11,7 +11,6 @@ import {
   conteo,
   explicada,
   guardada,
-  limpiarCajas,
   mia,
   niega,
   sinFuga,
@@ -19,7 +18,7 @@ import {
   YA_CERRADA,
 } from './apoyo-caja';
 import { atacadas } from './apoyo-cambios';
-import { desdeHoy, pagar, pago } from './apoyo-folios';
+import { limpiarFolios, desdeHoy, pagarSinAbrir as pagar, pago } from './apoyo-folios';
 import { consultar, estados, registroDesde } from './apoyo-habitaciones';
 import { despedir, type Empleado, enVenta, recepcionistas } from './apoyo-reservas';
 import { como } from './apoyo-sedes';
@@ -34,15 +33,15 @@ let tipoId: string;
 
 usarIpsDesde(27904);
 beforeAll(async () => {
-  await limpiarCajas();
+  await limpiarFolios();
   ({ tipoId } = await enVenta(await como('dueno'), 20));
-  personal = await recepcionistas(8);
+  personal = await recepcionistas(9);
   jefa = (await administradoras(1))[0]!;
 });
 afterAll(async () => {
   await despedir();
   await quitarAdministradoras();
-  await limpiarCajas();
+  await limpiarFolios();
 });
 
 const abiertasDe = async (cuentaId: string) =>
@@ -108,7 +107,7 @@ it('ocho cierres iguales: un arqueo y un evento; con conteos distintos, gana uno
   expect(await guardada(otra)).toMatchObject({ eventos: ['abierta', 'cerrada'] });
 });
 
-it('cerrar a la vez que entra un pago: lo recibido está en el arqueo o no es de esa caja', async () => {
+it('cerrar a la vez que entra un pago: lo recibido está en el arqueo o no entró', async () => {
   const quien = personal[6]!;
   for (let i = 0; i < 6; i += 1) {
     const reserva = await desdeHoy(quien.llamar, tipoId);
@@ -119,17 +118,21 @@ it('cerrar a la vez que entra un pago: lo recibido está en el arqueo o no es de
       esperar(i % 2 ? 0 : 5).then(() => pagar(quien.llamar, reserva, p)),
     ]);
     sinFuga(c, 200, 'cerrar');
+    if (cerrada(c)) {
+      niega(cobro, 409, 'folio.caja_cerrada');
+      continue;
+    }
     sinFuga(cobro, 200, 'pagar');
-    expect(await cajaDe(p.movimientoId)).toBe(cerrada(c) ? null : id);
-    if (cerrada(c)) continue;
+    expect(await cajaDe(p.movimientoId)).toBe(id);
     expect(c.json?.diferencias).toEqual([{ medio: 'efectivo', valor: '-7000.00' }]);
     sinFuga(await cerrar(jefa.llamar, id, conteo({ efectivo: '57000.00' })), 200, 'cerrar bien');
   }
 });
 
 it('cerrar a la vez que se anula: el arqueo más lo anulado después siempre es lo que suma', async () => {
-  const quien = personal[7]!;
   for (let i = 0; i < 6; i += 1) {
+    // Entre dos: cada vuelta puede cerrar dos veces, y el tope es por cuenta.
+    const quien = personal[7 + (i % 2)]!;
     const reserva = await desdeHoy(quien.llamar, tipoId);
     const id = await conCaja(quien.llamar);
     const p = pago({ monto: '7000.00' });

@@ -38,10 +38,24 @@ export const folioDe = (reservaId: string) => `${RESERVAS}/${reservaId}/folio`;
 export const ver = (llamar: Llamar, id: string) => llamar('GET', folioDe(id));
 export const cargar = (llamar: Llamar, id: string, cuerpo: unknown = consumo()) =>
   llamar('POST', `${folioDe(id)}/consumos`, cuerpo);
-export const pagar = (llamar: Llamar, id: string, cuerpo: unknown = pago()) =>
+export const pagarSinAbrir = (llamar: Llamar, id: string, cuerpo: unknown = pago()) =>
   llamar('POST', `${folioDe(id)}/pagos`, cuerpo);
+export async function pagar(...pedido: Parameters<typeof pagarSinAbrir>) {
+  await cajasAbiertas(pedido[1]);
+  return pagarSinAbrir(...pedido);
+}
 export const saldoDe = async (llamar: Llamar, id: string): Promise<unknown> =>
   (await ver(llamar, id)).json?.saldo;
+
+/** Todo el personal con su caja abierta donde está esa reserva (#97): se ataca lo que viene después de esa regla. */
+export const cajasAbiertas = (reservaId: string) =>
+  consultar(
+    `INSERT INTO turnos_caja (empresa_id, sede_id, id, abierto_por, base)
+     SELECT r.empresa_id, r.sede_id, gen_random_uuid(), m.cuenta_id, 0
+       FROM reservas r JOIN miembros m USING (empresa_id)
+      WHERE r.id::text = lower($1) ORDER BY m.cuenta_id ON CONFLICT DO NOTHING`,
+    [reservaId],
+  );
 
 /** Dos noches desde hoy, $ 240.000: admite consumos y pagos. Devuelve el id de la reserva. */
 export const desdeHoy = async (llamar: Llamar, tipoId: string, cambios = {}): Promise<string> =>
@@ -98,9 +112,9 @@ export const rellenarFolio = (reservaId: string, tipo: 'consumo' | 'pago', n: nu
     [reservaId, tipo, n, atacadas()],
   );
 
-/** Los repartos apuntan a su consumo (#96), y los movimientos a su reserva, sin cascada: se van antes que ella. */
+/** Los repartos apuntan a su consumo (#96), los movimientos a su reserva y a su caja, sin cascada: se van antes. */
 export async function limpiarFolios(): Promise<void> {
-  await consultar('DELETE FROM repartos_folio WHERE empresa_id = ANY($1)', [atacadas()]);
-  await consultar('DELETE FROM movimientos_folio WHERE empresa_id = ANY($1)', [atacadas()]);
+  for (const tabla of ['repartos_folio', 'movimientos_folio', 'arqueos_caja', 'turnos_caja'])
+    await consultar(`DELETE FROM ${tabla} WHERE empresa_id = ANY($1)`, [atacadas()]);
   await limpiar();
 }

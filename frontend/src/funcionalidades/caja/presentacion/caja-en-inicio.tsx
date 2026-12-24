@@ -10,18 +10,29 @@ import { useMiCaja } from './use-caja';
 export function CajaEnInicio({
   sedeId,
   olvidada,
+  sugerirAbrir,
   enlaceCaja,
   enlaceCerrar,
 }: {
   readonly sedeId: string;
   /** true: solo si quedó olvidada, que va de primero. false: solo la del turno. */
   readonly olvidada: boolean;
-  readonly enlaceCaja: ReactNode;
+  /** Quien supervisa no siempre cobra: a esa persona no se le recuerda abrirla. */
+  readonly sugerirAbrir: boolean;
+  readonly enlaceCaja: (texto: string) => ReactNode;
   readonly enlaceCerrar: (turnoId: string) => ReactNode;
 }) {
   const { data, dataUpdatedAt } = useMiCaja(sedeId);
-  const abierta = data?.abierta;
-  if (!abierta) return null;
+  if (!data) return null;
+  const { abierta } = data;
+  if (!abierta) {
+    return !olvidada && sugerirAbrir ? (
+      <p className="flex flex-wrap items-center gap-x-3 text-texto-suave">
+        Aún no abres tu caja. La necesitas para recibir pagos.
+        {enlaceCaja('Abrir mi caja')}
+      </p>
+    ) : null;
+  }
   if (pareceOlvidada(abierta.abiertaEn, dataUpdatedAt) !== olvidada) return null;
   const cuando = textoCuando(abierta.abiertaEn, dataUpdatedAt);
   if (olvidada) {
@@ -35,7 +46,7 @@ export function CajaEnInicio({
   return (
     <p className="flex flex-wrap items-center gap-x-3 text-texto-suave">
       Tu caja está abierta desde {cuando.replace(/^hoy a /, '')}
-      {enlaceCaja}
+      {enlaceCaja('Ir a mi caja')}
     </p>
   );
 }

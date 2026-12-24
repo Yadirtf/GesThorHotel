@@ -13,12 +13,12 @@ alcanzan para arrastrar una reserva a una habitación que otra persona acaba de 
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Seguir preguntando cada 20 segundos | Nada nuevo que cuidar | Se decide con datos viejos; el costo crece con cada pantalla |
-| B | WebSocket que manda los datos cambiados | Una petición menos | Otro camino por donde salen datos, con su propio control de permisos |
-| **C** | **WebSocket que solo dice «esto cambió»** | **Los datos salen siempre por la ruta HTTP, con sus guardas y RLS** | **Una petición más por cambio** |
-| D | Eventos del servidor (SSE) | HTTP normal | `EventSource` no deja mandar el token en una cabecera: habría que ponerlo en la dirección |
+|       | Opción                                    | A favor                                                             | En contra                                                                                 |
+| ----- | ----------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| A     | Seguir preguntando cada 20 segundos       | Nada nuevo que cuidar                                               | Se decide con datos viejos; el costo crece con cada pantalla                              |
+| B     | WebSocket que manda los datos cambiados   | Una petición menos                                                  | Otro camino por donde salen datos, con su propio control de permisos                      |
+| **C** | **WebSocket que solo dice «esto cambió»** | **Los datos salen siempre por la ruta HTTP, con sus guardas y RLS** | **Una petición más por cambio**                                                           |
+| D     | Eventos del servidor (SSE)                | HTTP normal                                                         | `EventSource` no deja mandar el token en una cabecera: habría que ponerlo en la dirección |
 
 ## Decisión
 

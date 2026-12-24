@@ -11,14 +11,14 @@ sin límite y donde chocan los PR.
 
 ## Alternativas
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Arreglo manual de descriptores en `app/` | Explícito, no depende de Vite | Una línea por funcionalidad en un archivo central; no cumple #50 |
-| **B** | **`import.meta.glob` descubre `funcionalidades/*/composicion.ts`** | **Cero ediciones en `app/`** | **Ata el descubrimiento a Vite; la conexión puerto → adaptador sale de `app/`** |
-| C | Glob sobre un archivo por funcionalidad dentro de `app/` | La composición sigue en `app/` | `app/` gana un archivo por funcionalidad |
-| D | Contenedor de inyección (inversify u otro) | Patrón conocido | Dependencia y complejidad sin ganancia para este tamaño |
-| **R1** | **Rutas por archivo con `@tanstack/router-plugin` (árbol generado)** | **Una ruta = un archivo, tipos estrictos y code splitting por ruta** | **Código generado y un plugin más en el build** |
-| R2 | Rutas en código exportadas por cada funcionalidad | Sin generación | Hay que registrarlas en algún lugar central o perder los tipos |
+|        | Opción                                                               | A favor                                                              | En contra                                                                       |
+| ------ | -------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| A      | Arreglo manual de descriptores en `app/`                             | Explícito, no depende de Vite                                        | Una línea por funcionalidad en un archivo central; no cumple #50                |
+| **B**  | **`import.meta.glob` descubre `funcionalidades/*/composicion.ts`**   | **Cero ediciones en `app/`**                                         | **Ata el descubrimiento a Vite; la conexión puerto → adaptador sale de `app/`** |
+| C      | Glob sobre un archivo por funcionalidad dentro de `app/`             | La composición sigue en `app/`                                       | `app/` gana un archivo por funcionalidad                                        |
+| D      | Contenedor de inyección (inversify u otro)                           | Patrón conocido                                                      | Dependencia y complejidad sin ganancia para este tamaño                         |
+| **R1** | **Rutas por archivo con `@tanstack/router-plugin` (árbol generado)** | **Una ruta = un archivo, tipos estrictos y code splitting por ruta** | **Código generado y un plugin más en el build**                                 |
+| R2     | Rutas en código exportadas por cada funcionalidad                    | Sin generación                                                       | Hay que registrarlas en algún lugar central o perder los tipos                  |
 
 ## Decisión
 
@@ -52,7 +52,6 @@ B y R1.
 `compartido/dominio/reto-humano.ts` aunque recibe un elemento del DOM: `compartido/` no tiene capa de
 aplicación y la infraestructura no puede importar `ui/`. Si aparecen más puertos compartidos, se crea
 `compartido/aplicacion/puertos` con su regla y fixture y se mueven allí.
-
 
 ## Precisión (#68): el menú se declara en el descriptor
 

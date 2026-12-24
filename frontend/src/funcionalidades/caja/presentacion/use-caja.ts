@@ -33,7 +33,11 @@ const SIEMPRE = {
 /** Después de abrir, cerrar o cobrar: todo lo de la caja se vuelve a leer. */
 export function useRefrescarCaja() {
   const consultas = useQueryClient();
-  return useCallback(() => consultas.invalidateQueries({ queryKey: ['caja'] }), [consultas]);
+  return useCallback(() => {
+    // Lo de otra pantalla se olvida: al volver diría que la caja sigue como antes.
+    consultas.removeQueries({ queryKey: ['caja'], type: 'inactive' });
+    return consultas.invalidateQueries({ queryKey: ['caja'] });
+  }, [consultas]);
 }
 
 /** Lo que respondió al abrir ya dice cómo quedó: se muestra aunque no se pueda volver a leer. */

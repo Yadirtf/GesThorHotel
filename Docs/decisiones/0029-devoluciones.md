@@ -12,11 +12,11 @@ anotarlo: la cuenta quedaba a favor para siempre y el cierre de caja (#97) no cu
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Un tipo nuevo de movimiento, `devolucion` | Se lee directo | La versión anterior de la API no lo conoce: mostraría mal el saldo durante el despliegue |
-| B | Anular el pago original | No hay nada nuevo | Borra de la cuenta un dinero que sí entró, y no sirve para devolver una parte |
-| **C** | **Un pago con monto negativo, sin `anula_id`** | **Todas las sumas ya quedan bien, también las de la versión anterior y las de caja por medio** | **Qué es cada renglón se deduce del signo** |
+|       | Opción                                         | A favor                                                                                        | En contra                                                                                |
+| ----- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| A     | Un tipo nuevo de movimiento, `devolucion`      | Se lee directo                                                                                 | La versión anterior de la API no lo conoce: mostraría mal el saldo durante el despliegue |
+| B     | Anular el pago original                        | No hay nada nuevo                                                                              | Borra de la cuenta un dinero que sí entró, y no sirve para devolver una parte            |
+| **C** | **Un pago con monto negativo, sin `anula_id`** | **Todas las sumas ya quedan bien, también las de la versión anterior y las de caja por medio** | **Qué es cada renglón se deduce del signo**                                              |
 
 ## Decisión
 

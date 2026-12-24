@@ -11,12 +11,12 @@ podrá purgar (#190). El registro debe durar más y no debe poder cambiarlo ni l
 
 ## Alternativas
 
-| Opción | Resultado |
-| --- | --- |
+| Opción                                                      | Resultado                                                                        |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | **Disparador que copia cada evento de la outbox (elegida)** | Va en la transacción del cambio: no hay hecho sin registro ni registro sin hecho |
-| Que cada caso de uso escriba también en el registro | Basta olvidarlo una vez para perder un hecho |
-| Consumir la outbox con una cola | Llega tarde y se puede perder si la cola falla |
-| Leer la outbox directamente | Impide purgarla y mezcla dos tiempos de vida |
+| Que cada caso de uso escriba también en el registro         | Basta olvidarlo una vez para perder un hecho                                     |
+| Consumir la outbox con una cola                             | Llega tarde y se puede perder si la cola falla                                   |
+| Leer la outbox directamente                                 | Impide purgarla y mezcla dos tiempos de vida                                     |
 
 ## Decisión
 

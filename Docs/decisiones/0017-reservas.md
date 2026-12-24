@@ -92,7 +92,7 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
     demás, nadie se la puede saltar desde la app: para una excepción se cambia la temporada, y queda en la actividad.
 17. **Se comprueba al vender**, con las tarifas leídas antes de tomar el turno, como el precio. Lo ya reservado no cambia y
     un reintento recibe su reserva aunque entretanto se haya puesto un mínimo. Volver a una versión anterior de la API deja
-   de exigirlo, sin borrarlo.
+    de exigirlo, sin borrarlo.
 
 ### Planes de precio (#79)
 

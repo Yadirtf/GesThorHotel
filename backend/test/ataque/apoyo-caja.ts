@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
 import { atacadas } from './apoyo-cambios';
 import { comoRol } from './apoyo-disponibilidad';
-import { limpiarFolios, sinFuga as sinFugaFolios } from './apoyo-folios';
+import { sinFuga as sinFugaFolios } from './apoyo-folios';
 import { consultar } from './apoyo-habitaciones';
 import type { Llamar } from './apoyo-invitaciones';
 import type { Empleado } from './apoyo-reservas';
@@ -115,10 +115,3 @@ export const sqlDe = (
     await c.query(`SELECT set_config('app.usuario_id', $1, true)`, [cuentaId]);
     return (await c.query(sql, valores)).rowCount;
   }).catch((e: { code?: string }) => e.code ?? 'sin código');
-
-/** Los pagos apuntan a su caja y la caja a su sede: se van en ese orden. */
-export async function limpiarCajas(): Promise<void> {
-  for (const tabla of ['repartos_folio', 'movimientos_folio', 'arqueos_caja', 'turnos_caja'])
-    await consultar(`DELETE FROM ${tabla} WHERE empresa_id = ANY($1)`, [atacadas()]);
-  await limpiarFolios();
-}

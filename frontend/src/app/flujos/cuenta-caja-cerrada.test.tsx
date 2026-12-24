@@ -38,7 +38,8 @@ describe('cobrar sin haber abierto la caja (#97)', () => {
     const { de } = abrir();
     await pagar();
     const dialogo = await enDialogo();
-    expect(await dialogo.findByText('Abre tu caja para registrar el pago')).toBeVisible();
+    expect(await dialogo.findByText('Primero abre tu caja')).toBeVisible();
+    expect(dialogo.getByLabelText('¿Con cuánto efectivo empiezas?')).toHaveFocus();
     expect((await axe.run(document.body)).violations).toEqual([]);
     await tocar(/^Abrir caja y registrar \$\s180\.000$/);
     expect(dialogo.getByText(/Escribe con cuánto efectivo empiezas/)).toBeVisible();
@@ -69,6 +70,7 @@ describe('cobrar sin haber abierto la caja (#97)', () => {
     await userEvent.type(await dialogo.findByLabelText('¿Con cuánto efectivo empiezas?'), '0');
     await tocar(/^Abrir caja y registrar/);
     expect(await dialogo.findByText('No sabemos si quedó abierta')).toBeVisible();
+    expect(dialogo.getByText('El pago aún no se ha registrado.')).toBeVisible();
     expect(de(PAGO)).toHaveLength(1);
   });
 });

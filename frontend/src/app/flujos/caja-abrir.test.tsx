@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -135,13 +135,28 @@ describe('la caja en Inicio y en el menú (#97)', () => {
     );
   });
 
-  it('cerrada no estorba, y con PIN ni se pregunta', async () => {
+  it('a quien cobra le recuerda que aún no la abre', async () => {
+    abrirApp('/');
+    expect(await screen.findByText(/^Aún no abres tu caja/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Abrir mi caja' })).toHaveAttribute('href', '/caja');
+  });
+
+  it('a quien supervisa no, porque no siempre cobra', async () => {
+    const { de } = abrirApp('/', {}, ['caja.supervisar']);
+    await screen.findByText(/¿Qué vas a hacer en/);
+    await waitFor(() => {
+      expect(de(MIA).length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText(/abres tu caja/)).toBeNull();
+  });
+
+  it('con PIN ni se pregunta', async () => {
     const { de } = abrirApp('/', {
       'GET /api/v1/sesion/yo': () => exito({ ...PERFIL, conPin: true }),
     });
     expect(await screen.findByRole('heading', { name: 'Hola, Ana Gómez' })).toBeVisible();
     await screen.findByText(/¿Qué vas a hacer en/);
     expect(de(MIA)).toHaveLength(0);
-    expect(screen.queryByText(/Tu caja/)).toBeNull();
+    expect(screen.queryByText(/tu caja/i)).toBeNull();
   });
 });

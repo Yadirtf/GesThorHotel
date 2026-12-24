@@ -69,7 +69,7 @@ describe('dividir la cuenta', () => {
       hotel.centro,
       c.id,
       { movimientoId: pago?.id ?? '', tipo: 'pago', motivo: 'repetido' },
-      true,
+      { autoriza: true, tambienPropios: true },
     );
     expect(saldos(r)).toBe('5001.00 y 240000.00');
   });
@@ -82,7 +82,7 @@ describe('dividir la cuenta', () => {
           hotel.centro,
           c.id,
           { movimientoId: c.agua, tipo: 'consumo', motivo: 'repetido' },
-          true,
+          { autoriza: true, tambienPropios: true },
         ),
         c.repartir(0, { [c.agua]: [0, 100] }, otra),
       ]);

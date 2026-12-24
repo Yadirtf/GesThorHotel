@@ -25,6 +25,8 @@ const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?
   'folio.reparto_cambio': [CONFLICT],
   'folio.reparto_deja_a_favor': [CONFLICT],
   'folio.reparto_tope': [CONFLICT],
+  'folio.caja_cerrada': [CONFLICT],
+  'folio.anular_propio': [FORBIDDEN],
   'folio.lleno': [CONFLICT],
 };
 

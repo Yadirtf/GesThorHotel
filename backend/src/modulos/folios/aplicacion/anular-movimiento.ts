@@ -17,6 +17,13 @@ const EVENTOS = {
   devolucion: 'folios.devolucion-anulada',
 } as const;
 
+export interface PuedeAnular {
+  /** También pagos. */
+  readonly autoriza: boolean;
+  /** También los que recibió en su propia caja. */
+  readonly tambienPropios: boolean;
+}
+
 /**
  * Anula un consumo, un pago o una devolución con otro igual en contra (#87). La llave es el renglón: repetir el pedido
  * no lo anula dos veces, aunque la app se haya recargado.
@@ -32,8 +39,7 @@ export class AnularMovimiento {
     solicitante: Solicitante,
     reservaId: string,
     pedido: PedidoDeAnulacion,
-    /** También puede anular pagos. */
-    autoriza: boolean,
+    { autoriza, tambienPropios }: PuedeAnular,
   ): Promise<Resultado<VistaFolio, ErrorFolio>> {
     return this.folios.cambiar<VistaFolio>(contextoDe(solicitante), async (cambios) => {
       const leida = await cambios.retener(reservaId);
@@ -48,6 +54,13 @@ export class AnularMovimiento {
         pideAutorizacion(leida.cuenta, leida.movimientos, leida.repartos, inverso.valor, hoy)
       ) {
         return fallo(errorFolio('folio.anular_pide_autorizacion'));
+      }
+      if (
+        inverso.valor.tipo === 'pago' &&
+        !tambienPropios &&
+        (await cambios.esDeSuCaja(pedido.movimientoId))
+      ) {
+        return fallo(errorFolio('folio.anular_propio'));
       }
       const anotado = await cambios.anotar(inverso.valor);
       const despues = vistaDe({ ...leida, movimientos: [...leida.movimientos, anotado] }, hoy);

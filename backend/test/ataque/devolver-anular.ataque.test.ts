@@ -27,7 +27,9 @@ let personal: Empleado[];
 let jefas: Empleado[];
 let tipoId: string;
 const alguien = turnos(() => personal);
-const jefa = turnos(() => jefas);
+/** Unas devuelven y otras anulan: nadie anula lo que pasó por su propia caja (#97). */
+const quienDevuelve = turnos(() => jefas.slice(0, 2));
+const jefa = turnos(() => jefas.slice(2));
 
 usarIpsDesde(26112);
 beforeAll(async () => {
@@ -36,7 +38,7 @@ beforeAll(async () => {
   await condiciones(dueno, { diasCancelacionGratis: 7 });
   ({ tipoId } = await enVenta(dueno, 14));
   personal = await recepcionistas(6);
-  jefas = await administradoras(6);
+  jefas = await administradoras(8);
 });
 afterAll(async () => {
   await despedir();
@@ -45,7 +47,7 @@ afterAll(async () => {
 });
 
 /** Todo lo que había a favor, ya devuelto por Nequi. */
-async function devuelta(llamar = jefa()) {
+async function devuelta(llamar = quienDevuelve()) {
   const c = await aFavor(alguien(), tipoId);
   const uno = devolucion({ medio: 'nequi' });
   const r = await devolver(llamar, c.id, uno);

@@ -2036,7 +2036,7 @@ export interface components {
                 nombre: string;
                 /** @enum {string} */
                 rol: "administrador" | "recepcion" | "ama-de-llaves" | "camarera" | "mantenimiento" | "contador" | "dueno";
-                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "folios.gestionar" | "folios.anular_pagos" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
+                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "folios.gestionar" | "folios.anular_pagos" | "folios.anular_propios" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
                 modulos: {
                     codigo: string;
                     /** @enum {string} */
@@ -11763,7 +11763,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Cambió lo que falta, el pago es mayor que eso o el id ya se usó */
+            /** @description No tiene su caja abierta, cambió lo que falta, el pago es mayor que eso o el id ya se usó */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11869,7 +11869,7 @@ export interface operations {
                 };
             };
             /**
-             * @description Cambió lo que esa cuenta tiene a favor, es más que eso o el id ya se usó
+             * @description No tiene su caja abierta, cambió lo que esa cuenta tiene a favor, es más que eso o el id ya se usó
              *
              *     Tiene varias sedes: debe elegir una
              */
@@ -12019,7 +12019,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Como quedó la cuenta. También anula una devolución. No mueve dinero */
+            /** @description Como quedó la cuenta. También anula una devolución. No mueve dinero. Lo que recibió uno mismo en su caja pide `folios.anular_propios` */
             200: {
                 headers: {
                     [name: string]: unknown;

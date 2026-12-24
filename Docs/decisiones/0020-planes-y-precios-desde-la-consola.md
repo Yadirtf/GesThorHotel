@@ -14,19 +14,19 @@ mal a todos, y el precio que se ve debe ser el que se cobra.
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Seguir en código | Revisión por PR | La persona que decide el precio depende de un despliegue |
-| B | Tabla que se edita en vivo | Simple | Un error se ve al instante; no se sabe qué precio tenía quien contrató |
-| **C** | **Borrador que se edita y versiones publicadas que no cambian** | **Se revisa antes de publicar; lo contratado apunta a una versión fija** | **Dos pasos para cambiar un precio** |
+|       | Opción                                                          | A favor                                                                  | En contra                                                              |
+| ----- | --------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| A     | Seguir en código                                                | Revisión por PR                                                          | La persona que decide el precio depende de un despliegue               |
+| B     | Tabla que se edita en vivo                                      | Simple                                                                   | Un error se ve al instante; no se sabe qué precio tenía quien contrató |
+| **C** | **Borrador que se edita y versiones publicadas que no cambian** | **Se revisa antes de publicar; lo contratado apunta a una versión fija** | **Dos pasos para cambiar un precio**                                   |
 
 ## Decisión
 
-1. **Dos cosas distintas.** El *catálogo* (`@gesthor/catalogo`) dice qué sabe hacer el software: módulos, dependencias,
-   si ya funcionan y el IVA. Va en código, porque cambia con el código. La *oferta* dice qué se vende y a cuánto: planes
+1. **Dos cosas distintas.** El _catálogo_ (`@gesthor/catalogo`) dice qué sabe hacer el software: módulos, dependencias,
+   si ya funcionan y el IVA. Va en código, porque cambia con el código. La _oferta_ dice qué se vende y a cuánto: planes
    y módulos sueltos. Va en la base.
 2. **Un plan** tiene nombre, una frase, precio por habitación, mínimo por sede y los módulos que trae. Hasta 6. Un
-   *módulo suelto* tiene un precio fijo por sede. En pesos enteros, con topes que atajan un cero de más.
+   _módulo suelto_ tiene un precio fijo por sede. En pesos enteros, con topes que atajan un cero de más.
 3. **El borrador es la oferta número 0.** Se guarda entero, con una revisión: si otra pestaña lo cambió, la segunda recibe
    409 y no pisa nada. **Publicar** lo copia a la versión siguiente, y un disparador `ENABLE ALWAYS` impide cambiarla o
    borrarla. Lo contratado (#75, #82) guardará el número de versión y el `planId`.

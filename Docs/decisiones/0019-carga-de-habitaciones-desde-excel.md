@@ -12,10 +12,10 @@ abrirlo es la parte peligrosa.
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Subir el archivo y leerlo en la API | Un solo lector | Descomprimir archivos ajenos en el proceso que atiende a todos los hoteles; hay que guardar el archivo |
-| **B** | **Leerlo en el navegador y enviar las filas en JSON** | **Un archivo hostil solo afecta a quien lo abre; no se guarda ni viaja el archivo** | **La API valida todo otra vez** |
+|       | Opción                                                | A favor                                                                             | En contra                                                                                              |
+| ----- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| A     | Subir el archivo y leerlo en la API                   | Un solo lector                                                                      | Descomprimir archivos ajenos en el proceso que atiende a todos los hoteles; hay que guardar el archivo |
+| **B** | **Leerlo en el navegador y enviar las filas en JSON** | **Un archivo hostil solo afecta a quien lo abre; no se guarda ni viaja el archivo** | **La API valida todo otra vez**                                                                        |
 
 ## Decisión
 

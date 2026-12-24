@@ -9,11 +9,11 @@ y se aplican en el flujo de despliegue antes de redesplegar la API.
 
 ## Alternativas
 
-| Opción | A favor | En contra |
-| --- | --- | --- |
-| Drizzle (elegida) | Esquema en TypeScript, migraciones incluidas, cercano a SQL, corre en Workers | Más joven que Prisma |
-| Kysely | Constructor de consultas muy fiel a SQL | Esquema y migraciones aparte |
-| Prisma | El más conocido | Más pesado; complica RLS por transacción y los Workers |
+| Opción            | A favor                                                                       | En contra                                              |
+| ----------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Drizzle (elegida) | Esquema en TypeScript, migraciones incluidas, cercano a SQL, corre en Workers | Más joven que Prisma                                   |
+| Kysely            | Constructor de consultas muy fiel a SQL                                       | Esquema y migraciones aparte                           |
+| Prisma            | El más conocido                                                               | Más pesado; complica RLS por transacción y los Workers |
 
 ## Consecuencias
 

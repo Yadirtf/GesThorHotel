@@ -12,13 +12,13 @@ formas, la landing, la consola y la API muestran cifras distintas.
 
 ## Alternativas
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Copiar el archivo en cada paquete y vigilar que sean iguales | Sin cambios de build | Sigue la duplicación; nada impide que diverjan |
-| B | Paquete que publica el código TypeScript sin compilar | Sin paso de build | Node no ejecuta `.ts` dentro de `node_modules`: el backend tendría que empaquetarse |
-| **C** | **Paquete del workspace en ESM, compilado con `tsc` en `prepare`** | **Un solo código para Node, navegador y Workers; `pnpm install` lo deja listo en CI, Render y local** | **Un paso de build más; el backend (CommonJS) lo carga con `require(esm)` de Node 22.12+** |
-| D | Paquete dual ESM + CommonJS | Funciona con Node antiguo | Dos salidas, riesgo de cargar dos copias de la clase |
-| E | Condición `"source"` en `exports` o referencias de proyecto de TypeScript | Vite y Vitest leen el código fuente sin recompilar | Node y `nest build` no la entienden; dos caminos de resolución. Se puede sumar luego solo para desarrollo |
+|       | Opción                                                                    | A favor                                                                                               | En contra                                                                                                 |
+| ----- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| A     | Copiar el archivo en cada paquete y vigilar que sean iguales              | Sin cambios de build                                                                                  | Sigue la duplicación; nada impide que diverjan                                                            |
+| B     | Paquete que publica el código TypeScript sin compilar                     | Sin paso de build                                                                                     | Node no ejecuta `.ts` dentro de `node_modules`: el backend tendría que empaquetarse                       |
+| **C** | **Paquete del workspace en ESM, compilado con `tsc` en `prepare`**        | **Un solo código para Node, navegador y Workers; `pnpm install` lo deja listo en CI, Render y local** | **Un paso de build más; el backend (CommonJS) lo carga con `require(esm)` de Node 22.12+**                |
+| D     | Paquete dual ESM + CommonJS                                               | Funciona con Node antiguo                                                                             | Dos salidas, riesgo de cargar dos copias de la clase                                                      |
+| E     | Condición `"source"` en `exports` o referencias de proyecto de TypeScript | Vite y Vitest leen el código fuente sin recompilar                                                    | Node y `nest build` no la entienden; dos caminos de resolución. Se puede sumar luego solo para desarrollo |
 
 ## Decisión
 

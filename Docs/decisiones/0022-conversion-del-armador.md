@@ -12,11 +12,11 @@ quiere evitar registros falsos con Turnstile antes de crear una orden.
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Una herramienta de analítica externa | Trae muchos informes | Un programa de terceros en la app, cookies y consentimiento |
-| B | Guardar cada evento con un id de visita | Se puede reconstruir cada recorrido | Es un dato que sigue a una persona; crece sin límite |
-| **C** | **Sumar uno por paso y por día** | **No hay nada que identifique a nadie; cinco filas por día** | **No se sabe si dos pasos son de la misma persona** |
+|       | Opción                                  | A favor                                                      | En contra                                                   |
+| ----- | --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
+| A     | Una herramienta de analítica externa    | Trae muchos informes                                         | Un programa de terceros en la app, cookies y consentimiento |
+| B     | Guardar cada evento con un id de visita | Se puede reconstruir cada recorrido                          | Es un dato que sigue a una persona; crece sin límite        |
+| **C** | **Sumar uno por paso y por día**        | **No hay nada que identifique a nadie; cinco filas por día** | **No se sabe si dos pasos son de la misma persona**         |
 
 ## Decisión
 

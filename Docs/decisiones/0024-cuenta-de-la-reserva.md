@@ -12,11 +12,11 @@ cobro por cancelar en `cancelaciones`. Los dos cambian después de vender: la re
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Copiar cada noche como un cargo del folio | Una sola tabla que sumar | Dos sitios con el mismo dato: mover o cancelar obligaría a corregir cargos |
-| B | Guardar el saldo y actualizarlo | Se lee rápido | Un saldo guardado se puede dañar, y nadie sabría cuál es el bueno |
-| **C** | **Calcular desde las noches, la cancelación y los movimientos** | **Un dato, un sitio; mover la reserva deja la cuenta al día sola** | **Se suma en cada lectura (hasta 366 noches y 500 movimientos)** |
+|       | Opción                                                          | A favor                                                            | En contra                                                                  |
+| ----- | --------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| A     | Copiar cada noche como un cargo del folio                       | Una sola tabla que sumar                                           | Dos sitios con el mismo dato: mover o cancelar obligaría a corregir cargos |
+| B     | Guardar el saldo y actualizarlo                                 | Se lee rápido                                                      | Un saldo guardado se puede dañar, y nadie sabría cuál es el bueno          |
+| **C** | **Calcular desde las noches, la cancelación y los movimientos** | **Un dato, un sitio; mover la reserva deja la cuenta al día sola** | **Se suma en cada lectura (hasta 366 noches y 500 movimientos)**           |
 
 ## Decisión
 

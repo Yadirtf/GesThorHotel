@@ -21,18 +21,18 @@ cuando un módulo se apaga, se vence una prueba o el hotel deja de pagar.
 
 **Dónde vive el catálogo**
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| **A** | **Paquete del workspace `@gesthor/catalogo`: datos y reglas como código, versionado** | **Una sola fuente para landing, consola, API y Workers; cada cambio de precio pasa por PR, pruebas y revisión; funciona sin red** | **Cambiar un precio exige desplegar** |
-| B | Tabla en PostgreSQL editable desde la consola | Precio sin desplegar | La landing estática necesita una API para mostrar precios; un error de digitación cobra mal a todos |
-| C | Archivo JSON en un bucket | Sin desplegar | Sin tipos ni pruebas; otra pieza que asegurar |
+|       | Opción                                                                                | A favor                                                                                                                           | En contra                                                                                           |
+| ----- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **A** | **Paquete del workspace `@gesthor/catalogo`: datos y reglas como código, versionado** | **Una sola fuente para landing, consola, API y Workers; cada cambio de precio pasa por PR, pruebas y revisión; funciona sin red** | **Cambiar un precio exige desplegar**                                                               |
+| B     | Tabla en PostgreSQL editable desde la consola                                         | Precio sin desplegar                                                                                                              | La landing estática necesita una API para mostrar precios; un error de digitación cobra mal a todos |
+| C     | Archivo JSON en un bucket                                                             | Sin desplegar                                                                                                                     | Sin tipos ni pruebas; otra pieza que asegurar                                                       |
 
 **Cómo se guardan los derechos**
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| I | Una columna `modulos text[]` en la sede | Simple | Sin historia ni vencimientos; no se sabe quién lo encendió |
-| **II** | **Bitácora de movimientos solo de inserción, y el estado vigente calculado desde ella** | **Auditoría, pruebas por tiempo y regalos con el mismo modelo; nada que editar ni borrar** | **Una consulta más elaborada para el estado** |
+|        | Opción                                                                                  | A favor                                                                                    | En contra                                                  |
+| ------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| I      | Una columna `modulos text[]` en la sede                                                 | Simple                                                                                     | Sin historia ni vencimientos; no se sabe quién lo encendió |
+| **II** | **Bitácora de movimientos solo de inserción, y el estado vigente calculado desde ella** | **Auditoría, pruebas por tiempo y regalos con el mismo modelo; nada que editar ni borrar** | **Una consulta más elaborada para el estado**              |
 
 ## Decisión
 

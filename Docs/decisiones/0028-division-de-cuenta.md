@@ -13,11 +13,11 @@ mover, alargar o cancelar la reserva (ADR-0024).
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Partir el cargo en renglones, uno por cuenta | Cada cuenta es una suma | El hospedaje tendría que copiarse, y quedaría viejo al mover la reserva |
-| B | Una tabla de cuentas con el nombre de quien paga | Se ve de quién es cada una | Pide un dato que hoy nadie usa, y escrito a mano sería un dato personal sin autorizar |
-| **C** | **Guardar qué porcentaje de cada cargo paga cada cuenta, numeradas de 1 a 5** | **El hospedaje sigue calculado; no hay datos nuevos de nadie** | **Las partes se calculan en cada lectura** |
+|       | Opción                                                                        | A favor                                                        | En contra                                                                             |
+| ----- | ----------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| A     | Partir el cargo en renglones, uno por cuenta                                  | Cada cuenta es una suma                                        | El hospedaje tendría que copiarse, y quedaría viejo al mover la reserva               |
+| B     | Una tabla de cuentas con el nombre de quien paga                              | Se ve de quién es cada una                                     | Pide un dato que hoy nadie usa, y escrito a mano sería un dato personal sin autorizar |
+| **C** | **Guardar qué porcentaje de cada cargo paga cada cuenta, numeradas de 1 a 5** | **El hospedaje sigue calculado; no hay datos nuevos de nadie** | **Las partes se calculan en cada lectura**                                            |
 
 ## Decisión
 

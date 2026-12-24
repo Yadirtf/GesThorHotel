@@ -26,7 +26,9 @@ export const cuentaDe = (entrada: Fecha = HOY, resto: Partial<Cuenta> = {}): Cue
 
 /** Una cuenta en memoria; a mediodía en Bogotá. */
 export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`) {
-  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR };
+  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR, conCaja: true };
+  /** Los que entraron a la caja de quien pregunta. */
+  const suyos = new Set<string>();
   const movimientos: Movimiento[] = [];
   const eventos: EventoDominio[] = [];
   const reloj = { ahora: () => new Date(estado.ahora) };
@@ -42,6 +44,8 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
       trabajo({
         retener: leer,
         movimiento: (id) => Promise.resolve(movimientos.find((m) => m.id === id) ?? null),
+        tieneCaja: () => Promise.resolve(estado.conCaja),
+        esDeSuCaja: (id) => Promise.resolve(suyos.has(id)),
         anotar: (nuevo) => {
           const anotado = { ...nuevo, registradoEn: reloj.ahora() };
           movimientos.push(anotado);
@@ -53,7 +57,7 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
       }),
   };
   return {
-    ...{ estado, movimientos, eventos },
+    ...{ estado, movimientos, eventos, suyos },
     consultar: new ConsultarFolio(repositorio, reloj),
     cargar: new CargarConsumo(repositorio, reloj),
     repartir: new RepartirCuenta(repositorio, reloj),

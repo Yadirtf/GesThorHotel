@@ -9,7 +9,6 @@ import {
   conteo,
   explicada,
   guardada,
-  limpiarCajas,
   listar,
   mia,
   niega,
@@ -17,7 +16,7 @@ import {
   sinTocarCajas,
   uno,
 } from './apoyo-caja';
-import { desdeHoy, pagar, pago, ver } from './apoyo-folios';
+import { limpiarFolios, desdeHoy, pagarSinAbrir as pagar, pago, ver } from './apoyo-folios';
 import { conToken, despedir, type Empleado, enVenta, recepcionistas } from './apoyo-reservas';
 import { como } from './apoyo-sedes';
 import { usarIpsDesde } from './cliente';
@@ -35,7 +34,7 @@ let tipoId: string;
 
 usarIpsDesde(27392);
 beforeAll(async () => {
-  await limpiarCajas();
+  await limpiarFolios();
   ({ tipoId } = await enVenta(await como('dueno'), 6));
   personal = await recepcionistas(4);
   jefa = (await administradoras(1))[0]!;
@@ -43,7 +42,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await despedir();
   await quitarAdministradoras();
-  await limpiarCajas();
+  await limpiarFolios();
 });
 
 /** Con $ 73.000 en efectivo y $ 41.000 por Nequi sobre una base de $ 50.000. */

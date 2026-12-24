@@ -12,11 +12,11 @@ suyas. El estado de cada habitación ya existe (#81), y dónde durmió alguien l
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Una tarea con su propio estado (pendiente, hecha) | Se consulta sola | Dos sitios dicen si está limpia, y tarde o temprano no coinciden |
-| B | Una camarera fija por habitación | No hay que repartir cada día | Los turnos cambian; quien descansa dejaría habitaciones sin nadie |
-| **C** | **Quién la tiene cada día; si está hecha lo dice la habitación** | **Un dato, un sitio** | **Hay que repartir cada día: por eso la app lo propone hecho** |
+|       | Opción                                                           | A favor                      | En contra                                                         |
+| ----- | ---------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------- |
+| A     | Una tarea con su propio estado (pendiente, hecha)                | Se consulta sola             | Dos sitios dicen si está limpia, y tarde o temprano no coinciden  |
+| B     | Una camarera fija por habitación                                 | No hay que repartir cada día | Los turnos cambian; quien descansa dejaría habitaciones sin nadie |
+| **C** | **Quién la tiene cada día; si está hecha lo dice la habitación** | **Un dato, un sitio**        | **Hay que repartir cada día: por eso la app lo propone hecho**    |
 
 ## Decisión
 

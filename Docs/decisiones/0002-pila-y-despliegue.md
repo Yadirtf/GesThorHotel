@@ -4,13 +4,13 @@
 
 ## Decisión
 
-| Pieza | Elección |
-| --- | --- |
-| Repositorio | Monorepo con pnpm workspaces: `backend/`, `frontend/` y más adelante `workers/` |
-| Backend | NestJS 12 + TypeScript 6.0 en Render (servicio web, región Virginia) |
-| Base de datos | PostgreSQL en Neon (capa gratuita en desarrollo) |
-| Frontend | React 19 + Vite + TanStack Router y Query + Tailwind 4 en Cloudflare Pages |
-| CI/CD | GitHub Actions: CI en cada PR; al fusionar a `main` y con CI verde se aplican migraciones, se redespliega Render por deploy hook y se publica en Pages |
+| Pieza         | Elección                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Repositorio   | Monorepo con pnpm workspaces: `backend/`, `frontend/` y más adelante `workers/`                                                                        |
+| Backend       | NestJS 12 + TypeScript 6.0 en Render (servicio web, región Virginia)                                                                                   |
+| Base de datos | PostgreSQL en Neon (capa gratuita en desarrollo)                                                                                                       |
+| Frontend      | React 19 + Vite + TanStack Router y Query + Tailwind 4 en Cloudflare Pages                                                                             |
+| CI/CD         | GitHub Actions: CI en cada PR; al fusionar a `main` y con CI verde se aplican migraciones, se redespliega Render por deploy hook y se publica en Pages |
 
 TypeScript se queda en 6.0 porque typescript-eslint aún no soporta TypeScript 7.
 

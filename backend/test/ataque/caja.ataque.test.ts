@@ -9,7 +9,6 @@ import {
   conCaja,
   guardada,
   idsDe,
-  limpiarCajas,
   listar,
   mia,
   niega,
@@ -19,6 +18,7 @@ import {
   TURNOS,
   uno,
 } from './apoyo-caja';
+import { limpiarFolios } from './apoyo-folios';
 import { consultar } from './apoyo-habitaciones';
 import type { Llamar } from './apoyo-invitaciones';
 import { conToken, despedir, type Empleado, recepcionistas } from './apoyo-reservas';
@@ -38,7 +38,7 @@ let ajena: string;
 
 usarIpsDesde(27136);
 beforeAll(async () => {
-  await limpiarCajas();
+  await limpiarFolios();
   [ana, bea] = (await recepcionistas(2)) as [Empleado, Empleado];
   enPlaya = (await recepcionistas(1, 'hotelA', playa))[0]!;
   deB = (await recepcionistas(1, 'hotelB'))[0]!;
@@ -50,7 +50,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await despedir();
   await quitarAdministradoras();
-  await limpiarCajas();
+  await limpiarFolios();
 });
 
 /** Las cinco puertas, con esa caja donde cabe. */

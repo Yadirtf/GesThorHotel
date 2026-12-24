@@ -22,6 +22,9 @@ const MENSAJES = {
   'folio.reparto_cambio': 'Otra persona cambió quién paga. Revisa cómo quedó y vuelve a guardarlo',
   'folio.reparto_deja_a_favor': 'Una cuenta ya pagó más de lo que le quedaría',
   'folio.reparto_tope': 'Ya cambiaron demasiadas veces quién paga esta cuenta',
+  'folio.caja_cerrada': 'Abre tu caja para registrar este dinero',
+  'folio.anular_propio':
+    'Esto lo registraste tú: lo anula el dueño u otro administrador, para cuidar tu caja',
   'folio.lleno': 'Esta cuenta ya tiene el máximo de renglones',
 } as const;
 

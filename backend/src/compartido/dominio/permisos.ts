@@ -40,6 +40,8 @@ export const PERMISOS = [
   'reservas.gestionar',
   'folios.gestionar',
   'folios.anular_pagos',
+  // Anular lo que uno mismo recibió en su caja. Solo el dueño: si no, se cobra, se anula y la caja cuadra (#97).
+  'folios.anular_propios',
   // Ver y cerrar la caja de otra persona. La propia es de quien lleva la cuenta (#97).
   'caja.supervisar',
   'politicas.gestionar',
@@ -75,6 +77,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'reservas.gestionar': CODIGO_NUCLEO,
   'folios.gestionar': CODIGO_NUCLEO,
   'folios.anular_pagos': CODIGO_NUCLEO,
+  'folios.anular_propios': CODIGO_NUCLEO,
   'caja.supervisar': CODIGO_NUCLEO,
   'politicas.gestionar': CODIGO_NUCLEO,
   'huespedes.gestionar': CODIGO_NUCLEO,

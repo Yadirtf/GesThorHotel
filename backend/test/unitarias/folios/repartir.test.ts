@@ -38,7 +38,7 @@ async function conAgua() {
       quien,
       RESERVA,
       { movimientoId: uuid(n), tipo, motivo: 'repetido' },
-      autoriza,
+      { autoriza, tambienPropios: true },
     );
   return {
     ...f,

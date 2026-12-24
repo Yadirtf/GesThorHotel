@@ -109,7 +109,7 @@ describe('anular una devolución', () => {
       hotel.centro,
       c.id,
       { movimientoId: id, tipo: 'pago', motivo: 'no-recibido' },
-      true,
+      { autoriza: true, tambienPropios: true },
     );
     expect(saldos(r)).toBe('0.00 y -192000.00');
     await expect(insertar('192000')).rejects.toMatchObject({ code: '23505' });

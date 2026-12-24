@@ -19,6 +19,10 @@ export interface CambiosFolio {
   retener(reservaId: string): Promise<CuentaConMovimientos | null>;
   /** El de ese id en la sede, sea de la reserva que sea. */
   movimiento(id: string): Promise<Movimiento | null>;
+  /** Si quien pide tiene su caja abierta en la sede. */
+  tieneCaja(): Promise<boolean>;
+  /** Si ese renglón entró a una caja de quien pide, abierta o ya cerrada. */
+  esDeSuCaja(movimientoId: string): Promise<boolean>;
   anotar(movimiento: MovimientoNuevo): Promise<Movimiento>;
   repartir(reservaId: string, version: number, cargos: readonly RepartoDeCargo[]): Promise<void>;
   registrar(evento: EventoDominio): Promise<void>;

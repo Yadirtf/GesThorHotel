@@ -104,7 +104,10 @@ describe('sin permiso', () => {
     const dueno = await como('dueno', 'hotelA', playa);
     await correr(vecina.id, -90, -88);
     await sinAnotar(async () => {
+      // La app no la apagaría con cajas abiertas (#97): se ataca el estado, no cómo se llega a él.
+      await consultar('ALTER TABLE sedes DISABLE TRIGGER sede_sin_cajas_abiertas', []);
       await consultar("UPDATE sedes SET estado = 'inactiva' WHERE id = $1", [playa]);
+      await consultar('ALTER TABLE sedes ENABLE TRIGGER sede_sin_cajas_abiertas', []);
       for (const llamar of [enPlaya, dueno]) await cerrada(llamar, vecina.id, 403, 'apagada');
       await consultar("UPDATE sedes SET estado = 'activa' WHERE id = $1", [playa]);
     });

@@ -56,7 +56,7 @@ const FIJOS: Readonly<Record<Exclude<ErrorAnotar, EnFuncionDelSaldo>, TextoAviso
     detalle: 'No se anotó nada. Entra con tu contraseña para registrarlo.',
   },
   'caja-cerrada': {
-    titulo: 'Abre tu caja para registrar el pago',
+    titulo: 'Primero abre tu caja',
     detalle: 'Lo que escribiste sigue aquí.',
   },
   'anular-propio': {
