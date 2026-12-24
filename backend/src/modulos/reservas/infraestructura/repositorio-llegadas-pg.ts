@@ -19,11 +19,10 @@ import type {
   LlegadaNueva,
   PorComprobar,
   RepositorioLlegadas,
-  ReservaQueLlega,
 } from '../aplicacion/puertos/llegadas';
 import { errorReserva, type ErrorReserva } from '../dominio/errores-reserva';
 import type { Llegada } from '../dominio/llegada';
-import { leerReserva } from './leer-reservas-pg';
+import { leerQueLlega } from './leer-que-llega-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
 import { turnoDeReservas } from './turno-de-reservas';
 
@@ -79,17 +78,6 @@ export class RepositorioLlegadasPg implements RepositorioLlegadas {
       usadas: (habitaciones, reservaId, hoy) => leerUsadas(tx, habitaciones, reservaId, hoy),
     };
   }
-}
-
-async function leerQueLlega(tx: Transaccion, reservaId: string): Promise<ReservaQueLlega | null> {
-  const reserva = await leerReserva(tx, reservaId);
-  if (!reserva) return null;
-  const { rows } = await tx.execute<{ habitacionId: string; version: number }>(sql`
-    SELECT habitacion_id AS "habitacionId", version FROM estadias
-     WHERE ${EN_SEDE} AND reserva_id = ${reservaId}`);
-  const [estadia] = rows;
-  if (!estadia) throw new Error('La reserva no tiene su estadía');
-  return { reserva, ...estadia };
 }
 
 async function leerUsadas(

@@ -24,6 +24,8 @@ import {
 } from './aplicacion/puertos/protector-documentos';
 import { RegistrarHuesped } from './aplicacion/registrar-huesped';
 import { RevelarDocumento } from './aplicacion/revelar-documento';
+import { PROVEEDOR_PERMISOS_DE_FIRMA } from './infraestructura/permisos-de-firma-pg';
+import { PERMISOS_DE_FIRMA } from './aplicacion/puertos/permiso-de-firma';
 import { PROVEEDOR_NOMBRES } from './infraestructura/nombres-huespedes-pg';
 import { NOMBRES_HUESPEDES } from './aplicacion/puertos/nombres-huespedes';
 import { ProtectorDocumentosNode } from './infraestructura/protector-documentos-node';
@@ -46,6 +48,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   ],
   providers: [
     PROVEEDOR_NOMBRES,
+    PROVEEDOR_PERMISOS_DE_FIRMA,
     {
       provide: REPOSITORIO_HUESPEDES,
       inject: [EJECUTOR_EMPRESA],
@@ -118,6 +121,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         new FichaHuesped((c, id) => companias.leer(c, id)),
     },
   ],
-  exports: [NOMBRES_HUESPEDES],
+  exports: [NOMBRES_HUESPEDES, PERMISOS_DE_FIRMA],
 })
 export class HuespedesModule {}
