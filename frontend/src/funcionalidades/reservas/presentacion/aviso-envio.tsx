@@ -17,6 +17,7 @@ export function AvisoEnvio({
   envio,
   hoy,
   hayOtra,
+  enlaceAnticipo,
   alReintentar,
   alRetomar,
   alDescartar,
@@ -25,23 +26,20 @@ export function AvisoEnvio({
   readonly hoy: Fecha;
   /** Hay otra reserva a medio llenar. */
   readonly hayOtra: boolean;
+  /** A registrarlo de una vez, si le falta y quien mira atiende las cuentas. */
+  readonly enlaceAnticipo: (reserva: Reserva) => ReactNode;
   readonly alReintentar: () => void;
   readonly alRetomar: () => void;
   readonly alDescartar: () => void;
 }) {
-  const { estado, pedido, tipo } = envio;
-  const { plan, compania } = envio.borrador;
-  const estadia = (
-    <>
-      <p>
-        {tipo} · {textoPersonas(pedido.personas)} · {textoEstadia(pedido, hoy)}
-      </p>
-      {compania ? <p>Empresa: {compania.razonSocial}</p> : null}
-      {plan ? <p>Plan: {textoPlan(plan)}</p> : null}
-    </>
-  );
+  const { estado, pedido } = envio;
+  const estadia = <LoPedido envio={envio} hoy={hoy} />;
   if (estado.fase === 'quedo') {
-    return <Quedo reserva={estado.reserva}>{estadia}</Quedo>;
+    return (
+      <Quedo reserva={estado.reserva} enlaceAnticipo={enlaceAnticipo(estado.reserva)}>
+        {estadia}
+      </Quedo>
+    );
   }
   // Con dos en espera, el nombre dice cuál es cuál.
   const resumen = (
@@ -75,6 +73,28 @@ export function AvisoEnvio({
   );
 }
 
+function LoPedido({
+  envio: {
+    pedido,
+    tipo,
+    borrador: { plan, compania },
+  },
+  hoy,
+}: {
+  readonly envio: Envio;
+  readonly hoy: Fecha;
+}) {
+  return (
+    <>
+      <p>
+        {tipo} · {textoPersonas(pedido.personas)} · {textoEstadia(pedido, hoy)}
+      </p>
+      {compania ? <p>Empresa: {compania.razonSocial}</p> : null}
+      {plan ? <p>Plan: {textoPlan(plan)}</p> : null}
+    </>
+  );
+}
+
 function SinConfirmar({
   reintentando,
   alReintentar,
@@ -97,9 +117,11 @@ function SinConfirmar({
 
 function Quedo({
   reserva: { numero, huesped, total, cancelacion },
+  enlaceAnticipo,
   children,
 }: {
   readonly reserva: Reserva;
+  readonly enlaceAnticipo: ReactNode;
   readonly children: ReactNode;
 }) {
   // El intento sin respuesta sí había quedado, y entretanto alguien la canceló.
@@ -121,6 +143,7 @@ function Quedo({
           ? `Dale también el número: ${numero}.`
           : `Dale este número: ${numero}. Con él la encontrarán.`}
       </p>
+      {enlaceAnticipo ? <div className="mt-3">{enlaceAnticipo}</div> : null}
     </Aviso>
   );
 }

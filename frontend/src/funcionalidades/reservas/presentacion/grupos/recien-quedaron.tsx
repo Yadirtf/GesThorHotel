@@ -1,7 +1,8 @@
+import { textoHabitaciones } from '@/compartido/dominio/textos-cantidad';
 import { Aviso } from '@/compartido/ui/aviso';
 
 import type { GrupoCompleto } from '../../dominio/grupo';
-import { textoHabitaciones, textoNumeros } from './textos-grupo';
+import { textoNumeros } from './textos-grupo';
 
 /** Lo que se acaba de vender, con el número que se le da a quien llamó. */
 export function Quedaron({

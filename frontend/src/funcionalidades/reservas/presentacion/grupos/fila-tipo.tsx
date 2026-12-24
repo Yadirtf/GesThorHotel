@@ -1,4 +1,4 @@
-import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { textoHabitaciones, textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { Contador } from '@/compartido/ui/contador';
@@ -7,7 +7,7 @@ import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { conPlan } from '../../dominio/cotizacion';
 import { type Eleccion, type Linea, maximoDe, noAlcanza } from '../../dominio/lineas-grupo';
 import type { PlanOfrecido } from '../../dominio/planes';
-import { textoHabitaciones, textoHay } from './textos-grupo';
+import { textoHay } from './textos-grupo';
 
 interface PropiedadesFila {
   readonly linea: Linea;

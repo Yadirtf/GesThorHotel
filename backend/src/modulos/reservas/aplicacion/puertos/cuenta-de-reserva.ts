@@ -17,9 +17,23 @@ export interface CuentaReservada {
   readonly cancelacion: Cancelacion | null;
 }
 
+/** Una reserva en pie, con lo que hace falta para saber si tiene garantía (#94). */
+export interface ReservaPorLlegar {
+  readonly reservaId: string;
+  readonly numero: number;
+  readonly entrada: Fecha;
+  readonly grupoId: string | null;
+  /** La suya, o la que responde por su grupo. */
+  readonly companiaId: string | null;
+  /** Entra hoy o después. Si no, está porque es del grupo de una que sí: lo que pagó cubre a todas. */
+  readonly porLlegar: boolean;
+}
+
 /** Lo vendido, leído dentro de la transacción de otro módulo (ADR-0014). */
 export interface CuentaDeReserva {
   leer(tx: TransaccionAbierta, reservaId: string): Promise<CuentaReservada | null>;
+  /** Las que entran desde `hoy` y siguen en pie, con las demás de sus grupos. */
+  porLlegar(tx: TransaccionAbierta, hoy: Fecha): Promise<readonly ReservaPorLlegar[]>;
   /**
    * Toma el turno de las ventas de la sede y lee: hasta terminar, nadie mueve ni cancela esa reserva. Quien ya tenga
    * otro turno lo toma siempre antes que este.

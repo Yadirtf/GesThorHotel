@@ -60,6 +60,7 @@ export function FichaReserva({
   hoy,
   porNumero,
   fechasDelGrupo,
+  marca,
   enlaceGrupo,
   enlaceCuenta,
   enlaceCalendario,
@@ -71,6 +72,8 @@ export function FichaReserva({
   readonly porNumero: boolean;
   /** Ya dichas arriba: si son las mismas, no se repiten en cada una. */
   readonly fechasDelGrupo: Estadia | null;
+  /** Algo que le falta, junto al nombre. */
+  readonly marca: ReactNode;
   readonly enlaceGrupo: ReactNode;
   readonly enlaceCuenta: ReactNode;
   readonly enlaceCalendario: ReactNode;
@@ -87,7 +90,9 @@ export function FichaReserva({
       insignias={
         cancelacion ? (
           <InsigniaEstado tono="neutro">{textoCancelada(cancelacion)}</InsigniaEstado>
-        ) : null
+        ) : (
+          marca
+        )
       }
       detalles={[
         datos,

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
@@ -16,6 +16,8 @@ export interface PropiedadesPaginaCuenta {
   readonly reservaId: string;
   /** Entró con PIN: para cobrar se le pide la contraseña. null si ya entró con ella. */
   readonly alPedirContrasena: (() => void) | null;
+  /** Se llegó a registrar un pago: el diálogo se abre solo, y se avisa para que sea una vez. null: solo a verla. */
+  readonly alAbrirPago: (() => void) | null;
   readonly enlaceVolver: ReactNode;
   readonly enlaceReservas: ReactNode;
 }
@@ -25,13 +27,14 @@ export function PaginaCuenta({
   sede,
   reservaId,
   alPedirContrasena,
+  alAbrirPago,
   enlaceVolver,
   enlaceReservas,
 }: PropiedadesPaginaCuenta) {
   const cuenta = useCuenta(sede.sedeId, reservaId);
   const reserva = useReservaPorId(sede.sedeId, reservaId, cuenta.lectura?.leidoEn);
   const folio = cuenta.lectura?.folio;
-  const vista: Reserva | null = reserva.data?.ok ? reserva.data.valor : null;
+  const vista = useUltimaBuena(reserva.data);
   const error: ErrorVer | null =
     (folio ? null : cuenta.lectura?.error) ??
     (reserva.data?.ok === false ? reserva.data.error : null);
@@ -43,7 +46,7 @@ export function PaginaCuenta({
         <NoAbre error="sin-permiso" accion={enlaceReservas} />
       ) : folio && vista ? (
         <CuentaAbierta
-          {...{ cuenta, folio, alPedirContrasena, enlaceReservas }}
+          {...{ cuenta, folio, alPedirContrasena, alAbrirPago, enlaceReservas }}
           reserva={vista}
           puedeAnularPagos={sede.permisos.includes('folios.anular_pagos')}
         />
@@ -71,6 +74,16 @@ export function PaginaCuenta({
       )}
     </>
   );
+}
+
+/** Si falla al volver a leerla, la cuenta sigue abierta con la que había: cerrarla borraría lo que se acaba de anotar. */
+function useUltimaBuena(leida: ReturnType<typeof useReservaPorId>['data']): Reserva | null {
+  const [ultima, setUltima] = useState<Reserva | null>(null);
+  const seFue =
+    leida?.ok === false && (leida.error === 'no-encontrada' || leida.error === 'sin-permiso');
+  const vale = seFue ? null : leida?.ok ? leida.valor : ultima;
+  if (vale !== ultima) setUltima(vale);
+  return vale;
 }
 
 function NoAbre({ error, accion }: { readonly error: ErrorVer; readonly accion: ReactNode }) {

@@ -103,7 +103,7 @@ module.exports = [
         '^src/modulos/reservas/infraestructura/(calendario|repositorio-(bloqueos|cambios|estadias|grupos|reservas))-pg\\.ts$',
         '^src/modulos/reservas/aplicacion/puertos/cuenta-de-reserva\\.ts$',
         '^src/modulos/reservas/infraestructura/cuenta-de-reserva-pg\\.ts$',
-        '^src/modulos/folios/infraestructura/repositorio-folios-pg\\.ts$',
+        '^src/modulos/folios/infraestructura/(lector-garantias|repositorio-folios)-pg\\.ts$',
         '^src/modulos/habitaciones/aplicacion/puertos/estados-para-limpieza\\.ts$',
         '^src/modulos/habitaciones/infraestructura/estados-para-limpieza-pg\\.ts$',
         '^src/modulos/reservas/aplicacion/puertos/ocupacion-del-dia\\.ts$',

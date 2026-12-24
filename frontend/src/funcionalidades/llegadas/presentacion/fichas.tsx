@@ -12,6 +12,8 @@ import { ASPECTO, avisoDeSalida, datosDe, textoHasta, tituloDe } from './textos-
 
 /** A dónde se va desde una fila. */
 export interface EnlacesFila {
+  /** «Sin anticipo», si a quien llega le falta. */
+  readonly marca: (reservaId: string) => ReactNode;
   /** null: quien mira no atiende las cuentas. */
   readonly enlaceCuenta: ((estadia: Estadia) => ReactNode) | null;
   /** null: quien mira no cambia el estado de las habitaciones. */
@@ -27,6 +29,7 @@ export function FichaLlegada({
   llegada,
   tipos,
   hoy,
+  marca,
   enlaceCuenta,
   enlaceLimpieza,
   enlaceCambiar,
@@ -40,9 +43,12 @@ export function FichaLlegada({
       accionDebajo
       titulo={tituloDe(llegada)}
       insignias={
-        <InsigniaEstado tono={tono} icono={icono}>
-          {texto}
-        </InsigniaEstado>
+        <>
+          <InsigniaEstado tono={tono} icono={icono}>
+            {texto}
+          </InsigniaEstado>
+          {marca(estadia.reservaId)}
+        </>
       }
       detalles={[...datosDe(llegada, tipos), textoHasta(estadia, hoy), ...avisoDeSalida(llegada)]}
       accion={

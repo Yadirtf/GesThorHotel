@@ -1,5 +1,6 @@
 import type { Fecha } from '@gesthor/dominio';
 
+import { textoHabitaciones } from '@/compartido/dominio/textos-cantidad';
 import { textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 
 import {
@@ -10,7 +11,7 @@ import {
 } from '../../dominio/apartadas';
 import type { RechazoGrupo } from '../../dominio/grupo';
 import { textoEstadia } from '../../dominio/textos-reserva';
-import { textoFalloGrupo, textoHabitaciones, VOLVER_A_USARLA } from '../grupos/textos-grupo';
+import { textoFalloGrupo, VOLVER_A_USARLA } from '../grupos/textos-grupo';
 import type { TextoAviso } from '../textos-precio';
 
 export const textoApartadas = (n: number): string =>

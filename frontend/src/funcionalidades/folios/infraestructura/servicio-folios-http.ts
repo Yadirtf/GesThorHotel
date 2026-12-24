@@ -1,13 +1,12 @@
 import { exito, fallo, type Resultado } from '@gesthor/dominio';
-import type { z } from 'zod';
 
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 import { esquemaErrorApi } from '@/compartido/infraestructura/http/error-api';
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
 import type { ServicioFolios } from '../aplicacion/puertos/servicio-folios';
-import type { ErrorAnotar, ErrorVer, Folio } from '../dominio/folio';
-import { aFolio, DatoIlegible, esquemaFolio } from './leer-folio';
+import type { ErrorAnotar, ErrorVer } from '../dominio/folio';
+import { aFolio, aSinAnticipo, DatoIlegible, esquemaFolio, esquemaSinAnticipo } from './leer-folio';
 
 const POR_ESTADO: Readonly<Record<number, ErrorVer>> = {
   403: 'sin-permiso',
@@ -39,14 +38,15 @@ function alAnotar(error: ErrorHttp): ErrorAnotar {
   return conocido ?? (error.estado === 400 ? 'datos' : alVer(error));
 }
 
-const convertir = async <E>(
-  respuesta: Promise<Resultado<z.infer<typeof esquemaFolio>, ErrorHttp>>,
+const leer = async <Crudo, Leido, E>(
+  respuesta: Promise<Resultado<Crudo, ErrorHttp>>,
+  aDominio: (crudo: Crudo) => Leido,
   traducir: (error: ErrorHttp) => E,
-): Promise<Resultado<Folio, E>> => {
+): Promise<Resultado<Leido, E>> => {
   const r = await respuesta;
   if (!r.ok) return fallo(traducir(r.error));
   try {
-    return exito(aFolio(r.valor));
+    return exito(aDominio(r.valor));
   } catch (error) {
     if (error instanceof DatoIlegible) return fallo(traducir({ tipo: 'formato' }));
     throw error;
@@ -57,26 +57,30 @@ const RUTA = '/api/v1/reservas/{reservaId}/folio';
 
 export const crearServicioFoliosHttp = (cliente: ClienteHttp): ServicioFolios => ({
   ver: (reservaId) =>
-    convertir(cliente.obtener(RUTA, esquemaFolio, { parametros: { reservaId } }), alVer),
+    leer(cliente.obtener(RUTA, esquemaFolio, { parametros: { reservaId } }), aFolio, alVer),
+  sinAnticipo: () =>
+    leer(cliente.obtener('/api/v1/folios/sin-garantia', esquemaSinAnticipo), aSinAnticipo, alVer),
   cargarConsumo: ({ reservaId, monto, ...pedido }) =>
-    convertir(
+    leer(
       cliente.enviar(`${RUTA}/consumos`, { ...pedido, monto: monto.aTexto() }, esquemaFolio, {
         parametros: { reservaId },
       }),
+      aFolio,
       alAnotar,
     ),
   registrarPago: ({ reservaId, monto, saldoVisto, ...pedido }) =>
-    convertir(
+    leer(
       cliente.enviar(
         `${RUTA}/pagos`,
         { ...pedido, monto: monto.aTexto(), saldoVisto: saldoVisto.aTexto() },
         esquemaFolio,
         { parametros: { reservaId } },
       ),
+      aFolio,
       alAnotar,
     ),
   anular: ({ reservaId, movimientoId, tipo, motivo }) =>
-    convertir(
+    leer(
       cliente.enviar(
         tipo === 'consumo'
           ? `${RUTA}/consumos/{movimientoId}/anulacion`
@@ -85,6 +89,7 @@ export const crearServicioFoliosHttp = (cliente: ClienteHttp): ServicioFolios =>
         esquemaFolio,
         { parametros: { reservaId, movimientoId } },
       ),
+      aFolio,
       alAnotar,
     ),
 });

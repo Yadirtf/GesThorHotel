@@ -25,6 +25,7 @@ import {
   leerPorNumero,
   leerReserva,
   leerUltimas,
+  leerVarias,
 } from './leer-reservas-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
 import { turnoDeReservas } from './turno-de-reservas';
@@ -60,6 +61,12 @@ export class RepositorioReservasPg implements RepositorioReservas {
   porId(contexto: ContextoEmpresa, reservaId: string): Promise<Reserva | null> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
       leerReserva(tx, reservaId),
+    );
+  }
+
+  varias(contexto: ContextoEmpresa, reservaIds: readonly string[]): Promise<readonly Reserva[]> {
+    return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
+      leerVarias(tx, reservaIds),
     );
   }
 

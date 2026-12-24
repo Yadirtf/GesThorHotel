@@ -13,6 +13,8 @@ import type { Acciones } from './use-acciones';
 interface PropiedadesAvisos {
   readonly folio: Folio;
   readonly acciones: Acciones;
+  /** Lo que se paga hoy es antes de llegar. */
+  readonly anticipo: boolean;
   readonly enlaceReservas: ReactNode;
 }
 
@@ -20,7 +22,7 @@ interface PropiedadesAvisos {
 export function Avisos(propiedades: PropiedadesAvisos) {
   const { folio, acciones } = propiedades;
   const { consumo, pago, anular, porAnular, abrirConsumo, abrirPago, abrirAnular } = acciones;
-  const quedo = loQueQuedo(acciones, folio);
+  const quedo = loQueQuedo(acciones, folio, propiedades.anticipo);
   const pendientes = [
     { que: 'pago', accion: pago, abrir: abrirPago },
     { que: 'consumo', accion: consumo, abrir: abrirConsumo },
@@ -67,11 +69,18 @@ export function Avisos(propiedades: PropiedadesAvisos) {
 }
 
 /** Lo último primero: lo que se vuelve a anotar va después de anular. */
-function loQueQuedo({ consumo, pago, anular, porAnular }: Acciones, { movimientos }: Folio) {
+function loQueQuedo(
+  { consumo, pago, anular, porAnular }: Acciones,
+  { movimientos }: Folio,
+  anticipo: boolean,
+) {
   const anotado = pago.hecho ?? consumo.hecho;
   if (anotado) {
     const { movimientoId: id, monto } = anotado;
-    const que = 'concepto' in anotado ? anotado.concepto : `el pago de ${textoDinero(monto)}`;
+    const que =
+      'concepto' in anotado
+        ? anotado.concepto
+        : `el ${anticipo ? 'anticipo' : 'pago'} de ${textoDinero(monto)}`;
     // Se perdió la respuesta, y al volver a leer otra persona ya lo había anulado.
     if (movimientos.some((m) => m.id === id && m.anulado)) {
       return { id, titulo: `Quedó anotado y después anularon ${que}`, anulado: true };

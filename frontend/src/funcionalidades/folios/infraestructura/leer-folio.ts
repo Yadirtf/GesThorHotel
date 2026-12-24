@@ -1,6 +1,7 @@
 import { Dinero, leerFecha } from '@gesthor/dominio';
 import { z } from 'zod';
 
+import type { ListaDeSinAnticipo } from '../dominio/garantia';
 import { type Folio, MEDIOS, MOTIVOS, type Movimiento } from '../dominio/folio';
 
 export const esquemaFolio = z.object({
@@ -74,4 +75,34 @@ export const aFolio = (f: z.infer<typeof esquemaFolio>): Folio => ({
   pagos: dinero(f.totales.pagos),
   saldo: dinero(f.saldo),
   admiteConsumos: f.admiteConsumos,
+});
+
+export const esquemaSinAnticipo = z.object({
+  reservas: z.array(
+    z.object({
+      reservaId: z.string(),
+      numero: z.number(),
+      entrada: z.string(),
+      salida: z.string(),
+      huesped: z.string().nullable(),
+      grupo: z
+        .object({ grupoId: z.string(), numero: z.number(), responsable: z.string().nullable() })
+        .nullable(),
+      total: z.string(),
+    }),
+  ),
+  hayMas: z.boolean(),
+});
+
+export const aSinAnticipo = ({
+  reservas,
+  hayMas,
+}: z.infer<typeof esquemaSinAnticipo>): ListaDeSinAnticipo => ({
+  reservas: reservas.map((r) => ({
+    ...r,
+    entrada: fecha(r.entrada),
+    salida: fecha(r.salida),
+    total: dinero(r.total),
+  })),
+  hayMas,
 });

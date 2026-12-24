@@ -36,6 +36,7 @@ import {
   type PreciosDeEstadia,
 } from '../aplicacion/puertos/precios-de-estadia';
 import { REPOSITORIO_RESERVAS, type RepositorioReservas } from '../aplicacion/puertos/reservas';
+import { RESERVAS_NOMBRADAS } from '../aplicacion/puertos/reservas-nombradas';
 import { NombrarReservas } from '../aplicacion/vista-reserva';
 import { CalendarioPg } from './calendario-pg';
 import { RepositorioEstadiasPg } from './repositorio-estadias-pg';
@@ -70,6 +71,7 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
             ultimas: sinBase,
             porNumero: sinBase,
             porId: sinBase,
+            varias: sinBase,
             deHuesped: sinBase,
             paraCancelar: sinBase,
             cambiar: sinBase,
@@ -123,6 +125,7 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
     useFactory: (reservas: RepositorioReservas, nombrar: NombrarReservas, reloj: Reloj) =>
       new ConsultarReservas(reservas, nombrar, reloj),
   },
+  { provide: RESERVAS_NOMBRADAS, useExisting: ConsultarReservas },
   {
     provide: HistorialDeHuesped,
     inject: [REPOSITORIO_RESERVAS, NOMBRES_INVENTARIO, NOMBRES_HUESPEDES],

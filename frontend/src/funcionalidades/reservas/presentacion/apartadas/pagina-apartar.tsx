@@ -1,6 +1,7 @@
 import { leerFecha } from '@gesthor/dominio';
 import type { ReactNode } from 'react';
 
+import { textoHabitaciones } from '@/compartido/dominio/textos-cantidad';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ResumenErrores } from '@/compartido/ui/resumen-errores';
 import { SeccionFormulario } from '@/compartido/ui/seccion-formulario';
@@ -12,7 +13,6 @@ import { cuantasApartadas } from '../../dominio/apartadas';
 import { plazoDe } from '../../dominio/borrador-apartar';
 import { textoEstadia } from '../../dominio/textos-reserva';
 import { EnDuda } from '../grupos/avisos-venta';
-import { textoHabitaciones } from '../grupos/textos-grupo';
 import { type EmpresasDelHotel, SeccionResponsable } from '../grupos/seccion-responsable';
 import type { GrupoExistente } from '../grupos/use-borrador-grupo';
 import { SeccionFechas } from '../seccion-fechas';

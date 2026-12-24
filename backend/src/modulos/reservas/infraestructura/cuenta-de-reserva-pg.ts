@@ -13,10 +13,12 @@ import {
 import { penalidadMaxima } from '../dominio/cancelacion';
 import type { NocheVendida, Reserva } from '../dominio/reserva';
 import { aDinero, leerReserva } from './leer-reservas-pg';
+import { leerPorLlegar } from './reservas-por-llegar-pg';
 import { TURNO_RESERVAS } from './turno-de-reservas';
 
 export const cuentaDeReservaPg: CuentaDeReserva = {
   leer: (abierta, reservaId) => leer(recibir(abierta), reservaId),
+  porLlegar: (abierta, hoy) => leerPorLlegar(recibir(abierta), hoy),
   async retener(abierta, contexto, reservaId) {
     const tx = recibir(abierta);
     await tomarTurno(tx, TURNO_RESERVAS, contexto);

@@ -10,3 +10,7 @@ export {
   type CuentaDeReserva,
   type CuentaReservada,
 } from './aplicacion/puertos/cuenta-de-reserva';
+export {
+  RESERVAS_NOMBRADAS,
+  type ReservasNombradas,
+} from './aplicacion/puertos/reservas-nombradas';
