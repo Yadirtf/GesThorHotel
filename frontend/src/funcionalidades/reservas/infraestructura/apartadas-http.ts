@@ -7,9 +7,7 @@ import { aGrupo, esquemaGrupo, traducirErrorGrupo } from './grupos-http';
 import { codigoDe, convertirCon } from './leer-reserva';
 
 const PROPIOS = {
-  'bloqueo.no_encontrado': 'apartadas-no-encontradas',
   'bloqueo.id_en_uso': 'id-en-uso',
-  'bloqueo.ya_liberado': 'ya-liberadas',
   'bloqueo.cambio_entretanto': 'cambio-entretanto',
   'bloqueo.tope_del_grupo': 'tope-apartadas-grupo',
   'bloqueo.tope_de_la_sede': 'tope-apartadas-sede',

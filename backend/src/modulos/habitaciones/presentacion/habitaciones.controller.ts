@@ -110,7 +110,7 @@ export class HabitacionesController {
   @ApiOkResponse({ description: 'La habitación como quedó', standardSchema: esquemaHabitacion })
   @ApiBadRequestResponse(respuestaError('Número, tipo o piso inválidos'))
   @ApiNotFoundResponse(respuestaError('No es una habitación de la sede'))
-  @ApiConflictResponse(respuestaError('Número repetido'))
+  @ApiConflictResponse(respuestaError('Número repetido, o apartada para un grupo y con otro tipo'))
   async editar(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,

@@ -4774,7 +4774,7 @@
             }
           },
           "409": {
-            "description": "Número repetido",
+            "description": "Número repetido, o apartada para un grupo y con otro tipo",
             "content": {
               "application/json": {
                 "schema": {
@@ -7833,6 +7833,12 @@
                       "additionalProperties": false
                     },
                     "description": "Una por habitación; el id de cada reserva lo genera la app"
+                  },
+                  "bloqueoId": {
+                    "description": "Para confirmar lo apartado: salen de ahí, con sus mismas noches, y no de lo libre",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -16563,6 +16569,11 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "tipoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
                       "tipo": {
                         "type": "string"
                       },
@@ -16573,12 +16584,13 @@
                       }
                     },
                     "required": [
+                      "tipoId",
                       "tipo",
                       "cuantas"
                     ],
                     "additionalProperties": false
                   },
-                  "description": "Por nombre del tipo"
+                  "description": "Las que faltan por confirmar, por nombre del tipo"
                 }
               },
               "required": [

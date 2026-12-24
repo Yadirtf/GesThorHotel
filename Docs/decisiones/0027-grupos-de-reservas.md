@@ -30,11 +30,21 @@ Eventos y agencias piden varias habitaciones en una llamada, con una persona que
 15. **Topes:** 50 habitaciones y 31 noches por envío, 20 envíos vivos por grupo y 100 por sede. Evitan retirar mucho por error, no a alguien con contraseña que insista: eso queda en Actividad y se libera.
 16. **Apartar, prorrogar y liberar piden la contraseña:** quitan o devuelven inventario. Con PIN solo se ven.
 
+### Confirmar lo apartado
+
+17. **Confirmar es agregar al grupo.** La misma venta, con el lote (`bloqueoId`) del que se toman las habitaciones. Precio del día, plan, topes, permisos y reintentos son los mismos.
+18. **Con las noches apartadas.** Para otras fechas se libera y se reserva de nuevo. La estancia mínima no se vuelve a exigir: ya se cumplía al apartar, y una regla posterior no rompe lo prometido.
+19. **Se puede confirmar una parte.** Las demás siguen apartadas hasta su fecha. Cada habitación se confirma una sola vez (`confirmada`, sin vuelta atrás en la base); al confirmar la última, el lote se cierra.
+20. **Esta noche no se entrega una dañada,** tampoco si estaba prometida (ADR-0018, punto 5). Para otra llegada se deja para el final, pero se confirma.
+21. **Una habitación apartada conserva su tipo** hasta confirmarla, liberarla o que venza: la base rechaza el cambio.
+22. **Repetir un envío ya vendido no confirma nada más,** aunque ahora traiga un lote: devuelve el grupo como quedó.
+23. **Cancelar una reserva confirmada la devuelve a la venta,** no a lo apartado.
+
 ## Consecuencias
 
 - Cuentas, llegadas, limpieza y cancelaciones no cambian.
 - La lista muestra los 50 grupos que llegan primero, sin más páginas: a los demás se llega por sus reservas o el calendario.
 - La fecha de hoy se lee antes de esperar el turno, como en una reserva suelta: un envío que cruza la medianoche conserva la del día en que se pidió.
 - Una habitación o una sede con algo apartado vivo no se puede desactivar.
-- Si hay que volver a una versión anterior de la API, primero se libera lo vivo: esa versión no lo ve y ofrecería habitaciones que la base rechaza. No hay venta doble.
-- Quedan para después: convertir lo apartado en reservas, una empresa como responsable, la cuenta única (#96, #101) y la factura única (#113).
+- Si hay que volver a una versión anterior de la API, primero se libera lo vivo: esa versión no lo ve y ofrecería habitaciones que la base rechaza. No hay venta doble. Si se vuelve a la que no confirma, se devuelve también la app; lo confirmado a medias se le ve apartado hasta que venza.
+- Quedan para después: una empresa como responsable, la cuenta única (#96, #101) y la factura única (#113).

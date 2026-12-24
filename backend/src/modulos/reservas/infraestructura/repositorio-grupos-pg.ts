@@ -22,7 +22,7 @@ import type {
 } from '../aplicacion/puertos/grupos';
 import type { ErrorReserva } from '../dominio/errores-reserva';
 import type { Grupo } from '../dominio/grupo';
-import { bloqueosVivos } from './bloqueos-vivos';
+import { bloqueosVivos, confirmarApartadas, leerBloqueo } from './bloqueos-vivos';
 import { type ChoqueAlVender, crearReservas, ERRORES_AL_VENDER } from './crear-reservas-pg';
 import { leerDeGrupo, leerVarias } from './leer-reservas-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
@@ -64,7 +64,8 @@ export class RepositorioGruposPg implements RepositorioGrupos {
           UNION ALL
           SELECT b.empresa_id, b.sede_id, b.grupo_id, b.entrada, b.salida, 0,
                  (SELECT count(*)::integer FROM habitaciones_apartadas a
-                   WHERE a.empresa_id = b.empresa_id AND a.sede_id = b.sede_id AND a.bloqueo_id = b.id)
+                   WHERE a.empresa_id = b.empresa_id AND a.sede_id = b.sede_id AND a.bloqueo_id = b.id
+                     AND NOT a.confirmada)
             FROM bloqueos b WHERE ${bloqueosVivos(hoy)}
         )
         SELECT g.id AS "grupoId", g.numero, g.huesped_id AS "responsableId",
@@ -99,6 +100,9 @@ export class RepositorioGruposPg implements RepositorioGrupos {
     return {
       leer: (grupoId) => leerPorVender(tx, grupoId),
       leerReservas: (ids) => leerVarias(tx, ids),
+      leerBloqueo: (id) => leerBloqueo(tx, id),
+      confirmarApartadas: (id, habitacionIds, todas) =>
+        confirmarApartadas(tx, id, habitacionIds, todas),
       retenerSede: () => this.sede.retenerActiva(compartir(tx)),
       retenerActivas: (tipoIds) => this.habitaciones.retenerActivas(compartir(tx), tipoIds),
       ocupadas: (noches, hoy) => sinOfrecer(tx, this.habitaciones, noches, hoy),

@@ -1,5 +1,5 @@
 import { fallo, type Fecha, type Resultado } from '@gesthor/dominio';
-import { type SQL, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import {
   type Choques,
@@ -13,14 +13,10 @@ import type { Transaccion } from '../../../compartido/infraestructura/base-datos
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { SedeVendible } from '../../empresas';
 import type { HabitacionesVendibles } from '../../habitaciones';
-import type {
-  BloqueoConHabitaciones,
-  CambiosBloqueos,
-  RepositorioBloqueos,
-} from '../aplicacion/puertos/bloqueos';
-import type { Bloqueo, HabitacionApartada } from '../dominio/bloqueo';
+import type { CambiosBloqueos, RepositorioBloqueos } from '../aplicacion/puertos/bloqueos';
+import type { BloqueoConHabitaciones, Bloqueo, HabitacionApartada } from '../dominio/bloqueo';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
-import { bloqueosVivos } from './bloqueos-vivos';
+import { bloqueosVivos, leerBloqueo, leerBloqueos } from './bloqueos-vivos';
 import { type ChoqueAlVender, ERRORES_AL_VENDER } from './crear-reservas-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
 import { crearGrupo, leerPorVender } from './repositorio-grupos-pg';
@@ -82,13 +78,7 @@ export class RepositorioBloqueosPg implements RepositorioBloqueos {
   private cambiosEn(tx: Transaccion): CambiosBloqueos {
     return {
       leer: (grupoId) => leerPorVender(tx, grupoId),
-      leerBloqueo: async (id) =>
-        (
-          await leerBloqueos(
-            tx,
-            sql`b.empresa_id = public.app_empresa_id() AND b.sede_id = public.app_sede_id() AND b.id = ${id}`,
-          )
-        )[0] ?? null,
+      leerBloqueo: (id) => leerBloqueo(tx, id),
       contarVivos: (grupoId, hoy) => contarVivos(tx, grupoId, hoy),
       retenerSede: () => this.sede.retenerActiva(compartir(tx)),
       retenerActivas: (tipoIds) => this.habitaciones.retenerActivas(compartir(tx), tipoIds),
@@ -102,22 +92,6 @@ export class RepositorioBloqueosPg implements RepositorioBloqueos {
   }
 }
 
-async function leerBloqueos(
-  tx: Transaccion,
-  donde: SQL,
-): Promise<readonly BloqueoConHabitaciones[]> {
-  const { rows } = await tx.execute<BloqueoConHabitaciones & Record<string, unknown>>(sql`
-    SELECT b.id AS "bloqueoId", b.grupo_id AS "grupoId", b.entrada::text, b.salida::text,
-           b.hasta::text, b.soltado,
-           (SELECT json_agg(json_build_object('habitacionId', a.habitacion_id, 'tipoId', a.tipo_id))
-              FROM habitaciones_apartadas a
-             WHERE a.empresa_id = b.empresa_id AND a.sede_id = b.sede_id
-               AND a.bloqueo_id = b.id) AS habitaciones
-      FROM bloqueos b WHERE ${donde}
-     ORDER BY b.entrada, b.salida, b.id`);
-  return rows;
-}
-
 async function contarVivos(tx: Transaccion, grupoId: string, hoy: Fecha) {
   const { rows } = await tx.execute<{ enSede: number; enGrupo: number }>(sql`
     SELECT count(*)::integer AS "enSede",
@@ -129,7 +103,7 @@ async function contarVivos(tx: Transaccion, grupoId: string, hoy: Fecha) {
 async function crearBloqueo(
   tx: Transaccion,
   { bloqueoId, grupoId, entrada, salida, hasta }: Omit<Bloqueo, 'soltado'>,
-  habitaciones: readonly HabitacionApartada[],
+  habitaciones: readonly Omit<HabitacionApartada, 'confirmada'>[],
 ): Promise<void> {
   await traducirChoques(
     tx.execute(sql`

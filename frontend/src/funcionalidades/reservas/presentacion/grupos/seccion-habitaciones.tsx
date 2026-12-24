@@ -14,6 +14,7 @@ import type { Cotizacion } from '../../dominio/reserva';
 import { NoDisponibles, NoHay } from '../no-hay-habitacion';
 import { detalleFallo } from '../textos-precio';
 import { FilaTipo } from './fila-tipo';
+import { ApartadasSinPrecio, Perdida } from './sin-ofrecer';
 import type { VentaDeGrupo } from './use-vender-grupo';
 
 export interface EnlacesDeVenta {
@@ -32,9 +33,9 @@ export function SeccionHabitaciones({
 }: EnlacesDeVenta & { readonly grupo: VentaDeGrupo }) {
   const unaSola = cuantasElegidas(grupo.borrador.elecciones) === 1;
   return (
-    <SeccionFormulario titulo="¿Qué habitaciones?">
+    <SeccionFormulario titulo={grupo.lote ? '¿Cuáles confirman?' : '¿Qué habitaciones?'}>
       <GrupoCampos
-        titulo="Habitaciones disponibles"
+        titulo={grupo.lote ? 'Habitaciones apartadas' : 'Habitaciones disponibles'}
         tituloOculto
         error={grupo.errores.habitaciones}
       >
@@ -49,13 +50,19 @@ function Contenido({
   grupo,
   ...enlaces
 }: Omit<EnlacesDeVenta, 'enlaceUnaSola'> & { readonly grupo: VentaDeGrupo }) {
-  const { borrador, venta, cambiar } = grupo;
+  const { borrador, venta, lote, cambiar } = grupo;
   const { base, lineas, hoy, cotizaciones } = venta;
   const { respuesta } = cotizaciones.base;
   if (!leerEstadia(borrador, hoy)) {
     return <p className="text-texto-suave">Elige las fechas para ver qué hay libre.</p>;
   }
-  if (!respuesta) return <CargandoFichas etiqueta="Buscando qué hay libre" cantidad={2} />;
+  if (!respuesta)
+    return (
+      <CargandoFichas
+        etiqueta={lote ? 'Calculando el precio' : 'Buscando qué hay libre'}
+        cantidad={2}
+      />
+    );
   const reintentar = (
     <Boton
       variante="secundario"
@@ -75,19 +82,29 @@ function Contenido({
     );
   }
   if (lineas.length === 0) {
+    if (lote) return <ApartadasSinPrecio enlaceTarifas={enlaces.enlaceTarifas} />;
     return <NoHay {...enlaces} cotizacion={base} personas={PERSONAS_BASE} alCambiar={cambiar} />;
   }
-  return <Tipos grupo={grupo} base={base} reintentar={reintentar} />;
+  return (
+    <Tipos
+      grupo={grupo}
+      base={base}
+      reintentar={reintentar}
+      enlaceTarifas={enlaces.enlaceTarifas}
+    />
+  );
 }
 
 function Tipos({
-  grupo: { borrador, venta, cambiar },
+  grupo: { borrador, venta, lote, cambiar },
   base,
   reintentar,
+  enlaceTarifas,
 }: {
   readonly grupo: VentaDeGrupo;
   readonly base: Cotizacion;
   readonly reintentar: ReactNode;
+  readonly enlaceTarifas: ReactNode;
 }) {
   const { elecciones, plan } = borrador;
   const { sinPrecio } = venta.cotizaciones;
@@ -99,16 +116,14 @@ function Tipos({
   return (
     <div className="space-y-4">
       {venta.perdidas.map(({ tipoId, nombre }) => (
-        <Aviso key={tipoId} tono="advertencia" titulo={`Ya no puedes ofrecer: ${nombre}`}>
-          <Boton
-            variante="secundario"
-            onClick={() => {
-              elegir(tipoId, null);
-            }}
-          >
-            Quitar del grupo
-          </Boton>
-        </Aviso>
+        <Perdida
+          key={tipoId}
+          {...{ nombre, enlaceTarifas }}
+          deLoApartado={lote !== null}
+          alQuitar={() => {
+            elegir(tipoId, null);
+          }}
+        />
       ))}
       {sinPrecio.size > 0 ? (
         // Sin precio no se puede reservar: el botón trae hasta aquí.
@@ -125,18 +140,22 @@ function Tipos({
             key={linea.tipoId}
             {...{ linea, plan, elegidas }}
             sinPrecio={sinPrecio.has(linea.personas)}
+            deLoApartado={lote !== null}
             alCambiar={(eleccion) => {
               elegir(linea.tipoId, eleccion);
             }}
           />
         ))}
       </ul>
-      {elegidas >= MAXIMO_POR_ENVIO ? (
-        <p role="status" className="text-texto-suave">
-          Van {MAXIMO_POR_ENVIO}, el máximo de una vez. Las demás se agregan después al grupo.
-        </p>
-      ) : null}
+      {elegidas >= MAXIMO_POR_ENVIO ? <Tope deLoApartado={lote !== null} /> : null}
       <NoDisponibles tipos={noOfrecibles(base)} />
     </div>
   );
 }
+
+const Tope = ({ deLoApartado }: { readonly deLoApartado: boolean }) => (
+  <p role="status" className="text-texto-suave">
+    Van {MAXIMO_POR_ENVIO}, el máximo de una vez. Las demás se{' '}
+    {deLoApartado ? 'confirman después.' : 'agregan después al grupo.'}
+  </p>
+);

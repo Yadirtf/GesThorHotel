@@ -25,6 +25,8 @@ const HABITACION: Choques<CodigoErrorInventario> = {
   habitaciones_pkey: 'habitacion.id_en_uso',
   habitaciones_tipo: 'habitacion.tipo_invalido',
   habitaciones_piso: 'habitacion.piso_invalido',
+  // Disparador del módulo de reservas (0045, ADR-0014): conserva el tipo que se le prometió al grupo.
+  habitaciones_apartada_conserva_tipo: 'habitacion.apartada',
 };
 
 /** Llaves de `reservas` (migraciones 0025 y 0044): el tipo que se prometió no se elimina. */

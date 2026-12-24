@@ -86,7 +86,7 @@ describe('Lo que un grupo tiene apartado (#93)', () => {
     expect(await screen.findByText('Sin conexión')).toBeInTheDocument();
     respuesta = error(409, 'bloqueo.ya_liberado');
     await tocar('Guardar la fecha');
-    expect(await screen.findByText('Ya volvieron a la venta')).toBeInTheDocument();
+    expect(await screen.findByText('Ya no están apartadas')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Guardar la fecha' })).not.toBeInTheDocument();
   });
 

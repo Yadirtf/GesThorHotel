@@ -1,6 +1,6 @@
 import type { ErrorGrupo, RechazoGrupo } from '../../dominio/grupo';
-import type { Reserva } from '../../dominio/reserva';
-import { type TextoAviso, textoRechazo } from '../textos-precio';
+import type { Rechazo, Reserva } from '../../dominio/reserva';
+import { type TextoAviso, textoLibres, textoRechazo } from '../textos-precio';
 
 export const textoHabitaciones = (n: number): string =>
   n === 1 ? '1 habitación' : `${n} habitaciones`;
@@ -42,14 +42,36 @@ const PROPIOS: Readonly<Partial<Record<RechazoGrupo, TextoAviso>>> = {
     titulo: 'No encontramos ese grupo en esta sede',
     detalle: 'Búscalo en la lista de grupos.',
   },
+  'apartadas-no-encontradas': {
+    titulo: 'No encontramos esas habitaciones apartadas',
+    detalle: 'Pueden ser de otra sede. Vuelve a cargar el grupo.',
+  },
+  'ya-liberadas': {
+    titulo: 'Ya no están apartadas',
+    detalle: 'Se venció la fecha, o alguien las confirmó o las liberó. Mira cómo quedó el grupo.',
+  },
   datos: {
     titulo: 'Revisa el grupo',
     detalle: 'Algo de lo elegido ya no es válido. Vuelve a elegir las fechas y las habitaciones.',
   },
 };
 
+/** Lo apartado no se le vende a nadie más: decir que «alguien la vendió» sería falso. */
+const MENOS_APARTADAS: TextoAviso = {
+  titulo: 'Ya no se pueden confirmar tantas. No se confirmó ninguna',
+  detalle:
+    'Alguien ya confirmó algunas de este grupo, o hay una fuera de servicio esta noche. Confirma menos o mira el grupo.',
+};
+
+const esDeGrupo = (rechazo: RechazoGrupo): rechazo is Exclude<RechazoGrupo, Rechazo> =>
+  ['tope', 'grupo-no-encontrado', 'apartadas-no-encontradas', 'ya-liberadas'].includes(rechazo);
+
+/** Cuántas se pueden tomar: de las libres, o de las que ya tiene apartadas. */
+export const textoHay = (n: number, deLoApartado: boolean): string =>
+  deLoApartado ? `${n} ${n === 1 ? 'apartada' : 'apartadas'}` : textoLibres(n);
+
 /** Por qué no quedó y qué hacer. */
-export function textoFalloGrupo(error: ErrorGrupo): TextoAviso {
+export function textoFalloGrupo(error: ErrorGrupo, deLoApartado = false): TextoAviso {
   if (error.tipo === 'muy-seguido') {
     return {
       titulo: 'Espera un minuto',
@@ -58,9 +80,10 @@ export function textoFalloGrupo(error: ErrorGrupo): TextoAviso {
   }
   if (error.tipo === 'rechazada') {
     const { rechazo } = error;
+    if (deLoApartado && rechazo === 'agotada') return MENOS_APARTADAS;
     const propio = PROPIOS[rechazo];
     if (propio) return propio;
-    if (rechazo !== 'tope' && rechazo !== 'grupo-no-encontrado') return textoRechazo(rechazo, '');
+    if (!esDeGrupo(rechazo)) return textoRechazo(rechazo, '');
   }
   // Lo que no se sabe tiene su propio aviso.
   return { titulo: 'Algo salió mal', detalle: 'Vuelve a intentarlo en un momento.' };

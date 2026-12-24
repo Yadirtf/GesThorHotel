@@ -1,3 +1,4 @@
+import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
@@ -8,17 +9,36 @@ import { textoHabitaciones } from './textos-grupo';
 import type { VentaDeGrupo } from './use-vender-grupo';
 
 /** Por qué todavía no hay un total. */
-function sinTotal({ borrador, venta }: VentaDeGrupo): string {
+function sinTotal({ borrador, venta, lote }: VentaDeGrupo): string {
   if (!leerEstadia(borrador, venta.hoy)) return 'Elige las fechas';
-  if (!venta.cotizaciones.base.respuesta) return 'Buscando qué hay libre…';
+  if (!venta.cotizaciones.base.respuesta) {
+    return lote ? 'Calculando el precio…' : 'Buscando qué hay libre…';
+  }
   if (!venta.base) return 'No pudimos consultar el precio';
   if (venta.sinPlan) return 'Elige otro plan';
   if (cuantasElegidas(borrador.elecciones) === 0) return 'Elige las habitaciones';
-  if (venta.perdidas.length > 0) return 'Quita las que ya no se ofrecen';
+  if (lote && venta.lineas.length === 0) return 'Faltan los precios';
+  if (venta.perdidas.length > 0) {
+    return lote ? 'Deja para después las que no tienen precio' : 'Quita las que ya no se ofrecen';
+  }
   if (venta.lineas.some(noAlcanza)) return 'Ajusta las que ya no alcanzan';
   return venta.cotizaciones.sinPrecio.size > 0
     ? 'No pudimos consultar el precio'
     : 'Calculando el precio…';
+}
+
+/** Al confirmar nadie tocó las personas, y de ellas depende el precio: se dicen junto al total. */
+function cuantas({ borrador, venta, lote }: VentaDeGrupo): string {
+  const habitaciones = textoHabitaciones(cuantasElegidas(borrador.elecciones));
+  if (!lote) return habitaciones;
+  const personas = venta.lineas.reduce((suma, l) => suma + l.cuantas * l.personas, 0);
+  return `${habitaciones} para ${textoPersonas(personas)}`;
+}
+
+function textoBoton({ lote, envio: { enviando } }: VentaDeGrupo, agregando: boolean): string {
+  if (lote) return enviando ? 'Confirmando…' : 'Confirmar';
+  if (enviando) return 'Reservando…';
+  return agregando ? 'Agregar al grupo' : 'Reservar el grupo';
 }
 
 /** Lo que valen todas juntas, siempre a la vista junto al botón. */
@@ -29,8 +49,7 @@ export function BarraGrupo({
   readonly grupo: VentaDeGrupo;
   readonly agregando: boolean;
 }) {
-  const { borrador, venta, envio, registrando } = grupo;
-  const elegidas = cuantasElegidas(borrador.elecciones);
+  const { venta, envio, registrando } = grupo;
   const total = venta.perdidas.length > 0 || venta.lineas.some(noAlcanza) ? null : venta.total;
   const { cambio } = venta.precio;
   return (
@@ -46,7 +65,7 @@ export function BarraGrupo({
               </span>
               {cambio
                 ? `Cambió: antes ${textoDinero(cambio.antes)}`
-                : `${textoHabitaciones(elegidas)}, con impuestos incluidos.`}
+                : `${cuantas(grupo)}, con impuestos incluidos.`}
             </>
           ) : (
             sinTotal(grupo)
@@ -60,7 +79,7 @@ export function BarraGrupo({
         cargando={envio.enviando}
         onClick={grupo.reservar}
       >
-        {envio.enviando ? 'Reservando…' : agregando ? 'Agregar al grupo' : 'Reservar el grupo'}
+        {textoBoton(grupo, agregando)}
       </Boton>
     </BarraAcciones>
   );

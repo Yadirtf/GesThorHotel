@@ -14,7 +14,7 @@ import { nombreGrupo } from '../../dominio/quien-es';
 import type { Estadia } from '../../dominio/reserva';
 import { textoFechas } from '../../dominio/textos-reserva';
 import { type EnlacesDeFicha, useFichasReserva } from '../use-fichas-reserva';
-import { LoApartado } from '../apartadas/lo-apartado';
+import { type EnlaceConfirmar, LoApartado } from '../apartadas/lo-apartado';
 import { textoVendidasYApartadas } from '../apartadas/textos-apartadas';
 import { GrupoSinCargar } from './grupo-sin-cargar';
 import { Quedaron } from './recien-quedaron';
@@ -26,9 +26,10 @@ export interface PropiedadesPaginaGrupo extends EnlacesDeFicha {
   readonly grupoId: string;
   readonly conPin: boolean;
   readonly enlaceVolver: ReactNode;
-  /** null con PIN: vender varias a la vez pide la contraseña. */
-  readonly enlaceAgregar: ReactNode;
+  /** null con PIN: vender varias a la vez pide la contraseña. Con algo apartado, lo principal es confirmarlo. */
+  readonly enlaceAgregar: (principal: boolean) => ReactNode;
   readonly enlaceApartar: ReactNode;
+  readonly enlaceConfirmar: EnlaceConfirmar;
 }
 
 /** Un grupo: quién responde, cuándo vienen, cuánto suma y cada una de sus reservas. */
@@ -60,6 +61,7 @@ function Grupo({
   conPin,
   enlaceAgregar,
   enlaceApartar,
+  enlaceConfirmar,
   ...enlaces
 }: Omit<PropiedadesPaginaGrupo, 'enlaceVolver' | 'grupoId'> & { readonly grupo: GrupoCompleto }) {
   const [recien, cambiarRecien] = useRecienVendidas(sedeId);
@@ -89,7 +91,7 @@ function Grupo({
           recibeMas ? (
             <>
               {enlaceApartar}
-              {enlaceAgregar}
+              {enlaceAgregar(grupo.apartadas.length === 0)}
             </>
           ) : null
         }
@@ -99,7 +101,7 @@ function Grupo({
           <Quedaron grupo={grupo} recien={recien.reservas} />
         </ZonaEnfocada>
       ) : null}
-      <LoApartado {...{ sedeId, grupo, hoy, conPin }} />
+      <LoApartado {...{ sedeId, grupo, hoy, conPin, enlaceConfirmar }} />
       {desenlaces}
       {grupo.reservas.length > 0 ? (
         <ListaFichas etiqueta="Reservas del grupo">{grupo.reservas.map(ficha)}</ListaFichas>

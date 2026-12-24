@@ -32,7 +32,7 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
 4. **Regla inversa.** Si cumplirla crearía un ciclo, el módulo dependiente puede poner en la tabla del otro un
    disparador que solo rechaza: `SECURITY INVOKER`, sin escribir, consultando solo tablas propias y con una restricción
    con nombre que el otro módulo traduce. Hoy: `habitaciones_con_noches_vendidas` (migración 0018), que impide
-   desactivar una habitación con noches vendidas desde hoy, y `sedes_con_noches_vendidas` (0025), lo mismo con la sede.
+   desactivar una habitación con noches vendidas desde hoy, y `sedes_con_noches_vendidas` (0025), lo mismo con la sede, y `habitaciones_apartada_conserva_tipo` (0045), que impide cambiarle el tipo a una apartada.
 
 ### Cómo se evita la sobreventa (#73)
 

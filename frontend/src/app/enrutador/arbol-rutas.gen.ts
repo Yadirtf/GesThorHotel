@@ -65,6 +65,7 @@ import { Route as TarifasTemporadasNuevaRouteImport } from './../rutas/tarifas.t
 import { Route as ReservasGruposGrupoIdIndexRouteImport } from './../rutas/reservas.grupos.$grupoId.index';
 import { Route as ReservasGruposGrupoIdAgregarRouteImport } from './../rutas/reservas.grupos.$grupoId.agregar';
 import { Route as ReservasGruposGrupoIdApartarRouteImport } from './../rutas/reservas.grupos.$grupoId.apartar';
+import { Route as ReservasGruposGrupoIdConfirmarBloqueoIdRouteImport } from './../rutas/reservas.grupos.$grupoId.confirmar.$bloqueoId';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -351,6 +352,12 @@ const ReservasGruposGrupoIdApartarRoute =
     path: '/reservas/grupos/$grupoId/apartar',
     getParentRoute: () => rootRouteImport,
   } as any);
+const ReservasGruposGrupoIdConfirmarBloqueoIdRoute =
+  ReservasGruposGrupoIdConfirmarBloqueoIdRouteImport.update({
+    id: '/reservas/grupos/$grupoId/confirmar/$bloqueoId',
+    path: '/reservas/grupos/$grupoId/confirmar/$bloqueoId',
+    getParentRoute: () => rootRouteImport,
+  } as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
@@ -409,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/reservas/grupos/$grupoId/agregar': typeof ReservasGruposGrupoIdAgregarRoute;
   '/reservas/grupos/$grupoId/apartar': typeof ReservasGruposGrupoIdApartarRoute;
   '/reservas/grupos/$grupoId/': typeof ReservasGruposGrupoIdIndexRoute;
+  '/reservas/grupos/$grupoId/confirmar/$bloqueoId': typeof ReservasGruposGrupoIdConfirmarBloqueoIdRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -467,6 +475,7 @@ export interface FileRoutesByTo {
   '/reservas/grupos/$grupoId/agregar': typeof ReservasGruposGrupoIdAgregarRoute;
   '/reservas/grupos/$grupoId/apartar': typeof ReservasGruposGrupoIdApartarRoute;
   '/reservas/grupos/$grupoId': typeof ReservasGruposGrupoIdIndexRoute;
+  '/reservas/grupos/$grupoId/confirmar/$bloqueoId': typeof ReservasGruposGrupoIdConfirmarBloqueoIdRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -526,6 +535,7 @@ export interface FileRoutesById {
   '/reservas/grupos/$grupoId/agregar': typeof ReservasGruposGrupoIdAgregarRoute;
   '/reservas/grupos/$grupoId/apartar': typeof ReservasGruposGrupoIdApartarRoute;
   '/reservas/grupos/$grupoId/': typeof ReservasGruposGrupoIdIndexRoute;
+  '/reservas/grupos/$grupoId/confirmar/$bloqueoId': typeof ReservasGruposGrupoIdConfirmarBloqueoIdRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -585,7 +595,8 @@ export interface FileRouteTypes {
     | '/huespedes/$huespedId/'
     | '/reservas/grupos/$grupoId/agregar'
     | '/reservas/grupos/$grupoId/apartar'
-    | '/reservas/grupos/$grupoId/';
+    | '/reservas/grupos/$grupoId/'
+    | '/reservas/grupos/$grupoId/confirmar/$bloqueoId';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -643,7 +654,8 @@ export interface FileRouteTypes {
     | '/huespedes/$huespedId'
     | '/reservas/grupos/$grupoId/agregar'
     | '/reservas/grupos/$grupoId/apartar'
-    | '/reservas/grupos/$grupoId';
+    | '/reservas/grupos/$grupoId'
+    | '/reservas/grupos/$grupoId/confirmar/$bloqueoId';
   id:
     | '__root__'
     | '/'
@@ -701,7 +713,8 @@ export interface FileRouteTypes {
     | '/huespedes/$huespedId/'
     | '/reservas/grupos/$grupoId/agregar'
     | '/reservas/grupos/$grupoId/apartar'
-    | '/reservas/grupos/$grupoId/';
+    | '/reservas/grupos/$grupoId/'
+    | '/reservas/grupos/$grupoId/confirmar/$bloqueoId';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -761,6 +774,7 @@ export interface RootRouteChildren {
   ReservasGruposGrupoIdAgregarRoute: typeof ReservasGruposGrupoIdAgregarRoute;
   ReservasGruposGrupoIdApartarRoute: typeof ReservasGruposGrupoIdApartarRoute;
   ReservasGruposGrupoIdIndexRoute: typeof ReservasGruposGrupoIdIndexRoute;
+  ReservasGruposGrupoIdConfirmarBloqueoIdRoute: typeof ReservasGruposGrupoIdConfirmarBloqueoIdRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -1157,6 +1171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReservasGruposGrupoIdApartarRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/reservas/grupos/$grupoId/confirmar/$bloqueoId': {
+      id: '/reservas/grupos/$grupoId/confirmar/$bloqueoId';
+      path: '/reservas/grupos/$grupoId/confirmar/$bloqueoId';
+      fullPath: '/reservas/grupos/$grupoId/confirmar/$bloqueoId';
+      preLoaderRoute: typeof ReservasGruposGrupoIdConfirmarBloqueoIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -1217,6 +1238,8 @@ const rootRouteChildren: RootRouteChildren = {
   ReservasGruposGrupoIdAgregarRoute: ReservasGruposGrupoIdAgregarRoute,
   ReservasGruposGrupoIdApartarRoute: ReservasGruposGrupoIdApartarRoute,
   ReservasGruposGrupoIdIndexRoute: ReservasGruposGrupoIdIndexRoute,
+  ReservasGruposGrupoIdConfirmarBloqueoIdRoute:
+    ReservasGruposGrupoIdConfirmarBloqueoIdRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

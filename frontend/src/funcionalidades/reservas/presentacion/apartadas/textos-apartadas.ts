@@ -9,6 +9,7 @@ import {
   type RechazoApartar,
 } from '../../dominio/apartadas';
 import type { RechazoGrupo } from '../../dominio/grupo';
+import { textoEstadia } from '../../dominio/textos-reserva';
 import { textoFalloGrupo, textoHabitaciones } from '../grupos/textos-grupo';
 import type { TextoAviso } from '../textos-precio';
 
@@ -32,6 +33,10 @@ export const textoTipos = ({ habitaciones }: Pick<Apartadas, 'habitaciones'>): s
 export const textoHasta = (hasta: Fecha, hoy: Fecha): string =>
   hasta === hoy ? 'hasta hoy' : `hasta el ${textoDiaSemana(hasta, hoy)}`;
 
+/** Qué se está confirmando, y qué pasa con las que no. */
+export const textoConfirmar = (lote: Apartadas, hoy: Fecha): string =>
+  `${textoTipos(lote)}. ${textoEstadia(lote, hoy)}. Las que no confirmen siguen apartadas ${textoHasta(lote.hasta, hoy)}.`;
+
 export const tituloQuedaronApartadas = (lote: Apartadas, hoy: Fecha): string => {
   const n = cuantasApartadas(lote);
   return `${n === 1 ? 'Quedó' : 'Quedaron'} ${textoApartadas(n)} ${textoHasta(lote.hasta, hoy)}`;
@@ -46,14 +51,6 @@ const PROPIOS: Readonly<Record<Propio, TextoAviso>> = {
   'id-en-uso': {
     titulo: 'Ya habían quedado apartadas',
     detalle: 'Se guardaron con lo que elegiste primero. Mira el grupo antes de apartar más.',
-  },
-  'apartadas-no-encontradas': {
-    titulo: 'No encontramos esas habitaciones apartadas',
-    detalle: 'Pueden ser de otra sede. Vuelve a cargar el grupo.',
-  },
-  'ya-liberadas': {
-    titulo: 'Ya volvieron a la venta',
-    detalle: 'Se venció la fecha o alguien las liberó. Si todavía las quieren, apártalas otra vez.',
   },
   'cambio-entretanto': {
     titulo: 'Alguien más cambió la fecha',

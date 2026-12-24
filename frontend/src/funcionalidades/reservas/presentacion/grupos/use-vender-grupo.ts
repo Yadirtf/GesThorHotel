@@ -4,11 +4,12 @@ import { useRef, useState } from 'react';
 
 import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
 
+import type { Apartadas } from '../../dominio/apartadas';
 import { type BorradorGrupo, pedidoGrupo } from '../../dominio/borrador-grupo';
 import { conPlan, planPerdido } from '../../dominio/cotizacion';
 import { hoyEnElHotel, leerEstadia } from '../../dominio/estadia';
 import type { ErrorGrupo, GrupoCompleto, PedidoGrupo } from '../../dominio/grupo';
-import { ajustadas, lineasDe, perdidas, sumaDe } from '../../dominio/lineas-grupo';
+import { ajustadas, lineasDe, perdidas, PERSONAS_BASE, sumaDe } from '../../dominio/lineas-grupo';
 import type { Reserva } from '../../dominio/reserva';
 import { useServicioReservas } from '../contexto-reservas';
 import { useEnMemoria } from '../use-en-memoria';
@@ -25,13 +26,12 @@ export const useRecienVendidas = (sedeId: string) =>
   useEnMemoria<RecienVendidas | null>(`recien-vendidas/${sedeId}`, () => null, 5);
 
 /** Lo que hay libre y lo que vale lo elegido. */
-function useVenta(sedeId: string, borrador: BorradorGrupo) {
+function useVenta(sedeId: string, borrador: BorradorGrupo, lote: Apartadas | null) {
   const [hoyLocal] = useState(hoyEnElHotel);
   const { elecciones, plan } = borrador;
   const estadia = leerEstadia(borrador, hoyLocal);
-  const cotizaciones = useCotizacionesGrupo(sedeId, estadia, elecciones);
-  const { respuesta } = cotizaciones.base;
-  const base = respuesta?.ok ? respuesta.valor : null;
+  const cotizaciones = useCotizacionesGrupo(sedeId, estadia, elecciones, lote);
+  const base = cotizaciones.porPersonas.get(PERSONAS_BASE) ?? null;
   const hoy: Fecha = base?.hoy ?? hoyLocal;
   const lineas = lineasDe(cotizaciones.porPersonas, elecciones);
   const seFueron = perdidas(base, elecciones);
@@ -49,7 +49,10 @@ function useVenta(sedeId: string, borrador: BorradorGrupo) {
 type Resultado = Awaited<ReturnType<ReturnType<typeof useServicioReservas>['crearGrupo']>>;
 
 /** Mandar el pedido, y qué contestó la API. */
-function useEnvio(agregarA: string | null, alResponder: (r: Resultado, p: PedidoGrupo) => void) {
+function useEnvio(
+  existente: GrupoExistente | null,
+  alResponder: (r: Resultado, p: PedidoGrupo) => void,
+) {
   const servicio = useServicioReservas();
   const consultas = useQueryClient();
   const [enviando, setEnviando] = useState(false);
@@ -59,8 +62,9 @@ function useEnvio(agregarA: string | null, alResponder: (r: Resultado, p: Pedido
   const enviar = async (pedido: PedidoGrupo) => {
     setEnviando(true);
     const { grupoId, responsableId, ...venta } = pedido;
-    const r = await (agregarA
-      ? servicio.agregarAlGrupo(agregarA, venta)
+    const deLoApartado = existente?.lote ? { bloqueoId: existente.lote.bloqueoId } : {};
+    const r = await (existente
+      ? servicio.agregarAlGrupo(existente.grupoId, { ...venta, ...deLoApartado })
       : servicio.crearGrupo({ grupoId, responsableId, ...venta }));
     setEnviando(false);
     // Quedara o no, lo que hay libre ya no es lo que se veía.
@@ -102,13 +106,13 @@ export function useVenderGrupo(
   const { borrador, cambiarBorrador, setRevisar, ...llenado } = useBorradorGrupo(sedeId, existente);
   const [, anunciar] = useRecienVendidas(sedeId);
   const [registrando, setRegistrando] = useState(false);
-  const venta = useVenta(sedeId, borrador);
+  const venta = useVenta(sedeId, borrador, existente?.lote ?? null);
   const { lineas, precio } = venta;
   const contexto = {
-    ...{ hoy: venta.hoy, lineas, sinPlan: venta.sinPlan, registrando, total: venta.total },
-    ...{ hayPerdidas: venta.perdidas.length > 0, agregando: existente !== null },
+    ...venta,
+    ...{ registrando, hayPerdidas: venta.perdidas.length > 0, agregando: existente !== null },
   };
-  const envio = useEnvio(existente?.grupoId ?? null, (r, pedido) => {
+  const envio = useEnvio(existente, (r, pedido) => {
     if (!r.ok) {
       cambiarBorrador((previo) => ({
         ...previo,
@@ -116,9 +120,9 @@ export function useVenderGrupo(
       }));
       return;
     }
-    const { grupoId } = r.valor;
+    const { grupoId, apartadas } = r.valor;
     anunciar(() => ({ grupoId, reservas: lasNuevas(r.valor, pedido) }));
-    llenado.vaciar();
+    llenado.vaciar(apartadas.find((a) => a.bloqueoId === existente?.lote?.bloqueoId));
     alQuedar(grupoId);
   });
   const cambiar = (cambio: Partial<BorradorGrupo>) => {
@@ -130,6 +134,7 @@ export function useVenderGrupo(
     cambiar({ elecciones: ajustadas(lineas, borrador.elecciones) });
   };
   return {
+    lote: existente?.lote ?? null,
     ...{ refPantalla, borrador, venta, envio, registrando, setRegistrando, cambiar, ajustar },
     errores: llenado.erroresDe(contexto),
     vaciar: () => {
@@ -142,10 +147,7 @@ export function useVenderGrupo(
     reservar: () => {
       if (envio.enviando) return;
       const pedido = pedidoGrupo(borrador, contexto);
-      if (pedido && !precio.cambio) {
-        void envio.enviar(pedido);
-        return;
-      }
+      if (pedido && !precio.cambio) return void envio.enviar(pedido);
       setRevisar('todo');
       enfocarPrimerError(refPantalla.current);
     },

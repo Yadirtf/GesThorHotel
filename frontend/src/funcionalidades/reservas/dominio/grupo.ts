@@ -38,13 +38,22 @@ export interface PedidoAlGrupo extends Estadia {
     readonly personas: number;
   }[];
 }
+/** Más habitaciones para un grupo que ya existe. */
+export interface PedidoAgregar extends PedidoAlGrupo {
+  /** De las que tiene apartadas; sin este campo, de las libres. */
+  readonly bloqueoId?: string;
+}
 export interface PedidoGrupo extends PedidoAlGrupo {
   readonly grupoId: string;
   readonly responsableId: string | null;
 }
 
 export type RechazoGrupo =
-  Exclude<Rechazo, 'incierta' | 'habitacion-ocupada'> | 'tope' | 'grupo-no-encontrado';
+  | Exclude<Rechazo, 'incierta' | 'habitacion-ocupada'>
+  | 'tope'
+  | 'grupo-no-encontrado'
+  | 'apartadas-no-encontradas'
+  | 'ya-liberadas';
 
 /** Con `muy-seguido` este intento no vendió nada; con los otros dos no se sabe. */
 export type ErrorGrupo =

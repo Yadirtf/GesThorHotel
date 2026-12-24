@@ -27,7 +27,7 @@ export interface Linea extends Eleccion {
 }
 
 const personasDe = (elecciones: Elecciones, tipo: TipoOfrecible): number =>
-  elecciones[tipo.tipoId]?.personas ?? Math.min(LO_NORMAL, tipo.capacidad);
+  Math.min(elecciones[tipo.tipoId]?.personas ?? LO_NORMAL, tipo.capacidad);
 
 /** Con cuántas personas hay que preguntar el precio, sin repetir. */
 export const personasPorCotizar = (

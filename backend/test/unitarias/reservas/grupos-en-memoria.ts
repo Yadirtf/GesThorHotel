@@ -59,6 +59,17 @@ export function gruposEnMemoria(sede = sedeEnMemoria()) {
           const grupo = await leer(id);
           return grupo && { ...grupo, enPie: grupo.reservas.filter((r) => !r.cancelacion).length };
         },
+        leerBloqueo: (id) =>
+          Promise.resolve(bloqueos.bloqueos.find((b) => b.bloqueoId === id) ?? null),
+        confirmarApartadas: (id, tomadas, todas) => {
+          const i = bloqueos.bloqueos.findIndex((b) => b.bloqueoId === id);
+          const bloqueo = bloqueos.bloqueos[i]!;
+          const habitaciones = bloqueo.habitaciones.map((h) =>
+            tomadas.includes(h.habitacionId) ? { ...h, confirmada: true } : h,
+          );
+          bloqueos.bloqueos[i] = { ...bloqueo, soltado: todas, habitaciones };
+          return Promise.resolve();
+        },
         leerReservas: (ids) =>
           Promise.resolve(sede.reservas.filter((r) => ids.includes(r.reservaId))),
         retenerSede: () => Promise.resolve(sede.estado.sedeActiva),

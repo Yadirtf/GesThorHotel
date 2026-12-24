@@ -134,7 +134,7 @@ describe('lo que se responde y se escribe', () => {
     expect(Object.keys(visto ?? {}).sort()).toEqual([
       ...['bloqueoId', 'entrada', 'habitaciones', 'hasta', 'salida'],
     ]);
-    expect(visto?.habitaciones).toEqual([{ tipo: tipo.nombre, cuantas: 2 }]);
+    expect(visto?.habitaciones).toEqual([{ tipoId: tipo.tipoId, tipo: tipo.nombre, cuantas: 2 }]);
     expect(r.cabeceras['cache-control']).toContain('no-store');
     for (const id of [f.huespedId, ...tipo.ids, hotelA.sedeId, hotelA.empresaId])
       expect(r.texto).not.toContain(id);

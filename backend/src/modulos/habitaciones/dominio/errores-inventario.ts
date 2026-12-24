@@ -42,6 +42,8 @@ const MENSAJES = {
     'Otra persona cambió el estado de esta habitación. Mira cómo quedó y decide de nuevo',
   'habitacion.con_reservas':
     'Esta habitación tiene reservas o está apartada desde hoy: todavía no se puede desactivar',
+  'habitacion.apartada':
+    'Está apartada para un grupo: confírmala o libérala antes de cambiarle el tipo',
   'habitacion.con_historia': 'Esta habitación ya tiene historia: desactívala en vez de eliminarla',
 } as const;
 

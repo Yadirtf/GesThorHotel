@@ -1,23 +1,24 @@
+import type { Fecha } from '@gesthor/dominio';
 import type { ReactNode } from 'react';
 
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ResumenErrores } from '@/compartido/ui/resumen-errores';
-import { Tarjeta } from '@/compartido/ui/tarjeta';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 import type { PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
+import type { ErrorGrupo, PedidoGrupo } from '../../dominio/grupo';
 import { textoEstadia } from '../../dominio/textos-reserva';
 import { AvisoCambioPrecio } from '../aviso-cambio-precio';
-import { SeccionFechas } from '../seccion-fechas';
+import { textoConfirmar } from '../apartadas/textos-apartadas';
 import { useLlevarAApartar } from '../apartadas/use-apartar';
 import { SeccionHuesped } from '../seccion-huesped';
-import { SeccionPlan } from '../seccion-plan';
 import { noReembolsable } from '../textos-precio';
 import { AvisoFallo, EnDuda } from './avisos-venta';
 import { BarraGrupo } from './barra-grupo';
-import { type EnlacesDeVenta, SeccionHabitaciones } from './seccion-habitaciones';
+import { QueSeReserva } from './que-se-reserva';
+import type { EnlacesDeVenta } from './seccion-habitaciones';
 import { textoHabitaciones } from './textos-grupo';
 import type { GrupoExistente } from './use-borrador-grupo';
 import { useVenderGrupo, type VentaDeGrupo } from './use-vender-grupo';
@@ -33,8 +34,8 @@ export interface PropiedadesVenderGrupo extends DeLaRuta {
   readonly enlaceVolver: ReactNode;
   readonly enlaceGrupos: ReactNode;
   readonly enlaceGrupo: (grupoId: string) => ReactNode;
-  /** A guardarlas sin venderlas, si todavía no confirman. Se lleva lo elegido. */
-  readonly enlaceApartar: (alTocar: () => void) => ReactNode;
+  /** A guardarlas sin venderlas, si todavía no confirman. Se lleva lo elegido. null si ya lo están. */
+  readonly enlaceApartar: ((alTocar: () => void) => ReactNode) | null;
   readonly alQuedar: (grupoId: string) => void;
 }
 
@@ -65,26 +66,22 @@ export function PaginaVenderGrupo({
       <EncabezadoPagina
         antetitulo={sede.nombre}
         titulo={titulo}
-        descripcion="Todas con las mismas fechas. Se reservan todas o ninguna. ¿Aún no confirman? Apártalas."
+        descripcion={
+          existente?.lote
+            ? textoConfirmar(existente.lote, venta.hoy)
+            : 'Todas con las mismas fechas. Se reservan todas o ninguna. ¿Aún no confirman? Apártalas.'
+        }
         acciones={
           borrador.enDuda
             ? null
-            : enlaceApartar(() => {
+            : enlaceApartar?.(() => {
                 llevarAApartar(borrador);
               })
         }
       />
       {borrador.enDuda ? (
         <EnDuda
-          resumen={
-            <>
-              <p className="font-medium">
-                {textoHabitaciones(borrador.enDuda.habitaciones.length)} ·{' '}
-                {textoEstadia(borrador.enDuda, venta.hoy)}
-              </p>
-              <p>Total: {textoDinero(borrador.enDuda.totalVisto)}</p>
-            </>
-          }
+          resumen={<LoPedido pedido={borrador.enDuda} hoy={venta.hoy} />}
           promesa="No se reservará dos veces."
           siNoAparece={
             existente
@@ -106,6 +103,19 @@ export function PaginaVenderGrupo({
   );
 }
 
+const LoPedido = ({ pedido, hoy }: { readonly pedido: PedidoGrupo; readonly hoy: Fecha }) => (
+  <>
+    <p className="font-medium">
+      {textoHabitaciones(pedido.habitaciones.length)} · {textoEstadia(pedido, hoy)}
+    </p>
+    <p>Total: {textoDinero(pedido.totalVisto)}</p>
+  </>
+);
+
+const yaNoEstan = (causa: ErrorGrupo | undefined): boolean =>
+  causa?.tipo === 'rechazada' &&
+  (causa.rechazo === 'ya-liberadas' || causa.rechazo === 'apartadas-no-encontradas');
+
 function Formulario({
   sede,
   existente,
@@ -120,6 +130,10 @@ function Formulario({
   }) {
   const { refPantalla, borrador, errores, venta } = grupo;
   const mensajes = Object.values(errores);
+  // Volver a mandarlo daría lo mismo: solo queda mirar el grupo.
+  if (yaNoEstan(grupo.envio.error?.causa)) {
+    return <AvisoFallo grupo={grupo} enlaceGrupo={enlaceGrupo} />;
+  }
   return (
     <div ref={refPantalla} className="@container space-y-6">
       <AvisoFallo grupo={grupo} enlaceGrupo={enlaceGrupo} />
@@ -150,35 +164,5 @@ function Formulario({
       ) : null}
       <BarraGrupo grupo={grupo} agregando={existente !== null} />
     </div>
-  );
-}
-
-function QueSeReserva({ grupo, ...enlaces }: EnlacesDeVenta & { readonly grupo: VentaDeGrupo }) {
-  const { borrador, errores, venta, cambiar } = grupo;
-  return (
-    <Tarjeta aria-label="Fechas y habitaciones" className="space-y-8">
-      <SeccionFechas
-        titulo="¿Cuándo?"
-        escritas={borrador}
-        errores={errores}
-        hoy={venta.hoy}
-        alCambiar={cambiar}
-        alSalir={grupo.revisarFechas}
-      />
-      <SeccionHabitaciones
-        grupo={grupo}
-        enlaceHabitaciones={enlaces.enlaceHabitaciones}
-        enlaceTarifas={enlaces.enlaceTarifas}
-        enlaceUnaSola={enlaces.enlaceUnaSola}
-      />
-      <SeccionPlan
-        cotizacion={venta.base}
-        habitacion={venta.perdidas.length > 0 ? null : venta.suma}
-        plan={borrador.plan}
-        ayuda="Uno para todas. Elige las habitaciones para ver cuánto valen con cada plan."
-        error={errores.plan}
-        alCambiar={cambiar}
-      />
-    </Tarjeta>
   );
 }

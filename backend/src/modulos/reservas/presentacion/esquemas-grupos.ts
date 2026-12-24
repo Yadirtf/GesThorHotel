@@ -55,6 +55,11 @@ export type CuerpoCrearGrupo = z.output<typeof esquemaCrearGrupo>;
 export const esquemaAgregarAlGrupo = z.strictObject({
   ...venta,
   habitaciones: habitaciones(1, 'Elige al menos una habitación'),
+  bloqueoId: z
+    .uuid('Falta el identificador')
+    .toLowerCase()
+    .optional()
+    .describe('Para confirmar lo apartado: salen de ahí, con sus mismas noches, y no de lo libre'),
 });
 export type CuerpoAgregarAlGrupo = z.output<typeof esquemaAgregarAlGrupo>;
 

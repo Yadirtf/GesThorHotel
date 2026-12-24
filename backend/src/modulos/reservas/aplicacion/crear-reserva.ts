@@ -12,6 +12,7 @@ import { nochesEscritas, vendiblesDesde } from '../dominio/noches';
 import { type DatosReserva, mismaReserva, type Reserva } from '../dominio/reserva';
 import type { PrecioDeVenta, Venta } from './precio-de-venta';
 import { type CambiosReservas, numeroDe, type RepositorioReservas } from './puertos/reservas';
+import { reservaCreada } from './reserva-creada';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
 export interface PedidoDeReserva extends Omit<DatosReserva, 'entrada' | 'salida'> {
@@ -97,16 +98,10 @@ export class CrearReserva {
       );
     }
     const noReembolsableDesde = plan?.noReembolsable ? hoy : null;
-    const { numeros, politica } = await cambios.crear(
-      [{ ...datos, ...{ reservaId, habitacionId, noches, noReembolsableDesde } }],
-      null,
-    );
-    const numero = numeroDe(numeros, reservaId);
-    await cambios.registrar({
-      tipo: 'reservas.reserva-creada',
-      ocurridoEn: this.reloj.ahora(),
-      carga: { reservaId, numero, ...datos, habitacionId, politica, total },
-    });
+    const nueva = { ...datos, reservaId, habitacionId, noches, noReembolsableDesde };
+    const creadas = await cambios.crear([nueva], null);
+    const numero = numeroDe(creadas.numeros, reservaId);
+    await cambios.registrar(reservaCreada(nueva, creadas, this.reloj.ahora()));
     return exito({
       ...{ ...datos, reservaId, numero, total },
       noReembolsable: plan?.noReembolsable ?? false,

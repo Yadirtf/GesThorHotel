@@ -26,7 +26,9 @@ export const esquemaGrupo = esquemaGrupoDeReserva.extend({
       entrada: z.string(),
       salida: z.string(),
       hasta: z.string(),
-      habitaciones: z.array(z.object({ tipo: z.string(), cuantas: z.number() })),
+      habitaciones: z.array(
+        z.object({ tipoId: z.string(), tipo: z.string(), cuantas: z.number() }),
+      ),
     }),
   ),
 });
@@ -47,6 +49,8 @@ const PROPIOS = {
   'grupo.id_en_uso': 'id-en-uso',
   'grupo.tope_alcanzado': 'tope',
   'grupo.no_encontrado': 'grupo-no-encontrado',
+  'bloqueo.no_encontrado': 'apartadas-no-encontradas',
+  'bloqueo.ya_liberado': 'ya-liberadas',
 } as const;
 const esPropio = (codigo: string | undefined): codigo is keyof typeof PROPIOS =>
   codigo !== undefined && Object.hasOwn(PROPIOS, codigo);
@@ -86,11 +90,14 @@ export const crearGruposHttp = (cliente: ClienteHttp): ServicioGrupos => ({
       ),
       aGrupo,
     ),
-  agregarAlGrupo: (grupoId, venta) =>
+  agregarAlGrupo: (grupoId, { bloqueoId, ...venta }) =>
     convertir(
-      cliente.enviar('/api/v1/grupos/{grupoId}/reservas', cuerpoDe(venta), esquemaGrupo, {
-        parametros: { grupoId },
-      }),
+      cliente.enviar(
+        '/api/v1/grupos/{grupoId}/reservas',
+        { ...cuerpoDe(venta), ...(bloqueoId === undefined ? {} : { bloqueoId }) },
+        esquemaGrupo,
+        { parametros: { grupoId } },
+      ),
       aGrupo,
     ),
   grupos: () =>

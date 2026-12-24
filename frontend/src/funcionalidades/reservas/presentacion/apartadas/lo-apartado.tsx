@@ -15,18 +15,23 @@ import { textoHasta, textoTipos, tituloQuedaronApartadas } from './textos-aparta
 import { useRecienApartadas } from './use-apartar';
 import { type CambioDeApartadas, useCambiarApartadas } from './use-cambiar-apartadas';
 
+/** A volverlas reservas. `nombre` dice cuáles, porque puede haber varias. */
+export type EnlaceConfirmar = (lote: Apartadas, nombre: string) => ReactNode;
+
 /** Lo que el grupo tiene guardado sin vender: hasta cuándo, y cambiarlo o liberarlo. */
 export function LoApartado({
   sedeId,
   grupo: { grupoId, numero, responsable, apartadas },
   hoy,
   conPin,
+  enlaceConfirmar,
 }: {
   readonly sedeId: string;
   readonly grupo: GrupoCompleto;
   readonly hoy: Fecha;
   /** Con PIN solo se mira: cambiarlo pide la contraseña. */
   readonly conPin: boolean;
+  readonly enlaceConfirmar: EnlaceConfirmar;
 }) {
   const cambio = useCambiarApartadas(sedeId, grupoId);
   const [recien, cambiarRecien] = useRecienApartadas(sedeId);
@@ -51,7 +56,9 @@ export function LoApartado({
         </ZonaEnfocada>
       ) : null}
       <Hecha cambio={cambio} hoy={hoy} />
-      {apartadas.length > 0 ? <Lista {...{ apartadas, hoy, conPin, cambio }} /> : null}
+      {apartadas.length > 0 ? (
+        <Lista {...{ apartadas, hoy, conPin, cambio, enlaceConfirmar }} />
+      ) : null}
       <DialogoApartadas cambio={cambio} hoy={hoy} />
     </>
   );
@@ -62,26 +69,24 @@ function Lista({
   hoy,
   conPin,
   cambio,
+  enlaceConfirmar,
 }: {
   readonly apartadas: GrupoCompleto['apartadas'];
   readonly hoy: Fecha;
   readonly conPin: boolean;
   readonly cambio: CambioDeApartadas;
+  readonly enlaceConfirmar: EnlaceConfirmar;
 }) {
   return (
     <section aria-labelledby="lo-apartado" className="space-y-3">
       <h2 id="lo-apartado" className="font-titulo text-subtitulo font-semibold">
         Apartadas, sin confirmar
       </h2>
-      {conPin ? null : (
-        <p className="text-texto-suave">
-          Si confirman, libéralas y resérvalas enseguida con «Agregar habitaciones».
-        </p>
-      )}
       <ListaFichas etiqueta="Habitaciones apartadas">
         {apartadas.map((lote) => (
           <Ficha
             key={lote.bloqueoId}
+            accionDebajo
             titulo={textoTipos(lote)}
             detalles={[
               mayuscula(textoFechas(lote, hoy)),
@@ -89,7 +94,14 @@ function Lista({
                 Apartadas {textoHasta(lote.hasta, hoy)}
               </strong>,
             ]}
-            accion={conPin ? null : <Acciones lote={lote} cambio={cambio} />}
+            accion={
+              conPin ? null : (
+                <>
+                  {enlaceConfirmar(lote, `Confirmar: ${textoTipos(lote)}`)}
+                  <Acciones lote={lote} cambio={cambio} />
+                </>
+              )
+            }
           />
         ))}
       </ListaFichas>
