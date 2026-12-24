@@ -138,8 +138,8 @@ describe('cerrar', () => {
       for (const [crudo, estado] of [
         ['{"contado":', 400],
         [`[${legitimo}]`, 400],
-        [legitimo.replace('{', '{"__proto__":{"supervisa":true},'), 400],
-        [legitimo.replace('{', '{"supervisa":true,'), 400],
+        [`{"__proto__":{"supervisa":true},${legitimo.slice(1)}`, 400],
+        [`{"supervisa":true,${legitimo.slice(1)}`, 400],
         [`{"x":"${'a'.repeat(2_000_000)}"}`, 413],
       ] as const) {
         const Authorization = `Bearer ${personal[13]!.token}`;
