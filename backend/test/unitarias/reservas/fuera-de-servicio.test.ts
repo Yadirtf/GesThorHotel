@@ -3,7 +3,11 @@ import { quien, sedeEnMemoria, uuid } from './reservas-en-memoria';
 
 /** Hoy es 22 de diciembre de 2026. Una habitación fuera de servicio (#81) no se vende hoy; desde mañana sí. */
 const cotizar = async (sede: ReturnType<typeof sedeEnMemoria>, entrada: string, salida: string) => {
-  const r = await sede.cotizar.ejecutar(quien, { fechas: { entrada, salida }, personas: 2 });
+  const r = await sede.cotizar.ejecutar(quien, {
+    fechas: { entrada, salida },
+    personas: 2,
+    companiaId: null,
+  });
   if (!r.ok) throw new Error(r.error.codigo);
   return r.valor;
 };

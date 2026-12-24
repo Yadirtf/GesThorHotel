@@ -7,8 +7,11 @@ export interface NombresDelInventario {
 }
 
 export interface NombresDePlanes {
-  /** Nombre por id de esos planes, también los archivados. */
-  leer(contexto: ContextoEmpresa, ids: readonly string[]): Promise<ReadonlyMap<string, string>>;
+  /** Por id, también los archivados. El de un convenio suele decir de qué empresa es (#92). */
+  leer(
+    contexto: ContextoEmpresa,
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, { readonly nombre: string; readonly convenio: boolean }>>;
 }
 
 export interface NombresDeCompanias {

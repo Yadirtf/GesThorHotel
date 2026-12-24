@@ -2,7 +2,7 @@ import { Dinero, type Fecha, leerFecha } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
-import type { Plan, PorPersonas, PrecioTipo, Tarifario } from '../dominio/tarifario';
+import type { Plan, PorPersonas, PrecioTipo, TarifarioPara } from '../dominio/tarifario';
 
 interface FilaPrecio {
   readonly tipoId: string;
@@ -26,6 +26,7 @@ interface Filas extends Record<string, unknown> {
   readonly temporadas: readonly FilaTemporada[];
   readonly precios: readonly (FilaPrecio & { readonly temporadaId: string })[];
   readonly planes: readonly FilaPlan[];
+  readonly convenio: string | null;
 }
 
 /**
@@ -35,7 +36,7 @@ interface Filas extends Record<string, unknown> {
 const PRECIO = sql`'tipoId', tipo_id, 'precio', precio::text, 'una', precio_una::text,
               'incluidas', personas_incluidas, 'adicional', precio_adicional::text`;
 
-const TARIFAS = sql`
+const tarifasPara = (companiaId: string | null) => sql`
   SELECT
     (SELECT coalesce(jsonb_agg(jsonb_build_object(${PRECIO})), '[]')
        FROM tarifas_base WHERE ${EN_SEDE}) AS base,
@@ -45,11 +46,16 @@ const TARIFAS = sql`
     (SELECT coalesce(jsonb_agg(jsonb_build_object('temporadaId', temporada_id, ${PRECIO})), '[]')
        FROM precios_temporada WHERE ${EN_SEDE}) AS precios,
     (SELECT coalesce(jsonb_agg(jsonb_build_object('planId', id, 'nombre', nombre, 'suplemento', suplemento::text,
-              'descuento', descuento, 'noReembolsable', no_reembolsable)), '[]')
-       FROM planes WHERE ${EN_SEDE} AND NOT archivado) AS planes`;
+              'descuento', descuento, 'noReembolsable', no_reembolsable, 'convenio', convenio)), '[]')
+       FROM planes WHERE ${EN_SEDE} AND NOT archivado) AS planes,
+    (SELECT plan_id FROM convenios
+      WHERE ${EN_SEDE} AND compania_id = ${companiaId}::uuid) AS convenio`;
 
-export async function leerTarifas(tx: Transaccion): Promise<Tarifario> {
-  const { rows } = await tx.execute<Filas>(TARIFAS);
+export async function leerTarifas(
+  tx: Transaccion,
+  companiaId: string | null = null,
+): Promise<TarifarioPara> {
+  const { rows } = await tx.execute<Filas>(tarifasPara(companiaId));
   const [filas] = rows;
   if (!filas) throw new Error('Las tarifas no devolvieron su fila');
   return {
@@ -66,6 +72,7 @@ export async function leerTarifas(tx: Transaccion): Promise<Tarifario> {
       ...plan,
       suplemento: suplemento === null ? null : aDinero(suplemento),
     })),
+    convenio: filas.convenio,
   };
 }
 

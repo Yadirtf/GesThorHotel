@@ -69,8 +69,8 @@ export class GestionarPlanes {
           ? exito(undefined)
           : fallo(errorTarifas('plan.no_encontrado'));
       }
-      await c.archivarPlan(planId);
-      await c.registrar(this.evento('archivado', { planId, nombre: previo.nombre }));
+      const sinConvenio = await c.archivarPlan(planId);
+      await c.registrar(this.evento('archivado', { planId, nombre: previo.nombre, sinConvenio }));
       return exito(undefined);
     });
   }

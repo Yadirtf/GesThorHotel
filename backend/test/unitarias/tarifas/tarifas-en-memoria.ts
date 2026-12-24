@@ -52,12 +52,14 @@ export const plan = (n: number, cambios: Partial<Plan> = {}): Plan => ({
   suplemento: Dinero.dePesos(20_000n),
   descuento: null,
   noReembolsable: false,
+  convenio: false,
   ...cambios,
 });
 
 /** Las tarifas de una sede en memoria: guarda lo que escriben los casos de uso y sus eventos. */
 export function tarifasEnMemoria(inicial: Partial<Tarifario> = {}) {
   let actual: Tarifario = { base: [], temporadas: [], planes: [], ...inicial };
+  const convenios = new Map<string, string>();
   const archivados = new Set<string>();
   const eventos: EventoDominio[] = [];
   const poner = (cambios: Partial<Tarifario>): Promise<void> => {
@@ -82,16 +84,25 @@ export function tarifasEnMemoria(inicial: Partial<Tarifario> = {}) {
       poner({ planes: actual.planes.map((p) => (p.planId === plan.planId ? plan : p)) }),
     archivarPlan: (id) => {
       archivados.add(id);
-      return poner({ planes: actual.planes.filter((p) => p.planId !== id) });
+      const suyas = [...convenios].flatMap(([compania, planId]) => (planId === id ? compania : []));
+      for (const compania of suyas) convenios.delete(compania);
+      return poner({ planes: actual.planes.filter((p) => p.planId !== id) }).then(() => suyas);
     },
     estaArchivado: (id) => Promise.resolve(archivados.has(id)),
+    convenioDe: (id) => Promise.resolve(convenios.get(id) ?? null),
+    cambiarConvenio: (id, planId) => {
+      if (planId === null) convenios.delete(id);
+      else convenios.set(id, planId);
+      return Promise.resolve();
+    },
     registrar: (evento) => {
       eventos.push(evento);
       return Promise.resolve();
     },
   };
   const repositorio: RepositorioTarifas = {
-    leer: () => Promise.resolve(actual),
+    leer: (_contexto, id) =>
+      Promise.resolve({ ...actual, convenio: (id && convenios.get(id)) ?? null }),
     cambiar: (_contexto, trabajo) => trabajo(cambios, actual),
   };
   return { repositorio, eventos, actual: () => actual };

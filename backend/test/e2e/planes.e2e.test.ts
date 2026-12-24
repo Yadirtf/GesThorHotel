@@ -40,7 +40,7 @@ const PLAN = `/planes/${uuid(50)}`;
 
 describe('planes por HTTP', () => {
   it('se crea sin repetirse, se ajusta, se ve en las tarifas y se archiva', async () => {
-    const guardado = { ...DESAYUNO, suplemento: '20000.00' };
+    const guardado = { ...DESAYUNO, suplemento: '20000.00', convenio: false };
     const r = await pedir('post', '/planes', DESAYUNO).expect(201);
     expect(r.body).toEqual(guardado);
     await pedir('post', '/planes', DESAYUNO).expect(201);

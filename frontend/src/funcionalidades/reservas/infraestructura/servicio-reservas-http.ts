@@ -45,6 +45,7 @@ const esquemaCotizacion = z.object({
       suplemento: z.string().nullable(),
       descuento: z.number().nullable(),
       noReembolsable: z.boolean(),
+      convenio: z.boolean(),
     }),
   ),
   otrasFechas: z.array(z.object({ entrada: z.string(), salida: z.string() })),
@@ -77,10 +78,11 @@ const aCotizacion = (c: z.infer<typeof esquemaCotizacion>): Cotizacion => ({
     })),
     planes: tipo.planes.map(({ planId, total }) => ({ planId, total: dinero(total) })),
   })),
-  planes: c.planes.map(({ planId, nombre, noReembolsable }) => ({
+  planes: c.planes.map(({ planId, nombre, noReembolsable, convenio }) => ({
     planId,
     nombre,
     noReembolsable,
+    convenio,
   })),
   otrasFechas: c.otrasFechas.map(estadia),
 });
@@ -89,10 +91,10 @@ const convertirBusqueda = convertirCon(traducirErrorBuscar);
 const RUTA = '/api/v1/reservas';
 
 export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReservas => ({
-  cotizar: ({ entrada, salida }, personas) =>
+  cotizar: ({ entrada, salida }, personas, companiaId) =>
     convertir(
       cliente.obtener('/api/v1/disponibilidad', esquemaCotizacion, {
-        consulta: { entrada, salida, personas },
+        consulta: { entrada, salida, personas, ...(companiaId ? { companiaId } : {}) },
       }),
       aCotizacion,
     ),

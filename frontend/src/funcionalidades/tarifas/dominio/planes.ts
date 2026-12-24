@@ -13,10 +13,11 @@ export interface Plan extends AjustesPlan {
   readonly nombre: string;
   /** Quien cancela paga la penalidad desde que reserva. */
   readonly noReembolsable: boolean;
+  /** Solo se le ofrece a las empresas que lo tengan puesto (#92). */
+  readonly convenio: boolean;
 }
 
 /** Los mismos límites que aplica la API. */
-export const MAXIMO_PLANES = 10;
 export const MAYOR_DESCUENTO = 50;
 export const MENOR_SUPLEMENTO = Dinero.dePesos(1_000n);
 export const MAYOR_SUPLEMENTO = Dinero.dePesos(1_000_000n);

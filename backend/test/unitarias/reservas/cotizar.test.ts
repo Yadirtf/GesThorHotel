@@ -4,7 +4,11 @@ import { quien, sedeEnMemoria, uuid } from './reservas-en-memoria';
 
 type Sede = ReturnType<typeof sedeEnMemoria>;
 const cotizar = async (sede: Sede, entrada: string, salida: string, personas = 2) => {
-  const r = await sede.cotizar.ejecutar(quien, { fechas: { entrada, salida }, personas });
+  const r = await sede.cotizar.ejecutar(quien, {
+    fechas: { entrada, salida },
+    personas,
+    companiaId: null,
+  });
   if (!r.ok) throw new Error(r.error.codigo);
   return r.valor;
 };
@@ -53,7 +57,7 @@ describe('cotizar', () => {
 
   it('sin fechas cotiza esta noche, con el día del hotel y no el de Greenwich', async () => {
     const sede = sedeEnMemoria(undefined, '2026-12-23T03:00:00Z');
-    const r = await sede.cotizar.ejecutar(quien, { fechas: null, personas: 2 });
+    const r = await sede.cotizar.ejecutar(quien, { fechas: null, personas: 2, companiaId: null });
     expect(r.ok && [r.valor.hoy, r.valor.entrada, r.valor.salida]).toEqual([
       '2026-12-22',
       '2026-12-22',

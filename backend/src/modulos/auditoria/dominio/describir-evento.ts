@@ -1,16 +1,13 @@
 import { fechaEn } from '@gesthor/dominio';
 import { esRolSede } from '../../../compartido/dominio/permisos';
 import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
-import { cambiosDePrecio, preciosDeTemporada } from './cambios-de-precio';
 import { DE_LA_CUENTA, DE_LO_APARTADO, grupo, reserva, reservaCancelada } from './describir-cuenta';
+import { DE_LAS_TARIFAS } from './describir-tarifas';
 import { diferencias } from './diferencias';
 import { type Carga, lista, objeto, texto, textos, valorSimple } from './leer-carga';
 import { type Cambio, type Detalle, type Nombres, SIN_DETALLE } from './movimiento';
 
-const NOCHES_TEMPORADA = ['desde', 'hasta', 'estanciaMinima'] as const;
-const DATOS_TEMPORADA = ['nombre', ...NOCHES_TEMPORADA] as const;
 const DATOS_ESTADIA = ['habitacion', 'entrada', 'salida', 'total'] as const;
-const AJUSTES_PLAN = ['suplemento', 'descuento'] as const;
 const DATOS_POLITICA = [
   'horaEntrada',
   'horaSalida',
@@ -37,6 +34,9 @@ function cambiosDeCredito(antes: Carga, despues: Carga): readonly Cambio[] {
     : cambios;
 }
 
+/** Los que nombran una empresa o agencia: su id lo elige quien la registra, no se busca entre los demás. */
+const DE_COMPANIAS = /^(companias\.|tarifas\.convenio-)/;
+
 type Describir = (carga: Carga, nombreDe: (id: unknown) => string | null) => Partial<Detalle>;
 
 const nombrado =
@@ -47,17 +47,6 @@ const nombrado =
   });
 const habitacion: Describir = (c) => ({ referencia: texto(c.numero), campos: textos(c.campos) });
 const huesped: Describir = (c) => ({ huespedId: texto(c.huespedId), campos: textos(c.campos) });
-const temporada =
-  (hecho: 'creada' | 'eliminada'): Describir =>
-  (c, nombreDe) => ({
-    referencia: texto(c.nombre),
-    cambios: [
-      ...(hecho === 'creada'
-        ? diferencias(NOCHES_TEMPORADA, {}, c)
-        : diferencias(NOCHES_TEMPORADA, c, {})),
-      ...preciosDeTemporada(c.precios, nombreDe, hecho),
-    ],
-  });
 
 /** Los que no están aquí se cuentan con su tipo y su autor, sin más. */
 const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
@@ -109,28 +98,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
       cambios: diferencias(['habitaciones', 'quedaronSucias'], {}, ahora),
     };
   },
-  'tarifas.base-cambiada': (c, nombreDe) => ({ cambios: cambiosDePrecio(c.precios, nombreDe) }),
-  'tarifas.temporada-creada': temporada('creada'),
-  'tarifas.temporada-eliminada': temporada('eliminada'),
-  'tarifas.temporada-actualizada': (c, nombreDe) => ({
-    referencia: texto(objeto(c.nueva).nombre),
-    cambios: [
-      ...diferencias(DATOS_TEMPORADA, objeto(c.anterior), objeto(c.nueva)),
-      ...cambiosDePrecio(c.precios, nombreDe),
-    ],
-  }),
-  'tarifas.plan-creado': (c) => ({
-    referencia: texto(c.nombre),
-    cambios: [
-      ...diferencias(AJUSTES_PLAN, {}, c),
-      ...(c.noReembolsable === true ? diferencias(['noReembolsable'], {}, c) : []),
-    ],
-  }),
-  'tarifas.plan-actualizado': (c) => ({
-    referencia: texto(c.nombre),
-    cambios: diferencias(AJUSTES_PLAN, objeto(c.anterior), objeto(c.nueva)),
-  }),
-  'tarifas.plan-archivado': nombrado('planId'),
+  ...DE_LAS_TARIFAS,
   'reservas.reserva-creada': reserva,
   'reservas.grupo-creado': grupo,
   ...DE_LO_APARTADO,
@@ -189,7 +157,7 @@ export function describirEvento(tipo: TipoEvento, carga: unknown, nombres: Nombr
     const dado = tipo === 'suscripciones.modulo-encendido' ? cortesia(leida) : {};
     return { ...SIN_DETALLE, referencia, ...dado };
   }
-  const deQuien = tipo.startsWith('companias.') ? nombres.companias : nombres.porId;
+  const deQuien = DE_COMPANIAS.test(tipo) ? nombres.companias : nombres.porId;
   const nombreDe = (id: unknown) => deQuien.get(texto(id) ?? '') ?? null;
   return { ...SIN_DETALLE, ...DESCRIPTORES[tipo]?.(leida, nombreDe) };
 }

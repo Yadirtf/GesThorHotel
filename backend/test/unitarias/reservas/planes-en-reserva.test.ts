@@ -38,7 +38,7 @@ describe('vender con un plan', () => {
   it('cotiza el total de cada plan en los tipos que se pueden ofrecer', async () => {
     const { sede } = armar();
     const fechas = { entrada: '2027-01-10', salida: '2027-01-12' };
-    const r = await sede.cotizar.ejecutar(quien, { fechas, personas: 2 });
+    const r = await sede.cotizar.ejecutar(quien, { fechas, personas: 2, companiaId: null });
     if (!r.ok) throw new Error(r.error.codigo);
     expect(r.valor.planes.map((p) => p.nombre)).toEqual(['Con desayuno', 'No reembolsable']);
     const totales = r.valor.tipos.map((t) => [
@@ -57,7 +57,11 @@ describe('vender con un plan', () => {
     expect(await codigo(pedido({ totalVisto: '360000.00' }))).toBe('reserva.precio_cambio');
     expect(await codigo(pedido())).toBe('440000.00');
     const [vista] = (await sede.ultimas.ejecutar(quien, null)).reservas;
-    expect(vista?.plan).toEqual({ nombre: 'Con desayuno', noReembolsable: false });
+    expect(vista?.plan).toEqual({
+      nombre: 'Con desayuno',
+      noReembolsable: false,
+      convenio: false,
+    });
     expect(vista).not.toHaveProperty('planId');
     expect(sede.condiciones.noReembolsableDesde).toBeNull();
     expect(sede.eventos[0]?.carga).toMatchObject({ planId: DESAYUNO.planId });

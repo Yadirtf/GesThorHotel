@@ -24,6 +24,13 @@ export interface EstadiasCotizadas {
   readonly planes: readonly Plan[];
 }
 
+/** De quién es la cotización: decide qué planes se le ofrecen además de los de todos. */
+export type ParaQuien =
+  /** Quien va a reservar; null: no viene por una empresa. */
+  | { readonly companiaId: string | null }
+  /** Una reserva ya vendida: conserva su plan aunque sea de un convenio que cambió. */
+  | { readonly planId: string | null };
+
 /** Cuánto vale cada pedido en la sede activa, en el mismo orden, y las estancias mínimas y los planes. Lo usa la reserva (#80). */
 export class CotizarEstadias {
   constructor(private readonly tarifas: RepositorioTarifas) {}
@@ -32,15 +39,18 @@ export class CotizarEstadias {
   async cotizar(
     contexto: ContextoEmpresa,
     pedidos: readonly PedidoEstadia[],
+    para: ParaQuien,
   ): Promise<EstadiasCotizadas> {
     if (pedidos.length === 0) return { precios: [], minimos: [], planes: [] };
-    const tarifario = await this.tarifas.leer(contexto);
+    const vendida = 'planId' in para;
+    const tarifario = await this.tarifas.leer(contexto, vendida ? null : para.companiaId);
+    const suyo = vendida ? para.planId : tarifario.convenio;
     return {
       precios: pedidos.map((pedido) => calcularEstadia(pedido, tarifario)),
       minimos: tarifario.temporadas.flatMap(({ desde, hasta, estanciaMinima: minimo }) =>
         minimo === null ? [] : [{ desde, hasta, minimo }],
       ),
-      planes: porNombre(tarifario.planes),
+      planes: porNombre(tarifario.planes.filter((p) => !p.convenio || p.planId === suyo)),
     };
   }
 

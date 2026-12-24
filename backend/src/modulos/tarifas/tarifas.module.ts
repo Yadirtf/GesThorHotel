@@ -4,24 +4,28 @@ import {
   EJECUTOR_EMPRESA,
   type EjecutorEmpresa,
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import { COMPANIAS_BREVES, type CompaniasBreves, CompaniasModule } from '../companias';
 import { CambiarTarifasBase } from './aplicacion/cambiar-tarifas-base';
 import { ConsultarTarifas } from './aplicacion/consultar-tarifas';
 import { CotizarEstadias } from './aplicacion/cotizar-estadias';
+import { GestionarConvenios } from './aplicacion/gestionar-convenios';
 import { GestionarPlanes } from './aplicacion/gestionar-planes';
 import { GestionarTemporadas } from './aplicacion/gestionar-temporadas';
 import { NOMBRES_PLANES, type NombresPlanes } from './aplicacion/puertos/nombres-planes';
 import { REPOSITORIO_TARIFAS, type RepositorioTarifas } from './aplicacion/puertos/tarifario';
 import { NombresPlanesPg } from './infraestructura/nombres-planes-pg';
 import { RepositorioTarifasPg } from './infraestructura/repositorio-tarifas-pg';
+import { ConveniosController } from './presentacion/convenios.controller';
 import { PlanesController } from './presentacion/planes.controller';
 import { TarifasController } from './presentacion/tarifas.controller';
 import { TemporadasController } from './presentacion/temporadas.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
-/** Composición de las tarifas de la sede (#71): precio base por tipo, temporadas y planes (#79). */
+/** Composición de las tarifas de la sede (#71): precio base por tipo, temporadas, planes (#79) y convenios (#92). */
 @Module({
-  controllers: [TarifasController, TemporadasController, PlanesController],
+  imports: [CompaniasModule],
+  controllers: [TarifasController, TemporadasController, PlanesController, ConveniosController],
   providers: [
     {
       provide: REPOSITORIO_TARIFAS,
@@ -40,6 +44,12 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       inject: [REPOSITORIO_TARIFAS, RELOJ],
       useFactory: (tarifas: RepositorioTarifas, reloj: Reloj) => new Caso(tarifas, reloj),
     })),
+    {
+      provide: GestionarConvenios,
+      inject: [REPOSITORIO_TARIFAS, COMPANIAS_BREVES, RELOJ],
+      useFactory: (tarifas: RepositorioTarifas, companias: CompaniasBreves, reloj: Reloj) =>
+        new GestionarConvenios(tarifas, (c, id) => companias.leer(c, id), reloj),
+    },
     {
       provide: CotizarEstadias,
       inject: [REPOSITORIO_TARIFAS],

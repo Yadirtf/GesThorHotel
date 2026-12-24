@@ -21,9 +21,14 @@ export async function cotizarSinPerder(
 }
 
 /** Qué se puede ofrecer. Al cambiar algo no queda a la vista ningún precio de lo anterior. */
-export function useCotizacion(sedeId: string, estadia: Estadia | null, personas: number) {
+export function useCotizacion(
+  sedeId: string,
+  estadia: Estadia | null,
+  personas: number,
+  companiaId: string | null = null,
+) {
   const servicio = useServicioReservas();
-  const clave = `${estadia?.entrada ?? ''}/${estadia?.salida ?? ''}/${personas}`;
+  const clave = `${estadia?.entrada ?? ''}/${estadia?.salida ?? ''}/${personas}${companiaId ? `/${companiaId}` : ''}`;
   const asentada = useAsentado({ estadia, personas }, clave, ESPERA_MS);
   const lista = asentada?.estadia ? { estadia: asentada.estadia, personas } : null;
   const consultas = useQueryClient();
@@ -33,7 +38,7 @@ export function useCotizacion(sedeId: string, estadia: Estadia | null, personas:
     queryFn: () =>
       lista
         ? cotizarSinPerder(consultas, queryKey, () =>
-            servicio.cotizar(lista.estadia, lista.personas),
+            servicio.cotizar(lista.estadia, lista.personas, companiaId),
           )
         : null,
     enabled: lista !== null,

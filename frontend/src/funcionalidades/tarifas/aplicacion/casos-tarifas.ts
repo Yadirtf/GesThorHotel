@@ -23,7 +23,7 @@ type Respuesta<T> = Promise<Resultado<T, ErrorTarifas>>;
 
 export interface CasosTarifas extends Pick<
   ServicioTarifas,
-  'consultar' | 'eliminarTemporada' | 'archivarPlan'
+  'consultar' | 'eliminarTemporada' | 'archivarPlan' | 'convenioDe' | 'cambiarConvenio'
 > {
   /** Guarda los precios normales que cambiaron y dice cuántos fueron. */
   readonly guardarNormales: (tarifas: Tarifas, escritos: PreciosEscritos) => Respuesta<number>;
@@ -70,6 +70,8 @@ export function crearCasosTarifas(servicio: ServicioTarifas): CasosTarifas {
     consultar: servicio.consultar,
     eliminarTemporada: servicio.eliminarTemporada,
     archivarPlan: servicio.archivarPlan,
+    convenioDe: servicio.convenioDe,
+    cambiarConvenio: servicio.cambiarConvenio,
     async guardarNormales({ base }, escritos) {
       const leidos = leerPreciosEscritos(base, escritos, {
         alVaciar: 'Escribe un precio: el normal se cambia, pero no se quita.',

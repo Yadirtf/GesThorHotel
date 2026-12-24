@@ -9,7 +9,7 @@ const HABITACIONES = `habitaciones(?:/agregar|/importar|/tipos/nuevo|/tipos/${UU
 const TARIFAS = `tarifas(?:/precios|/temporadas/nueva|/temporadas/${UUID}|/planes/nuevo|/planes/${UUID})?`;
 const HUESPEDES = `huespedes(?:/nuevo|/autorizacion|/${UUID}(?:/corregir)?)?`;
 const RESERVAS = `reservas(?:/nueva|/${UUID}/cuenta|/grupos/nuevo|/grupos/${UUID}(?:/agregar)?)?`;
-const EMPRESAS = `empresas(?:/nueva|/${UUID})?`;
+const EMPRESAS = `empresas(?:/nueva|/${UUID}(?:/convenio)?)?`;
 /** Con la transacción que agrega Wompi al volver: sin ella no se sabe qué pago mirar. */
 const PAGAR = `pagar/${UUID}(?:\\?id=[\\w-]{1,64})?`;
 /** El armador con su plan: planId y, por sede, habitaciones y módulos («20:lavanderia,8»). */

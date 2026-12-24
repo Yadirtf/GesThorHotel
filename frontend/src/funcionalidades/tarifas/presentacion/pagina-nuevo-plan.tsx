@@ -1,13 +1,14 @@
 import { type ReactNode, useState } from 'react';
 
-import { Campo } from '@/compartido/ui/campo';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
-import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 
-import { MAXIMO_PLANES, type Plan } from '../dominio/planes';
+import { claseDe, estaLlena, MAXIMO_POR_CLASE, textoLlena } from '../dominio/clase-plan';
+import type { Plan } from '../dominio/planes';
+import type { Campos, Tarifas } from '../dominio/tarifas';
 import { CAMPOS_AJUSTES, type PlanEscrito, validarPlan } from '../dominio/validar-plan';
 import { CamposAjustes } from './campos-ajustes';
+import { AlCancelar, AQuienSeOfrece, CampoNombre } from './campos-plan';
 import { ConTarifas, type TarifasListas } from './con-tarifas';
 import { useCasosTarifas } from './contexto-tarifas';
 import { MarcoFormulario } from './marco-formulario';
@@ -17,11 +18,13 @@ export interface PropiedadesPaginaNuevoPlan {
   readonly sedeId: string;
   readonly enlaceVolver: ReactNode;
   readonly alPendiente: (pendiente: boolean) => void;
-  readonly alTerminar: (hecho: string) => void;
+  /** Se vino a crearlo para ponérselo a una empresa. */
+  readonly paraEmpresa?: boolean;
+  readonly alTerminar: (hecho: string, plan: Plan) => void;
 }
 
 const TITULO = 'Crear un plan';
-const VACIO: PlanEscrito = { nombre: '', suplemento: '', descuento: '', noReembolsable: false };
+const VACIO = { nombre: '', suplemento: '', descuento: '', noReembolsable: false };
 
 export function PaginaNuevoPlan(propiedades: PropiedadesPaginaNuevoPlan) {
   const { sedeId, enlaceVolver } = propiedades;
@@ -35,13 +38,15 @@ export function PaginaNuevoPlan(propiedades: PropiedadesPaginaNuevoPlan) {
 function Contenido(propiedades: PropiedadesPaginaNuevoPlan & TarifasListas) {
   const { enlaceVolver, tarifas } = propiedades;
   // Con los que había al abrir: al crear el último posible, la pantalla no dice «máximo» justo antes de volver.
-  const [llenos] = useState(tarifas.planes.length >= MAXIMO_PLANES);
+  const [llenos] = useState(
+    estaLlena(tarifas.planes, 'todos') && estaLlena(tarifas.planes, 'convenio'),
+  );
   if (llenos) {
     return (
       <EstadoVacio
         nivel={1}
         icono="etiqueta"
-        titulo={`Ya tienes ${MAXIMO_PLANES} planes, el máximo`}
+        titulo={`Ya tienes ${MAXIMO_POR_CLASE.todos + MAXIMO_POR_CLASE.convenio} planes, el máximo`}
         descripcion="Archiva uno para crear otro."
         accion={enlaceVolver}
       />
@@ -53,41 +58,74 @@ function Contenido(propiedades: PropiedadesPaginaNuevoPlan & TarifasListas) {
       <EncabezadoPagina
         antetitulo="Tarifas"
         titulo={TITULO}
-        descripcion="Otra forma de cobrar la misma noche. Recepción la elige al reservar."
+        descripcion="Otra forma de cobrar la misma noche."
       />
       <Formulario {...propiedades} />
     </>
   );
 }
 
-function Formulario({
+/** Sin contarlo a él: al reintentar ya puede estar en la lista. */
+function erroresDelPlan(escrito: PlanEscrito, { planes }: Tarifas, planId: string): Campos {
+  const leido = validarPlan(
+    escrito,
+    planes.filter((p) => p.planId !== planId),
+  );
+  return leido.ok ? {} : leido.error;
+}
+
+/** Uno de convenio no sirve hasta que alguna empresa lo tenga. */
+const textoCreado = ({ nombre, convenio }: Plan): string =>
+  `Creaste el plan ${nombre}${convenio ? '. Ponlo en la ficha de cada empresa que lo tenga' : ''}`;
+
+type PropiedadesFormulario = PropiedadesPaginaNuevoPlan & TarifasListas;
+
+/** Lo escrito y su envío. */
+function useNuevoPlan({
   sedeId,
   tarifas,
-  tipos,
+  paraEmpresa = false,
   alPendiente,
   alTerminar,
-}: PropiedadesPaginaNuevoPlan & TarifasListas) {
+}: PropiedadesFormulario) {
   const casos = useCasosTarifas();
   // El id se genera una vez: tocar el botón dos veces no crea dos.
   const [planId] = useState(() => crypto.randomUUID());
-  const formulario = useFormularioTarifas<PlanEscrito, Plan>({
+  // Si ya no caben más para todos, se empieza por los de convenio.
+  const [convenio] = useState(paraEmpresa || estaLlena(tarifas.planes, 'todos'));
+  return useFormularioTarifas<PlanEscrito, Plan>({
     sedeId,
-    inicial: () => VACIO,
-    validar: (escrito) => {
-      const otros = tarifas.planes.filter((p) => p.planId !== planId);
-      const leido = validarPlan(escrito, otros);
-      return leido.ok ? {} : leido.error;
-    },
+    inicial: () => ({ ...VACIO, convenio }),
+    validar: (escrito) => erroresDelPlan(escrito, tarifas, planId),
     guardar: (escrito) => casos.crearPlan(planId, escrito, tarifas),
-    alGuardar: ({ nombre }) => {
-      alTerminar(`Creaste el plan ${nombre}`);
+    alGuardar: (plan) => {
+      alTerminar(textoCreado(plan), plan);
     },
     alPendiente,
   });
+}
+
+function Formulario(propiedades: PropiedadesFormulario) {
+  const { tarifas, tipos } = propiedades;
+  const formulario = useNuevoPlan(propiedades);
   const { escrito, errores, cambiar, alSalir } = formulario;
+  const clase = claseDe(escrito);
+  // Los que había al abrir: al crear el último posible no se dice «máximo» justo antes de volver.
+  const [otros] = useState(tarifas.planes);
   return (
     <MarcoFormulario etiqueta="Datos del plan" formulario={formulario} textoBoton="Crear plan">
+      <AQuienSeOfrece
+        clase={clase}
+        error={
+          // Se dice antes de llenar lo demás.
+          errores.convenio ?? (estaLlena(otros, clase) ? textoLlena(clase) : undefined)
+        }
+        alCambiar={(clase) => {
+          cambiar((antes) => ({ ...antes, convenio: clase === 'convenio' }), ['convenio']);
+        }}
+      />
       <CampoNombre
+        clase={clase}
         nombre={escrito.nombre}
         error={errores.nombre}
         alCambiar={(nombre) => {
@@ -115,72 +153,9 @@ function Formulario({
         }}
       />
       <p className="text-texto-suave">
-        El nombre y la cancelación no se cambian después: tendrías que archivar el plan y crear
-        otro.
+        El nombre, la cancelación y a quién se le ofrece no se cambian después: tendrías que
+        archivar el plan y crear otro.
       </p>
     </MarcoFormulario>
-  );
-}
-
-function CampoNombre({
-  nombre,
-  error,
-  alCambiar,
-  alSalir,
-}: {
-  readonly nombre: string;
-  readonly error: string | undefined;
-  readonly alCambiar: (nombre: string) => void;
-  readonly alSalir: () => void;
-}) {
-  return (
-    <Campo
-      etiqueta="Nombre"
-      ayuda="Con desayuno, Media pensión, No reembolsable…"
-      autoComplete="off"
-      maxLength={40}
-      aria-required
-      value={nombre}
-      error={error}
-      onChange={(e) => {
-        alCambiar(e.target.value);
-      }}
-      onBlur={() => {
-        // Pasar de largo no es un error todavía.
-        if (nombre.trim()) alSalir();
-      }}
-    />
-  );
-}
-
-function AlCancelar({
-  noReembolsable,
-  error,
-  alCambiar,
-}: {
-  readonly noReembolsable: boolean;
-  readonly error: string | undefined;
-  readonly alCambiar: (noReembolsable: boolean) => void;
-}) {
-  return (
-    <div className="space-y-3">
-      <GrupoOpciones
-        titulo="¿Y si el huésped cancela?"
-        error={error}
-        opciones={[
-          { valor: 'politicas', texto: 'Según las políticas' },
-          { valor: 'no-reembolsable', texto: 'No reembolsable' },
-        ]}
-        elegida={noReembolsable ? 'no-reembolsable' : 'politicas'}
-        alElegir={(valor) => {
-          alCambiar(valor === 'no-reembolsable');
-        }}
-      />
-      <p aria-live="polite" className="text-detalle text-texto-suave">
-        {noReembolsable
-          ? 'Quien cancela paga el 20\u00a0% del total desde que reserva, aunque avise con tiempo: es lo máximo que permite la ley. No paga si cancela el hotel, ni si reservó con 5 días o más de anticipación y se arrepiente en los 5 días hábiles siguientes, antes de llegar.'
-          : 'Cancela gratis hasta cuando digan las políticas de la sede.'}
-      </p>
-    </div>
   );
 }

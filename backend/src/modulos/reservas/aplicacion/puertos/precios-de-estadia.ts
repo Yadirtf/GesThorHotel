@@ -24,7 +24,12 @@ export interface PlanOfrecido {
   readonly suplemento: Dinero | null;
   readonly descuento: number | null;
   readonly noReembolsable: boolean;
+  /** Solo de la empresa por la que viene (#92). */
+  readonly convenio: boolean;
 }
+
+/** Qué planes entran, además de los de todos: el de la empresa por la que viene, o el que ya se le vendió. */
+export type ParaQuien = { readonly companiaId: string | null } | { readonly planId: string | null };
 
 export interface EstadiasCotizadas {
   /** En el mismo orden de los pedidos. */
@@ -38,6 +43,7 @@ export interface PreciosDeEstadia {
   cotizar(
     contexto: ContextoEmpresa,
     pedidos: readonly PedidoDePrecio[],
+    para: ParaQuien,
   ): Promise<EstadiasCotizadas>;
   /** Lo que vale con ese plan una noche que sin él vale `noche`. */
   conPlan(noche: Dinero, plan: PlanOfrecido, personas: number): Dinero;

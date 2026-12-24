@@ -1,5 +1,6 @@
 import { type ErrorDominio, errorDominio } from '@gesthor/dominio';
 import {
+  MAXIMO_CONVENIOS,
   MAXIMO_NOCHES,
   MAXIMO_PLANES,
   MAXIMO_TEMPORADAS,
@@ -38,8 +39,12 @@ const MENSAJES = {
     'Escribe el valor completo en pesos, sin centavos: entre $ 1.000 y $ 1.000.000',
   'plan.descuento_invalido': `Escribe un número entre 1 y ${MAYOR_DESCUENTO}`,
   'plan.tope_alcanzado': `Esta sede ya tiene ${MAXIMO_PLANES} planes, el máximo. Archiva uno para crear otro`,
+  'plan.tope_convenios': `Esta sede ya tiene ${MAXIMO_CONVENIOS} tarifas de convenio, el máximo. Archiva una para crear otra`,
   'plan.id_en_uso': 'Este plan ya se creó con otros datos. Recarga la página para verlo',
   'plan.no_encontrado': 'Ese plan no está activo en esta sede',
+  'convenio.plan_no_disponible':
+    'Esa tarifa de convenio ya no está activa en esta sede. Elige otra',
+  'convenio.compania_no_disponible': 'Esa empresa no existe o está archivada',
 } as const;
 
 export type CodigoErrorTarifas = keyof typeof MENSAJES;

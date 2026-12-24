@@ -33,6 +33,8 @@ export interface Borrador extends FechasEscritas {
   readonly habitacion: HabitacionElegida | null;
   /** null: la tarifa normal. */
   readonly plan: PlanOfrecido | null;
+  /** Alguien tocó el plan: ya no se pone solo el de convenio (#92). */
+  readonly planElegido: boolean;
   /** null: no viene por una empresa. */
   readonly compania: CompaniaDeReserva | null;
   readonly huesped: HuespedDeReserva | null;
@@ -56,11 +58,25 @@ export const borradorVacio = (reservaId: string, hoy: Fecha): Borrador => ({
   tipoId: null,
   habitacion: null,
   plan: null,
+  planElegido: false,
   compania: null,
   huesped: null,
   sinDatos: false,
   rechazo: null,
 });
+
+/** Lo elegido con una empresa no vale para la siguiente: ni su convenio, ni haberlo cambiado por la tarifa normal. */
+export const conEmpresa = (borrador: Borrador, compania: CompaniaDeReserva | null): Borrador => ({
+  ...borrador,
+  compania,
+  ...(borrador.plan === null || borrador.plan.convenio ? { plan: null, planElegido: false } : {}),
+});
+
+/** Si nadie ha tocado el plan, se cobra con el convenio de la empresa por la que viene. */
+export const conConvenio = (borrador: Borrador, ofrecidos: readonly PlanOfrecido[]): Borrador =>
+  borrador.planElegido
+    ? borrador
+    : { ...borrador, plan: ofrecidos.find(({ convenio }) => convenio) ?? null };
 
 export type ErroresBorrador = Partial<
   Readonly<

@@ -1,23 +1,18 @@
 import type { ReactNode } from 'react';
 
-import { Contador } from '@/compartido/ui/contador';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ResumenErrores } from '@/compartido/ui/resumen-errores';
-import { Tarjeta } from '@/compartido/ui/tarjeta';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 import { PermisoParaEmpresa, type PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 import { FrasesDeLaSede } from '@/funcionalidades/politicas';
 
-import { leerEstadia, MAXIMO_PERSONAS } from '../dominio/estadia';
+import { conEmpresa } from '../dominio/borrador';
 import { AvisoCambioPrecio } from './aviso-cambio-precio';
 import { AvisoRetomar } from './aviso-retomar';
 import { BarraCrear } from './barra-crear';
 import { useLlevarFechasAGrupo } from './grupos/use-borrador-grupo';
-import { SeccionEmpresa } from './seccion-empresa';
-import { SeccionFechas } from './seccion-fechas';
+import { QueSeReserva } from './que-se-reserva';
 import { SeccionHuesped } from './seccion-huesped';
-import { SeccionPlan } from './seccion-plan';
-import { SeccionTipo } from './seccion-tipo';
 import { noReembolsable } from './textos-precio';
 import { useNuevaReserva } from './use-nueva-reserva';
 
@@ -120,72 +115,11 @@ function AQuien({
           error={errores.permiso}
           alFaltar={reserva.setFaltaPermiso}
           alSeguirSinEmpresa={() => {
-            cambiar({ compania: null });
+            cambiar(conEmpresa(borrador, null));
           }}
         />
       ) : null}
       <FrasesDeLaSede sedeId={sede.sedeId} noReembolsable={noReembolsable(borrador, reserva)} />
     </div>
-  );
-}
-
-/** Cuándo, qué habitación y con qué plan. */
-function QueSeReserva({
-  reserva,
-  ...enlaces
-}: Pick<PropiedadesPaginaNuevaReserva, 'enlaceHabitaciones' | 'enlaceTarifas' | 'empresa'> & {
-  readonly reserva: Reserva;
-}) {
-  const { borrador, errores, hoy, habitacion, cotizacion, cambiar } = reserva;
-  const { respuesta } = cotizacion;
-  return (
-    <Tarjeta aria-label="Fechas y habitación" className="space-y-8">
-      <SeccionFechas
-        titulo="¿Cuándo y cuántos?"
-        escritas={borrador}
-        {...{ errores, hoy }}
-        alCambiar={cambiar}
-        alSalir={reserva.revisarFechas}
-      >
-        <Contador
-          etiqueta="Personas"
-          cantidad={borrador.personas}
-          minimo={1}
-          maximo={MAXIMO_PERSONAS}
-          alCambiar={(personas) => {
-            cambiar({ personas });
-          }}
-        />
-      </SeccionFechas>
-      <SeccionTipo
-        borrador={borrador}
-        elegido={habitacion}
-        cotizacion={cotizacion}
-        conFechas={leerEstadia(borrador, hoy) !== null}
-        error={errores.tipo}
-        enlaceHabitaciones={enlaces.enlaceHabitaciones}
-        enlaceTarifas={enlaces.enlaceTarifas}
-        alCambiar={cambiar}
-      />
-      {enlaces.empresa ? (
-        <SeccionEmpresa
-          compania={borrador.compania}
-          eligiendo={reserva.eligiendoEmpresa}
-          error={errores.compania}
-          enlaceNueva={enlaces.empresa.enlaceNueva}
-          alEligiendo={reserva.setEligiendoEmpresa}
-          alElegir={(compania) => {
-            cambiar({ compania });
-          }}
-        />
-      ) : null}
-      <SeccionPlan
-        cotizacion={respuesta?.ok ? respuesta.valor : null}
-        habitacion={habitacion}
-        plan={borrador.plan}
-        error={errores.plan}
-        alCambiar={cambiar}
-      />
-    </Tarjeta>
   );
 }

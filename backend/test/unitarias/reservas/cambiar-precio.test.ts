@@ -6,6 +6,7 @@ import { uuid } from './reservas-en-memoria';
 const PLAN = {
   ...{ planId: uuid(70), nombre: 'Semana', suplemento: null, descuento: 10 },
   noReembolsable: false,
+  convenio: false,
 };
 beforeEach(preparar);
 
@@ -46,6 +47,12 @@ describe('el precio de las noches nuevas', () => {
     sede.tarifas.planes.push(PLAN);
     sede.reservas[0] = { ...sede.reservas[0]!, planId: PLAN.planId };
     expect(await cotizar(alargar)).toMatchObject({ total: '549000.00' });
+  });
+
+  it('con el convenio con que se vendió, aunque su empresa ya no lo tenga', async () => {
+    sede.tarifas.planes.push({ ...PLAN, convenio: true });
+    sede.reservas[0] = { ...sede.reservas[0]!, planId: PLAN.planId };
+    expect(await cotizar(alargar)).toMatchObject({ total: '522000.00' });
   });
 
   it('con su plan archivado no se le agregan noches, pero sí se mueve', async () => {

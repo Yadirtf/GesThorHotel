@@ -55,7 +55,7 @@ function Contenido(propiedades: PropiedadesPaginaPlan & TarifasListas) {
       <EncabezadoPagina
         antetitulo="Plan"
         titulo={previo.nombre}
-        descripcion={`${previo.noReembolsable ? 'No reembolsable.' : 'Se cancela según las políticas de la sede.'} Los cambios valen para las reservas nuevas.`}
+        descripcion={`${previo.convenio ? 'Solo para empresas con convenio. ' : ''}${previo.noReembolsable ? 'No reembolsable.' : 'Se cancela según las políticas de la sede.'} Los cambios valen para las reservas nuevas.`}
       />
       <Formulario {...propiedades} previo={previo} />
       <ArchivarPlan sedeId={sedeId} plan={previo} alTerminar={alTerminar} />

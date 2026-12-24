@@ -24,12 +24,19 @@ export interface VistaReserva extends Omit<
   /** La razón social; null: no viene por una empresa, o quien se hospeda no permite decirla. */
   readonly compania: string | null;
   /** null: tarifa normal. */
-  readonly plan: { readonly nombre: string; readonly noReembolsable: boolean } | null;
+  readonly plan: {
+    readonly nombre: string;
+    readonly noReembolsable: boolean;
+    readonly convenio: boolean;
+  } | null;
   /** null: es una reserva suelta. */
   readonly grupo: VistaGrupo | null;
   /** Con qué motivos se puede cancelar hoy. */
   readonly cancelable: readonly Motivo[];
 }
+
+/** En lugar del nombre de un convenio, que suele decir de qué empresa es (ADR-0026). */
+export const CONVENIO_SIN_NOMBRE = 'Tarifa acordada';
 
 /** Pone los nombres de hoy, todos en una lectura por módulo. */
 export class NombrarReservas {
@@ -58,6 +65,8 @@ export class NombrarReservas {
     const hoy = fechaEn(this.reloj.ahora(), ZONA_HOTEL);
     return reservas.map((r) => {
       const estadia = { salida: r.salida, cancelada: r.cancelacion !== null };
+      const conCompania = puedeDecirse(r, huespedes);
+      const plan = planes.get(r.planId ?? '');
       return {
         reservaId: r.reservaId,
         numero: r.numero,
@@ -68,8 +77,12 @@ export class NombrarReservas {
         plan:
           r.planId === null
             ? null
-            : { nombre: planes.get(r.planId) ?? '', noReembolsable: r.noReembolsable },
-        compania: puedeDecirse(r, huespedes) ? (companias.get(r.companiaId ?? '') ?? '') : null,
+            : {
+                nombre: plan?.convenio && !conCompania ? CONVENIO_SIN_NOMBRE : (plan?.nombre ?? ''),
+                noReembolsable: r.noReembolsable,
+                convenio: plan?.convenio === true,
+              },
+        compania: conCompania ? (companias.get(r.companiaId ?? '') ?? '') : null,
         cancelacion: r.cancelacion,
         tipo: inventario.get(r.tipoId) ?? '',
         huesped: nombreVisible(huespedes, { huespedId: r.huespedId, ...estadia }, hoy),

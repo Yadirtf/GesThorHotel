@@ -26,4 +26,7 @@ export interface ServicioTarifas {
   readonly crearPlan: (plan: Plan) => Respuesta<Plan>;
   readonly ajustarPlan: (planId: string, ajustes: AjustesPlan) => Respuesta<Plan>;
   readonly archivarPlan: (planId: string) => Respuesta<void>;
+  /** La tarifa de convenio que tiene una empresa en la sede; null: ninguna. */
+  readonly convenioDe: (companiaId: string) => Respuesta<Plan | null>;
+  readonly cambiarConvenio: (companiaId: string, planId: string | null) => Respuesta<Plan | null>;
 }

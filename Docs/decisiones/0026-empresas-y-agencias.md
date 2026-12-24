@@ -38,7 +38,18 @@ la factura (#107), así que cambiarlos después sale caro.
     Archivarla después, o en el mismo instante, no cambia la reserva. Si el huésped retira su autorización se deja de mostrar, pero
     sigue guardada: es a quién se le factura (#101). Las de un grupo no la llevan: la del grupo es #246.
 14. **Con PIN no se pone ni se ve,** como en la ficha. La API responde `null`, no un error: la lista se sigue viendo, y repetir
-    una venta con PIN no delata que lleva empresa.
+    una venta con PIN no delata que lleva empresa. El plan de convenio se muestra como «Tarifa acordada», porque su nombre suele
+    ser el de la empresa. Lo mismo si quien se hospeda retiró su autorización.
+15. **La tarifa de convenio es un plan de precios más** (ADR-0017 puntos 18 a 22): misma cuenta, mismo total comparado y mismas
+    reglas de cancelación. `planes.convenio` dice a quién se le ofrece y no cambia después de crearlo. Cada clase tiene su tope
+    por sede: 10 para todos y 20 de convenio.
+16. **Una empresa tiene una tarifa de convenio por sede, o ninguna:** tabla `convenios`. La pone quien define los precios
+    (`tarifas.gestionar`). A una archivada solo se le puede quitar. Archivar el plan la quita a todas las que la tenían, y el hecho
+    guarda cuáles eran.
+17. **Un convenio nunca se le ofrece a otro.** La cotización lo trae solo si se dice por cuál empresa vienen, y al vender se
+    comprueba de nuevo. Los planes para todos se le siguen ofreciendo a la empresa. En pantalla queda marcado el convenio si
+    nadie había elegido plan.
+18. **Lo vendido conserva su plan:** cambiar fechas usa el de la reserva, aunque la empresa ya no lo tenga.
 
 ## Consecuencias
 
@@ -47,3 +58,5 @@ la factura (#107), así que cambiarlos después sale caro.
   legítimos de 10 cifras.
 - El texto autoriza guardar cuál es la empresa, no enviarle datos del huésped. Hay que confirmarlo antes de mandarle cuentas con nombres (#101).
 - Los plazos máximos entre empresas (Ley 2024 de 2020) están por confirmar con un abogado.
+- **Volver a una versión de la API anterior a los convenios los ofrecería a todos,** porque no lee `planes.convenio`. Antes hay que
+  archivarlos. Durante el despliegue pueden convivir unos minutos: no se crean convenios hasta que termine.

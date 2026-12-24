@@ -1,23 +1,14 @@
-import { randomInt, randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contextoDe } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
 import { pedido as huespedNuevo } from '../unitarias/huespedes/huespedes-en-memoria';
+import { crearCompania } from './apoyo-companias';
 import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
 import { casos, documento, filas, hotelConContacto } from './apoyo-huespedes';
 import { crear, hotel, pedido, tipoCon, ultimas } from './apoyo-reservas';
 
 /** Por cuál empresa viene una reserva (#92) sobre la base real. */
-const crearCompania = async (empresaId: string, razonSocial: string, archivada = false) => {
-  const id = randomUUID();
-  await filas(
-    `INSERT INTO companias (empresa_id, id, nit, razon_social, correo, archivada)
-     VALUES ($1, $2, $3, $4, 'pagos@andinos.com', $5)`,
-    [empresaId, id, String(randomInt(100_000_000, 999_999_999)), razonSocial, archivada],
-  );
-  return id;
-};
 const guardada = async (reservaId: string) =>
   (
     await filas<{ c: string | null }>('SELECT compania_id AS c FROM reservas WHERE id = $1', [

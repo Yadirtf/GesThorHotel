@@ -123,6 +123,11 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'tarifas.plan-creado': plan('creó'),
   'tarifas.plan-actualizado': plan('cambió'),
   'tarifas.plan-archivado': plan('archivó'),
+  'tarifas.convenio-cambiado': con(
+    'cambió',
+    'la tarifa de convenio de',
+    'la tarifa de convenio de una empresa',
+  ),
   'reservas.reserva-creada': reserva('creó'),
   'reservas.grupo-creado': con('creó', 'el grupo', 'un grupo'),
   'reservas.habitaciones-apartadas': paraGrupo('apartó habitaciones', 'para el'),

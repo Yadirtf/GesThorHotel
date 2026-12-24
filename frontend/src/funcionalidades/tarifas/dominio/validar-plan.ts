@@ -7,6 +7,7 @@ import {
   MENOR_SUPLEMENTO,
   type Plan,
 } from './planes';
+import { claseDe, estaLlena, textoLlena } from './clase-plan';
 import type { Campos } from './tarifas';
 
 /** Los ajustes como están en los campos: solo cifras. «0» es lo mismo que vacío. */
@@ -17,6 +18,7 @@ export interface AjustesEscritos {
 export interface PlanEscrito extends AjustesEscritos {
   readonly nombre: string;
   readonly noReembolsable: boolean;
+  readonly convenio: boolean;
 }
 
 /** Los campos que se revisan juntos: con llenar uno basta. */
@@ -57,7 +59,9 @@ export function validarPlan(
   const nombre = escrito.nombre.normalize('NFC').trim().replace(/\s+/g, ' ');
   const ajustes = leerAjustes(escrito);
   const repetido = activos.some((p) => p.nombre.toLowerCase() === nombre.toLowerCase());
+  const clase = claseDe(escrito);
   const errores: Campos = {
+    ...(estaLlena(activos, clase) ? { convenio: textoLlena(clase) } : {}),
     ...(nombre.length < 2 ? { nombre: 'Escribe el nombre, por ejemplo Con desayuno.' } : {}),
     ...(repetido ? { nombre: 'Ya tienes un plan con ese nombre.' } : {}),
     // Recepción cree lo que lee: el nombre no puede prometer lo contrario de la condición.
@@ -70,5 +74,6 @@ export function validarPlan(
     ...(ajustes.ok ? {} : ajustes.error),
   };
   if (!ajustes.ok || Object.keys(errores).length > 0) return fallo(errores);
-  return exito({ nombre, ...ajustes.valor, noReembolsable: escrito.noReembolsable });
+  const { noReembolsable, convenio } = escrito;
+  return exito({ nombre, ...ajustes.valor, noReembolsable, convenio });
 }

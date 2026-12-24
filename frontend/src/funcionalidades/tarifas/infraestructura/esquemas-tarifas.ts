@@ -29,7 +29,10 @@ export const esquemaPlan = z.object({
   suplemento: z.string().nullable(),
   descuento: z.number().nullable(),
   noReembolsable: z.boolean(),
+  convenio: z.boolean(),
 });
+
+export const esquemaConvenio = z.object({ plan: esquemaPlan.nullable() });
 
 export const esquemaTarifas = z.object({
   hoy: z.string(),

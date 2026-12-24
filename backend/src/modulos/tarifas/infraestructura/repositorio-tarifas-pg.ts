@@ -9,7 +9,7 @@ import {
   type ErrorTarifas,
   errorTarifas,
 } from '../dominio/errores-tarifas';
-import type { Tarifario } from '../dominio/tarifario';
+import type { Tarifario, TarifarioPara } from '../dominio/tarifario';
 import { cambiosEn } from './cambios-tarifas-pg';
 import { leerTarifas } from './leer-tarifas-pg';
 
@@ -21,8 +21,10 @@ export class RepositorioTarifasPg implements RepositorioTarifas {
     this.escrituras = new EscriturasPorSede(ejecutor, 'tarifas');
   }
 
-  leer(contexto: ContextoEmpresa): Promise<Tarifario> {
-    return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, leerTarifas);
+  leer(contexto: ContextoEmpresa, companiaId: string | null = null): Promise<TarifarioPara> {
+    return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
+      leerTarifas(tx, companiaId),
+    );
   }
 
   async cambiar<T>(

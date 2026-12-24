@@ -14,12 +14,15 @@ import type { ErrorPrecio } from '../dominio/errores-reserva';
 import { leerNoches, type Noches } from '../dominio/noches';
 import { fechasCercanas, otrasFechas, ventanaCercana } from '../dominio/otras-fechas';
 import type { RepositorioEstadias } from './puertos/estadias';
+import type { LeerCompania } from './puertos/nombres';
 import type { PlanOfrecido, PrecioDeEstadia, PreciosDeEstadia } from './puertos/precios-de-estadia';
 
 export interface PedidoDeCotizacion {
   /** Sin fechas, esta noche. */
   readonly fechas: { readonly entrada: string; readonly salida: string } | null;
   readonly personas: number;
+  /** Por cuál empresa viene: trae su convenio (#92). */
+  readonly companiaId: string | null;
 }
 
 export interface Cotizacion extends Noches {
@@ -43,22 +46,28 @@ export class ConsultarDisponibilidad {
   constructor(
     private readonly estadias: RepositorioEstadias,
     private readonly precios: PreciosDeEstadia,
+    private readonly leerCompania: LeerCompania,
     private readonly reloj: Reloj,
   ) {}
 
   async ejecutar(
     solicitante: Solicitante,
-    { fechas, personas }: PedidoDeCotizacion,
+    { fechas, personas, companiaId }: PedidoDeCotizacion,
   ): Promise<Resultado<Cotizacion, ErrorDisponibilidad>> {
     const hoy = fechaEn(this.reloj.ahora(), ZONA_HOTEL);
     const leidas = leerNoches(fechas ?? { entrada: hoy, salida: sumarDias(hoy, 1) }, hoy);
     if (!leidas.ok) return leidas;
     const noches = leidas.valor;
     const contexto = contextoDe(solicitante);
-    const { tipos, ocupadas } = await this.estadias.leer(contexto, noches, hoy);
+    const [{ tipos, ocupadas }, compania] = await Promise.all([
+      this.estadias.leer(contexto, noches, hoy),
+      companiaId === null ? null : this.leerCompania(contexto, companiaId),
+    ]);
     const { precios, minimos, planes } = await this.precios.cotizar(
       contexto,
       tipos.map(({ tipoId, capacidad }) => ({ tipoId, capacidad, personas, ...noches })),
+      // A una archivada ya no se le vende: tampoco se ofrece su convenio.
+      { companiaId: compania?.archivada === false ? companiaId : null },
     );
     const cotizados = tipos.map((tipo, i) =>
       this.conPlanes(cotizar(tipo, ocupadas, precios[i]), planes, personas),
@@ -112,6 +121,8 @@ export class ConsultarDisponibilidad {
         fechas.flatMap((f) =>
           tipos.map(({ tipoId, capacidad }) => ({ tipoId, capacidad, personas, ...f })),
         ),
+        // Solo si tienen precio: los planes no cambian eso.
+        { companiaId: null },
       ),
     ]);
     const candidatas = fechas.map((f, i) => ({
