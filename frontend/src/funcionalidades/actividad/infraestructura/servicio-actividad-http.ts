@@ -7,7 +7,8 @@ import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
 import type { ServicioActividad } from '../aplicacion/puertos/servicio-actividad';
-import { CAMPOS, type ErrorActividad, TIPOS, VARIANTES } from '../dominio/actividad';
+import { type ErrorActividad, TIPOS } from '../dominio/actividad';
+import { CAMPOS, VARIANTES } from '../dominio/campos';
 
 const texto = z.string().nullable();
 const SIN_DETALLE = {
