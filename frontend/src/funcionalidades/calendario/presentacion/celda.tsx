@@ -3,7 +3,7 @@ import type { Fecha } from '@gesthor/dominio';
 import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
 
-import { seCambia, yaEmpezo } from '@/funcionalidades/reservas';
+import { quienEs, seCambia, yaEmpezo } from '@/funcionalidades/reservas';
 
 import { type Celda, nochesDelHueco } from '../dominio/celdas';
 import { situacionDe } from '../dominio/situacion';
@@ -13,7 +13,6 @@ import {
   describirHueco,
   NO_SE_VENDE,
   numeroDelDia,
-  quienEs,
 } from './textos-calendario';
 
 /** Cuántos medios días ocupa. Escritas enteras: Tailwind solo genera las clases que encuentra en el código. */

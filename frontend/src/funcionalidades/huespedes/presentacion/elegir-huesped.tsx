@@ -1,13 +1,11 @@
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
-import { nombreCompleto } from '../dominio/huespedes';
 import { BuscarParaElegir } from './buscar-para-elegir';
-import { ConAutorizacion } from './con-autorizacion';
-import { type EstadoRegistro, RegistroEnSitio } from './registro-en-sitio';
+import { Registrar, Salidas } from './registrar-para-elegir';
 import { useNumeroBuscado } from './use-huespedes';
 
 export interface HuespedElegido {
@@ -15,12 +13,25 @@ export interface HuespedElegido {
   readonly nombre: string;
 }
 
+/** Cómo se nombra a la persona donde no se elige a quien se hospeda. */
+export interface TextosElegir {
+  readonly sinDatos: string;
+  readonly buscar: string;
+  readonly alConfirmar: string;
+}
+const DEL_HUESPED: TextosElegir = {
+  sinDatos: 'Sin datos del huésped',
+  buscar: 'Buscar al huésped',
+  alConfirmar: 'Al confirmar saldrá un número de reserva: dáselo, con él la encontrarán.',
+};
+
 export interface PropiedadesElegirHuesped {
   readonly elegido: HuespedElegido | null;
   /** No autorizó sus datos: se sigue sin ellos. */
   readonly sinDatos: boolean;
   /** Solo para el dueño: el camino a poner el contacto que exige la autorización. */
   readonly enlaceContacto: ReactNode;
+  readonly textos?: TextosElegir | undefined;
   readonly claseEnlace: string;
   /** null: vuelve a no haber nadie. */
   readonly alElegir: (huesped: HuespedElegido | null) => void;
@@ -33,7 +44,12 @@ export interface PropiedadesElegirHuesped {
  * Quién se hospeda, sin salir de la tarea donde se necesita: se busca, se registra ahí mismo si es nuevo, o se sigue
  * sin sus datos si no los autoriza.
  */
-export function ElegirHuesped({ elegido, sinDatos, ...resto }: PropiedadesElegirHuesped) {
+export function ElegirHuesped({
+  elegido,
+  sinDatos,
+  textos = DEL_HUESPED,
+  ...resto
+}: PropiedadesElegirHuesped) {
   const [hizoAlgo, setHizoAlgo] = useState(false);
   const cambiar = (
     <Boton
@@ -43,19 +59,15 @@ export function ElegirHuesped({ elegido, sinDatos, ...resto }: PropiedadesElegir
         resto.alElegir(null);
       }}
     >
-      {elegido ? 'Cambiar' : 'Buscar al huésped'}
+      {elegido ? 'Cambiar' : textos.buscar}
     </Boton>
   );
   if (elegido || sinDatos) {
     const ficha = (
       <ListaFichas etiqueta="Huésped de la reserva">
         <Ficha
-          titulo={elegido?.nombre ?? 'Sin datos del huésped'}
-          detalles={
-            elegido
-              ? []
-              : ['Al confirmar saldrá un número de reserva: dáselo, con él la encontrarán.']
-          }
+          titulo={elegido?.nombre ?? textos.sinDatos}
+          detalles={elegido ? [] : [textos.alConfirmar]}
           accion={cambiar}
         />
       </ListaFichas>
@@ -121,86 +133,6 @@ function Buscar({
         }}
       />
       <Salidas alSeguirSinDatos={seguirSinDatos} />
-    </div>
-  );
-}
-
-const PREGUNTA = 'Se borrará lo que escribiste de este huésped. ¿Buscar otro?';
-
-function Registrar({
-  enlaceContacto,
-  claseEnlace,
-  alPendiente,
-  alElegir,
-  alSeguirSinDatos,
-  alVolver,
-}: Omit<PropiedadesElegirHuesped, 'elegido' | 'sinDatos' | 'alElegir'> & {
-  readonly alElegir: (huesped: HuespedElegido) => void;
-  readonly alVolver: () => void;
-}) {
-  const [estado, setEstado] = useState<EstadoRegistro>('cerrado');
-  const [pendiente, setPendiente] = useState(false);
-  const avisar = useCallback(
-    (hay: boolean) => {
-      setPendiente(hay);
-      alPendiente(hay);
-    },
-    [alPendiente],
-  );
-  return (
-    <div className="space-y-5">
-      <ConAutorizacion enlaceContacto={enlaceContacto}>
-        {(autorizacion) => (
-          <RegistroEnSitio
-            {...{ autorizacion, claseEnlace }}
-            alPendiente={avisar}
-            alNoAutorizar={alSeguirSinDatos}
-            alBuscar={alVolver}
-            alEstado={setEstado}
-            alGuardar={(h) => {
-              alElegir({ huespedId: h.huespedId, nombre: nombreCompleto(h) });
-            }}
-          />
-        )}
-      </ConAutorizacion>
-      <Salidas
-        ocupado={estado === 'guardando'}
-        alVolver={() => {
-          if (!pendiente || window.confirm(PREGUNTA)) alVolver();
-        }}
-        // Con el formulario a la vista, esa salida es su «No autoriza».
-        alSeguirSinDatos={estado === 'cerrado' ? alSeguirSinDatos : undefined}
-      />
-    </div>
-  );
-}
-
-function Salidas({
-  ocupado = false,
-  alVolver,
-  alSeguirSinDatos,
-}: {
-  readonly ocupado?: boolean;
-  readonly alVolver?: () => void;
-  readonly alSeguirSinDatos: (() => void) | undefined;
-}) {
-  return (
-    <div className="flex flex-wrap gap-3">
-      {alVolver ? (
-        <Boton variante="fantasma" disabled={ocupado} onClick={alVolver}>
-          Buscar otro huésped
-        </Boton>
-      ) : null}
-      {alSeguirSinDatos ? (
-        <Boton
-          variante="fantasma"
-          className="h-auto max-w-full whitespace-normal"
-          disabled={ocupado}
-          onClick={alSeguirSinDatos}
-        >
-          Reservar sin sus datos
-        </Boton>
-      ) : null}
     </div>
   );
 }

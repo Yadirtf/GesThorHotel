@@ -70,6 +70,7 @@ export const reservaDe = (cambio: object = {}) => ({
   total: '180000.00',
   cancelacion: null,
   cancelable: ['huesped', 'hotel'],
+  grupo: null as object | null,
   ...cambio,
 });
 

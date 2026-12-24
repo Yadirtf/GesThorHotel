@@ -1,0 +1,49 @@
+import type { Provider } from '@nestjs/common';
+import { RELOJ, type Reloj } from '../../../compartido/aplicacion/puertos/reloj';
+import {
+  EJECUTOR_EMPRESA,
+  type EjecutorEmpresa,
+} from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import { SEDE_VENDIBLE, type SedeVendible } from '../../empresas';
+import { HABITACIONES_VENDIBLES, type HabitacionesVendibles } from '../../habitaciones';
+import { NOMBRES_HUESPEDES, type NombresHuespedes } from '../../huespedes';
+import { ConsultarGrupos } from '../aplicacion/consultar-grupos';
+import { PrecioDeVenta } from '../aplicacion/precio-de-venta';
+import { REPOSITORIO_GRUPOS, type RepositorioGrupos } from '../aplicacion/puertos/grupos';
+import { VenderGrupo } from '../aplicacion/vender-grupo';
+import { NombrarReservas } from '../aplicacion/vista-reserva';
+import { RepositorioGruposPg } from './repositorio-grupos-pg';
+
+const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
+
+/** Composición de las reservas de grupo (#93). */
+export const PROVEEDORES_GRUPOS: Provider[] = [
+  {
+    provide: REPOSITORIO_GRUPOS,
+    inject: [EJECUTOR_EMPRESA, HABITACIONES_VENDIBLES, SEDE_VENDIBLE],
+    useFactory: (
+      ejecutor: EjecutorEmpresa | null,
+      habitaciones: HabitacionesVendibles,
+      sede: SedeVendible,
+    ): RepositorioGrupos =>
+      ejecutor
+        ? new RepositorioGruposPg(ejecutor, habitaciones, sede)
+        : { leer: sinBase, vigentes: sinBase, cambiar: sinBase },
+  },
+  {
+    provide: VenderGrupo,
+    inject: [REPOSITORIO_GRUPOS, PrecioDeVenta, RELOJ],
+    useFactory: (grupos: RepositorioGrupos, precio: PrecioDeVenta, reloj: Reloj) =>
+      new VenderGrupo(grupos, precio, reloj),
+  },
+  {
+    provide: ConsultarGrupos,
+    inject: [REPOSITORIO_GRUPOS, NOMBRES_HUESPEDES, NombrarReservas, RELOJ],
+    useFactory: (
+      grupos: RepositorioGrupos,
+      huespedes: NombresHuespedes,
+      nombrar: NombrarReservas,
+      reloj: Reloj,
+    ) => new ConsultarGrupos(grupos, huespedes, nombrar, reloj),
+  },
+];

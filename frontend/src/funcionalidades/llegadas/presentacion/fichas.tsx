@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { Boton } from '@/compartido/ui/boton';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 import { Ficha } from '@/compartido/ui/lista-fichas';
-import { quienEs, type TipoCalendario } from '@/funcionalidades/calendario';
+import type { TipoCalendario } from '@/funcionalidades/calendario';
+import { quienEs } from '@/funcionalidades/reservas';
 import type { Fecha } from '@gesthor/dominio';
 
 import type { Estadia, Habitacion, Llegada, Movimiento, Salida } from '../dominio/turno';

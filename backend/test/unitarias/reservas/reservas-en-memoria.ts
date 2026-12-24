@@ -11,7 +11,12 @@ import type {
   HuespedConocido,
   NombresDeHuespedes,
 } from '../../../src/modulos/reservas/aplicacion/puertos/nombres';
-import type { RepositorioReservas } from '../../../src/modulos/reservas/aplicacion/puertos/reservas';
+import { PrecioDeVenta } from '../../../src/modulos/reservas/aplicacion/precio-de-venta';
+import type {
+  RepositorioReservas,
+  ReservaNueva,
+} from '../../../src/modulos/reservas/aplicacion/puertos/reservas';
+import type { Grupo } from '../../../src/modulos/reservas/dominio/grupo';
 import { NombrarReservas } from '../../../src/modulos/reservas/aplicacion/vista-reserva';
 import type { Condiciones } from '../../../src/modulos/reservas/dominio/cancelacion';
 import type { TipoConHabitaciones } from '../../../src/modulos/reservas/dominio/disponibilidad';
@@ -50,6 +55,7 @@ const precio = (tipo: number, pesos: bigint): PrecioTipo => ({
 export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
   const ocupaciones: Ocupacion[] = [];
   const reservas: Reserva[] = [];
+  const grupos: Grupo[] = [];
   const eventos: EventoDominio[] = [];
   const tarifas = {
     base: [precio(1, 180_000n), precio(2, 400_000n)],
@@ -83,6 +89,20 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     return Promise.resolve(
       reserva ? { reserva, politica: 1, condiciones: { ...condiciones } } : null,
     );
+  };
+  const guardarReservas = (nuevas: readonly ReservaNueva[], grupoId: string | null) => {
+    const numeros = new Map<string, number>();
+    const grupo = grupos.find((g) => g.grupoId === grupoId) ?? null;
+    for (const { habitacionId, noches, noReembolsableDesde, ...datos } of nuevas) {
+      const numero = 1001 + reservas.length;
+      const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());
+      ocupaciones.push({ habitacionId, entrada: datos.entrada, salida: datos.salida });
+      const noReembolsable = noReembolsableDesde !== null;
+      reservas.push({ ...datos, numero, total, noReembolsable, grupo, cancelacion: null });
+      condiciones.noReembolsableDesde = noReembolsableDesde;
+      numeros.set(datos.reservaId, numero);
+    }
+    return Promise.resolve({ numeros, politica: 1 });
   };
   const repositorio: RepositorioReservas = {
     porNumero: (_, numero) => Promise.resolve(reservas.find((r) => r.numero === numero) ?? null),
@@ -123,15 +143,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
           Promise.resolve(tipos.find((t) => t.tipoId === tipoId)?.habitaciones ?? []),
         ocupadas: (noches, hoy) => Promise.resolve(ocupadas(noches, hoy)),
         fueraDeServicio: () => Promise.resolve(new Set(cerradas)),
-        crear: ({ habitacionId, noches, noReembolsableDesde, ...datos }) => {
-          const numero = 1001 + reservas.length;
-          const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());
-          ocupaciones.push({ habitacionId, entrada: datos.entrada, salida: datos.salida });
-          const noReembolsable = noReembolsableDesde !== null;
-          reservas.push({ ...datos, numero, total, noReembolsable, cancelacion: null });
-          condiciones.noReembolsableDesde = noReembolsableDesde;
-          return Promise.resolve({ numero, politica: 1 });
-        },
+        crear: guardarReservas,
         registrar: (evento) => Promise.resolve(void eventos.push(evento)),
       }),
   };
@@ -157,6 +169,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
   const inventario = {
     leer: () => Promise.resolve(new Map(tipos.map((t) => [t.tipoId, t.nombre]))),
   };
+  const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes);
   const nombrar = new NombrarReservas(
     inventario,
     huespedes,
@@ -175,7 +188,9 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     precios,
     nombrar,
     cotizar: new ConsultarDisponibilidad(estadias, precios, reloj),
-    crear: new CrearReserva(repositorio, estadias, precios, huespedes, nombrar, reloj),
+    crear: new CrearReserva(repositorio, precioDeVenta, nombrar, reloj),
+    // Lo que usan los grupos en memoria (#93).
+    ...{ grupos, tipos, huespedes, reloj, precioDeVenta, ocupadas, guardarReservas },
     ultimas: new ConsultarReservas(repositorio, nombrar, reloj),
     cancelar: new CancelarReserva(repositorio, nombrar, reloj),
     historial: new HistorialDeHuesped(repositorio, inventario, huespedes),

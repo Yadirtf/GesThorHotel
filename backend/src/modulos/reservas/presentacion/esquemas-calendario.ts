@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Calendario } from '../aplicacion/consultar-calendario';
 import { MAXIMO_NOCHES_CALENDARIO } from '../dominio/ventana-calendario';
+import { esquemaGrupoDeReserva } from './esquema-grupo-de-reserva';
 import { fecha, personas } from './esquemas-disponibilidad';
 
 const ELIGE_NOCHES = `Elige entre 1 y ${MAXIMO_NOCHES_CALENDARIO} noches`;
@@ -46,6 +47,7 @@ export const esquemaCalendario = z
                 .string()
                 .nullable()
                 .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue'),
+              grupo: esquemaGrupoDeReserva.nullable().describe('null: es una reserva suelta'),
               entrada: z.iso.date(),
               salida: z.iso.date(),
               version: z.int().min(1).describe('Se manda al cambiarla, para no pisar otro cambio'),

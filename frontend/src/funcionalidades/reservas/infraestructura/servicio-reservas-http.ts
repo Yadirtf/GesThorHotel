@@ -16,6 +16,7 @@ import {
 } from './leer-reserva';
 import { crearCambiosHttp } from './cambios-http';
 import { crearCancelacionesHttp } from './cancelaciones-http';
+import { crearGruposHttp } from './grupos-http';
 import { traducirErrorBuscar, traducirErrorReservas } from './traducir-error-reservas';
 
 /** Esquemas del contrato: el cliente HTTP exige que coincidan exactamente con los tipos generados. */
@@ -130,4 +131,5 @@ export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReserva
     ),
   ...crearCancelacionesHttp(cliente),
   ...crearCambiosHttp(cliente),
+  ...crearGruposHttp(cliente),
 });

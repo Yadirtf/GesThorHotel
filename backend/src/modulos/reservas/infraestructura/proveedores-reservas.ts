@@ -19,6 +19,7 @@ import { ConsultarDisponibilidad } from '../aplicacion/consultar-disponibilidad'
 import { ConsultarReservas } from '../aplicacion/consultar-reservas';
 import { CrearReserva } from '../aplicacion/crear-reserva';
 import { HistorialDeHuesped } from '../aplicacion/historial-de-huesped';
+import { PrecioDeVenta } from '../aplicacion/precio-de-venta';
 import {
   REPOSITORIO_CALENDARIO,
   type RepositorioCalendario,
@@ -123,21 +124,21 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
   },
   {
     provide: CrearReserva,
-    inject: [
-      REPOSITORIO_RESERVAS,
-      REPOSITORIO_ESTADIAS,
-      PRECIOS_DE_ESTADIA,
-      NOMBRES_HUESPEDES,
-      NombrarReservas,
-      RELOJ,
-    ],
+    inject: [REPOSITORIO_RESERVAS, PrecioDeVenta, NombrarReservas, RELOJ],
     useFactory: (
       reservas: RepositorioReservas,
+      precio: PrecioDeVenta,
+      nombrar: NombrarReservas,
+      reloj: Reloj,
+    ) => new CrearReserva(reservas, precio, nombrar, reloj),
+  },
+  {
+    provide: PrecioDeVenta,
+    inject: [REPOSITORIO_ESTADIAS, PRECIOS_DE_ESTADIA, NOMBRES_HUESPEDES],
+    useFactory: (
       estadias: RepositorioEstadias,
       precios: PreciosDeEstadia,
       huespedes: NombresHuespedes,
-      nombrar: NombrarReservas,
-      reloj: Reloj,
-    ) => new CrearReserva(reservas, estadias, precios, huespedes, nombrar, reloj),
+    ) => new PrecioDeVenta(estadias, precios, huespedes),
   },
 ];

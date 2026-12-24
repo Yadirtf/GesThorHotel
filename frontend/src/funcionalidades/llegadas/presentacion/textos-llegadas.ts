@@ -4,7 +4,8 @@ import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad
 import { textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 import type { NombreIcono } from '@/compartido/ui/iconos';
 import type { TonoInsignia } from '@/compartido/ui/insignia-estado';
-import { quienEs, type TipoCalendario } from '@/funcionalidades/calendario';
+import type { TipoCalendario } from '@/funcionalidades/calendario';
+import { quienEs } from '@/funcionalidades/reservas';
 
 import type { Estadia, Lista, Llegada, Movimiento, Preparacion } from '../dominio/turno';
 
@@ -45,8 +46,8 @@ export function datosDe(
   return [
     [
       nombre(habitacion.tipoId),
-      // Sin datos del huésped, su número ya es el título.
-      ...(estadia.huesped === null ? [] : [`Reserva ${estadia.numero}`]),
+      // Sin datos del huésped ni grupo, su número ya es el título.
+      ...(quienEs(estadia) === `Reserva ${estadia.numero}` ? [] : [`Reserva ${estadia.numero}`]),
       textoPersonas(estadia.personas),
     ].join(' · '),
     ...(estadia.tipoVendidoId

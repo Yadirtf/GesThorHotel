@@ -1,4 +1,5 @@
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
+import type { Grupo } from '../../dominio/grupo';
 import type { Noches } from '../../dominio/noches';
 import type { Ventana } from '../../dominio/ventana-calendario';
 
@@ -31,6 +32,8 @@ export interface EstadiaEnCalendario extends Noches {
   /** Sube cada vez que se mueve o cambia de fechas. */
   readonly version: number;
   readonly huespedId: string | null;
+  /** null: es una reserva suelta (#93). */
+  readonly grupo: Grupo | null;
   readonly personas: number;
   /** El tipo que se le vendió: puede no ser el de la habitación. */
   readonly tipoId: string;

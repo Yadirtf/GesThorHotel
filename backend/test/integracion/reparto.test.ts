@@ -10,13 +10,13 @@ import { PersonalDeSedePg } from '../../src/modulos/empresas/infraestructura/per
 import { DirectorioCuentasPg } from '../../src/modulos/identidad/infraestructura/directorio-cuentas-pg';
 import { ocupacionDelDiaPg } from '../../src/modulos/reservas/infraestructura/ocupacion-del-dia-pg';
 import { codigo, habitaciones, s } from './apoyo-habitaciones';
-import { dia, ejecutor, hotel, insertar, tipoCon } from './apoyo-reservas';
+import { dia, ejecutor, hotel, insertar, otroEjecutor, tipoCon } from './apoyo-reservas';
 import { sembrarMiembro } from './rls/semillas';
 
 /** El reparto (#89) sobre la base real: gesthor_app con RLS, el turno de la sede y los candados de las habitaciones. */
 const reloj = { ahora: () => new Date() };
 const instancia = () =>
-  new RepositorioRepartoPg(ejecutor, estadosParaLimpiezaPg, ocupacionDelDiaPg);
+  new RepositorioRepartoPg(otroEjecutor(), estadosParaLimpiezaPg, ocupacionDelDiaPg);
 const reparto = instancia();
 const sede = new PersonalDeSedePg(ejecutor, new DirectorioCuentasPg(ejecutor));
 const personal = {

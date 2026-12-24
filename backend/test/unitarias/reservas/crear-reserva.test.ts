@@ -44,6 +44,7 @@ describe('crear una reserva', () => {
       huesped: 'Ana Pérez',
       total: '360000.00',
       plan: null,
+      grupo: null,
       cancelacion: null,
       cancelable: ['huesped', 'hotel'],
     });

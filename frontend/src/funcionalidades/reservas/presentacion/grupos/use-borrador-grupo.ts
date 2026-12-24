@@ -1,0 +1,63 @@
+import { useState } from 'react';
+
+import {
+  type BorradorGrupo,
+  borradorGrupo,
+  type ContextoGrupo,
+  type ErroresGrupo,
+  validarGrupo,
+} from '../../dominio/borrador-grupo';
+import { type FechasEscritas, hoyEnElHotel, validarFechas } from '../../dominio/estadia';
+import { cuantasElegidas } from '../../dominio/lineas-grupo';
+import { useEnMemoria } from '../use-en-memoria';
+
+const MINUTOS_BORRADOR = 15;
+const nuevoId = () => crypto.randomUUID();
+
+const useEscrito = (sedeId: string, existente: GrupoExistente | null) => {
+  const nuevo = () => borradorGrupo(nuevoId, hoyEnElHotel(), existente?.fechas ?? undefined);
+  const clave = `borrador-grupo/${sedeId}/${existente?.grupoId ?? 'nuevo'}`;
+  return [...useEnMemoria(clave, nuevo, MINUTOS_BORRADOR), nuevo] as const;
+};
+
+/** Las habitaciones que se le agregan a un grupo que ya existe, y las fechas que lleva. */
+export interface GrupoExistente {
+  readonly grupoId: string;
+  readonly fechas: FechasEscritas | null;
+}
+
+/** Lo escrito, y qué errores ya toca mostrar. */
+export function useBorradorGrupo(sedeId: string, existente: GrupoExistente | null) {
+  const [borrador, cambiarBorrador, nuevo] = useEscrito(sedeId, existente);
+  const [revisar, setRevisar] = useState<'nada' | 'fechas' | 'todo'>('nada');
+  return {
+    ...{ borrador, cambiarBorrador, setRevisar },
+    cambiar: (cambio: Partial<BorradorGrupo>) => {
+      const deFechas = 'entrada' in cambio || 'salida' in cambio;
+      setRevisar((previo) => (previo === 'fechas' && !deFechas ? previo : 'nada'));
+      cambiarBorrador((previo) => ({ ...previo, ...cambio }));
+    },
+    vaciar: () => {
+      setRevisar('nada');
+      cambiarBorrador(nuevo);
+    },
+    erroresDe: (contexto: ContextoGrupo): ErroresGrupo =>
+      revisar === 'todo'
+        ? validarGrupo(borrador, contexto)
+        : revisar === 'fechas'
+          ? validarFechas(borrador, contexto.hoy)
+          : {},
+  };
+}
+
+/** Quien llamó ya dio las fechas y luego dijo que eran varias: no se le preguntan otra vez. */
+export function useLlevarFechasAGrupo(sedeId: string) {
+  const [, cambiarBorrador] = useEscrito(sedeId, null);
+  return ({ entrada, salida }: FechasEscritas) => {
+    cambiarBorrador((previo) =>
+      previo.enDuda || cuantasElegidas(previo.elecciones) > 0
+        ? previo
+        : { ...previo, entrada, salida },
+    );
+  };
+}

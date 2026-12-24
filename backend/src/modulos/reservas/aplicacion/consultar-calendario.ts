@@ -20,6 +20,7 @@ import type {
   PlanoDeLaSede,
   RepositorioCalendario,
 } from './puertos/calendario';
+import { vistaDeGrupo, type VistaGrupo } from './vista-grupo';
 import type { HuespedConocido, NombresDeHuespedes } from './puertos/nombres';
 
 export interface EstadiaVisible extends Noches {
@@ -27,6 +28,7 @@ export interface EstadiaVisible extends Noches {
   readonly numero: number;
   readonly version: number;
   readonly huesped: string | null;
+  readonly grupo: VistaGrupo | null;
   readonly personas: number;
   /** Solo si no es el de la habitación. */
   readonly tipoVendidoId: string | null;
@@ -61,7 +63,11 @@ export class ConsultarCalendario {
       contexto,
       ventana.valor,
     );
-    const ids = new Set(estadias.flatMap(({ huespedId }) => huespedId ?? []));
+    const ids = new Set(
+      estadias
+        .flatMap(({ huespedId, grupo }) => [huespedId, grupo?.responsableId])
+        .flatMap((id) => id ?? []),
+    );
     const huespedes = await this.huespedes.leer(contexto, [...ids]);
     const porHabitacion = agrupar(estadias);
     return exito({
@@ -104,6 +110,7 @@ const visible = (
   numero: e.numero,
   version: e.version,
   huesped: nombreVisible(huespedes, { ...e, cancelada: false }, hoy),
+  grupo: e.grupo && vistaDeGrupo(e.grupo, huespedes, { salida: e.salida, cancelada: false }, hoy),
   entrada: e.entrada,
   salida: e.salida,
   personas: e.personas,

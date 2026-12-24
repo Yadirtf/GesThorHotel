@@ -19,11 +19,14 @@ import { turnoDeReservas } from '../../src/modulos/reservas/infraestructura/turn
 import { codigo, type Hotel, hotelNuevo, s } from './apoyo-habitaciones';
 
 /** Políticas de la sede sobre la base real (#70), con un hotel nuevo por prueba. */
-const ejecutor: EjecutorEmpresa = { ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t) };
+const otroEjecutor = (): EjecutorEmpresa => ({
+  ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t),
+});
+const ejecutor = otroEjecutor();
 const reloj = { ahora: () => new Date() };
 /** Dos instancias: cada una con sus turnos en memoria, como dos procesos de la API. */
 const [una, otra] = [1, 2].map(
-  () => new GestionarPoliticas(new RepositorioPoliticasPg(ejecutor), reloj),
+  () => new GestionarPoliticas(new RepositorioPoliticasPg(otroEjecutor()), reloj),
 ) as [GestionarPoliticas, GestionarPoliticas];
 const con = (cambios: Partial<PoliticaSede> = {}) => ({ ...POLITICA_POR_DEFECTO, ...cambios });
 

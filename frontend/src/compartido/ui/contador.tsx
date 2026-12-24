@@ -5,6 +5,8 @@ import { Icono, type NombreIcono } from './iconos';
 
 export interface PropiedadesContador {
   readonly etiqueta: string;
+  /** De qué, si a la vista ya lo dice lo que está encima: solo para el lector de pantalla. */
+  readonly de?: string;
   readonly cantidad: number;
   readonly minimo?: number;
   readonly maximo: number;
@@ -18,6 +20,7 @@ export interface PropiedadesContador {
  */
 export function Contador({
   etiqueta,
+  de,
   cantidad,
   minimo = 0,
   maximo,
@@ -26,11 +29,12 @@ export function Contador({
 }: PropiedadesContador) {
   const id = useId();
   const boton = (icono: NombreIcono, verbo: string, nuevo: number) => {
-    const enLimite = nuevo < minimo || nuevo > maximo;
+    // Si el máximo bajó de lo que ya había, quitar sigue sirviendo.
+    const enLimite = nuevo < cantidad ? nuevo < minimo : nuevo > maximo;
     return (
       <button
         type="button"
-        aria-label={`${verbo}: ${etiqueta}`}
+        aria-label={`${verbo}: ${etiqueta}${de ? `, ${de}` : ''}`}
         aria-disabled={enLimite || undefined}
         onClick={() => {
           if (!enLimite) alCambiar(nuevo);
@@ -52,6 +56,7 @@ export function Contador({
     >
       <span id={id} className="min-w-28 flex-1 text-texto">
         {etiqueta}
+        {de ? <span className="sr-only">, {de}</span> : null}
       </span>
       <span className="ml-auto flex items-center gap-1">
         {boton('menos', 'Quitar', cantidad - 1)}

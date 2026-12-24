@@ -6,6 +6,11 @@ export interface Estadia {
   readonly numero: number;
   /** null: se reservó sin sus datos. */
   readonly huesped: string | null;
+  readonly grupo: {
+    readonly grupoId: string;
+    readonly numero: number;
+    readonly responsable: string | null;
+  } | null;
   readonly entrada: Fecha;
   readonly salida: Fecha;
   readonly personas: number;

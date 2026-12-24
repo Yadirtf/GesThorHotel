@@ -4,6 +4,7 @@ import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-act
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { ReservaConCondiciones } from '../aplicacion/puertos/reservas';
 import type { Condiciones, Motivo } from '../dominio/cancelacion';
+import type { Grupo } from '../dominio/grupo';
 import type { Reserva } from '../dominio/reserva';
 
 interface FilaReserva extends Record<string, unknown> {
@@ -14,6 +15,9 @@ interface FilaReserva extends Record<string, unknown> {
   readonly huespedId: string | null;
   readonly planId: string | null;
   readonly noReembolsable: boolean;
+  readonly grupoId: string | null;
+  readonly grupoNumero: number | null;
+  readonly responsableId: string | null;
   readonly entrada: Fecha;
   readonly salida: Fecha;
   readonly total: string;
@@ -32,18 +36,37 @@ export const reservas = (resto: SQL): SQL => sql`
   )
   SELECT r.id AS "reservaId", r.numero, r.tipo_id AS "tipoId", r.personas, r.huesped_id AS "huespedId",
          r.plan_id AS "planId", r.no_reembolsable_desde IS NOT NULL AS "noReembolsable",
+         r.grupo_id AS "grupoId", g.numero AS "grupoNumero", g.huesped_id AS "responsableId",
          e.entrada::text, e.salida::text, c.motivo, c.penalidad::text,
          (SELECT sum(n.precio)::text FROM noches_reserva n
            WHERE n.empresa_id = r.empresa_id AND n.sede_id = r.sede_id AND n.reserva_id = r.id) AS total
     FROM r
     JOIN estadias e ON e.empresa_id = r.empresa_id AND e.sede_id = r.sede_id AND e.reserva_id = r.id
-   LEFT JOIN cancelaciones c
-     ON c.empresa_id = r.empresa_id AND c.sede_id = r.sede_id AND c.reserva_id = r.id
+    LEFT JOIN grupos g ON g.empresa_id = r.empresa_id AND g.sede_id = r.sede_id AND g.id = r.grupo_id
+    LEFT JOIN cancelaciones c
+      ON c.empresa_id = r.empresa_id AND c.sede_id = r.sede_id AND c.reserva_id = r.id
    ORDER BY r.numero DESC`;
 
 export async function leerReserva(tx: Transaccion, reservaId: string): Promise<Reserva | null> {
   const { rows } = await tx.execute<FilaReserva>(reservas(sql`AND id = ${reservaId}`));
   return rows[0] ? aReserva(rows[0]) : null;
+}
+
+/** Las que existan con esos ids. */
+export async function leerVarias(
+  tx: Transaccion,
+  ids: readonly string[],
+): Promise<readonly Reserva[]> {
+  const { rows } = await tx.execute<FilaReserva>(
+    reservas(sql`AND id = ANY(${sql.param(ids)}::uuid[])`),
+  );
+  return rows.map(aReserva);
+}
+
+/** Por número, también las canceladas. */
+export async function leerDeGrupo(tx: Transaccion, grupoId: string): Promise<readonly Reserva[]> {
+  const { rows } = await tx.execute<FilaReserva>(reservas(sql`AND grupo_id = ${grupoId}`));
+  return rows.map(aReserva).reverse();
 }
 
 export async function leerPorNumero(tx: Transaccion, numero: number): Promise<Reserva | null> {
@@ -86,14 +109,31 @@ export async function leerUltimas(
   return rows.map(aReserva);
 }
 
-function aReserva({ total, motivo, penalidad, ...fila }: FilaReserva): Reserva {
+function aReserva({
+  total,
+  motivo,
+  penalidad,
+  grupoId,
+  grupoNumero,
+  responsableId,
+  ...fila
+}: FilaReserva): Reserva {
   return {
     ...fila,
+    grupo: aGrupo(grupoId, grupoNumero, responsableId),
     total: aDinero(total),
     cancelacion:
       motivo === null || penalidad === null ? null : { motivo, penalidad: aDinero(penalidad) },
   };
 }
+
+/** De un LEFT JOIN con grupos. */
+export const aGrupo = (
+  grupoId: string | null,
+  numero: number | null,
+  responsableId: string | null,
+): Grupo | null =>
+  grupoId === null || numero === null ? null : { grupoId, numero, responsableId };
 
 export function aDinero(texto: string): Dinero {
   const leido = Dinero.deTexto(texto);

@@ -3,7 +3,7 @@ import { type Fecha, sumarDias } from '@gesthor/dominio';
 import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { textoDia, textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 import type { NombreIcono } from '@/compartido/ui/iconos';
-import { textoFechas } from '@/funcionalidades/reservas';
+import { quienEs, textoFechas } from '@/funcionalidades/reservas';
 
 import type { EstadiaCalendario } from '../dominio/calendario';
 import type { HabitacionDelDia } from '../dominio/del-dia';
@@ -47,10 +47,6 @@ export const ASPECTO: Readonly<
 /** Rayado: esas noches no se venden. */
 export const NO_SE_VENDE =
   'bg-superficie-alterna bg-[repeating-linear-gradient(135deg,var(--borde)_0_1px,transparent_1px_7px)]';
-
-/** Quién es, o su número si no dio sus datos. */
-export const quienEs = ({ huesped, numero }: Pick<EstadiaCalendario, 'huesped' | 'numero'>) =>
-  huesped ?? `Reserva ${numero}`;
 
 /** Lo que oye quien usa lector de pantalla al pasar por una reserva. */
 export const describirEstadia = (e: EstadiaCalendario, situacion: Situacion, hoy: Fecha): string =>

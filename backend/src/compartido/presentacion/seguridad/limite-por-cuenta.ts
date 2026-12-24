@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ThrottlerStorage } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { ExcepcionPublica } from '../filtros/excepcion-publica';
 import type { SesionDePeticion } from './con-sesion.decorador';
 
@@ -52,7 +53,10 @@ export class LimitePorCuentaGuard implements CanActivate {
         ),
       ),
     );
-    if (conteos.some(({ isBlocked }) => isBlocked)) {
+    const frenados = conteos.filter(({ isBlocked }) => isBlocked);
+    if (frenados.length > 0) {
+      const segundos = Math.max(1, ...frenados.map(({ timeToBlockExpire }) => timeToBlockExpire));
+      contexto.switchToHttp().getResponse<Response>().setHeader('Retry-After', String(segundos));
       throw new ExcepcionPublica(
         HttpStatus.TOO_MANY_REQUESTS,
         'Hiciste esto muchas veces seguidas. Espera un momento e intenta de nuevo',

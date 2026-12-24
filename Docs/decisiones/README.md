@@ -31,3 +31,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0024](0024-cuenta-de-la-reserva.md) | Cuenta de la reserva: el saldo se calcula y lo anotado solo se agrega | Aceptada |
 | [0025](0025-reparto-de-la-limpieza.md) | Reparto de la limpieza: quién tiene cada habitación hoy; si está hecha lo dice la habitación | Aceptada |
 | [0026](0026-empresas-y-agencias.md) | Empresas y agencias: a quién le factura el hotel, su NIT y su crédito | Aceptada |
+| [0027](0027-grupos-de-reservas.md) | Reservas de grupo | Aceptada |

@@ -122,6 +122,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'tarifas.plan-actualizado': plan('cambió'),
   'tarifas.plan-archivado': plan('archivó'),
   'reservas.reserva-creada': reserva('creó'),
+  'reservas.grupo-creado': con('creó', 'el grupo', 'un grupo'),
   'reservas.estadia-cambiada': reserva('cambió'),
   'reservas.reserva-cancelada': (d) =>
     `${reserva('canceló')(d)}${d.variante === 'por-el-hotel' ? ' por un error o problema del hotel, sin cobro' : ''}`,

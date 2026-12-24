@@ -1,28 +1,18 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
 import { PaginaNuevaReserva } from '@/funcionalidades/reservas';
+import { useSesion } from '@/funcionalidades/sesion';
 
-import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
+import { enlaceInventario, enlacePrecios } from '../componentes/enlaces-inventario';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 
-const enlaceInventario = (permisos: readonly string[]) =>
-  permisos.includes('habitaciones.gestionar') ? (
-    <Link to="/habitaciones" className={clasesEnlaceBoton}>
-      Crear habitaciones
-    </Link>
-  ) : null;
-const enlacePrecios = (permisos: readonly string[]) =>
-  permisos.includes('tarifas.gestionar') ? (
-    <Link to="/tarifas" className={clasesEnlaceBoton}>
-      Poner los precios
-    </Link>
-  ) : null;
-
 function RutaNuevaReserva() {
   const navegar = useNavigate();
+  const { sesion } = useSesion();
   const alPendiente = useSalidaConAviso();
   return (
     <PantallaReservas volver="/reservas/nueva" escribe>
@@ -31,6 +21,18 @@ function RutaNuevaReserva() {
           key={acceso.sede.sedeId}
           sede={acceso.sede}
           enlaceVolver={<EnlaceVolverReservas />}
+          enlaceGrupo={
+            sesion.estado === 'activa' && sesion.perfil.conPin
+              ? null
+              : (alIr) => (
+                  <>
+                    ¿Son varias habitaciones?{' '}
+                    <Link to="/reservas/grupos/nuevo" className={clasesEnlaceTexto} onClick={alIr}>
+                      Reserva un grupo
+                    </Link>
+                  </>
+                )
+          }
           enlaceHabitaciones={enlaceInventario(acceso.sede.permisos)}
           enlaceTarifas={enlacePrecios(acceso.sede.permisos)}
           enlaceContacto={enlaceContacto(acceso)}

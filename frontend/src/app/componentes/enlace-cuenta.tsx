@@ -11,6 +11,7 @@ export function EnlaceCuenta({
   principal = false,
   delCalendario,
   deLlegadas,
+  deGrupo,
 }: {
   readonly reserva: {
     readonly reservaId: string;
@@ -21,12 +22,17 @@ export function EnlaceCuenta({
   /** De dónde se sale, para volver a lo mismo. */
   readonly delCalendario?: VistaCalendario;
   readonly deLlegadas?: VistaLlegadas;
+  readonly deGrupo?: string;
 }) {
   return (
     <Link
       to="/reservas/$reservaId/cuenta"
       params={{ reservaId }}
-      state={{ ...(delCalendario && { delCalendario }), ...(deLlegadas && { deLlegadas }) }}
+      state={{
+        ...(delCalendario && { delCalendario }),
+        ...(deLlegadas && { deLlegadas }),
+        ...(deGrupo && { deGrupo }),
+      }}
       className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}
       aria-label={`Ver la cuenta de la reserva ${numero}${huesped ? `, ${huesped}` : ''}`}
     >

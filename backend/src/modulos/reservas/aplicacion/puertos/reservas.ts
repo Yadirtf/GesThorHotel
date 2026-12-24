@@ -28,6 +28,18 @@ export interface ReservaConCondiciones {
   readonly condiciones: Condiciones;
 }
 
+export interface ReservasCreadas {
+  /** El de cada reserva, por su id. */
+  readonly numeros: ReadonlyMap<string, number>;
+  readonly politica: number;
+}
+
+export function numeroDe(numeros: ReadonlyMap<string, number>, reservaId: string): number {
+  const numero = numeros.get(reservaId);
+  if (numero === undefined) throw new Error('La reserva no devolvió su número');
+  return numero;
+}
+
 /** Dentro de la transacción que tiene el turno de reservas de la sede: lo que se lee no cambia hasta confirmar. */
 export interface CambiosReservas {
   leer(reservaId: string): Promise<Reserva | null>;
@@ -44,8 +56,8 @@ export interface CambiosReservas {
   ocupadas(noches: Noches, hoy: Fecha): Promise<ReadonlySet<string>>;
   /** Las que hoy no se pueden usar (#81): para otro día se venden de últimas. Después de retenerlas. */
   fueraDeServicio(): Promise<ReadonlySet<string>>;
-  /** Reserva, estadía y noches, con el número que sigue y la política vigente. */
-  crear(reserva: ReservaNueva): Promise<{ readonly numero: number; readonly politica: number }>;
+  /** Reservas, estadías y noches, con los números que siguen y la política vigente. */
+  crear(reservas: readonly ReservaNueva[], grupoId: string | null): Promise<ReservasCreadas>;
   registrar(evento: EventoDominio): Promise<void>;
 }
 

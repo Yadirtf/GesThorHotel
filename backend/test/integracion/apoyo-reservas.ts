@@ -12,6 +12,10 @@ import { habitacionesVendiblesPg } from '../../src/modulos/habitaciones/infraest
 import { CancelarReserva } from '../../src/modulos/reservas/aplicacion/cancelar-reserva';
 import { ConsultarDisponibilidad } from '../../src/modulos/reservas/aplicacion/consultar-disponibilidad';
 import { ConsultarReservas } from '../../src/modulos/reservas/aplicacion/consultar-reservas';
+import { ConsultarGrupos } from '../../src/modulos/reservas/aplicacion/consultar-grupos';
+import { PrecioDeVenta } from '../../src/modulos/reservas/aplicacion/precio-de-venta';
+import { VenderGrupo } from '../../src/modulos/reservas/aplicacion/vender-grupo';
+import { RepositorioGruposPg } from '../../src/modulos/reservas/infraestructura/repositorio-grupos-pg';
 import { CrearReserva } from '../../src/modulos/reservas/aplicacion/crear-reserva';
 import { NombrarReservas } from '../../src/modulos/reservas/aplicacion/vista-reserva';
 import { RepositorioEstadiasPg } from '../../src/modulos/reservas/infraestructura/repositorio-estadias-pg';
@@ -32,13 +36,18 @@ import {
 } from './apoyo-habitaciones';
 
 /** Casos de uso de reservas (#73, #80) sobre la base real, con un hotel nuevo por archivo de prueba. */
-export const ejecutor: EjecutorEmpresa = { ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t) };
+/** Los turnos en memoria van por ejecutor: con otro, solo la base ordena, como entre dos procesos de la API. */
+export const otroEjecutor = (): EjecutorEmpresa => ({
+  ejecutar: (ctx, t) => ejecutarEnEmpresa(s.app, ctx, t),
+});
+export const ejecutor = otroEjecutor();
 const reloj = { ahora: () => new Date() };
 const HOY = fechaEn(new Date(), ZONA_HOTEL);
 export const dia = (n: number) => sumarDias(HOY, n);
 const estadias = new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
 export const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
 const huespedes = new NombresHuespedesPg(ejecutor);
+const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes);
 export const nombrar = new NombrarReservas(
   new NombresInventarioPg(ejecutor),
   huespedes,
@@ -46,9 +55,14 @@ export const nombrar = new NombrarReservas(
   reloj,
 );
 export const reservas = () =>
-  new RepositorioReservasPg(ejecutor, habitacionesVendiblesPg, sedeVendiblePg);
+  new RepositorioReservasPg(otroEjecutor(), habitacionesVendiblesPg, sedeVendiblePg);
 /** Cada una tiene sus propios turnos en memoria, como dos procesos de la API. */
-const instancia = () => new CrearReserva(reservas(), estadias, precios, huespedes, nombrar, reloj);
+const instancia = () => new CrearReserva(reservas(), precioDeVenta, nombrar, reloj);
+const repositorioGrupos = () =>
+  new RepositorioGruposPg(otroEjecutor(), habitacionesVendiblesPg, sedeVendiblePg);
+/** Con sus propios turnos, como otro proceso de la API. */
+export const vendedorDeGrupos = () => new VenderGrupo(repositorioGrupos(), precioDeVenta, reloj);
+export const consultarGrupos = new ConsultarGrupos(repositorioGrupos(), huespedes, nombrar, reloj);
 export const crear = instancia();
 export const otraInstancia = instancia();
 export const cotizar = new ConsultarDisponibilidad(estadias, precios, reloj);

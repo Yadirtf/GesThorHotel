@@ -16,7 +16,7 @@ export function AvisoCambioPrecio({
     <div data-invalido="" tabIndex={-1} className="rounded-tarjeta">
       <Aviso tono="advertencia" titulo="El precio acaba de cambiar">
         <p>
-          Antes {textoDinero(antes)}, ahora {textoDinero(ahora)}. Díselo antes de crear la reserva.
+          Antes {textoDinero(antes)}, ahora {textoDinero(ahora)}. Díselo antes de reservar.
         </p>
         <Boton variante="secundario" className="mt-3" onClick={alDecirlo}>
           Ya se lo dije

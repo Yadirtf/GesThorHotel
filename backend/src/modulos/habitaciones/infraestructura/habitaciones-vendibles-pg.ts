@@ -26,12 +26,17 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
     return rows;
   },
 
-  async retenerActivas(tx, tipoId) {
-    const { rows } = await recibir(tx).execute<{ id: string; numero: string }>(sql`
-      SELECT id, numero FROM habitaciones
-       WHERE ${EN_SEDE} AND tipo_id = ${tipoId} AND estado = 'activa'
+  async retenerActivas(tx, tipoIds) {
+    // En una sola sentencia y por id, también con varios tipos: dos ventas nunca las toman en orden contrario.
+    const { rows } = await recibir(tx).execute<{ id: string; numero: string; tipoId: string }>(sql`
+      SELECT id, numero, tipo_id AS "tipoId" FROM habitaciones
+       WHERE ${EN_SEDE} AND tipo_id = ANY(${sql.param(tipoIds)}::uuid[]) AND estado = 'activa'
        ORDER BY id FOR SHARE`);
-    return rows.sort((a, b) => ordenNatural(a.numero, b.numero)).map((h) => h.id);
+    const porTipo = new Map<string, string[]>();
+    for (const { id, tipoId } of rows.sort((a, b) => ordenNatural(a.numero, b.numero))) {
+      porTipo.set(tipoId, [...(porTipo.get(tipoId) ?? []), id]);
+    }
+    return porTipo;
   },
 
   activa: (tx, id) => leerActiva(tx, id, sql``),

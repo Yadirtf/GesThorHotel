@@ -85,6 +85,11 @@ export function useAnotarReserva(sedeId: string) {
           pages: previas.pages.map((p) => ({ ...p, reservas: p.reservas.map(cambiada) })),
         },
     );
+    // Su grupo suma otra cosa y puede quedar vacío.
+    if (reserva.grupo) {
+      void consultas.invalidateQueries({ queryKey: ['reservas', 'grupo', sedeId] });
+      void consultas.invalidateQueries({ queryKey: ['reservas', 'grupos', sedeId] });
+    }
     consultas.setQueryData(claveNumero(sedeId, reserva.numero), (previa) =>
       previa ? exito(reserva) : previa,
     );

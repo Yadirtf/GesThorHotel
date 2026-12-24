@@ -60,6 +60,7 @@ export const TIPOS = [
   'tarifas.plan-actualizado',
   'tarifas.plan-archivado',
   'reservas.reserva-creada',
+  'reservas.grupo-creado',
   'reservas.estadia-cambiada',
   'reservas.reserva-cancelada',
   'reservas.no-show-marcado',

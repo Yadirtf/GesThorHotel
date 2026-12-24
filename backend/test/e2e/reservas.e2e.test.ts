@@ -73,7 +73,7 @@ describe('reservas por HTTP', () => {
     expect(r.body).toEqual({
       ...{ reservaId, entrada, salida, personas, total },
       ...{ numero: 1001, tipo: 'Doble', huesped: 'Ana Pérez' },
-      ...{ plan: null, cancelacion: null, cancelable: ['huesped', 'hotel'] },
+      ...{ plan: null, grupo: null, cancelacion: null, cancelable: ['huesped', 'hotel'] },
     });
     expect(r.headers['cache-control']).toContain('no-store');
     expect((await crear(c).expect(201)).body).toEqual(r.body);
