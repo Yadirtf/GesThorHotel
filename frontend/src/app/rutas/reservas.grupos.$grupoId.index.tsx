@@ -45,8 +45,8 @@ function RutaGrupo() {
                   </Link>
                 )
               }
-              enlaceCheckIn={(reserva, hecho) => (
-                <EnlaceCheckIn {...{ reserva, hecho }} deReservas={deReservas} deGrupo={grupoId} />
+              enlaceCheckIn={(reserva, paso) => (
+                <EnlaceCheckIn {...{ reserva, paso }} deReservas={deReservas} deGrupo={grupoId} />
               )}
               enlaceCuenta={(reserva) =>
                 sede.permisos.includes('folios.gestionar') ? (

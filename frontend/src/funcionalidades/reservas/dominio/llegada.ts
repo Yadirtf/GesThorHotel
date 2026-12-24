@@ -84,12 +84,15 @@ export const quedoEnDuda = (error: ErrorLlegada): boolean =>
 export const noAclara = (error: ErrorLlegada): boolean =>
   error === 'muy-seguido' || error === 'sin-permiso' || error === 'pide-contrasena';
 
-/** Qué se le ofrece a una reserva: hacer su check-in, ver el que ya tiene, o nada todavía. */
+export type PasoDeCheckIn = 'hacer' | 'ver' | 'hoja';
+
+/** Qué se le ofrece a una reserva: hacer su check-in, ver el que tiene, su hoja si ya se fue, o nada todavía. */
 export function pasoDeCheckIn(
   { entrada, salida, llegada, cancelacion }: Reserva,
   hoy: Fecha,
-): 'hacer' | 'ver' | null {
-  if (cancelacion || salida < hoy) return null;
+): PasoDeCheckIn | null {
+  if (cancelacion) return null;
+  if (salida < hoy) return llegada ? 'hoja' : null;
   if (llegada) return 'ver';
   return entrada <= hoy ? 'hacer' : null;
 }

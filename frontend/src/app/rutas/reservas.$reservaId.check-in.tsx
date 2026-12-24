@@ -11,6 +11,7 @@ import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
+import { useBloquearAtras } from '../navegacion/use-bloquear-atras';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 
 const marcarLimpia: MarcarLimpia = ({ estado, ...habitacion }, alQuedar) =>
@@ -20,6 +21,7 @@ function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
   const { reservaId } = Route.useParams();
   const { sesion } = useSesion();
   const alPendiente = useSalidaConAviso();
+  const bloquearAtras = useBloquearAtras();
   // Lo que traía al entrar: de la cuenta se vuelve a donde se estaba antes de venir aquí.
   const [{ delCalendario, deLlegadas, deGrupo, deReservas }] = useState(
     useRouterState({ select: (s) => s.location.state }),
@@ -47,6 +49,7 @@ function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
       enlaceContacto={enlaceContacto(acceso)}
       claseEnlace={clasesEnlaceSecundario}
       alPendiente={alPendiente}
+      bloquearAtras={bloquearAtras}
     />
   );
 }

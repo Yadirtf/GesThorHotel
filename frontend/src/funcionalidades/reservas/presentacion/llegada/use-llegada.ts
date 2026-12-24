@@ -22,8 +22,8 @@ class FalloAlPreparar extends Error {
 /** Mientras se espera a que la limpien, la pantalla se entera sola. */
 const CADA_MS = 20_000;
 
-/** Lo que se mira antes de entregar la llave. Si una relectura falla, lo último leído sigue a la vista. */
-export function usePreparacion(sedeId: string, reservaId: string) {
+/** Lo que se mira antes de entregar la llave. Si una relectura falla, lo último leído sigue a la vista. `quieta`: el huésped está firmando. */
+export function usePreparacion(sedeId: string, reservaId: string, quieta: boolean) {
   const servicio = useServicioReservas();
   const consulta = useQuery({
     queryKey: ['reservas', 'llegada', sedeId, reservaId],
@@ -36,7 +36,8 @@ export function usePreparacion(sedeId: string, reservaId: string) {
     // Lleva el nombre del huésped: no queda guardada al salir de la pantalla.
     gcTime: 0,
     staleTime: 0,
-    refetchOnWindowFocus: 'always',
+    refetchOnWindowFocus: quieta ? false : 'always',
+    refetchOnReconnect: !quieta,
     refetchInterval: ({ state }) => (state.data?.reserva.llegada ? false : CADA_MS),
   });
   const { error } = consulta;

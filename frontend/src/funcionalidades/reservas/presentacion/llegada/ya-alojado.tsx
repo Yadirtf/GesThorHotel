@@ -8,6 +8,7 @@ import type { TextosElegir } from '@/funcionalidades/huespedes';
 import type { HuespedDeReserva } from '../../dominio/borrador';
 import { type Preparacion, puedeDeshacer } from '../../dominio/llegada';
 import type { Reserva } from '../../dominio/reserva';
+import { SeccionHoja } from '../hoja/seccion-hoja';
 import { SeccionHuesped } from '../seccion-huesped';
 import { DialogoDeshacer } from './dialogo-deshacer';
 import type { EnlacesDeHuesped } from './por-llegar';
@@ -21,6 +22,10 @@ export function YaAlojado({
   checkIn,
   conPin,
   autoriza,
+  sedeId,
+  termino,
+  releer,
+  alPrestar,
   enlaceCuenta,
   ...enlaces
 }: EnlacesDeHuesped & {
@@ -31,9 +36,13 @@ export function YaAlojado({
   readonly conPin: boolean;
   /** Lo deshace aunque ya haya pasado una hora. */
   readonly autoriza: boolean;
+  readonly sedeId: string;
+  /** Ya se fue: solo se mira. */
+  readonly termino: boolean;
+  readonly releer: () => Promise<void>;
+  readonly alPrestar: (prestado: boolean) => void;
   readonly enlaceCuenta: ReactNode;
 }) {
-  const [deshaciendo, setDeshaciendo] = useState(false);
   const impide = porQueNoDeshace(conPin, puedeDeshacer(llegada, leidaEn, autoriza));
   return (
     <div className="space-y-6">
@@ -41,12 +50,16 @@ export function YaAlojado({
         numero={habitacion.numero}
         enlaceCuenta={enlaceCuenta}
         impide={impide}
-        alDeshacer={() => {
-          checkIn.olvidar();
-          setDeshaciendo(true);
-        }}
+        termino={termino}
+        deshacer={
+          <Deshacer
+            {...{ checkIn, reserva }}
+            llegadaId={llegada.llegadaId}
+            numero={habitacion.numero}
+          />
+        }
       />
-      {huespedId === null && reserva.huesped === null ? (
+      {huespedId === null && reserva.huesped === null && !termino ? (
         <FaltaElHuesped
           {...enlaces}
           enviando={checkIn.enviando}
@@ -55,16 +68,10 @@ export function YaAlojado({
           }
         />
       ) : null}
-      {deshaciendo ? (
-        <DialogoDeshacer
-          {...{ checkIn, reserva }}
-          llegadaId={llegada.llegadaId}
-          numero={habitacion.numero}
-          alCerrar={() => {
-            setDeshaciendo(false);
-          }}
-        />
-      ) : null}
+      <SeccionHoja
+        {...{ huespedId, conPin, alPrestar, releer, ...enlaces }}
+        cual={{ sedeId, reservaId: reserva.reservaId, llegadaId: llegada.llegadaId, version }}
+      />
     </div>
   );
 }
@@ -78,32 +85,56 @@ const Donde = ({
   numero,
   enlaceCuenta,
   impide,
-  alDeshacer,
+  termino,
+  deshacer,
 }: {
   readonly numero: string;
   readonly enlaceCuenta: ReactNode;
   /** Por qué no lo puede deshacer; null: puede. */
   readonly impide: string | null;
-  readonly alDeshacer: () => void;
+  readonly termino: boolean;
+  readonly deshacer: ReactNode;
 }) => (
   <Tarjeta className="space-y-4">
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <strong className="font-titulo text-titulo font-semibold tabular-nums">{numero}</strong>
-      <InsigniaEstado tono="exito" icono="cama">
-        Alojado
+      <InsigniaEstado tono={termino ? 'neutro' : 'exito'} icono="cama">
+        {termino ? 'Ya se fue' : 'Alojado'}
       </InsigniaEstado>
     </p>
     <div className="flex flex-wrap gap-3 empty:hidden">
       {enlaceCuenta}
-      {impide === null ? (
-        <Boton variante="fantasma" onClick={alDeshacer}>
-          Deshacer check-in
-        </Boton>
-      ) : null}
+      {impide === null && !termino ? deshacer : null}
     </div>
-    {impide === null ? null : <p className="text-detalle text-texto-suave">{impide}</p>}
+    {impide === null || termino ? null : <p className="text-detalle text-texto-suave">{impide}</p>}
   </Tarjeta>
 );
+
+/** El botón y su pregunta. */
+function Deshacer({ checkIn, ...cual }: Omit<Parameters<typeof DialogoDeshacer>[0], 'alCerrar'>) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <Boton
+        variante="fantasma"
+        onClick={() => {
+          checkIn.olvidar();
+          setAbierto(true);
+        }}
+      >
+        Deshacer check-in
+      </Boton>
+      {abierto ? (
+        <DialogoDeshacer
+          {...{ checkIn, ...cual }}
+          alCerrar={() => {
+            setAbierto(false);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
 
 const SIN_QUE_ANOTAR = () => undefined;
 const AL_COMPLETAR: TextosElegir = {

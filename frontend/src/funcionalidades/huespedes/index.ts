@@ -13,5 +13,6 @@ export { PaginaCorregirHuesped } from './presentacion/pagina-corregir-huesped';
 export { PaginaHuesped } from './presentacion/pagina-huesped';
 export { PaginaNuevoHuesped } from './presentacion/pagina-nuevo-huesped';
 export { PermisoParaEmpresa } from './presentacion/permiso-para-empresa';
+export { PermisoParaFirma } from './presentacion/permiso-para-firma';
 export { useBuscarHuespedes } from './presentacion/use-buscar-huespedes';
 export { useNumeroBuscado } from './presentacion/use-huespedes';

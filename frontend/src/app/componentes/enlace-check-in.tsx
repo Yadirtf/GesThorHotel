@@ -2,14 +2,20 @@ import { Link } from '@tanstack/react-router';
 
 import type { VistaCalendario } from '@/funcionalidades/calendario';
 import type { VistaLlegadas } from '@/funcionalidades/llegadas';
-import type { VistaReservas } from '@/funcionalidades/reservas';
+import type { PasoDeCheckIn, VistaReservas } from '@/funcionalidades/reservas';
 
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from './enlace-boton';
 
-/** Al check-in de una reserva: a hacerlo, o a ver el que ya tiene. */
+const TEXTO: Readonly<Record<PasoDeCheckIn, string>> = {
+  hacer: 'Hacer check-in',
+  ver: 'Ver check-in',
+  hoja: 'Ver hoja de llegada',
+};
+
+/** Al check-in de una reserva: a hacerlo, a ver el que ya tiene, o su hoja si ya se fue. */
 export function EnlaceCheckIn({
   reserva: { reservaId, numero, huesped },
-  hecho,
+  paso,
   principal = false,
   deReservas,
   delCalendario,
@@ -21,7 +27,7 @@ export function EnlaceCheckIn({
     readonly numero: number;
     readonly huesped: string | null;
   };
-  readonly hecho: boolean;
+  readonly paso: PasoDeCheckIn;
   readonly principal?: boolean;
   /** De dónde se sale, para volver a lo mismo. */
   readonly delCalendario?: VistaCalendario;
@@ -29,7 +35,7 @@ export function EnlaceCheckIn({
   readonly deGrupo?: string;
   readonly deReservas?: VistaReservas | undefined;
 }) {
-  const texto = hecho ? 'Ver check-in' : 'Hacer check-in';
+  const texto = TEXTO[paso];
   return (
     <Link
       to="/reservas/$reservaId/check-in"

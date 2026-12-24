@@ -70,7 +70,7 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
       enlaceCheckIn={(estadia, principal) => (
         <EnlaceCheckIn
           reserva={estadia}
-          hecho={estadia.alojado}
+          paso={estadia.alojado ? 'ver' : 'hacer'}
           principal={principal}
           delCalendario={vista}
         />

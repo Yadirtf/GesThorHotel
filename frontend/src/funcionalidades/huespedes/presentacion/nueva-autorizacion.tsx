@@ -18,6 +18,10 @@ const OPCIONES = {
   validar: () => ({}),
   alPendiente: () => undefined,
 };
+const EN_PERSONA = {
+  ...OPCIONES,
+  inicial: (): PermisoEscrito => ({ canal: 'presencial', acepta: false }),
+};
 
 /** Quien la había retirado, o aceptó un texto anterior, autoriza otra vez: el mismo texto y la misma pregunta que al registrarlo. */
 export function NuevaAutorizacion({
@@ -25,6 +29,7 @@ export function NuevaAutorizacion({
   autorizacion,
   claseEnlace,
   textos = TEXTOS,
+  enPersona = false,
   enfocar = true,
   alCancelar,
   alLograr,
@@ -33,13 +38,17 @@ export function NuevaAutorizacion({
   readonly autorizacion: AutorizacionLista;
   readonly claseEnlace: string;
   readonly textos?: typeof TEXTOS;
+  /** Está al frente: no se pregunta cómo autoriza. */
+  readonly enPersona?: boolean;
   /** La pregunta toma el foco, si no lo tomó antes lo que la explica. */
   readonly enfocar?: boolean;
   readonly alCancelar: () => void;
   readonly alLograr: () => void;
 }) {
   const casos = useCasosHuespedes();
-  const { refFormulario, escrito, errores, cambiar, marcar } = useCamposFormulario(OPCIONES);
+  const { refFormulario, escrito, errores, cambiar, marcar } = useCamposFormulario(
+    enPersona ? EN_PERSONA : OPCIONES,
+  );
   const accion = useAccionHuesped(
     (permiso: PermisoEscrito) => casos.autorizar(huesped, permiso, autorizacion),
     { huespedId: huesped.huespedId, alLograr },
@@ -62,6 +71,7 @@ export function NuevaAutorizacion({
         texto={autorizacion.texto}
         telefono={null}
         enfocar={enfocar}
+        sinPreguntarCanal={enPersona}
         escrito={escrito}
         errores={errores.telefono ? { ...errores, canal: SIN_CELULAR } : errores}
         claseEnlace={claseEnlace}
@@ -69,17 +79,29 @@ export function NuevaAutorizacion({
           cambiar((previo) => ({ ...previo, ...cambio }), campos);
         }}
       />
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
-        <Boton variante="secundario" onClick={alCancelar}>
-          {textos.cancelar}
-        </Boton>
-        <Boton type="submit" cargando={accion.isPending}>
-          {accion.isPending ? 'Guardando…' : textos.guardar}
-        </Boton>
-      </div>
+      <Botones textos={textos} guardando={accion.isPending} alCancelar={alCancelar} />
     </form>
   );
 }
+
+const Botones = ({
+  textos,
+  guardando,
+  alCancelar,
+}: {
+  readonly textos: typeof TEXTOS;
+  readonly guardando: boolean;
+  readonly alCancelar: () => void;
+}) => (
+  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+    <Boton variante="secundario" onClick={alCancelar}>
+      {textos.cancelar}
+    </Boton>
+    <Boton type="submit" cargando={guardando}>
+      {guardando ? 'Guardando…' : textos.guardar}
+    </Boton>
+  </div>
+);
 
 /** Aquí el celular no se ve ni se puede escribir: hay que autorizar por otro medio. */
 const SIN_CELULAR = 'Su ficha no tiene celular: elige otra forma de autorizar.';

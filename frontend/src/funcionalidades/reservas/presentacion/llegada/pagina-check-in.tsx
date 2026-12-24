@@ -29,13 +29,18 @@ export interface PropiedadesPaginaCheckIn extends EnlacesDeHuesped {
   readonly enlaceCuenta: (reserva: Reserva) => ReactNode;
   /** null si quien mira no marca habitaciones. */
   readonly marcarLimpia: MarcarLimpia | null;
+  /** Mientras el equipo está en manos del huésped, «Atrás» no sale de aquí. */
+  readonly bloquearAtras: (bloquear: boolean) => void;
 }
 
 /** Recibir a quien llega: quién es, a cuál habitación va, y entregarle la llave (#98). */
 export function PaginaCheckIn(propiedades: PropiedadesPaginaCheckIn) {
-  const { sede, reservaId, enlaceVolver } = propiedades;
-  const lectura = usePreparacion(sede.sedeId, reservaId);
-  const { preparacion, error, cargando, releer } = lectura;
+  const { sede, reservaId, enlaceVolver, bloquearAtras } = propiedades;
+  /** Mientras el huésped firma, lo que había: una lectura que llegue tarde no le cierra la hoja. */
+  const [prestada, setPrestada] = useState<Preparacion | null>(null);
+  const lectura = usePreparacion(sede.sedeId, reservaId, prestada !== null);
+  const { error, cargando, releer } = lectura;
+  const preparacion = prestada ?? lectura.preparacion;
   const checkIn = useCheckIn(sede.sedeId, reservaId, releer);
   if (!preparacion) {
     return (
@@ -61,6 +66,10 @@ export function PaginaCheckIn(propiedades: PropiedadesPaginaCheckIn) {
       <DeLaReserva
         {...propiedades}
         {...{ preparacion, checkIn, releer }}
+        alPrestar={(ahora) => {
+          setPrestada(ahora ? preparacion : null);
+          bloquearAtras(ahora);
+        }}
         leidaEn={lectura.leidaEn}
       />
     </>
@@ -74,6 +83,7 @@ function DeLaReserva({
   leidaEn,
   checkIn,
   releer,
+  alPrestar,
   enlaceCuenta,
   marcarLimpia,
   enlaceContacto,
@@ -84,6 +94,7 @@ function DeLaReserva({
   readonly leidaEn: number;
   readonly checkIn: CheckIn;
   readonly releer: () => Promise<void>;
+  readonly alPrestar: (prestado: boolean) => void;
 }) {
   const [hoy] = useState(hoyEnElHotel);
   const [noche] = useState(nocheEnElHotel);
@@ -110,7 +121,8 @@ function DeLaReserva({
       {llegada ? (
         <YaAlojado
           key={llegada.llegadaId}
-          {...{ preparacion, llegada, leidaEn, checkIn, conPin, ...enlaces }}
+          {...{ preparacion, llegada, leidaEn, checkIn, conPin, releer, alPrestar, ...enlaces }}
+          {...{ sedeId: sede.sedeId, termino: reserva.salida < hoy }}
           autoriza={sede.permisos.includes('reservas.deshacer_llegada')}
           enlaceCuenta={enlaceCuenta(reserva)}
         />

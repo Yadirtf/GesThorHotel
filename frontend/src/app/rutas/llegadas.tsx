@@ -69,7 +69,7 @@ function LlegadasDeSede({
           enlaceCheckIn={(estadia, principal) => (
             <EnlaceCheckIn
               reserva={estadia}
-              hecho={estadia.alojado}
+              paso={estadia.alojado ? 'ver' : 'hacer'}
               principal={principal}
               deLlegadas={vista}
             />
