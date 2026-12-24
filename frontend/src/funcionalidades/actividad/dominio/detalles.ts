@@ -63,6 +63,8 @@ const LECTURA: Readonly<
   suplemento: ['Suma por persona y noche', () => pesos, 'no suma'],
   descuento: ['Descuento', () => (v) => `${v}\u00a0%`, 'sin descuento'],
   noReembolsable: ['No reembolsable', () => siNo, null],
+  soloConvenio: ['Solo para empresas con convenio', () => siNo, null],
+  convenio: ['Plan', () => (v) => v, 'sin convenio'],
   horaEntrada: ['Check-in', () => textoHora, null],
   horaSalida: ['Check-out', () => textoHora, null],
   diasCancelacionGratis: ['Cancelación gratis', () => cancelacion, 'siempre'],

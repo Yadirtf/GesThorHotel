@@ -20,6 +20,7 @@ export const esquemaCotizar = z
       .regex(/^\d{1,2}$/, ELIGE_PERSONAS)
       .transform(Number)
       .pipe(personas),
+    companiaId: z.uuid('Elige la empresa').toLowerCase().optional(),
   })
   .refine((c) => (c.entrada === undefined) === (c.salida === undefined), {
     path: ['salida'],
@@ -66,6 +67,7 @@ export const esquemaDisponibilidad = z
           suplemento: monto.nullable().describe('Lo que suma cada persona, cada noche'),
           descuento: z.int().nullable().describe('Porcentaje que descuenta de la noche'),
           noReembolsable: z.boolean(),
+          convenio: z.boolean().describe('Es el de la empresa por la que viene'),
         }),
       )
       .describe('Los que se pueden ofrecer, por nombre'),

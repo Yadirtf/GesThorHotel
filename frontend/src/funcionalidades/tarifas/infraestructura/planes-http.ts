@@ -4,13 +4,17 @@ import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http
 
 import type { ServicioTarifas } from '../aplicacion/puertos/servicio-tarifas';
 import { aPlan, convertir } from './convertir-tarifas';
-import { esquemaPlan } from './esquemas-tarifas';
+import { esquemaConvenio, esquemaPlan } from './esquemas-tarifas';
 
 const PLANES = '/api/v1/planes';
+const CONVENIO = '/api/v1/convenios/{companiaId}';
 
 export const crearPlanesHttp = (
   cliente: ClienteHttp,
-): Pick<ServicioTarifas, 'crearPlan' | 'ajustarPlan' | 'archivarPlan'> => ({
+): Pick<
+  ServicioTarifas,
+  'crearPlan' | 'ajustarPlan' | 'archivarPlan' | 'convenioDe' | 'cambiarConvenio'
+> => ({
   crearPlan: ({ suplemento, ...plan }) =>
     convertir(
       cliente.enviar(PLANES, { ...plan, suplemento: suplemento?.aTexto() ?? null }, esquemaPlan),
@@ -32,5 +36,15 @@ export const crearPlanesHttp = (
         parametros: { planId },
       }),
       () => undefined,
+    ),
+  convenioDe: (companiaId) =>
+    convertir(
+      cliente.obtener(CONVENIO, esquemaConvenio, { parametros: { companiaId } }),
+      ({ plan }) => plan && aPlan(plan),
+    ),
+  cambiarConvenio: (companiaId, planId) =>
+    convertir(
+      cliente.reemplazar(CONVENIO, { planId }, esquemaConvenio, { parametros: { companiaId } }),
+      ({ plan }) => plan && aPlan(plan),
     ),
 });

@@ -34,7 +34,7 @@ export function useCotizacionesGrupo(
         queryKey,
         queryFn: () =>
           estadia
-            ? cotizarSinPerder(consultas, queryKey, () => servicio.cotizar(estadia, personas))
+            ? cotizarSinPerder(consultas, queryKey, () => servicio.cotizar(estadia, personas, null))
             : null,
         staleTime: 0,
         gcTime: 0,

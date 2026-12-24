@@ -31,6 +31,13 @@ function precioCon(plan: PlanOfrecido, habitacion: Vendible | null, normal: Vend
   };
 }
 
+/** De quién es el convenio y qué pasa si cancela. */
+const detalleDe = ({ convenio, noReembolsable }: PlanOfrecido) =>
+  [
+    ...(convenio ? ['Tarifa de convenio de esa empresa'] : []),
+    ...(noReembolsable ? ['Si cancela, paga el 20\u00a0% aunque avise con tiempo'] : []),
+  ].join('. ') || undefined;
+
 /** Con qué plan se cobra, comparando el total de cada uno. Si la sede no tiene planes, no aparece. */
 export function SeccionPlan({
   cotizacion,
@@ -53,12 +60,16 @@ export function SeccionPlan({
   if (planes.length === 0 && !plan) return null;
   const perdido = planPerdido(cotizacion, plan);
   const normal = habitacion && conPlan(habitacion, null);
+  const suyo = planes.find(({ convenio }) => convenio);
   return (
     <SeccionFormulario titulo="¿Con qué plan?">
       {perdido ? (
         <Aviso tono="advertencia" titulo={`Ya no puedes ofrecer el plan ${perdido.nombre}`}>
           Elige otro plan o la tarifa normal, y dile el total nuevo.
         </Aviso>
+      ) : null}
+      {suyo && !perdido && plan?.planId !== suyo.planId ? (
+        <Aviso tono="info" titulo={`Esta empresa tiene tarifa de convenio: ${suyo.nombre}`} />
       ) : null}
       <OpcionesDetalladas
         titulo="Planes disponibles"
@@ -75,14 +86,15 @@ export function SeccionPlan({
             titulo: 'Tarifa normal',
             dato: normal ? textoDinero(normal.total) : undefined,
           },
-          ...planes.map((p) => ({
-            valor: p.planId,
-            titulo: p.nombre,
-            detalle: p.noReembolsable
-              ? 'Si cancela, paga el 20\u00a0% aunque avise con tiempo'
-              : undefined,
-            ...precioCon(p, habitacion, normal),
-          })),
+          // La de su empresa, de primera: es la que esperan.
+          ...planes
+            .toSorted((a, b) => Number(b.convenio) - Number(a.convenio))
+            .map((p) => ({
+              valor: p.planId,
+              titulo: p.nombre,
+              detalle: detalleDe(p),
+              ...precioCon(p, habitacion, normal),
+            })),
         ]}
       />
     </SeccionFormulario>

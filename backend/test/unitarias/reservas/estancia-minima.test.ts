@@ -18,7 +18,11 @@ const conMinimo = (desde: string = LLENA_DESDE, hasta: string = LLENA_HASTA, aho
   return sede;
 };
 const cotizar = async (sede: Sede, entrada: string, salida: string) => {
-  const r = await sede.cotizar.ejecutar(quien, { fechas: { entrada, salida }, personas: 2 });
+  const r = await sede.cotizar.ejecutar(quien, {
+    fechas: { entrada, salida },
+    personas: 2,
+    companiaId: null,
+  });
   if (!r.ok) throw new Error(r.error.codigo);
   return r.valor;
 };

@@ -93,9 +93,14 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
   { provide: PRECIOS_DE_ESTADIA, useExisting: CotizarEstadias },
   {
     provide: ConsultarDisponibilidad,
-    inject: [REPOSITORIO_ESTADIAS, PRECIOS_DE_ESTADIA, RELOJ],
-    useFactory: (estadias: RepositorioEstadias, precios: PreciosDeEstadia, reloj: Reloj) =>
-      new ConsultarDisponibilidad(estadias, precios, reloj),
+    inject: [REPOSITORIO_ESTADIAS, PRECIOS_DE_ESTADIA, COMPANIAS_BREVES, RELOJ],
+    useFactory: (
+      estadias: RepositorioEstadias,
+      precios: PreciosDeEstadia,
+      companias: CompaniasBreves,
+      reloj: Reloj,
+    ) =>
+      new ConsultarDisponibilidad(estadias, precios, (ctx, id) => companias.leer(ctx, id), reloj),
   },
   {
     provide: NombrarReservas,

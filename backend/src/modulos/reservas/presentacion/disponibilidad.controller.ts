@@ -16,6 +16,7 @@ import {
   LimitePorCuenta,
   MINUTO,
 } from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
+import { requiereContrasena } from '../../../compartido/presentacion/seguridad/requiere-contrasena';
 import { SinContarUso } from '../../../compartido/presentacion/seguridad/sin-contar-uso.decorador';
 import { solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
@@ -57,6 +58,12 @@ export class DisponibilidadController {
     description: 'Día de salida: esa noche no se ocupa. Sin fechas, esta noche',
   })
   @ApiQuery({ name: 'personas', type: Number, description: 'Cuántas se hospedan, de 1 a 20' })
+  @ApiQuery({
+    name: 'companiaId',
+    type: String,
+    required: false,
+    description: 'Por cuál empresa viene: ofrece también su tarifa de convenio. No con PIN',
+  })
   @ApiOkResponse({
     description:
       'Cada tipo con cuántas quedan libres todas esas noches y su precio. Uno lleno viene con 0; uno sin habitaciones activas no viene',
@@ -69,11 +76,13 @@ export class DisponibilidadController {
   async disponibilidad(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,
-    @Query(new CuerpoValidado(esquemaCotizar)) { entrada, salida, personas }: ConsultaCotizar,
+    @Query(new CuerpoValidado(esquemaCotizar)) consulta: ConsultaCotizar,
   ): Promise<RespuestaDisponibilidad> {
+    const { entrada, salida, personas, companiaId = null } = consulta;
+    if (companiaId !== null && sesion.metodo === 'pin') throw requiereContrasena();
     const fechas = entrada !== undefined && salida !== undefined ? { entrada, salida } : null;
     const { tipos, planes, otrasFechas, ...resto } = valorDe(
-      await this.consultar.ejecutar(solicitante(sesion, acceso), { fechas, personas }),
+      await this.consultar.ejecutar(solicitante(sesion, acceso), { fechas, personas, companiaId }),
     );
     return {
       ...resto,

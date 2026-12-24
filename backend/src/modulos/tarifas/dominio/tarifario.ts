@@ -40,6 +40,8 @@ export interface Plan {
   readonly descuento: number | null;
   /** Quien cancela paga desde que reserva, sin el plazo gratis de la sede. */
   readonly noReembolsable: boolean;
+  /** Solo para las empresas que lo tienen (#92): a los demás no se les ofrece. */
+  readonly convenio: boolean;
 }
 
 /** Los precios de una sede (#71). Un tipo sin precio base no tiene precio: nunca vale 0. */
@@ -48,6 +50,11 @@ export interface Tarifario {
   readonly temporadas: readonly Temporada[];
   /** Los que se pueden ofrecer: uno archivado ya no está. */
   readonly planes: readonly Plan[];
+}
+
+/** Con el plan de la empresa por la que se preguntó. null: no tiene, o no se preguntó por ninguna. */
+export interface TarifarioPara extends Tarifario {
+  readonly convenio: string | null;
 }
 
 /** Un precio que cambia, con el que había: lo que necesita la auditoría (#67). null: no hay precio. */
@@ -70,7 +77,9 @@ export const MAXIMO_NOCHES = 366;
 /** De la estancia mínima: una noche es no tener mínimo. */
 export const MENOR_ESTANCIA_MINIMA = 2;
 export const MAYOR_ESTANCIA_MINIMA = 30;
+/** Los que se ofrecen a todos: más no se alcanzan a leer por teléfono. */
 export const MAXIMO_PLANES = 10;
+export const MAXIMO_CONVENIOS = 20;
 export const MAYOR_SUPLEMENTO_PESOS = 1_000_000n;
 export const MAYOR_DESCUENTO = 50;
 export const PRIMERA_FECHA = '2020-01-01';

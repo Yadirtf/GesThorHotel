@@ -6,6 +6,8 @@ export interface PlanDeReserva {
 }
 export interface PlanOfrecido extends PlanDeReserva {
   readonly planId: string;
+  /** Solo para la empresa por la que viene (#92). */
+  readonly convenio: boolean;
 }
 
 /** «Con desayuno · No reembolsable»; si el nombre ya lo dice, no se repite. */

@@ -57,7 +57,7 @@ export class PrecioDeVenta {
     if (pedidos.length < habitaciones.length) {
       return fallo(errorDisponibilidad('disponibilidad.agotada'));
     }
-    const cotizadas = await this.precios.cotizar(contexto, pedidos);
+    const cotizadas = await this.precios.cotizar(contexto, pedidos, aQuien);
     const minima = minimaIncumplida(noches, hoy, cotizadas.minimos);
     if (minima !== null && !sinEstanciaMinima) return fallo(errorEstanciaMinima(minima));
     const plan = cotizadas.planes.find((p) => p.planId === planId) ?? null;
@@ -69,6 +69,8 @@ export class PrecioDeVenta {
       );
     }
     if (precios.length < pedidos.length) throw new Error('No llegaron los precios pedidos');
+    // Antes que el plan: sin su empresa no hay convenio, y ese es el motivo.
+    if (impedimento === 'reserva.compania_no_disponible') return fallo(errorReserva(impedimento));
     // Antes que el precio: sin su plan, el total sería otro y diría que cambió.
     if (planId !== null && !plan) return fallo(errorReserva('reserva.plan_no_disponible'));
     if (sumar(precios).aTexto() !== totalVisto) return fallo(errorReserva('reserva.precio_cambio'));

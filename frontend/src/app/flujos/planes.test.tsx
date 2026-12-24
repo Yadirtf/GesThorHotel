@@ -18,6 +18,7 @@ const desayuno = {
   suplemento: '20000.00' as string | null,
   descuento: null as number | null,
   noReembolsable: false,
+  convenio: false,
 };
 const conPlanes = (...planes: object[]) => conTarifas({ ...TARIFAS, planes });
 const suma = () => screen.findByLabelText('Suma por persona y noche');
@@ -54,19 +55,23 @@ describe('Planes de precio (#79)', () => {
     );
   });
 
-  it('con 10 no deja crear otro, ni entrando por la dirección', async () => {
-    const diez = Array.from({ length: 10 }, (_, i) => ({
+  it('llenos los de todos y los de convenio no deja crear otro, ni entrando por la dirección', async () => {
+    const treinta = Array.from({ length: 30 }, (_, i) => ({
       ...desayuno,
       planId: `50000000-0000-4000-8000-0000000000${10 + i}`,
       nombre: `Plan ${i}`,
+      convenio: i >= 10,
     }));
-    renderizarApp('/tarifas', conPlanes(...diez));
-    expect(await screen.findByText(/^Ya tienes 10 planes, el máximo\./)).toBeInTheDocument();
+    renderizarApp('/tarifas', conPlanes(...treinta));
+    expect(
+      await screen.findByText(/^Ya tienes 10 planes para todos, el máximo\./),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^Ya tienes 20 planes de convenio, el máximo\./)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Crear un plan' })).not.toBeInTheDocument();
     cleanup();
-    renderizarApp('/tarifas/planes/nuevo', conPlanes(...diez));
+    renderizarApp('/tarifas/planes/nuevo', conPlanes(...treinta));
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Ya tienes 10 planes, el máximo' }),
+      await screen.findByRole('heading', { level: 1, name: 'Ya tienes 30 planes, el máximo' }),
     ).toBeInTheDocument();
   });
 
@@ -121,6 +126,7 @@ describe('Planes de precio (#79)', () => {
       suplemento: '20000.00',
       descuento: 10,
       noReembolsable: true,
+      convenio: false,
     });
   });
 

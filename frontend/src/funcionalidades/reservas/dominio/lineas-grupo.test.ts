@@ -22,7 +22,7 @@ const cotizacion = (...tipos: readonly TipoCotizado[]): Cotizacion => ({
   ...{ hoy: '2027-01-01' as Fecha, entrada: '2027-01-01' as Fecha, salida: '2027-01-02' as Fecha },
   ...{ estanciaMinima: null, planes: [], otrasFechas: [], tipos },
 });
-const PLAN = { planId: 'p', nombre: 'Con desayuno', noReembolsable: false };
+const PLAN = { planId: 'p', nombre: 'Con desayuno', noReembolsable: false, convenio: false };
 
 describe('Lo que se elige para un grupo', () => {
   it('pregunta el precio una vez por cada número de personas', () => {

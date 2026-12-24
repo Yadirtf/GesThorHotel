@@ -8,6 +8,8 @@ import { type Envio, nuevoEnvio } from '../dominio/bandeja';
 import {
   type Borrador,
   borradorVacio,
+  conConvenio,
+  conEmpresa,
   type CompaniaDeReserva,
   type ErroresBorrador,
   pedidoDe,
@@ -62,16 +64,23 @@ function desdeCero({ habitacion, tipoId, entrada, salida }: Borrador): Borrador 
 }
 
 /** Lo que se le puede ofrecer con lo que va escrito, y lo elegido con su precio en el plan que lleve. */
-function useCotizado(sedeId: string, borrador: Borrador) {
+function useCotizado(sedeId: string, escrito: Borrador) {
   // Hasta que la API diga qué día es en el hotel, el de Colombia.
   const [hoyLocal] = useState(hoyEnElHotel);
-  const cotizacion = useCotizacion(sedeId, leerEstadia(borrador, hoyLocal), borrador.personas);
+  const cotizacion = useCotizacion(
+    sedeId,
+    leerEstadia(escrito, hoyLocal),
+    escrito.personas,
+    escrito.compania?.companiaId ?? null,
+  );
   const { respuesta } = cotizacion;
+  const borrador = conConvenio(escrito, respuesta?.ok ? respuesta.valor.planes : []);
   const hoy: Fecha = respuesta?.ok ? respuesta.valor.hoy : hoyLocal;
   const habitacion = respuesta?.ok ? elegir(ofrecibles(respuesta.valor), borrador.tipoId) : null;
   const elegido = habitacion && conPlan(habitacion, borrador.plan);
   const { cambio: cambioPrecio, yaSeDijo } = usePrecioDicho(borrador, elegido);
   return {
+    borrador,
     hoy,
     habitacion,
     elegido,
@@ -97,16 +106,16 @@ function useAMedias() {
 /** Lo que se llena para reservar. Cambiar de pantalla no lo borra; al crearla sigue en la bandeja. */
 export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   const refPantalla = useRef<HTMLDivElement>(null);
-  const [borrador, cambiarBorrador] = useBorrador(sedeId);
-  const [retomado, setRetomado] = useState(() => vieneDeAntes(borrador));
+  const [escrito, cambiarBorrador] = useBorrador(sedeId);
+  const [retomado, setRetomado] = useState(() => vieneDeAntes(escrito));
   const [intentada, setIntentada] = useState(false);
   const [fechasRevisadas, setFechasRevisadas] = useState(false);
   const { aMedias, alAMedias } = useAMedias();
   const { agregar } = useBandeja(sedeId);
   const buscado = useNumeroBuscado();
-  const cotizado = useCotizado(sedeId, borrador);
+  const cotizado = useCotizado(sedeId, escrito);
   const { faltaTipo, ...visto } = cotizado;
-  const { sinPlan, hoy, habitacion, elegido, cotizacion, cambioPrecio } = visto;
+  const { borrador, sinPlan, hoy, habitacion, elegido, cotizacion, cambioPrecio } = visto;
   const errores: ErroresBorrador = intentada
     ? validarBorrador(borrador, { hoy, habitacion, sinPlan, faltaTipo, ...aMedias })
     : fechasRevisadas
@@ -127,7 +136,6 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
   };
   return {
     refPantalla,
-    borrador,
     retomado,
     errores,
     ...visto,
@@ -147,7 +155,9 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
         enfocarPrimerError(refPantalla.current);
         return;
       }
-      agregar(nuevoEnvio(pedido, borrador, elegido.nombre));
+      // Si no queda, se retoma con el plan que se dijo, no con el que toque entonces.
+      const dicho = { ...borrador, planElegido: borrador.planElegido || borrador.plan !== null };
+      agregar(nuevoEnvio(pedido, dicho, elegido.nombre));
       cambiarBorrador(nuevo);
       alCrear();
     },
@@ -158,7 +168,7 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
 export function usePonerEmpresa(sedeId: string) {
   const [, cambiarBorrador] = useBorrador(sedeId);
   return (compania: CompaniaDeReserva) => {
-    cambiarBorrador((previo) => ({ ...previo, compania }));
+    cambiarBorrador((previo) => conEmpresa(previo, compania));
   };
 }
 
@@ -169,11 +179,11 @@ export function useRetomar(sedeId: string) {
   const retomar = ({ borrador, pedido, tipo, estado }: Envio) => {
     if (estado.fase !== 'rechazada') return;
     const sinHuesped = estado.rechazo === 'huesped-no-disponible';
+    const sinEmpresa = estado.rechazo === 'compania-no-disponible';
     cambiarBorrador(() => ({
-      ...borrador,
+      ...(sinEmpresa ? conEmpresa(borrador, null) : borrador),
       tipoId: pedido.tipoId,
       habitacion: estado.rechazo === 'habitacion-ocupada' ? null : borrador.habitacion,
-      compania: estado.rechazo === 'compania-no-disponible' ? null : borrador.compania,
       huesped: sinHuesped ? null : borrador.huesped,
       rechazo: {
         motivo: estado.rechazo,

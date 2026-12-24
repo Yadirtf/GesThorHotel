@@ -19,6 +19,7 @@ const CHOQUES: Choques<CodigoErrorTarifas> = {
   temporadas_pkey: 'temporada.id_en_uso',
   planes_nombre_unico: 'plan.nombre_en_uso',
   planes_pkey: 'plan.id_en_uso',
+  convenios_compania: 'convenio.compania_no_disponible',
 };
 
 const COLUMNAS = sql`tipo_id, precio, precio_una, personas_incluidas, precio_adicional`;

@@ -36,7 +36,10 @@ const RESPUESTAS: Readonly<
   'plan.descuento_invalido': { estado: HttpStatus.BAD_REQUEST, campos: ['descuento'] },
   'plan.tope_alcanzado': { estado: HttpStatus.CONFLICT },
   'plan.id_en_uso': { estado: HttpStatus.CONFLICT },
+  'plan.tope_convenios': { estado: HttpStatus.CONFLICT },
   'plan.no_encontrado': { estado: HttpStatus.NOT_FOUND },
+  'convenio.plan_no_disponible': { estado: HttpStatus.CONFLICT },
+  'convenio.compania_no_disponible': { estado: HttpStatus.NOT_FOUND },
 };
 
 function excepcionDeTarifas(error: ErrorTarifas): ExcepcionPublica {
@@ -61,6 +64,9 @@ export const temporadaInexistente = (): ExcepcionPublica =>
 
 export const planInexistente = (): ExcepcionPublica =>
   excepcionDeTarifas(errorTarifas('plan.no_encontrado'));
+
+export const companiaInexistente = (): ExcepcionPublica =>
+  excepcionDeTarifas(errorTarifas('convenio.compania_no_disponible'));
 
 export const respuestaError = (description: string) => ({
   description,

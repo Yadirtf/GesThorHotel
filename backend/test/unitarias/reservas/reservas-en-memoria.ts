@@ -59,6 +59,8 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     temporadas: [] as Temporada[],
     planes: [] as Plan[],
   };
+  /** Qué plan tiene cada empresa. */
+  const convenios = new Map<string, string>();
   const cerradas: string[] = [];
   const { huespedes, nombresCompanias, leerCompania, ...aQuien } = aQuienEnMemoria();
   const estado = { ahora, sedeActiva: true, lecturasDeTarifas: 0 };
@@ -146,9 +148,9 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
       }),
   };
   const precios = new CotizarEstadias({
-    leer: () => {
+    leer: (_contexto: unknown, compania?: string | null) => {
       estado.lecturasDeTarifas += 1;
-      return Promise.resolve(tarifas);
+      return Promise.resolve({ ...tarifas, convenio: convenios.get(compania ?? '') ?? null });
     },
     cambiar: () => Promise.resolve(fallo(errorDominio('x', 'x'))),
   } as unknown as RepositorioTarifas);
@@ -160,12 +162,13 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
   const nombrar = new NombrarReservas(
     inventario,
     huespedes,
-    { leer: () => Promise.resolve(new Map(tarifas.planes.map((p) => [p.planId, p.nombre]))) },
+    { leer: () => Promise.resolve(new Map(tarifas.planes.map((p) => [p.planId, p]))) },
     nombresCompanias,
     reloj,
   );
   return {
     cerradas,
+    convenios,
     ...aQuien,
     ocupaciones,
     reservas,
@@ -176,7 +179,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     condiciones,
     precios,
     nombrar,
-    cotizar: new ConsultarDisponibilidad(estadias, precios, reloj),
+    cotizar: new ConsultarDisponibilidad(estadias, precios, leerCompania, reloj),
     crear: new CrearReserva(repositorio, precioDeVenta, nombrar, reloj),
     // Lo que usan los grupos en memoria (#93).
     ...{ grupos, tipos, inventario, huespedes, reloj, precioDeVenta, ocupadas, guardarReservas },

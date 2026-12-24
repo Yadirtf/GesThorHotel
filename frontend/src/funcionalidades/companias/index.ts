@@ -6,4 +6,5 @@ export type { HechoCompania } from './presentacion/hecho-compania';
 export { ElegirCompania } from './presentacion/elegir-compania';
 export { PaginaCompanias } from './presentacion/pagina-companias';
 export { PaginaCompania } from './presentacion/pagina-compania';
+export { useNombreCompania } from './presentacion/use-companias';
 export { PaginaNuevaCompania } from './presentacion/pagina-nueva-compania';

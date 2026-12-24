@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -26,9 +26,15 @@ const tocar = async (name: string | RegExp) =>
   userEvent.click(await screen.findByRole('button', { name }));
 const elegirDoble = async () =>
   userEvent.click(await screen.findByRole('radio', { name: /Doble/ }));
+/** Con la empresa, o sin ella, se vuelve a preguntar el precio: puede tener convenio. */
+const conPrecio = () =>
+  waitFor(() => {
+    expect(screen.queryByText('Calculando el precio…')).not.toBeInTheDocument();
+  });
 const elegirAndinos = async () => {
   await tocar('Viene por una empresa');
   await tocar('Elegir Transportes Andinos');
+  await conPrecio();
 };
 const buscarALuz = async () => {
   await userEvent.type(screen.getByLabelText('Documento o celular'), '1098764321{Enter}');
@@ -126,6 +132,7 @@ describe('La empresa de una reserva', () => {
     await elegirAndinos();
     await buscarALuz();
     await tocar('Seguir sin empresa');
+    await conPrecio();
     expect(await screen.findByRole('button', { name: 'Viene por una empresa' })).toBeVisible();
     await tocar('Crear reserva');
     expect(await screen.findByText('Quedó la reserva 1042')).toBeInTheDocument();

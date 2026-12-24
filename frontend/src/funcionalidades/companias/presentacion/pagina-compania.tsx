@@ -21,6 +21,8 @@ import { useAccionCompanias, useCompania } from './use-companias';
 export interface PropiedadesPaginaCompania {
   readonly companiaId: string;
   readonly enlaceVolver: ReactNode;
+  /** Su tarifa de convenio en la sede; null si no le corresponde verla. */
+  readonly convenio: ReactNode;
   readonly alPendiente: (pendiente: boolean) => void;
   readonly alGuardar: (guardada: Compania) => void;
   readonly alArchivar: (archivada: Compania) => void;
@@ -70,6 +72,7 @@ function Contenido({
   compania,
   hecho,
   enlaceVolver,
+  convenio,
   alPendiente,
   alGuardar,
   alArchivar,
@@ -113,6 +116,7 @@ function Contenido({
               alRecargar('Así quedó. Haz tus cambios otra vez si hacen falta');
             }}
           />
+          {convenio}
           <Archivar compania={compania} conCambios={pendiente} alTerminar={alArchivar} />
         </>
       )}

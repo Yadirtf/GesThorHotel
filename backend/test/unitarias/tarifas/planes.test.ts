@@ -16,6 +16,7 @@ const pedido = (cambios: Partial<PlanPedido> = {}): PlanPedido => ({
   suplemento: '20000',
   descuento: null,
   noReembolsable: false,
+  convenio: false,
   ...cambios,
 });
 const armar = (planes = [] as ReturnType<typeof plan>[]) => {
@@ -45,6 +46,18 @@ describe('lo que vale la noche con un plan', () => {
 });
 
 describe('gestionar planes', () => {
+  it('los convenios tienen su propio tope y no cambian de clase', async () => {
+    const llenos = Array.from({ length: 10 }, (_, i) => plan(i + 100));
+    const { crear } = armar(llenos);
+    const deConvenio = pedido({ convenio: true });
+    expect(await crear(pedido())).toBe('plan.tope_alcanzado');
+    expect(await crear(deConvenio)).toBe('ok');
+    expect(await crear({ ...deConvenio, convenio: false })).toBe('plan.id_en_uso');
+    const veinte = Array.from({ length: 20 }, (_, i) => plan(i + 100, { convenio: true }));
+    expect(await armar(veinte).crear(deConvenio)).toBe('plan.tope_convenios');
+    expect(await armar(veinte).crear(pedido())).toBe('ok');
+  });
+
   it('crea una sola vez aunque se repita, y deja el evento', async () => {
     const { caso, eventos, actual } = armar();
     const p = pedido({ nombre: '  Con   desayuno ', descuento: 5 });

@@ -26,6 +26,7 @@ import { NombrarReservas } from '../../src/modulos/reservas/aplicacion/vista-res
 import { RepositorioEstadiasPg } from '../../src/modulos/reservas/infraestructura/repositorio-estadias-pg';
 import { RepositorioReservasPg } from '../../src/modulos/reservas/infraestructura/repositorio-reservas-pg';
 import { CotizarEstadias } from '../../src/modulos/tarifas/aplicacion/cotizar-estadias';
+import type { LeerCompania } from '../../src/modulos/reservas/aplicacion/puertos/nombres';
 import { NombresPlanesPg } from '../../src/modulos/tarifas/infraestructura/nombres-planes-pg';
 import { RepositorioTarifasPg } from '../../src/modulos/tarifas/infraestructura/repositorio-tarifas-pg';
 import { SEMBRAR_ESTADIA } from './rls/sembrar-estadia';
@@ -52,9 +53,8 @@ export const dia = (n: number) => sumarDias(HOY, n);
 const estadias = new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
 export const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
 const huespedes = new NombresHuespedesPg(ejecutor);
-const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes, (ctx, id) =>
-  new CompaniasBrevesPg(ejecutor).leer(ctx, id),
-);
+const leerCompania: LeerCompania = (ctx, id) => new CompaniasBrevesPg(ejecutor).leer(ctx, id);
+const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes, leerCompania);
 export const nombrar = new NombrarReservas(
   new NombresInventarioPg(ejecutor),
   huespedes,
@@ -92,7 +92,7 @@ export const apartador = () =>
 export const cambiarApartadas = new CambiarApartadas(repositorioBloqueos(), huespedes, reloj);
 export const crear = instancia();
 export const otraInstancia = instancia();
-export const cotizar = new ConsultarDisponibilidad(estadias, precios, reloj);
+export const cotizar = new ConsultarDisponibilidad(estadias, precios, leerCompania, reloj);
 export const ultimas = new ConsultarReservas(reservas(), nombrar, reloj);
 export const cancelar = new CancelarReserva(reservas(), nombrar, reloj);
 /** La misma, con el reloj donde haga falta. */
@@ -130,9 +130,15 @@ export const pedido = (tipoId: string, desde = 10, hasta = 12) => ({
   habitacionId: null as string | null,
   totalVisto: `${(hasta - desde) * 120_000}.00`,
 });
-export const cotizacion = async (desde = 10, hasta = 12, quien = hotel.centro, personas = 2) => {
+export const cotizacion = async (
+  desde = 10,
+  hasta = 12,
+  quien = hotel.centro,
+  personas = 2,
+  companiaId: string | null = null,
+) => {
   const fechas = { entrada: dia(desde), salida: dia(hasta) };
-  const r = await cotizar.ejecutar(quien, { fechas, personas });
+  const r = await cotizar.ejecutar(quien, { fechas, personas, companiaId });
   if (!r.ok) throw new Error(r.error.codigo);
   return r.valor;
 };

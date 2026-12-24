@@ -4,6 +4,7 @@ import { type CodigoErrorTarifas, type ErrorTarifas, errorTarifas } from './erro
 import { leerPrecio } from './leer-precio';
 import { mismoMonto } from './precio-por-personas';
 import {
+  MAXIMO_CONVENIOS,
   MAXIMO_PLANES,
   MAYOR_DESCUENTO,
   MAYOR_SUPLEMENTO_PESOS,
@@ -20,6 +21,7 @@ export interface PlanPedido extends AjustesPedidos {
   readonly planId: string;
   readonly nombre: string;
   readonly noReembolsable: boolean;
+  readonly convenio: boolean;
 }
 type Ajustes = Pick<Plan, 'suplemento' | 'descuento'>;
 
@@ -60,11 +62,14 @@ export function validarPlanNuevo(
   }
   const ajustes = leerAjustes(pedido);
   if (!ajustes.ok) return ajustes;
-  const { planId, noReembolsable } = pedido;
-  const plan: Plan = { planId, nombre, ...ajustes.valor, noReembolsable };
+  const { planId, noReembolsable, convenio } = pedido;
+  const plan: Plan = { planId, nombre, ...ajustes.valor, noReembolsable, convenio };
   const previo = activos.find((p) => p.planId === planId);
   if (previo) {
-    const igual = previo.nombre === nombre && previo.noReembolsable === noReembolsable;
+    const igual =
+      previo.nombre === nombre &&
+      previo.noReembolsable === noReembolsable &&
+      previo.convenio === convenio;
     return igual && mismosAjustes(previo, plan)
       ? exito({ plan: previo, repetido: true })
       : falla('plan.id_en_uso');
@@ -72,7 +77,11 @@ export function validarPlanNuevo(
   if (activos.some((p) => p.nombre.toLowerCase() === nombre.toLowerCase())) {
     return falla('plan.nombre_en_uso');
   }
-  if (activos.length >= MAXIMO_PLANES) return falla('plan.tope_alcanzado');
+  // Cada clase tiene su tope: los convenios no le quitan lugar a lo que se ofrece a todos.
+  const deSuClase = activos.filter((p) => p.convenio === convenio).length;
+  if (deSuClase >= (convenio ? MAXIMO_CONVENIOS : MAXIMO_PLANES)) {
+    return falla(convenio ? 'plan.tope_convenios' : 'plan.tope_alcanzado');
+  }
   return exito({ plan, repetido: false });
 }
 

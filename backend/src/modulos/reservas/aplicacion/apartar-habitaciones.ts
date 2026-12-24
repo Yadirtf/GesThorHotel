@@ -108,7 +108,7 @@ export class ApartarHabitaciones {
       return fallo(errorDisponibilidad('disponibilidad.agotada'));
     }
     const [{ minimos }, huespedes] = await Promise.all([
-      this.precios.cotizar(contexto, pedidos),
+      this.precios.cotizar(contexto, pedidos, { companiaId: null }),
       this.huespedes.leer(contexto, huespedId === null ? [] : [huespedId]),
     ]);
     const minima = minimaIncumplida(noches, hoy, minimos);

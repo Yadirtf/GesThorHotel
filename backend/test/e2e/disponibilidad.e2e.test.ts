@@ -69,7 +69,7 @@ describe('disponibilidad por HTTP', () => {
     conRol('recepcion');
     const plan = { planId: uuid(50), nombre: 'Con desayuno', descuento: null };
     const suplemento = Dinero.dePesos(20_000n);
-    sede.tarifas.planes.push({ ...plan, suplemento, noReembolsable: false });
+    sede.tarifas.planes.push({ ...plan, suplemento, noReembolsable: false, convenio: false });
     const conPlan = await pedir(`entrada=${entrada}&salida=${salida}`).expect(200);
     expect(conPlan.body).toMatchObject({
       planes: [{ ...plan, suplemento: '20000.00' }],
@@ -138,5 +138,21 @@ describe('disponibilidad por HTTP', () => {
     for (const metodo of ['post', 'put', 'patch', 'delete'] as const) {
       await a.con(a.api[metodo](RUTA), SEDE_1).send({}).expect(404);
     }
+  });
+
+  it('con la empresa trae también su tarifa de convenio', async () => {
+    conRol('recepcion');
+    const corporativa = { planId: uuid(51), nombre: 'Corporativa', suplemento: null };
+    sede.tarifas.planes.push({
+      ...corporativa,
+      ...{ descuento: 10, noReembolsable: false, convenio: true },
+    });
+    sede.convenios.set(uuid(401), corporativa.planId);
+    const fechas = `entrada=${entrada}&salida=${salida}`;
+    expect((await pedir(fechas).expect(200)).body).toMatchObject({ planes: [] });
+    const suya = await pedir(`${fechas}&companiaId=${uuid(401)}`).expect(200);
+    expect(suya.body).toMatchObject({ planes: [{ ...corporativa, convenio: true }] });
+    await pedir(`${fechas}&companiaId=no-es-uuid`).expect(400);
+    sede.tarifas.planes.length = 0;
   });
 });

@@ -30,6 +30,16 @@ export function useTarifas(sedeId: string) {
   });
 }
 
+/** La tarifa de convenio de una empresa en la sede. Cuelga de las tarifas: archivar un plan también la cambia. */
+export function useConvenio(sedeId: string, companiaId: string) {
+  const casos = useCasosTarifas();
+  return useQuery({
+    queryKey: [...claveTarifas(sedeId), 'convenio', companiaId],
+    refetchOnMount: 'always',
+    queryFn: () => casos.convenioDe(companiaId),
+  });
+}
+
 /** Un cambio de tarifas. Al terminar vuelve a pedirlas, también si la API lo rechaza: otra persona pudo cambiarlas. */
 export function useAccionTarifas<E, T>(
   sedeId: string,

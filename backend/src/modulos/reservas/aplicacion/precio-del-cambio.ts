@@ -35,6 +35,7 @@ export class PrecioDeLasNoches {
         ...{ tipoId, personas, capacidad: personas },
         ...{ entrada: rango.entrada, salida: rango.salida },
       })),
+      { planId },
     );
     const minima = minimaDelCambio(lugar, despues, hoy, cotizadas.minimos);
     if (minima !== null) return fallo(errorEstanciaMinima(minima));

@@ -42,6 +42,8 @@ export const CAMPOS_CAMBIADOS = [
   'suplemento',
   'descuento',
   'noReembolsable',
+  'soloConvenio',
+  'convenio',
   'horaEntrada',
   'horaSalida',
   'diasCancelacionGratis',

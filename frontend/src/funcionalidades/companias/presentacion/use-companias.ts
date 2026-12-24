@@ -72,3 +72,9 @@ export function useAccionCompanias<E, T>(
     },
   });
 }
+
+/** Para decir de cuál se trata en otra pantalla. */
+export function useNombreCompania(companiaId: string): string {
+  const { data } = useCompania(companiaId);
+  return data?.ok ? data.valor.razonSocial : 'Empresa';
+}

@@ -31,6 +31,7 @@ const nuevo = (cambios = {}) => ({
   suplemento: '20000' as string | null,
   descuento: 10 as number | null,
   noReembolsable: false,
+  convenio: false,
   ...cambios,
 });
 const activos = async (quien: Solicitante) => (await consultar.ejecutar(quien)).planes;
@@ -105,7 +106,7 @@ describe('planes en PostgreSQL', () => {
     expect(codigo(await crear.ejecutar(hotel.centro, otra))).toBe('reserva.plan_no_disponible');
     const { reservas } = await ultimas.ejecutar(hotel.centro, null);
     const vista = reservas.find((r) => r.reservaId === venta.reservaId);
-    expect(vista?.plan).toEqual({ nombre: p.nombre, noReembolsable: true });
+    expect(vista?.plan).toEqual({ nombre: p.nombre, noReembolsable: true, convenio: false });
     expect(vista?.total.aTexto()).toBe('296000.00');
     // Llega en dos días: no hay días para arrepentirse, aunque la sede no cobre por cancelar.
     const costo = await cancelar.consultar(hotel.centro, venta.reservaId);

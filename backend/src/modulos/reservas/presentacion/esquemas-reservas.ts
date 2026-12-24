@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { VistaReserva } from '../aplicacion/vista-reserva';
+import { CONVENIO_SIN_NOMBRE, type VistaReserva } from '../aplicacion/vista-reserva';
 import { MOTIVOS } from '../dominio/cancelacion';
 import { esquemaGrupoDeReserva } from './esquema-grupo-de-reserva';
 import { fecha, monto, personas } from './esquemas-disponibilidad';
@@ -90,7 +90,7 @@ export const esquemaReservas = z
   .meta({ id: 'Reservas' });
 export type RespuestaReservas = z.output<typeof esquemaReservas>;
 
-/** Con PIN no se ve por cuál empresa viene (ADR-0026): lo pide para que ninguna ruta lo olvide. */
+/** Con PIN no se ve por cuál empresa viene, ni el nombre de su convenio (ADR-0026): lo pide para que ninguna ruta lo olvide. */
 export const aRespuestaReserva = (v: VistaReserva, conPin: boolean): RespuestaReserva => ({
   reservaId: v.reservaId,
   numero: v.numero,
@@ -102,7 +102,10 @@ export const aRespuestaReserva = (v: VistaReserva, conPin: boolean): RespuestaRe
   compania: conPin ? null : v.compania,
   grupo: v.grupo && { ...v.grupo },
   total: v.total.aTexto(),
-  plan: v.plan && { ...v.plan },
+  plan: v.plan && {
+    nombre: conPin && v.plan.convenio ? CONVENIO_SIN_NOMBRE : v.plan.nombre,
+    noReembolsable: v.plan.noReembolsable,
+  },
   cancelacion: v.cancelacion && {
     motivo: v.cancelacion.motivo,
     penalidad: v.cancelacion.penalidad.aTexto(),

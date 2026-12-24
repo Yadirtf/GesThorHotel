@@ -24,7 +24,12 @@ import type { ServicioGrupos } from './servicio-grupos';
 
 /** Lo que la app necesita de la API para reservar. La sede la pone el cliente en cada petición. */
 export interface ServicioReservas extends ServicioGrupos, ServicioApartadas {
-  readonly cotizar: (estadia: Estadia, personas: number) => Respuesta<Cotizacion>;
+  /** Con la empresa por la que viene, trae también su tarifa de convenio. */
+  readonly cotizar: (
+    estadia: Estadia,
+    personas: number,
+    companiaId: string | null,
+  ) => Respuesta<Cotizacion>;
   /** Repetir el mismo pedido devuelve la misma reserva. */
   readonly crear: (pedido: Pedido) => Respuesta<Reserva>;
   /** Las últimas creadas, por páginas. */

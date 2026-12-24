@@ -31,6 +31,7 @@ const desayuno = {
   suplemento: '20000.00',
   descuento: null,
   noReembolsable: false,
+  convenio: false,
 };
 const economico = {
   planId: ECONOMICO,
@@ -38,6 +39,7 @@ const economico = {
   suplemento: null,
   descuento: 10,
   noReembolsable: true,
+  convenio: false,
 };
 const totales = (conDesayuno: string, conDescuento: string) => ({
   planes: [

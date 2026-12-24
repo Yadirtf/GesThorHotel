@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { TablaAislada } from './probar-aislamiento';
 import { nocheAlAzar, sembrarTemporada, sembrarTipo } from './semillas';
+import { sembrarCompania, sembrarConvenio } from './semillas-convenios';
 
 const corto = () => randomUUID().slice(0, 8).toUpperCase();
 
@@ -40,6 +41,17 @@ export const TABLAS_TARIFAS: readonly TablaAislada[] = [
       }),
     columnaEditable: 'descuento',
     sinBorrar: true,
+  },
+  // La tarifa de convenio de una empresa en la sede (#92).
+  {
+    tabla: 'convenios',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      compania_id: await sembrarCompania(empresaId),
+      plan_id: await sembrarConvenio(empresaId, sedeId),
+    }),
+    columnaId: 'compania_id',
+    columnaEditable: 'plan_id',
   },
   {
     tabla: 'precios_temporada',
