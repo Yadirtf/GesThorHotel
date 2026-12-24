@@ -47,6 +47,8 @@ export default defineConfig({
           environment: 'jsdom',
           setupFiles: ['./configuracion-pruebas.ts'],
           include: ['src/**/*.test.{ts,tsx}'],
+          // Sus módulos ES no se declaran como tales y Node solo no los abre.
+          server: { deps: { inline: ['@zxing/library'] } },
         },
       },
       {

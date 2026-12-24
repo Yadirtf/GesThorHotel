@@ -1,11 +1,17 @@
 import { createContext, type ReactNode, useContext } from 'react';
 
 import type { CasosHuespedes } from '../aplicacion/casos-huespedes';
+import type { CamaraCodigos } from '../aplicacion/puertos/camara-codigos';
 
-const ContextoHuespedes = createContext<CasosHuespedes | null>(null);
+export interface DependenciasHuespedes extends CasosHuespedes {
+  /** null si este equipo no puede usar la cámara. */
+  readonly camara: CamaraCodigos | null;
+}
+
+const ContextoHuespedes = createContext<DependenciasHuespedes | null>(null);
 
 export interface PropiedadesProveedorHuespedes {
-  readonly dependencias: CasosHuespedes;
+  readonly dependencias: DependenciasHuespedes;
   readonly children: ReactNode;
 }
 
@@ -14,7 +20,7 @@ export function ProveedorHuespedes({ dependencias, children }: PropiedadesProvee
   return <ContextoHuespedes value={dependencias}>{children}</ContextoHuespedes>;
 }
 
-export function useCasosHuespedes(): CasosHuespedes {
+export function useCasosHuespedes(): DependenciasHuespedes {
   const casos = useContext(ContextoHuespedes);
   if (!casos) {
     throw new Error('Falta <ProveedorHuespedes>: inyecta los casos de uso desde app/.');

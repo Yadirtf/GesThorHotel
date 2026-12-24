@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
 
+import type { CedulaLeida } from '../dominio/cedula-leida';
 import { nombreCompleto } from '../dominio/huespedes';
 import { ConAutorizacion } from './con-autorizacion';
 import type { HuespedElegido, PropiedadesElegirHuesped } from './elegir-huesped';
@@ -11,6 +12,7 @@ const PREGUNTA = 'Se borrará lo que escribiste de este huésped. ¿Buscar otro?
 
 /** Uno nuevo, sin salir de la tarea donde se necesita. */
 export function Registrar({
+  leida,
   enlaceContacto,
   claseEnlace,
   alPendiente,
@@ -18,6 +20,7 @@ export function Registrar({
   alSeguirSinDatos,
   alVolver,
 }: Omit<PropiedadesElegirHuesped, 'elegido' | 'sinDatos' | 'alElegir'> & {
+  readonly leida: CedulaLeida | null;
   readonly alElegir: (huesped: HuespedElegido) => void;
   readonly alVolver: () => void;
 }) {
@@ -35,7 +38,7 @@ export function Registrar({
       <ConAutorizacion enlaceContacto={enlaceContacto}>
         {(autorizacion) => (
           <RegistroEnSitio
-            {...{ autorizacion, claseEnlace }}
+            {...{ autorizacion, claseEnlace, leida }}
             alPendiente={avisar}
             alNoAutorizar={alSeguirSinDatos}
             alBuscar={alVolver}

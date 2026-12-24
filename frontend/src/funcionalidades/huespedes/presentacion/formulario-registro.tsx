@@ -10,6 +10,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import type { Huesped } from '../dominio/huespedes';
 import { ResumenDeEnvio, AvisoDeFallo } from './aviso-error-huespedes';
 import { CamposHuesped } from './campos-huesped';
+import { LeerParaRegistrar } from './cedula/leer-para-registrar';
 import type { AutorizacionLista } from './con-autorizacion';
 import { PreguntaAutorizacion } from './pregunta-autorizacion';
 import { useRegistro } from './use-registro';
@@ -25,8 +26,8 @@ interface PropiedadesRegistro {
 
 /** Los datos y el permiso van juntos: sin un sí, no se guarda nada. */
 export function FormularioRegistro({ enlaceBuscar, enlaceFicha, ...datos }: PropiedadesRegistro) {
-  const { refFormulario, escrito, errores, accion, cambiar, alSalir, olvidarRespuesta, enviar } =
-    useRegistro(datos.autorizacion, datos);
+  const registro = useRegistro(datos.autorizacion, datos);
+  const { refFormulario, errores, accion, olvidarRespuesta, enviar } = registro;
   const [noAutoriza, setNoAutoriza] = useState(false);
   const [otraVez, setOtraVez] = useState(false);
   if (noAutoriza) {
@@ -56,11 +57,7 @@ export function FormularioRegistro({ enlaceBuscar, enlaceFicha, ...datos }: Prop
         onSubmit={enviar}
         className="space-y-8"
       >
-        <SeccionesRegistro
-          autorizacion={datos.autorizacion}
-          claseEnlace={datos.claseEnlace}
-          {...{ escrito, errores, cambiar, alSalir, otraVez }}
-        />
+        <SeccionesRegistro {...datos} {...{ registro, otraVez, enlaceFicha }} />
         <BarraAcciones fija className="pb-(--relleno-tarjeta)">
           <Boton
             variante="secundario"
@@ -82,15 +79,12 @@ export function FormularioRegistro({ enlaceBuscar, enlaceFicha, ...datos }: Prop
 
 function SeccionesRegistro({
   autorizacion,
-  escrito,
-  errores,
   claseEnlace,
-  cambiar,
-  alSalir,
+  enlaceFicha,
+  registro: { refFormulario, escrito, errores, cambiar, ponerCedula, alSalir },
   otraVez,
-}: Pick<ReturnType<typeof useRegistro>, 'escrito' | 'errores' | 'cambiar' | 'alSalir'> & {
-  readonly autorizacion: AutorizacionLista;
-  readonly claseEnlace: string;
+}: Pick<PropiedadesRegistro, 'autorizacion' | 'claseEnlace' | 'enlaceFicha'> & {
+  readonly registro: ReturnType<typeof useRegistro>;
   /** Se le vuelve a preguntar: el foco va a la pregunta. */
   readonly otraVez: boolean;
 }) {
@@ -101,6 +95,13 @@ function SeccionesRegistro({
         titulo="Quién es"
         descripcion="Escribe su documento o su celular: con uno basta para encontrarlo después."
       >
+        <LeerParaRegistrar
+          {...{ escrito, enlaceFicha }}
+          alPoner={ponerCedula}
+          alEscribir={() => {
+            refFormulario.current?.querySelector('select')?.focus();
+          }}
+        />
         <CamposHuesped escrito={escrito} errores={errores} alCambiar={cambiar} alSalir={alSalir} />
       </SeccionFormulario>
       <SeccionFormulario

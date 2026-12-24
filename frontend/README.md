@@ -78,7 +78,7 @@ Las impone `eslint-plugin-boundaries` en `eslint/capas.js` (y `eslint-plugin-imp
 - `dominio`: solo dominio compartido (`compartido/dominio` y `@gesthor/dominio`) y `@gesthor/catalogo` (precios y módulos, ADR-0011; también en `aplicacion` y `presentacion`). Sin React, TanStack, HTTP ni zod.
 - `aplicacion`: solo `dominio` propio y dominio compartido.
 - `infraestructura`: `aplicacion` y `dominio` propios, `compartido/dominio`, `@gesthor/dominio`,
-  `compartido/infraestructura`, `zod` y `fflate`. Nunca `presentacion`.
+  `compartido/infraestructura`, `zod`, `fflate` y `@zxing/library`. Nunca `presentacion`.
 - `presentacion`: `aplicacion` y `dominio` propios, `compartido/dominio`, `compartido/ui`,
   React, TanStack Query y el `index.ts` de otras funcionalidades. Nunca `infraestructura`:
   recibe los casos de uso inyectados desde `app/` por contexto React.
