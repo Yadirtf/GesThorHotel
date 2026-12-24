@@ -24,7 +24,7 @@ const boton = (name: string) => screen.getByRole('button', { name });
 async function pedir(manejadores: Manejadores) {
   const app = renderizarApp('/reservas/nueva', { ...conReservas(), ...manejadores });
   await userEvent.click(await screen.findByRole('radio', { name: /Doble/ }));
-  await userEvent.click(boton('Reservar sin sus datos'));
+  await userEvent.click(boton('Seguir sin sus datos'));
   await userEvent.click(boton('Crear reserva'));
   return app;
 }

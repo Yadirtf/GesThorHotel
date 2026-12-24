@@ -1,6 +1,6 @@
 import type { Fecha } from '@gesthor/dominio';
 
-import type { EstadiaCalendario, HabitacionCalendario } from './calendario';
+import type { ApartadaCalendario, EstadiaCalendario, HabitacionCalendario } from './calendario';
 
 // Datos de ejemplo del calendario (solo pruebas).
 export const f = (texto: string) => texto as Fecha;
@@ -17,6 +17,14 @@ export const estadia = (numero: number, entrada: string, salida: string): Estadi
   tipoVendidoId: null,
 });
 
+export const apartada = (entrada: string, salida: string): ApartadaCalendario => ({
+  bloqueoId: `b${entrada}`,
+  grupo: { grupoId: 'g1', numero: 12, responsable: 'Luz Marina Pérez' },
+  entrada: f(entrada),
+  salida: f(salida),
+  hasta: f(entrada),
+});
+
 export const habitacion = (
   cambio: Partial<HabitacionCalendario> = {},
   ...estadias: readonly EstadiaCalendario[]
@@ -27,5 +35,6 @@ export const habitacion = (
   tipoId: 't1',
   estado: 'limpia',
   estadias,
+  apartadas: [],
   ...cambio,
 });

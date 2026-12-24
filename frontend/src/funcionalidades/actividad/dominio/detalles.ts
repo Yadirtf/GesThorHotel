@@ -82,6 +82,7 @@ const LECTURA: Readonly<
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],
   plazoDias: ['Crédito', () => (v) => `a ${v === '1' ? '1 día' : `${v} días`}`, 'paga al salir'],
   cupo: ['Tope del crédito', () => pesos, 'ninguno'],
+  apartadasHasta: ['Apartadas hasta', dia, null],
   penalidadPerdonada: ['Dejó de cobrarse', () => pesos, null],
 };
 

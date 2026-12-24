@@ -69,6 +69,21 @@ export function HojaEstadia({
   );
 }
 
+export const Datos = ({
+  datos,
+}: {
+  readonly datos: readonly (readonly [que: string, dato: string])[];
+}) => (
+  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
+    {datos.map(([que, dato]) => (
+      <div key={que} className="contents">
+        <dt className="text-texto-suave">{que}</dt>
+        <dd className="font-medium">{dato}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
 function Detalle({
   estadia,
   habitacion,
@@ -90,14 +105,7 @@ function Detalle({
   return (
     <>
       <MarcaSituacion situacion={situacionDe(estadia, hoy)} />
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
-        {datos.map(([que, dato]) => (
-          <div key={que} className="contents">
-            <dt className="text-texto-suave">{que}</dt>
-            <dd className="font-medium">{dato}</dd>
-          </div>
-        ))}
-      </dl>
+      <Datos datos={datos} />
       {estadia.tipoVendidoId ? (
         <p className="text-detalle text-texto-suave">
           Se le vendió {nombre(estadia.tipoVendidoId)}.

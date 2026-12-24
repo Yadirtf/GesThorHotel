@@ -28,7 +28,7 @@ export interface LecturaDeCambio {
   /** null si está inactiva, es de otra sede o no existe. Al cambiar, además se retiene como está. */
   destino(habitacionId: string): Promise<Destino | null>;
   /** Si otra reserva ocupa esa habitación alguna de esas noches. */
-  ocupadaPorOtra(reservaId: string, lugar: Lugar): Promise<boolean>;
+  ocupadaPorOtra(reservaId: string, lugar: Lugar, hoy: Fecha): Promise<boolean>;
 }
 
 export interface CambioDeEstadia {

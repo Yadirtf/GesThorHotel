@@ -21,7 +21,7 @@ export interface HabitacionPedida {
 
 /** Cuántas se piden de cada tipo. */
 export function cuantasPorTipo(
-  habitaciones: readonly HabitacionPedida[],
+  habitaciones: readonly Pick<HabitacionPedida, 'tipoId'>[],
 ): ReadonlyMap<string, number> {
   const cuantas = new Map<string, number>();
   for (const { tipoId } of habitaciones) cuantas.set(tipoId, (cuantas.get(tipoId) ?? 0) + 1);

@@ -15,9 +15,11 @@ import { REPOSITORIO_POLITICAS, type RepositorioPoliticas } from './aplicacion/p
 import { PROVEEDOR_CUENTA_DE_RESERVA } from './infraestructura/cuenta-de-reserva-pg';
 import { PROVEEDOR_OCUPACION_DEL_DIA } from './infraestructura/ocupacion-del-dia-pg';
 import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
+import { PROVEEDORES_BLOQUEOS } from './infraestructura/proveedores-bloqueos';
 import { PROVEEDORES_CAMBIOS } from './infraestructura/proveedores-cambios';
 import { PROVEEDORES_GRUPOS } from './infraestructura/proveedores-grupos';
 import { PROVEEDORES_RESERVAS } from './infraestructura/proveedores-reservas';
+import { BloqueosController } from './presentacion/bloqueos.controller';
 import { CalendarioController } from './presentacion/calendario.controller';
 import { CambiosController } from './presentacion/cambios.controller';
 import { CancelacionesController } from './presentacion/cancelaciones.controller';
@@ -36,6 +38,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     DisponibilidadController,
     ReservasController,
     GruposController,
+    BloqueosController,
     CancelacionesController,
     CambiosController,
     CalendarioController,
@@ -46,6 +49,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     ...PROVEEDORES_RESERVAS,
     ...PROVEEDORES_CAMBIOS,
     ...PROVEEDORES_GRUPOS,
+    ...PROVEEDORES_BLOQUEOS,
     PROVEEDOR_CUENTA_DE_RESERVA,
     PROVEEDOR_OCUPACION_DEL_DIA,
     {

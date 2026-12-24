@@ -24,7 +24,7 @@ const elegir = async (nombre: RegExp) => {
   await userEvent.click(await screen.findByRole('radio', { name: nombre }));
 };
 const sinDatos = () =>
-  userEvent.click(screen.getByRole('button', { name: 'Reservar sin sus datos' }));
+  userEvent.click(screen.getByRole('button', { name: 'Seguir sin sus datos' }));
 
 describe('Crear una reserva (#80)', () => {
   it('muestra lo disponible del más barato al más caro y reserva con el total que se dijo', async () => {

@@ -19,7 +19,7 @@ const tocar = async (nombre: string | RegExp, veces = 1) => {
     await userEvent.click(await screen.findByRole('button', { name: nombre }));
   }
 };
-const sinDatos = () => tocar('Reservar sin sus datos');
+const sinDatos = () => tocar('Seguir sin sus datos');
 const dosDobles = () => tocar('Agregar: Habitaciones, Doble', 2);
 const reservar = () => tocar('Reservar el grupo');
 

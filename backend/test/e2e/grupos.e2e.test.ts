@@ -37,6 +37,7 @@ describe('grupos por HTTP', () => {
     const creado = await pedir('post', '', pedidoGrupo()).expect(201);
     expect(creado.body).toMatchObject({
       ...{ grupoId, numero: 1, responsable: 'Ana Pérez', total: '720000.00' },
+      apartadas: [],
       reservas: [
         {
           numero: 1001,
@@ -52,7 +53,8 @@ describe('grupos por HTTP', () => {
       hayMas: false,
       grupos: [
         {
-          ...{ grupoId, numero: 1, responsable: 'Ana Pérez', habitaciones: 2 },
+          ...{ grupoId, numero: 1, responsable: 'Ana Pérez' },
+          ...{ habitaciones: 2, apartadas: 0 },
           ...{ entrada: '2027-01-10', salida: '2027-01-12' },
         },
       ],

@@ -120,10 +120,14 @@ describe('calendario en la base', () => {
         return plano;
       },
     });
-    const { estadias } = await conVenta.leer(contextoDe(hotel.centro), {
-      desde: dia(0),
-      hasta: dia(20),
-    });
+    const { estadias } = await conVenta.leer(
+      contextoDe(hotel.centro),
+      {
+        desde: dia(0),
+        hasta: dia(20),
+      },
+      dia(0),
+    );
     expect(estadias.filter((e) => e.habitacionId === ids[0])).toEqual([]);
     expect(await reservasDe(hotel.centro, ids[0]!)).toHaveLength(1);
   });

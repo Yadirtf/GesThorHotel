@@ -72,6 +72,9 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST reservas': 'reservas.reserva-creada',
   'POST grupos': 'reservas.grupo-creado',
   'POST grupos/{grupoId}/reservas': 'reservas.reserva-creada',
+  'POST bloqueos': 'reservas.habitaciones-apartadas',
+  'PUT bloqueos/{bloqueoId}/plazo': 'reservas.apartadas-prorrogadas',
+  'POST bloqueos/{bloqueoId}/liberacion': 'reservas.apartadas-liberadas',
   // Con motivo no-show deja `reservas.no-show-marcado`.
   'POST reservas/{reservaId}/cancelacion': 'reservas.reserva-cancelada',
   'PUT reservas/{reservaId}/estadia': 'reservas.estadia-cambiada',

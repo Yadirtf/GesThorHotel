@@ -1,14 +1,19 @@
+import type { Fecha } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { compartir } from '../../../compartido/infraestructura/base-datos/compartir-transaccion';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { HabitacionesVendibles } from '../../habitaciones';
 import type {
+  ApartadaEnCalendario,
   EstadiaEnCalendario,
   LecturaCalendario,
   RepositorioCalendario,
 } from '../aplicacion/puertos/calendario';
+import { apartadasEn } from './bloqueos-vivos';
 import { aGrupo } from './leer-reservas-pg';
+import type { Noches } from '../dominio/noches';
 import type { Ventana } from '../dominio/ventana-calendario';
 
 interface ColumnasDeGrupo extends Record<string, unknown> {
@@ -35,7 +40,11 @@ export class CalendarioPg implements RepositorioCalendario {
     private readonly habitaciones: HabitacionesVendibles,
   ) {}
 
-  leer(contexto: ContextoEmpresa, { desde, hasta }: Ventana): Promise<LecturaCalendario> {
+  leer(
+    contexto: ContextoEmpresa,
+    { desde, hasta }: Ventana,
+    hoy: Fecha,
+  ): Promise<LecturaCalendario> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
       const plano = await this.habitaciones.plano(compartir(tx));
       // También quien sale ese primer día. Primero las estadías de la ventana y solo de esas su reserva: los años de historia no se leen.
@@ -53,7 +62,29 @@ export class CalendarioPg implements RepositorioCalendario {
           JOIN reservas r ON r.empresa_id = e.empresa_id AND r.sede_id = e.sede_id AND r.id = e.reserva_id
           LEFT JOIN grupos g ON g.empresa_id = r.empresa_id AND g.sede_id = r.sede_id AND g.id = r.grupo_id
          ORDER BY e.entrada, r.numero`);
-      return { ...plano, estadias: rows.map(aEstadia) };
+      return {
+        ...plano,
+        estadias: rows.map(aEstadia),
+        apartadas: await leerApartadas(tx, { entrada: desde, salida: hasta }, hoy),
+      };
     });
   }
+}
+
+async function leerApartadas(
+  tx: Transaccion,
+  noches: Noches,
+  hoy: Fecha,
+): Promise<readonly ApartadaEnCalendario[]> {
+  const { rows } = await tx.execute<ApartadaEnCalendario & Record<string, unknown>>(sql`
+    SELECT e.*, json_build_object('grupoId', g.id, 'numero', g.numero, 'responsableId', g.huesped_id) AS grupo
+      FROM (SELECT a.habitacion_id AS "habitacionId", b.id AS "bloqueoId", b.grupo_id,
+                   b.entrada::text, b.salida::text, b.hasta::text ${apartadasEn(noches, hoy)}) e
+      JOIN grupos g ON g.empresa_id = public.app_empresa_id() AND g.sede_id = public.app_sede_id()
+                   AND g.id = e.grupo_id
+     ORDER BY e.entrada, g.numero`);
+  return rows.map(({ habitacionId, bloqueoId, grupo, entrada, salida, hasta }) => ({
+    ...{ habitacionId, bloqueoId, grupo },
+    ...{ entrada, salida, hasta },
+  }));
 }

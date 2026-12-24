@@ -1,3 +1,4 @@
+import type { Fecha } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { Grupo } from '../../dominio/grupo';
 import type { Noches } from '../../dominio/noches';
@@ -39,13 +40,24 @@ export interface EstadiaEnCalendario extends Noches {
   readonly tipoId: string;
 }
 
+/** Una habitación apartada para un grupo, sin vender (#93). */
+export interface ApartadaEnCalendario extends Noches {
+  readonly habitacionId: string;
+  readonly bloqueoId: string;
+  readonly grupo: Grupo;
+  /** El último día en que sigue apartada. */
+  readonly hasta: Fecha;
+}
+
 export interface LecturaCalendario extends PlanoDeLaSede {
+  /** Lo que ese día sigue apartado. */
+  readonly apartadas: readonly ApartadaEnCalendario[];
   readonly estadias: readonly EstadiaEnCalendario[];
 }
 
 export interface RepositorioCalendario {
   /** Lo que hay en la sede activa y sus reservas en pie que tocan la ventana, en la misma transacción. */
-  leer(contexto: ContextoEmpresa, ventana: Ventana): Promise<LecturaCalendario>;
+  leer(contexto: ContextoEmpresa, ventana: Ventana, hoy: Fecha): Promise<LecturaCalendario>;
 }
 
 export const REPOSITORIO_CALENDARIO = Symbol('RepositorioCalendario');

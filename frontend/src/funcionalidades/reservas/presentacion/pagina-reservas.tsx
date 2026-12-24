@@ -33,6 +33,8 @@ export interface PropiedadesPaginaReservas extends EnlacesDeFicha {
   readonly enlaceNueva: (texto: string) => ReactNode;
   readonly enlaceGrupo: (grupo: GrupoDeReserva) => ReactNode;
   readonly enlaceNuevoGrupo: (texto: string) => ReactNode;
+  /** A guardar habitaciones para un grupo que aún no confirma. */
+  readonly enlaceApartar: ReactNode;
   readonly alRetomar: () => void;
 }
 
@@ -46,6 +48,7 @@ export function PaginaReservas({
   enlaceNueva,
   enlaceGrupo,
   enlaceNuevoGrupo,
+  enlaceApartar,
   alRetomar,
   ...enlaces
 }: PropiedadesPaginaReservas) {
@@ -56,6 +59,12 @@ export function PaginaReservas({
     alAbrir: olvidarConfirmadas,
   });
   const verGrupos = vista === 'grupos' && !conPin;
+  const deGrupos = (
+    <>
+      {enlaceApartar}
+      {enlaceNuevoGrupo('Reservar un grupo')}
+    </>
+  );
   return (
     <>
       <EncabezadoPagina
@@ -64,9 +73,7 @@ export function PaginaReservas({
         descripcion={
           verGrupos ? 'Los grupos que están o que van a llegar.' : 'Las últimas que se han hecho.'
         }
-        acciones={
-          verGrupos ? enlaceNuevoGrupo('Reservar un grupo') : enlaceNueva('Crear una reserva')
-        }
+        acciones={verGrupos ? deGrupos : enlaceNueva('Crear una reserva')}
       />
       <Envios sedeId={sedeId} hoy={hoy} alRetomar={alRetomar} />
       {desenlaces}
@@ -78,16 +85,7 @@ export function PaginaReservas({
         ficha={ficha}
         alBuscar={olvidarHecha}
       >
-        {conPin ? null : (
-          <FiltroFichas
-            etiqueta="Qué ver"
-            opciones={VISTAS}
-            elegida={vista}
-            alElegir={(valor) => {
-              alCambiarVista(valor === 'grupos' ? 'grupos' : 'ultimas');
-            }}
-          />
-        )}
+        {conPin ? null : <QueVer vista={vista} alCambiarVista={alCambiarVista} />}
         {verGrupos ? (
           <ListaGrupos sedeId={sedeId} enlaceGrupo={enlaceGrupo} enlaceNuevo={enlaceNuevoGrupo} />
         ) : (
@@ -98,6 +96,20 @@ export function PaginaReservas({
     </>
   );
 }
+
+const QueVer = ({
+  vista,
+  alCambiarVista,
+}: Pick<PropiedadesPaginaReservas, 'vista' | 'alCambiarVista'>) => (
+  <FiltroFichas
+    etiqueta="Qué ver"
+    opciones={VISTAS}
+    elegida={vista}
+    alElegir={(valor) => {
+      alCambiarVista(valor === 'grupos' ? 'grupos' : 'ultimas');
+    }}
+  />
+);
 
 function Envios({
   sedeId,

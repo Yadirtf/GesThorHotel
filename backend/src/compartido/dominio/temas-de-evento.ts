@@ -56,6 +56,9 @@ const TEMAS_DE_EVENTO: Readonly<Record<TipoEvento, readonly TemaAviso[]>> = {
   'reservas.reserva-creada': CALENDARIO,
   // Sus reservas ya avisan.
   'reservas.grupo-creado': NADA,
+  'reservas.habitaciones-apartadas': CALENDARIO,
+  'reservas.apartadas-prorrogadas': CALENDARIO,
+  'reservas.apartadas-liberadas': CALENDARIO,
   'reservas.estadia-cambiada': CALENDARIO,
   'reservas.reserva-cancelada': CALENDARIO,
   'reservas.no-show-marcado': CALENDARIO,

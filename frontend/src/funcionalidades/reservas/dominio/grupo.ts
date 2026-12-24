@@ -1,5 +1,6 @@
 import { type Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
 
+import type { Apartadas } from './apartadas';
 import { hoyEnElHotel } from './estadia';
 import type { GrupoDeReserva } from './quien-es';
 import type { Estadia, Rechazo, Reserva } from './reserva';
@@ -12,11 +13,15 @@ export interface GrupoCompleto extends GrupoDeReserva {
   readonly reservas: readonly Reserva[];
   /** El hospedaje de las que siguen en pie. */
   readonly total: Dinero;
+  /** Lo que se le guarda sin vender, mientras no venza. */
+  readonly apartadas: readonly Apartadas[];
 }
 
 export interface GrupoEnLista extends GrupoDeReserva, Estadia {
   /** Las que siguen en pie. */
   readonly habitaciones: number;
+  /** Las que se le guardan sin vender. */
+  readonly apartadas: number;
 }
 export interface Grupos {
   readonly grupos: readonly GrupoEnLista[];
@@ -49,9 +54,11 @@ export type ErrorGrupo =
 export const enPie = (reservas: readonly Reserva[]): readonly Reserva[] =>
   reservas.filter(({ cancelacion }) => cancelacion === null);
 
-/** De la primera entrada a la última salida; null si no queda ninguna en pie. */
-export function estadiaDelGrupo({ reservas }: Pick<GrupoCompleto, 'reservas'>): Estadia | null {
-  const [primera, ...otras] = enPie(reservas);
+type LoSuyo = Pick<GrupoCompleto, 'reservas' | 'apartadas'>;
+
+/** De la primera entrada a la última salida, con lo apartado; null si no le queda nada. */
+export function estadiaDelGrupo({ reservas, apartadas }: LoSuyo): Estadia | null {
+  const [primera, ...otras] = [...enPie(reservas), ...apartadas];
   if (!primera) return null;
   return otras.reduce<Estadia>(
     ({ entrada, salida }, r) => ({
@@ -62,12 +69,11 @@ export function estadiaDelGrupo({ reservas }: Pick<GrupoCompleto, 'reservas'>): 
   );
 }
 
-/** Con qué fechas se le agregan más: las suyas, sin los días que ya pasaron. */
-export function fechasParaAgregar(
-  grupo: Pick<GrupoCompleto, 'reservas'>,
-  hoy: Fecha = hoyEnElHotel(),
-): Estadia {
-  const suya = estadiaDelGrupo(grupo);
+/** Con qué fechas se le agregan más: las de su próxima llegada, sin los días que ya pasaron. */
+export function fechasParaAgregar(grupo: LoSuyo, hoy: Fecha = hoyEnElHotel()): Estadia {
+  const [suya] = [...enPie(grupo.reservas), ...grupo.apartadas]
+    .filter(({ salida }) => salida > hoy)
+    .toSorted((a, b) => a.entrada.localeCompare(b.entrada));
   const entrada = suya && suya.entrada > hoy ? suya.entrada : hoy;
-  return { entrada, salida: suya && suya.salida > entrada ? suya.salida : sumarDias(entrada, 1) };
+  return { entrada, salida: suya?.salida ?? sumarDias(entrada, 1) };
 }

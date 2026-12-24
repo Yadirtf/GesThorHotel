@@ -18,7 +18,13 @@ const conPin = {
 
 describe('Ver los grupos (#93)', () => {
   it('se pasa de las últimas reservas a los grupos, y de ahí a uno', async () => {
-    const enLista = { ...DEL_GRUPO, entrada: dia(0), salida: dia(1), habitaciones: 2 };
+    const enLista = {
+      ...DEL_GRUPO,
+      entrada: dia(0),
+      salida: dia(1),
+      habitaciones: 2,
+      apartadas: 0,
+    };
     const { enrutador } = renderizarApp(
       '/reservas',
       conGrupos({

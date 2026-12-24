@@ -82,7 +82,7 @@ export function Salidas({
           disabled={ocupado}
           onClick={alSeguirSinDatos}
         >
-          Reservar sin sus datos
+          Seguir sin sus datos
         </Boton>
       ) : null}
     </div>

@@ -108,6 +108,8 @@ export async function restaurarHoteles(): Promise<void> {
       'cancelaciones',
       'noches_reserva',
       'reservas',
+      'habitaciones_apartadas',
+      'bloqueos',
       'grupos',
       'planes',
       'politicas_sede',

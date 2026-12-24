@@ -7,7 +7,7 @@ import { EnlaceACalendario } from '../componentes/enlace-a-calendario';
 import { clasesEnlaceBoton } from '../componentes/enlace-boton';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
-import { VolverAGrupos } from '../componentes/enlaces-grupo';
+import { EnlaceApartar, VolverAGrupos } from '../componentes/enlaces-grupo';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 
 function RutaGrupo() {
@@ -24,6 +24,7 @@ function RutaGrupo() {
           conPin={conPin}
           // Con PIN no hay lista de grupos.
           enlaceVolver={conPin ? <EnlaceVolverReservas /> : <VolverAGrupos />}
+          enlaceApartar={conPin ? null : <EnlaceApartar grupoId={grupoId} />}
           enlaceAgregar={
             conPin ? null : (
               <Link

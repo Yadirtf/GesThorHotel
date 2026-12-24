@@ -2,10 +2,10 @@ import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
 
 import { SITUACIONES, type Situacion } from '../dominio/situacion';
-import { ASPECTO, NO_SE_VENDE } from './textos-calendario';
+import { APARTADA, ASPECTO, NO_SE_VENDE } from './textos-calendario';
 
-export function MarcaSituacion({ situacion }: { readonly situacion: Situacion }) {
-  const { texto, icono, clases } = ASPECTO[situacion];
+export function MarcaSituacion({ situacion }: { readonly situacion: Situacion | 'apartada' }) {
+  const { texto, icono, clases } = situacion === 'apartada' ? APARTADA : ASPECTO[situacion];
   return (
     <span
       className={cn(
@@ -23,7 +23,7 @@ export function MarcaSituacion({ situacion }: { readonly situacion: Situacion })
 export const Leyenda = () => (
   <div className="space-y-2">
     <ul aria-label="Qué significa cada marca" className="flex flex-wrap gap-2">
-      {SITUACIONES.map((situacion) => (
+      {([...SITUACIONES, 'apartada'] as const).map((situacion) => (
         <li key={situacion}>
           <MarcaSituacion situacion={situacion} />
         </li>
@@ -37,9 +37,10 @@ export const Leyenda = () => (
       </li>
     </ul>
     <p className="text-detalle text-texto-suave">
-      Toca un espacio libre para reservar esa noche, o una reserva para verla.{' '}
+      Toca un espacio libre para reservar esa noche, o lo ocupado para verlo.{' '}
       <span className="hidden pointer-fine:inline">
-        Arrástrala para pasarla de habitación o de días, o tira de un borde para alargarla.
+        Arrastra una reserva para pasarla de habitación o de días, o tira de un borde para
+        alargarla.
       </span>
     </p>
   </div>

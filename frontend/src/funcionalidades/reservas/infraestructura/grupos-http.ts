@@ -13,12 +13,22 @@ import {
   esquemaGrupoDeReserva,
   esquemaReserva,
   estadia,
+  fecha,
 } from './leer-reserva';
 import { traducirErrorBuscar, traducirErrorReservas } from './traducir-error-reservas';
 
-const esquemaGrupo = esquemaGrupoDeReserva.extend({
+export const esquemaGrupo = esquemaGrupoDeReserva.extend({
   reservas: z.array(esquemaReserva),
   total: z.string(),
+  apartadas: z.array(
+    z.object({
+      bloqueoId: z.string(),
+      entrada: z.string(),
+      salida: z.string(),
+      hasta: z.string(),
+      habitaciones: z.array(z.object({ tipo: z.string(), cuantas: z.number() })),
+    }),
+  ),
 });
 const esquemaGrupos = z.object({
   grupos: z.array(
@@ -26,6 +36,7 @@ const esquemaGrupos = z.object({
       entrada: z.string(),
       salida: z.string(),
       habitaciones: z.number(),
+      apartadas: z.number(),
     }),
   ),
   hayMas: z.boolean(),
@@ -40,7 +51,7 @@ const PROPIOS = {
 const esPropio = (codigo: string | undefined): codigo is keyof typeof PROPIOS =>
   codigo !== undefined && Object.hasOwn(PROPIOS, codigo);
 
-function traducir(error: ErrorHttp): ErrorGrupo {
+export function traducirErrorGrupo(error: ErrorHttp): ErrorGrupo {
   const codigo = codigoDe(error);
   if (esPropio(codigo)) return { tipo: 'rechazada', rechazo: PROPIOS[codigo] };
   if (error.tipo === 'respuesta' && error.estado === 429) return { tipo: 'muy-seguido' };
@@ -51,12 +62,13 @@ function traducir(error: ErrorHttp): ErrorGrupo {
     ? { tipo: 'inesperado' }
     : { tipo: 'rechazada', rechazo };
 }
-const convertir = convertirCon(traducir);
+const convertir = convertirCon(traducirErrorGrupo);
 
-const aGrupo = (g: z.infer<typeof esquemaGrupo>): GrupoCompleto => ({
+export const aGrupo = (g: z.infer<typeof esquemaGrupo>): GrupoCompleto => ({
   ...g,
   reservas: g.reservas.map(aReserva),
   total: dinero(g.total),
+  apartadas: g.apartadas.map((a) => ({ ...a, ...estadia(a), hasta: fecha(a.hasta) })),
 });
 const cuerpoDe = ({ entrada, salida, planId, totalVisto, habitaciones }: PedidoAlGrupo) => ({
   ...{ entrada, salida, planId },

@@ -10,6 +10,7 @@ import type { RepositorioEstadias } from '../aplicacion/puertos/estadias';
 import { nochesSinServicio, tocaSinServicio } from '../dominio/fuera-de-servicio';
 import type { Noches } from '../dominio/noches';
 import type { Ocupacion } from '../dominio/otras-fechas';
+import { apartadasEn } from './bloqueos-vivos';
 
 /** Lectura de las noches ocupadas de la sede en PostgreSQL, con gesthor_app y RLS (ADR-0005). */
 export class RepositorioEstadiasPg implements RepositorioEstadias {
@@ -33,7 +34,9 @@ export class RepositorioEstadiasPg implements RepositorioEstadias {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
       const { rows } = await tx.execute<Ocupacion & Record<string, unknown>>(sql`
         SELECT habitacion_id AS "habitacionId", entrada::text, salida::text FROM estadias
-         WHERE ${EN_SEDE} AND ${enNoches(ventana)}`);
+         WHERE ${EN_SEDE} AND ${enNoches(ventana)}
+        UNION ALL
+        SELECT a.habitacion_id, b.entrada::text, b.salida::text ${apartadasEn(ventana, hoy)}`);
       const cerradas = await fueraDeServicio(tx, this.habitaciones, ventana, hoy);
       return [
         ...rows,
@@ -47,9 +50,15 @@ export class RepositorioEstadiasPg implements RepositorioEstadias {
 const enNoches = ({ entrada, salida }: Noches) =>
   sql`salida > ${entrada} AND entrada < ${salida} AND liberada_por IS NULL`;
 
-async function ocupadasEn(tx: Transaccion, noches: Noches): Promise<ReadonlySet<string>> {
+async function ocupadasEn(
+  tx: Transaccion,
+  noches: Noches,
+  hoy: Fecha,
+): Promise<ReadonlySet<string>> {
   const { rows } = await tx.execute<{ id: string }>(sql`
-    SELECT DISTINCT habitacion_id AS id FROM estadias WHERE ${EN_SEDE} AND ${enNoches(noches)}`);
+    SELECT habitacion_id AS id FROM estadias WHERE ${EN_SEDE} AND ${enNoches(noches)}
+    UNION
+    SELECT a.habitacion_id ${apartadasEn(noches, hoy)}`);
   return new Set(rows.map((e) => e.id));
 }
 
@@ -61,13 +70,13 @@ const fueraDeServicio = async (
 ): Promise<readonly string[]> =>
   tocaSinServicio(noches, hoy) ? habitaciones.fueraDeServicio(compartir(tx)) : [];
 
-/** Lo que no se puede ofrecer esas noches: vendido o, si toca hoy, fuera de servicio (#81). */
+/** Lo que no se puede ofrecer esas noches: vendido, apartado para un grupo (#93) o, si toca hoy, fuera de servicio (#81). */
 export async function sinOfrecer(
   tx: Transaccion,
   habitaciones: HabitacionesVendibles,
   noches: Noches,
   hoy: Fecha,
 ): Promise<ReadonlySet<string>> {
-  const ocupadas = await ocupadasEn(tx, noches);
+  const ocupadas = await ocupadasEn(tx, noches, hoy);
   return new Set([...ocupadas, ...(await fueraDeServicio(tx, habitaciones, noches, hoy))]);
 }

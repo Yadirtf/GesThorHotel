@@ -1,14 +1,18 @@
 import type { Fecha } from '@gesthor/dominio';
 
+import type { ComponentProps } from 'react';
+
 import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
 
-import { quienEs, seCambia, yaEmpezo } from '@/funcionalidades/reservas';
+import { nombreGrupo, quienEs, seCambia, yaEmpezo } from '@/funcionalidades/reservas';
 
 import { type Celda, nochesDelHueco } from '../dominio/celdas';
 import { situacionDe } from '../dominio/situacion';
 import {
+  APARTADA,
   ASPECTO,
+  describirApartada,
   describirEstadia,
   describirHueco,
   NO_SE_VENDE,
@@ -24,6 +28,10 @@ const ANCHO = [
   ...['col-span-19', 'col-span-20', 'col-span-21', 'col-span-22', 'col-span-23', 'col-span-24'],
   ...['col-span-25', 'col-span-26', 'col-span-27', 'col-span-28'],
 ];
+
+/** Lo que ocupa la habitación unas noches. */
+const CAJA =
+  'flex size-full cursor-pointer items-center gap-1 overflow-hidden rounded-control border px-1.5 text-left text-detalle font-medium hover:brightness-95';
 
 const PARTE = ['', 'grow', 'grow-2', 'grow-3'];
 
@@ -67,31 +75,68 @@ export function CeldaCalendario({ celda, numero, hoy, lugar, conTabulador }: Pro
       </div>
     );
   }
+  return (
+    <div role="gridcell" className={cn('min-w-0 px-px py-1', ancho)}>
+      {celda.tipo === 'apartada' ? (
+        <Apartada {...{ celda, boton, hoy }} />
+      ) : (
+        <Reservada {...{ celda, boton, hoy }} />
+      )}
+    </div>
+  );
+}
+
+interface PropiedadesOcupada<T extends Celda['tipo']> {
+  readonly celda: Extract<Celda, { tipo: T }>;
+  readonly boton: ComponentProps<'button'>;
+  readonly hoy: Fecha;
+}
+const corteDe = ({
+  vieneDeAntes,
+  sigueDespues,
+}: PropiedadesOcupada<'estadia'>['celda'] | PropiedadesOcupada<'apartada'>['celda']) =>
+  cn(vieneDeAntes && 'rounded-l-none border-l-0', sigueDespues && 'rounded-r-none border-r-0');
+
+function Apartada({ celda, boton, hoy }: PropiedadesOcupada<'apartada'>) {
+  const nombre = nombreGrupo(celda.apartada.grupo);
+  return (
+    <button
+      {...boton}
+      aria-label={describirApartada(celda.apartada, hoy)}
+      title={nombre}
+      className={cn(CAJA, APARTADA.clases, corteDe(celda))}
+    >
+      <Icono nombre={APARTADA.icono} className="size-4" />
+      {/* Angosta no cabe «Grupo de…»: primero lo que distingue. */}
+      <span className="truncate">{celda.apartada.grupo.responsable ?? nombre}</span>
+    </button>
+  );
+}
+
+function Reservada({ celda, boton, hoy }: PropiedadesOcupada<'estadia'>) {
   const { estadia, vieneDeAntes, sigueDespues } = celda;
   const situacion = situacionDe(estadia, hoy);
   const { icono, clases } = ASPECTO[situacion];
   const seLleva = seCambia(estadia, hoy);
   return (
-    <div role="gridcell" className={cn('min-w-0 px-px py-1', ancho)}>
-      <button
-        {...boton}
-        data-reserva={estadia.reservaId}
-        aria-label={describirEstadia(estadia, situacion, hoy)}
-        title={quienEs(estadia)}
-        className={cn(
-          'group relative flex size-full cursor-pointer items-center gap-1 overflow-hidden rounded-control border px-1.5 text-left text-detalle font-medium hover:brightness-95 data-llevada:opacity-50',
-          clases,
-          seLleva && 'pointer-fine:cursor-grab',
-          vieneDeAntes && 'rounded-l-none border-l-0',
-          sigueDespues && 'rounded-r-none border-r-0',
-        )}
-      >
-        {seLleva && !vieneDeAntes && !yaEmpezo(estadia, hoy) ? <Borde lado="left-0" /> : null}
-        <Icono nombre={icono} className="size-4" />
-        <span className="truncate">{quienEs(estadia)}</span>
-        {seLleva && !sigueDespues ? <Borde lado="right-0" /> : null}
-      </button>
-    </div>
+    <button
+      {...boton}
+      data-reserva={estadia.reservaId}
+      aria-label={describirEstadia(estadia, situacion, hoy)}
+      title={quienEs(estadia)}
+      className={cn(
+        CAJA,
+        'group relative data-llevada:opacity-50',
+        clases,
+        seLleva && 'pointer-fine:cursor-grab',
+        corteDe(celda),
+      )}
+    >
+      {seLleva && !vieneDeAntes && !yaEmpezo(estadia, hoy) ? <Borde lado="left-0" /> : null}
+      <Icono nombre={icono} className="size-4" />
+      <span className="truncate">{quienEs(estadia)}</span>
+      {seLleva && !sigueDespues ? <Borde lado="right-0" /> : null}
+    </button>
   );
 }
 

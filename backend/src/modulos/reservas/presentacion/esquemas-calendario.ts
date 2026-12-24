@@ -58,6 +58,17 @@ export const esquemaCalendario = z
                 .describe('El tipo que se le vendió, solo si no es el de la habitación'),
             }),
           ),
+          apartadas: z
+            .array(
+              z.object({
+                bloqueoId: z.uuid(),
+                grupo: esquemaGrupoDeReserva,
+                entrada: z.iso.date(),
+                salida: z.iso.date(),
+                hasta: z.iso.date().describe('El último día en que sigue apartada'),
+              }),
+            )
+            .describe('Para un grupo, sin vender'),
         }),
       )
       .describe('Por número, con sus reservas en pie que tocan esos días'),
@@ -69,5 +80,9 @@ export const aRespuestaCalendario = (c: Calendario): RespuestaCalendario => ({
   ...c,
   pisos: [...c.pisos],
   tipos: [...c.tipos],
-  habitaciones: c.habitaciones.map((h) => ({ ...h, estadias: [...h.estadias] })),
+  habitaciones: c.habitaciones.map((h) => ({
+    ...h,
+    estadias: [...h.estadias],
+    apartadas: [...h.apartadas],
+  })),
 });

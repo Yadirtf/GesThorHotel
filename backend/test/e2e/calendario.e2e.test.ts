@@ -60,6 +60,7 @@ describe('calendario por HTTP', () => {
                 ...{ entrada, salida, version: 1, personas: 2, tipoVendidoId: null },
               },
             ],
+            apartadas: [],
           },
         ],
       });

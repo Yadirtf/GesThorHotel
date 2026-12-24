@@ -3,9 +3,9 @@ import { type Fecha, sumarDias } from '@gesthor/dominio';
 import { textoNoches, textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { textoDia, textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 import type { NombreIcono } from '@/compartido/ui/iconos';
-import { quienEs, textoFechas } from '@/funcionalidades/reservas';
+import { nombreGrupo, quienEs, textoFechas } from '@/funcionalidades/reservas';
 
-import type { EstadiaCalendario } from '../dominio/calendario';
+import type { ApartadaCalendario, EstadiaCalendario } from '../dominio/calendario';
 import type { HabitacionDelDia } from '../dominio/del-dia';
 import type { Hueco } from '../dominio/hueco';
 import type { Situacion } from '../dominio/situacion';
@@ -51,6 +51,16 @@ export const NO_SE_VENDE =
 /** Lo que oye quien usa lector de pantalla al pasar por una reserva. */
 export const describirEstadia = (e: EstadiaCalendario, situacion: Situacion, hoy: Fecha): string =>
   `${quienEs(e)}, ${textoPersonas(e.personas)}, ${textoFechas(e, hoy)}. ${ASPECTO[situacion].texto}`;
+
+export const APARTADA = {
+  texto: 'Apartada',
+  icono: 'etiqueta',
+  clases: 'border-dashed border-borde-control bg-superficie-alterna text-texto',
+} as const;
+export const describirApartada = (a: ApartadaCalendario, hoy: Fecha): string =>
+  `Apartada para el ${enFrase(nombreGrupo(a.grupo))}, ${textoFechas(a, hoy)}`;
+/** «grupo de Luz…» dentro de una frase. */
+export const enFrase = (nombre: string): string => nombre.replace(/^G/, 'g');
 
 export const describirHueco = (numero: string, { entrada, salida }: Hueco, hoy: Fecha): string =>
   `Reservar la ${numero}, libre ${textoFechas({ entrada, salida }, hoy)}`;

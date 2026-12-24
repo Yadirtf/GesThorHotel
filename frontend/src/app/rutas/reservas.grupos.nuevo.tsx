@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { PaginaVenderGrupo } from '@/funcionalidades/reservas';
 
 import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
-import { EnlaceListaGrupos, VolverAGrupos } from '../componentes/enlaces-grupo';
+import { EnlaceApartar, EnlaceListaGrupos, VolverAGrupos } from '../componentes/enlaces-grupo';
 import { enlaceInventario, enlacePrecios } from '../componentes/enlaces-inventario';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
@@ -31,6 +31,7 @@ function RutaNuevoGrupo() {
               Ver el grupo
             </Link>
           )}
+          enlaceApartar={(alTocar) => <EnlaceApartar alTocar={alTocar} />}
           enlaceHabitaciones={enlaceInventario(acceso.sede.permisos)}
           enlaceTarifas={enlacePrecios(acceso.sede.permisos)}
           enlaceUnaSola={

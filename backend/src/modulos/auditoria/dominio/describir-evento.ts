@@ -2,7 +2,7 @@ import { fechaEn } from '@gesthor/dominio';
 import { esRolSede } from '../../../compartido/dominio/permisos';
 import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import { cambiosDePrecio, preciosDeTemporada } from './cambios-de-precio';
-import { DE_LA_CUENTA, grupo, reserva, reservaCancelada } from './describir-cuenta';
+import { DE_LA_CUENTA, DE_LO_APARTADO, grupo, reserva, reservaCancelada } from './describir-cuenta';
 import { diferencias } from './diferencias';
 import { type Carga, lista, objeto, texto, textos, valorSimple } from './leer-carga';
 import { type Cambio, type Detalle, type Nombres, SIN_DETALLE } from './movimiento';
@@ -133,6 +133,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'tarifas.plan-archivado': nombrado('planId'),
   'reservas.reserva-creada': reserva,
   'reservas.grupo-creado': grupo,
+  ...DE_LO_APARTADO,
   'reservas.estadia-cambiada': (c) => ({
     ...reserva(c),
     cambios: diferencias(DATOS_ESTADIA, objeto(c.anterior), objeto(c.nueva)),

@@ -8,6 +8,12 @@ import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 import type { ServicioCalendario } from '../aplicacion/puertos/servicio-calendario';
 import { type Calendario, type ErrorCalendario, ESTADOS_HOY } from '../dominio/calendario';
 
+const esquemaGrupo = z.object({
+  grupoId: z.string(),
+  numero: z.number(),
+  responsable: z.string().nullable(),
+});
+
 /** El cliente HTTP exige que coincida exactamente con el contrato generado. */
 const esquemaCalendario = z.object({
   hoy: z.string(),
@@ -27,18 +33,21 @@ const esquemaCalendario = z.object({
           reservaId: z.string(),
           numero: z.number(),
           huesped: z.string().nullable(),
-          grupo: z
-            .object({
-              grupoId: z.string(),
-              numero: z.number(),
-              responsable: z.string().nullable(),
-            })
-            .nullable(),
+          grupo: esquemaGrupo.nullable(),
           entrada: z.string(),
           salida: z.string(),
           version: z.number(),
           personas: z.number(),
           tipoVendidoId: z.string().nullable(),
+        }),
+      ),
+      apartadas: z.array(
+        z.object({
+          bloqueoId: z.string(),
+          grupo: esquemaGrupo,
+          entrada: z.string(),
+          salida: z.string(),
+          hasta: z.string(),
         }),
       ),
     }),
@@ -63,6 +72,12 @@ const aCalendario = (c: z.infer<typeof esquemaCalendario>): Calendario => ({
       ...e,
       entrada: fecha(e.entrada),
       salida: fecha(e.salida),
+    })),
+    apartadas: h.apartadas.map((a) => ({
+      ...a,
+      entrada: fecha(a.entrada),
+      salida: fecha(a.salida),
+      hasta: fecha(a.hasta),
     })),
   })),
 });

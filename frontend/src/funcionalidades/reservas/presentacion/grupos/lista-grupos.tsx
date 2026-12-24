@@ -12,12 +12,12 @@ import type { GrupoEnLista } from '../../dominio/grupo';
 import { nombreGrupo } from '../../dominio/quien-es';
 import { textoFechas } from '../../dominio/textos-reserva';
 import { detalleFallo } from '../textos-precio';
-import { textoHabitaciones } from './textos-grupo';
+import { textoVendidasYApartadas } from '../apartadas/textos-apartadas';
 import { useGrupos } from './use-grupos';
 
 const detallesDe = (grupo: GrupoEnLista, hoy: Fecha): readonly string[] => [
   // Sin responsable, el número ya es el título.
-  `${grupo.responsable ? `Grupo ${grupo.numero} · ` : ''}${textoHabitaciones(grupo.habitaciones)}`,
+  `${grupo.responsable ? `Grupo ${grupo.numero} · ` : ''}${textoVendidasYApartadas(grupo.habitaciones, grupo.apartadas)}`,
   textoFechas(grupo, hoy).replace(/^d/, 'D'),
 ];
 

@@ -22,6 +22,7 @@ import type {
 } from '../aplicacion/puertos/grupos';
 import type { ErrorReserva } from '../dominio/errores-reserva';
 import type { Grupo } from '../dominio/grupo';
+import { bloqueosVivos } from './bloqueos-vivos';
 import { type ChoqueAlVender, crearReservas, ERRORES_AL_VENDER } from './crear-reservas-pg';
 import { leerDeGrupo, leerVarias } from './leer-reservas-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
@@ -55,14 +56,24 @@ export class RepositorioGruposPg implements RepositorioGrupos {
           SELECT empresa_id, sede_id, reserva_id, entrada, salida FROM estadias
            WHERE ${EN_SEDE} AND salida >= ${hoy} AND liberada_por IS NULL
         )
+        , partes AS (
+          SELECT r.empresa_id, r.sede_id, r.grupo_id, e.entrada, e.salida, 1 AS habitaciones, 0 AS apartadas
+            FROM e
+            JOIN reservas r ON r.empresa_id = e.empresa_id AND r.sede_id = e.sede_id AND r.id = e.reserva_id
+           WHERE r.grupo_id IS NOT NULL
+          UNION ALL
+          SELECT b.empresa_id, b.sede_id, b.grupo_id, b.entrada, b.salida, 0,
+                 (SELECT count(*)::integer FROM habitaciones_apartadas a
+                   WHERE a.empresa_id = b.empresa_id AND a.sede_id = b.sede_id AND a.bloqueo_id = b.id)
+            FROM bloqueos b WHERE ${bloqueosVivos(hoy)}
+        )
         SELECT g.id AS "grupoId", g.numero, g.huesped_id AS "responsableId",
-               min(e.entrada)::text AS entrada, max(e.salida)::text AS salida,
-               count(*)::integer AS habitaciones
-          FROM e
-          JOIN reservas r ON r.empresa_id = e.empresa_id AND r.sede_id = e.sede_id AND r.id = e.reserva_id
-          JOIN grupos g ON g.empresa_id = r.empresa_id AND g.sede_id = r.sede_id AND g.id = r.grupo_id
+               min(p.entrada)::text AS entrada, max(p.salida)::text AS salida,
+               sum(p.habitaciones)::integer AS habitaciones, sum(p.apartadas)::integer AS apartadas
+          FROM partes p
+          JOIN grupos g ON g.empresa_id = p.empresa_id AND g.sede_id = p.sede_id AND g.id = p.grupo_id
          GROUP BY g.id, g.numero, g.huesped_id
-         ORDER BY min(e.entrada), g.numero
+         ORDER BY min(p.entrada), g.numero
          LIMIT ${maximo}`);
       return rows;
     });
@@ -107,7 +118,10 @@ async function leerGrupo(tx: Transaccion, grupoId: string): Promise<GrupoConRese
   return grupo ? { ...grupo, reservas: await leerDeGrupo(tx, grupoId) } : null;
 }
 
-async function leerPorVender(tx: Transaccion, grupoId: string): Promise<GrupoPorVender | null> {
+export async function leerPorVender(
+  tx: Transaccion,
+  grupoId: string,
+): Promise<GrupoPorVender | null> {
   const { rows } = await tx.execute<GrupoPorVender & Record<string, unknown>>(sql`
     SELECT g.id AS "grupoId", g.numero, g.huesped_id AS "responsableId",
            (SELECT count(*)::integer FROM reservas r
@@ -121,7 +135,7 @@ async function leerPorVender(tx: Transaccion, grupoId: string): Promise<GrupoPor
 }
 
 /** El número lo asigna quien tiene el turno de reservas. */
-async function crearGrupo(
+export async function crearGrupo(
   tx: Transaccion,
   { grupoId, responsableId }: Pick<Grupo, 'grupoId' | 'responsableId'>,
 ): Promise<Grupo> {
