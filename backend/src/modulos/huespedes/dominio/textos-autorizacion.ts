@@ -51,7 +51,7 @@ Firmar es voluntario: si no quiere, se aloja igual. De su firma guardamos solo e
 ¿Nos autoriza?`,
 };
 
-export const VERSION_VIGENTE = '2026-12-24';
+export const VERSION_VIGENTE = '2026-12-25';
 
 /** Las que nombran la empresa o agencia. Van una por una: una versión futura podría quitarla. */
 const CUBREN_COMPANIA: ReadonlySet<string> = new Set(['2026-12-24', '2026-12-25']);

@@ -55,6 +55,7 @@ export function PreguntaAutorizacion({
   errores,
   claseEnlace,
   enfocar = false,
+  sinPreguntarCanal = false,
   alCambiar,
 }: {
   readonly texto: string;
@@ -65,9 +66,11 @@ export function PreguntaAutorizacion({
   readonly claseEnlace: string;
   /** Si aparece como respuesta a un botón, toma el foco. */
   readonly enfocar?: boolean;
+  /** Ya se sabe cómo: está al frente. */
+  readonly sinPreguntarCanal?: boolean;
   readonly alCambiar: (cambio: Partial<PermisoEscrito>, campos: readonly string[]) => void;
 }) {
-  const pregunta = (
+  const pregunta = sinPreguntarCanal ? null : (
     <GrupoOpciones
       titulo="¿Cómo te está autorizando?"
       opciones={OPCIONES_CANAL}

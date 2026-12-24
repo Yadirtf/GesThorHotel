@@ -6,7 +6,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import { seCambia, seVeEnCalendario } from '../dominio/cambio';
 import type { Pregunta } from '../dominio/envio-cancelar';
 import { hoyEnElHotel } from '../dominio/estadia';
-import { pasoDeCheckIn } from '../dominio/llegada';
+import { type PasoDeCheckIn, pasoDeCheckIn } from '../dominio/llegada';
 import type { Estadia, Reserva } from '../dominio/reserva';
 import { AvisoHecha, AvisoPorRevisar } from './aviso-desenlace';
 import { DialogoCancelar } from './dialogo-cancelar';
@@ -18,8 +18,8 @@ export interface EnlacesDeFicha {
   readonly marca?: (reserva: Reserva) => ReactNode;
   /** null si quien mira no atiende las cuentas. */
   readonly enlaceCuenta: (reserva: Reserva) => ReactNode;
-  /** Hacer su check-in, o ver el que ya tiene. */
-  readonly enlaceCheckIn: (reserva: Reserva, hecho: boolean) => ReactNode;
+  /** Hacer su check-in, ver el que ya tiene, o su hoja si ya se fue. */
+  readonly enlaceCheckIn: (reserva: Reserva, paso: PasoDeCheckIn) => ReactNode;
   /** A sus días en el calendario: ahí se cambia de habitación o de fechas. */
   readonly enlaceCalendario: (entrada: Fecha, numero: number, texto: string) => ReactNode;
 }
@@ -30,10 +30,12 @@ const sePuedeMover = (reserva: Reserva, hoy: Fecha, conPin: boolean): boolean =>
 function elCheckIn(
   reserva: Reserva,
   hoy: Fecha,
+  conPin: boolean,
   enlace: EnlacesDeFicha['enlaceCheckIn'],
 ): ReactNode {
   const paso = pasoDeCheckIn(reserva, hoy);
-  return paso && enlace(reserva, paso === 'ver');
+  // Con PIN no se ven las que ya terminaron.
+  return paso && !(conPin && paso === 'hoja') ? enlace(reserva, paso) : null;
 }
 
 /** Las fichas de reservas de una lista, con cancelarlas ahí mismo y cómo terminó. */
@@ -75,7 +77,7 @@ export function useFichasReserva({
         fechasDelGrupo={fechasDelGrupo}
         marca={marca?.(reserva)}
         enlaceGrupo={reserva.grupo && enlaceGrupo ? enlaceGrupo(reserva.grupo) : null}
-        enlaceCheckIn={elCheckIn(reserva, hoy, enlaceCheckIn)}
+        enlaceCheckIn={elCheckIn(reserva, hoy, conPin, enlaceCheckIn)}
         enlaceCuenta={enlaceCuenta(reserva)}
         enlaceCalendario={
           sePuedeMover(reserva, hoy, conPin)

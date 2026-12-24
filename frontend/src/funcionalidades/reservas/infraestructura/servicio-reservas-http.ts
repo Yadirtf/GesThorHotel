@@ -18,6 +18,7 @@ import { crearApartadasHttp } from './apartadas-http';
 import { crearCambiosHttp } from './cambios-http';
 import { crearCancelacionesHttp } from './cancelaciones-http';
 import { crearGruposHttp } from './grupos-http';
+import { crearHojasHttp } from './hojas-http';
 import { crearLlegadasHttp } from './llegadas-http';
 import { traducirErrorBuscar, traducirErrorReservas } from './traducir-error-reservas';
 
@@ -138,4 +139,5 @@ export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReserva
   ...crearGruposHttp(cliente),
   ...crearApartadasHttp(cliente),
   ...crearLlegadasHttp(cliente),
+  ...crearHojasHttp(cliente),
 });

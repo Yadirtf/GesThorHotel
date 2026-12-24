@@ -44,7 +44,7 @@ describe('Registrar huésped', () => {
     expect(de(REGISTRAR)[0]?.cuerpo).toMatchObject({
       nombres: 'Luz Marina',
       documento: { tipo: 'cc', numero: '1098764321' },
-      autorizacion: { canal: 'presencial', versionTexto: '2026-12-24', responsable: 1 },
+      autorizacion: { canal: 'presencial', versionTexto: '2026-12-25', responsable: 1 },
     });
     expect(JSON.stringify(enrutador.state.location)).not.toContain('Luz');
   });

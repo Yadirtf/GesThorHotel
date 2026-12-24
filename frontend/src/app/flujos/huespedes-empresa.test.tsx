@@ -98,7 +98,7 @@ describe('La empresa del huésped', () => {
     expect(de(ASOCIAR)).toHaveLength(0);
     await autorizar();
     expect(await screen.findByText('Asociamos la empresa')).toBeInTheDocument();
-    expect(de(AUTORIZAR)[0]?.cuerpo).toMatchObject({ previa: 1, versionTexto: '2026-12-24' });
+    expect(de(AUTORIZAR)[0]?.cuerpo).toMatchObject({ previa: 1, versionTexto: '2026-12-25' });
     expect(de(ASOCIAR)).toHaveLength(1);
   });
 

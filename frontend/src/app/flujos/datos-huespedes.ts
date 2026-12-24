@@ -32,7 +32,7 @@ export const luz = {
   autorizacion: {
     numero: 1,
     estado: 'otorgada',
-    versionTexto: '2026-12-24',
+    versionTexto: '2026-12-25',
     cubreCompania: true,
     canal: 'presencial',
     registradaEn: '2026-12-22T15:00:00.000Z',
@@ -53,7 +53,7 @@ export const encontrada = {
 };
 export const ABIERTA = {
   abierta: true,
-  versionTexto: '2026-12-24',
+  versionTexto: '2026-12-25',
   texto: 'Hotel Centro usará tus datos para tu reserva.',
   contacto: { responsable: 1, correo: 'datos@hotel.co', telefono: '+573009998877' },
 };

@@ -58,8 +58,8 @@ function RutaReservas() {
                   {texto}
                 </Link>
               )}
-              enlaceCheckIn={(reserva, hecho) => (
-                <EnlaceCheckIn {...{ reserva, hecho }} deReservas={ver} />
+              enlaceCheckIn={(reserva, paso) => (
+                <EnlaceCheckIn {...{ reserva, paso }} deReservas={ver} />
               )}
               enlaceCuenta={(reserva) =>
                 sede.permisos.includes('folios.gestionar') ? (

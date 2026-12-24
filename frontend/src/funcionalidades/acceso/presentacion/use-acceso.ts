@@ -47,9 +47,15 @@ export function useAcceso(): EstadoAcceso {
   const consultas = useQueryClient();
   const empresaId = sesion.estado === 'activa' ? sesion.perfil.empresaId : '';
   const quien = sesion.estado === 'activa' ? sesion.perfil.correo : '';
+  const queryKey = claveAcceso(empresaId, quien);
   const consulta = useQuery({
-    queryKey: claveAcceso(empresaId, quien),
-    queryFn: () => casos.cargar(),
+    queryKey,
+    queryFn: async () => {
+      const r = await casos.cargar();
+      // Sin señal sigue el que ya tenía: quitarlo cerraría la pantalla y borraría lo que se está haciendo.
+      const anterior = consultas.getQueryData<typeof r>(queryKey);
+      return !r.ok && r.error.tipo === 'sin-conexion' && anterior?.ok ? anterior : r;
+    },
     enabled: empresaId !== '',
   });
   const datos = consulta.data;
