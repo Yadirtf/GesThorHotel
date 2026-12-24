@@ -100,7 +100,8 @@ describe('porcentajes', () => {
     const otra = await de('100.0,-0', 1);
     sinFuga(otra, 200, '100.0');
     expect(otra.json?.repartoHospedaje).toEqual([100]);
-    expect(otra.texto).not.toContain('-0');
+    // Como número: un id o una fecha pueden traer «-0» en medio.
+    expect(otra.texto).not.toMatch(/[[:,]-0/);
     expect(await guardados(id)).toEqual([2, 2, 2]);
   });
 });
