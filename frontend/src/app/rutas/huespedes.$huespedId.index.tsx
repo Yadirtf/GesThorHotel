@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
+import type { AccesoListo } from '@/funcionalidades/acceso';
+import { ElegirCompania } from '@/funcionalidades/companias';
 import { PaginaHuesped } from '@/funcionalidades/huespedes';
 import { ReservasDeHuesped } from '@/funcionalidades/reservas';
 
@@ -23,6 +25,14 @@ const enlaceReserva = (sedeId: string) => (numero: number) => (
   </Link>
 );
 
+/** Solo quien maneja las empresas puede registrar la que falta. */
+const enlaceNuevaCompania = ({ sede }: AccesoListo) =>
+  sede.permisos.includes('companias.gestionar') ? (
+    <Link to="/empresas/nueva" className={clasesEnlaceSecundario}>
+      Registrar empresa
+    </Link>
+  ) : null;
+
 function RutaHuesped() {
   const { huespedId } = Route.useParams();
   const hecho = useHechoHuespedes();
@@ -44,6 +54,9 @@ function RutaHuesped() {
             </Link>
           }
           enlaceContacto={enlaceContacto(acceso)}
+          elegirCompania={(eleccion) => (
+            <ElegirCompania enlaceNueva={enlaceNuevaCompania(acceso)} {...eleccion} />
+          )}
           reservas={
             acceso.sede.permisos.includes('reservas.gestionar') ? (
               <ReservasDeHuesped

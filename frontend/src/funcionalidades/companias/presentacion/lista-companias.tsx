@@ -1,10 +1,11 @@
+import { textoNit } from '@/compartido/ui/texto-nit';
 import type { ReactNode } from 'react';
 
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 
 import type { Compania, CompaniasEncontradas } from '../dominio/companias';
-import { textoContacto, textoCredito, textoNit } from './textos-companias';
+import { textoContacto, textoCredito } from './textos-companias';
 
 export function ListaCompanias({
   encontradas: { companias, hayMas, hayArchivadas },

@@ -35,6 +35,12 @@ export interface ServicioHuespedes {
     version: number,
     cambios: Partial<DatosHuesped>,
   ) => Respuesta<Huesped>;
+  /** Por cuál empresa viene; null la quita. */
+  readonly asociar: (
+    huespedId: string,
+    version: number,
+    companiaId: string | null,
+  ) => Respuesta<Huesped>;
   readonly autorizar: (
     huespedId: string,
     /** `previa`: la decisión que se veía al preguntarle. */

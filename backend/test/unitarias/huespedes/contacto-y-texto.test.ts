@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { leerContacto } from '../../../src/modulos/huespedes/dominio/responsable';
 import {
+  cubreCompania,
   textoAutorizacion,
   TEXTOS_AUTORIZACION,
   VERSION_VIGENTE,
@@ -45,6 +46,7 @@ describe('texto de la autorización', () => {
       .toMatchInlineSnapshot(`
       {
         "2026-12-22": "621e19b8f7af3d24",
+        "2026-12-24": "d188926cba4c35b1",
       }
     `);
   });
@@ -53,6 +55,13 @@ describe('texto de la autorización', () => {
     expect(texto).toContain('Hotel $& {correo} S.A.S., NIT 900373913, es responsable');
     expect(texto).toContain('Escríbanos a datos@hotel.com o llámenos al +576012345678');
     expect(texto.replace(responsable.razonSocial, '')).not.toMatch(/[{}]/);
+  });
+  it('solo cubre la empresa quien aceptó un texto que la nombra', () => {
+    for (const [version, texto] of Object.entries(TEXTOS_AUTORIZACION)) {
+      expect(cubreCompania(version), version).toBe(texto.includes('empresa o agencia'));
+    }
+    expect(cubreCompania(VERSION_VIGENTE)).toBe(true);
+    expect(cubreCompania('2099-01-01')).toBe(false);
   });
   it('una versión que no existe no tiene texto', () => {
     expect(textoAutorizacion('2020-01-01', responsable)).toBeNull();

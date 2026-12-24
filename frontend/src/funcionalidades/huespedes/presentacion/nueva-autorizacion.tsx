@@ -11,29 +11,32 @@ import { useCasosHuespedes } from './contexto-huespedes';
 import { PreguntaAutorizacion } from './pregunta-autorizacion';
 import { useAccionHuesped } from './use-huespedes';
 
-const sinRevisar = () => ({});
-const sinAvisar = () => undefined;
+const TEXTOS = { guardar: 'Guardar autorización', cancelar: 'Cancelar' };
+/** Sin validar al salir de cada campo ni avisar de lo pendiente. */
+const OPCIONES = {
+  inicial: (): PermisoEscrito => ({ canal: null, acepta: false }),
+  validar: () => ({}),
+  alPendiente: () => undefined,
+};
 
-/** Quien la había retirado autoriza otra vez: el mismo texto y la misma pregunta que al registrarlo. */
+/** Quien la había retirado, o aceptó un texto anterior, autoriza otra vez: el mismo texto y la misma pregunta que al registrarlo. */
 export function NuevaAutorizacion({
   huesped,
   autorizacion,
   claseEnlace,
+  textos = TEXTOS,
   alCancelar,
   alLograr,
 }: {
   readonly huesped: Huesped;
   readonly autorizacion: AutorizacionLista;
   readonly claseEnlace: string;
+  readonly textos?: typeof TEXTOS;
   readonly alCancelar: () => void;
   readonly alLograr: () => void;
 }) {
   const casos = useCasosHuespedes();
-  const { refFormulario, escrito, errores, cambiar, marcar } = useCamposFormulario<PermisoEscrito>({
-    inicial: () => ({ canal: null, acepta: false }),
-    validar: sinRevisar,
-    alPendiente: sinAvisar,
-  });
+  const { refFormulario, escrito, errores, cambiar, marcar } = useCamposFormulario(OPCIONES);
   const accion = useAccionHuesped(
     (permiso: PermisoEscrito) => casos.autorizar(huesped, permiso, autorizacion),
     { huespedId: huesped.huespedId, alLograr },
@@ -65,10 +68,10 @@ export function NuevaAutorizacion({
       />
       <div className="flex flex-wrap justify-end gap-3">
         <Boton variante="secundario" onClick={alCancelar}>
-          Cancelar
+          {textos.cancelar}
         </Boton>
         <Boton type="submit" cargando={accion.isPending}>
-          {accion.isPending ? 'Guardando…' : 'Guardar autorización'}
+          {accion.isPending ? 'Guardando…' : textos.guardar}
         </Boton>
       </div>
     </form>

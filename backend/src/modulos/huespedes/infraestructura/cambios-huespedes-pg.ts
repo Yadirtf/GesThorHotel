@@ -65,6 +65,9 @@ export function cambiosEn(tx: Transaccion): CambiosHuespedes {
               documento_indice = ${d?.indice ?? null}, documento_llave = ${d?.llave ?? null},
               version = version + 1
         WHERE ${EN_EMPRESA} AND id = ${huespedId}`),
+    asociar: (huespedId, companiaId) =>
+      escribirUna(sql`UPDATE huespedes SET compania_id = ${companiaId}, version = version + 1
+        WHERE ${EN_EMPRESA} AND id = ${huespedId}`),
     registrar: (evento) => registrarEventos(tx, [evento]),
   };
 }

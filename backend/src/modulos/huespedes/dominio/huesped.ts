@@ -28,6 +28,8 @@ export interface Huesped {
   /** En E.164. */
   readonly telefono: string | null;
   readonly documento: DocumentoProtegido | null;
+  /** La empresa o agencia por la que viene, si lo autorizó (#92). */
+  readonly companiaId: string | null;
   /** Sube con cada cambio: así una edición vieja no pisa otra. */
   readonly version: number;
   readonly autorizacion: Autorizacion;

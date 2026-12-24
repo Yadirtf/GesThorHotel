@@ -12,7 +12,7 @@ import type { ServicioCompanias } from './puertos/servicio-companias';
 
 export interface CasosCompanias extends Pick<
   ServicioCompanias,
-  'buscar' | 'leer' | 'archivar' | 'reactivar'
+  'buscar' | 'opciones' | 'leer' | 'archivar' | 'reactivar'
 > {
   readonly registrar: (
     companiaId: string,
@@ -36,6 +36,7 @@ export function crearCasosCompanias(servicio: ServicioCompanias): CasosCompanias
   };
   return {
     buscar: servicio.buscar,
+    opciones: servicio.opciones,
     leer: servicio.leer,
     archivar: servicio.archivar,
     reactivar: servicio.reactivar,

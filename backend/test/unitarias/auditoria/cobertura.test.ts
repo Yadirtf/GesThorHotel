@@ -18,6 +18,7 @@ const SIN_REGISTRO: Readonly<Record<string, string>> = {
   'POST ordenes-plan/{ordenId}/pagos': 'solo da a dónde ir a pagar',
   'POST conversion/pasos': 'cuenta visitas de la plataforma, sin hotel ni persona',
   'POST companias/busquedas': 'lee; es POST para no dejar el NIT en la dirección',
+  'POST companias/opciones': 'lee; es POST para no dejar el NIT en la dirección',
   'POST huespedes/busquedas-por-nombre': 'lee; es POST para no dejar el nombre en la dirección',
   'POST huespedes/busquedas': 'lee; es POST para no dejar el documento en la dirección',
 };
@@ -92,6 +93,7 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST companias/{companiaId}/reactivar': 'companias.compania-reactivada',
   'POST huespedes': 'huespedes.huesped-registrado',
   'PATCH huespedes/{huespedId}': 'huespedes.huesped-actualizado',
+  'PUT huespedes/{huespedId}/compania': 'huespedes.huesped-actualizado',
   'PUT autorizacion-datos/contacto': 'huespedes.contacto-definido',
   'POST huespedes/{huespedId}/autorizaciones': 'huespedes.autorizacion-otorgada',
   'POST huespedes/{huespedId}/documento/revelar': 'huespedes.documento-revelado',

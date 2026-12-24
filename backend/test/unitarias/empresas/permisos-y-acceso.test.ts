@@ -138,6 +138,7 @@ describe('resolver el acceso de una petición', () => {
         'politicas.gestionar',
         'huespedes.gestionar',
         'companias.gestionar',
+        'companias.ver',
       ],
       [
         'estados.gestionar',
@@ -145,6 +146,7 @@ describe('resolver el acceso de una petición', () => {
         'reservas.gestionar',
         'folios.gestionar',
         'huespedes.gestionar',
+        'companias.ver',
       ],
     ]);
     const nada = await new ConsultarMiAcceso(
@@ -158,6 +160,8 @@ describe('resolver el acceso de una petición', () => {
 
 it('solo el dueño y el administrador manejan las empresas a las que se factura (#92)', () => {
   expect(rolesCon('companias.gestionar')).toEqual(['administrador']);
+  // Quien atiende la ficha de un huésped puede elegir por cuál empresa viene.
+  expect(rolesCon('companias.ver')).toEqual(rolesCon('huespedes.gestionar'));
 });
 
 describe('quién reparte la limpieza y quién la hace (#89)', () => {

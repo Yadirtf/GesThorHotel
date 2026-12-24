@@ -37,6 +37,7 @@ export const PERMISOS = [
   'huespedes.gestionar',
   'huespedes.configurar',
   'companias.gestionar',
+  'companias.ver',
   'auditoria.ver',
   'suscripcion.ver',
   'suscripcion.pagar',

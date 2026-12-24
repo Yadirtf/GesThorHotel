@@ -6,7 +6,12 @@ import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
 import type { ServicioCompanias } from '../aplicacion/puertos/servicio-companias';
 import type { Compania, Credito, ErrorCompanias } from '../dominio/companias';
-import { esquemaCompania, esquemaCompanias, esquemaSinCuerpo } from './esquemas-companias';
+import {
+  esquemaCompania,
+  esquemaCompanias,
+  esquemaOpciones,
+  esquemaSinCuerpo,
+} from './esquemas-companias';
 import { traducirErrorCompanias } from './traducir-error-companias';
 
 type Recibida = z.output<typeof esquemaCompania>;
@@ -45,6 +50,8 @@ export function crearServicioCompaniasHttp(cliente: ClienteHttp): ServicioCompan
         ...v,
         companias: v.companias.map(aCompania),
       })),
+    opciones: async (texto) =>
+      convertir(await cliente.enviar(`${BASE}/opciones`, { texto }, esquemaOpciones), (v) => v),
     leer: async (companiaId) =>
       convertir(
         await cliente.obtener(`${BASE}/{companiaId}`, esquemaCompania, de(companiaId)),

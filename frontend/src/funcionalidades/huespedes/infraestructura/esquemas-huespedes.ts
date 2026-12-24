@@ -15,11 +15,20 @@ export const esquemaHuesped = z.object({
   apellidos: z.string().nullable(),
   telefono: z.string().nullable(),
   documento,
+  compania: z
+    .object({
+      companiaId: z.string(),
+      nit: z.string(),
+      razonSocial: z.string(),
+      archivada: z.boolean(),
+    })
+    .nullable(),
   version: z.number(),
   autorizacion: z.object({
     numero: z.number(),
     estado,
     versionTexto: z.string(),
+    cubreCompania: z.boolean(),
     canal: z.enum(CANALES),
     registradaEn: z.string(),
   }),

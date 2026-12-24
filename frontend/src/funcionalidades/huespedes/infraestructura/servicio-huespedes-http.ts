@@ -21,6 +21,7 @@ async function traducir<T>(
 }
 
 const FICHA = '/api/v1/huespedes/{huespedId}';
+const COMPANIA = '/api/v1/huespedes/{huespedId}/compania';
 const DECISIONES = '/api/v1/huespedes/{huespedId}/autorizaciones';
 
 /** Adaptador HTTP de los huéspedes. Lo que se busca viaja en el cuerpo, nunca en la dirección. */
@@ -46,6 +47,8 @@ export function crearServicioHuespedesHttp(cliente: ClienteHttp): ServicioHuespe
       ),
     corregir: (id, version, cambios) =>
       traducir(cliente.actualizar(FICHA, { version, ...cambios }, esquemaHuesped, una(id))),
+    asociar: (id, version, companiaId) =>
+      traducir(cliente.reemplazar(COMPANIA, { version, companiaId }, esquemaHuesped, una(id))),
     autorizar: (id, permiso) =>
       traducir(
         cliente.enviar(DECISIONES, { decision: 'otorgada', ...permiso }, esquemaHuesped, una(id)),

@@ -18,4 +18,11 @@ export const esquemaCompanias = z.object({
   hayArchivadas: z.boolean(),
 });
 
+export const esquemaOpciones = z.object({
+  companias: z.array(
+    z.object({ companiaId: z.string(), nit: z.string(), razonSocial: z.string() }),
+  ),
+  hayMas: z.boolean(),
+});
+
 export const esquemaSinCuerpo = z.undefined();

@@ -33,7 +33,7 @@ export const esquemaRegistrar = z.strictObject({
 });
 export type CuerpoRegistrar = z.output<typeof esquemaRegistrar>;
 
-const version = z.int({ error: 'Falta la versión de la ficha' }).min(1).max(2_147_483_647);
+export const version = z.int({ error: 'Falta la versión de la ficha' }).min(1).max(2_147_483_647);
 /** Solo lo que cambia; null lo quita. */
 export const esquemaEditar = z.strictObject({
   version,
@@ -68,32 +68,13 @@ export const esquemaContacto = z.strictObject({
 });
 export type CuerpoContacto = z.output<typeof esquemaContacto>;
 
-const documentoVisto = z
+export const documentoVisto = z
   .object({
     tipo: z.enum(TIPOS_DOCUMENTO),
     terminaEn: z.string().nullable().meta({ description: 'null: no se puede leer ahora' }),
   })
   .nullable();
-const estado = z.enum(['otorgada', 'revocada']);
-
-export const esquemaHuesped = z
-  .object({
-    huespedId: z.uuid(),
-    nombres: z.string(),
-    apellidos: z.string().nullable(),
-    telefono: z.string().nullable().meta({ description: 'E.164. null también si está bloqueada' }),
-    documento: documentoVisto,
-    version: z.int(),
-    autorizacion: z.object({
-      numero: z.int(),
-      estado,
-      versionTexto: z.string(),
-      canal: z.enum(CANALES),
-      registradaEn: z.iso.datetime(),
-    }),
-  })
-  .meta({ id: 'Huesped' });
-export type RespuestaHuesped = z.output<typeof esquemaHuesped>;
+export const estado = z.enum(['otorgada', 'revocada']);
 
 export const esquemaEncontrados = z
   .object({
@@ -130,25 +111,6 @@ export const esquemaAutorizacion = z
   })
   .meta({ id: 'HuespedesAutorizacion' });
 export type RespuestaAutorizacion = z.output<typeof esquemaAutorizacion>;
-
-export function aHuesped({ autorizacion, ...ficha }: VistaHuesped): RespuestaHuesped {
-  const { numero, decision, versionTexto, canal: medio, registradaEn } = autorizacion;
-  return {
-    huespedId: ficha.huespedId,
-    nombres: ficha.nombres,
-    apellidos: ficha.apellidos,
-    telefono: ficha.telefono,
-    documento: ficha.documento,
-    version: ficha.version,
-    autorizacion: {
-      numero,
-      estado: decision,
-      versionTexto,
-      canal: medio,
-      registradaEn: registradaEn.toISOString(),
-    },
-  };
-}
 
 /** En los resultados solo va lo que permite reconocerlo. */
 export const aEncontrado = (v: VistaHuesped): RespuestaEncontrados['huespedes'][number] => ({

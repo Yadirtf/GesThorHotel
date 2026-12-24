@@ -9,10 +9,13 @@ import {
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
 import { DATOS_LEGALES_EMPRESA, type DatosLegalesEmpresa, EmpresasModule } from '../empresas';
+import { COMPANIAS_BREVES, CompaniasModule, type CompaniasBreves } from '../companias';
+import { AsociarCompania } from './aplicacion/asociar-compania';
 import { BuscarHuespedes } from './aplicacion/buscar-huespedes';
 import { BuscarPorNombre } from './aplicacion/buscar-por-nombre';
 import { CambiarAutorizacion } from './aplicacion/cambiar-autorizacion';
 import { EditarHuesped } from './aplicacion/editar-huesped';
+import { FichaHuesped } from './aplicacion/ficha-huesped';
 import { GestionarContacto } from './aplicacion/gestionar-contacto';
 import { REPOSITORIO_HUESPEDES, type RepositorioHuespedes } from './aplicacion/puertos/huespedes';
 import {
@@ -26,6 +29,7 @@ import { NOMBRES_HUESPEDES } from './aplicacion/puertos/nombres-huespedes';
 import { ProtectorDocumentosNode } from './infraestructura/protector-documentos-node';
 import { RepositorioHuespedesPg } from './infraestructura/repositorio-huespedes-pg';
 import { BusquedasNombreController } from './presentacion/busquedas-nombre.controller';
+import { CompaniaHuespedController } from './presentacion/compania-huesped.controller';
 import { DatosPersonalesController } from './presentacion/datos-personales.controller';
 import { HuespedesController } from './presentacion/huespedes.controller';
 
@@ -33,8 +37,13 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
 
 /** Composición de los huéspedes de la empresa (#72, ADR-0015): perfil, documento cifrado y autorización de datos. */
 @Module({
-  imports: [EmpresasModule],
-  controllers: [HuespedesController, BusquedasNombreController, DatosPersonalesController],
+  imports: [EmpresasModule, CompaniasModule],
+  controllers: [
+    HuespedesController,
+    BusquedasNombreController,
+    CompaniaHuespedController,
+    DatosPersonalesController,
+  ],
   providers: [
     PROVEEDOR_NOMBRES,
     {
@@ -92,6 +101,22 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         reloj: Reloj,
       ) => new Caso(huespedes, protector, reloj),
     })),
+    {
+      provide: AsociarCompania,
+      inject: [REPOSITORIO_HUESPEDES, PROTECTOR_DOCUMENTOS, RELOJ, COMPANIAS_BREVES],
+      useFactory: (
+        huespedes: RepositorioHuespedes,
+        protector: ProtectorDocumentos | null,
+        reloj: Reloj,
+        companias: CompaniasBreves,
+      ) => new AsociarCompania(huespedes, protector, reloj, (c, id) => companias.leer(c, id)),
+    },
+    {
+      provide: FichaHuesped,
+      inject: [COMPANIAS_BREVES],
+      useFactory: (companias: CompaniasBreves) =>
+        new FichaHuesped((c, id) => companias.leer(c, id)),
+    },
   ],
   exports: [NOMBRES_HUESPEDES],
 })

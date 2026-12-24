@@ -6,7 +6,7 @@ import type { ErrorHuespedes } from '../../dominio/errores-huespedes';
 import type { Huesped } from '../../dominio/huesped';
 import type { Responsable } from '../../dominio/responsable';
 
-export type HuespedNuevo = Omit<Huesped, 'version' | 'autorizacion'>;
+export type HuespedNuevo = Omit<Huesped, 'version' | 'autorizacion' | 'companiaId'>;
 
 /** Lo que se puede hacer dentro de una transacción. */
 export interface CambiosHuespedes {
@@ -22,6 +22,8 @@ export interface CambiosHuespedes {
   autorizar(huespedId: string, autorizacion: AutorizacionNueva): Promise<void>;
   /** Guarda los datos y sube la versión. */
   actualizar(huesped: HuespedNuevo): Promise<void>;
+  /** Pone o quita su empresa y sube la versión. */
+  asociar(huespedId: string, companiaId: string | null): Promise<void>;
   registrar(evento: EventoDominio): Promise<void>;
 }
 

@@ -17,6 +17,8 @@ const MENSAJES = {
   'huesped.version_vieja':
     'Alguien cambió esta ficha hace un momento. Ábrela de nuevo para ver los datos actuales',
   'huesped.sin_autorizacion': 'Este huésped retiró su autorización: su ficha está bloqueada',
+  'huesped.compania_no_encontrada': 'No encontramos esa empresa',
+  'huesped.compania_archivada': 'Esa empresa se archivó. Elige otra',
   'huesped.registro_cerrado': 'El registro de huéspedes todavía no está disponible',
   'huesped.cifrado_no_disponible':
     'No podemos leer ni guardar documentos en este momento. Intenta más tarde',
@@ -26,6 +28,8 @@ const MENSAJES = {
     'El texto de la autorización cambió. Léele el nuevo antes de guardar',
   'autorizacion.cambio_reciente':
     'Alguien cambió esta autorización hace un momento. Revisa la ficha antes de seguir',
+  'autorizacion.no_cubre_compania':
+    'Lo que autorizó no incluye por cuál empresa viene. Léele el texto nuevo antes de asociarla',
   'autorizacion.falta_telefono': 'Escribe el celular al que le envías la autorización',
   'contacto.correo_invalido': 'Escribe un correo válido y sin tildes, como datos@hotel.com',
   'contacto.telefono_invalido': 'Escribe los 10 números del teléfono, con el 60 si es fijo',

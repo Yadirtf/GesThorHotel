@@ -38,23 +38,22 @@ import {
 import { idDeRuta, solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { CambiarAutorizacion } from '../aplicacion/cambiar-autorizacion';
+import { FichaHuesped } from '../aplicacion/ficha-huesped';
 import { GestionarContacto } from '../aplicacion/gestionar-contacto';
 import { RevelarDocumento } from '../aplicacion/revelar-documento';
 import { huespedInexistente, respuestaError, valorDe } from './errores-huespedes-http';
 import {
   aAutorizacion,
-  aHuesped,
   type CuerpoContacto,
   type CuerpoDecidir,
   esquemaAutorizacion,
   esquemaContacto,
   esquemaDecidir,
   esquemaDocumento,
-  esquemaHuesped,
   type RespuestaAutorizacion,
   type RespuestaDocumento,
-  type RespuestaHuesped,
 } from './esquemas-huespedes';
+import { aHuesped, esquemaHuesped, type RespuestaHuesped } from './esquemas-ficha';
 
 /** Lo que exige la Ley 1581: el texto que se lee, el contacto del hotel, la decisión del huésped y ver su número. */
 @ApiTags('huespedes')
@@ -65,6 +64,7 @@ export class DatosPersonalesController {
   constructor(
     @Inject(GestionarContacto) private readonly contacto: GestionarContacto,
     @Inject(CambiarAutorizacion) private readonly autorizaciones: CambiarAutorizacion,
+    @Inject(FichaHuesped) private readonly fichas: FichaHuesped,
     @Inject(RevelarDocumento) private readonly documentos: RevelarDocumento,
   ) {}
 
@@ -119,7 +119,8 @@ export class DatosPersonalesController {
   ): Promise<RespuestaHuesped> {
     const id = idDeRuta(huespedId, huespedInexistente);
     const quien = solicitante(sesion, acceso);
-    return aHuesped(valorDe(await this.autorizaciones.ejecutar(quien, id, cuerpo)));
+    const vista = valorDe(await this.autorizaciones.ejecutar(quien, id, cuerpo));
+    return aHuesped(await this.fichas.completar(quien, vista));
   }
 
   /** POST: verlo deja constancia de quién lo vio. */

@@ -14,6 +14,13 @@ export interface Compania {
   readonly version: number;
 }
 
+/** Lo que basta para elegirla: quien atiende huéspedes no ve su contacto ni su crédito. */
+export type CompaniaOpcion = Pick<Compania, 'companiaId' | 'nit' | 'razonSocial'>;
+export interface Opciones {
+  readonly companias: readonly CompaniaOpcion[];
+  readonly hayMas: boolean;
+}
+
 export interface Credito {
   readonly plazoDias: number;
   /** Lo máximo que puede deber al tiempo; null, sin tope. */

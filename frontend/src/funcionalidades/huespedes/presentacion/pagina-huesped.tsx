@@ -9,6 +9,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import { type Huesped, nombreCompleto } from '../dominio/huespedes';
 import { CargaFallida } from './carga-fallida';
 import { DatosFicha } from './datos-ficha';
+import { type ElegirCompania, SeccionCompania } from './seccion-compania';
 import { SeccionPermiso } from './seccion-permiso';
 import { useHuesped } from './use-huespedes';
 
@@ -20,6 +21,8 @@ export interface PropiedadesPaginaHuesped {
   readonly enlaceCorregir: ReactNode;
   readonly enlaceContacto: ReactNode;
   readonly claseEnlace: string;
+  /** La lista de empresas del hotel, que es de otra funcionalidad. */
+  readonly elegirCompania: ElegirCompania;
   /** Sus estadías, si quien mira lleva reservas. */
   readonly reservas: ReactNode;
 }
@@ -69,10 +72,12 @@ function FichaHuesped({
   enlaceCorregir,
   enlaceContacto,
   claseEnlace,
+  elegirCompania,
   reservas,
 }: { readonly huesped: Huesped } & Omit<PropiedadesPaginaHuesped, 'huespedId' | 'enlaceVolver'>) {
   const [aviso, setAviso] = useState(hecho);
   const bloqueada = huesped.autorizacion.estado === 'revocada';
+  const [alAbrir] = useState(bloqueada);
   return (
     <>
       {aviso ? (
@@ -85,14 +90,11 @@ function FichaHuesped({
         titulo={nombreCompleto(huesped)}
         acciones={bloqueada ? null : enlaceCorregir}
       />
-      {bloqueada ? (
-        <Aviso tono="advertencia" titulo="Retiró su autorización">
-          <p>
-            No uses sus datos ni lo contactes. Su ficha está bloqueada hasta que autorice otra vez.
-          </p>
-        </Aviso>
-      ) : null}
+      {bloqueada ? <Bloqueada enfocar={!alAbrir && !aviso} /> : null}
       <DatosFicha huesped={huesped} bloqueada={bloqueada} />
+      {bloqueada ? null : (
+        <SeccionCompania {...{ huesped, elegirCompania, enlaceContacto, claseEnlace }} />
+      )}
       {bloqueada ? null : reservas}
       <SeccionPermiso
         key={huesped.autorizacion.registradaEn}
@@ -103,4 +105,14 @@ function FichaHuesped({
       />
     </>
   );
+}
+
+/** Si la retiró mientras se trabajaba en su ficha, hay que decirlo: lo que se hacía desaparece. */
+function Bloqueada({ enfocar }: { readonly enfocar: boolean }) {
+  const aviso = (
+    <Aviso tono="advertencia" titulo="Retiró su autorización">
+      <p>No uses sus datos ni lo contactes. Su ficha está bloqueada hasta que autorice otra vez.</p>
+    </Aviso>
+  );
+  return enfocar ? <ZonaEnfocada>{aviso}</ZonaEnfocada> : aviso;
 }

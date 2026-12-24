@@ -6,20 +6,24 @@ import {
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import { CambiarCompania } from './aplicacion/cambiar-compania';
 import { ConsultarCompanias } from './aplicacion/consultar-companias';
+import { OfrecerCompanias } from './aplicacion/ofrecer-companias';
 import { REPOSITORIO_COMPANIAS, type RepositorioCompanias } from './aplicacion/puertos/companias';
+import { COMPANIAS_BREVES, type CompaniasBreves } from './aplicacion/puertos/companias-breves';
 import { NOMBRES_COMPANIAS, type NombresCompanias } from './aplicacion/puertos/nombres-companias';
 import { RegistrarCompania } from './aplicacion/registrar-compania';
+import { CompaniasBrevesPg } from './infraestructura/companias-breves-pg';
 import {
   NombresCompaniasPg,
   RepositorioCompaniasPg,
 } from './infraestructura/repositorio-companias-pg';
 import { CompaniasController } from './presentacion/companias.controller';
+import { OpcionesCompaniasController } from './presentacion/opciones-companias.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
 /** Composición de las empresas y agencias a las que factura el hotel (#92, ADR-0026). */
 @Module({
-  controllers: [CompaniasController],
+  controllers: [CompaniasController, OpcionesCompaniasController],
   providers: [
     {
       provide: REPOSITORIO_COMPANIAS,
@@ -36,6 +40,17 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         ejecutor ? new NombresCompaniasPg(ejecutor) : { leer: sinBase },
     },
     {
+      provide: COMPANIAS_BREVES,
+      inject: [EJECUTOR_EMPRESA],
+      useFactory: (ejecutor: EjecutorEmpresa | null): CompaniasBreves =>
+        ejecutor ? new CompaniasBrevesPg(ejecutor) : { leer: sinBase, activas: sinBase },
+    },
+    {
+      provide: OfrecerCompanias,
+      inject: [COMPANIAS_BREVES],
+      useFactory: (companias: CompaniasBreves) => new OfrecerCompanias(companias),
+    },
+    {
       provide: ConsultarCompanias,
       inject: [REPOSITORIO_COMPANIAS],
       useFactory: (companias: RepositorioCompanias) => new ConsultarCompanias(companias),
@@ -46,6 +61,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (companias: RepositorioCompanias, reloj: Reloj) => new Caso(companias, reloj),
     })),
   ],
-  exports: [NOMBRES_COMPANIAS],
+  exports: [NOMBRES_COMPANIAS, COMPANIAS_BREVES],
 })
 export class CompaniasModule {}

@@ -1,3 +1,4 @@
+import { textoNit } from '@/compartido/ui/texto-nit';
 import { type ReactNode, useCallback, useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
@@ -14,7 +15,7 @@ import { Archivar } from './archivar-compania';
 import { AvisoDeFallo, CargaFallida } from './aviso-error-companias';
 import { useCasosCompanias } from './contexto-companias';
 import { FormularioEditar } from './formulario-editar';
-import { textoContacto, textoCredito, textoNit } from './textos-companias';
+import { textoContacto, textoCredito } from './textos-companias';
 import { useAccionCompanias, useCompania } from './use-companias';
 
 export interface PropiedadesPaginaCompania {

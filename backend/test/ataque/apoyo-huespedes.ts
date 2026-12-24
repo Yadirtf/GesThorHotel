@@ -90,6 +90,29 @@ export const revocar = (llamar: Llamar, huespedId: string): Promise<Respuesta> =
     canal: 'telefono',
   });
 
+/** La versión del texto que no nombra la empresa o agencia (#92). Hoy la API ya no la acepta: se siembra por SQL. */
+export const TEXTO_ANTERIOR = '2026-12-22';
+/** Pone la empresa por la que viene el huésped, o la quita con null (#92). */
+export const asociar = (
+  llamar: Llamar,
+  huespedId: string,
+  companiaId: unknown,
+  version: unknown = 1,
+): Promise<Respuesta> => llamar('PUT', ruta(huespedId, '/compania'), { companiaId, version });
+/** Lo guardado sin pasar por la API: la empresa, la versión y cuántas decisiones hay. */
+export const asociadaEnBase = async (huespedId: string) =>
+  (
+    await consultar<{ compania: string | null; version: number; decisiones: number }>(
+      `SELECT compania_id AS compania, version, (SELECT count(*)::int FROM autorizaciones_huesped a
+         WHERE a.empresa_id = h.empresa_id AND a.huesped_id = h.id) AS decisiones
+         FROM huespedes h WHERE id = $1`,
+      [huespedId],
+    )
+  )[0]!;
+/** La siembra como si la hubieran puesto antes, sin gastar topes ni dejar eventos. */
+export const sembrarAsociada = (huespedId: string, companiaId: string) =>
+  consultar('UPDATE huespedes SET compania_id = $2 WHERE id = $1', [huespedId, companiaId]);
+
 /** Los eventos que dejó una ficha, completos. */
 export const eventosDeFicha = (huespedId: string) =>
   consultar<{ tipo: string; todo: string }>(
