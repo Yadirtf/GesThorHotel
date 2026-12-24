@@ -7,17 +7,29 @@ import type { HuespedConocido } from './puertos/nombres';
 export interface VistaGrupo {
   readonly grupoId: string;
   readonly numero: number;
-  /** null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló. */
+  /** La persona o la razón social. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló. */
   readonly responsable: string | null;
+  /** Responde una empresa: con PIN no se dice cuál (ADR-0026). */
+  readonly deCompania: boolean;
+}
+
+export interface NombresDeResponsables {
+  readonly huespedes: ReadonlyMap<string, HuespedConocido>;
+  /** Razón social por id. */
+  readonly companias: ReadonlyMap<string, string>;
 }
 
 /** El nombre del responsable sigue las reglas del de un huésped, con la reserva o el grupo que se mira. */
 export const vistaDeGrupo = (
-  { grupoId, numero, responsableId }: Grupo,
-  huespedes: ReadonlyMap<string, HuespedConocido>,
+  { grupoId, numero, responsableId, companiaId }: Grupo,
+  { huespedes, companias }: NombresDeResponsables,
   estadia: { readonly salida: Fecha; readonly cancelada: boolean },
   hoy: Fecha,
 ): VistaGrupo => ({
   ...{ grupoId, numero },
-  responsable: nombreVisible(huespedes, { huespedId: responsableId, ...estadia }, hoy),
+  responsable:
+    companiaId === null
+      ? nombreVisible(huespedes, { huespedId: responsableId, ...estadia }, hoy)
+      : (companias.get(companiaId) ?? null),
+  deCompania: companiaId !== null,
 });

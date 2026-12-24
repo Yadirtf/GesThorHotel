@@ -9,13 +9,13 @@ import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { leerPlazo, sigueVivo, sinConfirmar } from '../dominio/bloqueo';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { RepositorioBloqueos } from './puertos/bloqueos';
-import type { NombresDeHuespedes } from './puertos/nombres';
+import { deUnGrupoQueYaExiste, NADIE, type QuienResponde } from './quien-responde';
 
 /** Mover la fecha límite de lo apartado, o liberarlo antes (#93). Devuelven el grupo al que pertenece. */
 export class CambiarApartadas {
   constructor(
     private readonly bloqueos: RepositorioBloqueos,
-    private readonly huespedes: NombresDeHuespedes,
+    private readonly quienResponde: QuienResponde,
     private readonly reloj: Reloj,
   ) {}
 
@@ -27,8 +27,7 @@ export class CambiarApartadas {
   ): Promise<Resultado<string, ErrorReserva>> {
     const contexto = contextoDe(solicitante);
     // Se lee antes del turno, para no pedir otra conexión con él tomado.
-    const alargable =
-      escrita <= hastaVista || (await this.responsableAutoriza(contexto, bloqueoId));
+    const motivo = escrita <= hastaVista ? null : await this.porQueNo(contexto, bloqueoId);
     return this.bloqueos.cambiar(contexto, async (cambios) => {
       const bloqueo = await cambios.leerBloqueo(bloqueoId);
       if (!bloqueo) return fallo(errorReserva('bloqueo.no_encontrado'));
@@ -40,7 +39,7 @@ export class CambiarApartadas {
       if (!plazo.ok) return plazo;
       if (plazo.valor === anterior) return exito(grupoId);
       if (anterior !== hastaVista) return fallo(errorReserva('bloqueo.cambio_entretanto'));
-      if (!alargable) return fallo(errorReserva('reserva.huesped_no_disponible'));
+      if (motivo) return fallo(errorReserva(motivo));
       await cambios.cambiar(bloqueoId, { hasta: plazo.valor, soltado: false });
       const numero = (await cambios.leer(grupoId))?.numero;
       await cambios.registrar([
@@ -54,14 +53,11 @@ export class CambiarApartadas {
     });
   }
 
-  /** Alargarlo sigue usando los datos de quien responde: si los retiró, solo se acorta o se libera. */
-  private async responsableAutoriza(
-    contexto: ContextoEmpresa,
-    bloqueoId: string,
-  ): Promise<boolean> {
-    const huespedId = await this.bloqueos.responsableDe(contexto, bloqueoId);
-    if (huespedId === null) return true;
-    return (await this.huespedes.leer(contexto, [huespedId])).get(huespedId)?.autoriza === true;
+  /** Alargarlo es a nombre de quien responde: si ya no se puede, solo se acorta o se libera. */
+  private async porQueNo(contexto: ContextoEmpresa, bloqueoId: string) {
+    const responsable = await this.bloqueos.responsableDe(contexto, bloqueoId);
+    const motivo = await this.quienResponde.porQueNo(contexto, responsable ?? NADIE);
+    return motivo && deUnGrupoQueYaExiste(motivo);
   }
 
   /** Repetirlo, o llegar cuando ya se venció, no es un error: ya están a la venta. */

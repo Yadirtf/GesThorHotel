@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { PaginaVenderGrupo } from '@/funcionalidades/reservas';
 
 import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
+import { empresasPara } from '../componentes/enlace-nueva-compania';
 import { EnlaceApartar, EnlaceListaGrupos, VolverAGrupos } from '../componentes/enlaces-grupo';
 import { enlaceInventario, enlacePrecios } from '../componentes/enlaces-inventario';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
@@ -20,6 +21,7 @@ function RutaNuevoGrupo() {
           sede={acceso.sede}
           titulo="Reservar un grupo"
           existente={null}
+          empresas={empresasPara(acceso, 'grupo')}
           enlaceVolver={<VolverAGrupos />}
           enlaceGrupos={<EnlaceListaGrupos texto="Ver los grupos" />}
           enlaceGrupo={(grupoId) => (

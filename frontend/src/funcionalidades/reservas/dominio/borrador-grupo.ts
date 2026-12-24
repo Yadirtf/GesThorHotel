@@ -1,20 +1,22 @@
 import { type Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
 
-import type { HuespedDeReserva } from './borrador';
+import type { ConPlan } from './borrador';
 import { type FechasEscritas, leerEstadia, validarFechas } from './estadia';
 import { MAXIMO_POR_ENVIO, type PedidoGrupo } from './grupo';
 import { cuantasElegidas, type Elecciones, type Linea, noAlcanza } from './lineas-grupo';
-import type { PlanOfrecido } from './planes';
+import {
+  faltaResponsable,
+  type QuienResponde,
+  responsableDe,
+  SIN_RESPONSABLE,
+} from './responsable-grupo';
 
 /** Lo que se va llenando para reservar varias. Vive solo en la memoria de la app: lleva el nombre de un huésped. */
-export interface BorradorGrupo extends FechasEscritas {
+export interface BorradorGrupo extends FechasEscritas, ConPlan, QuienResponde {
   readonly grupoId: string;
   /** Uno por habitación, los mismos en cada intento: repetirlo no vende dos veces. */
   readonly ids: readonly string[];
   readonly elecciones: Elecciones;
-  readonly plan: PlanOfrecido | null;
-  readonly huesped: HuespedDeReserva | null;
-  readonly sinDatos: boolean;
   /** Lo que se mandó sin tener respuesta: pudo quedar. Hasta saberlo solo se repite igual, no se cambia. */
   readonly enDuda: PedidoGrupo | null;
 }
@@ -31,8 +33,8 @@ export const borradorGrupo = (
   salida: fechas.salida,
   elecciones,
   plan: null,
-  huesped: null,
-  sinDatos: false,
+  planElegido: false,
+  ...SIN_RESPONSABLE,
   enDuda: null,
 });
 
@@ -66,18 +68,17 @@ export function validarGrupo(borrador: BorradorGrupo, contexto: ContextoGrupo): 
   const fechas = validarFechas(borrador, contexto.hoy);
   const habitaciones =
     Object.keys(fechas).length > 0 ? null : faltaEnHabitaciones(borrador, contexto);
-  const conResponsable = contexto.agregando || borrador.huesped !== null || borrador.sinDatos;
+  const huesped = contexto.agregando
+    ? null
+    : faltaResponsable(
+        borrador,
+        contexto.registrando ? 'Guarda al huésped antes de reservar el grupo.' : null,
+      );
   return {
     ...fechas,
     ...(habitaciones ? { habitaciones } : {}),
     ...(contexto.sinPlan ? { plan: 'Elige un plan o la tarifa normal.' } : {}),
-    ...(conResponsable
-      ? {}
-      : {
-          huesped: contexto.registrando
-            ? 'Guarda al huésped antes de reservar el grupo.'
-            : 'Busca a quien responde por el grupo o sigue sin sus datos.',
-        }),
+    ...(huesped ? { huesped } : {}),
   };
 }
 
@@ -95,7 +96,7 @@ export function pedidoGrupo(
   return {
     ...estadia,
     grupoId: borrador.grupoId,
-    responsableId: borrador.huesped?.huespedId ?? null,
+    ...responsableDe(borrador),
     planId: borrador.plan?.planId ?? null,
     totalVisto: contexto.total,
     habitaciones: cada.flatMap((h, i) => {

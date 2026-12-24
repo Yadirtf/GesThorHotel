@@ -20,6 +20,7 @@ import {
 import type { BorradorGrupo } from '../../dominio/borrador-grupo';
 import { hoyEnElHotel, leerEstadia } from '../../dominio/estadia';
 import { PERSONAS_BASE } from '../../dominio/lineas-grupo';
+import { companiaRechazada } from '../../dominio/responsable-grupo';
 import { useServicioReservas } from '../contexto-reservas';
 import type { GrupoExistente } from '../grupos/use-borrador-grupo';
 import { sigueEnDuda } from '../grupos/use-vender-grupo';
@@ -58,7 +59,7 @@ function useEnvio(alResponder: (error: ErrorApartar | null, pedido: PedidoAparta
   };
 }
 
-function useEscrito(sedeId: string, existente: GrupoExistente | null, hoy: Fecha) {
+export function useEscritoApartar(sedeId: string, existente: GrupoExistente | null, hoy: Fecha) {
   const nuevo = () => borradorApartar(() => crypto.randomUUID(), hoy, existente);
   const clave = `borrador-apartar/${sedeId}/${existente?.grupoId ?? 'nuevo'}`;
   return [...useEnMemoria(clave, nuevo, MINUTOS_BORRADOR), nuevo] as const;
@@ -66,7 +67,7 @@ function useEscrito(sedeId: string, existente: GrupoExistente | null, hoy: Fecha
 
 /** Ya eligió qué reservar y luego supo que no confirman: no se le pregunta otra vez. */
 export function useLlevarAApartar(sedeId: string, existente: GrupoExistente | null) {
-  const [, cambiarBorrador] = useEscrito(sedeId, existente, hoyEnElHotel());
+  const [, cambiarBorrador] = useEscritoApartar(sedeId, existente, hoyEnElHotel());
   return (escrito: BorradorGrupo) => {
     cambiarBorrador((previo) => desdeGrupo(previo, escrito));
   };
@@ -75,7 +76,7 @@ export function useLlevarAApartar(sedeId: string, existente: GrupoExistente | nu
 /** Lo escrito, qué hay libre en esas fechas y qué errores ya toca mostrar. */
 function useLlenado(sedeId: string, existente: GrupoExistente | null) {
   const [hoyLocal] = useState(hoyEnElHotel);
-  const [borrador, cambiarBorrador, nuevo] = useEscrito(sedeId, existente, hoyLocal);
+  const [borrador, cambiarBorrador, nuevo] = useEscritoApartar(sedeId, existente, hoyLocal);
   const [revisar, setRevisar] = useState<'nada' | 'fechas' | 'todo'>('nada');
   const [registrando, setRegistrando] = useState(false);
 
@@ -123,6 +124,7 @@ export function useApartar(
     if (error) {
       cambiarBorrador((previo) => ({
         ...previo,
+        ...(companiaRechazada(error) ? { compania: null } : {}),
         enDuda: sigueEnDuda(error, previo.enDuda !== null) ? pedido : null,
       }));
       return;

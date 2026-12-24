@@ -7,6 +7,7 @@ import {
 import { NombresHuespedesPg } from '../../src/modulos/huespedes/infraestructura/nombres-huespedes-pg';
 import { habitacionesVendiblesPg } from '../../src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg';
 import { ConsultarCalendario } from '../../src/modulos/reservas/aplicacion/consultar-calendario';
+import { NombresCompaniasPg } from '../../src/modulos/companias/infraestructura/repositorio-companias-pg';
 import { CalendarioPg } from '../../src/modulos/reservas/infraestructura/calendario-pg';
 import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
 import {
@@ -24,6 +25,7 @@ import {
 const consultar = new ConsultarCalendario(
   new CalendarioPg(ejecutor, habitacionesVendiblesPg),
   new NombresHuespedesPg(ejecutor),
+  new NombresCompaniasPg(ejecutor),
   { ahora: () => new Date() },
 );
 const ver = async (quien: Solicitante, desde = 0, noches = 31) => {

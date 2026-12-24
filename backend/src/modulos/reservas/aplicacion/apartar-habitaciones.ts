@@ -7,7 +7,6 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import {
-  type BloqueoConHabitaciones,
   apartables,
   leerPlazo,
   MAXIMO_BLOQUEOS_POR_GRUPO,
@@ -18,20 +17,21 @@ import type { TipoConHabitaciones } from '../dominio/disponibilidad';
 import { errorDisponibilidad } from '../dominio/errores-disponibilidad';
 import { type ErrorReserva, errorEstanciaMinima, errorReserva } from '../dominio/errores-reserva';
 import { minimaIncumplida } from '../dominio/estancia-minima';
-import type { Grupo } from '../dominio/grupo';
+import type { Grupo, Responsable } from '../dominio/grupo';
 import { type Noches, nochesEscritas, vendiblesDesde } from '../dominio/noches';
 import { repartirHabitaciones } from '../dominio/repartir-habitaciones';
 import type { CambiosBloqueos, RepositorioBloqueos } from './puertos/bloqueos';
 import type { RepositorioEstadias } from './puertos/estadias';
 import type { RepositorioGrupos } from './puertos/grupos';
-import type { NombresDeHuespedes } from './puertos/nombres';
 import type { PreciosDeEstadia } from './puertos/precios-de-estadia';
+import { deUnGrupoQueYaExiste, NADIE, type QuienResponde } from './quien-responde';
+import { esElMismoBloqueo } from './mismo-bloqueo';
 
 export interface PedidoDeApartar {
   readonly bloqueoId: string;
   readonly grupoId: string;
-  /** undefined: para un grupo que ya existe. null: grupo nuevo cuyo responsable no autorizó sus datos. */
-  readonly responsableId: string | null | undefined;
+  /** undefined: para un grupo que ya existe. */
+  readonly responsable: Responsable | undefined;
   readonly entrada: string;
   readonly salida: string;
   readonly hasta: string;
@@ -49,7 +49,7 @@ export class ApartarHabitaciones {
     private readonly grupos: RepositorioGrupos,
     private readonly estadias: RepositorioEstadias,
     private readonly precios: PreciosDeEstadia,
-    private readonly huespedes: NombresDeHuespedes,
+    private readonly quienResponde: QuienResponde,
     private readonly reloj: Reloj,
   ) {}
 
@@ -71,14 +71,14 @@ export class ApartarHabitaciones {
         await cambios.leer(pedido.grupoId),
       ];
       if (previo) {
-        return esReintento(pedido, previo, grupo)
+        return esElMismoBloqueo(pedido, previo, grupo)
           ? exito(undefined)
           : fallo(errorReserva('bloqueo.id_en_uso'));
       }
-      if (!grupo && pedido.responsableId === undefined) {
+      if (!grupo && pedido.responsable === undefined) {
         return fallo(errorReserva('grupo.no_encontrado'));
       }
-      if (grupo && pedido.responsableId !== undefined) {
+      if (grupo && pedido.responsable !== undefined) {
         return fallo(errorReserva('grupo.id_en_uso'));
       }
       return apartable.ok ? this.apartar(cambios, pedido, grupo, apartable.valor) : apartable;
@@ -87,16 +87,13 @@ export class ApartarHabitaciones {
 
   private async comprobar(
     contexto: ContextoEmpresa,
-    { grupoId, responsableId, noches, habitaciones }: Pedido,
+    { grupoId, responsable, noches, habitaciones }: Pedido,
   ): Promise<Resultado<readonly TipoConHabitaciones[], ErrorReserva>> {
     const hoy = this.hoy();
     const aTiempo = vendiblesDesde(noches, hoy);
     if (!aTiempo.ok) return aTiempo;
-    // Apartar para un grupo también usa los datos de quien responde: si los retiró, no se hace a su nombre.
-    const [huespedId, { tipos }] = await Promise.all([
-      responsableId === undefined
-        ? this.grupos.leer(contexto, grupoId).then((g) => g?.responsableId ?? null)
-        : responsableId,
+    const [motivo, { tipos }] = await Promise.all([
+      this.porQueNo(contexto, grupoId, responsable),
       this.estadias.leer(contexto, noches, hoy),
     ]);
     const pedidos = habitaciones.flatMap(({ tipoId }) => {
@@ -107,21 +104,28 @@ export class ApartarHabitaciones {
     if (pedidos.length < habitaciones.length) {
       return fallo(errorDisponibilidad('disponibilidad.agotada'));
     }
-    const [{ minimos }, huespedes] = await Promise.all([
-      this.precios.cotizar(contexto, pedidos, { companiaId: null }),
-      this.huespedes.leer(contexto, huespedId === null ? [] : [huespedId]),
-    ]);
+    // Solo por la estancia mínima: al apartar no se fija precio ni plan.
+    const { minimos } = await this.precios.cotizar(contexto, pedidos, { companiaId: null });
     const minima = minimaIncumplida(noches, hoy, minimos);
     if (minima !== null) return fallo(errorEstanciaMinima(minima));
-    if (huespedId !== null && huespedes.get(huespedId)?.autoriza !== true) {
-      return fallo(errorReserva('reserva.huesped_no_disponible'));
-    }
-    return exito(tipos);
+    return motivo === null ? exito(tipos) : fallo(errorReserva(motivo));
+  }
+
+  /** Apartar también es a nombre de quien responde: si ya no se puede, no se hace. */
+  private async porQueNo(
+    contexto: ContextoEmpresa,
+    grupoId: string,
+    responsable: Responsable | undefined,
+  ) {
+    if (responsable) return this.quienResponde.porQueNo(contexto, responsable);
+    const grupo = await this.grupos.leer(contexto, grupoId);
+    const motivo = grupo && (await this.quienResponde.porQueNo(contexto, grupo));
+    return motivo && deUnGrupoQueYaExiste(motivo);
   }
 
   private async apartar(
     cambios: CambiosBloqueos,
-    { bloqueoId, grupoId, responsableId = null, noches, hasta: escrita, habitaciones }: Pedido,
+    { bloqueoId, grupoId, responsable = NADIE, noches, hasta: escrita, habitaciones }: Pedido,
     existente: Grupo | null,
     tipos: readonly TipoConHabitaciones[],
   ): Promise<Resultado<void, ErrorReserva>> {
@@ -146,7 +150,7 @@ export class ApartarHabitaciones {
     const existencias = { activas, ocupadas, alFinal };
     const lugares = repartirHabitaciones(pedidas, existencias, tipos, 'apartó');
     if (!lugares.ok) return lugares;
-    const grupo = existente ?? (await cambios.crearGrupo({ grupoId, responsableId }));
+    const grupo = existente ?? (await cambios.crearGrupo({ grupoId, ...responsable }));
     const bloqueo = { bloqueoId, grupoId, ...noches, hasta: plazo.valor };
     const apartadas = pedidas.flatMap(({ reservaId, tipoId }) => {
       const habitacionId = lugares.valor.get(reservaId);
@@ -160,6 +164,7 @@ export class ApartarHabitaciones {
         ocurridoEn,
         carga: {
           ...{ ...bloqueo, numero: grupo.numero, responsableId: grupo.responsableId },
+          companiaId: grupo.companiaId,
           habitaciones: apartadas.length,
         },
       },
@@ -170,24 +175,4 @@ export class ApartarHabitaciones {
   private hoy(): Fecha {
     return fechaEn(this.reloj.ahora(), ZONA_HOTEL);
   }
-}
-
-/** El mismo envío otra vez, aunque después lo hayan prorrogado o liberado. */
-function esReintento(
-  { grupoId, responsableId, noches, habitaciones }: Pedido,
-  previo: BloqueoConHabitaciones,
-  grupo: Grupo | null,
-): boolean {
-  if (previo.grupoId !== grupoId) return false;
-  if (responsableId !== undefined && responsableId !== grupo?.responsableId) return false;
-  const total = habitaciones.reduce((t, { cuantas }) => t + cuantas, 0);
-  return (
-    previo.entrada === noches.entrada &&
-    previo.salida === noches.salida &&
-    previo.habitaciones.length === total &&
-    habitaciones.every(
-      ({ tipoId, cuantas }) =>
-        previo.habitaciones.filter((h) => h.tipoId === tipoId).length === cuantas,
-    )
-  );
 }

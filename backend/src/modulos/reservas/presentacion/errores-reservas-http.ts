@@ -44,6 +44,7 @@ const RESPUESTAS: Readonly<
   'reserva.no_se_puede_cancelar': { estado: HttpStatus.CONFLICT, campos: [] },
   'grupo.no_encontrado': { estado: HttpStatus.NOT_FOUND, campos: [] },
   'grupo.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
+  'grupo.compania_archivada': { estado: HttpStatus.CONFLICT, campos: [] },
   'grupo.tope_alcanzado': { estado: HttpStatus.CONFLICT, campos: [] },
   'bloqueo.no_encontrado': { estado: HttpStatus.NOT_FOUND, campos: [] },
   'bloqueo.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },

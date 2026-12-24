@@ -138,6 +138,7 @@ export const CAMPOS = [
   'plazoDias',
   'cupo',
   'apartadasHasta',
+  'compania',
 ] as const;
 
 export const VARIANTES = [

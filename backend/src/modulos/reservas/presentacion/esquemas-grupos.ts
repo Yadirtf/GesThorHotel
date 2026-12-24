@@ -1,10 +1,14 @@
 import { z } from 'zod';
 import type { GrupoCompleto, GrupoEnLista } from '../aplicacion/consultar-grupos';
-import type { VistaGrupo } from '../aplicacion/vista-grupo';
 import { MAXIMO_POR_ENVIO } from '../dominio/grupo';
 import { fecha, monto, personas } from './esquemas-disponibilidad';
 import { esquemaBloqueo } from './esquemas-bloqueos';
-import { esquemaGrupoDeReserva } from './esquema-grupo-de-reserva';
+import {
+  aGrupoDeReserva,
+  companiaQueResponde,
+  esquemaGrupoDeReserva,
+  UNO_SOLO,
+} from './esquema-grupo-de-reserva';
 import { aRespuestaReserva, esquemaReserva } from './esquemas-reservas';
 
 const TOPE = `Hasta ${MAXIMO_POR_ENVIO} habitaciones por envío. Las demás se agregan después`;
@@ -37,19 +41,22 @@ const venta = {
   totalVisto: monto.describe('La suma que se dijo. Si ya no es esa, no se reserva ninguna'),
 };
 
-export const esquemaCrearGrupo = z.strictObject({
-  grupoId: z
-    .uuid('Falta el identificador')
-    .toLowerCase()
-    .describe('Lo genera la app: repetirlo no vende dos veces'),
-  responsableId: z
-    .uuid('Elige al responsable')
-    .toLowerCase()
-    .nullable()
-    .describe('Un huésped; null: no autorizó sus datos'),
-  ...venta,
-  habitaciones: habitaciones(2, 'Elige al menos dos habitaciones'),
-});
+export const esquemaCrearGrupo = z
+  .strictObject({
+    grupoId: z
+      .uuid('Falta el identificador')
+      .toLowerCase()
+      .describe('Lo genera la app: repetirlo no vende dos veces'),
+    responsableId: z
+      .uuid('Elige al responsable')
+      .toLowerCase()
+      .nullable()
+      .describe('Un huésped; null: no autorizó sus datos, o responde una empresa'),
+    companiaId: companiaQueResponde.default(null),
+    ...venta,
+    habitaciones: habitaciones(2, 'Elige al menos dos habitaciones'),
+  })
+  .refine((g) => g.companiaId === null || g.responsableId === null, UNO_SOLO);
 export type CuerpoCrearGrupo = z.output<typeof esquemaCrearGrupo>;
 
 export const esquemaAgregarAlGrupo = z.strictObject({
@@ -66,6 +73,14 @@ export type CuerpoAgregarAlGrupo = z.output<typeof esquemaAgregarAlGrupo>;
 export const esquemaGrupo = z
   .object({
     ...esquemaGrupoDeReserva.shape,
+    empresa: z
+      .object({
+        companiaId: z.uuid(),
+        nit: z.string(),
+        archivada: z.boolean().describe('Ya no se le puede vender ni apartar más'),
+      })
+      .nullable()
+      .describe('La empresa que responde. null: es una persona, nadie, o se entró con PIN'),
     reservas: z.array(esquemaReserva).describe('Por número, también las canceladas'),
     total: monto.describe('El hospedaje de las que siguen en pie'),
     apartadas: z.array(esquemaBloqueo).describe('Lo que sigue apartado sin vender; no suma'),
@@ -91,14 +106,9 @@ export const esquemaGrupos = z
   .meta({ id: 'Grupos' });
 export type RespuestaGrupos = z.output<typeof esquemaGrupos>;
 
-const deGrupo = ({ grupoId, numero, responsable }: VistaGrupo) => ({
-  grupoId,
-  numero,
-  responsable,
-});
-
 export const aRespuestaGrupo = (g: GrupoCompleto, conPin: boolean): RespuestaGrupo => ({
-  ...deGrupo(g),
+  ...aGrupoDeReserva(g, conPin),
+  empresa: conPin ? null : g.empresa && { ...g.empresa },
   reservas: g.reservas.map((r) => aRespuestaReserva(r, conPin)),
   total: g.total.aTexto(),
   apartadas: g.apartadas.map((b) => ({ ...b, habitaciones: [...b.habitaciones] })),
@@ -113,7 +123,8 @@ export const aRespuestaGrupos = ({
 }): RespuestaGrupos => ({
   hayMas,
   grupos: grupos.map(({ entrada, salida, habitaciones: cuantas, apartadas, ...g }) => ({
-    ...deGrupo(g),
+    // La lista pide la contraseña.
+    ...aGrupoDeReserva(g, false),
     ...{ entrada, salida, habitaciones: cuantas, apartadas },
   })),
 });

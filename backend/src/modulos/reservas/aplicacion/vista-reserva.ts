@@ -21,7 +21,7 @@ export interface VistaReserva extends Omit<
   readonly tipo: string;
   /** null: no autorizó sus datos, o retiró el permiso y su estadía ya terminó o se canceló. */
   readonly huesped: string | null;
-  /** La razón social; null: no viene por una empresa, o quien se hospeda no permite decirla. */
+  /** La razón social; null: no viene por una empresa, lo dice su grupo, o quien se hospeda no permite decirla. */
   readonly compania: string | null;
   /** null: tarifa normal. */
   readonly plan: {
@@ -60,7 +60,7 @@ export class NombrarReservas {
       this.inventario.leer(contexto, [contexto.sedeActivaId]),
       this.huespedes.leer(contexto, ids),
       this.planes.leer(contexto, unicos(reservas.map(({ planId }) => planId))),
-      this.companias.leer(contexto, unicos(reservas.map(({ companiaId }) => companiaId))),
+      this.companias.leer(contexto, unicos(reservas.map(deQueCompania))),
     ]);
     const hoy = fechaEn(this.reloj.ahora(), ZONA_HOTEL);
     return reservas.map((r) => {
@@ -82,11 +82,11 @@ export class NombrarReservas {
                 noReembolsable: r.noReembolsable,
                 convenio: plan?.convenio === true,
               },
-        compania: conCompania ? (companias.get(r.companiaId ?? '') ?? '') : null,
+        compania: conCompania && r.companiaId !== null ? (companias.get(r.companiaId) ?? '') : null,
         cancelacion: r.cancelacion,
         tipo: inventario.get(r.tipoId) ?? '',
         huesped: nombreVisible(huespedes, { huespedId: r.huespedId, ...estadia }, hoy),
-        grupo: r.grupo && vistaDeGrupo(r.grupo, huespedes, estadia, hoy),
+        grupo: r.grupo && vistaDeGrupo(r.grupo, { huespedes, companias }, estadia, hoy),
         cancelable: r.cancelacion ? [] : motivosPosibles(r, hoy),
       };
     });
@@ -95,10 +95,14 @@ export class NombrarReservas {
 
 /** Junto a una persona, por cuál empresa viene es un dato suyo: si retiró su permiso no se dice (ADR-0015). */
 const puedeDecirse = (
-  { companiaId, huespedId }: Reserva,
+  reserva: Reserva,
   huespedes: Awaited<ReturnType<NombresDeHuespedes['leer']>>,
 ): boolean =>
-  companiaId !== null && (huespedId === null || huespedes.get(huespedId)?.cubreCompania === true);
+  deQueCompania(reserva) !== null &&
+  (reserva.huespedId === null || huespedes.get(reserva.huespedId)?.cubreCompania === true);
+
+/** La suya, o la que responde por su grupo: nunca hay dos. */
+const deQueCompania = ({ companiaId, grupo }: Reserva) => companiaId ?? grupo?.companiaId ?? null;
 
 const unicos = (ids: readonly (string | null)[]): readonly string[] => [
   ...new Set(ids.flatMap((id) => id ?? [])),

@@ -10,7 +10,7 @@ import {
 } from '../../dominio/apartadas';
 import type { RechazoGrupo } from '../../dominio/grupo';
 import { textoEstadia } from '../../dominio/textos-reserva';
-import { textoFalloGrupo, textoHabitaciones } from '../grupos/textos-grupo';
+import { textoFalloGrupo, textoHabitaciones, VOLVER_A_USARLA } from '../grupos/textos-grupo';
 import type { TextoAviso } from '../textos-precio';
 
 export const textoApartadas = (n: number): string =>
@@ -42,7 +42,13 @@ export const tituloQuedaronApartadas = (lote: Apartadas, hoy: Fecha): string => 
   return `${n === 1 ? 'Quedó' : 'Quedaron'} ${textoApartadas(n)} ${textoHasta(lote.hasta, hoy)}`;
 };
 
-type Propio = Exclude<RechazoApartar, RechazoGrupo> | 'agotada' | 'id-en-uso' | 'datos';
+type Propio =
+  | Exclude<RechazoApartar, RechazoGrupo>
+  | 'agotada'
+  | 'id-en-uso'
+  | 'datos'
+  | 'compania-no-disponible'
+  | 'compania-archivada';
 const PROPIOS: Readonly<Record<Propio, TextoAviso>> = {
   agotada: {
     titulo: 'Ya no alcanzan. No se apartó ninguna',
@@ -51,6 +57,14 @@ const PROPIOS: Readonly<Record<Propio, TextoAviso>> = {
   'id-en-uso': {
     titulo: 'Ya habían quedado apartadas',
     detalle: 'Se guardaron con lo que elegiste primero. Mira el grupo antes de apartar más.',
+  },
+  'compania-no-disponible': {
+    titulo: 'Esa empresa ya no está activa. No se apartó ninguna',
+    detalle: 'Elige otra, o a una persona que responda por el grupo.',
+  },
+  'compania-archivada': {
+    titulo: 'La empresa de este grupo ya no está activa. No se apartó ninguna',
+    detalle: VOLVER_A_USARLA,
   },
   'cambio-entretanto': {
     titulo: 'Alguien más cambió la fecha',

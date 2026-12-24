@@ -20,11 +20,13 @@ const PEDIRLA = 'Pídele al dueño o al administrador que la registre.';
 
 /** Las empresas activas del hotel, para decir por cuál viene alguien. */
 export function ElegirCompania({
+  titulo: pregunta = '¿Por cuál empresa viene?',
   actual,
   enfocar,
   enlaceNueva,
   alElegir,
 }: {
+  readonly titulo?: string;
   /** La que ya tiene. */
   readonly actual: string | null;
   readonly enfocar: boolean;
@@ -39,7 +41,7 @@ export function ElegirCompania({
   const hayMuchas =
     todas?.ok === true &&
     (todas.valor.hayMas || todas.valor.companias.length >= DESDE_CUANTAS_SE_BUSCA);
-  const titulo = <h3 className="font-semibold">¿Por cuál empresa viene?</h3>;
+  const titulo = <h3 className="font-semibold">{pregunta}</h3>;
   return (
     <div className="space-y-4">
       {enfocar ? <ZonaEnfocada>{titulo}</ZonaEnfocada> : titulo}
@@ -82,7 +84,7 @@ function Encontradas({
   readonly opciones: Opciones;
   readonly texto: string;
   readonly buscando: boolean;
-} & Omit<Parameters<typeof ElegirCompania>[0], 'enfocar'>) {
+} & Omit<Parameters<typeof ElegirCompania>[0], 'enfocar' | 'titulo'>) {
   if (companias.length === 0 && !buscando) {
     return texto ? (
       <>

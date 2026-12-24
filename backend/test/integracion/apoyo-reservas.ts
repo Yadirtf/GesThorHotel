@@ -19,6 +19,7 @@ import { ConsultarDisponibilidad } from '../../src/modulos/reservas/aplicacion/c
 import { ConsultarReservas } from '../../src/modulos/reservas/aplicacion/consultar-reservas';
 import { ConsultarGrupos } from '../../src/modulos/reservas/aplicacion/consultar-grupos';
 import { PrecioDeVenta } from '../../src/modulos/reservas/aplicacion/precio-de-venta';
+import { QuienResponde } from '../../src/modulos/reservas/aplicacion/quien-responde';
 import { VenderGrupo } from '../../src/modulos/reservas/aplicacion/vender-grupo';
 import { RepositorioGruposPg } from '../../src/modulos/reservas/infraestructura/repositorio-grupos-pg';
 import { CrearReserva } from '../../src/modulos/reservas/aplicacion/crear-reserva';
@@ -77,19 +78,22 @@ export const consultarGrupos = new ConsultarGrupos(
   repositorioBloqueos(),
   new NombresInventarioPg(ejecutor),
   huespedes,
+  new NombresCompaniasPg(ejecutor),
+  leerCompania,
   nombrar,
   reloj,
 );
+const quienResponde = new QuienResponde(huespedes, leerCompania);
 export const apartador = () =>
   new ApartarHabitaciones(
     repositorioBloqueos(),
     repositorioGrupos(),
     estadias,
     precios,
-    huespedes,
+    quienResponde,
     reloj,
   );
-export const cambiarApartadas = new CambiarApartadas(repositorioBloqueos(), huespedes, reloj);
+export const cambiarApartadas = new CambiarApartadas(repositorioBloqueos(), quienResponde, reloj);
 export const crear = instancia();
 export const otraInstancia = instancia();
 export const cotizar = new ConsultarDisponibilidad(estadias, precios, leerCompania, reloj);

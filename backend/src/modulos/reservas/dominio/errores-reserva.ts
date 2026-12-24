@@ -33,6 +33,8 @@ const MENSAJES = {
   'reserva.no_se_puede_cancelar': 'Hoy no se puede hacer esto con la reserva. Recarga la lista',
   'grupo.no_encontrado': 'No encontramos ese grupo en esta sede',
   'grupo.id_en_uso': 'Este grupo ya se creó con otros datos. Míralo en la lista de grupos',
+  'grupo.compania_archivada':
+    'La empresa que responde por este grupo está archivada. Pide que la vuelvan a activar o haz otro grupo',
   'grupo.tope_alcanzado': 'Un grupo tiene hasta 100 habitaciones. Haz otro para las demás',
   'bloqueo.no_encontrado': 'No encontramos esas habitaciones apartadas en esta sede',
   'bloqueo.id_en_uso': 'Esto ya se apartó con otros datos. Míralo en el grupo',
@@ -47,7 +49,7 @@ const MENSAJES = {
     'Esta sede ya tiene 100 grupos de habitaciones apartadas. Libera alguno antes de apartar más',
 } as const;
 
-type CodigoPropio = keyof typeof MENSAJES;
+export type CodigoPropio = keyof typeof MENSAJES;
 /** Los pone el cálculo del precio, con su mensaje. */
 export type CodigoErrorPrecio =
   | 'estadia.fechas_invalidas'

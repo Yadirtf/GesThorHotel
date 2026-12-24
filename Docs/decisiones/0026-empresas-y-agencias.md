@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-23
-- **Historia:** #92 (entregas 1, 2 y 3a; falta la tarifa de convenio)
+- **Historia:** #92 y #246
 
 ## Contexto
 
@@ -36,7 +36,8 @@ la factura (#107), así que cambiarlos después sale caro.
 13. **La reserva guarda su propia empresa,** `reservas.compania_id`: por cuál vino esa vez. Se dice al reservar, es opcional, no se
     copia de la ficha ni la cambia, y no se corrige después: quien se equivoca cancela y reserva de nuevo. Solo se aceptan activas.
     Archivarla después, o en el mismo instante, no cambia la reserva. Si el huésped retira su autorización se deja de mostrar, pero
-    sigue guardada: es a quién se le factura (#101). Las de un grupo no la llevan: la del grupo es #246.
+    sigue guardada: es a quién se le factura (#101). Las de un grupo no la llevan: responde
+    la del grupo (ADR-0027, puntos 24 a 27).
 14. **Con PIN no se pone ni se ve,** como en la ficha. La API responde `null`, no un error: la lista se sigue viendo, y repetir
     una venta con PIN no delata que lleva empresa. El plan de convenio se muestra como «Tarifa acordada», porque su nombre suele
     ser el de la empresa. Lo mismo si quien se hospeda retiró su autorización.

@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { conHoy, movimientosDe, registroEnBase } from './apoyo-auditoria';
-import { pedidoBloqueo } from './apoyo-bloqueos';
 import { cancelar, cuerpo, limpiar, mover } from './apoyo-cambios';
 import { type CompaniaPedida, conCompania, sinFuga, vaciarCompanias } from './apoyo-companias';
 import { confirmar, lote } from './apoyo-confirmar';
@@ -60,7 +59,7 @@ afterAll(async () => {
 });
 
 describe('por otra puerta', () => {
-  it('un grupo no la acepta en ninguna parte: crear, agregar, apartar ni confirmar', async () => {
+  it('una habitación de un grupo no la acepta: crear, agregar ni confirmar', async () => {
     const { companiaId } = agencia;
     const { p: grupo } = await vendido(ana, tipo.tipoId);
     const apartadas = await lote(ana, tipo.tipoId, 2);
@@ -68,20 +67,16 @@ describe('por otra puerta', () => {
     const conElla = [{ ...una, companiaId }, otra];
     await sinVender(async () => {
       for (const [que, r] of [
-        ['crear', await crear(ana, pedidoGrupo([una, otra], { companiaId }))],
-        ['crear, en null', await crear(ana, pedidoGrupo([una, otra], { companiaId: null }))],
         ['crear, en una', await crear(ana, pedidoGrupo(conElla))],
         ['agregar', await agregar(ana, grupo.grupoId, venta([una], { companiaId }))],
         ['agregar, en una', await agregar(ana, grupo.grupoId, venta([conElla[0]]))],
         ['confirmar', await confirmar(ana, apartadas, 1, { companiaId })],
-        [
-          'apartar',
-          await ana('POST', '/api/v1/bloqueos', pedidoBloqueo(tipo.tipoId, 1, { companiaId })),
-        ],
       ] as const)
         sinFuga(r, 400, que);
     });
     sinFuga(await confirmar(ana, apartadas), 201, 'confirmar sin ella');
+    // Si responde ella, lo dice el grupo (#246): sus reservas no la repiten.
+    await vendido(ana, tipo.tipoId, 2, { companiaId });
     const suyas = await consultar(
       'SELECT 1 FROM reservas WHERE empresa_id = $1 AND grupo_id IS NOT NULL AND compania_id IS NOT NULL',
       [hotelA.empresaId],

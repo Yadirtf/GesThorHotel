@@ -1,7 +1,7 @@
 import type { Dinero } from '@gesthor/dominio';
 import { useState } from 'react';
 
-import type { Borrador } from '../dominio/borrador';
+import type { Borrador, ConPlan } from '../dominio/borrador';
 import type { TipoOfrecible } from '../dominio/cotizacion';
 
 export interface CambioDePrecio {
@@ -32,12 +32,16 @@ export function useTotalDicho(
   };
 }
 
+/** El que alguien eligió. Si se puso solo el de convenio y deja de ofrecerse, el total cambia sin que nadie lo tocara. */
+export const claveDelPlan = ({ plan, planElegido }: ConPlan, companiaId: string | null): string =>
+  planElegido ? (plan?.planId ?? 'normal') : `solo/${companiaId ?? ''}`;
+
 /** El de una sola habitación: cambia con las fechas, las personas, el tipo y el plan. */
 export const usePrecioDicho = (
-  { entrada, salida, personas, plan }: Borrador,
+  { entrada, salida, personas, compania, ...plan }: Borrador,
   elegido: TipoOfrecible | null,
 ) =>
   useTotalDicho(
-    `${entrada}/${salida}/${personas}/${elegido?.tipoId ?? ''}/${plan?.planId ?? ''}`,
+    `${entrada}/${salida}/${personas}/${elegido?.tipoId ?? ''}/${claveDelPlan(plan, compania?.companiaId ?? null)}`,
     elegido?.total ?? null,
   );

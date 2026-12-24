@@ -9,6 +9,7 @@ import type { HabitacionesVendibles } from '../../../src/modulos/habitaciones';
 import { ApartarHabitaciones } from '../../../src/modulos/reservas/aplicacion/apartar-habitaciones';
 import { CambiarApartadas } from '../../../src/modulos/reservas/aplicacion/cambiar-apartadas';
 import type { RepositorioEstadias } from '../../../src/modulos/reservas/aplicacion/puertos/estadias';
+import { QuienResponde } from '../../../src/modulos/reservas/aplicacion/quien-responde';
 import type { RepositorioGrupos } from '../../../src/modulos/reservas/aplicacion/puertos/grupos';
 import type { PreciosDeEstadia } from '../../../src/modulos/reservas/aplicacion/puertos/precios-de-estadia';
 import { RepositorioBloqueosPg } from '../../../src/modulos/reservas/infraestructura/repositorio-bloqueos-pg';
@@ -40,6 +41,9 @@ function armar({ choque, guardado = false, cambiadas = 1 }: Base = {}) {
       return Promise.reject(Object.assign(new Error('rechazada'), { cause }));
     }
     if (texto.startsWith('INSERT INTO grupos')) return Promise.resolve({ rows: [{ numero: 7 }] });
+    if (texto.startsWith('SELECT g.huesped_id')) {
+      return Promise.resolve({ rows: [{ responsableId: null, companiaId: null }] });
+    }
     if (guardado && texto.includes('FROM bloqueos b') && !texto.includes('count(')) {
       return Promise.resolve({ rows: [FILA] });
     }
@@ -58,21 +62,30 @@ function armar({ choque, guardado = false, cambiadas = 1 }: Base = {}) {
   );
   const tipo = { tipoId: uuid(1), nombre: 'Doble', capacidad: 2, habitaciones: ids };
   const reloj = { ahora: () => new Date('2027-01-05T15:00:00Z') };
-  const huespedes = { leer: () => Promise.resolve(new Map()) };
+  const responde = new QuienResponde({ leer: () => Promise.resolve(new Map()) }, () =>
+    Promise.resolve(null),
+  );
   const apartar = new ApartarHabitaciones(
     repositorio,
     {} as RepositorioGrupos,
     { leer: () => Promise.resolve({ tipos: [tipo] }) } as unknown as RepositorioEstadias,
     { cotizar: () => Promise.resolve({ minimos: [] }) } as unknown as PreciosDeEstadia,
-    huespedes,
+    responde,
     reloj,
   );
   return {
-    ...{ sentencias, repositorio, cambiar: new CambiarApartadas(repositorio, huespedes, reloj) },
+    ...{ sentencias, repositorio, cambiar: new CambiarApartadas(repositorio, responde, reloj) },
     apartar: async (cuantas: number) => {
       const { bloqueoId, grupoId, entrada, salida, hasta } = FILA;
       const r = await apartar.ejecutar(quien, {
-        ...{ bloqueoId, grupoId, entrada, salida, hasta, responsableId: null },
+        ...{
+          bloqueoId,
+          grupoId,
+          entrada,
+          salida,
+          hasta,
+          responsable: { responsableId: null, companiaId: null },
+        },
         habitaciones: [{ tipoId: uuid(1), cuantas }],
       });
       return r.ok ? 'ok' : r.error.codigo;

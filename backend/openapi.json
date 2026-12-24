@@ -8628,7 +8628,15 @@
                   },
                   "responsableId": {
                     "nullable": true,
-                    "description": "Un huésped; null: no autorizó sus datos",
+                    "description": "Un huésped; null: no autorizó sus datos, o responde una empresa",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "companiaId": {
+                    "default": null,
+                    "nullable": true,
+                    "description": "La empresa o agencia que responde, en lugar de una persona",
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -9198,6 +9206,13 @@
                   "responsableId": {
                     "description": "Solo si el grupo es nuevo. null: no autorizó sus datos",
                     "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "companiaId": {
+                    "nullable": true,
+                    "description": "La empresa o agencia que responde, en lugar de una persona",
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -17076,7 +17091,7 @@
               },
               "responsable": {
                 "nullable": true,
-                "description": "null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló",
+                "description": "La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa",
                 "type": "string"
               }
             },
@@ -17202,8 +17217,33 @@
           },
           "responsable": {
             "nullable": true,
-            "description": "null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló",
+            "description": "La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa",
             "type": "string"
+          },
+          "empresa": {
+            "nullable": true,
+            "description": "La empresa que responde. null: es una persona, nadie, o se entró con PIN",
+            "type": "object",
+            "properties": {
+              "companiaId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "nit": {
+                "type": "string"
+              },
+              "archivada": {
+                "type": "boolean",
+                "description": "Ya no se le puede vender ni apartar más"
+              }
+            },
+            "required": [
+              "companiaId",
+              "nit",
+              "archivada"
+            ],
+            "additionalProperties": false
           },
           "reservas": {
             "type": "array",
@@ -17288,6 +17328,7 @@
           "grupoId",
           "numero",
           "responsable",
+          "empresa",
           "reservas",
           "total",
           "apartadas"
@@ -17315,7 +17356,7 @@
                 },
                 "responsable": {
                   "nullable": true,
-                  "description": "null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló",
+                  "description": "La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa",
                   "type": "string"
                 },
                 "entrada": {
@@ -17633,7 +17674,7 @@
                           },
                           "responsable": {
                             "nullable": true,
-                            "description": "null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló",
+                            "description": "La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa",
                             "type": "string"
                           }
                         },
@@ -17713,7 +17754,7 @@
                           },
                           "responsable": {
                             "nullable": true,
-                            "description": "null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló",
+                            "description": "La persona o la empresa. null: no autorizó sus datos, o retiró el permiso y ya se fueron o se canceló; con PIN, también si es una empresa",
                             "type": "string"
                           }
                         },
@@ -18598,7 +18639,8 @@
                               "medio",
                               "motivoAnulacion",
                               "plazoDias",
-                              "cupo"
+                              "cupo",
+                              "compania"
                             ]
                           },
                           "de": {

@@ -21,8 +21,8 @@ import type {
   PlanoDeLaSede,
   RepositorioCalendario,
 } from './puertos/calendario';
-import { vistaDeGrupo, type VistaGrupo } from './vista-grupo';
-import type { HuespedConocido, NombresDeHuespedes } from './puertos/nombres';
+import { type NombresDeResponsables, vistaDeGrupo, type VistaGrupo } from './vista-grupo';
+import type { NombresDeCompanias, NombresDeHuespedes } from './puertos/nombres';
 
 export interface EstadiaVisible extends Noches {
   readonly reservaId: string;
@@ -54,6 +54,7 @@ export class ConsultarCalendario {
   constructor(
     private readonly calendario: RepositorioCalendario,
     private readonly huespedes: NombresDeHuespedes,
+    private readonly companias: NombresDeCompanias,
     private readonly reloj: Reloj,
   ) {}
 
@@ -72,13 +73,15 @@ export class ConsultarCalendario {
       ventana.valor,
       hoy,
     );
-    const ids = new Set(
-      [
-        ...estadias.flatMap(({ huespedId, grupo }) => [huespedId, grupo?.responsableId]),
-        ...apartadas.map(({ grupo }) => grupo.responsableId),
-      ].flatMap((id) => id ?? []),
-    );
-    const huespedes = await this.huespedes.leer(contexto, [...ids]);
+    const grupos = [...estadias, ...apartadas].flatMap(({ grupo }) => grupo ?? []);
+    const [huespedes, companias] = await Promise.all([
+      this.huespedes.leer(
+        contexto,
+        unicos([...estadias.map((e) => e.huespedId), ...grupos.map((g) => g.responsableId)]),
+      ),
+      this.companias.leer(contexto, unicos(grupos.map((g) => g.companiaId))),
+    ]);
+    const nombres = { huespedes, companias };
     const porHabitacion = agrupar(estadias);
     const suyas = agrupar(apartadas);
     return exito({
@@ -92,13 +95,17 @@ export class ConsultarCalendario {
         .map((h) => ({
           ...h,
           estadias: (porHabitacion.get(h.habitacionId) ?? []).map((e) =>
-            visible(e, h.tipoId, huespedes, hoy),
+            visible(e, h.tipoId, nombres, hoy),
           ),
-          apartadas: (suyas.get(h.habitacionId) ?? []).map((a) => apartada(a, huespedes, hoy)),
+          apartadas: (suyas.get(h.habitacionId) ?? []).map((a) => apartada(a, nombres, hoy)),
         })),
     });
   }
 }
+
+const unicos = (ids: readonly (string | null)[]): readonly string[] => [
+  ...new Set(ids.flatMap((id) => id ?? [])),
+];
 
 function agrupar<T extends { readonly habitacionId: string }>(
   lista: readonly T[],
@@ -114,24 +121,24 @@ function agrupar<T extends { readonly habitacionId: string }>(
 
 const apartada = (
   { bloqueoId, grupo, entrada, salida, hasta }: ApartadaEnCalendario,
-  huespedes: ReadonlyMap<string, HuespedConocido>,
+  nombres: NombresDeResponsables,
   hoy: Fecha,
 ): ApartadaVisible => ({
   ...{ bloqueoId, entrada, salida, hasta },
-  grupo: vistaDeGrupo(grupo, huespedes, { salida, cancelada: false }, hoy),
+  grupo: vistaDeGrupo(grupo, nombres, { salida, cancelada: false }, hoy),
 });
 
 const visible = (
   e: EstadiaEnCalendario,
   tipoDeLaHabitacion: string,
-  huespedes: ReadonlyMap<string, HuespedConocido>,
+  nombres: NombresDeResponsables,
   hoy: Fecha,
 ): EstadiaVisible => ({
   reservaId: e.reservaId,
   numero: e.numero,
   version: e.version,
-  huesped: nombreVisible(huespedes, { ...e, cancelada: false }, hoy),
-  grupo: e.grupo && vistaDeGrupo(e.grupo, huespedes, { salida: e.salida, cancelada: false }, hoy),
+  huesped: nombreVisible(nombres.huespedes, { ...e, cancelada: false }, hoy),
+  grupo: e.grupo && vistaDeGrupo(e.grupo, nombres, { salida: e.salida, cancelada: false }, hoy),
   entrada: e.entrada,
   salida: e.salida,
   personas: e.personas,

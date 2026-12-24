@@ -13,11 +13,12 @@ import { textoEstadia } from '../../dominio/textos-reserva';
 import { AvisoCambioPrecio } from '../aviso-cambio-precio';
 import { textoConfirmar } from '../apartadas/textos-apartadas';
 import { useLlevarAApartar } from '../apartadas/use-apartar';
-import { SeccionHuesped } from '../seccion-huesped';
 import { noReembolsable } from '../textos-precio';
 import { AvisoFallo, EnDuda } from './avisos-venta';
 import { BarraGrupo } from './barra-grupo';
 import { QueSeReserva } from './que-se-reserva';
+import { PlanDelGrupo } from './plan-del-grupo';
+import { type EmpresasDelHotel, SeccionResponsable } from './seccion-responsable';
 import type { EnlacesDeVenta } from './seccion-habitaciones';
 import { textoHabitaciones } from './textos-grupo';
 import type { GrupoExistente } from './use-borrador-grupo';
@@ -31,6 +32,7 @@ export interface PropiedadesVenderGrupo extends DeLaRuta {
   readonly titulo: string;
   /** null: se crea uno nuevo. */
   readonly existente: GrupoExistente | null;
+  readonly empresas: EmpresasDelHotel;
   readonly enlaceVolver: ReactNode;
   readonly enlaceGrupos: ReactNode;
   readonly enlaceGrupo: (grupoId: string) => ReactNode;
@@ -50,6 +52,7 @@ export function PaginaVenderGrupo({
   sede,
   titulo,
   existente,
+  empresas,
   enlaceVolver,
   enlaceGrupos,
   enlaceGrupo,
@@ -95,7 +98,7 @@ export function PaginaVenderGrupo({
       ) : (
         <Formulario
           {...enlaces}
-          {...{ sede, existente, grupo }}
+          {...{ sede, existente, empresas, grupo }}
           enlaceGrupo={enlaceGrupo(existente?.grupoId ?? borrador.grupoId)}
         />
       )}
@@ -119,10 +122,11 @@ const yaNoEstan = (causa: ErrorGrupo | undefined): boolean =>
 function Formulario({
   sede,
   existente,
+  empresas,
   grupo,
   enlaceGrupo,
   ...enlaces
-}: Pick<PropiedadesVenderGrupo, 'sede' | 'existente'> &
+}: Pick<PropiedadesVenderGrupo, 'sede' | 'existente' | 'empresas'> &
   DeLaRuta & {
     readonly grupo: VentaDeGrupo;
     /** Al que ya había quedado, si lo dice la API. */
@@ -145,17 +149,18 @@ function Formulario({
         <QueSeReserva {...enlaces} grupo={grupo} />
         <div className="space-y-6">
           {existente ? null : (
-            <SeccionHuesped
+            <SeccionResponsable
               {...enlaces}
-              titulo="¿Quién responde por el grupo?"
-              ayuda="Con su nombre se encuentra el grupo. No tiene que hospedarse."
               textos={DE_QUIEN_RESPONDE}
-              elegido={borrador}
+              quien={borrador}
               error={errores.huesped}
-              alElegir={grupo.cambiar}
+              empresas={empresas}
+              conPrecio
+              alResponder={grupo.responder}
               alRegistrar={grupo.setRegistrando}
             />
           )}
+          <PlanDelGrupo grupo={grupo} />
           <FrasesDeLaSede sedeId={sede.sedeId} noReembolsable={noReembolsable(borrador, venta)} />
         </div>
       </div>

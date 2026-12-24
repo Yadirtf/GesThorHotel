@@ -6,18 +6,25 @@ export const reserva = (c: Carga) => ({
   referencia: valorSimple(c.numero),
   huespedId: texto(c.huespedId),
 });
-/** El responsable de un grupo es un huésped (#93). */
-export const grupo = (c: Carga) => ({
+/** Por un grupo responde un huésped o una empresa: a ella se la nombra como un dato más (#246). */
+export const grupo = (c: Carga, nombreDe: (id: unknown) => string | null) => ({
   referencia: valorSimple(c.numero),
   huespedId: texto(c.responsableId),
-  cambios: diferencias(['habitaciones', 'entrada', 'salida', 'total'], {}, c),
+  cambios: diferencias(
+    ['compania', 'habitaciones', 'entrada', 'salida', 'total'],
+    {},
+    {
+      ...c,
+      compania: nombreDe(c.companiaId),
+    },
+  ),
 });
 /** Lo que se aparta para un grupo y hasta cuándo (#93). */
 export const DE_LO_APARTADO = {
-  'reservas.habitaciones-apartadas': (c: Carga) => ({
-    ...grupo(c),
+  'reservas.habitaciones-apartadas': (c: Carga, nombreDe: (id: unknown) => string | null) => ({
+    ...grupo(c, nombreDe),
     cambios: [
-      ...grupo(c).cambios,
+      ...grupo(c, nombreDe).cambios,
       ...diferencias(['apartadasHasta'], {}, { apartadasHasta: c.hasta }),
     ],
   }),

@@ -7,7 +7,15 @@ import type { Condiciones, Motivo } from '../dominio/cancelacion';
 import type { Grupo } from '../dominio/grupo';
 import type { Reserva } from '../dominio/reserva';
 
-interface FilaReserva extends Record<string, unknown> {
+/** De un LEFT JOIN con grupos. */
+export interface ColumnasDeGrupo extends Record<string, unknown> {
+  readonly grupoId: string | null;
+  readonly grupoNumero: number | null;
+  readonly responsableId: string | null;
+  /** La que responde por el grupo; la de una reserva suelta va aparte. */
+  readonly grupoCompaniaId: string | null;
+}
+interface FilaReserva extends ColumnasDeGrupo {
   readonly reservaId: string;
   readonly numero: number;
   readonly tipoId: string;
@@ -16,9 +24,6 @@ interface FilaReserva extends Record<string, unknown> {
   readonly planId: string | null;
   readonly companiaId: string | null;
   readonly noReembolsable: boolean;
-  readonly grupoId: string | null;
-  readonly grupoNumero: number | null;
-  readonly responsableId: string | null;
   readonly entrada: Fecha;
   readonly salida: Fecha;
   readonly total: string;
@@ -38,6 +43,7 @@ export const reservas = (resto: SQL): SQL => sql`
   SELECT r.id AS "reservaId", r.numero, r.tipo_id AS "tipoId", r.personas, r.huesped_id AS "huespedId",
          r.plan_id AS "planId", r.compania_id AS "companiaId", r.no_reembolsable_desde IS NOT NULL AS "noReembolsable",
          r.grupo_id AS "grupoId", g.numero AS "grupoNumero", g.huesped_id AS "responsableId",
+         g.compania_id AS "grupoCompaniaId",
          e.entrada::text, e.salida::text, c.motivo, c.penalidad::text,
          (SELECT sum(n.precio)::text FROM noches_reserva n
            WHERE n.empresa_id = r.empresa_id AND n.sede_id = r.sede_id AND n.reserva_id = r.id) AS total
@@ -117,24 +123,25 @@ function aReserva({
   grupoId,
   grupoNumero,
   responsableId,
+  grupoCompaniaId,
   ...fila
 }: FilaReserva): Reserva {
   return {
     ...fila,
-    grupo: aGrupo(grupoId, grupoNumero, responsableId),
+    grupo: aGrupo({ grupoId, grupoNumero, responsableId, grupoCompaniaId }),
     total: aDinero(total),
     cancelacion:
       motivo === null || penalidad === null ? null : { motivo, penalidad: aDinero(penalidad) },
   };
 }
 
-/** De un LEFT JOIN con grupos. */
-export const aGrupo = (
-  grupoId: string | null,
-  numero: number | null,
-  responsableId: string | null,
-): Grupo | null =>
-  grupoId === null || numero === null ? null : { grupoId, numero, responsableId };
+export const aGrupo = ({
+  grupoId,
+  grupoNumero: numero,
+  responsableId,
+  grupoCompaniaId: companiaId,
+}: ColumnasDeGrupo): Grupo | null =>
+  grupoId === null || numero === null ? null : { grupoId, numero, responsableId, companiaId };
 
 export function aDinero(texto: string): Dinero {
   const leido = Dinero.deTexto(texto);

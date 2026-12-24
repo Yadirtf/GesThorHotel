@@ -1,10 +1,12 @@
 import type { Fecha } from '@gesthor/dominio';
 import { type ReactNode, useEffect } from 'react';
 
+import { Aviso } from '@/compartido/ui/aviso';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ListaFichas } from '@/compartido/ui/lista-fichas';
+import { textoNit } from '@/compartido/ui/texto-nit';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
@@ -18,6 +20,7 @@ import { type EnlaceConfirmar, LoApartado } from '../apartadas/lo-apartado';
 import { textoVendidasYApartadas } from '../apartadas/textos-apartadas';
 import { GrupoSinCargar } from './grupo-sin-cargar';
 import { Quedaron } from './recien-quedaron';
+import { VOLVER_A_USARLA } from './textos-grupo';
 import { useGrupo } from './use-grupos';
 import { useRecienVendidas } from './use-vender-grupo';
 
@@ -80,7 +83,8 @@ function Grupo({
     [cambiarRecien],
   );
   // Sin reservas y con lo apartado vencido, todavía pueden llamar a confirmar.
-  const recibeMas = estadia ? estadia.salida >= hoy : grupo.reservas.length === 0;
+  const sigue = estadia ? estadia.salida >= hoy : grupo.reservas.length === 0;
+  const archivada = grupo.empresa?.archivada === true;
   return (
     <>
       <EncabezadoPagina
@@ -88,7 +92,7 @@ function Grupo({
         titulo={nombreGrupo(grupo)}
         descripcion={<Resumen {...{ grupo, estadia, hoy }} />}
         acciones={
-          recibeMas ? (
+          sigue && !archivada ? (
             <>
               {enlaceApartar}
               {enlaceAgregar(grupo.apartadas.length === 0)}
@@ -96,12 +100,16 @@ function Grupo({
           ) : null
         }
       />
+      {sigue && archivada ? <EmpresaArchivada /> : null}
       {recien?.grupoId === grupo.grupoId ? (
         <ZonaEnfocada>
           <Quedaron grupo={grupo} recien={recien.reservas} />
         </ZonaEnfocada>
       ) : null}
-      <LoApartado {...{ sedeId, grupo, hoy, conPin, enlaceConfirmar }} />
+      <LoApartado
+        {...{ sedeId, grupo, hoy, conPin }}
+        enlaceConfirmar={archivada ? null : enlaceConfirmar}
+      />
       {desenlaces}
       {grupo.reservas.length > 0 ? (
         <ListaFichas etiqueta="Reservas del grupo">{grupo.reservas.map(ficha)}</ListaFichas>
@@ -110,6 +118,12 @@ function Grupo({
     </>
   );
 }
+
+const EmpresaArchivada = () => (
+  <Aviso tono="advertencia" titulo="La empresa de este grupo ya no está activa">
+    No se puede agregar, apartar ni confirmar. {VOLVER_A_USARLA}
+  </Aviso>
+);
 
 /** Cuántas habitaciones, cuándo y cuánto suman las reservadas. */
 function Resumen({
@@ -134,6 +148,7 @@ function Resumen({
         {grupo.responsable ? `Grupo ${grupo.numero} · ` : ''}
         {textoVendidasYApartadas(cuantas, guardadas)}, {textoFechas(estadia, hoy)}
       </p>
+      {grupo.empresa ? <p>{textoNit(grupo.empresa.nit)}</p> : null}
       {cuantas > 0 ? (
         <p>
           Hospedaje{guardadas > 0 ? ' de las reservadas' : ''}:{' '}

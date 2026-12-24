@@ -8,6 +8,10 @@ export function enfocarPrimerError(formulario: HTMLElement | null): void {
   requestAnimationFrame(() => {
     const ahora = document.activeElement;
     if (ahora !== antes && formulario?.contains(ahora)) return;
-    formulario?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido]')?.focus();
+    const invalidos = formulario?.querySelectorAll<HTMLElement>(
+      '[aria-invalid="true"], [data-invalido]',
+    );
+    // Lo que se dejó a medias en una opción que ya no se ve no recibe el foco.
+    [...(invalidos ?? [])].find((campo) => !campo.closest('[hidden]'))?.focus();
   });
 }

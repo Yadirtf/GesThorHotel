@@ -21,11 +21,13 @@ export const GRUPO = 'GET /api/v1/grupos/{grupoId}';
 export const APARTAR = 'POST /api/v1/bloqueos';
 export const PLAZO = 'PUT /api/v1/bloqueos/{bloqueoId}/plazo';
 export const LIBERAR = 'POST /api/v1/bloqueos/{bloqueoId}/liberacion';
+const NIT_ANDINOS = '900123456-8';
 export const G = '70000000-0000-4000-8000-000000000001';
 
 interface Pedido {
   readonly grupoId?: string;
   readonly responsableId?: string | null;
+  readonly companiaId?: string;
   readonly entrada: string;
   readonly salida: string;
   readonly totalVisto: string;
@@ -36,6 +38,7 @@ export const grupoDe = (cuantas = 2, responsable: string | null = 'Luz Marina P�
   const grupo = { grupoId: G, numero: 12, responsable };
   return {
     ...grupo,
+    empresa: null as object | null,
     total: `${180_000 * cuantas}.00`,
     apartadas: [] as readonly object[],
     reservas: Array.from({ length: cuantas }, (_, i) =>
@@ -64,11 +67,14 @@ export const segunPersonas =
 export function conGrupos(cambio: Manejadores = {}): Manejadores {
   let guardado = grupoDe();
   const vender = (cuerpo: unknown) => {
-    const { habitaciones, grupoId = G, responsableId = 'x' } = cuerpo as Pedido;
+    const { habitaciones, grupoId = G, responsableId = 'x', companiaId } = cuerpo as Pedido;
     const previas = responsableId === 'x' ? guardado.reservas : [];
-    const grupo = { grupoId, numero: 12, responsable: responsableId ? 'Luz Marina Pérez' : null };
+    const persona = responsableId ? 'Luz Marina Pérez' : null;
+    const responsable = companiaId ? 'Transportes Andinos' : persona;
+    const grupo = { grupoId, numero: 12, responsable };
     guardado = {
       ...grupo,
+      empresa: companiaId ? { companiaId, nit: NIT_ANDINOS, archivada: false } : guardado.empresa,
       total: '680000.00',
       apartadas: guardado.apartadas,
       reservas: [

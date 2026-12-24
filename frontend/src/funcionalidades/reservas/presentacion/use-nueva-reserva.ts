@@ -10,7 +10,6 @@ import {
   borradorVacio,
   conConvenio,
   conEmpresa,
-  type CompaniaDeReserva,
   type ErroresBorrador,
   pedidoDe,
   validarBorrador,
@@ -161,14 +160,6 @@ export function useNuevaReserva(sedeId: string, alCrear: () => void) {
       cambiarBorrador(nuevo);
       alCrear();
     },
-  };
-}
-
-/** La que se acaba de registrar para esta reserva queda puesta al volver (#92). */
-export function usePonerEmpresa(sedeId: string) {
-  const [, cambiarBorrador] = useBorrador(sedeId);
-  return (compania: CompaniaDeReserva) => {
-    cambiarBorrador((previo) => conEmpresa(previo, compania));
   };
 }
 

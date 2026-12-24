@@ -56,7 +56,7 @@ function Contenido({
   if (!leerEstadia(borrador, hoy)) {
     return <p className="text-texto-suave">Elige las fechas para ver qué hay libre.</p>;
   }
-  if (!respuesta)
+  if (!respuesta && !base)
     return (
       <CargandoFichas
         etiqueta={lote ? 'Calculando el precio' : 'Buscando qué hay libre'}
@@ -73,10 +73,12 @@ function Contenido({
       Reintentar
     </Boton>
   );
-  if (!respuesta.ok || !base) {
+  if (!base || respuesta?.ok === false) {
     return (
       <Aviso tono="peligro" titulo="No pudimos consultar los precios">
-        <p>{respuesta.ok ? '' : detalleFallo(respuesta.error)} Lo que elegiste sigue aquí.</p>
+        <p>
+          {respuesta?.ok === false ? detalleFallo(respuesta.error) : ''} Lo que elegiste sigue aquí.
+        </p>
         {reintentar}
       </Aviso>
     );

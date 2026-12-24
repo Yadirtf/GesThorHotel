@@ -12,7 +12,12 @@ import type { Noches } from '../dominio/noches';
 import { sumar } from './precio-de-venta';
 import type { RepositorioBloqueos } from './puertos/bloqueos';
 import type { RepositorioGrupos } from './puertos/grupos';
-import type { NombresDeHuespedes, NombresDelInventario } from './puertos/nombres';
+import type {
+  LeerCompania,
+  NombresDeCompanias,
+  NombresDeHuespedes,
+  NombresDelInventario,
+} from './puertos/nombres';
 import { vistaDeGrupo, type VistaGrupo } from './vista-grupo';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
@@ -34,6 +39,13 @@ export interface VistaBloqueo extends Pick<Bloqueo, 'bloqueoId' | 'entrada' | 's
 }
 
 export interface GrupoCompleto extends VistaGrupo {
+  /** La que responde (#246): al agregar se cotiza con su convenio. null: responde una persona, o nadie. */
+  readonly empresa: {
+    readonly companiaId: string;
+    readonly nit: string;
+    /** No se le puede vender ni apartar más. */
+    readonly archivada: boolean;
+  } | null;
   readonly reservas: readonly VistaReserva[];
   /** De las que siguen en pie; con PIN, solo de las que se ven. */
   readonly total: Dinero;
@@ -48,6 +60,8 @@ export class ConsultarGrupos {
     private readonly bloqueos: RepositorioBloqueos,
     private readonly inventario: NombresDelInventario,
     private readonly huespedes: NombresDeHuespedes,
+    private readonly companias: NombresDeCompanias,
+    private readonly leerCompania: LeerCompania,
     private readonly nombrar: NombrarReservas,
     private readonly reloj: Reloj,
   ) {}
@@ -60,10 +74,19 @@ export class ConsultarGrupos {
     const leidos = await this.grupos.vigentes(contexto, hoy, MAXIMO_EN_LISTA + 1);
     const pagina = leidos.slice(0, MAXIMO_EN_LISTA);
     const ids = new Set(pagina.flatMap(({ responsableId }) => responsableId ?? []));
-    const huespedes = await this.huespedes.leer(contexto, [...ids]);
+    const empresas = new Set(pagina.flatMap(({ companiaId }) => companiaId ?? []));
+    const [huespedes, companias] = await Promise.all([
+      this.huespedes.leer(contexto, [...ids]),
+      this.companias.leer(contexto, [...empresas]),
+    ]);
     return {
       grupos: pagina.map((grupo) => ({
-        ...vistaDeGrupo(grupo, huespedes, { salida: grupo.salida, cancelada: false }, hoy),
+        ...vistaDeGrupo(
+          grupo,
+          { huespedes, companias },
+          { salida: grupo.salida, cancelada: false },
+          hoy,
+        ),
         ...{ entrada: grupo.entrada, salida: grupo.salida },
         ...{ habitaciones: grupo.habitaciones, apartadas: grupo.apartadas },
       })),
@@ -89,16 +112,22 @@ export class ConsultarGrupos {
     if (!grupo || (soloEnPie && sinNada)) {
       return fallo(errorReserva('grupo.no_encontrado'));
     }
-    const { responsableId } = grupo;
-    const [reservas, huespedes, nombres] = await Promise.all([
+    const { responsableId, companiaId } = grupo;
+    const [reservas, huespedes, compania, nombres] = await Promise.all([
       this.nombrar.ejecutar(contexto, soloEnPie ? vigentes : grupo.reservas),
       this.huespedes.leer(contexto, responsableId === null ? [] : [responsableId]),
+      companiaId === null ? null : this.leerCompania(contexto, companiaId),
       vivos.length === 0 ? SIN_NOMBRES : this.inventario.leer(contexto, [contexto.sedeActivaId]),
     ]);
+    const companias = new Map(compania && companiaId ? [[companiaId, compania.razonSocial]] : []);
     // Mientras algo no termine, el nombre se usa para cumplirles.
     const estadia = { salida: hoy, cancelada: sinNada };
     return exito({
-      ...vistaDeGrupo(grupo, huespedes, estadia, hoy),
+      ...vistaDeGrupo(grupo, { huespedes, companias }, estadia, hoy),
+      empresa:
+        companiaId === null || !compania
+          ? null
+          : { companiaId, nit: compania.nit, archivada: compania.archivada },
       reservas,
       total: sumar(soloEnPie ? vigentes : enPie),
       apartadas: vivos.map((b) => vistaDeBloqueo(b, nombres)),

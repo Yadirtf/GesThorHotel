@@ -18,7 +18,7 @@ export function bloqueosEnMemoria(
   const repositorioBloqueos: RepositorioBloqueos = {
     responsableDe: async (_, id) => {
       const grupoId = bloqueos.find((b) => b.bloqueoId === id)?.grupoId;
-      return (grupoId && (await leerGrupo(grupoId))?.responsableId) ?? null;
+      return (grupoId && (await leerGrupo(grupoId))) || null;
     },
     vivosDe: (_, grupoId, hoy) => Promise.resolve(vivos(hoy).filter((b) => b.grupoId === grupoId)),
     cambiar: (_, trabajo) =>

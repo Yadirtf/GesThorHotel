@@ -15,6 +15,7 @@ const VER_EL_GRUPO: ReadonlySet<RechazoGrupo> = new Set([
   'id-en-uso',
   'ya-liberadas',
   'apartadas-no-encontradas',
+  'compania-archivada',
 ]);
 
 /** Por qué no quedó. Lo elegido sigue ahí para ajustarlo. */

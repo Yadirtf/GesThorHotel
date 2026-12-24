@@ -14,6 +14,7 @@ import { ANA, sedeEnMemoria, uuid } from './reservas-en-memoria';
 export const pedidoGrupo = (cambios: Partial<PedidoDeGrupo> = {}): PedidoDeGrupo => ({
   grupoId: uuid(700),
   responsableId: ANA,
+  companiaId: null,
   entrada: '2027-01-10',
   salida: '2027-01-12',
   planId: null,
@@ -104,6 +105,8 @@ export function gruposEnMemoria(sede = sedeEnMemoria()) {
       bloqueos.repositorioBloqueos,
       sede.inventario,
       sede.huespedes,
+      sede.nombresCompanias,
+      sede.leerCompania,
       sede.nombrar,
       sede.reloj,
     ),
@@ -112,12 +115,12 @@ export function gruposEnMemoria(sede = sedeEnMemoria()) {
       repositorio,
       sede.estadias,
       sede.precios,
-      sede.huespedes,
+      sede.quienResponde,
       sede.reloj,
     ),
     cambiarApartadas: new CambiarApartadas(
       bloqueos.repositorioBloqueos,
-      sede.huespedes,
+      sede.quienResponde,
       sede.reloj,
     ),
   };

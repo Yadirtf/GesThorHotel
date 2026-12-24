@@ -30,6 +30,7 @@ function Agregar({
           enlaceHabitaciones={enlaceInventario(sede.permisos)}
           enlaceTarifas={enlacePrecios(sede.permisos)}
           enlaceApartar={(alTocar) => <EnlaceApartar grupoId={grupoId} alTocar={alTocar} />}
+          empresas={null}
           enlaceUnaSola={null}
           enlaceContacto={null}
           claseEnlace={clasesEnlaceSecundario}

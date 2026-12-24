@@ -4,11 +4,19 @@ import type { Apartadas } from './apartadas';
 import { hoyEnElHotel } from './estadia';
 import type { GrupoDeReserva } from './quien-es';
 import type { Estadia, Rechazo, Reserva } from './reserva';
+import type { Responsable } from './responsable-grupo';
 
 /** Los mismos topes que aplica la API. */
 export const MAXIMO_POR_ENVIO = 20;
 
 export interface GrupoCompleto extends GrupoDeReserva {
+  /** La que responde (#246). null: es una persona, o nadie. */
+  readonly empresa: {
+    readonly companiaId: string;
+    readonly nit: string;
+    /** Ya no se le puede vender ni apartar más. */
+    readonly archivada: boolean;
+  } | null;
   /** Por número, también las canceladas. */
   readonly reservas: readonly Reserva[];
   /** El hospedaje de las que siguen en pie. */
@@ -43,13 +51,13 @@ export interface PedidoAgregar extends PedidoAlGrupo {
   /** De las que tiene apartadas; sin este campo, de las libres. */
   readonly bloqueoId?: string;
 }
-export interface PedidoGrupo extends PedidoAlGrupo {
+export interface PedidoGrupo extends PedidoAlGrupo, Responsable {
   readonly grupoId: string;
-  readonly responsableId: string | null;
 }
 
 export type RechazoGrupo =
   | Exclude<Rechazo, 'incierta' | 'habitacion-ocupada'>
+  | 'compania-archivada'
   | 'tope'
   | 'grupo-no-encontrado'
   | 'apartadas-no-encontradas'

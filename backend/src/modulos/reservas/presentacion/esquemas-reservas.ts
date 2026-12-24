@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { CONVENIO_SIN_NOMBRE, type VistaReserva } from '../aplicacion/vista-reserva';
 import { MOTIVOS } from '../dominio/cancelacion';
-import { esquemaGrupoDeReserva } from './esquema-grupo-de-reserva';
+import { aGrupoDeReserva, esquemaGrupoDeReserva } from './esquema-grupo-de-reserva';
 import { fecha, monto, personas } from './esquemas-disponibilidad';
 
 export const esquemaCrearReserva = z.strictObject({
@@ -100,7 +100,7 @@ export const aRespuestaReserva = (v: VistaReserva, conPin: boolean): RespuestaRe
   tipo: v.tipo,
   huesped: v.huesped,
   compania: conPin ? null : v.compania,
-  grupo: v.grupo && { ...v.grupo },
+  grupo: v.grupo && aGrupoDeReserva(v.grupo, conPin),
   total: v.total.aTexto(),
   plan: v.plan && {
     nombre: conPin && v.plan.convenio ? CONVENIO_SIN_NOMBRE : v.plan.nombre,
