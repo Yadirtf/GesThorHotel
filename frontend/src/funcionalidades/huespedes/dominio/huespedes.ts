@@ -10,6 +10,14 @@ export interface DocumentoOculto {
   /** null: ahora no se puede leer. */
   readonly terminaEn: string | null;
 }
+/** La empresa o agencia por la que viene (#92). */
+export interface CompaniaDelHuesped {
+  readonly companiaId: string;
+  readonly nit: string;
+  readonly razonSocial: string;
+  /** El hotel ya no la usa. */
+  readonly archivada: boolean;
+}
 export type EstadoAutorizacion = 'otorgada' | 'revocada';
 
 export interface Huesped {
@@ -18,12 +26,16 @@ export interface Huesped {
   readonly apellidos: string | null;
   readonly telefono: string | null;
   readonly documento: DocumentoOculto | null;
+  /** null también si no autorizó guardarla. */
+  readonly compania: CompaniaDelHuesped | null;
   readonly version: number;
   readonly autorizacion: {
     /** Cada decisión tiene el siguiente. */
     readonly numero: number;
     readonly estado: EstadoAutorizacion;
     readonly versionTexto: string;
+    /** Si no, antes de asociarle una empresa hay que leerle el texto nuevo. */
+    readonly cubreCompania: boolean;
     readonly canal: Canal;
     readonly registradaEn: string;
   };
@@ -83,6 +95,8 @@ export type ErrorHuespedes =
   | { readonly tipo: 'ya-guardada'; readonly huespedId: string }
   /** Otra persona cambió la ficha mientras se corregía. */
   | { readonly tipo: 'cambio-otro' }
+  /** La archivaron, o ya no está: hay que elegir otra. */
+  | { readonly tipo: 'compania-no-sirve' }
   /** El texto o el contacto cambiaron: hay que leerle el nuevo. */
   | { readonly tipo: 'texto-viejo' }
   | { readonly tipo: 'rechazado'; readonly codigo: string; readonly mensaje: string }

@@ -28,20 +28,24 @@ export async function leerUna(tx: Transaccion, donde: SQL): Promise<Compania | n
   return rows[0] ? aCompania(rows[0]) : null;
 }
 
-export async function buscarCompanias(
-  tx: Transaccion,
-  { nit, palabras, archivadas }: Busqueda & { readonly archivadas: boolean },
-  maximo: number,
-): Promise<readonly Compania[]> {
+/** Por el comienzo del NIT o de las palabras del nombre. */
+export function coincideCon({ nit, palabras }: Busqueda): SQL {
   const enElNombre = palabras.map(
     (palabra) =>
       sql`strpos(nombre_busqueda, rtrim(public.nombre_para_buscar(${palabra}::text))) > 0`,
   );
   const porNombre = enElNombre.length > 0 ? sql`(${sql.join(enElNombre, sql` AND `)})` : sql`true`;
-  const coincide = nit === null ? porNombre : sql`(starts_with(nit, ${nit}) OR ${porNombre})`;
+  return nit === null ? porNombre : sql`(starts_with(nit, ${nit}) OR ${porNombre})`;
+}
+
+export async function buscarCompanias(
+  tx: Transaccion,
+  { archivadas, ...busqueda }: Busqueda & { readonly archivadas: boolean },
+  maximo: number,
+): Promise<readonly Compania[]> {
   const { rows } = await tx.execute<Fila>(sql`
     SELECT ${COLUMNAS} FROM companias
-     WHERE ${sql.join([EN_EMPRESA, sql`archivada = ${archivadas}`, coincide], sql` AND `)}
+     WHERE ${sql.join([EN_EMPRESA, sql`archivada = ${archivadas}`, coincideCon(busqueda)], sql` AND `)}
      ORDER BY nombre_busqueda, id LIMIT ${maximo}`);
   return rows.map(aCompania);
 }
@@ -64,7 +68,7 @@ function aCompania({ nit, plazoDias, cupo, ...fila }: Fila): Compania {
 }
 
 /** La base ya validó lo guardado: si no se entiende, algo se rompió. */
-function guardado<T>(leido: Resultado<T, unknown>): T {
+export function guardado<T>(leido: Resultado<T, unknown>): T {
   if (!leido.ok) throw new Error('Una compañía guardada no se puede leer');
   return leido.valor;
 }

@@ -5,7 +5,9 @@ import type {
   HuespedNuevo,
   RepositorioHuespedes,
 } from '../../../src/modulos/huespedes/aplicacion/puertos/huespedes';
+import type { CompaniaDelHuesped } from '../../../src/modulos/huespedes/aplicacion/puertos/compania-del-huesped';
 import type { ProtectorDocumentos } from '../../../src/modulos/huespedes/aplicacion/puertos/protector-documentos';
+import { AsociarCompania } from '../../../src/modulos/huespedes/aplicacion/asociar-compania';
 import { BuscarHuespedes } from '../../../src/modulos/huespedes/aplicacion/buscar-huespedes';
 import { BuscarPorNombre } from '../../../src/modulos/huespedes/aplicacion/buscar-por-nombre';
 import { CambiarAutorizacion } from '../../../src/modulos/huespedes/aplicacion/cambiar-autorizacion';
@@ -33,7 +35,7 @@ export const recepcion = {
 
 /** Los huéspedes de una empresa en memoria. */
 export function huespedesEnMemoria() {
-  const perfiles = new Map<string, HuespedNuevo & { version: number }>();
+  const perfiles = new Map<string, Omit<Huesped, 'autorizacion'>>();
   const decisiones = new Map<string, Autorizacion[]>();
   const responsables: Responsable[] = [];
   const eventos: EventoDominio[] = [];
@@ -89,7 +91,7 @@ export function huespedesEnMemoria() {
           if (perfiles.has(h.huespedId)) return Promise.resolve(false);
           if ([...perfiles.values()].some((o) => mismoDocumento(o, h)))
             return Promise.resolve(false);
-          perfiles.set(h.huespedId, { ...h, version: 1 });
+          perfiles.set(h.huespedId, { ...h, companiaId: null, version: 1 });
           return Promise.resolve(true);
         },
         autorizar: (id, a) => {
@@ -97,8 +99,13 @@ export function huespedesEnMemoria() {
           return Promise.resolve();
         },
         actualizar: (h) => {
-          const version = (perfiles.get(h.huespedId)?.version ?? 0) + 1;
-          perfiles.set(h.huespedId, { ...h, version });
+          const previo = perfiles.get(h.huespedId)!;
+          perfiles.set(h.huespedId, { ...previo, ...h, version: previo.version + 1 });
+          return Promise.resolve();
+        },
+        asociar: (id, companiaId) => {
+          const previo = perfiles.get(id)!;
+          perfiles.set(id, { ...previo, companiaId, version: previo.version + 1 });
           return Promise.resolve();
         },
         registrar: (e) => Promise.resolve(void eventos.push(e)),
@@ -113,9 +120,14 @@ export function armar(
 ) {
   const memoria = huespedesEnMemoria();
   const { repositorio } = memoria;
+  const companias = new Map<string, CompaniaDelHuesped>();
   const empresa = () => Promise.resolve({ razonSocial: 'Hotel Sol S.A.S.', nit: '900373913' });
   return {
     ...memoria,
+    companias,
+    asociar: new AsociarCompania(repositorio, protector, reloj, (_, id) =>
+      Promise.resolve(companias.get(id) ?? null),
+    ),
     contacto: new GestionarContacto(repositorio, empresa, reloj, abierto),
     registrar: new RegistrarHuesped(repositorio, protector, reloj, abierto),
     editar: new EditarHuesped(repositorio, protector, reloj),

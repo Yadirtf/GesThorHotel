@@ -53,6 +53,8 @@ export function mensajeErrorHuespedes(error: ErrorHuespedes): { titulo: string; 
         titulo: 'Alguien más cambió esta ficha',
         detalle: 'Lo que escribiste sigue aquí. Revísalo y guarda otra vez.',
       };
+    case 'compania-no-sirve':
+      return { titulo: 'Esa empresa se acaba de archivar', detalle: 'Elige otra.' };
     case 'texto-viejo':
       return {
         titulo: 'El texto de la autorización cambió',

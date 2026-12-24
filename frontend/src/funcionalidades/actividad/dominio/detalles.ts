@@ -21,6 +21,7 @@ const NOMBRE_CAMPO: Readonly<Record<string, string>> = {
   correo: 'el correo',
   razonSocial: 'la razón social',
   documento: 'el documento',
+  compania: 'la empresa por la que viene',
 };
 
 const pesos = (texto: string): string => {

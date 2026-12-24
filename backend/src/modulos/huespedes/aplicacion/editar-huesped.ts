@@ -60,7 +60,7 @@ export class EditarHuesped {
         ocurridoEn: this.reloj.ahora(),
         carga: { huespedId, version: version + 1, campos },
       });
-      return exito({ ...nuevo, version: version + 1, autorizacion: previo.autorizacion });
+      return exito({ ...previo, ...nuevo, version: version + 1 });
     });
     return guardado.ok ? exito(aVista(guardado.valor, empresaId, this.protector)) : guardado;
   }

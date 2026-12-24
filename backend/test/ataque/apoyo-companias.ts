@@ -8,10 +8,12 @@ import type { Respuesta } from './cliente';
 /** Apoyo de los ataques a las empresas y agencias (#92): cuerpos legítimos, siembra y foto de la base. */
 export const COMPANIAS = '/api/v1/companias';
 export const BUSQUEDAS = `${COMPANIAS}/busquedas`;
+/** Para elegir la de un huésped: solo nombre y NIT. */
+export const OPCIONES = `${COMPANIAS}/opciones`;
 
-/** Columnas, restricciones y funciones de 0042, y códigos de PostgreSQL: ni en una respuesta ni en el registro. */
+/** Columnas, restricciones y funciones de 0042 y 0046, y códigos de PostgreSQL: ni en una respuesta ni en el registro. */
 export const FUGA_COMPANIAS =
-  /companias_(pkey|nit|razon|correo|telefono|contacto|plazo|cupo|version|por_nombre|empresa)|(?<!compania\.)razon_social|plazo_dias|nombre_busqueda|nombre_para_buscar|app_empresa_id|empresaId|empresa_id|\b2350\d\b|\b23514\b|\b42501\b|22P0\d|\b22003\b|\b54000\b|index row|check constraint|syntax error/;
+  /companias_(pkey|nit|razon|correo|telefono|contacto|plazo|cupo|version|por_nombre|empresa)|(?<!compania\.)razon_social|compania_id|huespedes_compania|plazo_dias|nombre_busqueda|nombre_para_buscar|app_empresa_id|empresaId|empresa_id|\b2350\d\b|\b23514\b|\b42501\b|22P0\d|\b22003\b|\b54000\b|index row|check constraint|syntax error/;
 
 /** Una base de NIT válida que nadie más usa. */
 export const nitNuevo = (): string => String(randomInt(100_000_000, 1_000_000_000));

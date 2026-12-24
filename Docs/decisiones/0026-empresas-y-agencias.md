@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-23
-- **Historia:** #92 (entrega 1; las otras dos son el huésped con su empresa y la tarifa de convenio)
+- **Historia:** #92 (entregas 1 y 2; falta la tarifa de convenio)
 
 ## Contexto
 
@@ -28,10 +28,16 @@ la factura (#107), así que cambiarlos después sale caro.
    registra, Actividad busca su nombre aparte del de sedes, tipos y personas.
 9. **No se pide** el nombre de la persona de contacto (es un dato personal que necesitaría autorización), la dirección ni el régimen:
    ninguna historia los usa todavía.
+10. **El huésped tiene una empresa o ninguna,** `huespedes.compania_id`: la de hoy. El cobro (#101) y la tarifa de convenio guardarán
+    la suya; no se deducen de la ficha. Se pone en la ficha, con contraseña, no al registrarlo ni al reservar.
+11. **Recepción la elige con `companias.ver`:** activas, solo nombre y NIT, hasta 10. El contacto y el crédito ni salen de la base.
+12. **No se bloquea la compañía al asociarla.** Si la archivan en ese instante queda asociada y archivada, lo mismo que si lo hicieran
+    después: se conserva y la ficha lo dice.
 
 ## Consecuencias
 
 - El contacto de una empresa puede ser el de una persona natural con NIT. Por eso no sale en eventos ni en el registro.
 - Quien escriba el dígito de verificación pegado al NIT, sin guion, recibe un aviso en pantalla, pero la API lo acepta: hay NIT
   legítimos de 10 cifras.
+- El texto autoriza guardar cuál es la empresa, no enviarle datos del huésped. Hay que confirmarlo antes de mandarle cuentas con nombres (#101).
 - Los plazos máximos entre empresas (Ley 2024 de 2020) están por confirmar con un abogado.

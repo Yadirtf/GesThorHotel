@@ -4,6 +4,8 @@ import type { EjecutorEmpresa } from '../../src/compartido/infraestructura/base-
 import { ejecutarEnEmpresa } from '../../src/compartido/infraestructura/base-datos/ejecutar-en-empresa';
 import type { Transaccion } from '../../src/compartido/infraestructura/base-datos/transaccion';
 import { DatosLegalesEmpresaPg } from '../../src/modulos/empresas/infraestructura/datos-legales-empresa-pg';
+import { CompaniasBrevesPg } from '../../src/modulos/companias/infraestructura/companias-breves-pg';
+import { AsociarCompania } from '../../src/modulos/huespedes/aplicacion/asociar-compania';
 import { BuscarHuespedes } from '../../src/modulos/huespedes/aplicacion/buscar-huespedes';
 import { BuscarPorNombre } from '../../src/modulos/huespedes/aplicacion/buscar-por-nombre';
 import { CambiarAutorizacion } from '../../src/modulos/huespedes/aplicacion/cambiar-autorizacion';
@@ -23,6 +25,7 @@ const ejecutor: EjecutorEmpresa = { ejecutar: (ctx, t) => ejecutarEnEmpresa(s.ap
 const reloj = { ahora: () => new Date() };
 export const [VIEJA, NUEVA] = ['ab'.repeat(32), 'cd'.repeat(32)] as const;
 export const repositorio = new RepositorioHuespedesPg(ejecutor);
+export const breves = new CompaniasBrevesPg(ejecutor);
 const empresa = new DatosLegalesEmpresaPg(ejecutor);
 
 export function casos(llaves: readonly string[] = [VIEJA]) {
@@ -30,6 +33,7 @@ export function casos(llaves: readonly string[] = [VIEJA]) {
   return {
     contacto: new GestionarContacto(repositorio, (c) => empresa.leer(c), reloj, true),
     registrar: new RegistrarHuesped(repositorio, protector, reloj, true),
+    asociar: new AsociarCompania(repositorio, protector, reloj, (ctx, id) => breves.leer(ctx, id)),
     editar: new EditarHuesped(repositorio, protector, reloj),
     buscar: new BuscarHuespedes(repositorio, protector),
     porNombre: new BuscarPorNombre(repositorio, protector),

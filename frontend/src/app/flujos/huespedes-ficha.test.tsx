@@ -82,7 +82,7 @@ describe('Ficha del huésped', () => {
       decision: 'otorgada',
       previa: 2,
       canal: 'presencial',
-      versionTexto: '2026-12-22',
+      versionTexto: '2026-12-24',
       responsable: 1,
     });
   });

@@ -18,6 +18,7 @@ interface FilaHuesped extends Record<string, unknown> {
   readonly cifrado: Uint8Array | null;
   readonly indice: Uint8Array | null;
   readonly llave: string | null;
+  readonly companiaId: string | null;
   readonly version: number;
   readonly numero: number;
   readonly decision: Autorizacion['decision'];
@@ -31,6 +32,7 @@ interface FilaHuesped extends Record<string, unknown> {
 const huespedes = (condicion: SQL): SQL => sql`
   SELECT h.id AS "huespedId", h.nombres, h.apellidos, h.telefono, h.documento_tipo AS tipo,
          h.documento_cifrado AS cifrado, h.documento_indice AS indice, h.documento_llave AS llave, h.version,
+         h.compania_id AS "companiaId",
          a.numero, a.decision, a.version_texto AS "versionTexto", a.responsable, a.canal,
          a.registrada_en AS "registradaEn"
     FROM huespedes h
@@ -94,7 +96,8 @@ export async function leerResponsable(tx: Transaccion): Promise<Responsable | nu
 }
 
 function aHuesped(fila: FilaHuesped): Huesped {
-  const { huespedId, nombres, apellidos, telefono, version, tipo, cifrado, indice, llave } = fila;
+  const { huespedId, nombres, apellidos, telefono, version, companiaId } = fila;
+  const { tipo, cifrado, indice, llave } = fila;
   const { numero, decision, versionTexto, responsable, canal, registradaEn } = fila;
   return {
     huespedId,
@@ -102,6 +105,7 @@ function aHuesped(fila: FilaHuesped): Huesped {
     apellidos,
     telefono,
     documento: tipo && cifrado && indice && llave ? { tipo, cifrado, indice, llave } : null,
+    companiaId,
     version,
     autorizacion: {
       numero,

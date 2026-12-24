@@ -44,6 +44,8 @@ export const PERMISOS = [
   'huespedes.gestionar',
   'huespedes.configurar',
   'companias.gestionar',
+  // Solo el nombre y el NIT, para decir por cuál viene un huésped.
+  'companias.ver',
   'auditoria.ver',
   'suscripcion.ver',
   'suscripcion.pagar',
@@ -75,6 +77,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'huespedes.gestionar': CODIGO_NUCLEO,
   'huespedes.configurar': CODIGO_NUCLEO,
   'companias.gestionar': CODIGO_NUCLEO,
+  'companias.ver': CODIGO_NUCLEO,
   'auditoria.ver': CODIGO_NUCLEO,
   'suscripcion.ver': CODIGO_NUCLEO,
   'suscripcion.pagar': CODIGO_NUCLEO,
@@ -97,6 +100,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'politicas.gestionar',
     'huespedes.gestionar',
     'companias.gestionar',
+    'companias.ver',
   ],
   recepcion: [
     'estados.gestionar',
@@ -104,6 +108,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'reservas.gestionar',
     'folios.gestionar',
     'huespedes.gestionar',
+    'companias.ver',
   ],
   'ama-de-llaves': [
     'estados.gestionar',

@@ -45,6 +45,11 @@ una copia de la base no debe entregar los documentos.
    letras o más, hasta 10 resultados y con su propio tope por cuenta, también por día: nadie copia la lista del hotel. Quien retiró su autorización no aparece.
 9. **El buscador vive en la app, no en la API.** Cada módulo busca lo suyo con sus permisos y sus topes; la barra junta
    lo que responden. Una ruta única tendría que conocer las reglas de todos.
+10. **La empresa o agencia por la que viene** (#92) solo se guarda si el texto que aceptó la nombra; `cubreCompania` lo dice
+   por versión y la pantalla no compara fechas. Quien aceptó uno anterior acepta el vigente antes de asociarla. Retirar la
+   autorización la oculta, no la borra: la API permite quitarla, la pantalla no lo ofrece y reaparece si autoriza otra vez.
+   Borrarla del todo va con la supresión de datos. Con PIN no se ve ni se cambia. El evento dice que cambió, no cuál es: una persona y su
+   empresa juntas son un dato personal. Las búsquedas no la llevan.
 
 ## Consecuencias
 

@@ -41,22 +41,21 @@ import { idDeRuta, solicitante } from '../../../compartido/presentacion/segurida
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { BuscarHuespedes } from '../aplicacion/buscar-huespedes';
 import { EditarHuesped } from '../aplicacion/editar-huesped';
+import { FichaHuesped } from '../aplicacion/ficha-huesped';
 import { RegistrarHuesped } from '../aplicacion/registrar-huesped';
 import { huespedInexistente, respuestaError, valorDe } from './errores-huespedes-http';
 import {
   aEncontrado,
-  aHuesped,
   type CuerpoBuscar,
   type CuerpoEditar,
   type CuerpoRegistrar,
   esquemaBuscar,
   esquemaEditar,
   esquemaEncontrados,
-  esquemaHuesped,
   esquemaRegistrar,
   type RespuestaEncontrados,
-  type RespuestaHuesped,
 } from './esquemas-huespedes';
+import { aHuesped, esquemaHuesped, type RespuestaHuesped } from './esquemas-ficha';
 
 const traeDocumento = (cuerpo: unknown): boolean =>
   typeof cuerpo === 'object' && cuerpo !== null && 'documento' in cuerpo;
@@ -71,6 +70,7 @@ export class HuespedesController {
     @Inject(BuscarHuespedes) private readonly buscar: BuscarHuespedes,
     @Inject(RegistrarHuesped) private readonly registrar: RegistrarHuesped,
     @Inject(EditarHuesped) private readonly editar: EditarHuesped,
+    @Inject(FichaHuesped) private readonly fichas: FichaHuesped,
   ) {}
 
   /** POST: el número de documento no puede quedar en la dirección, el historial ni los registros. */
@@ -125,7 +125,11 @@ export class HuespedesController {
     @AccesoActual() acceso: AccesoDePeticion,
     @Body(new CuerpoValidado(esquemaRegistrar)) cuerpo: CuerpoRegistrar,
   ): Promise<RespuestaHuesped> {
-    return aHuesped(valorDe(await this.registrar.ejecutar(solicitante(sesion, acceso), cuerpo)));
+    const quien = solicitante(sesion, acceso);
+    const vista = valorDe(await this.registrar.ejecutar(quien, cuerpo));
+    // Repetir un registro devuelve la ficha guardada, y con PIN no se ve por cuál empresa viene.
+    if (sesion.metodo === 'pin') return aHuesped({ ...vista, compania: null });
+    return aHuesped(await this.fichas.completar(quien, vista));
   }
 
   @Get(':huespedId')
@@ -141,7 +145,9 @@ export class HuespedesController {
     @Param('huespedId') huespedId: string,
   ): Promise<RespuestaHuesped> {
     const id = idDeRuta(huespedId, huespedInexistente);
-    return aHuesped(valorDe(await this.buscar.consultar(solicitante(sesion, acceso), id)));
+    const quien = solicitante(sesion, acceso);
+    const vista = valorDe(await this.buscar.consultar(quien, id));
+    return aHuesped(await this.fichas.completar(quien, vista));
   }
 
   /** Con documento tiene tope: la respuesta dice si ese número ya está en el hotel. */
@@ -163,6 +169,8 @@ export class HuespedesController {
     @Body(new CuerpoValidado(esquemaEditar)) cuerpo: CuerpoEditar,
   ): Promise<RespuestaHuesped> {
     const id = idDeRuta(huespedId, huespedInexistente);
-    return aHuesped(valorDe(await this.editar.ejecutar(solicitante(sesion, acceso), id, cuerpo)));
+    const quien = solicitante(sesion, acceso);
+    const vista = valorDe(await this.editar.ejecutar(quien, id, cuerpo));
+    return aHuesped(await this.fichas.completar(quien, vista));
   }
 }

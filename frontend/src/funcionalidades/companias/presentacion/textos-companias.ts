@@ -1,15 +1,8 @@
-import { Nit } from '@gesthor/dominio';
-
 import { textoTelefono } from '@/compartido/dominio/textos-contacto';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import type { VistaNit } from '@/compartido/ui/vista-nit';
 
 import type { Compania, Credito, ErrorCompanias } from '../dominio/companias';
-
-export const textoNit = (nit: string): string => {
-  const leido = Nit.deTexto(nit);
-  return `NIT ${leido.ok ? leido.valor.aTextoLegible() : nit}`;
-};
 
 export const textoCredito = (credito: Credito | null): string => {
   if (!credito) return 'Paga al salir';

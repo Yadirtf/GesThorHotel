@@ -177,7 +177,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
       huesped_id: await sembrarHuesped(empresaId),
       numero: 1,
       decision: 'otorgada',
-      version_texto: '2026-12-22',
+      version_texto: '2026-12-24',
       responsable: await sembrarResponsable(empresaId, numeroAlAzar()),
       canal: 'presencial',
     }),

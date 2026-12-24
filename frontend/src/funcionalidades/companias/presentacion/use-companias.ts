@@ -37,6 +37,17 @@ export function useBuscarCompanias({ texto, archivadas }: Busqueda) {
   });
 }
 
+/** Siempre recién leídas: una archivada hace un momento ya no se puede elegir. */
+export function useOpcionesCompanias(texto: string) {
+  const casos = useCasosCompanias();
+  return useQuery({
+    queryKey: [...CLAVE, 'opciones', texto],
+    queryFn: () => casos.opciones(texto),
+    placeholderData: keepPreviousData,
+    refetchOnMount: 'always',
+  });
+}
+
 /** Siempre recién leída: un formulario sobre datos viejos solo sirve para chocar al guardar. */
 export function useCompania(companiaId: string) {
   const casos = useCasosCompanias();
