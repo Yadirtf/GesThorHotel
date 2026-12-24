@@ -150,7 +150,7 @@ describe('cambiar las fechas', () => {
 describe('según la reserva y quién mira', () => {
   it('la que ya empezó solo se alarga', async () => {
     const enCurso = estadiaDe({ entrada: dia(-1), salida: dia(1) });
-    await abrir({}, [habitacionDe('201', [enCurso])]);
+    await abrir({}, [habitacionDe('201', [enCurso])], 'Alargar la estadía');
     expect(screen.queryByLabelText('Habitación')).toBeNull();
     expect(screen.queryByLabelText('Entrada')).toBeNull();
     salirEl(0);

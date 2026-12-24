@@ -41,11 +41,21 @@ describe('una habitación un día', () => {
   it.each([
     ['2026-12-23', '2026-12-24', 'por-llegar'],
     ['2026-12-22', '2026-12-24', 'llega-hoy'],
-    ['2026-12-21', '2026-12-24', 'en-curso'],
+    ['2026-12-21', '2026-12-24', 'sin-check-in'],
     ['2026-12-21', '2026-12-22', 'sale-hoy'],
     ['2026-12-20', '2026-12-21', 'terminada'],
   ])('del %s al %s: %s', (entrada, salida, situacion) => {
-    expect(situacionDe({ entrada: f(entrada), salida: f(salida) }, dias.hoy)).toBe(situacion);
+    expect(situacionDe({ entrada: f(entrada), salida: f(salida), alojado: false }, dias.hoy)).toBe(
+      situacion,
+    );
+  });
+
+  it('con su check-in hecho está en curso, también el día en que entra', () => {
+    for (const entrada of [f('2026-12-21'), f('2026-12-22')]) {
+      expect(situacionDe({ entrada, salida: f('2026-12-24'), alojado: true }, dias.hoy)).toBe(
+        'en-curso',
+      );
+    }
   });
 
   it('apartada no está libre, y el hueco de antes termina donde empieza', () => {

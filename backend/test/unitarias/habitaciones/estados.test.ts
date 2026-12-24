@@ -52,8 +52,9 @@ describe('estado del día de una habitación', () => {
   it('pasa de cualquiera a cualquiera y registra de cuál a cuál', async () => {
     for (const desde of ESTADOS_DEL_DIA) {
       for (const hasta of ESTADOS_DEL_DIA) {
-        const { marcar, estados, eventos } = armar();
+        const { marcar, estados, horas, eventos } = armar();
         estados.set(uuid(10), desde);
+        horas.set(uuid(10), reloj.ahora());
         expect(await marcar(hasta, desde)).toBe('ok');
         expect(estados.get(uuid(10))).toBe(hasta);
         expect(eventos.map((e) => e.carga)).toEqual(
@@ -71,6 +72,26 @@ describe('estado del día de una habitación', () => {
     expect(await marcar('limpia', 'sucia')).toBe('habitacion.estado_cambio');
     expect(await marcar('fuera-de-servicio', 'sucia')).toBe('ok');
     expect(eventos).toEqual([]);
+  });
+
+  it('confirmar que sigue limpia deja dicho quién fue, una vez por día', async () => {
+    const { marcar, estados, horas, eventos } = armar();
+    estados.set(uuid(10), 'limpia');
+    // A las 4 a. m. de hoy todavía era la noche de ayer.
+    horas.set(uuid(10), new Date('2026-12-23T09:00:00Z'));
+    // Un pedido atrasado, de cuando se veía sucia, no responde por ella.
+    expect(await marcar('limpia', 'sucia')).toBe('ok');
+    expect(eventos).toEqual([]);
+    expect(await marcar('limpia', 'limpia')).toBe('ok');
+    expect(eventos.map((e) => [e.tipo, e.carga])).toEqual([
+      [
+        'habitaciones.limpieza-confirmada',
+        { habitacionId: uuid(10), numero: '10', estado: 'limpia' },
+      ],
+    ]);
+    horas.set(uuid(10), new Date('2026-12-23T10:00:00Z'));
+    expect(await marcar('limpia', 'limpia')).toBe('ok');
+    expect(eventos).toHaveLength(1);
   });
 
   it('una inactiva o que no existe no se marca', async () => {

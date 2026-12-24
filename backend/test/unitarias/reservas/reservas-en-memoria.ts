@@ -98,7 +98,15 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
       const total = noches.reduce((t, n) => t.sumar(n.precio), Dinero.cero());
       ocupaciones.push({ habitacionId, entrada: datos.entrada, salida: datos.salida });
       const noReembolsable = noReembolsableDesde !== null;
-      reservas.push({ ...datos, numero, total, noReembolsable, grupo, cancelacion: null });
+      reservas.push({
+        ...datos,
+        numero,
+        total,
+        noReembolsable,
+        grupo,
+        cancelacion: null,
+        llegada: null,
+      });
       condiciones.noReembolsableDesde = noReembolsableDesde;
       numeros.set(datos.reservaId, numero);
     }

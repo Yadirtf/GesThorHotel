@@ -8,6 +8,7 @@ import { useSesion } from '@/funcionalidades/sesion';
 
 import { ConAnticipos } from '../componentes/con-anticipos';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { EnlaceCheckIn } from '../componentes/enlace-check-in';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 
@@ -25,24 +26,6 @@ const EnlaceLimpieza = ({
     aria-label={`Ver en Limpieza la ${numero}`}
   >
     Ver en Limpieza
-  </Link>
-);
-
-/** `numero`: el de la reserva. */
-const EnlaceCambiar = ({
-  numero,
-  sedeId,
-}: {
-  readonly numero: number;
-  readonly sedeId: string;
-}) => (
-  <Link
-    to="/calendario"
-    state={{ buscada: { que: 'reserva', id: String(numero), sedeId } }}
-    className={clasesEnlaceSecundario}
-    aria-label={`Cambiar habitación, reserva ${numero}`}
-  >
-    Cambiar habitación
   </Link>
 );
 
@@ -83,7 +66,14 @@ function LlegadasDeSede({
               ? (habitacion) => <EnlaceLimpieza {...{ habitacion, sedeId }} />
               : null
           }
-          enlaceCambiar={({ numero }) => <EnlaceCambiar {...{ numero, sedeId }} />}
+          enlaceCheckIn={(estadia, principal) => (
+            <EnlaceCheckIn
+              reserva={estadia}
+              hecho={estadia.alojado}
+              principal={principal}
+              deLlegadas={vista}
+            />
+          )}
           enlaceCalendario={
             <Link to="/calendario" className={clasesEnlaceSecundario}>
               Ver el calendario

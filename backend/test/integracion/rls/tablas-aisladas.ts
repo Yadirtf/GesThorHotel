@@ -100,6 +100,18 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinCambiar: true,
     sinBorrar: true,
   },
+  // Check-in (#98): solo se le puede agregar quién llegó, si faltaba.
+  {
+    tabla: 'llegadas',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      id: randomUUID(),
+      reserva_id: await sembrarReserva(empresaId, sedeId),
+      primera_noche: '2027-01-10',
+    }),
+    columnaEditable: 'huesped_id',
+    sinBorrar: true,
+  },
   // Consumos y pagos (#86): se anulan con otro igual en contra, nunca se tocan.
   {
     tabla: 'movimientos_folio',

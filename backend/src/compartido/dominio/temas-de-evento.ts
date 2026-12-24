@@ -44,6 +44,7 @@ const TEMAS_DE_EVENTO: Readonly<Record<TipoEvento, readonly TemaAviso[]>> = {
   'habitaciones.desactivada': LOS_DOS,
   'habitaciones.eliminada': LOS_DOS,
   'habitaciones.estado-cambiado': LOS_DOS,
+  'habitaciones.limpieza-confirmada': LOS_DOS,
   // Repartir deja sucias las que durmió alguien: también cambia el calendario.
   'limpieza.habitaciones-asignadas': LOS_DOS,
   'tarifas.base-cambiada': NADA,
@@ -63,6 +64,9 @@ const TEMAS_DE_EVENTO: Readonly<Record<TipoEvento, readonly TemaAviso[]>> = {
   'reservas.estadia-cambiada': CALENDARIO,
   'reservas.reserva-cancelada': CALENDARIO,
   'reservas.no-show-marcado': CALENDARIO,
+  'reservas.llegada-registrada': CALENDARIO,
+  'reservas.huesped-de-llegada-registrado': CALENDARIO,
+  'reservas.llegada-deshecha': CALENDARIO,
   'reservas.politicas-definidas': NADA,
   'folios.consumo-cargado': NADA,
   'folios.pago-registrado': NADA,

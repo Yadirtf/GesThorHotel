@@ -3,7 +3,7 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { type Motivo, motivosPosibles } from '../dominio/cancelacion';
-import type { Reserva } from '../dominio/reserva';
+import { quienSeAloja, type Reserva } from '../dominio/reserva';
 import { nombreVisible } from './nombre-visible';
 import { vistaDeGrupo, type VistaGrupo } from './vista-grupo';
 import type {
@@ -53,9 +53,7 @@ export class NombrarReservas {
     reservas: readonly Reserva[],
   ): Promise<readonly VistaReserva[]> {
     if (reservas.length === 0) return [];
-    const ids = unicos(
-      reservas.flatMap(({ huespedId, grupo }) => [huespedId, grupo?.responsableId ?? null]),
-    );
+    const ids = unicos(reservas.flatMap((r) => [quienSeAloja(r), r.grupo?.responsableId ?? null]));
     const [inventario, huespedes, planes, companias] = await Promise.all([
       this.inventario.leer(contexto, [contexto.sedeActivaId]),
       this.huespedes.leer(contexto, ids),
@@ -84,8 +82,9 @@ export class NombrarReservas {
               },
         compania: conCompania && r.companiaId !== null ? (companias.get(r.companiaId) ?? '') : null,
         cancelacion: r.cancelacion,
+        llegada: r.llegada,
         tipo: inventario.get(r.tipoId) ?? '',
-        huesped: nombreVisible(huespedes, { huespedId: r.huespedId, ...estadia }, hoy),
+        huesped: nombreVisible(huespedes, { huespedId: quienSeAloja(r), ...estadia }, hoy),
         grupo: r.grupo && vistaDeGrupo(r.grupo, { huespedes, companias }, estadia, hoy),
         cancelable: r.cancelacion ? [] : motivosPosibles(r, hoy),
       };
@@ -97,9 +96,13 @@ export class NombrarReservas {
 const puedeDecirse = (
   reserva: Reserva,
   huespedes: Awaited<ReturnType<NombresDeHuespedes['leer']>>,
-): boolean =>
-  deQueCompania(reserva) !== null &&
-  (reserva.huespedId === null || huespedes.get(reserva.huespedId)?.cubreCompania === true);
+): boolean => {
+  const huespedId = quienSeAloja(reserva);
+  return (
+    deQueCompania(reserva) !== null &&
+    (huespedId === null || huespedes.get(huespedId)?.cubreCompania === true)
+  );
+};
 
 /** La suya, o la que responde por su grupo: nunca hay dos. */
 const deQueCompania = ({ companiaId, grupo }: Reserva) => companiaId ?? grupo?.companiaId ?? null;

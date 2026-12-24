@@ -31,6 +31,7 @@ export const estadia = (
   numero: n,
   version: 1,
   huespedId: ANA,
+  alojado: false,
   grupo: null,
   personas: 2,
   tipoId: uuid(1),

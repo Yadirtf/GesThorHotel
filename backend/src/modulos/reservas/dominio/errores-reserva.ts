@@ -22,6 +22,8 @@ const MENSAJES = {
   'reserva.cambio_entretanto': 'Alguien cambió esta reserva hace un momento. Mira cómo quedó',
   'reserva.no_se_puede_mover':
     'Esta reserva ya empezó: solo se pueden agregar noches al final, en la misma habitación',
+  'reserva.ya_llego':
+    'Ya se hizo el check-in: solo se le pueden agregar noches. Si fue un error, primero deshazlo',
   'reserva.ya_termino': 'Esta reserva ya terminó: no se puede cambiar',
   'reserva.quitar_noches_cuesta':
     'Ya pasó el plazo para cancelar gratis: no se le pueden quitar noches',
@@ -31,6 +33,15 @@ const MENSAJES = {
   'reserva.habitacion_fuera_de_servicio': 'Esa habitación está fuera de servicio hoy. Elige otra',
   'reserva.no_caben_en_habitacion': 'No caben todos en esa habitación. Elige una más grande',
   'reserva.no_se_puede_cancelar': 'Hoy no se puede hacer esto con la reserva. Recarga la lista',
+  'llegada.aun_no_es_el_dia': 'Todavía no es el día de su entrada',
+  'llegada.fuera_de_fechas': 'Esta reserva ya terminó: no se puede hacer el check-in',
+  'llegada.habitacion_no_lista': 'La habitación no está limpia. Márcala como limpia o elige otra',
+  'llegada.ya_registrada': 'Alguien ya hizo este check-in. Mira cómo quedó',
+  'llegada.deshecha': 'Ese check-in se deshizo. Mira cómo quedó y vuelve a empezar',
+  'llegada.id_en_uso': 'Este check-in ya se hizo con otros datos. Mira cómo quedó',
+  'llegada.no_registrada': 'Ese check-in ya no está. Mira cómo quedó',
+  'llegada.plazo_para_deshacer':
+    'Pasó más de una hora: pide a un dueño o administrador que lo deshaga',
   'grupo.no_encontrado': 'No encontramos ese grupo en esta sede',
   'grupo.id_en_uso': 'Este grupo ya se creó con otros datos. Míralo en la lista de grupos',
   'grupo.compania_archivada':

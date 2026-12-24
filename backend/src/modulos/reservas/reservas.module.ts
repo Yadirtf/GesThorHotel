@@ -20,6 +20,7 @@ import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
 import { PROVEEDORES_BLOQUEOS } from './infraestructura/proveedores-bloqueos';
 import { PROVEEDORES_CAMBIOS } from './infraestructura/proveedores-cambios';
 import { PROVEEDORES_GRUPOS } from './infraestructura/proveedores-grupos';
+import { PROVEEDORES_LLEGADAS } from './infraestructura/proveedores-llegadas';
 import { PROVEEDORES_RESERVAS } from './infraestructura/proveedores-reservas';
 import { BloqueosController } from './presentacion/bloqueos.controller';
 import { CalendarioController } from './presentacion/calendario.controller';
@@ -28,6 +29,7 @@ import { CancelacionesController } from './presentacion/cancelaciones.controller
 import { DisponibilidadController } from './presentacion/disponibilidad.controller';
 import { GruposController } from './presentacion/grupos.controller';
 import { HistorialController } from './presentacion/historial.controller';
+import { LlegadasController } from './presentacion/llegadas.controller';
 import { PoliticasController } from './presentacion/politicas.controller';
 import { ReservasController } from './presentacion/reservas.controller';
 
@@ -43,6 +45,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     BloqueosController,
     CancelacionesController,
     CambiosController,
+    LlegadasController,
     CalendarioController,
     HistorialController,
     PoliticasController,
@@ -50,6 +53,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   providers: [
     ...PROVEEDORES_RESERVAS,
     ...PROVEEDORES_CAMBIOS,
+    ...PROVEEDORES_LLEGADAS,
     ...PROVEEDORES_GRUPOS,
     ...PROVEEDORES_BLOQUEOS,
     PROVEEDOR_CUENTA_DE_RESERVA,

@@ -21,9 +21,10 @@ import type {
 } from '../../dominio/reserva';
 import type { ServicioApartadas } from './servicio-apartadas';
 import type { ServicioGrupos } from './servicio-grupos';
+import type { ServicioLlegadas } from './servicio-llegadas';
 
 /** Lo que la app necesita de la API para reservar. La sede la pone el cliente en cada petición. */
-export interface ServicioReservas extends ServicioGrupos, ServicioApartadas {
+export interface ServicioReservas extends ServicioGrupos, ServicioApartadas, ServicioLlegadas {
   /** Con la empresa por la que viene, trae también su tarifa de convenio. */
   readonly cotizar: (
     estadia: Estadia,

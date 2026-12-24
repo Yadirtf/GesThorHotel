@@ -6,6 +6,8 @@ import type { Habitacion, Piso } from '../../../src/modulos/habitaciones/dominio
 /** El tablero de una sede en memoria (#81). */
 export function estadosEnMemoria(habitaciones: Habitacion[], pisos: Piso[] = []) {
   const estados = new Map<string, EstadoDelDia>();
+  /** Cuándo se marcó; sin nada, no se sabe. */
+  const horas = new Map<string, Date>();
   const eventos: EventoDominio[] = [];
   const repositorio: RepositorioEstados = {
     leer: () =>
@@ -23,9 +25,14 @@ export function estadosEnMemoria(habitaciones: Habitacion[], pisos: Piso[] = [])
           guardar: (estado) => Promise.resolve(void estados.set(id, estado)),
           registrar: (evento) => Promise.resolve(void eventos.push(evento)),
         },
-        h ? { numero: h.numero, inventario: h.estado, estado: estados.get(id) ?? null } : null,
+        h
+          ? {
+              ...{ numero: h.numero, inventario: h.estado },
+              ...{ estado: estados.get(id) ?? null, marcadaEn: horas.get(id) ?? null },
+            }
+          : null,
       );
     },
   };
-  return { repositorio, estados, eventos };
+  return { repositorio, estados, horas, eventos };
 }

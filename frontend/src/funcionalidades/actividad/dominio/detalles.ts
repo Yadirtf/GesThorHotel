@@ -56,6 +56,12 @@ const MOTIVO_ANULACION: Readonly<Record<string, string>> = {
   'medio-equivocado': 'se pagó o se devolvió de otra forma',
 };
 
+const MOTIVO_DESHACER: Readonly<Record<string, string>> = {
+  'reserva-equivocada': 'era otra reserva',
+  'huesped-equivocado': 'se puso a otra persona',
+  'no-se-quedo': 'al final no se quedó',
+};
+
 type Mostrar = (valor: string) => string;
 /** Cómo se llama cada dato, cómo se lee su valor y qué significa que no haya (null: que aún no se había dicho). */
 const LECTURA: Readonly<
@@ -96,6 +102,7 @@ const LECTURA: Readonly<
   consumosRepartidos: ['Consumos que cambiaron de quién los paga', () => (v) => v, null],
   baseCaja: ['Empezó con', () => pesos, null],
   diferenciaCaja: ['', () => diferenciaDeCaja, null],
+  motivoDeshacer: ['Por qué', () => (v) => MOTIVO_DESHACER[v] ?? v, null],
   motivoCaja: ['por qué', () => motivoDeCaja, null],
   pagaHospedaje: ['Hospedaje', () => partesDelHospedaje, null],
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],

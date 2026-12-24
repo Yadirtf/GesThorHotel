@@ -89,7 +89,9 @@ export const LlegabanAyer = ({
 function AyudaDeAyer({ alPedirContrasena }: Pick<PropiedadesListas, 'alPedirContrasena'>) {
   return (
     <>
-      <p>Revisa si alguien no llegó. Quien ya está alojado no necesita nada aquí.</p>
+      <p>
+        Nadie anotó que llegaran. Si alguien ya está alojado, haz su check-in; si no vino, márcalo.
+      </p>
       {alPedirContrasena ? (
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
           <p>Para marcar que alguien no llegó, entra con tu contraseña.</p>

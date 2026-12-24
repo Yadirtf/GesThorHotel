@@ -25,14 +25,14 @@ export const MOMENTOS: readonly Momento[] = [
   {
     hora: '3:00 p. m.',
     situacion: 'Llegan tres familias y se forma fila.',
-    solucion: 'Harás el check-in con los datos que ya guardaste.',
-    listo: false,
+    solucion: 'Haces el check-in con los datos que ya guardaste.',
+    listo: true,
   },
   {
     hora: '6:00 p. m.',
     situacion: 'Cambia el turno y la caja no cuadra.',
-    solucion: 'Cada cobro tendrá nombre y hora.',
-    listo: false,
+    solucion: 'Cada quien cuenta su caja, y cada cobro tiene nombre y hora.',
+    listo: true,
   },
   {
     hora: '9:00 p. m.',
@@ -96,7 +96,9 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
       'Precios, temporadas, estancia mínima y planes',
       'Crear, ver y cancelar reservas',
       'Calendario de habitaciones y llegadas del día',
+      'Check-in',
       'Cuenta de cada reserva: consumos y pagos',
+      'Cierre de caja por turno',
       'Limpieza en vivo y reparto entre camareras',
       'Huéspedes',
       'Equipo y registro de actividad',
@@ -105,7 +107,7 @@ export const GRUPOS_PLAN: readonly GrupoPlan[] = [
   },
   {
     titulo: 'Vendrá incluido',
-    incluye: ['Check-in y check-out', 'Cierre de caja por turno', 'Reporte de huéspedes (TRA)'],
+    incluye: ['Check-out', 'Reporte de huéspedes (TRA)'],
     listo: false,
   },
   {

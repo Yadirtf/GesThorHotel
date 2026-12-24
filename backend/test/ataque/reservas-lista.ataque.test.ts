@@ -150,6 +150,7 @@ describe('la lista y su cursor', () => {
       'compania',
       'grupo',
       'cancelable',
+      'llegada',
     ];
     expect(Object.keys(una!).sort()).toEqual(campos.sort());
   });

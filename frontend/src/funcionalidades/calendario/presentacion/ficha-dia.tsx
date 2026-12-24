@@ -63,7 +63,7 @@ export function FichaDia({
           Hoy está fuera de servicio
         </p>
       ) : null}
-      <Ocupacion ficha={ficha} {...acciones} />
+      <Ocupacion ficha={ficha} esHoy={dia === hoy} {...acciones} />
       {libre && estado !== null && (libre.porVender || estado !== 'fuera-de-servicio') ? (
         <p className="text-texto-suave">{textoLibre(libre, hoy)}</p>
       ) : null}
@@ -85,9 +85,13 @@ export function FichaDia({
 /** Quién sale, llega o se queda, y para quién se guarda. */
 function Ocupacion({
   ficha: { habitacion, sale, llega, sigue, apartada },
+  esHoy,
   alAbrir,
   alVerApartada,
-}: Pick<AccionesCalendario, 'alAbrir' | 'alVerApartada'> & { readonly ficha: HabitacionDelDia }) {
+}: Pick<AccionesCalendario, 'alAbrir' | 'alVerApartada'> & {
+  readonly ficha: HabitacionDelDia;
+  readonly esHoy: boolean;
+}) {
   const deReserva = (que: string, icono: NombreIcono, estadia: EstadiaCalendario | null) =>
     estadia ? (
       <Movimiento
@@ -101,8 +105,10 @@ function Ocupacion({
   return (
     <>
       {deReserva('Sale', 'salir', sale)}
-      {deReserva('Llega', 'flecha', llega)}
-      {deReserva('Se queda', 'cama', sigue)}
+      {llega?.alojado ? deReserva('Alojado', 'cama', llega) : deReserva('Llega', 'flecha', llega)}
+      {esHoy && sigue?.alojado === false
+        ? deReserva('Sin check-in', 'alerta', sigue)
+        : deReserva('Se queda', 'cama', sigue)}
       {apartada ? (
         <Movimiento
           que={APARTADA.texto}

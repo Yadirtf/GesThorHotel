@@ -59,6 +59,8 @@ export interface Reserva extends Estadia {
   readonly cancelable: readonly Motivo[];
   /** null: no es de un grupo. */
   readonly grupo: GrupoDeReserva | null;
+  /** El check-in (#98); null: no ha llegado, o no se anotó. */
+  readonly llegada: { readonly llegadaId: string; readonly registradaEn: string } | null;
 }
 
 /** Una reserva en el historial de un huésped (#84), en cualquiera de las sedes que lleva quien mira. */

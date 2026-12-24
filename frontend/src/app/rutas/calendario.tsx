@@ -7,6 +7,7 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import { useBuscada } from '../buscador/use-buscada';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { EnlaceCheckIn } from '../componentes/enlace-check-in';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 import { usePreferencias } from '../preferencias/proveedor-preferencias';
@@ -17,6 +18,17 @@ declare module '@tanstack/react-router' {
     delCalendario?: VistaCalendario;
   }
 }
+
+const ENLACE_NUEVA = (
+  <Link to="/reservas/nueva" className={clasesEnlaceSecundario}>
+    Nueva reserva
+  </Link>
+);
+const ENLACE_AGREGAR = (
+  <Link to="/habitaciones/agregar" className={clasesEnlaceBoton}>
+    Agregar habitaciones
+  </Link>
+);
 
 function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
   const vista = Route.useSearch();
@@ -55,21 +67,21 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
             )
           : null
       }
+      enlaceCheckIn={(estadia, principal) => (
+        <EnlaceCheckIn
+          reserva={estadia}
+          hecho={estadia.alojado}
+          principal={principal}
+          delCalendario={vista}
+        />
+      )}
       enlaceGrupo={({ grupoId }) => (
         <Link to="/reservas/grupos/$grupoId" params={{ grupoId }} className={clasesEnlaceBoton}>
           Ver el grupo
         </Link>
       )}
-      enlaceNueva={
-        <Link to="/reservas/nueva" className={clasesEnlaceSecundario}>
-          Nueva reserva
-        </Link>
-      }
-      enlaceAgregar={
-        <Link to="/habitaciones/agregar" className={clasesEnlaceBoton}>
-          Agregar habitaciones
-        </Link>
-      }
+      enlaceNueva={ENLACE_NUEVA}
+      enlaceAgregar={ENLACE_AGREGAR}
     />
   );
 }

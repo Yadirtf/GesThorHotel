@@ -25,7 +25,7 @@ export interface ReservaPorLlegar {
   readonly grupoId: string | null;
   /** La suya, o la que responde por su grupo. */
   readonly companiaId: string | null;
-  /** Entra hoy o después. Si no, está porque es del grupo de una que sí: lo que pagó cubre a todas. */
+  /** Entra hoy o después y no ha llegado. Si no, está porque es del grupo de una que sí: lo que pagó cubre a todas. */
   readonly porLlegar: boolean;
 }
 

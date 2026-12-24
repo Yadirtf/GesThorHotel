@@ -1,9 +1,7 @@
 import { exito, fallo, type Fecha, fechaEn, horaEn, type Resultado } from '@gesthor/dominio';
+import { TERMINA_LA_NOCHE } from '../../../compartido/dominio/noche-de-hotel';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { type ErrorLimpieza, errorLimpieza } from './errores-limpieza';
-
-/** Lo marcado antes de esta hora es de la noche: quien llega de madrugada recibe una limpia y duerme en ella. */
-const EMPIEZA_LA_LIMPIEZA = '05:00';
 
 /** Una habitación activa como está ahora. */
 export interface HabitacionPorRepartir {
@@ -92,4 +90,4 @@ const hayQueVolverALimpiar = (
   !(marcadaEn && marcadaEsteDia(marcadaEn, hoy));
 
 const marcadaEsteDia = (marcadaEn: Date, hoy: Fecha): boolean =>
-  fechaEn(marcadaEn, ZONA_HOTEL) === hoy && horaEn(marcadaEn, ZONA_HOTEL) >= EMPIEZA_LA_LIMPIEZA;
+  fechaEn(marcadaEn, ZONA_HOTEL) === hoy && horaEn(marcadaEn, ZONA_HOTEL) >= TERMINA_LA_NOCHE;

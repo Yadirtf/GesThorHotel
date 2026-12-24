@@ -47,6 +47,7 @@ export const esquemaCalendario = z
                 .string()
                 .nullable()
                 .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue'),
+              alojado: z.boolean().describe('Ya se hizo el check-in: solo se le agregan noches'),
               grupo: esquemaGrupoDeReserva.nullable().describe('null: es una reserva suelta'),
               entrada: z.iso.date(),
               salida: z.iso.date(),

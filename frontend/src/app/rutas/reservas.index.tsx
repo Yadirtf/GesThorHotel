@@ -7,6 +7,7 @@ import { useBuscada } from '../buscador/use-buscada';
 import { ConAnticipos } from '../componentes/con-anticipos';
 import { busquedaDeReservas } from '../componentes/enlace-volver-reservas';
 import { EnlaceApartar, EnlaceGrupo, EnlaceNuevoGrupo } from '../componentes/enlaces-grupo';
+import { EnlaceCheckIn } from '../componentes/enlace-check-in';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { EnlaceACalendario } from '../componentes/enlace-a-calendario';
 import { clasesEnlaceBoton } from '../componentes/enlace-boton';
@@ -56,6 +57,9 @@ function RutaReservas() {
                 <Link to="/reservas/nueva" className={clasesEnlaceBoton}>
                   {texto}
                 </Link>
+              )}
+              enlaceCheckIn={(reserva, hecho) => (
+                <EnlaceCheckIn {...{ reserva, hecho }} deReservas={ver} />
               )}
               enlaceCuenta={(reserva) =>
                 sede.permisos.includes('folios.gestionar') ? (

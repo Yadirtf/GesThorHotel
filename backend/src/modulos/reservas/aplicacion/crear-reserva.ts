@@ -110,6 +110,7 @@ export class CrearReserva {
       noReembolsable: plan?.noReembolsable ?? false,
       grupo: null,
       cancelacion: null,
+      llegada: null,
     });
   }
 }

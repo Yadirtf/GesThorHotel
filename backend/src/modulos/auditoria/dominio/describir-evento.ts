@@ -87,6 +87,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'habitaciones.reactivada': habitacion,
   'habitaciones.desactivada': habitacion,
   'habitaciones.eliminada': habitacion,
+  'habitaciones.limpieza-confirmada': habitacion,
   'habitaciones.estado-cambiado': (c) => ({
     referencia: texto(c.numero),
     cambios: diferencias(['estadoDelDia'], { estadoDelDia: c.anterior }, { estadoDelDia: c.nuevo }),
@@ -115,6 +116,16 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'reservas.no-show-marcado': (c) => reservaCancelada(c),
   ...DE_LA_CUENTA,
   ...DE_LA_CAJA,
+  'reservas.llegada-registrada': (c) => ({
+    ...reserva(c),
+    variante: c.yaEstaba === true ? 'ya-estaba' : null,
+    cambios: diferencias(['habitacion'], {}, c),
+  }),
+  'reservas.huesped-de-llegada-registrado': reserva,
+  'reservas.llegada-deshecha': (c) => ({
+    ...reserva(c),
+    cambios: diferencias(['motivoDeshacer'], {}, { motivoDeshacer: c.motivo }),
+  }),
   'reservas.politicas-definidas': (c) => ({
     cambios: diferencias(DATOS_POLITICA, objeto(c.anterior), objeto(c.nueva)),
   }),

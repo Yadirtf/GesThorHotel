@@ -18,7 +18,8 @@ export interface EnlacesFila {
   readonly enlaceCuenta: ((estadia: Estadia) => ReactNode) | null;
   /** null: quien mira no cambia el estado de las habitaciones. */
   readonly enlaceLimpieza: ((habitacion: Habitacion) => ReactNode) | null;
-  readonly enlaceCambiar: (estadia: Estadia) => ReactNode;
+  /** Hacer su check-in, o ver el que ya tiene. */
+  readonly enlaceCheckIn: (estadia: Estadia, principal: boolean) => ReactNode;
 }
 export interface Comunes extends EnlacesFila {
   readonly tipos: readonly TipoCalendario[];
@@ -32,12 +33,30 @@ export function FichaLlegada({
   marca,
   enlaceCuenta,
   enlaceLimpieza,
-  enlaceCambiar,
+  enlaceCheckIn,
 }: Comunes & { readonly llegada: Llegada }) {
   const { estadia, habitacion, preparacion } = llegada;
+  if (estadia.alojado) {
+    return (
+      <Ficha
+        accionDebajo
+        titulo={tituloDe(llegada)}
+        insignias={
+          <InsigniaEstado tono="exito" icono="cama">
+            Alojado
+          </InsigniaEstado>
+        }
+        detalles={[...datosDe(llegada, tipos), textoHasta(estadia, hoy)]}
+        accion={
+          <>
+            {enlaceCuenta?.(estadia)}
+            {enlaceCheckIn(estadia, false)}
+          </>
+        }
+      />
+    );
+  }
   const { texto, tono, icono } = ASPECTO[preparacion];
-  // No se arregla limpiando: hay que darle otra.
-  const pideOtra = preparacion === 'fuera-de-servicio' || preparacion === 'retirada';
   return (
     <Ficha
       accionDebajo
@@ -53,7 +72,7 @@ export function FichaLlegada({
       detalles={[...datosDe(llegada, tipos), textoHasta(estadia, hoy), ...avisoDeSalida(llegada)]}
       accion={
         <>
-          {pideOtra ? enlaceCambiar(estadia) : null}
+          {enlaceCheckIn(estadia, preparacion === 'lista')}
           {preparacion === 'lista' || preparacion === 'retirada'
             ? null
             : enlaceLimpieza?.(habitacion)}
@@ -87,6 +106,7 @@ export function FichaDeAyer({
   tipos,
   hoy,
   enlaceCuenta,
+  enlaceCheckIn,
   alNoLlego,
   buscando,
 }: Comunes & {
@@ -102,6 +122,7 @@ export function FichaDeAyer({
       detalles={[...datosDe(movimiento, tipos), textoHasta(estadia, hoy)]}
       accion={
         <>
+          {enlaceCheckIn(estadia, false)}
           {alNoLlego ? (
             <Boton
               variante="secundario"

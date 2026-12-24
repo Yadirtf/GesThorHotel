@@ -19,11 +19,11 @@ import { useAbrirElegida } from './use-abrir-elegida';
 import { useHabitacionesPosibles } from './use-habitaciones-posibles';
 
 const porCambiar = ({
-  estadia: { reservaId, numero, huesped, grupo, entrada, salida, version },
+  estadia: { reservaId, numero, huesped, grupo, entrada, salida, version, alojado },
   habitacion: { habitacionId, numero: habitacion },
 }: EstadiaAbierta): ReservaPorCambiar => ({
   ...{ reservaId, numero, huesped, grupo, habitacion, version },
-  lugar: { habitacionId, entrada, salida },
+  lugar: { habitacionId, entrada, salida, alojado },
 });
 
 const lugarDelDestino = ({ habitacion, entrada, salida }: Destino): Lugar => ({

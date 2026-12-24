@@ -74,6 +74,7 @@ export const CAMPOS_CAMBIADOS = [
   'baseCaja',
   'diferenciaCaja',
   'motivoCaja',
+  'motivoDeshacer',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 
@@ -85,6 +86,7 @@ export const VARIANTES = [
   'por-el-hotel',
   'prueba',
   'regalo',
+  'ya-estaba',
 ] as const;
 export type Variante = (typeof VARIANTES)[number];
 

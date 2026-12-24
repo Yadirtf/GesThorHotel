@@ -26,16 +26,20 @@ export interface Momento {
   readonly hora: string;
 }
 
-/** Hasta cuándo se puede marcar que no llegó. Corto: la app aún no sabe si el huésped está alojado (#98). */
+/** Hasta cuándo se puede marcar que no llegó. Corto: el check-in pudo no anotarse. */
 export const DIAS_PARA_NO_SHOW = 7;
 /** Lo máximo que permite la Ley 300 de 1996, art. 65, sobre el total. */
 const PENALIDAD = porcentajeDePuntos(20n);
 
 /**
  * Qué se puede hacer hoy con una reserva vigente. Desde el día siguiente a la entrada ya no se cancela por el huésped:
- * o no llegó, o es una salida anticipada (#102).
+ * o no llegó, o es una salida anticipada (#102). Con check-in, primero se deshace.
  */
-export function motivosPosibles({ entrada }: Noches, hoy: Fecha): readonly Motivo[] {
+export function motivosPosibles(
+  { entrada, llegada }: Pick<Noches, 'entrada'> & { readonly llegada: object | null },
+  hoy: Fecha,
+): readonly Motivo[] {
+  if (llegada) return [];
   if (hoy <= entrada) return ['huesped', 'hotel'];
   // El hotel, un día más: se puede vender con entrada de ayer y equivocarse.
   if (hoy === sumarDias(entrada, 1)) return ['hotel', 'no-show'];

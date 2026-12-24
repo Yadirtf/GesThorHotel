@@ -24,6 +24,8 @@ export interface EstadiaCalendario {
   readonly personas: number;
   /** El tipo que se le vendió, solo si no es el de la habitación. */
   readonly tipoVendidoId: string | null;
+  /** Ya hizo su check-in (#98). */
+  readonly alojado: boolean;
 }
 
 /** Guardada para un grupo sin venderla: no se puede vender, pero tampoco llega nadie todavía (#93). */

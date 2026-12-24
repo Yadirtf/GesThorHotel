@@ -19,6 +19,8 @@ export interface HabitacionRetenida {
   readonly inventario: EstadoHabitacion;
   /** null: nadie la ha marcado. */
   readonly estado: EstadoDelDia | null;
+  /** null: nadie la ha marcado, o fue antes de que se anotara la hora. */
+  readonly marcadaEn: Date | null;
 }
 
 export interface CambiosEstado {

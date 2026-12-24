@@ -12,6 +12,7 @@ import {
 } from '../unitarias/huespedes/huespedes-en-memoria';
 import { codigo } from './apoyo-habitaciones';
 import { casos, documento, hotelConContacto, planDe } from './apoyo-huespedes';
+import { alojable, deshacer, llegar } from './apoyo-llegadas';
 import { cancelar, crear, dia, ejecutor, pedido, reservas, tipoCon } from './apoyo-reservas';
 
 /** El historial de un huésped (#84) sobre la base real: sus sedes, su orden y sus permisos. */
@@ -79,6 +80,20 @@ describe('historial del huésped sobre la base real', () => {
       ['Centro', 1002, dia(20)],
       ['Centro', 1001, dia(10)],
     ]);
+  });
+
+  it('también cuenta donde se alojó en una reserva de otro, y deja de contar si se deshace', async () => {
+    const h = huespedNuevo({ documento: documento() });
+    expect(codigoHuesped(await c.registrar.ejecutar(hotel.centro, h))).toBe('ok');
+    const { id } = await alojable(0, 2, hotel.centro);
+    const llegadaId = randomUUID();
+    const llegada = { llegadaId, huespedId: h.huespedId };
+    expect(codigo(await llegar(id, llegada, hotel.centro))).toBe('ok');
+    expect(await ver(como('dueno', 'dueno'), h.huespedId)).toEqual([
+      ['Centro', expect.any(Number), dia(0)],
+    ]);
+    expect(codigo(await deshacer(id, llegadaId, hotel.centro))).toBe('ok');
+    expect(await ver(como('dueno', 'dueno'), h.huespedId)).toEqual([]);
   });
 
   it('otro hotel no lo encuentra, aunque sepa el id', async () => {

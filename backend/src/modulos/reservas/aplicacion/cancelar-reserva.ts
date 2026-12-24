@@ -127,6 +127,7 @@ function decidir(
   penalidadVista: string,
   ahora: Momento,
 ): Resultado<Cancelacion, ErrorReserva> {
+  if (reserva.llegada) return fallo(errorReserva('reserva.ya_llego'));
   if (!motivosPosibles(reserva, ahora.fecha).includes(motivo)) {
     return fallo(errorReserva('reserva.no_se_puede_cancelar'));
   }

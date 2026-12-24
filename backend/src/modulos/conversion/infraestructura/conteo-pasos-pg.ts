@@ -5,7 +5,13 @@ import { esRechazoDe } from '../../../compartido/infraestructura/base-datos/rech
 import type { ConteoPasos } from '../aplicacion/puertos/conteo-pasos';
 import { type Conversion, type Paso, PASOS, type Periodo } from '../dominio/pasos';
 
-const FILA_OCUPADA = '55P03';
+/** Se venció la espera por la fila. Si otro aviso llega a la vez, PostgreSQL la cuenta como cancelada (57014); una
+ * consulta lenta trae el mismo código, pero lo dice. */
+function filaOcupada(causa: unknown): boolean {
+  const { code, message = '' } =
+    (causa as { cause?: { code?: unknown; message?: string } }).cause ?? {};
+  return code === '55P03' || (code === '57014' && !message.includes('statement timeout'));
+}
 
 /** Los conteos con gesthor_app, que no ve la tabla: solo puede llamar las dos funciones (ADR-0022). */
 export class ConteoPasosPg implements ConteoPasos {
@@ -18,7 +24,7 @@ export class ConteoPasosPg implements ConteoPasos {
       );
       return true;
     } catch (causa) {
-      if ((causa as { cause?: { code?: unknown } }).cause?.code === FILA_OCUPADA) return false;
+      if (filaOcupada(causa)) return false;
       throw causa;
     }
   }

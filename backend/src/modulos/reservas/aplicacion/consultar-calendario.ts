@@ -29,6 +29,8 @@ export interface EstadiaVisible extends Noches {
   readonly numero: number;
   readonly version: number;
   readonly huesped: string | null;
+  /** Ya se hizo el check-in (#98): solo se alarga. */
+  readonly alojado: boolean;
   readonly grupo: VistaGrupo | null;
   readonly personas: number;
   /** Solo si no es el de la habitación. */
@@ -137,6 +139,7 @@ const visible = (
   reservaId: e.reservaId,
   numero: e.numero,
   version: e.version,
+  alojado: e.alojado,
   huesped: nombreVisible(nombres.huespedes, { ...e, cancelada: false }, hoy),
   grupo: e.grupo && vistaDeGrupo(e.grupo, nombres, { salida: e.salida, cancelada: false }, hoy),
   entrada: e.entrada,

@@ -6,6 +6,7 @@ import { useSesion } from '@/funcionalidades/sesion';
 import { ConAnticipos } from '../componentes/con-anticipos';
 import { EnlaceACalendario } from '../componentes/enlace-a-calendario';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { EnlaceCheckIn } from '../componentes/enlace-check-in';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
 import { EnlaceApartar, EnlaceConfirmar, VolverAGrupos } from '../componentes/enlaces-grupo';
@@ -44,6 +45,9 @@ function RutaGrupo() {
                   </Link>
                 )
               }
+              enlaceCheckIn={(reserva, hecho) => (
+                <EnlaceCheckIn {...{ reserva, hecho }} deReservas={deReservas} deGrupo={grupoId} />
+              )}
               enlaceCuenta={(reserva) =>
                 sede.permisos.includes('folios.gestionar') ? (
                   <EnlaceCuenta

@@ -57,7 +57,9 @@ export const esquemaReserva = z
     huesped: z
       .string()
       .nullable()
-      .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló'),
+      .describe(
+        'Quien se aloja o, si no ha llegado, a nombre de quién está. null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló',
+      ),
     compania: z
       .string()
       .nullable()
@@ -75,6 +77,10 @@ export const esquemaReserva = z
       })
       .nullable()
       .describe('null: sigue en pie'),
+    llegada: z
+      .object({ llegadaId: z.uuid(), registradaEn: z.iso.datetime() })
+      .nullable()
+      .describe('El check-in; null: no ha llegado'),
     cancelable: z.array(motivo).describe('Con qué motivos se puede cancelar hoy'),
   })
   .meta({ id: 'Reserva' });
@@ -109,6 +115,10 @@ export const aRespuestaReserva = (v: VistaReserva, conPin: boolean): RespuestaRe
   cancelacion: v.cancelacion && {
     motivo: v.cancelacion.motivo,
     penalidad: v.cancelacion.penalidad.aTexto(),
+  },
+  llegada: v.llegada && {
+    llegadaId: v.llegada.llegadaId,
+    registradaEn: v.llegada.registradaEn.toISOString(),
   },
   cancelable: [...v.cancelable],
 });

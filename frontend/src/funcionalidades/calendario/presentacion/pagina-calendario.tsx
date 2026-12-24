@@ -26,6 +26,8 @@ export interface PropiedadesPaginaCalendario {
   readonly enlaceReserva: (numero: number, principal: boolean) => ReactNode;
   /** null: quien mira no atiende las cuentas. */
   readonly enlaceCuenta: ((estadia: EstadiaCalendario, principal: boolean) => ReactNode) | null;
+  /** Hacer su check-in, o ver el que ya tiene. */
+  readonly enlaceCheckIn: (estadia: EstadiaCalendario, principal: boolean) => ReactNode;
   /** La que se eligió en la lista de reservas para cambiarla; `vez` cambia aunque sea la misma. */
   readonly porCambiar: { readonly numero: number; readonly vez: string } | null;
   /** Al grupo que tiene apartada una habitación. */

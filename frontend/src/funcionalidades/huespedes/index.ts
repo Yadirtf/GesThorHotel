@@ -2,7 +2,11 @@
 // La infraestructura se expone solo en composicion.ts, para app/.
 export { queSeBusca } from './dominio/que-se-busca';
 export { ConPermisoHuespedes } from './presentacion/con-permiso-huespedes';
-export { ElegirHuesped, type PropiedadesElegirHuesped } from './presentacion/elegir-huesped';
+export {
+  ElegirHuesped,
+  type PropiedadesElegirHuesped,
+  type TextosElegir,
+} from './presentacion/elegir-huesped';
 export { PaginaBuscarHuesped } from './presentacion/pagina-buscar-huesped';
 export { PaginaContactoDatos } from './presentacion/pagina-contacto-datos';
 export { PaginaCorregirHuesped } from './presentacion/pagina-corregir-huesped';

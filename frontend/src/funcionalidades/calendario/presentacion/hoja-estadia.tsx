@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { Boton } from '@/compartido/ui/boton';
 import { HojaInferior } from '@/compartido/ui/hoja-inferior';
-import { quienEs, seCambia, textoFechas } from '@/funcionalidades/reservas';
+import { quienEs, seCambia, textoFechas, yaEmpezo } from '@/funcionalidades/reservas';
 
 import type {
   EstadiaCalendario,
@@ -26,6 +26,7 @@ export function HojaEstadia({
   hoy,
   enlaceReserva,
   enlaceCuenta,
+  enlaceCheckIn,
   alMover,
   alCerrar,
 }: {
@@ -34,13 +35,19 @@ export function HojaEstadia({
   readonly hoy: Fecha;
   readonly enlaceReserva: (numero: number, principal: boolean) => ReactNode;
   readonly enlaceCuenta: ((estadia: EstadiaCalendario, principal: boolean) => ReactNode) | null;
+  /** Hacer su check-in, o ver el que ya tiene. */
+  readonly enlaceCheckIn: (estadia: EstadiaCalendario, principal: boolean) => ReactNode;
   /** Pasarla a otra habitación o a otras fechas. */
   readonly alMover: (abierta: EstadiaAbierta) => void;
   readonly alCerrar: () => void;
 }) {
   const cambia = abierta !== null && seCambia(abierta.estadia, hoy);
-  // Desde que llega, a lo que se viene es a cobrar.
-  const cobra = abierta !== null && enlaceCuenta !== null && abierta.estadia.entrada <= hoy;
+  const enSusDias = cambia && abierta.estadia.entrada <= hoy;
+  // El día en que entra se viene a recibirlo; desde ahí, a cobrar.
+  const falta = enSusDias && !abierta.estadia.alojado;
+  const recibe = falta && abierta.estadia.entrada === hoy;
+  const cobra =
+    abierta !== null && enlaceCuenta !== null && abierta.estadia.entrada <= hoy && !recibe;
   return (
     <HojaInferior
       abierto={abierta !== null}
@@ -50,17 +57,22 @@ export function HojaEstadia({
     >
       {abierta ? (
         <Detalle {...abierta} tipos={tipos} hoy={hoy}>
+          {recibe ? enlaceCheckIn(abierta.estadia, true) : null}
           {cobra ? enlaceCuenta(abierta.estadia, true) : null}
+          {falta && !recibe ? enlaceCheckIn(abierta.estadia, false) : null}
           {cambia ? (
             <Boton
-              variante={cobra ? 'secundario' : 'primario'}
+              variante={cobra || recibe ? 'secundario' : 'primario'}
               onClick={() => {
                 alMover(abierta);
               }}
             >
-              Cambiar habitación o fechas
+              {yaEmpezo(abierta.estadia, hoy)
+                ? 'Alargar la estadía'
+                : 'Cambiar habitación o fechas'}
             </Boton>
           ) : null}
+          {enSusDias && !falta ? enlaceCheckIn(abierta.estadia, false) : null}
           {enlaceReserva(abierta.estadia.numero, !cambia && !cobra)}
           {cobra ? null : enlaceCuenta?.(abierta.estadia, false)}
         </Detalle>

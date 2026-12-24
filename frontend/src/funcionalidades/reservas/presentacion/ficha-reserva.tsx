@@ -54,6 +54,26 @@ function Acciones({
   ));
 }
 
+const Insignias = ({
+  reserva: { cancelacion, llegada },
+  marca,
+}: {
+  readonly reserva: Reserva;
+  readonly marca: ReactNode;
+}) =>
+  cancelacion ? (
+    <InsigniaEstado tono="neutro">{textoCancelada(cancelacion)}</InsigniaEstado>
+  ) : (
+    <>
+      {llegada ? (
+        <InsigniaEstado tono="exito" icono="cama">
+          Alojado
+        </InsigniaEstado>
+      ) : null}
+      {marca}
+    </>
+  );
+
 /** Una reserva y lo que hoy se puede hacer con ella. */
 export function FichaReserva({
   reserva,
@@ -62,6 +82,7 @@ export function FichaReserva({
   fechasDelGrupo,
   marca,
   enlaceGrupo,
+  enlaceCheckIn,
   enlaceCuenta,
   enlaceCalendario,
   alPedir,
@@ -75,6 +96,8 @@ export function FichaReserva({
   /** Algo que le falta, junto al nombre. */
   readonly marca: ReactNode;
   readonly enlaceGrupo: ReactNode;
+  /** null: todavía no llega, o ya no está activa. */
+  readonly enlaceCheckIn: ReactNode;
   readonly enlaceCuenta: ReactNode;
   readonly enlaceCalendario: ReactNode;
   readonly alPedir: (pregunta: Pregunta) => void;
@@ -87,13 +110,7 @@ export function FichaReserva({
     <Ficha
       titulo={nombre}
       atenuada={cancelacion !== null}
-      insignias={
-        cancelacion ? (
-          <InsigniaEstado tono="neutro">{textoCancelada(cancelacion)}</InsigniaEstado>
-        ) : (
-          marca
-        )
-      }
+      insignias={<Insignias {...{ reserva, marca }} />}
       detalles={[
         datos,
         ...(mismasFechas ? [] : [textoEstadia(reserva, hoy)]),
@@ -106,6 +123,7 @@ export function FichaReserva({
             {cancelacion ? textoPorCobrar(cancelacion) : textoDinero(total)}
           </p>
           <div className="flex max-w-full flex-wrap justify-end gap-2 *:max-w-full *:whitespace-normal sm:flex-col sm:items-end">
+            {enlaceCheckIn}
             {enlaceGrupo}
             {enlaceCuenta}
             {enlaceCalendario}

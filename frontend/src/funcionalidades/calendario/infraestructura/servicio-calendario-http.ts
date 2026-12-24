@@ -39,6 +39,7 @@ const esquemaCalendario = z.object({
           version: z.number(),
           personas: z.number(),
           tipoVendidoId: z.string().nullable(),
+          alojado: z.boolean(),
         }),
       ),
       apartadas: z.array(

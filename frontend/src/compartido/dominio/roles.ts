@@ -31,6 +31,7 @@ export const PERMISOS = [
   'limpieza.propias',
   'tarifas.gestionar',
   'reservas.gestionar',
+  'reservas.deshacer_llegada',
   'folios.gestionar',
   'folios.anular_pagos',
   'folios.anular_propios',

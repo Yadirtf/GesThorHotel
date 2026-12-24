@@ -55,7 +55,7 @@ describe('marcar que no llegó desde las llegadas (#88)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: BOTON })).toBeNull();
     });
-    expect(screen.getByText('Ayer no llegaba nadie.')).toBeVisible();
+    expect(screen.getByText('De ayer no falta nadie.')).toBeVisible();
   });
 
   it('si no se supo cómo quedó, se revisa: ya estaba anotado', async () => {

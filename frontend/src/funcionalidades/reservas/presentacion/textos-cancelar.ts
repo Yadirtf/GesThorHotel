@@ -97,6 +97,10 @@ export function textoFalloCancelar(error: ErrorCancelar, numero: number): TextoA
       titulo: 'Hoy no se puede hacer esto',
       detalle: 'La reserva sigue igual. Actualiza la lista para ver qué puedes hacer con ella.',
     },
+    'ya-llego': {
+      titulo: 'Este huésped ya está alojado',
+      detalle: 'Alguien hizo su check-in. Si fue un error, deshazlo primero.',
+    },
     'no-encontrada': {
       titulo: `No encontramos la reserva ${numero}`,
       detalle: 'Revisa el número con el huésped.',

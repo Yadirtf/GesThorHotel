@@ -27,6 +27,12 @@ export const ASPECTO: Readonly<
     icono: 'cama',
     clases: 'border-exito-texto bg-exito-fondo text-exito-texto',
   },
+  // Debía haber llegado y nadie lo anotó.
+  'sin-check-in': {
+    texto: 'Sin check-in',
+    icono: 'alerta',
+    clases: 'border-advertencia-texto bg-advertencia-fondo text-advertencia-texto',
+  },
   'sale-hoy': {
     texto: 'Sale hoy',
     icono: 'salir',

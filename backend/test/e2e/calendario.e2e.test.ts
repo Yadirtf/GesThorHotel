@@ -56,7 +56,13 @@ describe('calendario por HTTP', () => {
             ...habitacion(101),
             estadias: [
               {
-                ...{ reservaId: uuid(6001), numero: 1001, huesped: 'Ana Pérez', grupo: null },
+                ...{
+                  reservaId: uuid(6001),
+                  numero: 1001,
+                  huesped: 'Ana Pérez',
+                  alojado: false,
+                  grupo: null,
+                },
                 ...{ entrada, salida, version: 1, personas: 2, tipoVendidoId: null },
               },
             ],

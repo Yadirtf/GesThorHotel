@@ -28,12 +28,12 @@ export function agarreEn(
 
 /** Las noches que quedarían al correrla esos días, sin salirse de lo que se puede: ni ayer, ni sin noches. */
 export function nochesAlMover(
-  { entrada, salida }: Noches,
+  { entrada, salida, alojado = false }: Noches & { readonly alojado?: boolean },
   agarre: Agarre,
   dias: number,
   hoy: Fecha,
 ): Noches {
-  const empezo = entrada < hoy;
+  const empezo = alojado || entrada < hoy;
   if (agarre === 'salida') {
     // Si ya durmió ahí, solo se puede quedar más.
     const minima = empezo ? 0 : 1 - diasEntre(entrada, salida);

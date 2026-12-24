@@ -46,17 +46,20 @@ export class CalendarioPg implements RepositorioCalendario {
       // También quien sale ese primer día. Primero las estadías de la ventana y solo de esas su reserva: los años de historia no se leen.
       const { rows } = await tx.execute<FilaEstadia>(sql`
         WITH e AS MATERIALIZED (
-          SELECT empresa_id, sede_id, reserva_id, habitacion_id, entrada, salida, version FROM estadias
+          SELECT empresa_id, sede_id, reserva_id, habitacion_id, entrada, salida, version, llegada_id
+            FROM estadias
            WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()
              AND salida >= ${desde} AND entrada < ${hasta} AND liberada_por IS NULL
         )
         SELECT e.habitacion_id AS "habitacionId", r.id AS "reservaId", r.numero,
-               r.huesped_id AS "huespedId", r.personas, r.tipo_id AS "tipoId",
+               CASE WHEN l.id IS NULL THEN r.huesped_id ELSE l.huesped_id END AS "huespedId",
+               l.id IS NOT NULL AS alojado, r.personas, r.tipo_id AS "tipoId",
                g.id AS "grupoId", g.numero AS "grupoNumero", g.huesped_id AS "responsableId",
                g.compania_id AS "grupoCompaniaId",
                e.entrada::text, e.salida::text, e.version
           FROM e
           JOIN reservas r ON r.empresa_id = e.empresa_id AND r.sede_id = e.sede_id AND r.id = e.reserva_id
+          LEFT JOIN llegadas l ON l.empresa_id = e.empresa_id AND l.id = e.llegada_id
           LEFT JOIN grupos g ON g.empresa_id = r.empresa_id AND g.sede_id = r.sede_id AND g.id = r.grupo_id
          ORDER BY e.entrada, r.numero`);
       return {

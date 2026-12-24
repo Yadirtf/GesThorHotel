@@ -7,6 +7,10 @@ export const MAXIMO_NOCHES = 366;
 export const MAXIMO_DIAS_DE_ANTICIPACION = 730;
 export const MAXIMO_PERSONAS = 20;
 
+/** La noche en curso: hasta las 5 a. m. todavía es la de ayer. La API usa la misma hora. */
+export const nocheEnElHotel = (ahora: Date = new Date()): Fecha =>
+  hoyEnElHotel(new Date(ahora.getTime() - 5 * 60 * 60_000));
+
 export const hoyEnElHotel = (ahora: Date = new Date()): Fecha => fechaEn(ahora, 'America/Bogota');
 
 /** Lo que hay en los dos campos de fecha: puede estar vacío o a medio escribir. */

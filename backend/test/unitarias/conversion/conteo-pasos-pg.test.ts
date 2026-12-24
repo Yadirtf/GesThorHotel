@@ -19,6 +19,9 @@ describe('conteo de pasos en la base', () => {
       true,
     );
     await expect(con(falla('55P03')).sumar('armador-precio')).resolves.toBe(false);
+    await expect(con(falla('57014')).sumar('armador-precio')).resolves.toBe(false);
+    const lenta = falla('57014', 'canceling statement due to statement timeout');
+    await expect(con(lenta).sumar('armador-precio')).rejects.toThrow('consulta');
     await expect(con(falla('08006')).sumar('armador-precio')).rejects.toThrow('consulta');
   });
 

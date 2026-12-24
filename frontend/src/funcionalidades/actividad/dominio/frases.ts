@@ -1,7 +1,6 @@
-import { ETIQUETA_ROL } from '@/compartido/dominio/roles';
-
 import type { Detalle, Movimiento, Tipo } from './actividad';
 import { cerroSuCaja, contoSuCaja } from './frases-caja';
+import { roles } from './frases-equipo';
 import { precios } from './frases-precios';
 
 /** Quién y qué: «Luis Pérez» «desactivó la habitación 204». Sin `quien`, la frase se cuenta sola. */
@@ -23,7 +22,11 @@ const habitacion = (verbo: string) => con(verbo, 'la habitación', 'una habitaci
 const temporada = (verbo: string) => con(verbo, 'la temporada', 'una temporada');
 const plan = (verbo: string) => con(verbo, 'el plan', 'un plan');
 const compania = (verbo: string) => con(verbo, 'la empresa', 'una empresa');
-const reserva = (verbo: string) => con(verbo, 'la reserva', 'una reserva');
+type Notas = Partial<Record<NonNullable<Detalle['variante']>, string>>;
+const reserva =
+  (verbo: string, notas: Notas = {}): Contar =>
+  (d) =>
+    `${con(verbo, 'la reserva', 'una reserva')(d)}${(d.variante && notas[d.variante]) ?? ''}`;
 const paraGrupo = (verbo: string, preposicion: 'para el' | 'del') =>
   con(verbo, `${preposicion} grupo`, preposicion === 'del' ? 'de un grupo' : 'para un grupo');
 const enCuenta = (verbo: string) =>
@@ -31,7 +34,7 @@ const enCuenta = (verbo: string) =>
 const persona = (verbo: string, preposicion = 'a') =>
   con(verbo, preposicion, `${preposicion} alguien del equipo`);
 const modulo = (verbo: string) => con(verbo, 'el módulo', 'un módulo');
-const COMO_SE_DIO: Partial<Record<NonNullable<Detalle['variante']>, string>> = {
+const COMO_SE_DIO: Notas = {
   prueba: 'dio de prueba',
   regalo: 'regaló',
 };
@@ -42,15 +45,6 @@ const fijo =
 
 /** Una prueba o un regalo lo da GesThorHotel; lo demás se encendió al pagarlo (#74). */
 const encendido: Contar = (d) => modulo((d.variante && COMO_SE_DIO[d.variante]) ?? 'encendió')(d);
-
-function roles({ referencia, roles: dados }: Detalle): string {
-  const a = `a ${referencia ?? 'alguien del equipo'}`;
-  if (dados.length === 0) return `dejó ${a} sin sedes`;
-  const lista = dados.map(
-    ({ rol, sede: donde }) => `${ETIQUETA_ROL[rol]}${donde ? ` en ${donde}` : ''}`,
-  );
-  return `dejó ${a} como ${new Intl.ListFormat('es-CO').format(lista)}`;
-}
 
 function estadoDelDia(detalle: Detalle): string {
   const nuevo = detalle.cambios.find(({ campo }) => campo === 'estadoDelDia')?.despues;
@@ -101,6 +95,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'habitaciones.desactivada': habitacion('desactivó'),
   'habitaciones.eliminada': habitacion('eliminó'),
   'habitaciones.estado-cambiado': estadoDelDia,
+  'habitaciones.limpieza-confirmada': habitacion('confirmó que sigue limpia'),
   'habitaciones.importacion-solicitada': ({ referencia }) =>
     `subió un Excel con ${cuantasHabitaciones(referencia)}`,
   'habitaciones.importadas': ({ referencia }) =>
@@ -133,10 +128,16 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
     'del',
   ),
   'reservas.estadia-cambiada': reserva('cambió'),
-  'reservas.reserva-cancelada': (d) =>
-    `${reserva('canceló')(d)}${d.variante === 'por-el-hotel' ? ' por un error o problema del hotel, sin cobro' : ''}`,
+  'reservas.reserva-cancelada': reserva('canceló', {
+    'por-el-hotel': ' por un error o problema del hotel, sin cobro',
+  }),
   'reservas.no-show-marcado': ({ referencia }) =>
     `marcó que no llegó el huésped de ${referencia ? `la reserva ${referencia}` : 'una reserva'}`,
+  'reservas.llegada-registrada': reserva('hizo el check-in de', {
+    'ya-estaba': ', que ya estaba alojada',
+  }),
+  'reservas.huesped-de-llegada-registrado': reserva('agregó quién se aloja en'),
+  'reservas.llegada-deshecha': reserva('deshizo el check-in de'),
   'folios.consumo-cargado': enCuenta('agregó un consumo'),
   'folios.pago-registrado': enCuenta('registró un pago'),
   'folios.consumo-anulado': enCuenta('anuló un consumo'),

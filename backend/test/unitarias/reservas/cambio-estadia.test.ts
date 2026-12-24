@@ -32,12 +32,17 @@ describe('cuándo se puede', () => {
   const impide = (
     despues: ReturnType<typeof lugar>,
     hoy: number,
-    { cuesta = false, cancelada = false } = {},
+    { cuesta = false, cancelada = false, llego = false } = {},
   ) =>
-    impideCambiar({ cancelacion: cancelada ? ({} as never) : null }, ANTES, despues, {
-      hoy: f(hoy),
-      cancelarCuesta: cuesta,
-    });
+    impideCambiar(
+      { cancelacion: cancelada ? ({} as never) : null, llegada: llego ? ({} as never) : null },
+      ANTES,
+      despues,
+      {
+        hoy: f(hoy),
+        cancelarCuesta: cuesta,
+      },
+    );
 
   it('antes de llegar se cambia todo, si cancelar todavía es gratis', () => {
     expect(impide(lugar(20, 21, 'b'), 10)).toBeNull();
@@ -53,6 +58,12 @@ describe('cuándo se puede', () => {
     for (const otro of [lugar(10, 14, 'b'), lugar(11, 14), lugar(10, 12), lugar(9, 13)])
       expect(impide(otro, 11)).toBe('reserva.no_se_puede_mover');
     expect(impide(lugar(10, 14), 14)).toBe('reserva.ya_termino');
+  });
+
+  it('desde el check-in solo se alarga, también el mismo día', () => {
+    expect(impide(lugar(10, 14), 10, { llego: true })).toBeNull();
+    for (const otro of [lugar(10, 14, 'b'), lugar(11, 14), lugar(10, 12)])
+      expect(impide(otro, 10, { llego: true })).toBe('reserva.ya_llego');
   });
 
   it('una cancelada no se cambia', () => {
