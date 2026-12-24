@@ -1412,6 +1412,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservas/{reservaId}/folio/devoluciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DevolucionesController_registrar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservas/{reservaId}/folio/consumos/{movimientoId}/anulacion": {
         parameters: {
             query?: never;
@@ -2584,7 +2600,7 @@ export interface components {
                 id: string;
                 /** @enum {string} */
                 tipo: "consumo" | "pago";
-                /** @description Negativo si anula a otro */
+                /** @description Negativo si anula a otro, o si es una devolución: un pago en contra con `anulacion` en null */
                 monto: string;
                 /** @description Solo en un consumo */
                 concepto: string | null;
@@ -2610,6 +2626,7 @@ export interface components {
             totales: {
                 alojamiento: string;
                 consumos: string;
+                /** @description Menos lo devuelto */
                 pagos: string;
             };
             /** @description Lo que falta por pagar. Negativo: a favor del huésped */
@@ -2658,7 +2675,7 @@ export interface components {
                 /** Format: date-time */
                 ocurridoEn: string;
                 /** @enum {string} */
-                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.cuenta-repartida" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
+                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
                 autor: {
                     /** Format: uuid */
                     miembroId: string;
@@ -11451,7 +11468,7 @@ export interface operations {
                 "application/json": {
                     /**
                      * Format: uuid
-                     * @description Lo genera la app: repetirlo no cobra dos veces
+                     * @description Lo genera la app: repetirlo no lo anota dos veces
                      */
                     movimientoId: string;
                     concepto: string;
@@ -11552,7 +11569,7 @@ export interface operations {
                 "application/json": {
                     /**
                      * Format: uuid
-                     * @description Lo genera la app: repetirlo no cobra dos veces
+                     * @description Lo genera la app: repetirlo no lo anota dos veces
                      */
                     movimientoId: string;
                     /** @enum {string} */
@@ -11615,6 +11632,115 @@ export interface operations {
                 };
             };
             /** @description Cambió lo que falta, el pago es mayor que eso o el id ya se usó */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    DevolucionesController_registrar_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                reservaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Lo genera la app: repetirlo no lo anota dos veces
+                     */
+                    movimientoId: string;
+                    /** @enum {string} */
+                    medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+                    monto: string;
+                    /** @description A la que se le devuelve. La 1 si la reserva no se dividió */
+                    cuenta: number;
+                    /** @description Lo que esa cuenta tenía a favor en la pantalla, en positivo. Si ya no es eso, no se guarda */
+                    aFavorVisto: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Como quedó la cuenta. Desde el día de entrada, o si otra cuenta debe, también pide `folios.anular_pagos`. El mismo pedido repetido no se anota otra vez */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay esa reserva en la sede */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /**
+             * @description Cambió lo que esa cuenta tiene a favor, es más que eso o el id ya se usó
+             *
+             *     Tiene varias sedes: debe elegir una
+             */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11761,7 +11887,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Como quedó la cuenta. No devuelve el dinero */
+            /** @description Como quedó la cuenta. También anula una devolución. No mueve dinero */
             200: {
                 headers: {
                     [name: string]: unknown;

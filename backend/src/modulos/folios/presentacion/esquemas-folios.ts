@@ -17,7 +17,7 @@ const cobro = z
 const movimientoId = z
   .uuid('Falta el identificador')
   .toLowerCase()
-  .describe('Lo genera la app: repetirlo no cobra dos veces');
+  .describe('Lo genera la app: repetirlo no lo anota dos veces');
 
 export const esquemaConsumo = z.strictObject({
   movimientoId,
@@ -41,6 +41,21 @@ export const esquemaPago = z.strictObject({
   ),
 });
 export type CuerpoPago = z.output<typeof esquemaPago>;
+
+export const esquemaDevolucion = z.strictObject({
+  movimientoId,
+  medio: z.enum(MEDIOS, 'Elige cómo se le devolvió'),
+  monto: cobro,
+  cuenta: z
+    .int('Elige a qué cuenta')
+    .min(1, 'Elige a qué cuenta')
+    .max(MAX_CUENTAS, 'Elige a qué cuenta')
+    .describe('A la que se le devuelve. La 1 si la reserva no se dividió'),
+  aFavorVisto: cobro.describe(
+    'Lo que esa cuenta tenía a favor en la pantalla, en positivo. Si ya no es eso, no se guarda',
+  ),
+});
+export type CuerpoDevolucion = z.output<typeof esquemaDevolucion>;
 
 export const esquemaAnularConsumo = z.strictObject({
   motivo: z.enum(MOTIVOS_CONSUMO, 'Elige por qué lo anulas'),
@@ -68,7 +83,9 @@ export const esquemaFolio = z
         z.object({
           id: z.uuid(),
           tipo: z.enum(['consumo', 'pago']),
-          monto: monto.describe('Negativo si anula a otro'),
+          monto: monto.describe(
+            'Negativo si anula a otro, o si es una devolución: un pago en contra con `anulacion` en null',
+          ),
           concepto: z.string().nullable().describe('Solo en un consumo'),
           medio: z.enum(MEDIOS).nullable().describe('Solo en un pago'),
           cuenta: z.int().nullable().describe('La que pagó. Solo en un pago'),
@@ -81,7 +98,10 @@ export const esquemaFolio = z
         }),
       )
       .describe('Del más antiguo al más nuevo'),
-    totales: z.object({ alojamiento: monto, consumos: monto, pagos: monto }),
+    totales: z.object({
+      ...{ alojamiento: monto, consumos: monto },
+      pagos: monto.describe('Menos lo devuelto'),
+    }),
     saldo: monto.describe('Lo que falta por pagar. Negativo: a favor del huésped'),
     cuentas: z
       .array(z.object({ numero: z.int(), saldo: monto }))

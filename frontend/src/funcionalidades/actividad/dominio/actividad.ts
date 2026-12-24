@@ -72,6 +72,8 @@ export const TIPOS = [
   'folios.pago-registrado',
   'folios.consumo-anulado',
   'folios.pago-anulado',
+  'folios.devolucion-registrada',
+  'folios.devolucion-anulada',
   'folios.cuenta-repartida',
   'reservas.politicas-definidas',
   'huespedes.huesped-registrado',

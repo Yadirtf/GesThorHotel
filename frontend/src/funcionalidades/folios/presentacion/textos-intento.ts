@@ -1,7 +1,19 @@
 import type { ErrorAnotar, Folio } from '../dominio/folio';
 import { type TextoAviso, textoFalloAnotar } from './textos-anotar';
 
-export type Que = 'consumo' | 'pago' | 'anular-consumo' | 'anular-pago' | 'dividir';
+export type Que =
+  | 'consumo'
+  | 'pago'
+  | 'devolucion'
+  | 'anular-consumo'
+  | 'anular-pago'
+  | 'anular-devolucion'
+  | 'dividir';
+export const QUE_ANULA = {
+  consumo: 'anular-consumo',
+  pago: 'anular-pago',
+  devolucion: 'anular-devolucion',
+} as const;
 
 export function textoDuda(que: Que): TextoAviso {
   if (que === 'consumo' || que === 'pago') {
@@ -10,10 +22,22 @@ export function textoDuda(que: Que): TextoAviso {
       detalle: `${que === 'pago' ? 'No lo cobres otra vez. ' : ''}Reintentar no lo anota dos veces.`,
     };
   }
+  if (que === 'devolucion') {
+    return {
+      titulo: 'No sabemos si quedó la devolución',
+      detalle: 'No entregues el dinero otra vez. Reintentar no la anota dos veces.',
+    };
+  }
   if (que === 'dividir') {
     return {
       titulo: 'No sabemos si quedó guardado',
       detalle: 'Reintentar no divide la cuenta dos veces.',
+    };
+  }
+  if (que === 'anular-devolucion') {
+    return {
+      titulo: 'No sabemos si quedó anulada',
+      detalle: 'No la anotes otra vez todavía. Reintentar no la anula dos veces.',
     };
   }
   return {
@@ -47,6 +71,35 @@ const AL_ANULAR: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
   },
   inesperado: { titulo: 'No quedó anulado', detalle: 'Vuelve a intentarlo.' },
 };
+/** Lo que cambia, además, al anular una devolución. */
+const AL_ANULAR_DEVOLUCION: typeof AL_ANULAR = {
+  'ya-anulado': {
+    titulo: 'Ya estaba anulada',
+    detalle: 'La anuló otra persona. No se anuló dos veces.',
+  },
+  datos: { titulo: 'No quedó anulada', detalle: 'Vuelve a elegir por qué la anulas.' },
+  'sin-conexion': {
+    titulo: 'No quedó anulada',
+    detalle: 'Revisa tu internet e inténtalo de nuevo.',
+  },
+  inesperado: { titulo: 'No quedó anulada', detalle: 'Vuelve a intentarlo.' },
+};
+/** Lo que cambia al devolver. */
+const AL_DEVOLVER: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
+  'pide-autorizacion': {
+    titulo: 'Esta devolución la registra el dueño o el administrador',
+    detalle: 'La estadía ya empezó, o falta algo por pagar. No se anotó nada.',
+  },
+  'pide-contrasena': {
+    titulo: 'Las devoluciones se registran con contraseña',
+    detalle: 'No se anotó nada. Entra con tu contraseña para registrarla.',
+  },
+  'sin-conexion': {
+    titulo: 'No quedó anotada',
+    detalle: 'Revisa tu internet e inténtalo de nuevo.',
+  },
+  inesperado: { titulo: 'No quedó anotada', detalle: 'Vuelve a intentarlo en un momento.' },
+};
 /** Lo que cambia al dividir. */
 const AL_DIVIDIR: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
   'no-encontrada': {
@@ -72,9 +125,15 @@ const AL_DIVIDIR: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
   },
   inesperado: { titulo: 'No quedó guardado', detalle: 'Vuelve a intentarlo en un momento.' },
 };
-const SIN_PERMISO: Readonly<Record<'anular-consumo' | 'anular-pago', TextoAviso>> = {
+const SIN_PERMISO: Readonly<
+  Record<'anular-consumo' | 'anular-pago' | 'anular-devolucion', TextoAviso>
+> = {
   'anular-pago': {
     titulo: 'No puedes anular pagos',
+    detalle: 'No se anuló nada. Pídeselo al dueño o al administrador.',
+  },
+  'anular-devolucion': {
+    titulo: 'No puedes anular devoluciones',
     detalle: 'No se anuló nada. Pídeselo al dueño o al administrador.',
   },
   'anular-consumo': {
@@ -85,7 +144,11 @@ const SIN_PERMISO: Readonly<Record<'anular-consumo' | 'anular-pago', TextoAviso>
 
 export function textoFallo(que: Que, error: ErrorAnotar, folio: Folio): TextoAviso {
   if (que === 'consumo' || que === 'pago') return textoFalloAnotar(error, folio);
+  if (que === 'devolucion') return AL_DEVOLVER[error] ?? textoFalloAnotar(error, folio);
   if (que === 'dividir') return AL_DIVIDIR[error] ?? textoFalloAnotar(error, folio);
   if (error === 'sin-permiso') return SIN_PERMISO[que];
+  if (que === 'anular-devolucion' && AL_ANULAR_DEVOLUCION[error]) {
+    return AL_ANULAR_DEVOLUCION[error];
+  }
   return AL_ANULAR[error] ?? textoFalloAnotar(error, folio);
 }

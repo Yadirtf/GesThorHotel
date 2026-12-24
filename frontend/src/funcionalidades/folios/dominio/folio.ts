@@ -22,13 +22,14 @@ export interface NocheCobrada {
 
 export interface Movimiento {
   readonly id: string;
-  readonly tipo: 'consumo' | 'pago';
+  /** Una devolución (#236) es dinero que salió: su valor también es positivo. */
+  readonly tipo: 'consumo' | 'pago' | 'devolucion';
   readonly monto: Dinero;
   /** Solo en un consumo. */
   readonly concepto: string | null;
-  /** Solo en un pago. */
+  /** Solo en un pago o una devolución. */
   readonly medio: Medio | null;
-  /** La que pagó. Solo en un pago. */
+  /** La que pagó o a la que se le devolvió. */
   readonly cuenta: number | null;
   /** Quién lo paga. Solo en un consumo. */
   readonly porcentajes: Porcentajes | null;
@@ -47,6 +48,7 @@ export interface Folio {
   readonly movimientos: readonly Movimiento[];
   readonly alojamiento: Dinero;
   readonly consumos: Dinero;
+  /** Menos lo devuelto. */
   readonly pagos: Dinero;
   /** Lo que falta por pagar. Negativo: a favor del huésped. */
   readonly saldo: Dinero;
@@ -71,6 +73,17 @@ export const lasQueDeben = ({ cuentas }: Pick<Folio, 'cuentas'>): readonly Subcu
   cuentas.filter(porPagar);
 export const debe = (folio: Pick<Folio, 'cuentas'>): boolean => lasQueDeben(folio).length > 0;
 
+/** Las cuentas con más pagado que cargado: a ellas se les puede devolver. */
+export const conSaldoAFavor = ({ cuentas }: Pick<Folio, 'cuentas'>): readonly Subcuenta[] =>
+  cuentas.filter(({ saldo }) => saldo.esNegativo());
+/** Desde el día de entrada, o si otra cuenta debe, la API solo deja devolver a quien puede anular pagos. */
+export const devolverPideAutorizacion = (folio: Folio, entrada: Fecha, hoy: Fecha): boolean =>
+  hoy >= entrada || debe(folio);
+export const devueltoDe = ({ movimientos }: Folio): Dinero =>
+  movimientos
+    .filter((m) => m.tipo === 'devolucion' && !m.anulado)
+    .reduce((suma, { monto }) => suma.sumar(monto), Dinero.cero());
+
 /** Se canceló sin cobro y nadie anotó nada. */
 export const sinCuenta = ({ penalidad, movimientos }: Folio): boolean =>
   penalidad?.esCero() === true && movimientos.length === 0;
@@ -93,6 +106,16 @@ export interface PedidoDePago {
   readonly saldoVisto: Dinero;
 }
 
+export interface PedidoDeDevolucion {
+  readonly movimientoId: string;
+  readonly reservaId: string;
+  readonly medio: Medio;
+  readonly monto: Dinero;
+  readonly cuenta: number;
+  /** Lo que esa cuenta tenía a favor en la pantalla: si ya no es eso, no se guarda. */
+  readonly aFavorVisto: Dinero;
+}
+
 export interface PedidoDeAnulacion {
   /** El renglón equivocado: repetirlo no lo anula dos veces. */
   readonly movimientoId: string;
@@ -109,6 +132,8 @@ export type ErrorAnotar =
   | ErrorVer
   | 'saldo-cambio'
   | 'pago-mayor'
+  | 'a-favor-cambio'
+  | 'devolucion-mayor'
   | 'no-admite-consumos'
   | 'id-en-uso'
   | 'llena'

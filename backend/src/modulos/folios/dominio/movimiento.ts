@@ -18,7 +18,7 @@ export type MotivoAnulacion = (typeof MOTIVOS_PAGO)[number];
 export type MovimientoNuevo = {
   readonly id: string;
   readonly reservaId: string;
-  /** Negativo solo si anula a otro. */
+  /** Negativo si anula a otro o si es una devolución. */
   readonly monto: Dinero;
   /** El renglón que deshace y por qué; null: es un original. */
   readonly anulacion: { readonly anulaId: string; readonly motivo: MotivoAnulacion } | null;
@@ -41,6 +41,11 @@ export type MovimientoNuevo = {
 
 export type Movimiento = MovimientoNuevo & { readonly registradoEn: Date };
 
+/** Una devolución se guarda como un pago en contra (ADR-0029). Su anulación, en positivo, sigue siendo de una devolución. */
+export type Clase = 'consumo' | 'pago' | 'devolucion';
+export const claseDe = ({ tipo, monto, anulacion }: MovimientoNuevo): Clase =>
+  tipo === 'pago' && monto.esNegativo() === (anulacion === null) ? 'devolucion' : tipo;
+
 /** El tope frena un cero de más; el de un pago es lo que falta. */
 const MAXIMO_CONSUMO = Dinero.dePesos(100_000_000n);
 
@@ -62,4 +67,5 @@ export const mismoMovimiento = (uno: MovimientoNuevo, otro: MovimientoNuevo): bo
   uno.concepto === otro.concepto &&
   uno.medio === otro.medio &&
   uno.cuenta === otro.cuenta &&
+  uno.anulacion?.anulaId === otro.anulacion?.anulaId &&
   uno.monto.esIgualA(otro.monto);

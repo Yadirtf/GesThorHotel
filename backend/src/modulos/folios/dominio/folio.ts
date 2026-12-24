@@ -1,5 +1,5 @@
 import { Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
-import type { Movimiento, MovimientoNuevo } from './movimiento';
+import { type Clase, claseDe, type Movimiento, type MovimientoNuevo } from './movimiento';
 
 /** Lo vendido: lo pone el módulo de reservas y aquí no se copia (ADR-0024). */
 export interface Cuenta {
@@ -17,12 +17,13 @@ export interface Totales {
   readonly alojamiento: Dinero;
   readonly penalidad: Dinero;
   readonly consumos: Dinero;
+  /** Menos lo devuelto. */
   readonly pagos: Dinero;
   /** Lo que falta por pagar. Negativo: saldo a favor del huésped. Se calcula siempre, nunca se guarda. */
   readonly saldo: Dinero;
 }
 
-const MAXIMOS = { consumo: 400, pago: 100 } as const;
+const MAXIMOS = { consumo: 400, pago: 100, devolucion: 100 } as const;
 
 export const sumar = (montos: readonly Dinero[]): Dinero =>
   montos.reduce((suma, monto) => suma.sumar(monto), Dinero.cero());
@@ -51,5 +52,5 @@ export const estaVigente = ({ salida, cancelacion }: Cuenta, hoy: Fecha): boolea
   cancelacion === null && salida >= hoy;
 
 /** Sin contar las anulaciones: en una cuenta llena también se corrige. */
-export const estaLlena = (movimientos: readonly Movimiento[], tipo: Movimiento['tipo']): boolean =>
-  movimientos.filter((m) => m.tipo === tipo && !m.anulacion).length >= MAXIMOS[tipo];
+export const estaLlena = (movimientos: readonly Movimiento[], clase: Clase): boolean =>
+  movimientos.filter((m) => claseDe(m) === clase && !m.anulacion).length >= MAXIMOS[clase];

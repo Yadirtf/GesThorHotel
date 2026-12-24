@@ -13,6 +13,7 @@ export const ANULAR_CONSUMO =
   'POST /api/v1/reservas/{reservaId}/folio/consumos/{movimientoId}/anulacion';
 export const ANULAR_PAGO = 'POST /api/v1/reservas/{reservaId}/folio/pagos/{movimientoId}/anulacion';
 export const PAGO = 'POST /api/v1/reservas/{reservaId}/folio/pagos';
+export const DEVOLUCION = 'POST /api/v1/reservas/{reservaId}/folio/devoluciones';
 
 interface Renglon {
   readonly id: string;

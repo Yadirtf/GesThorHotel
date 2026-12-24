@@ -16,6 +16,8 @@ const POR_ESTADO: Readonly<Record<number, ErrorVer>> = {
 const POR_CODIGO: Readonly<Record<string, ErrorAnotar>> = {
   'folio.saldo_cambio': 'saldo-cambio',
   'folio.pago_mayor_al_saldo': 'pago-mayor',
+  'folio.a_favor_cambio': 'a-favor-cambio',
+  'folio.devolucion_mayor_a_favor': 'devolucion-mayor',
   'folio.no_admite_consumos': 'no-admite-consumos',
   'folio.id_en_uso': 'id-en-uso',
   'folio.lleno': 'llena',
@@ -25,6 +27,7 @@ const POR_CODIGO: Readonly<Record<string, ErrorAnotar>> = {
   'folio.reparto_deja_a_favor': 'reparto-a-favor',
   'folio.movimiento_no_encontrado': 'no-encontrada',
   'folio.anular_pide_autorizacion': 'pide-autorizacion',
+  'folio.devolver_pide_autorizacion': 'pide-autorizacion',
   'folio.es_anulacion': 'ya-anulado',
   'cuenta.requiere_contrasena': 'pide-contrasena',
 };
@@ -59,6 +62,26 @@ const leer = async <Crudo, Leido, E>(
 
 const RUTA = '/api/v1/reservas/{reservaId}/folio';
 
+const repartir =
+  (cliente: ClienteHttp): ServicioFolios['repartir'] =>
+  ({ reservaId, versionVista, cargos }) =>
+    leer(
+      cliente.enviar(
+        `${RUTA}/repartos`,
+        {
+          versionVista,
+          cargos: cargos.map(({ consumoId, porcentajes }) => ({
+            consumoId,
+            porcentajes: [...porcentajes],
+          })),
+        },
+        esquemaFolio,
+        { parametros: { reservaId } },
+      ),
+      aFolio,
+      alAnotar,
+    );
+
 export const crearServicioFoliosHttp = (cliente: ClienteHttp): ServicioFolios => ({
   ver: (reservaId) =>
     leer(cliente.obtener(RUTA, esquemaFolio, { parametros: { reservaId } }), aFolio, alVer),
@@ -88,23 +111,18 @@ export const crearServicioFoliosHttp = (cliente: ClienteHttp): ServicioFolios =>
       aFolio,
       alAnotar,
     ),
-  repartir: ({ reservaId, versionVista, cargos }) =>
+  registrarDevolucion: ({ reservaId, monto, aFavorVisto, ...pedido }) =>
     leer(
       cliente.enviar(
-        `${RUTA}/repartos`,
-        {
-          versionVista,
-          cargos: cargos.map(({ consumoId, porcentajes }) => ({
-            consumoId,
-            porcentajes: [...porcentajes],
-          })),
-        },
+        `${RUTA}/devoluciones`,
+        { ...pedido, monto: monto.aTexto(), aFavorVisto: aFavorVisto.aTexto() },
         esquemaFolio,
         { parametros: { reservaId } },
       ),
       aFolio,
       alAnotar,
     ),
+  repartir: repartir(cliente),
   anular: ({ reservaId, movimientoId, tipo, motivo }) =>
     leer(
       cliente.enviar(

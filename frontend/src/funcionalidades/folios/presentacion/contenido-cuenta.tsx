@@ -3,7 +3,7 @@ import { Boton } from '@/compartido/ui/boton';
 import type { Reserva } from '@/funcionalidades/reservas';
 
 import { cargosPorRepartir, estaDividida } from '../dominio/cuentas';
-import { type Folio, sinCuenta } from '../dominio/folio';
+import { devueltoDe, type Folio, sinCuenta } from '../dominio/folio';
 import { Renglones } from './renglones';
 import { cargos, pagos } from './textos-folio';
 import type { Acciones } from './use-acciones';
@@ -29,8 +29,9 @@ export function Contenido({
 }: PropiedadesContenido) {
   const { cancelacion, entrada } = reserva;
   const noLlego = cancelacion?.motivo === 'no-show';
-  const hay = (tipo: 'consumo' | 'pago') =>
-    folio.movimientos.some((m) => m.tipo === tipo && !m.anulado);
+  const vigentes = folio.movimientos.filter(({ anulado }) => !anulado);
+  const hayConsumo = vigentes.some(({ tipo }) => tipo === 'consumo');
+  const hayPago = vigentes.some(({ tipo }) => tipo !== 'consumo');
   const seReparte = cargosPorRepartir(folio).length > 0;
   const conPin = alPedirContrasena !== null;
   return sinCuenta(folio) ? (
@@ -61,16 +62,14 @@ export function Contenido({
         vacio="Aún no hay pagos."
         alAnular={conPin || !puedeAnularPagos ? null : alAnular}
       >
-        {!conPin && !puedeAnularPagos && hay('pago') ? (
-          <p className="text-detalle text-texto-suave">
-            Si un pago quedó mal, pídele al dueño o al administrador que lo anule.
-          </p>
+        {!conPin && !puedeAnularPagos && hayPago ? (
+          <QuienAnula seDevolvio={!devueltoDe(folio).esCero()} />
         ) : null}
       </Renglones>
-      {alPedirContrasena && (seReparte || (puedeAnularPagos && hay('pago'))) ? (
+      {alPedirContrasena && (seReparte || (puedeAnularPagos && hayPago)) ? (
         <p className="flex flex-wrap items-center gap-x-2 text-detalle text-texto-suave">
-          Para {hay('consumo') || puedeAnularPagos ? 'anular algo o ' : ''}dividir la cuenta, entra
-          con tu contraseña.
+          Para {hayConsumo || puedeAnularPagos ? 'anular algo o ' : ''}dividir la cuenta, entra con
+          tu contraseña.
           <Boton variante="fantasma" onClick={alPedirContrasena}>
             Entrar con contraseña
           </Boton>
@@ -79,3 +78,10 @@ export function Contenido({
     </>
   );
 }
+
+const QuienAnula = ({ seDevolvio }: { readonly seDevolvio: boolean }) => (
+  <p className="text-detalle text-texto-suave">
+    Si un pago{seDevolvio ? ' o una devolución' : ''} quedó mal, pídele al dueño o al administrador
+    que lo anule.
+  </p>
+);

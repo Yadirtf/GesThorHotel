@@ -1,3 +1,4 @@
+import type { Dinero } from '@gesthor/dominio';
 import { useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
@@ -9,12 +10,14 @@ import { estaDividida, soloDe } from '../dominio/cuentas';
 import {
   debe,
   type Folio,
+  lasQueDeben,
   type Medio,
   MEDIOS,
   type Movimiento,
   type PedidoDePago,
 } from '../dominio/folio';
-import { QuienPaga, useQuienPaga } from './quien-paga';
+import { loQueEstabaBien } from './lo-que-estaba-bien';
+import { QueCuenta, useQueCuenta } from './que-cuenta';
 import { TEXTO_MEDIO, textoSaldo } from './textos-folio';
 import { DialogoAnotar } from './dialogo-anotar';
 import { textoFalloAnotar } from './textos-anotar';
@@ -25,6 +28,12 @@ const OPCIONES = MEDIOS.map((valor) => ({ valor, texto: TEXTO_MEDIO[valor] }));
 const NADA_POR_PAGAR = {
   titulo: 'Ya no falta nada por pagar',
   detalle: 'Lo registró otro equipo. No se anotó nada más.',
+};
+
+const DE_QUIEN = {
+  pregunta: '¿Quién paga?',
+  saldo: (saldo: Dinero) => `Falta ${textoDinero(saldo)}`,
+  unica: 'Paga la',
 };
 
 const TEXTOS = {
@@ -57,21 +66,13 @@ interface PropiedadesDialogoPago {
   readonly deAntes: Movimiento | null;
 }
 
-/** Se conserva lo que estaba bien. El valor correcto no se sabe: proponer todo lo que falta sería otro error. */
-function loQueEstabaBien(deAntes: Movimiento | null, { saldo }: Folio) {
-  if (!deAntes) return { cifras: null, medio: null };
-  if (deAntes.anulado?.motivo !== 'medio-equivocado') return { cifras: '', medio: deAntes.medio };
-  const { monto } = deAntes;
-  return { cifras: cifrasDeDinero(monto.esMayorQue(saldo) ? saldo : monto), medio: null };
-}
-
 function usePago(
   { anotar, folio, reservaId, deAntes, anticipo }: PropiedadesDialogoPago,
   cuenta: number | null,
 ) {
   const textos = TEXTOS[anticipo ? 'anticipo' : 'pago'];
   const previo = anotar.intento?.pedido;
-  const bien = loQueEstabaBien(deAntes, folio);
+  const bien = loQueEstabaBien(deAntes, folio.saldo);
   const [movimientoId] = useState(() => previo?.movimientoId ?? crypto.randomUUID());
   /** null: no se ha tocado, y sigue a lo que falta. */
   const [escritas, setEscritas] = useState(previo ? cifrasDeDinero(previo.monto) : bien.cifras);
@@ -125,7 +126,11 @@ function usePago(
 /** Un pago ya recibido. Viene lleno con lo que falta: lo normal son tres toques (#86). */
 export function DialogoPago(propiedades: PropiedadesDialogoPago) {
   const { anotar, deQuien } = propiedades;
-  const { cuenta, setElegida, deben } = useQuienPaga(propiedades);
+  const deben = lasQueDeben(propiedades.folio);
+  const { cuenta, setElegida } = useQueCuenta({
+    ...{ posibles: deben, deAntes: propiedades.deAntes },
+    enviada: anotar.intento?.pedido.cuenta ?? null,
+  });
   // Desde que se sabe quién paga, todo habla solo de lo suyo.
   const folio =
     cuenta !== null && estaDividida(propiedades.folio)
@@ -150,8 +155,9 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
           <p>{pago.cambio.detalle}</p>
         </Aviso>
       ) : null}
-      <QuienPaga
-        {...{ cuenta, deben }}
+      <QueCuenta
+        {...{ cuenta, textos: DE_QUIEN }}
+        posibles={deben}
         folio={propiedades.folio}
         alElegir={setElegida}
         error={pago.errorCuenta}

@@ -7,12 +7,19 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { anulacionDe, type PedidoDeAnulacion, pideAutorizacion } from '../dominio/anulacion';
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import { cuentaUnica, repartoDe } from '../dominio/reparto';
+import { claseDe } from '../dominio/movimiento';
 import type { RepositorioFolios } from './puertos/folios';
 import { hoyEnHotel, type VistaFolio, vistaDe } from './vista-folio';
 
+const EVENTOS = {
+  consumo: 'folios.consumo-anulado',
+  pago: 'folios.pago-anulado',
+  devolucion: 'folios.devolucion-anulada',
+} as const;
+
 /**
- * Anula un consumo o un pago equivocado con otro igual en contra (#87). La llave es el renglón: repetir el pedido no lo
- * anula dos veces, aunque la app se haya recargado.
+ * Anula un consumo, un pago o una devolución con otro igual en contra (#87). La llave es el renglón: repetir el pedido
+ * no lo anula dos veces, aunque la app se haya recargado.
  */
 export class AnularMovimiento {
   constructor(
@@ -45,9 +52,10 @@ export class AnularMovimiento {
       const anotado = await cambios.anotar(inverso.valor);
       const despues = vistaDe({ ...leida, movimientos: [...leida.movimientos, anotado] }, hoy);
       const { tipo, id, medio } = anotado;
-      const valor = anotado.monto.negar();
+      // Lo que valía el renglón, sin signo: el evento ya dice qué era.
+      const valor = anotado.monto.esNegativo() ? anotado.monto.negar() : anotado.monto;
       await cambios.registrar({
-        tipo: tipo === 'consumo' ? 'folios.consumo-anulado' : 'folios.pago-anulado',
+        tipo: EVENTOS[claseDe(anotado)],
         ocurridoEn: instante,
         carga: {
           ...{ reservaId, movimientoId: id, anulaId: pedido.movimientoId },

@@ -20,6 +20,7 @@ export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => vo
     anotadoEn,
     alAbrirPago !== null && debe(folio),
   );
+  const devolucion = useAnotar(cuenta, servicio.registrarDevolucion);
   useEffect(() => {
     alAbrirPago?.();
   }, [alAbrirPago]);
@@ -29,7 +30,7 @@ export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => vo
   const [deAntes, setDeAntes] = useState<Movimiento | null>(null);
   const porAnular = folio.movimientos.find(({ id }) => id === anuladoId) ?? null;
   const olvidar = () => {
-    for (const accion of [consumo, pago, anular, dividir]) accion.olvidarHecho();
+    for (const accion of [consumo, pago, devolucion, anular, dividir]) accion.olvidarHecho();
   };
   const abrirConsumo = () => {
     olvidar();
@@ -41,7 +42,13 @@ export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => vo
     setDeAntes(null);
     pago.abrir();
   };
+  const abrirDevolucion = () => {
+    olvidar();
+    setDeAntes(null);
+    devolucion.abrir();
+  };
   return {
+    ...{ devolucion, abrirDevolucion },
     ...{ consumo, pago, anular, dividir, abrirConsumo, abrirPago },
     abrirDividir: () => {
       olvidar();
@@ -58,8 +65,8 @@ export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => vo
     },
     /** Sin olvidar la anulación: si vuelve sin anotarlo, el atajo sigue ahí. */
     corregir: (anulado: Movimiento) => {
-      const accion = anulado.tipo === 'pago' ? pago : consumo;
-      for (const otra of [consumo, pago, dividir]) otra.olvidarHecho();
+      const accion = { consumo, pago, devolucion }[anulado.tipo];
+      for (const otra of [consumo, pago, devolucion, dividir]) otra.olvidarHecho();
       setDeAntes(anulado);
       accion.abrir();
     },

@@ -5,6 +5,7 @@ import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 
 import { estaDividida, quedanAFavor, saldosSin } from '../dominio/cuentas';
 import {
+  devueltoDe,
   type Folio,
   type MotivoAnulacion,
   MOTIVOS,
@@ -15,7 +16,7 @@ import {
 import { DialogoAnotar } from './dialogo-anotar';
 import { nombreCuenta } from './textos-cuentas';
 import { nombreDe, TEXTO_MOTIVO } from './textos-folio';
-import { textoFallo } from './textos-intento';
+import { QUE_ANULA, textoFallo } from './textos-intento';
 import type { Anotar } from './use-anotar';
 
 interface PropiedadesDialogoAnular {
@@ -33,12 +34,16 @@ function consecuencias(movimiento: Movimiento, folio: Folio): string {
   const { tipo } = movimiento;
   const sobra = quedanAFavor(folio, saldosSin(folio, movimiento));
   return [
-    'Queda en la cuenta como anulado. No se puede deshacer.',
+    `Queda en la cuenta como ${tipo === 'devolucion' ? 'anulada' : 'anulado'}. No se puede deshacer.`,
     ...(tipo === 'pago' ? ['Anularlo no devuelve el dinero.'] : []),
+    ...(tipo === 'pago' && !devueltoDe(folio).esCero()
+      ? ['Lo que ya se le devolvió al huésped sigue contando.']
+      : []),
+    ...(tipo === 'devolucion' ? ['Anularla no recupera el dinero.'] : []),
     ...(tipo === 'consumo' && !folio.admiteConsumos
       ? ['Ya no podrás anotarlo otra vez en esta cuenta.']
       : []),
-    ...(tipo === 'consumo'
+    ...(tipo !== 'pago'
       ? sobra.map(
           ({ numero, saldo }) =>
             `Quedarán ${textoDinero(saldo.negar())} a favor ${estaDividida(folio) ? `de la ${nombreCuenta(numero)}` : 'del huésped'}.`,
@@ -56,12 +61,12 @@ export function DialogoAnular({
 }: PropiedadesDialogoAnular) {
   const { anotar, folio } = de;
   const { id, tipo, monto } = movimiento;
-  const que = tipo === 'consumo' ? 'anular-consumo' : 'anular-pago';
+  const que = QUE_ANULA[tipo];
   const [motivo, setMotivo] = useState<MotivoAnulacion | null>(
     anotar.intento?.pedido.motivo ?? null,
   );
   const [revisar, setRevisar] = useState(false);
-  const opciones = MOTIVOS.filter((m) => tipo === 'pago' || m !== 'medio-equivocado').map(
+  const opciones = MOTIVOS.filter((m) => tipo !== 'consumo' || m !== 'medio-equivocado').map(
     (valor) => ({ valor, texto: TEXTO_MOTIVO[tipo][valor] }),
   );
   const porQueNo = movimiento.anulado
@@ -73,7 +78,7 @@ export function DialogoAnular({
     <DialogoAnotar
       {...de}
       que={que}
-      titulo={tipo === 'consumo' ? 'Anular consumo' : 'Anular pago'}
+      titulo={`Anular ${tipo === 'devolucion' ? 'devolución' : tipo}`}
       pie={consecuencias(movimiento, folio)}
       boton={`Anular ${textoDinero(monto)}`}
       enviando="Anulando…"
@@ -90,12 +95,16 @@ export function DialogoAnular({
         {textoDinero(monto)}.
       </p>
       <GrupoOpciones
-        titulo="¿Por qué lo anulas?"
+        titulo={tipo === 'devolucion' ? '¿Por qué la anulas?' : '¿Por qué lo anulas?'}
         enDos
         opciones={opciones}
         elegida={motivo}
         alElegir={setMotivo}
-        error={revisar && !motivo ? 'Elige por qué lo anulas' : undefined}
+        error={
+          revisar && !motivo
+            ? `Elige por qué ${tipo === 'devolucion' ? 'la' : 'lo'} anulas`
+            : undefined
+        }
       />
     </DialogoAnotar>
   );

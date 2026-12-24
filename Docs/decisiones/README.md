@@ -33,3 +33,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0026](0026-empresas-y-agencias.md) | Empresas y agencias: a quién le factura el hotel, su NIT y su crédito | Aceptada |
 | [0027](0027-grupos-de-reservas.md) | Reservas de grupo | Aceptada |
 | [0028](0028-division-de-cuenta.md) | División de la cuenta: porcentajes por cargo, sin guardar montos ni nombres | Aceptada |
+| [0029](0029-devoluciones.md) | Devolver dinero: un pago en contra que no anula a nadie, con tope en lo que la cuenta tiene a favor | Aceptada |

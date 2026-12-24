@@ -51,8 +51,8 @@ const MOTIVO_ANULACION: Readonly<Record<string, string>> = {
   'valor-equivocado': 'el valor estaba mal',
   repetido: 'estaba repetido',
   'otra-cuenta': 'era de otra reserva',
-  'no-recibido': 'no se consumió o no se recibió',
-  'medio-equivocado': 'la forma de pago estaba mal',
+  'no-recibido': 'no se consumió, no se recibió o no se entregó',
+  'medio-equivocado': 'se pagó o se devolvió de otra forma',
 };
 
 type Mostrar = (valor: string) => string;
