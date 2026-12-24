@@ -5,12 +5,12 @@ import {
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
-import type { Bloqueo } from '../dominio/bloqueo';
+import { type BloqueoConHabitaciones, type Bloqueo, sinConfirmar } from '../dominio/bloqueo';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import { cuantasPorTipo } from '../dominio/grupo';
 import type { Noches } from '../dominio/noches';
 import { sumar } from './precio-de-venta';
-import type { BloqueoConHabitaciones, RepositorioBloqueos } from './puertos/bloqueos';
+import type { RepositorioBloqueos } from './puertos/bloqueos';
 import type { RepositorioGrupos } from './puertos/grupos';
 import type { NombresDeHuespedes, NombresDelInventario } from './puertos/nombres';
 import { vistaDeGrupo, type VistaGrupo } from './vista-grupo';
@@ -26,7 +26,11 @@ export interface GrupoEnLista extends VistaGrupo, Noches {
 
 /** Unas habitaciones apartadas, con sus noches y hasta cuándo. */
 export interface VistaBloqueo extends Pick<Bloqueo, 'bloqueoId' | 'entrada' | 'salida' | 'hasta'> {
-  readonly habitaciones: readonly { readonly tipo: string; readonly cuantas: number }[];
+  readonly habitaciones: readonly {
+    readonly tipoId: string;
+    readonly tipo: string;
+    readonly cuantas: number;
+  }[];
 }
 
 export interface GrupoCompleto extends VistaGrupo {
@@ -111,7 +115,7 @@ const vistaDeBloqueo = (
   nombres: ReadonlyMap<string, string>,
 ): VistaBloqueo => ({
   ...{ bloqueoId, entrada, salida, hasta },
-  habitaciones: [...cuantasPorTipo(habitaciones)]
-    .map(([tipoId, cuantas]) => ({ tipo: nombres.get(tipoId) ?? '', cuantas }))
+  habitaciones: [...cuantasPorTipo(sinConfirmar(habitaciones))]
+    .map(([tipoId, cuantas]) => ({ tipoId, tipo: nombres.get(tipoId) ?? '', cuantas }))
     .sort((a, b) => a.tipo.localeCompare(b.tipo, 'es')),
 });

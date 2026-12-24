@@ -4,10 +4,10 @@ import { PaginaGrupo } from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { EnlaceACalendario } from '../componentes/enlace-a-calendario';
-import { clasesEnlaceBoton } from '../componentes/enlace-boton';
+import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
-import { EnlaceApartar, VolverAGrupos } from '../componentes/enlaces-grupo';
+import { EnlaceApartar, EnlaceConfirmar, VolverAGrupos } from '../componentes/enlaces-grupo';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 
 function RutaGrupo() {
@@ -25,12 +25,15 @@ function RutaGrupo() {
           // Con PIN no hay lista de grupos.
           enlaceVolver={conPin ? <EnlaceVolverReservas /> : <VolverAGrupos />}
           enlaceApartar={conPin ? null : <EnlaceApartar grupoId={grupoId} />}
-          enlaceAgregar={
+          enlaceConfirmar={({ bloqueoId }, nombre) => (
+            <EnlaceConfirmar {...{ grupoId, bloqueoId, nombre }} />
+          )}
+          enlaceAgregar={(principal) =>
             conPin ? null : (
               <Link
                 to="/reservas/grupos/$grupoId/agregar"
                 params={{ grupoId }}
-                className={clasesEnlaceBoton}
+                className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}
               >
                 Agregar habitaciones
               </Link>

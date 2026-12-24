@@ -46,6 +46,26 @@ export const EnlaceApartar = ({
     </Link>
   );
 
+/** Volver reservas lo que el grupo tiene apartado. */
+export const EnlaceConfirmar = ({
+  grupoId,
+  bloqueoId,
+  nombre,
+}: {
+  readonly grupoId: string;
+  readonly bloqueoId: string;
+  readonly nombre: string;
+}) => (
+  <Link
+    to="/reservas/grupos/$grupoId/confirmar/$bloqueoId"
+    params={{ grupoId, bloqueoId }}
+    className={clasesEnlaceBoton}
+    aria-label={nombre}
+  >
+    Confirmar
+  </Link>
+);
+
 export const EnlaceListaGrupos = ({ texto }: { readonly texto: string }) => (
   <Link to="/reservas" search={{ ver: 'grupos' }} className={clasesEnlaceSecundario}>
     {texto}

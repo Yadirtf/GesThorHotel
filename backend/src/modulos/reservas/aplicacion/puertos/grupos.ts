@@ -1,6 +1,7 @@
 import type { Fecha, Resultado } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { EventoDominio } from '../../../../compartido/dominio/evento-dominio';
+import type { BloqueoConHabitaciones } from '../../dominio/bloqueo';
 import type { ErrorReserva } from '../../dominio/errores-reserva';
 import type { Grupo } from '../../dominio/grupo';
 import type { Noches } from '../../dominio/noches';
@@ -36,6 +37,13 @@ export interface CambiosGrupos extends Pick<
   leerReservas(ids: readonly string[]): Promise<readonly Reserva[]>;
   /** Habitaciones activas de cada tipo, por número, retenidas todas de una vez. */
   retenerActivas(tipoIds: readonly string[]): Promise<ReadonlyMap<string, readonly string[]>>;
+  leerBloqueo(bloqueoId: string): Promise<BloqueoConHabitaciones | null>;
+  /** Dejan de contar como apartadas. `todas`: al bloqueo no le queda ninguna. Antes de `crear`. */
+  confirmarApartadas(
+    bloqueoId: string,
+    habitacionIds: readonly string[],
+    todas: boolean,
+  ): Promise<void>;
   /** Con el número que sigue. */
   crearGrupo(grupo: Pick<Grupo, 'grupoId' | 'responsableId'>): Promise<Grupo>;
   /** Todos de una vez: la sede entera espera este turno. */

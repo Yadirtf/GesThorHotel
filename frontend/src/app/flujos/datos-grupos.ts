@@ -101,8 +101,8 @@ export const loteDe = (cambio: object = {}) => ({
   salida: sumarDias(HOY, 12),
   hasta: sumarDias(HOY, 3),
   habitaciones: [
-    { tipo: 'Doble', cuantas: 2 },
-    { tipo: 'Familiar', cuantas: 1 },
+    { tipoId: DOBLE, tipo: 'Doble', cuantas: 2 },
+    { tipoId: FAMILIAR, tipo: 'Familiar', cuantas: 1 },
   ],
   ...cambio,
 });
@@ -133,6 +133,7 @@ export function conApartadas(cambio: Manejadores = {}): Manejadores {
       const lote = {
         ...{ bloqueoId, entrada, salida, hasta },
         habitaciones: habitaciones.map(({ tipoId, cuantas }) => ({
+          tipoId,
           tipo: tipoId === DOBLE ? 'Doble' : 'Familiar',
           cuantas,
         })),

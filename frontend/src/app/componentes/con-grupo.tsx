@@ -21,6 +21,7 @@ interface GrupoListo {
     readonly grupoId: string;
     readonly fechas: ReturnType<typeof fechasParaAgregar>;
   };
+  readonly apartadas: GrupoCompleto['apartadas'];
   readonly enlaceVolver: ReactNode;
   readonly enlaceGrupo: ReactNode;
 }
@@ -44,6 +45,7 @@ export function ConGrupo({
     return children({
       nombre: nombreGrupo(grupo).replace(/^G/, 'g'),
       existente: { grupoId, fechas: fechasParaAgregar(grupo) },
+      apartadas: grupo.apartadas,
       enlaceVolver,
       enlaceGrupo: (
         <Link

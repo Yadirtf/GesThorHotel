@@ -13,7 +13,12 @@ export interface Apartadas extends Estadia {
   readonly bloqueoId: string;
   /** El último día en que siguen apartadas. */
   readonly hasta: Fecha;
-  readonly habitaciones: readonly { readonly tipo: string; readonly cuantas: number }[];
+  /** Las que faltan por confirmar, por tipo. */
+  readonly habitaciones: readonly {
+    readonly tipoId: string;
+    readonly tipo: string;
+    readonly cuantas: number;
+  }[];
 }
 
 export const cuantasApartadas = ({
@@ -33,13 +38,7 @@ export interface PedidoApartar extends Estadia {
 }
 
 export type RechazoApartar =
-  | RechazoGrupo
-  | 'apartadas-no-encontradas'
-  | 'ya-liberadas'
-  | 'cambio-entretanto'
-  | 'tope-apartadas-grupo'
-  | 'tope-apartadas-sede'
-  | 'plazo';
+  RechazoGrupo | 'cambio-entretanto' | 'tope-apartadas-grupo' | 'tope-apartadas-sede' | 'plazo';
 
 /** Con `muy-seguido` este intento no cambió nada; con los otros dos no se sabe. */
 export type ErrorApartar =

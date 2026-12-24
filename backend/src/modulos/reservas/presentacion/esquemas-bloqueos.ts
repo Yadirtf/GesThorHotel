@@ -52,6 +52,6 @@ export const esquemaBloqueo = z.object({
   salida: z.iso.date(),
   hasta: z.iso.date().describe('El último día en que siguen apartadas'),
   habitaciones: z
-    .array(z.object({ tipo: z.string(), cuantas: z.int().min(1) }))
-    .describe('Por nombre del tipo'),
+    .array(z.object({ tipoId: z.uuid(), tipo: z.string(), cuantas: z.int().min(1) }))
+    .describe('Las que faltan por confirmar, por nombre del tipo'),
 });

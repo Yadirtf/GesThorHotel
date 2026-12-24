@@ -16,6 +16,8 @@ export interface PedidoDeVenta {
   readonly huespedId: string | null;
   readonly habitaciones: readonly { readonly tipoId: string; readonly personas: number }[];
   readonly totalVisto: string;
+  /** Ya se cumplió al apartarlas: una regla de después no las deja sin confirmar. */
+  readonly sinEstanciaMinima?: boolean;
 }
 
 /** Lo que se comprobó antes de tomar el turno: el precio de ahora, ya con el plan. */
@@ -37,7 +39,7 @@ export class PrecioDeVenta {
 
   async comprobar(
     contexto: ContextoEmpresa,
-    { noches, planId, huespedId, habitaciones, totalVisto }: PedidoDeVenta,
+    { noches, planId, huespedId, habitaciones, totalVisto, sinEstanciaMinima }: PedidoDeVenta,
     hoy: Fecha,
   ): Promise<Resultado<Venta, ErrorReserva>> {
     const [{ tipos }, huespedes] = await Promise.all([
@@ -54,7 +56,7 @@ export class PrecioDeVenta {
     }
     const cotizadas = await this.precios.cotizar(contexto, pedidos);
     const minima = minimaIncumplida(noches, hoy, cotizadas.minimos);
-    if (minima !== null) return fallo(errorEstanciaMinima(minima));
+    if (minima !== null && !sinEstanciaMinima) return fallo(errorEstanciaMinima(minima));
     const plan = cotizadas.planes.find((p) => p.planId === planId) ?? null;
     const precios: PrecioDeEstadia[] = [];
     for (const [i, precio] of cotizadas.precios.entries()) {

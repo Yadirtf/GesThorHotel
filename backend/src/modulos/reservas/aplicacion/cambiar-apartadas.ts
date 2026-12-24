@@ -6,7 +6,7 @@ import {
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
-import { leerPlazo, sigueVivo } from '../dominio/bloqueo';
+import { leerPlazo, sigueVivo, sinConfirmar } from '../dominio/bloqueo';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { RepositorioBloqueos } from './puertos/bloqueos';
 import type { NombresDeHuespedes } from './puertos/nombres';
@@ -78,7 +78,7 @@ export class CambiarApartadas {
         {
           tipo: 'reservas.apartadas-liberadas',
           ocurridoEn: ahora,
-          carga: { bloqueoId, grupoId, numero, habitaciones: habitaciones.length },
+          carga: { bloqueoId, grupoId, numero, habitaciones: sinConfirmar(habitaciones).length },
         },
       ]);
       return exito(grupoId);

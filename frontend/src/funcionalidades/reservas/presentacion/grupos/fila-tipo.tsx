@@ -7,8 +7,7 @@ import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { conPlan } from '../../dominio/cotizacion';
 import { type Eleccion, type Linea, maximoDe, noAlcanza } from '../../dominio/lineas-grupo';
 import type { PlanOfrecido } from '../../dominio/planes';
-import { textoLibres } from '../textos-precio';
-import { textoHabitaciones } from './textos-grupo';
+import { textoHabitaciones, textoHay } from './textos-grupo';
 
 interface PropiedadesFila {
   readonly linea: Linea;
@@ -17,11 +16,20 @@ interface PropiedadesFila {
   readonly elegidas: number;
   /** Se preguntó cuánto vale y no hubo respuesta. */
   readonly sinPrecio: boolean;
+  /** Son las que el grupo ya tiene apartadas. */
+  readonly deLoApartado: boolean;
   readonly alCambiar: (eleccion: Eleccion) => void;
 }
 
 /** Un tipo: cuántas se quieren, cuántas personas en cada una y lo que vale cada una así. */
-export function FilaTipo({ linea, plan, elegidas, sinPrecio, alCambiar }: PropiedadesFila) {
+export function FilaTipo({
+  linea,
+  plan,
+  elegidas,
+  sinPrecio,
+  deLoApartado,
+  alCambiar,
+}: PropiedadesFila) {
   const { nombre, capacidad, libres, personas } = linea;
   return (
     <li className="space-y-3 rounded-control border border-borde-control bg-superficie p-3">
@@ -29,15 +37,15 @@ export function FilaTipo({ linea, plan, elegidas, sinPrecio, alCambiar }: Propie
         <div className="min-w-0">
           <p className="font-semibold break-words">{nombre}</p>
           <p className="text-texto-suave">
-            Hasta {textoPersonas(capacidad)} · {textoLibres(libres)}
+            Hasta {textoPersonas(capacidad)} · {textoHay(libres, deLoApartado)}
           </p>
         </div>
         <PrecioDeCada {...{ linea, plan, sinPrecio }} />
       </div>
-      <Contadores {...{ linea, elegidas, alCambiar }} />
+      <Contadores {...{ linea, elegidas, deLoApartado, alCambiar }} />
       {noAlcanza(linea) ? (
         <NoAlcanzan
-          linea={linea}
+          {...{ linea, deLoApartado }}
           alAjustar={() => {
             alCambiar({ cuantas: libres, personas });
           }}
@@ -50,8 +58,9 @@ export function FilaTipo({ linea, plan, elegidas, sinPrecio, alCambiar }: Propie
 function Contadores({
   linea,
   elegidas,
+  deLoApartado,
   alCambiar,
-}: Pick<PropiedadesFila, 'linea' | 'elegidas' | 'alCambiar'>) {
+}: Pick<PropiedadesFila, 'linea' | 'elegidas' | 'deLoApartado' | 'alCambiar'>) {
   const { nombre, capacidad, cuantas, personas } = linea;
   return (
     <>
@@ -78,7 +87,8 @@ function Contadores({
       ) : null}
       {cuantas > 1 && capacidad > 1 ? (
         <p className="text-detalle text-texto-suave">
-          ¿Alguna con otro número de personas? Agrégala después al grupo.
+          ¿Alguna con otro número de personas?{' '}
+          {deLoApartado ? 'Baja la cantidad y confírmala después.' : 'Agrégala después al grupo.'}
         </p>
       ) : null}
     </>
@@ -111,15 +121,17 @@ function PrecioDeCada({
 
 function NoAlcanzan({
   linea: { libres, cuantas },
+  deLoApartado,
   alAjustar,
 }: {
   readonly linea: Linea;
+  readonly deLoApartado: boolean;
   readonly alAjustar: () => void;
 }) {
   return (
     <Aviso
       tono="advertencia"
-      titulo={`Ya no alcanzan: ${textoLibres(libres).toLowerCase()} y elegiste ${cuantas}`}
+      titulo={`Ya no alcanzan: ${textoHay(libres, deLoApartado).toLowerCase()} y elegiste ${cuantas}`}
     >
       <Boton variante="secundario" onClick={alAjustar}>
         Ajustar a {textoHabitaciones(libres)}

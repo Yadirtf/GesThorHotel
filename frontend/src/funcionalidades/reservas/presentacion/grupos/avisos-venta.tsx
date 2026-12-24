@@ -5,17 +5,24 @@ import { Boton } from '@/compartido/ui/boton';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
-import type { ErrorGrupo } from '../../dominio/grupo';
+import type { ErrorGrupo, RechazoGrupo } from '../../dominio/grupo';
 import { noAlcanza } from '../../dominio/lineas-grupo';
-import { textoLibres } from '../textos-precio';
-import { textoFalloGrupo } from './textos-grupo';
+import { textoFalloGrupo, textoHay } from './textos-grupo';
 import type { VentaDeGrupo } from './use-vender-grupo';
+
+/** Lo que se aclara mirando cómo quedó el grupo. */
+const VER_EL_GRUPO: ReadonlySet<RechazoGrupo> = new Set([
+  'id-en-uso',
+  'ya-liberadas',
+  'apartadas-no-encontradas',
+]);
 
 /** Por qué no quedó. Lo elegido sigue ahí para ajustarlo. */
 export function AvisoFallo({
   grupo: {
     envio: { error },
     venta: { lineas },
+    lote,
     ajustar,
   },
   enlaceGrupo,
@@ -26,7 +33,7 @@ export function AvisoFallo({
 }) {
   if (!error) return null;
   const { causa, vez } = error;
-  const { titulo, detalle } = textoFalloGrupo(causa);
+  const { titulo, detalle } = textoFalloGrupo(causa, lote !== null);
   const faltan = lineas.filter(noAlcanza);
   return (
     <ZonaEnfocada key={vez}>
@@ -37,7 +44,7 @@ export function AvisoFallo({
             <ul className="mt-2 font-medium">
               {faltan.map(({ tipoId, nombre, libres, cuantas }) => (
                 <li key={tipoId}>
-                  {nombre}: {textoLibres(libres).toLowerCase()} y elegiste {cuantas}
+                  {nombre}: {textoHay(libres, lote !== null).toLowerCase()} y elegiste {cuantas}
                 </li>
               ))}
             </ul>
@@ -46,7 +53,8 @@ export function AvisoFallo({
             </Boton>
           </>
         ) : null}
-        {causa.tipo === 'rechazada' && causa.rechazo === 'id-en-uso' ? (
+        {causa.tipo === 'rechazada' &&
+        (VER_EL_GRUPO.has(causa.rechazo) || (lote && causa.rechazo === 'agotada')) ? (
           <div className="mt-3">{enlaceGrupo}</div>
         ) : null}
       </Aviso>

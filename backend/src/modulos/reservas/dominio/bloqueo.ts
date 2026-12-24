@@ -15,8 +15,10 @@ export interface TipoApartado {
 
 export interface HabitacionApartada {
   readonly habitacionId: string;
-  /** El que se prometió: a la habitación le pueden cambiar el suyo. */
+  /** El que se prometió. La habitación conserva el suyo mientras siga apartada. */
   readonly tipoId: string;
+  /** Ya es una reserva del grupo. */
+  readonly confirmada: boolean;
 }
 
 /** Habitaciones apartadas para un grupo hasta una fecha, sin venderlas (#93, ADR-0027). */
@@ -25,12 +27,19 @@ export interface Bloqueo extends Noches {
   readonly grupoId: string;
   /** El último día en que siguen apartadas: al siguiente vuelven solas a la venta. */
   readonly hasta: Fecha;
-  /** Alguien las liberó antes. */
+  /** Alguien las liberó antes, o ya se confirmaron todas. */
   readonly soltado: boolean;
+}
+
+export interface BloqueoConHabitaciones extends Bloqueo {
+  readonly habitaciones: readonly HabitacionApartada[];
 }
 
 export const sigueVivo = ({ soltado, hasta }: Bloqueo, hoy: Fecha): boolean =>
   !soltado && hasta >= hoy;
+
+export const sinConfirmar = (habitaciones: readonly HabitacionApartada[]) =>
+  habitaciones.filter((h) => !h.confirmada);
 
 export function apartables(noches: Noches): Resultado<Noches, ErrorReserva> {
   return diasEntre(noches.entrada, noches.salida) > MAXIMO_NOCHES_APARTADAS

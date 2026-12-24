@@ -1,5 +1,7 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 
+import type { Apartadas } from '../../dominio/apartadas';
+import { soloLoApartado } from '../../dominio/confirmar-apartadas';
 import type { Cotizacion, Estadia } from '../../dominio/reserva';
 import { type Elecciones, PERSONAS_BASE, personasPorCotizar } from '../../dominio/lineas-grupo';
 import { useServicioReservas } from '../contexto-reservas';
@@ -13,11 +15,14 @@ export function useCotizacionesGrupo(
   sedeId: string,
   estadia: Estadia | null,
   elecciones: Elecciones,
+  /** Si se confirma algo apartado, solo se ofrece eso. */
+  lote: Apartadas | null,
 ) {
   const servicio = useServicioReservas();
   const consultas = useQueryClient();
   const base = useCotizacion(sedeId, estadia, PERSONAS_BASE);
-  const deBase = base.respuesta?.ok ? base.respuesta.valor : null;
+  const ofrecer = (c: Cotizacion) => (lote ? soloLoApartado(c, lote) : c);
+  const deBase = base.respuesta?.ok ? ofrecer(base.respuesta.valor) : null;
   const pedidas = personasPorCotizar(deBase, elecciones);
   const asentadas = useAsentado(pedidas, pedidas.join(), ESPERA_MS);
   const lista = deBase && estadia ? (asentadas ?? []) : [];
@@ -40,7 +45,7 @@ export function useCotizacionesGrupo(
   const porPersonas = new Map<number, Cotizacion>(deBase ? [[PERSONAS_BASE, deBase]] : []);
   lista.forEach((personas, i) => {
     const r = otras[i]?.data;
-    if (r?.ok) porPersonas.set(personas, r.valor);
+    if (r?.ok) porPersonas.set(personas, ofrecer(r.valor));
   });
   const sinPrecio = new Set(lista.filter((_, i) => otras[i]?.data?.ok === false));
   return {

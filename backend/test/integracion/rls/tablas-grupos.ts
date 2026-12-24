@@ -34,6 +34,7 @@ export const TABLAS_GRUPOS: readonly TablaAislada[] = [
       tipo_id: await sembrarTipo(empresaId, sedeId),
     }),
     columnaId: 'habitacion_id',
+    // Solo se puede confirmar, y una vez: lo prueba confirmar-apartadas.test.ts.
     columnaEditable: 'tipo_id',
     sinCambiar: true,
     sinBorrar: true,

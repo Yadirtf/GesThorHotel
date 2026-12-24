@@ -4,7 +4,7 @@ import type {
   ErrorGrupo,
   GrupoCompleto,
   Grupos,
-  PedidoAlGrupo,
+  PedidoAgregar,
   PedidoGrupo,
 } from '../../dominio/grupo';
 import type { ErrorBuscar, Respuesta } from '../../dominio/reserva';
@@ -15,7 +15,7 @@ export interface ServicioGrupos {
   readonly crearGrupo: (pedido: PedidoGrupo) => Promise<Resultado<GrupoCompleto, ErrorGrupo>>;
   readonly agregarAlGrupo: (
     grupoId: string,
-    pedido: PedidoAlGrupo,
+    pedido: PedidoAgregar,
   ) => Promise<Resultado<GrupoCompleto, ErrorGrupo>>;
   /** Los que no han terminado; primero el que entra antes. */
   readonly grupos: () => Respuesta<Grupos>;

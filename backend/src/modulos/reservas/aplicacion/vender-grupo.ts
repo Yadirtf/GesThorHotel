@@ -1,4 +1,4 @@
-import { exito, fallo, fechaEn, type Resultado } from '@gesthor/dominio';
+import { exito, fallo, type Fecha, fechaEn, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
@@ -6,18 +6,14 @@ import {
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
-import {
-  cuantasPorTipo,
-  type Grupo,
-  type HabitacionPedida,
-  MAXIMO_POR_GRUPO,
-} from '../dominio/grupo';
+import { type Grupo, type HabitacionPedida, MAXIMO_POR_GRUPO } from '../dominio/grupo';
 import { type Noches, nochesEscritas, vendiblesDesde } from '../dominio/noches';
-import { repartirHabitaciones } from '../dominio/repartir-habitaciones';
 import { mismaReserva, type Reserva } from '../dominio/reserva';
 import { type PrecioDeVenta, sumar, type Venta } from './precio-de-venta';
 import type { CambiosGrupos, GrupoPorVender, RepositorioGrupos } from './puertos/grupos';
-import { numeroDe, type ReservaNueva } from './puertos/reservas';
+import type { ReservaNueva } from './puertos/reservas';
+import { reservaCreada } from './reserva-creada';
+import { tomarHabitaciones } from './tomar-habitaciones';
 
 export interface PedidoDeHabitaciones {
   readonly grupoId: string;
@@ -30,13 +26,19 @@ export interface PedidoDeHabitaciones {
   readonly totalVisto: string;
 }
 
+export interface PedidoDeAgregar extends PedidoDeHabitaciones {
+  /** Se confirman de lo que ya tenía apartado; sin él, salen de lo libre. */
+  readonly bloqueoId?: string | undefined;
+}
+
 export interface PedidoDeGrupo extends PedidoDeHabitaciones {
   /** null: no autorizó el uso de sus datos. El grupo se reconoce por su número. */
   readonly responsableId: string | null;
 }
 
 /** Lo pedido con las noches ya leídas. */
-interface Pedido extends Noches, Pick<PedidoDeHabitaciones, 'grupoId' | 'planId' | 'habitaciones'> {
+interface Pedido
+  extends Noches, Pick<PedidoDeAgregar, 'grupoId' | 'planId' | 'habitaciones' | 'bloqueoId'> {
   /** undefined: se agregan a uno que ya existe, con su responsable. */
   readonly responsableId: string | null | undefined;
 }
@@ -58,14 +60,18 @@ export class VenderGrupo {
 
   agregar(
     solicitante: Solicitante,
-    pedido: PedidoDeHabitaciones,
+    pedido: PedidoDeAgregar,
   ): Promise<Resultado<void, ErrorReserva>> {
     return this.ejecutar(solicitante, pedido, undefined);
   }
 
+  private hoy(): Fecha {
+    return fechaEn(this.reloj.ahora(), ZONA_HOTEL);
+  }
+
   private async ejecutar(
     solicitante: Solicitante,
-    { entrada, salida, totalVisto, ...resto }: PedidoDeHabitaciones,
+    { entrada, salida, totalVisto, ...resto }: PedidoDeAgregar,
     responsableId: string | null | undefined,
   ): Promise<Resultado<void, ErrorReserva>> {
     const noches = nochesEscritas({ entrada, salida });
@@ -73,17 +79,18 @@ export class VenderGrupo {
     const pedido: Pedido = { ...resto, ...noches.valor, responsableId };
     const contexto = contextoDe(solicitante);
     // Como en una reserva suelta: se lee antes del turno y un rechazo espera a saber si es un reintento.
-    const hoy = fechaEn(this.reloj.ahora(), ZONA_HOTEL);
+    const hoy = this.hoy();
     // Agregar también usa los datos de quien responde: si los retiró, no se le vende más a su nombre.
     const huespedId =
       responsableId === undefined
         ? ((await this.grupos.leer(contexto, pedido.grupoId))?.responsableId ?? null)
         : responsableId;
+    const sinEstanciaMinima = pedido.bloqueoId !== undefined;
     const aTiempo = vendiblesDesde(noches.valor, hoy);
     const vendible = aTiempo.ok
       ? await this.precio.comprobar(
           contexto,
-          { ...pedido, noches: noches.valor, huespedId, totalVisto },
+          { ...pedido, noches: noches.valor, huespedId, totalVisto, sinEstanciaMinima },
           hoy,
         )
       : aTiempo;
@@ -117,10 +124,8 @@ export class VenderGrupo {
       return fallo(errorReserva('grupo.tope_alcanzado'));
     }
     if (!(await cambios.retenerSede())) return fallo(errorReserva('reserva.sede_inactiva'));
-    const activas = await cambios.retenerActivas([...cuantasPorTipo(habitaciones).keys()]);
-    const ocupadas = await cambios.ocupadas({ entrada, salida }, hoy);
-    const alFinal = await cambios.fueraDeServicio();
-    const lugares = repartirHabitaciones(habitaciones, { activas, ocupadas, alFinal }, tipos);
+    // Con el turno ya tomado: mientras se esperaba, lo apartado pudo vencer.
+    const lugares = await tomarHabitaciones(cambios, pedido, tipos, this.hoy());
     if (!lugares.ok) return lugares;
     const grupo = existente ?? (await cambios.crearGrupo(pedidoNuevo(pedido)));
     const nuevas = habitaciones.map((h, i): ReservaNueva => {
@@ -134,19 +139,16 @@ export class VenderGrupo {
         noReembolsableDesde: plan?.noReembolsable ? hoy : null,
       };
     });
-    const { numeros, politica } = await cambios.crear(nuevas, grupo.grupoId);
+    const creadas = await cambios.crear(nuevas, grupo.grupoId);
     const ocurridoEn = this.reloj.ahora();
     await cambios.registrar([
       ...(existente ? [] : [grupoCreado(grupo, pedido, precios, ocurridoEn)]),
-      ...nuevas.map(({ reservaId, tipoId, personas, habitacionId }, i) => ({
-        tipo: 'reservas.reserva-creada' as const,
-        ocurridoEn,
-        carga: {
-          ...{ reservaId, numero: numeroDe(numeros, reservaId), grupoId: grupo.grupoId },
-          ...{ tipoId, personas, habitacionId, entrada, salida, planId, politica },
-          ...{ huespedId: null, total: precios[i]?.total },
-        },
-      })),
+      ...nuevas.map((nueva) =>
+        reservaCreada(nueva, creadas, ocurridoEn, {
+          grupoId: grupo.grupoId,
+          ...(pedido.bloqueoId === undefined ? {} : { bloqueoId: pedido.bloqueoId }),
+        }),
+      ),
     ]);
     return exito(undefined);
   }

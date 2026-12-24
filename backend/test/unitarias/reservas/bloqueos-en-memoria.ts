@@ -1,10 +1,11 @@
 import type { Fecha } from '@gesthor/dominio';
-import type {
-  BloqueoConHabitaciones,
-  RepositorioBloqueos,
-} from '../../../src/modulos/reservas/aplicacion/puertos/bloqueos';
+import type { RepositorioBloqueos } from '../../../src/modulos/reservas/aplicacion/puertos/bloqueos';
 import type { GrupoConReservas } from '../../../src/modulos/reservas/aplicacion/puertos/grupos';
-import { sigueVivo } from '../../../src/modulos/reservas/dominio/bloqueo';
+import {
+  type BloqueoConHabitaciones,
+  sigueVivo,
+  sinConfirmar,
+} from '../../../src/modulos/reservas/dominio/bloqueo';
 import type { sedeEnMemoria } from './reservas-en-memoria';
 
 /** Lo apartado para los grupos sobre la sede en memoria (#93). */
@@ -47,7 +48,7 @@ export function bloqueosEnMemoria(
               ...sede.ocupadas(noches, hoy),
               ...vivos(hoy)
                 .filter((b) => b.salida > noches.entrada && b.entrada < noches.salida)
-                .flatMap((b) => b.habitaciones.map((h) => h.habitacionId)),
+                .flatMap((b) => sinConfirmar(b.habitaciones).map((h) => h.habitacionId)),
             ]),
           ),
         fueraDeServicio: () => Promise.resolve(new Set(sede.cerradas)),
@@ -57,7 +58,12 @@ export function bloqueosEnMemoria(
           return Promise.resolve(grupo);
         },
         crear: (bloqueo, habitaciones) =>
-          Promise.resolve(void bloqueos.push({ ...bloqueo, soltado: false, habitaciones })),
+          Promise.resolve(
+            void bloqueos.push({
+              ...{ ...bloqueo, soltado: false },
+              habitaciones: habitaciones.map((h) => ({ ...h, confirmada: false })),
+            }),
+          ),
         cambiar: (id, cambio) => {
           const i = bloqueos.findIndex((b) => b.bloqueoId === id);
           bloqueos[i] = { ...bloqueos[i]!, ...cambio };

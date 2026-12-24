@@ -7,6 +7,7 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import {
+  type BloqueoConHabitaciones,
   apartables,
   leerPlazo,
   MAXIMO_BLOQUEOS_POR_GRUPO,
@@ -20,11 +21,7 @@ import { minimaIncumplida } from '../dominio/estancia-minima';
 import type { Grupo } from '../dominio/grupo';
 import { type Noches, nochesEscritas, vendiblesDesde } from '../dominio/noches';
 import { repartirHabitaciones } from '../dominio/repartir-habitaciones';
-import type {
-  BloqueoConHabitaciones,
-  CambiosBloqueos,
-  RepositorioBloqueos,
-} from './puertos/bloqueos';
+import type { CambiosBloqueos, RepositorioBloqueos } from './puertos/bloqueos';
 import type { RepositorioEstadias } from './puertos/estadias';
 import type { RepositorioGrupos } from './puertos/grupos';
 import type { NombresDeHuespedes } from './puertos/nombres';

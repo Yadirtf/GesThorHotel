@@ -2160,8 +2160,10 @@ export interface components {
                  * @description El último día en que siguen apartadas
                  */
                 hasta: string;
-                /** @description Por nombre del tipo */
+                /** @description Las que faltan por confirmar, por nombre del tipo */
                 habitaciones: {
+                    /** Format: uuid */
+                    tipoId: string;
                     tipo: string;
                     cuantas: number;
                 }[];
@@ -6275,7 +6277,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Número repetido */
+            /** @description Número repetido, o apartada para un grupo y con otro tipo */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8250,6 +8252,11 @@ export interface operations {
                         tipoId: string;
                         personas: number;
                     }[];
+                    /**
+                     * Format: uuid
+                     * @description Para confirmar lo apartado: salen de ahí, con sus mismas noches, y no de lo libre
+                     */
+                    bloqueoId?: string;
                 };
             };
         };

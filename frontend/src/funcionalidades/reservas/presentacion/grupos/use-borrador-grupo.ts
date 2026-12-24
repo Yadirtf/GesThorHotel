@@ -7,6 +7,8 @@ import {
   type ErroresGrupo,
   validarGrupo,
 } from '../../dominio/borrador-grupo';
+import type { Apartadas } from '../../dominio/apartadas';
+import { todasLasApartadas } from '../../dominio/confirmar-apartadas';
 import { type FechasEscritas, hoyEnElHotel, validarFechas } from '../../dominio/estadia';
 import { cuantasElegidas } from '../../dominio/lineas-grupo';
 import { useEnMemoria } from '../use-en-memoria';
@@ -15,8 +17,14 @@ const MINUTOS_BORRADOR = 15;
 const nuevoId = () => crypto.randomUUID();
 
 const useEscrito = (sedeId: string, existente: GrupoExistente | null) => {
-  const nuevo = () => borradorGrupo(nuevoId, hoyEnElHotel(), existente?.fechas ?? undefined);
-  const clave = `borrador-grupo/${sedeId}/${existente?.grupoId ?? 'nuevo'}`;
+  const nuevo = (lote = existente?.lote) =>
+    lote
+      ? borradorGrupo(nuevoId, hoyEnElHotel(), lote, todasLasApartadas(lote))
+      : borradorGrupo(nuevoId, hoyEnElHotel(), existente?.fechas ?? undefined);
+  const cual = existente?.lote
+    ? `${existente.lote.bloqueoId}/confirmar`
+    : (existente?.grupoId ?? 'nuevo');
+  const clave = `borrador-grupo/${sedeId}/${cual}`;
   return [...useEnMemoria(clave, nuevo, MINUTOS_BORRADOR), nuevo] as const;
 };
 
@@ -24,6 +32,8 @@ const useEscrito = (sedeId: string, existente: GrupoExistente | null) => {
 export interface GrupoExistente {
   readonly grupoId: string;
   readonly fechas: FechasEscritas | null;
+  /** Las que tiene apartadas y ahora confirma: solo se toman de ahí, con sus fechas. */
+  readonly lote?: Apartadas;
 }
 
 /** Lo escrito, y qué errores ya toca mostrar. */
@@ -37,9 +47,10 @@ export function useBorradorGrupo(sedeId: string, existente: GrupoExistente | nul
       setRevisar((previo) => (previo === 'fechas' && !deFechas ? previo : 'nada'));
       cambiarBorrador((previo) => ({ ...previo, ...cambio }));
     },
-    vaciar: () => {
+    /** `lote` es lo que sigue apartado, si se acaba de confirmar una parte. */
+    vaciar: (lote?: Apartadas) => {
       setRevisar('nada');
-      cambiarBorrador(nuevo);
+      cambiarBorrador(() => nuevo(lote));
     },
     erroresDe: (contexto: ContextoGrupo): ErroresGrupo =>
       revisar === 'todo'

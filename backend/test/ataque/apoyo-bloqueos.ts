@@ -128,7 +128,7 @@ export async function integros(): Promise<void> {
        SELECT b.empresa_id, b.sede_id, b.id, b.entrada, b.salida, a.habitacion_id
          FROM bloqueos b JOIN habitaciones_apartadas a
            ON (a.empresa_id, a.sede_id, a.bloqueo_id) = (b.empresa_id, b.sede_id, b.id)
-        WHERE b.empresa_id = ANY($1) AND NOT b.soltado AND b.hasta >= $2::date)
+        WHERE b.empresa_id = ANY($1) AND NOT a.confirmada AND NOT b.soltado AND b.hasta >= $2::date)
      SELECT 'vendida' AS mal, v.id FROM v JOIN estadias e
          ON (e.empresa_id, e.habitacion_id) = (v.empresa_id, v.habitacion_id)
       WHERE e.liberada_por IS NULL AND e.salida > v.entrada AND e.entrada < v.salida

@@ -4,6 +4,7 @@ import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenti
 import { ApartarHabitaciones } from '../../src/modulos/reservas/aplicacion/apartar-habitaciones';
 import { CambiarApartadas } from '../../src/modulos/reservas/aplicacion/cambiar-apartadas';
 import { ConsultarGrupos } from '../../src/modulos/reservas/aplicacion/consultar-grupos';
+import { VenderGrupo } from '../../src/modulos/reservas/aplicacion/vender-grupo';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
 import { gruposEnMemoria } from '../unitarias/reservas/grupos-en-memoria';
 import { ANA, uuid } from '../unitarias/reservas/reservas-en-memoria';
@@ -18,6 +19,7 @@ beforeAll(async () => {
   a = await armarAutorizacion([], () => [
     { provide: ApartarHabitaciones, useValue: memoria.apartar },
     { provide: CambiarApartadas, useValue: memoria.cambiarApartadas },
+    { provide: VenderGrupo, useValue: memoria.vender },
     { provide: ConsultarGrupos, useValue: memoria.consultar },
   ]);
   app = a.app;
@@ -64,6 +66,30 @@ describe('apartar por HTTP', () => {
     for (const r of [creado, cambiado, libre]) {
       expect(r.headers['cache-control']).toContain('no-store');
     }
+  });
+
+  it('confirmar una parte la vuelve reserva y deja apartada la otra', async () => {
+    const [bloqueoId, grupoId] = [uuid(902), uuid(702)];
+    await pedir('post', '', pedido({ bloqueoId, grupoId })).expect(201);
+    const confirmar = (cambios: object) =>
+      a.con(a.api.post(`/api/v1/grupos/${grupoId}/reservas`), SEDE_1).send({
+        ...{ bloqueoId, entrada: '2027-01-10', salida: '2027-01-12', planId: null },
+        habitaciones: [{ reservaId: uuid(820), tipoId: uuid(1), personas: 2 }],
+        ...{ totalVisto: '360000.00', ...cambios },
+      });
+    await confirmar({ bloqueoId: 'no-es-un-id' }).expect(400);
+    const ajeno = await confirmar({ bloqueoId: uuid(999) }).expect(404);
+    expect(ajeno.body).toMatchObject({ codigo: 'bloqueo.no_encontrado' });
+    const r = await confirmar({}).expect(201);
+    expect(r.body).toMatchObject({
+      reservas: [{ tipo: 'Doble' }],
+      apartadas: [{ bloqueoId, habitaciones: [{ tipoId: uuid(1), tipo: 'Doble', cuantas: 1 }] }],
+    });
+    await pedir('post', `/${bloqueoId}/liberacion`).expect(200);
+    const tarde = await confirmar({
+      habitaciones: [{ reservaId: uuid(821), tipoId: uuid(1), personas: 2 }],
+    }).expect(409);
+    expect(tarde.body).toMatchObject({ codigo: 'bloqueo.ya_liberado' });
   });
 
   it.each([
