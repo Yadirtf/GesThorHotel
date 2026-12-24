@@ -7,7 +7,7 @@ import {
 } from '../../../compartido/infraestructura/base-datos/choques';
 import { compartir } from '../../../compartido/infraestructura/base-datos/compartir-transaccion';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
-import { EscriturasPorSede } from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
+import type { EscriturasPorSede } from '../../../compartido/infraestructura/base-datos/escrituras-por-sede';
 import { EN_SEDE, LLAVE_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
@@ -21,6 +21,7 @@ import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import type { Cuenta } from '../dominio/folio';
 import type { Medio, MotivoAnulacion, Movimiento, MovimientoNuevo } from '../dominio/movimiento';
 import { guardarRepartos, leerRepartos } from './repartos-pg';
+import { turnoDeFolios } from './turno-de-folios';
 
 type FilaMovimiento = {
   readonly id: string;
@@ -54,7 +55,7 @@ export class RepositorioFoliosPg implements RepositorioFolios {
     private readonly ejecutor: EjecutorEmpresa,
     private readonly reservas: CuentaDeReserva,
   ) {
-    this.escrituras = new EscriturasPorSede(ejecutor, 'folios');
+    this.escrituras = turnoDeFolios(ejecutor);
   }
 
   leer(contexto: ContextoEmpresa, reservaId: string): Promise<CuentaConMovimientos | null> {

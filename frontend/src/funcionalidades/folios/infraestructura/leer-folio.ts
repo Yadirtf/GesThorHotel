@@ -1,9 +1,11 @@
 import { Dinero, leerFecha } from '@gesthor/dominio';
 import { z } from 'zod';
 
+import { MEDIOS } from '@/compartido/dominio/medios-pago';
+
 import type { Porcentajes } from '../dominio/cuentas';
 import type { ListaDeSinAnticipo } from '../dominio/garantia';
-import { type Folio, MEDIOS, MOTIVOS, type Movimiento } from '../dominio/folio';
+import { type Folio, MOTIVOS, type Movimiento } from '../dominio/folio';
 
 export const esquemaFolio = z.object({
   noches: z.array(z.object({ fecha: z.string(), precio: z.string() })),

@@ -74,6 +74,8 @@ export class RepositorioSedesPg implements RepositorioSedes {
 const CHOQUES: Readonly<Record<string, CodigoErrorSede>> = {
   // Disparador que pone el módulo de reservas (migración 0025, ADR-0014): no se desactiva con noches vendidas.
   sedes_con_noches_vendidas: 'sede.con_reservas',
+  // Disparador del módulo de folios (migración 0052, ADR-0030).
+  sedes_con_cajas_abiertas: 'sede.con_cajas_abiertas',
   sedes_nombre_unico: 'sede.nombre_repetido',
   sedes_rnt_unico: 'sede.rnt_repetido',
   sedes_pkey: 'sede.id_en_uso',

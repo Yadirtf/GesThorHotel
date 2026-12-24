@@ -365,6 +365,13 @@
       "when": 1799110416000,
       "tag": "0051_devoluciones",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1799110417000,
+      "tag": "0052_turnos_caja",
+      "breakpoints": true
     }
   ]
 }

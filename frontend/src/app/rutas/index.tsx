@@ -9,6 +9,7 @@ import { useSesion } from '@/funcionalidades/sesion';
 import { Portada } from '../componentes/portada';
 import { AtajosInicio } from '../menu/atajos-inicio';
 import { AvisosInicio } from '../menu/avisos-inicio';
+import { CajaInicio } from '../menu/caja-inicio';
 import { PrimerDiaInicio } from '../menu/primer-dia-inicio';
 
 /** Con sesión saluda a quien entró; sin ella, la portada invita a registrar el hotel o a entrar. */
@@ -22,8 +23,11 @@ function Bienvenida() {
   return (
     <>
       <EncabezadoPagina antetitulo="Inicio" titulo={`Hola, ${sesion.perfil.nombre}`} />
+      {/* De otro día y sin cerrar: es lo primero que necesita quien llega. */}
+      <CajaInicio olvidada />
       <PrimerDiaInicio />
       <AtajosInicio />
+      <CajaInicio />
       {/* Después de los atajos: llega más tarde y no los mueve. */}
       <AvisosInicio />
     </>

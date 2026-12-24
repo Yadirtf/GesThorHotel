@@ -1,6 +1,8 @@
 import { ETIQUETA_ROL } from '@/compartido/dominio/roles';
 
 import type { Detalle, Movimiento, Tipo } from './actividad';
+import { cerroSuCaja, contoSuCaja } from './frases-caja';
+import { precios } from './frases-precios';
 
 /** Quién y qué: «Luis Pérez» «desactivó la habitación 204». Sin `quien`, la frase se cuenta sola. */
 export interface Frase {
@@ -8,7 +10,7 @@ export interface Frase {
   readonly que: string;
 }
 
-type Contar = (detalle: Detalle) => string;
+type Contar = (detalle: Detalle, autor?: string | null) => string;
 
 const con =
   (verbo: string, cosa: string, siNoHay: string): Contar =>
@@ -48,15 +50,6 @@ function roles({ referencia, roles: dados }: Detalle): string {
     ({ rol, sede: donde }) => `${ETIQUETA_ROL[rol]}${donde ? ` en ${donde}` : ''}`,
   );
   return `dejó ${a} como ${new Intl.ListFormat('es-CO').format(lista)}`;
-}
-
-function precios({ cambios }: Detalle): string {
-  const tipos = [...new Set(cambios.flatMap(({ de }) => de ?? []))];
-  const [primero] = tipos;
-  if (!primero) return 'cambió los precios normales';
-  return tipos.length === 1
-    ? `cambió el precio normal de ${primero}`
-    : `cambió el precio normal de ${tipos.length} tipos de habitación`;
 }
 
 function estadoDelDia(detalle: Detalle): string {
@@ -151,6 +144,9 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'folios.devolucion-registrada': enCuenta('registró una devolución'),
   'folios.devolucion-anulada': enCuenta('anuló una devolución'),
   'folios.cuenta-repartida': enCuenta('cambió quién paga'),
+  'folios.caja-abierta': fijo('abrió su caja'),
+  'folios.caja-descuadrada': contoSuCaja,
+  'folios.caja-cerrada': cerroSuCaja,
   'reservas.politicas-definidas': fijo('cambió las políticas'),
   'companias.compania-creada': compania('registró'),
   'companias.compania-actualizada': ({ referencia }) =>
@@ -208,5 +204,8 @@ export function contar(movimiento: Movimiento): Frase {
   const { autor, tipo, detalle } = movimiento;
   const sola = autor ? null : sinAutor(movimiento);
   if (sola) return { quien: null, que: sola };
-  return { quien: autor?.nombre ?? 'Alguien que ya no está en el equipo', que: QUE[tipo](detalle) };
+  return {
+    quien: autor?.nombre ?? 'Alguien que ya no está en el equipo',
+    que: QUE[tipo](detalle, autor?.nombre),
+  };
 }

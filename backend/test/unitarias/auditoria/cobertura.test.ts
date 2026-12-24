@@ -86,6 +86,9 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST reservas/{reservaId}/folio/pagos/{movimientoId}/anulacion': 'folios.pago-anulado',
   'POST reservas/{reservaId}/folio/devoluciones': 'folios.devolucion-registrada',
   'POST reservas/{reservaId}/folio/repartos': 'folios.cuenta-repartida',
+  'POST caja/turnos': 'folios.caja-abierta',
+  // Si no cuadra y no se explica, deja `folios.caja-descuadrada`.
+  'POST caja/turnos/{turnoId}/cierre': 'folios.caja-cerrada',
   'PUT politicas': 'reservas.politicas-definidas',
   // Si después se devuelve el dinero deja `cobros.orden-anulada`.
   'POST ordenes-plan/{ordenId}/confirmacion': 'cobros.orden-pagada',

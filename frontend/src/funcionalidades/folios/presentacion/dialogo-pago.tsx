@@ -1,6 +1,7 @@
 import type { Dinero } from '@gesthor/dominio';
 import { useState } from 'react';
 
+import { type Medio, MEDIOS, TEXTO_MEDIO } from '@/compartido/dominio/medios-pago';
 import { Aviso } from '@/compartido/ui/aviso';
 import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { cifrasDeDinero, dineroDe, textoDinero } from '@/compartido/ui/dinero-escrito';
@@ -11,14 +12,12 @@ import {
   debe,
   type Folio,
   lasQueDeben,
-  type Medio,
-  MEDIOS,
   type Movimiento,
   type PedidoDePago,
 } from '../dominio/folio';
 import { loQueEstabaBien } from './lo-que-estaba-bien';
 import { QueCuenta, useQueCuenta } from './que-cuenta';
-import { TEXTO_MEDIO, textoSaldo } from './textos-folio';
+import { textoSaldo } from './textos-folio';
 import { DialogoAnotar } from './dialogo-anotar';
 import { textoFalloAnotar } from './textos-anotar';
 import type { Anotar } from './use-anotar';
@@ -148,6 +147,7 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
       anotar={anotar}
       folio={folio}
       yaNo={debe(folio) || deben.length > 1 ? null : NADA_POR_PAGAR}
+      listo={pago.monto !== null && pago.medio !== null}
       alEnviar={pago.confirmar}
     >
       {pago.cambio ? (

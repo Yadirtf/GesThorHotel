@@ -4,6 +4,7 @@ import { textoNoches } from '@/compartido/dominio/textos-cantidad';
 import { textoDia, textoHora } from '@/compartido/dominio/textos-tiempo';
 
 import type { Cambio, Movimiento } from './actividad';
+import { diferenciaDeCaja, motivoDeCaja } from './frases-caja';
 
 const NOMBRE_CAMPO: Readonly<Record<string, string>> = {
   nombre: 'el nombre',
@@ -93,6 +94,9 @@ const LECTURA: Readonly<
   cuenta: ['Cuenta', () => (v) => v, null],
   cuentas: ['En cuántas cuentas', () => (v) => v, null],
   consumosRepartidos: ['Consumos que cambiaron de quién los paga', () => (v) => v, null],
+  baseCaja: ['Empezó con', () => pesos, null],
+  diferenciaCaja: ['', () => diferenciaDeCaja, null],
+  motivoCaja: ['por qué', () => motivoDeCaja, null],
   pagaHospedaje: ['Hospedaje', () => partesDelHospedaje, null],
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],
   plazoDias: ['Crédito', () => (v) => `a ${v === '1' ? '1 día' : `${v} días`}`, 'paga al salir'],

@@ -1,6 +1,7 @@
 import { fechaEn } from '@gesthor/dominio';
 import { esRolSede } from '../../../compartido/dominio/permisos';
 import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
+import { DE_LA_CAJA } from './describir-caja';
 import { DE_LA_CUENTA, DE_LO_APARTADO, grupo, reserva, reservaCancelada } from './describir-cuenta';
 import { DE_LAS_TARIFAS } from './describir-tarifas';
 import { diferencias } from './diferencias';
@@ -113,6 +114,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   }),
   'reservas.no-show-marcado': (c) => reservaCancelada(c),
   ...DE_LA_CUENTA,
+  ...DE_LA_CAJA,
   'reservas.politicas-definidas': (c) => ({
     cambios: diferencias(DATOS_POLITICA, objeto(c.anterior), objeto(c.nueva)),
   }),
