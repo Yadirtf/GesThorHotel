@@ -143,7 +143,8 @@ const politicasDependencias = [
       DOMINIO_COMPARTIDO,
       elemento('compartido-infraestructura'),
       // fflate: abre y arma el zip de un .xlsx en el dispositivo, sin dependencias (#78).
-      paquetes('zod', 'fflate'),
+      // @zxing/library: lee en el dispositivo el código de la cédula, sin WebAssembly (#98).
+      paquetes('zod', 'fflate', '@zxing/library'),
     ),
   },
   {

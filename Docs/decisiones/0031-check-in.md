@@ -39,6 +39,15 @@ habitación, o moverlo desde el calendario. Recepción necesita entregar la llav
 10. **Si al final no se quedó, la habitación queda sucia** en la misma transacción. Y confirmar que una habitación sigue limpia queda en
     la actividad: es quien responde por entregarla.
 
+11. **La cédula se lee en el equipo de quien atiende.** La foto no se guarda ni sale de ahí, y del código solo se usan el número, los
+    nombres y los apellidos: la huella y lo demás se descartan al leerlo. El lector es `@zxing/library`, en JavaScript: uno en
+    WebAssembly obligaría a aflojar la política de seguridad de la página. Se baja solo al abrir la cámara y corre
+    en su propio hilo, para que un código dañado no congele la pantalla. Va en la 0.21.3 porque las
+    siguientes piden Node 24.
+12. **Leer no es autorizar ni elegir.** Se busca a la persona por su número y se confirma; si es nueva, el registro sale lleno y la
+    autorización se pregunta igual. Si lo escrito no es de esa cédula no se llena nada: se ofrece empezar de nuevo con ella, para no mezclar a
+    dos personas.
+
 ## Consecuencias
 
 - Riesgo aceptado: recepción puede deshacer un check-in en la primera hora y luego marcar «No llegó». Con no anotar nunca la llegada
@@ -50,3 +59,6 @@ habitación, o moverlo desde el calendario. Recepción necesita entregar la llav
 - Reglas para #102 y #103: el check-out acorta la estadía y el cambio de habitación la parte; los dos deben ampliar el disparador.
 - Una sede desactivada no se comprueba al llegar: solo se desactiva sin reservas activas.
 - Acompañantes, menores y los datos de la tarjeta de registro esperan a #37.
+- La Registraduría no publica cómo es el código de la cédula amarilla: las posiciones son las de los lectores conocidos y ante una duda no
+  se lee. La cédula digital no tiene ese código: su franja va en otra entrega.
+- El código no trae una firma que se pueda comprobar aquí: leerlo no prueba que la cédula sea auténtica. Por eso se pide compararla.

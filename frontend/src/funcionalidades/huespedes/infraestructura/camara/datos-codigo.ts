@@ -1,0 +1,32 @@
+/**
+ * Un código como el del reverso de la cédula, de una persona inventada: cada fila es un número en base 36 y cada bit, una
+ * barra. El primero siempre es negro.
+ */
+export const FILAS_CEDULA = [
+  '46d0odayxwt9uv15mcf7gy9oa621wemvppa7wtxq9h6xjggqtx96sdcwd5qpcnqt7oe0e41zr5lcf9jwrhl',
+  '46d0x0kc0nnyycgt2sg4e9mmdpbdmi869r286ng79c22lr2k8gnm2kikrvnzgbplv662mok0n5knqew4xex',
+  '46d0x05im6k2l31hpc9gs7viskk9f1sda23fxqr3vatyk7ss78lojdnb5gsc34uhilrpzy9gi72nl0p1oa1',
+  '46d0nzmry42hniikumawdvortpp3mepjvny7rvil08t0q4gi1iy8qe1iksqhz3me97yjjb1or4l7za0orop',
+  '46d0p30kkhurqcmg4dy0u4367gnkzp2ykmflxryz8gtkg01gu38r2px9islyqou3bxbdei7yhlw0m4gmfxl',
+  '46d0su2s6h7uhju5z3ultxc294wmwtce50vlq19s4nl7dgq9f85w7e458ohhdk1yl0pro0bvix3tauuz50p',
+  '46d0oax3p44xkhpv1rxrrg6f0v5a1v850b0xzwl2vci4mu3rbi6cepu0tneg90jrpxz8bl3xyjwn0fd4u21',
+  '46d0wcmq6e7phdrbmsanttzob8op5xttwxqkye5qbypaznxaqza8f1vvi7hc3xpc43bt11ruex5ubmg7wvd',
+  '46d0sxhx4amcwrqcv4b6cez22cbtkrye3hb3gz64seq00ibk2h8miy8oumwiaw1zyt0qimr0cz621er7odl',
+  '46d0e6b5exfm01wl3k1wqrw84j3gqhzbqcxs6dn6by35x1fzwe92hlqn21ohewaqn6acfh08kcq7s1ktuzt',
+  '46d0f0jziu6pocz26qf26y8b9dto2exe479fnmrairjs0v6evf0od0769fk5s91o47wqjo7jvbpowtn6xih',
+  '46d0dqkbgok6v8x60m42biazzra6htegbgorubhv5cdtxu40pnp3tsjti87l4unmpnjeon2epr4sm3nse95',
+  '46d0njy0kkfek1woehfsob0m34s6ltwmc2bwtsjke3xjlk3job7kusggjliywesp9cor8k5uxq7v7rrkdux',
+  '46d0solj7c8upg7insvy59p7aa4hgn8rhxfc1ajpuhcs48c6780eewxqw78m12ztad1cntq14bz9y0jj6eh',
+  '46d0wv1vhai4kri7yf21hmz57o0ec86n9mfov8ig4f2hd2euoxeds4sul8xjy6hte05ujg2ndu776gtu0bt',
+  '46d0beuod8joxvy7ryi8bxb85985ntr35oeq4ytb2atzbeqf4y1694xxumd6slv8hu60ac8nnhj285hl6p5',
+  '46d0wb7stj1onu3x4hi98bccsehwl7r0gz5wkw9fa0nz1zy8deww2djjrq60fzojmige03rqkl9gzt25jxl',
+  '46d0ht0jueydrhg6pdk16dsnp6cztdzcj4nhriqds53b9ssqi3d4ufjpcgw8vixhtsfemuyb7z4x48ju2ax',
+  '46d0plent7eph7buwc1xo97hyl1778fce4rryatal3lk44beqfg01e98i3w6lpryqvc8j0hqsg296upwvu1',
+  '46d0sk9gumj7ytha32ri1h7i4n0sln3mmetvl3g2s03htoi387nhnkutes1n2hvyebte3ghfc1r7xknji95',
+  '46d0icpeuerit4nh8b7eyf47eu237inazbichdnqpe5n4suasv226btt5dka9mudnchirtfx6fenkdrvuax',
+  '46d0apqcqht6ec2ws2j9pcbezp6pcifrgaozafxf55nvb0r3x831y20w7tmdo2utw2y8zmfepm2eb7c9hrd',
+  '46d0s0ffj8ym0tludnxkwze3j0z7w0b40vgnm6xyib7dwd76g42fxqucqjo6nz99b1jdz9h951crovn3dih',
+  '46d0h8595s7gou55vcikvw28qh6qwus1bw0n9vjvt3p4jphl3tkyj3vw0ylm3siedl68n7hlrg190lzpnhl',
+  '46d0pit4plxzdz9hxcurt7en7hvgfmanb8jyvav5jbs590vtu66r0npr8irc65y7q5d8us5rknsu9ibahih',
+] as const;
+export const ANCHO_CODIGO = 426;

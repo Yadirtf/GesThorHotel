@@ -4,6 +4,7 @@ import { Boton } from '@/compartido/ui/boton';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
+import type { CedulaLeida } from '../dominio/cedula-leida';
 import { BuscarParaElegir } from './buscar-para-elegir';
 import { Registrar, Salidas } from './registrar-para-elegir';
 import { useNumeroBuscado } from './use-huespedes';
@@ -99,7 +100,9 @@ function Buscar({
   readonly alHacerAlgo: () => void;
 }) {
   const buscado = useNumeroBuscado();
-  const [registrando, setRegistrando] = useState(false);
+  const [registrando, setRegistrando] = useState<{ readonly leida: CedulaLeida | null } | null>(
+    null,
+  );
   const elegir = (huesped: HuespedElegido) => {
     buscado.poner('');
     alHacerAlgo();
@@ -114,11 +117,12 @@ function Buscar({
     return (
       <Registrar
         {...{ enlaceContacto, claseEnlace, alPendiente }}
+        leida={registrando.leida}
         alElegir={elegir}
         alSeguirSinDatos={seguirSinDatos}
         alVolver={() => {
           alHacerAlgo();
-          setRegistrando(false);
+          setRegistrando(null);
         }}
       />
     );
@@ -128,8 +132,8 @@ function Buscar({
       <BuscarParaElegir
         enfocar={enfocar}
         alElegir={elegir}
-        alRegistrar={() => {
-          setRegistrando(true);
+        alRegistrar={(leida) => {
+          setRegistrando({ leida });
         }}
       />
       <Salidas alSeguirSinDatos={seguirSinDatos} />

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Boton } from '@/compartido/ui/boton';
 import { Campo } from '@/compartido/ui/campo';
 
@@ -9,11 +11,14 @@ export function FormularioBusqueda({
   busqueda: { refFormulario, texto, resultado, buscando, envio, escribir, buscar },
   autoFocus = false,
   secundario = false,
+  otraForma,
 }: {
   readonly busqueda: ReturnType<typeof useBusqueda>;
   readonly autoFocus?: boolean;
   /** Dentro de otra tarea, «Buscar» no es la acción principal de la pantalla. */
   readonly secundario?: boolean;
+  /** Otra manera de decir quién es, al lado de «Buscar». */
+  readonly otraForma?: ReactNode;
 }) {
   return (
     <>
@@ -37,14 +42,16 @@ export function FormularioBusqueda({
             escribir(e.target.value);
           }}
         />
-        <Boton
-          type="submit"
-          variante={secundario ? 'secundario' : 'primario'}
-          className="w-full sm:w-auto"
-          cargando={buscando}
-        >
-          {buscando ? 'Buscando…' : 'Buscar'}
-        </Boton>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Boton
+            type="submit"
+            variante={secundario ? 'secundario' : 'primario'}
+            cargando={buscando}
+          >
+            {buscando ? 'Buscando…' : 'Buscar'}
+          </Boton>
+          {otraForma}
+        </div>
       </form>
     </>
   );

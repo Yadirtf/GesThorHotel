@@ -8,6 +8,7 @@ import {
   type TipoDocumento,
 } from '@gesthor/dominio';
 
+import type { CedulaLeida } from './cedula-leida';
 import type { Campos, Canal, DatosHuesped } from './huespedes';
 
 /** Lo escrito en el formulario, tal como está en los campos. */
@@ -117,6 +118,24 @@ export function empezarCon(buscado: string): HuespedEscrito {
   const [unico, otro] = documentosPosibles(buscado);
   return { ...vacio, numero: buscado, tipoDocumento: unico && !otro ? unico.tipo : '' };
 }
+
+const DE_LA_CEDULA = ['numero', 'nombres', 'apellidos'] as const;
+/** «52.876.345» y «maria» son lo mismo que «52876345» y «María». */
+const sinForma = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+    .toLowerCase();
+
+/** Si algo de lo escrito no es de esta cédula: puede ser otra persona, y no se mezclan. */
+export const noEsDe = (escrito: HuespedEscrito, leida: CedulaLeida): boolean =>
+  DE_LA_CEDULA.some(
+    (campo) =>
+      sinForma(escrito[campo]) !== '' && sinForma(escrito[campo]) !== sinForma(leida[campo]),
+  );
+
+/** Los campos que salen de la cédula. */
+export const deLaCedula = (leida: CedulaLeida) => ({ tipoDocumento: 'cc', ...leida }) as const;
 
 /** El contacto del hotel. La API lo revisa igual. */
 export const validarContacto = (contacto: {

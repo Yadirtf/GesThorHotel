@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react';
 import { Boton } from '@/compartido/ui/boton';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
+import type { CedulaLeida } from '../dominio/cedula-leida';
 import type { Huesped } from '../dominio/huespedes';
 import { AvisoDeFallo, ResumenDeEnvio } from './aviso-error-huespedes';
 import { CamposHuesped } from './campos-huesped';
+import { AvisoCedulaLeida } from './cedula/aviso-cedula-leida';
+import { LeerParaRegistrar } from './cedula/leer-para-registrar';
 import type { AutorizacionLista } from './con-autorizacion';
 import { PreguntaAutorizacion } from './pregunta-autorizacion';
 import { useNumeroBuscado } from './use-huespedes';
@@ -17,6 +20,8 @@ export type EstadoRegistro = 'cerrado' | 'abierto' | 'guardando';
 interface PropiedadesRegistroEnSitio {
   readonly autorizacion: AutorizacionLista;
   readonly claseEnlace: string;
+  /** Lo que se leyó de su cédula: los campos salen llenos. */
+  readonly leida: CedulaLeida | null;
   readonly alPendiente: (pendiente: boolean) => void;
   readonly alGuardar: (huesped: Huesped) => void;
   readonly alNoAutorizar: () => void;
@@ -29,6 +34,7 @@ interface PropiedadesRegistroEnSitio {
 export function RegistroEnSitio({
   autorizacion,
   claseEnlace,
+  leida,
   alPendiente,
   alGuardar,
   alNoAutorizar,
@@ -36,28 +42,25 @@ export function RegistroEnSitio({
   alEstado,
 }: PropiedadesRegistroEnSitio) {
   const buscado = useNumeroBuscado();
-  const [porCelular] = useState(() => leerTelefono(buscado.leer()) !== null);
-  const { refFormulario, escrito, errores, accion, cambiar, alSalir, enviar } = useRegistro(
-    autorizacion,
-    { alPendiente, alGuardar },
-  );
+  const [porCelular] = useState(() => !leida && leerTelefono(buscado.leer()) !== null);
+  const registro = useRegistro(autorizacion, { alPendiente, alGuardar, leida });
+  const { refFormulario, escrito, errores, accion, cambiar, alSalir, enviar } = registro;
   const guardando = accion.isPending;
   useAvisosAlCerrar({ guardando, alEstado, alPendiente });
-  const buscarSuFicha = () => {
-    buscado.poner((escrito.numero || escrito.telefono).trim());
+  const buscarFicha = (numero: string) => {
+    buscado.poner(numero.trim());
     alBuscar();
   };
   return (
     <ZonaEnfocada className="space-y-5">
       <h3 className="font-titulo text-subtitulo font-semibold">Registrar huésped</h3>
+      {leida ? <AvisoCedulaLeida /> : <LeerEnSitio {...{ registro, buscarFicha }} />}
       <AvisoDeFallo
         resultado={accion.data}
         clave={accion.submittedAt}
         conFormulario
         enlaceFicha={() => (
-          <Boton variante="secundario" onClick={buscarSuFicha}>
-            Buscar su ficha
-          </Boton>
+          <BuscarFicha numero={escrito.numero || escrito.telefono} alBuscar={buscarFicha} />
         )}
       />
       <ResumenDeEnvio resultado={accion.data} errores={errores} formulario={refFormulario} />
@@ -70,7 +73,9 @@ export function RegistroEnSitio({
       >
         <CamposHuesped
           {...{ escrito, errores, alSalir }}
-          pideDocumento={!porCelular || Boolean(errores['documento.numero'])}
+          pideDocumento={
+            !porCelular || escrito.numero !== '' || Boolean(errores['documento.numero'])
+          }
           alCambiar={cambiar}
         />
         <PreguntaAutorizacion
@@ -82,6 +87,44 @@ export function RegistroEnSitio({
         <Botones guardando={guardando} alNoAutorizar={alNoAutorizar} />
       </form>
     </ZonaEnfocada>
+  );
+}
+
+function LeerEnSitio({
+  registro: { refFormulario, escrito, ponerCedula },
+  buscarFicha,
+}: {
+  readonly registro: ReturnType<typeof useRegistro>;
+  readonly buscarFicha: (numero: string) => void;
+}) {
+  return (
+    <LeerParaRegistrar
+      escrito={escrito}
+      alPoner={ponerCedula}
+      alEscribir={() => {
+        refFormulario.current?.querySelector<HTMLElement>('select, input')?.focus();
+      }}
+      enlaceFicha={(...[, , numero]) => <BuscarFicha numero={numero} alBuscar={buscarFicha} />}
+    />
+  );
+}
+
+function BuscarFicha({
+  numero,
+  alBuscar,
+}: {
+  readonly numero: string;
+  readonly alBuscar: (numero: string) => void;
+}) {
+  return (
+    <Boton
+      variante="secundario"
+      onClick={() => {
+        alBuscar(numero);
+      }}
+    >
+      Buscar su ficha
+    </Boton>
   );
 }
 
