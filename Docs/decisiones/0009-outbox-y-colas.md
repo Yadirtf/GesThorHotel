@@ -12,21 +12,21 @@ en la cola, un fallo entre los dos pasos pierde el evento o publica uno de un ca
 
 **Dónde esperan los eventos**
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| **A** | **Outbox en PostgreSQL + despachador a BullMQ en Render Key Value** | **El evento se guarda en la misma transacción; BullMQ da reintentos con espera, concurrencia y trabajos retrasados; Key Value está en la red privada de Render** | **Otra pieza (Redis) y un despachador por sondeo** |
-| B | Outbox + cola en la misma PostgreSQL (pg-boss, graphile-worker) | Una sola dependencia | Sondeo o `LISTEN`, que exige la conexión directa de Neon (el pooler no lo soporta) y la mantiene ocupada; sin límites de velocidad ni prioridades por integración |
-| C | BullMQ con backend PostgreSQL | Sin Redis | Mismo problema de `LISTEN`; muy nuevo |
-| D | Publicar directo a la cola desde el caso de uso | Simple | Pierde o inventa eventos ante fallos: no cumple #54 |
-| E | Cloudflare Queues | Encaja con los Workers | La API vive en Render; un segundo proveedor en el camino crítico |
+|       | Opción                                                              | A favor                                                                                                                                                          | En contra                                                                                                                                                         |
+| ----- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A** | **Outbox en PostgreSQL + despachador a BullMQ en Render Key Value** | **El evento se guarda en la misma transacción; BullMQ da reintentos con espera, concurrencia y trabajos retrasados; Key Value está en la red privada de Render** | **Otra pieza (Redis) y un despachador por sondeo**                                                                                                                |
+| B     | Outbox + cola en la misma PostgreSQL (pg-boss, graphile-worker)     | Una sola dependencia                                                                                                                                             | Sondeo o `LISTEN`, que exige la conexión directa de Neon (el pooler no lo soporta) y la mantiene ocupada; sin límites de velocidad ni prioridades por integración |
+| C     | BullMQ con backend PostgreSQL                                       | Sin Redis                                                                                                                                                        | Mismo problema de `LISTEN`; muy nuevo                                                                                                                             |
+| D     | Publicar directo a la cola desde el caso de uso                     | Simple                                                                                                                                                           | Pierde o inventa eventos ante fallos: no cumple #54                                                                                                               |
+| E     | Cloudflare Queues                                                   | Encaja con los Workers                                                                                                                                           | La API vive en Render; un segundo proveedor en el camino crítico                                                                                                  |
 
 **Qué viaja por la cola**
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| 1 | Un trabajo por evento, con la carga, y los manejadores en serie | Simple | Quien escriba en Redis inventa eventos de cualquier empresa; los manejadores comparten reintentos y uno lento frena a los demás; la carga ocupa Redis |
-| **2** | **Un trabajo por (evento, manejador) con solo ids; el evento se lee de la base** | **Redis no es fuente de verdad; cada manejador reintenta y falla por su cuenta; trabajos livianos** | **Más trabajos y una tabla de entregas** |
-| 3 | Una cola por integración | Límites de velocidad y concurrencia por proveedor | Más configuración; se puede llegar desde 2 cuando haga falta |
+|       | Opción                                                                           | A favor                                                                                             | En contra                                                                                                                                             |
+| ----- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Un trabajo por evento, con la carga, y los manejadores en serie                  | Simple                                                                                              | Quien escriba en Redis inventa eventos de cualquier empresa; los manejadores comparten reintentos y uno lento frena a los demás; la carga ocupa Redis |
+| **2** | **Un trabajo por (evento, manejador) con solo ids; el evento se lee de la base** | **Redis no es fuente de verdad; cada manejador reintenta y falla por su cuenta; trabajos livianos** | **Más trabajos y una tabla de entregas**                                                                                                              |
+| 3     | Una cola por integración                                                         | Límites de velocidad y concurrencia por proveedor                                                   | Más configuración; se puede llegar desde 2 cuando haga falta                                                                                          |
 
 ## Decisión
 

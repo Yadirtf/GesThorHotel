@@ -8,7 +8,6 @@ import {
   conteo,
   explicada,
   guardada,
-  limpiarCajas,
   listar,
   niega,
   sinFuga,
@@ -16,8 +15,16 @@ import {
   uno,
 } from './apoyo-caja';
 import { cancelar, condiciones } from './apoyo-cambios';
-import { devolucion, devolver } from './apoyo-devolver';
-import { cargar, consumo, desdeHoy, pagar, pago, sinAnotar } from './apoyo-folios';
+import { devolucion, devolverSinAbrir as devolver } from './apoyo-devolver';
+import {
+  limpiarFolios,
+  cargar,
+  consumo,
+  desdeHoy,
+  pagarSinAbrir as pagar,
+  pago,
+  sinAnotar,
+} from './apoyo-folios';
 import type { Llamar } from './apoyo-invitaciones';
 import { conToken, despedir, type Empleado, enVenta, recepcionistas } from './apoyo-reservas';
 import { como } from './apoyo-sedes';
@@ -34,7 +41,7 @@ let tipoId: string;
 
 usarIpsDesde(28160);
 beforeAll(async () => {
-  await limpiarCajas();
+  await limpiarFolios();
   const dueno = await como('dueno');
   await condiciones(dueno, { diasCancelacionGratis: 7 });
   ({ tipoId } = await enVenta(dueno, 10));
@@ -46,7 +53,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await despedir();
   await quitarAdministradoras();
-  await limpiarCajas();
+  await limpiarFolios();
 });
 const arqueoDe = async (llamar: Llamar, id: string) =>
   ((await uno(llamar, id)).json?.cierre as { arqueo: object[] }).arqueo;
@@ -82,11 +89,9 @@ it('cada pago va a la caja de quien lo recibe, y repetirlo no lo pasa a la de ot
   expect(await cajaDe(agua.movimientoId)).toBeNull();
   // Quien no tiene caja no usa la de nadie, ni la que tiene en otra sede.
   const dueno = await como('dueno');
-  const enPlaya = await conCaja(await como('dueno', 'hotelA', playa));
+  await conCaja(await como('dueno', 'hotelA', playa));
   const sinCaja = pago({ monto: '1000.00', saldoVisto: '225000.00' });
-  sinFuga(await pagar(dueno, reserva, sinCaja), 200, 'sin caja');
-  expect(await cajaDe(sinCaja.movimientoId)).toBeNull();
-  expect(enPlaya).not.toBe(deBea);
+  niega(await pagar(dueno, reserva, sinCaja), 409, 'folio.caja_cerrada', 'sin caja aquí');
 });
 
 it('anular un pago ajeno descuenta la caja que lo recibió, no la de quien anula', async () => {

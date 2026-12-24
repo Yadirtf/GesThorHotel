@@ -13,11 +13,11 @@ una petición puede hacer algo, y qué pasa cuando a alguien le quitan un rol co
 
 ## Alternativas
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| **A** | **Permisos como capacidades, con una matriz rol → permisos en el dominio; roles leídos en cada petición** | **Cambiar quién puede qué es editar la matriz con su prueba, no 80 controladores; quitar un rol vale en la siguiente petición** | **Una consulta más por petición** |
-| B | Roles en las rutas (`@Roles('administrador')`) | Simple al principio | Cada cambio de política toca muchos controladores; mezcla oficio con capacidad |
-| C | Roles dentro del token de acceso | Sin consulta | Un rol quitado sigue valiendo hasta 10 minutos; el token crece con cada sede |
+|       | Opción                                                                                                    | A favor                                                                                                                         | En contra                                                                      |
+| ----- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **A** | **Permisos como capacidades, con una matriz rol → permisos en el dominio; roles leídos en cada petición** | **Cambiar quién puede qué es editar la matriz con su prueba, no 80 controladores; quitar un rol vale en la siguiente petición** | **Una consulta más por petición**                                              |
+| B     | Roles en las rutas (`@Roles('administrador')`)                                                            | Simple al principio                                                                                                             | Cada cambio de política toca muchos controladores; mezcla oficio con capacidad |
+| C     | Roles dentro del token de acceso                                                                          | Sin consulta                                                                                                                    | Un rol quitado sigue valiendo hasta 10 minutos; el token crece con cada sede   |
 
 ## Decisión
 

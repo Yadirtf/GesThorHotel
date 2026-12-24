@@ -13,27 +13,27 @@ sepa que una petición viene de un Worker nuestro y no de cualquiera en Internet
 
 **Cómo se autentica el borde ante el núcleo**
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| **A** | **HMAC-SHA256 con secreto compartido sobre método, ruta y cuerpo crudo, con marca de tiempo y nonce** | **Sin dependencias; Web Crypto igual en Node y Workers; verifica integridad del cuerpo; rechaza repeticiones** | **Un secreto que rotar; nonces que recordar** |
-| B | Cloudflare Queues como canal | Desacopla y reintenta | La API vive en Render: necesita un consumidor HTTP igual, y otro proveedor en el camino crítico |
-| C | mTLS (Cloudflare → Render) | Fuerte | Render no ofrece mTLS de cliente en el plan actual |
-| D | JWT firmado por el Worker | Estándar | No firma el cuerpo; más superficie (algoritmos, `alg: none`) |
-| E | Lista de IPs de Cloudflare | Simple | Cualquier Worker de cualquier cuenta sale por esas IPs |
+|       | Opción                                                                                                | A favor                                                                                                        | En contra                                                                                       |
+| ----- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **A** | **HMAC-SHA256 con secreto compartido sobre método, ruta y cuerpo crudo, con marca de tiempo y nonce** | **Sin dependencias; Web Crypto igual en Node y Workers; verifica integridad del cuerpo; rechaza repeticiones** | **Un secreto que rotar; nonces que recordar**                                                   |
+| B     | Cloudflare Queues como canal                                                                          | Desacopla y reintenta                                                                                          | La API vive en Render: necesita un consumidor HTTP igual, y otro proveedor en el camino crítico |
+| C     | mTLS (Cloudflare → Render)                                                                            | Fuerte                                                                                                         | Render no ofrece mTLS de cliente en el plan actual                                              |
+| D     | JWT firmado por el Worker                                                                             | Estándar                                                                                                       | No firma el cuerpo; más superficie (algoritmos, `alg: none`)                                    |
+| E     | Lista de IPs de Cloudflare                                                                            | Simple                                                                                                         | Cualquier Worker de cualquier cuenta sale por esas IPs                                          |
 
 **Dónde vive el código común**
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| **1** | **`paquetes/firma-borde` (formato y verificación, sin plataforma) + `workers/compartido` (Hono)** | **Núcleo y Workers firman y verifican con el mismo código; el núcleo no carga Hono** | **Dos paquetes** |
-| 2 | Todo en `workers/compartido` | Uno solo | El backend tendría que importar Hono o duplicar la firma |
+|       | Opción                                                                                            | A favor                                                                              | En contra                                                |
+| ----- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| **1** | **`paquetes/firma-borde` (formato y verificación, sin plataforma) + `workers/compartido` (Hono)** | **Núcleo y Workers firman y verifican con el mismo código; el núcleo no carga Hono** | **Dos paquetes**                                         |
+| 2     | Todo en `workers/compartido`                                                                      | Uno solo                                                                             | El backend tendría que importar Hono o duplicar la firma |
 
 **Qué llave usa cada Worker**
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| I | Un secreto único compartido por todos | Simple | Si cae un Worker (p. ej. notificaciones) puede firmar como el de cobros; el núcleo no sabe quién llama |
-| **II** | **Llave propia por Worker derivada de un maestro que solo tiene el núcleo, con emisor y destino firmados** | **Un Worker caído solo firma como sí mismo; cada ruta dice qué Workers acepta; sin secretos que crear a mano** | **El nombre del servicio es parte del contrato** |
+|        | Opción                                                                                                     | A favor                                                                                                        | En contra                                                                                              |
+| ------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| I      | Un secreto único compartido por todos                                                                      | Simple                                                                                                         | Si cae un Worker (p. ej. notificaciones) puede firmar como el de cobros; el núcleo no sabe quién llama |
+| **II** | **Llave propia por Worker derivada de un maestro que solo tiene el núcleo, con emisor y destino firmados** | **Un Worker caído solo firma como sí mismo; cada ruta dice qué Workers acepta; sin secretos que crear a mano** | **El nombre del servicio es parte del contrato**                                                       |
 
 ## Decisión
 

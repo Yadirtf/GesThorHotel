@@ -11,7 +11,6 @@ import {
   explicada,
   guardada,
   idsDe,
-  limpiarCajas,
   listar,
   mia,
   niega,
@@ -21,6 +20,7 @@ import {
   TURNOS,
   uno,
 } from './apoyo-caja';
+import { limpiarFolios } from './apoyo-folios';
 import { consultar, registroDesde } from './apoyo-habitaciones';
 import type { Llamar } from './apoyo-invitaciones';
 import { despedir, type Empleado, recepcionistas } from './apoyo-reservas';
@@ -34,13 +34,13 @@ let cajas: string[];
 
 usarIpsDesde(27648);
 beforeAll(async () => {
-  await limpiarCajas();
+  await limpiarFolios();
   personal = await recepcionistas(14);
   cajas = await Promise.all(personal.slice(0, 9).map((p) => conCaja(p.llamar)));
 });
 afterAll(async () => {
   await despedir();
-  await limpiarCajas();
+  await limpiarFolios();
 });
 
 /** Cada entrada mala, contra su propia caja: así la única razón del rechazo es la entrada. */

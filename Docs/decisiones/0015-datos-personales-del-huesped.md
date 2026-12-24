@@ -11,12 +11,12 @@ una copia de la base no debe entregar los documentos.
 
 ## Alternativas
 
-| Opción | Resultado |
-| --- | --- |
-| **Cifrado en la API y huella HMAC para buscar (elegida)** | La base nunca ve el número; solo se busca exacto |
-| Cifrado de Neon en disco | No protege de una consulta, una copia ni una fuga de la conexión |
-| `pgcrypto` | El número y la llave viajan en cada consulta y pueden quedar en registros |
-| SHA-256 sin llave | Se revierte probando todas las cédulas en minutos |
+| Opción                                                    | Resultado                                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Cifrado en la API y huella HMAC para buscar (elegida)** | La base nunca ve el número; solo se busca exacto                          |
+| Cifrado de Neon en disco                                  | No protege de una consulta, una copia ni una fuga de la conexión          |
+| `pgcrypto`                                                | El número y la llave viajan en cada consulta y pueden quedar en registros |
+| SHA-256 sin llave                                         | Se revierte probando todas las cédulas en minutos                         |
 
 ## Decisión
 
@@ -46,11 +46,11 @@ una copia de la base no debe entregar los documentos.
 9. **El buscador vive en la app, no en la API.** Cada módulo busca lo suyo con sus permisos y sus topes; la barra junta
    lo que responden. Una ruta única tendría que conocer las reglas de todos.
 10. **La empresa o agencia por la que viene** (#92) solo se guarda si el texto que aceptó la nombra; `cubreCompania` lo dice
-   por versión y la pantalla no compara fechas. Quien aceptó uno anterior acepta el vigente antes de asociarla. Retirar la
-   autorización la oculta, no la borra: la API permite quitarla, la pantalla no lo ofrece y reaparece si autoriza otra vez.
-   Borrarla del todo va con la supresión de datos. Con PIN no se ve ni se cambia. El evento dice que cambió, no cuál es: una persona y su
-   empresa juntas son un dato personal. Las búsquedas no la llevan.
-   Una reserva con huésped y empresa exige el mismo texto; con empresa y sin huésped no hay dato personal. `reserva-creada` no la lleva.
+    por versión y la pantalla no compara fechas. Quien aceptó uno anterior acepta el vigente antes de asociarla. Retirar la
+    autorización la oculta, no la borra: la API permite quitarla, la pantalla no lo ofrece y reaparece si autoriza otra vez.
+    Borrarla del todo va con la supresión de datos. Con PIN no se ve ni se cambia. El evento dice que cambió, no cuál es: una persona y su
+    empresa juntas son un dato personal. Las búsquedas no la llevan.
+    Una reserva con huésped y empresa exige el mismo texto; con empresa y sin huésped no hay dato personal. `reserva-creada` no la lleva.
 
 ## Consecuencias
 

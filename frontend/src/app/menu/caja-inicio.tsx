@@ -16,11 +16,12 @@ export function CajaInicio({ olvidada = false }: { readonly olvidada?: boolean }
     <CajaEnInicio
       sedeId={estado.sede.sedeId}
       olvidada={olvidada}
-      enlaceCaja={
+      sugerirAbrir={!estado.sede.permisos.includes('caja.supervisar')}
+      enlaceCaja={(texto) => (
         <Link to="/caja" className={clasesEnlaceTexto}>
-          Ir a mi caja
+          {texto}
         </Link>
-      }
+      )}
       enlaceCerrar={(turnoId) => (
         <Link to="/caja/$turnoId/cerrar" params={{ turnoId }} className={clasesEnlaceSecundario}>
           Contar y cerrar

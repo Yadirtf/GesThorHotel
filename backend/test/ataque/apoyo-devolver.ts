@@ -3,7 +3,7 @@ import { expect } from 'vitest';
 import { cancelar, cuerpo, mover } from './apoyo-cambios';
 import { dia } from './apoyo-disponibilidad';
 import { sinFuga as sinFugaAnular } from './apoyo-anular';
-import { desdeHoy, folioDe, pagar, pago } from './apoyo-folios';
+import { cajasAbiertas, desdeHoy, folioDe, pagar, pago } from './apoyo-folios';
 import { consultar } from './apoyo-habitaciones';
 import type { Llamar } from './apoyo-invitaciones';
 import { vendida } from './apoyo-reservas';
@@ -35,8 +35,15 @@ export const devolucion = (cambios: Record<string, unknown> = {}) => ({
   ...cambios,
 });
 export const rutaDevolver = (reservaId: string) => `${folioDe(reservaId)}/devoluciones`;
-export const devolver = (llamar: Llamar, reservaId: string, cuerpo: unknown = devolucion()) =>
-  llamar('POST', rutaDevolver(reservaId), cuerpo);
+export const devolverSinAbrir = (
+  llamar: Llamar,
+  reservaId: string,
+  cuerpo: unknown = devolucion(),
+) => llamar('POST', rutaDevolver(reservaId), cuerpo);
+export async function devolver(...pedido: Parameters<typeof devolverSinAbrir>) {
+  await cajasAbiertas(pedido[1]);
+  return devolverSinAbrir(...pedido);
+}
 
 /** Pagó $ 240.000 y canceló con un cobro de $ 48.000: quedan $ 192.000 a favor en la cuenta 1. */
 export async function aFavor(llamar: Llamar, tipoId: string) {

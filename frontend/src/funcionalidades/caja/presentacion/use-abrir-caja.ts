@@ -19,6 +19,8 @@ export function useAbrirCaja() {
   return {
     ...{ cifras, abriendo, fallo },
     cambiar: (nuevas: string) => {
+      // Ya se mandó con la otra base.
+      if (abriendo) return;
       setCifras(nuevas);
       setFallo(null);
     },

@@ -10,14 +10,14 @@ hace falta que un cambio de contrato rompa el build, también para rutas con par
 
 ## Alternativas
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | DTO con clases y decoradores `@ApiProperty` + class-validator | Lo clásico de NestJS | Tipos, validación y documentación por separado; dos dependencias más |
-| **B** | **Esquemas zod en `presentacion/` + `@nestjs/swagger` 12, que lee Standard Schema** | **Un esquema da el tipo, la validación y el contrato; las rutas salen de los controladores** | **Depende de que zod siga implementando Standard JSON Schema** |
-| C | nestjs-zod | Integración completa | No soporta NestJS 12 |
-| D | Registro manual de rutas con zod-to-openapi | Sin NestJS en la generación | Rutas descritas dos veces: en el controlador y en el registro |
-| **E** | **openapi-typescript (solo tipos) + el `ClienteHttp` propio tipado por ruta** | **Cero código generado en ejecución; se conservan el tiempo límite, `X-Request-Id` y `Resultado`** | **Unas 70 líneas de tipos propios (`tipos-contrato.ts`) que hay que mantener** |
-| F | openapi-fetch / orval / hey-api | Cliente completo generado | Otra dependencia de ejecución; duplica `ClienteHttp`. Se reabre si `tipos-contrato.ts` crece mucho |
+|       | Opción                                                                              | A favor                                                                                            | En contra                                                                                          |
+| ----- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| A     | DTO con clases y decoradores `@ApiProperty` + class-validator                       | Lo clásico de NestJS                                                                               | Tipos, validación y documentación por separado; dos dependencias más                               |
+| **B** | **Esquemas zod en `presentacion/` + `@nestjs/swagger` 12, que lee Standard Schema** | **Un esquema da el tipo, la validación y el contrato; las rutas salen de los controladores**       | **Depende de que zod siga implementando Standard JSON Schema**                                     |
+| C     | nestjs-zod                                                                          | Integración completa                                                                               | No soporta NestJS 12                                                                               |
+| D     | Registro manual de rutas con zod-to-openapi                                         | Sin NestJS en la generación                                                                        | Rutas descritas dos veces: en el controlador y en el registro                                      |
+| **E** | **openapi-typescript (solo tipos) + el `ClienteHttp` propio tipado por ruta**       | **Cero código generado en ejecución; se conservan el tiempo límite, `X-Request-Id` y `Resultado`** | **Unas 70 líneas de tipos propios (`tipos-contrato.ts`) que hay que mantener**                     |
+| F     | openapi-fetch / orval / hey-api                                                     | Cliente completo generado                                                                          | Otra dependencia de ejecución; duplica `ClienteHttp`. Se reabre si `tipos-contrato.ts` crece mucho |
 
 ## Decisión
 
@@ -35,7 +35,7 @@ B y E.
   responde 400 si no cumple y descarta campos de más). La primera historia con cuerpo (#58) agrega el
   esquema `ErrorValidacion` (400 con errores por campo) y lo documenta en cada ruta con cuerpo.
 - `pnpm build && pnpm contrato:generar` escribe `backend/openapi.json` (se sube al repositorio). El
-  generador arma la app en modo *preview*, sin instanciar proveedores ni conectarse a nada. Corre en el
+  generador arma la app en modo _preview_, sin instanciar proveedores ni conectarse a nada. Corre en el
   CI, no en Render. Ningún módulo puede tener efectos al importarse (conexiones, `Sentry.init`).
 - La API **no publica** Swagger UI ni el JSON: no hay `/docs` (lo prueba un e2e).
 

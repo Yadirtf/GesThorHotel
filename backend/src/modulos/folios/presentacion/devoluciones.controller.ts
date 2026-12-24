@@ -79,7 +79,8 @@ export class DevolucionesController {
     standardSchema: esquemaErrorApi,
   })
   @ApiConflictResponse({
-    description: 'Cambió lo que esa cuenta tiene a favor, es más que eso o el id ya se usó',
+    description:
+      'No tiene su caja abierta, cambió lo que esa cuenta tiene a favor, es más que eso o el id ya se usó',
     standardSchema: esquemaErrorApi,
   })
   async registrar(

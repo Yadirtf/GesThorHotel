@@ -12463,7 +12463,7 @@
             }
           },
           "409": {
-            "description": "Cambió lo que falta, el pago es mayor que eso o el id ya se usó",
+            "description": "No tiene su caja abierta, cambió lo que falta, el pago es mayor que eso o el id ya se usó",
             "content": {
               "application/json": {
                 "schema": {
@@ -12627,7 +12627,7 @@
             }
           },
           "409": {
-            "description": "Cambió lo que esa cuenta tiene a favor, es más que eso o el id ya se usó\n\nTiene varias sedes: debe elegir una",
+            "description": "No tiene su caja abierta, cambió lo que esa cuenta tiene a favor, es más que eso o el id ya se usó\n\nTiene varias sedes: debe elegir una",
             "content": {
               "application/json": {
                 "schema": {
@@ -12872,7 +12872,7 @@
         },
         "responses": {
           "200": {
-            "description": "Como quedó la cuenta. También anula una devolución. No mueve dinero",
+            "description": "Como quedó la cuenta. También anula una devolución. No mueve dinero. Lo que recibió uno mismo en su caja pide `folios.anular_propios`",
             "content": {
               "application/json": {
                 "schema": {
@@ -17106,6 +17106,7 @@
                       "reservas.gestionar",
                       "folios.gestionar",
                       "folios.anular_pagos",
+                      "folios.anular_propios",
                       "caja.supervisar",
                       "politicas.gestionar",
                       "huespedes.gestionar",

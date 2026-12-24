@@ -10,6 +10,7 @@ import type { VistaFolio } from '../../src/modulos/folios/aplicacion/vista-folio
 import type { ErrorFolio } from '../../src/modulos/folios/dominio/errores-folio';
 import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
 import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
+import { conCajaAbierta } from './apoyo-caja-abierta';
 import { codigo } from './apoyo-habitaciones';
 import { crear, hotel, otroEjecutor, pedido, tipoCon } from './apoyo-reservas';
 
@@ -36,6 +37,7 @@ export const saldos = (r: Resultado<VistaFolio, ErrorFolio>) =>
     : r.error.codigo;
 /** Dos noches de $ 120.000 y un agua de $ 5.001. */
 export async function cuenta() {
+  await conCajaAbierta(hotel.centro);
   const { tipoId } = await tipoCon(1, hotel.centro);
   const p = pedido(tipoId, 0, 2);
   expect(codigo(await crear.ejecutar(hotel.centro, p))).toBe('ok');

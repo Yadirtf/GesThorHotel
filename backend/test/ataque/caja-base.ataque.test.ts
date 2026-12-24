@@ -7,13 +7,12 @@ import {
   conCaja,
   conteo,
   guardada,
-  limpiarCajas,
   sinFuga,
   sinTocarCajas,
   sqlDe,
 } from './apoyo-caja';
 import { resultadoSql } from './apoyo-disponibilidad';
-import { desdeHoy, pagar, pago } from './apoyo-folios';
+import { limpiarFolios, desdeHoy, pagarSinAbrir as pagar, pago } from './apoyo-folios';
 import { despedir, type Empleado, enVenta, recepcionistas } from './apoyo-reservas';
 import { como } from './apoyo-sedes';
 import { usarIpsDesde } from './cliente';
@@ -37,7 +36,7 @@ let cobro: string;
 
 usarIpsDesde(28416);
 beforeAll(async () => {
-  await limpiarCajas();
+  await limpiarFolios();
   const { tipoId } = await enVenta(await como('dueno'), 2);
   [ana, bea] = (await recepcionistas(2)) as [Empleado, Empleado];
   abierta = await conCaja(ana.llamar);
@@ -50,7 +49,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await despedir();
-  await limpiarCajas();
+  await limpiarFolios();
 });
 
 const ABRIR = `INSERT INTO public.turnos_caja (empresa_id, sede_id, id, base) VALUES ($1, $2, $3, $4)`;

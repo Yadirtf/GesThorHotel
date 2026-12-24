@@ -10,16 +10,16 @@
 Un hotel arma su plan y debe poder pagarlo solo. El navegador no es de fiar: puede cambiar el precio, decir que pagó o
 traer la transacción de otro. Tampoco lo es el momento: la persona puede cerrar la pestaña justo al pagar.
 
-La historia pedía abrir el *widget* de Wompi. El widget es un programa de un tercero que corre dentro de la app, con la
+La historia pedía abrir el _widget_ de Wompi. El widget es un programa de un tercero que corre dentro de la app, con la
 sesión del dueño abierta: podría leer todo lo que él ve.
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Widget de Wompi dentro de la app | No se sale de la página | Hay que permitir en la CSP un programa de terceros con la sesión abierta |
-| B | Cobrar por la API de Wompi con un formulario propio | Todo se ve como la app | La tarjeta pasaría por nuestra página: obliga a cumplir mucho más de PCI DSS |
-| **C** | **Checkout Web: ir a la página de Wompi y volver** | **Ningún programa ajeno en la app; la tarjeta nunca nos toca; la CSP no cambia** | **Se sale de la app un momento** |
+|       | Opción                                              | A favor                                                                          | En contra                                                                    |
+| ----- | --------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| A     | Widget de Wompi dentro de la app                    | No se sale de la página                                                          | Hay que permitir en la CSP un programa de terceros con la sesión abierta     |
+| B     | Cobrar por la API de Wompi con un formulario propio | Todo se ve como la app                                                           | La tarjeta pasaría por nuestra página: obliga a cumplir mucho más de PCI DSS |
+| **C** | **Checkout Web: ir a la página de Wompi y volver**  | **Ningún programa ajeno en la app; la tarjeta nunca nos toca; la CSP no cambia** | **Se sale de la app un momento**                                             |
 
 ## Decisión
 

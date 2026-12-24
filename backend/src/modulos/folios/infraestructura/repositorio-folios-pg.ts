@@ -21,6 +21,7 @@ import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import type { Cuenta } from '../dominio/folio';
 import type { Medio, MotivoAnulacion, Movimiento, MovimientoNuevo } from '../dominio/movimiento';
 import { guardarRepartos, leerRepartos } from './repartos-pg';
+import { esDeSuCaja, tieneCaja } from './su-caja-pg';
 import { turnoDeFolios } from './turno-de-folios';
 
 type FilaMovimiento = {
@@ -74,6 +75,8 @@ export class RepositorioFoliosPg implements RepositorioFolios {
           retener: async (reservaId) =>
             conMovimientos(tx, await this.reservas.retener(compartir(tx), contexto, reservaId)),
           movimiento: async (id) => (await leer(tx, sql`AND id = ${id}`))[0] ?? null,
+          tieneCaja: () => tieneCaja(tx, contexto.usuarioId),
+          esDeSuCaja: (id) => esDeSuCaja(tx, contexto.usuarioId, id),
           anotar: (movimiento) => anotar(tx, movimiento),
           repartir: (reservaId, version, cargos) => guardarRepartos(tx, reservaId, version, cargos),
           registrar: (evento) => registrarEventos(tx, [evento]),

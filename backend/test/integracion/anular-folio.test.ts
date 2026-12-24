@@ -9,6 +9,7 @@ import type { MotivoAnulacion } from '../../src/modulos/folios/dominio/movimient
 import type { ErrorFolio } from '../../src/modulos/folios/dominio/errores-folio';
 import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
 import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
+import { conCajaAbierta } from './apoyo-caja-abierta';
 import { codigo, s } from './apoyo-habitaciones';
 import { crear, hotel, otroEjecutor, pedido, tipoCon } from './apoyo-reservas';
 
@@ -28,6 +29,7 @@ const como = (r: Resultado<VistaFolio, ErrorFolio>) =>
 const pesos = (n: bigint) => Dinero.dePesos(n);
 /** Dos noches de $ 120.000, un agua de $ 5.000 y $ 100.000 en efectivo: faltan $ 145.000. */
 async function cuenta(en = hotel.centro) {
+  await conCajaAbierta(en);
   const { tipoId } = await tipoCon(1, en);
   const p = pedido(tipoId, 0, 2);
   expect(codigo(await crear.ejecutar(en, p))).toBe('ok');
@@ -52,7 +54,7 @@ const anular = (
     hotel.centro,
     id,
     { movimientoId: pago.movimientoId, tipo: 'pago', motivo },
-    true,
+    { autoriza: true, tambienPropios: true },
   );
 const guardados = async (reservaId: string) => {
   const { rows } = await s.admin.pool.query<{ filas: number; eventos: number }>(
@@ -93,7 +95,14 @@ describe('a la vez', () => {
       tipo: 'consumo',
       motivo: 'repetido',
     } as const;
-    expect(como(await f.anular.ejecutar(hotel.centro, c.id, pedido, true))).toBe('140000.00');
+    expect(
+      como(
+        await f.anular.ejecutar(hotel.centro, c.id, pedido, {
+          autoriza: true,
+          tambienPropios: true,
+        }),
+      ),
+    ).toBe('140000.00');
     expect(como(await otra.cargar.ejecutar(hotel.centro, c.agua, false))).toBe('140000.00');
   });
 });
@@ -101,7 +110,10 @@ describe('a la vez', () => {
 it('desde otra sede no existe', async () => {
   const c = await cuenta();
   const pedido = { movimientoId: c.pago.movimientoId, tipo: 'pago', motivo: 'repetido' } as const;
-  const r = await f.anular.ejecutar(hotel.playa, c.id, pedido, true);
+  const r = await f.anular.ejecutar(hotel.playa, c.id, pedido, {
+    autoriza: true,
+    tambienPropios: true,
+  });
   expect(como(r)).toBe('folio.reserva_no_encontrada');
 });
 

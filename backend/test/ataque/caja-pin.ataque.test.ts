@@ -6,7 +6,6 @@ import {
   cerrada,
   cerrar,
   conCaja,
-  limpiarCajas,
   listar,
   mia,
   niega,
@@ -14,6 +13,7 @@ import {
   TURNOS,
   uno,
 } from './apoyo-caja';
+import { limpiarFolios } from './apoyo-folios';
 import { entrarCon, marcado } from './apoyo-dispositivos';
 import { consultar } from './apoyo-habitaciones';
 import type { Llamar } from './apoyo-invitaciones';
@@ -33,7 +33,7 @@ let suya: string;
 usarIpsDesde(28672);
 beforeAll(async () => {
   await limpiarPines();
-  await limpiarCajas();
+  await limpiarFolios();
   const equipo = await marcado((await entrarCon(hotelA)).token);
   const nueva = await personaConPin();
   luis = nueva;
@@ -44,7 +44,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await limpiarPines();
-  await limpiarCajas();
+  await limpiarFolios();
   await consultar('DELETE FROM roles_sede WHERE miembro_id = $1', [luis.miembroId]);
 });
 

@@ -12,10 +12,10 @@ Cloudflare. CONTA es un servicio externo.
 
 ## Alternativas
 
-| Opción | Por qué no |
-| --- | --- |
+| Opción                         | Por qué no                                                                                            |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | Microservicios desde el inicio | Multiplica pipelines, bases y transacciones distribuidas entre reserva y folio sin beneficio real hoy |
-| Monolito sin fronteras | Rápido al inicio, imposible de separar después |
+| Monolito sin fronteras         | Rápido al inicio, imposible de separar después                                                        |
 
 ## Consecuencias
 

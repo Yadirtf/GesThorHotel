@@ -47,6 +47,10 @@ export function anotar(
       impedimento(antes, hoy) ??
       (estaLlena(leida.movimientos, claseDe(nuevo)) ? errorFolio('folio.lleno') : null);
     if (problema) return fallo(problema);
+    // De último: nadie abre una caja para un cobro que igual no se podía. Con cualquier medio: lo que no pasa por una caja no lo cuenta nadie (ADR-0030).
+    if (nuevo.tipo === 'pago' && !(await cambios.tieneCaja())) {
+      return fallo(errorFolio('folio.caja_cerrada'));
+    }
     const anotado = await cambios.anotar(nuevo);
     const despues = vistaDe({ ...leida, movimientos: [...leida.movimientos, anotado] }, hoy);
     const { tipo, carga } = evento(leida.cuenta, despues.totales);

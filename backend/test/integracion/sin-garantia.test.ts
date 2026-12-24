@@ -9,6 +9,7 @@ import { RegistrarPago } from '../../src/modulos/folios/aplicacion/registrar-pag
 import { LectorGarantiasPg } from '../../src/modulos/folios/infraestructura/lector-garantias-pg';
 import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
 import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
+import { conCajaAbierta } from './apoyo-caja-abierta';
 import { crearCompania } from './apoyo-companias';
 import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
 import {
@@ -46,6 +47,7 @@ const faltan = async (en = hotel.centro, dias = 0) =>
 
 /** Dos noches de $ 120.000. */
 async function vender(desde: number, companiaId: string | null = null, en = hotel.centro) {
+  await conCajaAbierta(en);
   const { tipoId } = await tipoCon(1, en);
   const p = { ...pedido(tipoId, desde, desde + 2), companiaId };
   expect(codigo(await crear.ejecutar(en, p))).toBe('ok');
@@ -66,6 +68,7 @@ const darPlazo = (companiaId: string, dias: number | null) =>
     companiaId,
   ]);
 async function grupoDeDos(desde: number, companiaId: string | null = null) {
+  await conCajaAbierta(hotel.centro);
   const { tipoId } = await tipoCon(2);
   const ids = [randomUUID(), randomUUID()] as const;
   const p = {
@@ -85,7 +88,14 @@ describe('las reservas sin garantía', () => {
     const movimientoId = await anticipar(tarde);
     expect(await faltan()).not.toContain(tarde);
     const pedidoAnular = { movimientoId, tipo: 'pago', motivo: 'repetido' } as const;
-    expect(codigo(await anular.ejecutar(hotel.centro, tarde, pedidoAnular, true))).toBe('ok');
+    expect(
+      codigo(
+        await anular.ejecutar(hotel.centro, tarde, pedidoAnular, {
+          autoriza: true,
+          tambienPropios: true,
+        }),
+      ),
+    ).toBe('ok');
     expect(await faltan()).toContain(tarde);
   });
 
@@ -116,7 +126,14 @@ describe('las reservas sin garantía', () => {
     expect(codigo(await devolver.ejecutar(hotel.centro, devolucion, false))).toBe('ok');
     expect(await faltan()).not.toContain(reservaId);
     const pedidoAnular = { movimientoId, tipo: 'pago', motivo: 'no-recibido' } as const;
-    expect(codigo(await anular.ejecutar(hotel.centro, reservaId, pedidoAnular, true))).toBe('ok');
+    expect(
+      codigo(
+        await anular.ejecutar(hotel.centro, reservaId, pedidoAnular, {
+          autoriza: true,
+          tambienPropios: true,
+        }),
+      ),
+    ).toBe('ok');
     expect(await faltan()).toContain(reservaId);
   });
 

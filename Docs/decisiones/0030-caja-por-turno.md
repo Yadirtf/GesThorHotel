@@ -12,10 +12,10 @@ caja con una base, cerrarla con el arqueo por medio y dejar registro de las dife
 
 ## Opciones
 
-| | Opción | A favor | En contra |
-| --- | --- | --- | --- |
-| A | Una caja por sede y turno | Un solo conteo | Si falta dinero no se sabe quién responde |
-| B | Mostrar lo esperado al contar | Más rápido | Se copia el número en vez de contar |
+|       | Opción                                     | A favor                                             | En contra                                                |
+| ----- | ------------------------------------------ | --------------------------------------------------- | -------------------------------------------------------- |
+| A     | Una caja por sede y turno                  | Un solo conteo                                      | Si falta dinero no se sabe quién responde                |
+| B     | Mostrar lo esperado al contar              | Más rápido                                          | Se copia el número en vez de contar                      |
 | **C** | **Una caja por persona, contada a ciegas** | **Cada diferencia tiene dueño y el conteo es real** | **Dos personas con el mismo cajón deben cerrar y abrir** |
 
 ## Decisión
@@ -33,10 +33,20 @@ caja con una base, cerrarla con el arqueo por medio y dejar registro de las dife
 7. **Siempre con contraseña,** nunca con PIN.
 8. **En dos entregas.** Primero se puede abrir y cerrar; después se exige la caja abierta para mover dinero. Así nadie se queda sin
    cobrar mientras se publica.
+9. **Sin caja abierta no se anota ningún pago ni devolución,** con ningún medio: `folio.caja_cerrada`. Los consumos y las
+   anulaciones no la piden. Se comprueba con el turno de las cuentas tomado, así nadie la cierra entre la pregunta y el pago.
+10. **Quien recibió un dinero no lo anula,** aunque su caja ya esté cerrada, salvo el dueño (`folios.anular_propios`): cobrar en
+    efectivo, anular y guardarlo dejaría la caja cuadrada.
 
 ## Consecuencias
 
-- Los pagos anteriores, y los que se anoten sin caja antes de la segunda entrega, no pertenecen a ningún turno.
+- Los pagos anteriores, y los que se anotaron sin caja antes de la segunda entrega, no pertenecen a ningún turno.
+  Los puede anular cualquiera con permiso, porque no hay caja que cuadrar.
+- La base todavía acepta un pago sin caja, para no tumbar los cobros de la versión anterior mientras se publica. Lo exigirá una
+  migración posterior.
+- Riesgo aceptado: quien cobra puede cancelar o anular un consumo, registrar la devolución en efectivo y quedarse con ella; o
+  anular con una segunda cuenta suya. La caja cuadra, pero queda en la actividad con su autor. El informe de caja (#110) debe
+  señalar las devoluciones de quien recibió el pago.
 - Una sede con una caja abierta no se desactiva: adentro ya nadie podría contarla.
 - Cada conteo queda en el registro con lo contado, aunque en Actividad solo se vea la diferencia.
 - Los gastos y retiros todavía no se registran: aparecen como diferencia con su motivo.

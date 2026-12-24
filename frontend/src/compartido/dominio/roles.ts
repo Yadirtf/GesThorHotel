@@ -33,6 +33,7 @@ export const PERMISOS = [
   'reservas.gestionar',
   'folios.gestionar',
   'folios.anular_pagos',
+  'folios.anular_propios',
   'caja.supervisar',
   'politicas.gestionar',
   'huespedes.gestionar',

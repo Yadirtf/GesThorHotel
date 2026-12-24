@@ -37,7 +37,7 @@ async function cancelada() {
       quien,
       RESERVA,
       { movimientoId: uuid(n), tipo: 'pago', motivo: 'repetido' },
-      true,
+      { autoriza: true, tambienPropios: true },
     );
   await pagar(1, 540_000n, 540_000n);
   f.estado.cuenta = cuentaDe(HOY, { cancelacion: { penalidad: pesos(108_000n) } });

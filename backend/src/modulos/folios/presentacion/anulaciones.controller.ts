@@ -105,7 +105,8 @@ export class AnulacionesController {
   @LimitePorCuenta(TOPE)
   @ApiBody({ schema: cuerpoOpenApi(esquemaAnularPago) })
   @ApiOkResponse({
-    description: 'Como quedó la cuenta. También anula una devolución. No mueve dinero',
+    description:
+      'Como quedó la cuenta. También anula una devolución. No mueve dinero. Lo que recibió uno mismo en su caja pide `folios.anular_propios`',
     standardSchema: esquemaFolio,
   })
   pago(
@@ -131,7 +132,10 @@ export class AnulacionesController {
         ...pedido,
         movimientoId: idDeRuta(pedido.movimientoId, noHay('folio.movimiento_no_encontrado')),
       },
-      acceso.permisos.includes('folios.anular_pagos'),
+      {
+        autoriza: acceso.permisos.includes('folios.anular_pagos'),
+        tambienPropios: acceso.permisos.includes('folios.anular_propios'),
+      },
     );
     return aRespuestaFolio(valorDe(folio));
   }

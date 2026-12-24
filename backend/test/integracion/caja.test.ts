@@ -1,7 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import type { Solicitante } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
-import type { Medio } from '../../src/modulos/folios/dominio/movimiento';
 import {
   alguien,
   caja,
@@ -11,65 +9,13 @@ import {
   eventosDe,
   explicada,
   otraCaja,
-  turnoDe,
 } from './apoyo-caja';
+import { anular, cerrar, intentar, pagar } from './apoyo-cobros';
 import { s } from './apoyo-habitaciones';
-import { cuenta, f, otra, pesos, saldos } from './apoyo-repartos';
+import { cuenta, otra, pesos, saldos } from './apoyo-repartos';
 import { hotel } from './apoyo-reservas';
 
-/** La caja sobre la base real (#97): a cuál va cada pago, el arqueo y las carreras. */
-type Cuenta = Awaited<ReturnType<typeof cuenta>>;
-const TODO = 245_001n;
-interface Opciones {
-  readonly monto?: bigint;
-  readonly visto?: bigint;
-  readonly medio?: Medio;
-  readonly desde?: typeof f;
-}
-async function pagar(
-  quien: Solicitante,
-  c: Cuenta,
-  { monto = 100_000n, visto = TODO, medio = 'efectivo', desde = f }: Opciones = {},
-) {
-  const id = randomUUID() as string;
-  const r = await desde.pagar.ejecutar(quien, {
-    ...{ movimientoId: id, reservaId: c.id, medio, cuenta: 1 },
-    ...{ monto: pesos(monto), saldoVisto: pesos(visto) },
-  });
-  expect(saldos(r)).toBe(`${visto - monto}.00`);
-  return id;
-}
-const anular = (quien: Solicitante, c: Cuenta, movimientoId: string) =>
-  f.anular.ejecutar(quien, c.id, { movimientoId, tipo: 'pago', motivo: 'no-recibido' }, true);
-const cerrar = (
-  quien: Solicitante,
-  turnoId: string,
-  contado = conteo(),
-  diferencias: readonly ReturnType<typeof explicada>[] = [],
-  supervisa = false,
-  desde = caja,
-) => desde.cerrar.ejecutar(quien, { turnoId, contado, diferencias }, supervisa);
-
-describe('a qué caja va cada pago', () => {
-  it('a la de quien lo recibe; sin caja abierta, a ninguna; el consumo, a ninguna', async () => {
-    const c = await cuenta();
-    const [ana, bea] = [await conCaja(), await conCaja()];
-    const deAna = await pagar(ana.quien, c, { monto: 1n });
-    const deBea = await pagar(bea.quien, c, { monto: 2n, visto: TODO - 1n });
-    const deNadie = await pagar(await alguien(), c, { monto: 3n, visto: TODO - 3n });
-    expect(await Promise.all([deAna, deBea, deNadie, c.agua].map(turnoDe))).toEqual([
-      ...[ana.turnoId, bea.turnoId],
-      ...[null, null],
-    ]);
-  });
-
-  it('tener caja en otra sede no sirve en esta', async () => {
-    const playa = await conCaja(0n, hotel.playa);
-    const enCentro = { ...hotel.centro, cuentaId: playa.quien.cuentaId };
-    expect(await turnoDe(await pagar(enCentro, await cuenta()))).toBeNull();
-  });
-});
-
+/** La caja sobre la base real (#97): el arqueo, las listas y las carreras. */
 describe('contar y cerrar', () => {
   it('base más efectivo, y cada medio aparte; lo anulado antes de cerrar no cuenta', async () => {
     const c = await cuenta();
@@ -192,11 +138,13 @@ describe('a la vez', () => {
     for (let n = 0; n < 5; n += 1) {
       const c = await cuenta();
       const { quien, turnoId } = await conCaja();
-      const aCobrar = pagar(quien, c, { desde: otra });
+      const aCobrar = intentar(quien, c, { desde: otra });
       const [cierre, pago] = await Promise.all([cerrar(quien, turnoId), aCobrar]);
-      // Ganó el cierre y el pago quedó sin caja, o ganó el pago y el conteo no cuadró.
-      expect([dicho(cierre), await turnoDe(pago)]).toEqual(
-        dicho(cierre) === 'cerrada' ? ['cerrada', null] : ['efectivo -100000.00', turnoId],
+      // Ganó el cierre y el pago no entró, o ganó el pago y el conteo no cuadró.
+      expect([dicho(cierre), pago.como]).toEqual(
+        dicho(cierre) === 'cerrada'
+          ? ['cerrada', 'folio.caja_cerrada']
+          : ['efectivo -100000.00', '145001.00'],
       );
     }
   });

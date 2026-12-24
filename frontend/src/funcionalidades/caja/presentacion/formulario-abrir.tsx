@@ -37,10 +37,6 @@ export function FormularioAbrir({
       <Boton type="submit" cargando={abrir.abriendo} className="w-full">
         {abrir.abriendo ? 'Abriendo tu caja…' : 'Abrir mi caja'}
       </Boton>
-      <p className="text-detalle text-texto-suave">
-        Por ahora puedes registrar pagos sin abrirla, pero no entrarán en ningún cierre. Pronto será
-        necesaria.
-      </p>
     </form>
   );
 }

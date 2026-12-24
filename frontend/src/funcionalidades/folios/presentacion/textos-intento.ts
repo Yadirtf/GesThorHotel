@@ -91,10 +91,6 @@ const AL_ANULAR_DEVOLUCION: typeof AL_ANULAR = {
 };
 /** Lo que cambia al devolver. */
 const AL_DEVOLVER: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
-  'caja-cerrada': {
-    titulo: 'Abre tu caja para registrar la devolución',
-    detalle: 'Lo que escribiste sigue aquí.',
-  },
   'pide-autorizacion': {
     titulo: 'Esta devolución la registra el dueño o el administrador',
     detalle: 'La estadía ya empezó, o falta algo por pagar. No se anotó nada.',

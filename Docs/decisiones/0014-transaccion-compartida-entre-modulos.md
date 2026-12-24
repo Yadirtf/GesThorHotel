@@ -10,12 +10,12 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
 
 ## Alternativas
 
-| Opción | Resultado |
-| --- | --- |
-| **Puerto en el `index.ts` del dueño que recibe la transacción abierta (elegida)** | Atómico; ata los dos módulos a una misma base |
-| Eventos y copia local del inventario | El dato llega tarde: se vende una habitación inactiva |
-| Puerto con su propia transacción | La retención termina antes de insertar la estadía |
-| `reservas` lee la tabla `habitaciones` | Rompe la propiedad de las tablas |
+| Opción                                                                            | Resultado                                             |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **Puerto en el `index.ts` del dueño que recibe la transacción abierta (elegida)** | Atómico; ata los dos módulos a una misma base         |
+| Eventos y copia local del inventario                                              | El dato llega tarde: se vende una habitación inactiva |
+| Puerto con su propia transacción                                                  | La retención termina antes de insertar la estadía     |
+| `reservas` lee la tabla `habitaciones`                                            | Rompe la propiedad de las tablas                      |
 
 ## Decisión
 

@@ -9,6 +9,7 @@ import type { VistaFolio } from '../../src/modulos/folios/aplicacion/vista-folio
 import type { ErrorFolio } from '../../src/modulos/folios/dominio/errores-folio';
 import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
 import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
+import { conCajaAbierta } from './apoyo-caja-abierta';
 import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
 import { cancelar, crear, dia, hotel, otroEjecutor, pedido, tipoCon } from './apoyo-reservas';
 
@@ -37,6 +38,7 @@ const consumo = (reservaId: string) => ({
 });
 /** Dos noches de $ 120.000. */
 async function vender(desde = 0, en: Solicitante = hotel.centro) {
+  await conCajaAbierta(en);
   const { tipoId } = await tipoCon(1, en);
   const p = pedido(tipoId, desde, desde + 2);
   expect(codigo(await crear.ejecutar(en, p))).toBe('ok');

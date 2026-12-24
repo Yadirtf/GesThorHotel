@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, inject, it } from 'vitest';
-import { conCaja, cerrada, cerrar, limpiarCajas, mia, niega, sinFuga } from './apoyo-caja';
+import { conCaja, cerrada, cerrar, mia, niega, sinFuga } from './apoyo-caja';
+import { limpiarFolios } from './apoyo-folios';
 import type { Llamar } from './apoyo-invitaciones';
 import { como, SEDES } from './apoyo-sedes';
 import { usarIpsDesde } from './cliente';
@@ -11,11 +12,11 @@ let enPlaya: Llamar;
 
 usarIpsDesde(28672);
 beforeAll(async () => {
-  await limpiarCajas();
+  await limpiarFolios();
   enCentro = await como('dueno');
   enPlaya = await como('dueno', 'hotelA', playa);
 });
-afterAll(limpiarCajas);
+afterAll(limpiarFolios);
 
 const apagar = (llamar: Llamar) => llamar('POST', `${SEDES}/${playa}/desactivar`);
 
