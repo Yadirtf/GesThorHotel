@@ -2136,6 +2136,8 @@ export interface components {
             tipo: string;
             /** @description null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló */
             huesped: string | null;
+            /** @description La empresa o agencia por la que viene; null: ninguna, o se mira con PIN */
+            compania: string | null;
             /** @description null: es una reserva suelta */
             grupo: {
                 /** Format: uuid */
@@ -7944,6 +7946,12 @@ export interface operations {
                     planId?: string | null;
                     /**
                      * Format: uuid
+                     * @description Por cuál empresa o agencia viene; no admite PIN. null o sin decirlo: por ninguna
+                     * @default null
+                     */
+                    companiaId?: string | null;
+                    /**
+                     * Format: uuid
                      * @description La elegida en el calendario; si no está libre no se asigna otra. null: la primera libre
                      * @default null
                      */
@@ -7990,7 +7998,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description No quedan, cambió el precio, falta uno, no cumple la estancia mínima, el huésped no autoriza sus datos o el id es de otra reserva */
+            /** @description No quedan, cambió el precio, falta uno, no cumple la estancia mínima, la empresa no está activa, el huésped no autoriza sus datos o el id es de otra reserva */
             409: {
                 headers: {
                     [name: string]: unknown;

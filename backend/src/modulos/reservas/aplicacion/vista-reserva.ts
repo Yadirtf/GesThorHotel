@@ -6,16 +6,23 @@ import { type Motivo, motivosPosibles } from '../dominio/cancelacion';
 import type { Reserva } from '../dominio/reserva';
 import { nombreVisible } from './nombre-visible';
 import { vistaDeGrupo, type VistaGrupo } from './vista-grupo';
-import type { NombresDeHuespedes, NombresDelInventario, NombresDePlanes } from './puertos/nombres';
+import type {
+  NombresDeCompanias,
+  NombresDeHuespedes,
+  NombresDelInventario,
+  NombresDePlanes,
+} from './puertos/nombres';
 
 /** Una reserva con los nombres que la pantalla dice. */
 export interface VistaReserva extends Omit<
   Reserva,
-  'tipoId' | 'huespedId' | 'planId' | 'noReembolsable' | 'grupo'
+  'tipoId' | 'huespedId' | 'planId' | 'companiaId' | 'noReembolsable' | 'grupo'
 > {
   readonly tipo: string;
   /** null: no autorizó sus datos, o retiró el permiso y su estadía ya terminó o se canceló. */
   readonly huesped: string | null;
+  /** La razón social; null: no viene por una empresa, o quien se hospeda no permite decirla. */
+  readonly compania: string | null;
   /** null: tarifa normal. */
   readonly plan: { readonly nombre: string; readonly noReembolsable: boolean } | null;
   /** null: es una reserva suelta. */
@@ -30,6 +37,7 @@ export class NombrarReservas {
     private readonly inventario: NombresDelInventario,
     private readonly huespedes: NombresDeHuespedes,
     private readonly planes: NombresDePlanes,
+    private readonly companias: NombresDeCompanias,
     private readonly reloj: Reloj,
   ) {}
 
@@ -41,10 +49,11 @@ export class NombrarReservas {
     const ids = unicos(
       reservas.flatMap(({ huespedId, grupo }) => [huespedId, grupo?.responsableId ?? null]),
     );
-    const [inventario, huespedes, planes] = await Promise.all([
+    const [inventario, huespedes, planes, companias] = await Promise.all([
       this.inventario.leer(contexto, [contexto.sedeActivaId]),
       this.huespedes.leer(contexto, ids),
       this.planes.leer(contexto, unicos(reservas.map(({ planId }) => planId))),
+      this.companias.leer(contexto, unicos(reservas.map(({ companiaId }) => companiaId))),
     ]);
     const hoy = fechaEn(this.reloj.ahora(), ZONA_HOTEL);
     return reservas.map((r) => {
@@ -60,6 +69,7 @@ export class NombrarReservas {
           r.planId === null
             ? null
             : { nombre: planes.get(r.planId) ?? '', noReembolsable: r.noReembolsable },
+        compania: puedeDecirse(r, huespedes) ? (companias.get(r.companiaId ?? '') ?? '') : null,
         cancelacion: r.cancelacion,
         tipo: inventario.get(r.tipoId) ?? '',
         huesped: nombreVisible(huespedes, { huespedId: r.huespedId, ...estadia }, hoy),
@@ -69,6 +79,13 @@ export class NombrarReservas {
     });
   }
 }
+
+/** Junto a una persona, por cuál empresa viene es un dato suyo: si retiró su permiso no se dice (ADR-0015). */
+const puedeDecirse = (
+  { companiaId, huespedId }: Reserva,
+  huespedes: Awaited<ReturnType<NombresDeHuespedes['leer']>>,
+): boolean =>
+  companiaId !== null && (huespedId === null || huespedes.get(huespedId)?.cubreCompania === true);
 
 const unicos = (ids: readonly (string | null)[]): readonly string[] => [
   ...new Set(ids.flatMap((id) => id ?? [])),

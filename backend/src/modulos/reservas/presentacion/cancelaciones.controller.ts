@@ -92,12 +92,9 @@ export class CancelacionesController {
     @Param('numero') crudo: string,
   ): Promise<RespuestaReserva> {
     const numero = leerNumeroDeReserva(crudo) ?? noEncontrada();
-    const encontrada = await this.consultar.porNumero(
-      solicitante(sesion, acceso),
-      numero,
-      sesion.metodo === 'pin',
-    );
-    return aRespuestaReserva(valorDe(encontrada));
+    const conPin = sesion.metodo === 'pin';
+    const encontrada = await this.consultar.porNumero(solicitante(sesion, acceso), numero, conPin);
+    return aRespuestaReserva(valorDe(encontrada), conPin);
   }
 
   @Get(':reservaId/cancelacion')
@@ -159,16 +156,18 @@ export class CancelacionesController {
     @Body(new CuerpoValidado(esquemaCancelar)) cuerpo: CuerpoCancelar,
   ): Promise<RespuestaReserva> {
     // Bajan lo que se debe, también de quien ya durmió ahí: quedan a nombre de alguien que escribió su contraseña.
-    if (sesion.metodo === 'pin' && cuerpo.motivo !== 'huesped') throw requiereContrasena();
+    const conPin = sesion.metodo === 'pin';
+    if (conPin && cuerpo.motivo !== 'huesped') throw requiereContrasena();
     const id = idDeRuta(reservaId, noEncontrada);
     return aRespuestaReserva(
       valorDe(
         await this.cancelar.ejecutar(
           solicitante(sesion, acceso),
           { ...cuerpo, reservaId: id },
-          sesion.metodo === 'pin',
+          conPin,
         ),
       ),
+      conPin,
     );
   }
 }

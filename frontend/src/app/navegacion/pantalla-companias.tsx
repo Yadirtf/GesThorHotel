@@ -43,5 +43,11 @@ export function useFormularioDeCompanias() {
   const alPendiente = useSalidaConAviso();
   const volver = (companiaHecha: HechoCompania) =>
     void navegar({ to: '/empresas', state: { companiaHecha }, ignoreBlocker: true });
-  return { alPendiente, volver };
+  const volverALaReserva = () =>
+    void navegar({
+      to: '/reservas/nueva',
+      state: (antes) => ({ ...antes, paraReserva: false }),
+      ignoreBlocker: true,
+    });
+  return { alPendiente, volver, volverALaReserva };
 }

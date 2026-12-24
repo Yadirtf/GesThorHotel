@@ -4,6 +4,12 @@ import {
   EJECUTOR_EMPRESA,
   type EjecutorEmpresa,
 } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import {
+  COMPANIAS_BREVES,
+  type CompaniasBreves,
+  NOMBRES_COMPANIAS,
+  type NombresCompanias,
+} from '../../companias';
 import { SEDE_VENDIBLE, type SedeVendible } from '../../empresas';
 import {
   HABITACIONES_VENDIBLES,
@@ -93,13 +99,14 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
   },
   {
     provide: NombrarReservas,
-    inject: [NOMBRES_INVENTARIO, NOMBRES_HUESPEDES, NOMBRES_PLANES, RELOJ],
+    inject: [NOMBRES_INVENTARIO, NOMBRES_HUESPEDES, NOMBRES_PLANES, NOMBRES_COMPANIAS, RELOJ],
     useFactory: (
       inventario: NombresInventario,
       huespedes: NombresHuespedes,
       planes: NombresPlanes,
+      companias: NombresCompanias,
       reloj: Reloj,
-    ) => new NombrarReservas(inventario, huespedes, planes, reloj),
+    ) => new NombrarReservas(inventario, huespedes, planes, companias, reloj),
   },
   {
     provide: ConsultarReservas,
@@ -134,11 +141,12 @@ export const PROVEEDORES_RESERVAS: Provider[] = [
   },
   {
     provide: PrecioDeVenta,
-    inject: [REPOSITORIO_ESTADIAS, PRECIOS_DE_ESTADIA, NOMBRES_HUESPEDES],
+    inject: [REPOSITORIO_ESTADIAS, PRECIOS_DE_ESTADIA, NOMBRES_HUESPEDES, COMPANIAS_BREVES],
     useFactory: (
       estadias: RepositorioEstadias,
       precios: PreciosDeEstadia,
       huespedes: NombresHuespedes,
-    ) => new PrecioDeVenta(estadias, precios, huespedes),
+      companias: CompaniasBreves,
+    ) => new PrecioDeVenta(estadias, precios, huespedes, (ctx, id) => companias.leer(ctx, id)),
   },
 ];

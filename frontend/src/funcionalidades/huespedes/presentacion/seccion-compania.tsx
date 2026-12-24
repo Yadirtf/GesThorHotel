@@ -11,6 +11,7 @@ import type { Huesped } from '../dominio/huespedes';
 import { AvisoCompania } from './aviso-compania';
 import { ConAutorizacion } from './con-autorizacion';
 import { PermisoCompania } from './permiso-compania';
+import { BLOQUEO_COMPANIA } from './textos-compania';
 import { type CompaniaElegida, useCompania } from './use-compania';
 
 export type ElegirCompania = (propiedades: {
@@ -26,11 +27,6 @@ interface PropiedadesSeccion {
   readonly enlaceContacto: ReactNode;
   readonly claseEnlace: string;
 }
-const BLOQUEO = {
-  cerrado: 'Aún no puedes asociar su empresa',
-  porQueCerrado: 'Estamos terminando de revisar el texto de autorización.',
-  antesDe: 'asociar su empresa',
-};
 type Compania = ReturnType<typeof useCompania>;
 
 /** Por cuál empresa o agencia viene: a ella se le cobrará (#92). */
@@ -147,7 +143,7 @@ function Eligiendo({
       lista
     )
   ) : (
-    <ConAutorizacion enlaceContacto={enlaceContacto} textos={BLOQUEO} enfocar>
+    <ConAutorizacion enlaceContacto={enlaceContacto} textos={BLOQUEO_COMPANIA} enfocar>
       {(autorizacion) =>
         elegida ? (
           <PermisoCompania {...{ huesped, elegida, autorizacion, claseEnlace, compania }} />

@@ -5,6 +5,8 @@ export interface NombreHuesped {
   readonly nombre: string;
   /** false si retiró su autorización: sus datos no se usan en nada nuevo (ADR-0015). */
   readonly autoriza: boolean;
+  /** Si el texto que aceptó incluye guardar por cuál empresa viene (#92). */
+  readonly cubreCompania: boolean;
 }
 
 /** Cómo se llaman esos huéspedes de la empresa, para otros módulos (#80). Sin celular ni documento. */

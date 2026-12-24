@@ -23,7 +23,8 @@ function sinPrecio({ cotizacion: { respuesta }, habitacion, sinPlan, borrador }:
 
 /** El total que se le dice, siempre a la vista junto al botón. */
 export function BarraCrear({ reserva }: { readonly reserva: Reserva }) {
-  const { borrador, hoy, elegido, cotizacion, cambioPrecio, registrando, crear } = reserva;
+  const { borrador, hoy, elegido, cotizacion, cambioPrecio, registrando, faltaPermiso, crear } =
+    reserva;
   const calculando = leerEstadia(borrador, hoy) !== null && !cotizacion.respuesta;
   return (
     <BarraAcciones
@@ -53,8 +54,8 @@ export function BarraCrear({ reserva }: { readonly reserva: Reserva }) {
     >
       <Boton
         className="flex-1 sm:flex-none"
-        // Mientras se registra al huésped, lo que sigue es guardarlo.
-        variante={registrando ? 'secundario' : 'primario'}
+        // Mientras se registra al huésped o se le pide permiso, lo que sigue es guardarlo.
+        variante={registrando || faltaPermiso ? 'secundario' : 'primario'}
         aria-disabled={calculando || undefined}
         onClick={crear}
       >

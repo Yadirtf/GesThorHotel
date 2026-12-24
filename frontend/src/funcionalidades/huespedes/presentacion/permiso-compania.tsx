@@ -3,6 +3,7 @@ import { Boton } from '@/compartido/ui/boton';
 
 import type { Huesped } from '../dominio/huespedes';
 import type { AutorizacionLista } from './con-autorizacion';
+import { FaltaPermiso } from './falta-permiso';
 import { NuevaAutorizacion } from './nueva-autorizacion';
 import type { CompaniaElegida, useCompania } from './use-compania';
 
@@ -37,10 +38,7 @@ export function PermisoCompania({
           Cambiar
         </Boton>
       </div>
-      <p>
-        <strong className="font-semibold">Falta su permiso para guardar la empresa.</strong> Lo que
-        autorizó antes no la incluía. Léele el texto nuevo.
-      </p>
+      <FaltaPermiso />
       <NuevaAutorizacion
         huesped={huesped}
         autorizacion={autorizacion}

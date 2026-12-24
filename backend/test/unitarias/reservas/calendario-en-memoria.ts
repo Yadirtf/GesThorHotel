@@ -61,8 +61,8 @@ export function calendarioEnMemoria(
         nombrados.push(ids);
         return Promise.resolve(
           new Map([
-            [ANA, { nombre: 'Ana Pérez', autoriza: true }],
-            [RETIRADO, { nombre: 'Luis', autoriza: false }],
+            [ANA, { nombre: 'Ana Pérez', autoriza: true, cubreCompania: true }],
+            [RETIRADO, { nombre: 'Luis', autoriza: false, cubreCompania: false }],
           ]),
         );
       },

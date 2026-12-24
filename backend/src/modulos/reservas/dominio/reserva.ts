@@ -11,6 +11,8 @@ export interface DatosReserva extends Noches {
   readonly huespedId: string | null;
   /** null: tarifa normal (#79). */
   readonly planId: string | null;
+  /** Por cuál empresa o agencia viene (#92); null: por ninguna. No se deduce de la ficha del huésped. */
+  readonly companiaId: string | null;
 }
 
 export interface NocheVendida {
@@ -39,4 +41,8 @@ export const mismaReserva = (reserva: Reserva, pedida: DatosReserva, total: stri
   reserva.personas === pedida.personas &&
   reserva.huespedId === pedida.huespedId &&
   reserva.planId === pedida.planId &&
+  reserva.companiaId === pedida.companiaId &&
   reserva.total.aTexto() === total;
+
+/** En un grupo, a nombre de quién y por quién se factura se sabe por el grupo. */
+export const SIN_HUESPED_NI_EMPRESA = { huespedId: null, companiaId: null } as const;

@@ -150,6 +150,7 @@ export class BloqueosController {
   ): Promise<RespuestaGrupo> {
     return aRespuestaGrupo(
       valorDe(await this.grupos.uno(solicitante(sesion, acceso), grupoId, false)),
+      false,
     );
   }
 }

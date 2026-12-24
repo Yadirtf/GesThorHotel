@@ -121,7 +121,13 @@ describe('agregar habitaciones a un grupo', () => {
   it('una reserva suelta no se cuela en el grupo por repetir su id', async () => {
     const m = armar();
     const suelta = { ...H(9, 2, 4), entrada: '2027-01-10', salida: '2027-01-12' };
-    const datos = { ...suelta, huespedId: null, planId: null, habitacionId: null };
+    const datos = {
+      ...suelta,
+      huespedId: null,
+      planId: null,
+      companiaId: null,
+      habitacionId: null,
+    };
     expect(codigo(await m.sueltas.ejecutar(quien, { ...datos, totalVisto: '800000.00' }))).toBe(
       'ok',
     );

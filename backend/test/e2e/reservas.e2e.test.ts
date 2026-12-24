@@ -8,7 +8,13 @@ import { CrearReserva } from '../../src/modulos/reservas/aplicacion/crear-reserv
 import { HistorialDeHuesped } from '../../src/modulos/reservas/aplicacion/historial-de-huesped';
 import { esquemaCrearReserva } from '../../src/modulos/reservas/presentacion/esquemas-reservas';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
-import { ANA, RETIRADO, sedeEnMemoria, uuid } from '../unitarias/reservas/reservas-en-memoria';
+import {
+  ANA,
+  ANDINOS,
+  RETIRADO,
+  sedeEnMemoria,
+  uuid,
+} from '../unitarias/reservas/reservas-en-memoria';
 import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
 
 /** POST y GET /reservas sobre HTTP (#80), con la sede en memoria. */
@@ -73,7 +79,13 @@ describe('reservas por HTTP', () => {
     expect(r.body).toEqual({
       ...{ reservaId, entrada, salida, personas, total },
       ...{ numero: 1001, tipo: 'Doble', huesped: 'Ana Pérez' },
-      ...{ plan: null, grupo: null, cancelacion: null, cancelable: ['huesped', 'hotel'] },
+      ...{
+        plan: null,
+        compania: null,
+        grupo: null,
+        cancelacion: null,
+        cancelable: ['huesped', 'hotel'],
+      },
     });
     expect(r.headers['cache-control']).toContain('no-store');
     expect((await crear(c).expect(201)).body).toEqual(r.body);
@@ -97,11 +109,20 @@ describe('reservas por HTTP', () => {
       [{ totalVisto: '1000.00' }, 409, 'reserva.precio_cambio'],
       [{ tipoId: uuid(3) }, 409, 'estadia.sin_precio'],
       [{ huespedId: uuid(999) }, 409, 'reserva.huesped_no_disponible'],
+      [{ companiaId: uuid(402) }, 409, 'reserva.compania_no_disponible'],
       [{ personas: 3 }, 400, 'estadia.no_caben'],
     ] as const) {
       expect((await crear(cuerpo(cambio)).expect(estado)).body).toMatchObject({ codigo });
     }
-    for (const campo of ['reservaId', 'tipoId', 'entrada', 'personas', 'huespedId', 'totalVisto']) {
+    for (const campo of [
+      'reservaId',
+      'tipoId',
+      'entrada',
+      'personas',
+      'huespedId',
+      'companiaId',
+      'totalVisto',
+    ]) {
       const r = await crear(cuerpo({ [campo]: 7.5 })).expect(400);
       expect(r.body, campo).toHaveProperty(['campos', campo]);
     }
@@ -159,6 +180,13 @@ describe('reservas por HTTP', () => {
     expect(ultimas.body).toEqual({ ...(primera.body as object), siguiente: null });
     const r = await a.con(a.api.get(RUTA).query({ cursor }), SEDE_1).expect(403);
     expect(r.body).toMatchObject({ codigo: 'cuenta.requiere_contrasena' });
+    // Con PIN no se vende para una empresa ni se ve cuál es (#92).
+    const deEmpresa = await crear(cuerpo({ companiaId: ANDINOS })).expect(403);
+    expect(deEmpresa.body).toMatchObject({ codigo: 'cuenta.requiere_contrasena' });
+    sede.reservas.push({ ...una, reservaId: uuid(3000), numero: 3000, companiaId: ANDINOS });
+    const ver = () => a.con(a.api.get(`${RUTA}/${uuid(3000)}`), SEDE_1).expect(200);
+    expect((await ver()).body).toMatchObject({ numero: 3000, compania: null });
     conPin.mockRestore();
+    expect((await ver()).body).toMatchObject({ compania: 'Transportes Andinos' });
   });
 });

@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-23
-- **Historia:** #92 (entregas 1 y 2; falta la tarifa de convenio)
+- **Historia:** #92 (entregas 1, 2 y 3a; falta la tarifa de convenio)
 
 ## Contexto
 
@@ -29,10 +29,16 @@ la factura (#107), así que cambiarlos después sale caro.
 9. **No se pide** el nombre de la persona de contacto (es un dato personal que necesitaría autorización), la dirección ni el régimen:
    ninguna historia los usa todavía.
 10. **El huésped tiene una empresa o ninguna,** `huespedes.compania_id`: la de hoy. El cobro (#101) y la tarifa de convenio guardarán
-    la suya; no se deducen de la ficha. Se pone en la ficha, con contraseña, no al registrarlo ni al reservar.
+    la suya; no se deducen de la ficha. Se pone en la ficha, con contraseña, no al registrarlo.
 11. **Recepción la elige con `companias.ver`:** activas, solo nombre y NIT, hasta 10. El contacto y el crédito ni salen de la base.
 12. **No se bloquea la compañía al asociarla.** Si la archivan en ese instante queda asociada y archivada, lo mismo que si lo hicieran
     después: se conserva y la ficha lo dice.
+13. **La reserva guarda su propia empresa,** `reservas.compania_id`: por cuál vino esa vez. Se dice al reservar, es opcional, no se
+    copia de la ficha ni la cambia, y no se corrige después: quien se equivoca cancela y reserva de nuevo. Solo se aceptan activas.
+    Archivarla después, o en el mismo instante, no cambia la reserva. Si el huésped retira su autorización se deja de mostrar, pero
+    sigue guardada: es a quién se le factura (#101). Las de un grupo no la llevan: la del grupo es #246.
+14. **Con PIN no se pone ni se ve,** como en la ficha. La API responde `null`, no un error: la lista se sigue viendo, y repetir
+    una venta con PIN no delata que lleva empresa.
 
 ## Consecuencias
 

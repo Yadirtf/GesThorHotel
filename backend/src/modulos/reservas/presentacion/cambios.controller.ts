@@ -112,12 +112,13 @@ export class CambiosController {
     @Param('reservaId') reservaId: string,
     @Body(new CuerpoValidado(esquemaCambiarEstadia)) cuerpo: CuerpoCambiarEstadia,
   ): Promise<RespuestaReserva> {
+    const conPin = sesion.metodo === 'pin';
     const cambiada = await this.cambios.ejecutar(
       solicitante(sesion, acceso),
       { ...cuerpo, reservaId: idDeRuta(reservaId, noEncontrada) },
-      sesion.metodo === 'pin',
+      conPin,
     );
-    if (cambiada.ok) return aRespuestaReserva(cambiada.valor);
+    if (cambiada.ok) return aRespuestaReserva(cambiada.valor, conPin);
     const { error } = cambiada;
     if (error === 'requiere-contrasena') throw requiereContrasena();
     return valorDe({ ok: false, error });

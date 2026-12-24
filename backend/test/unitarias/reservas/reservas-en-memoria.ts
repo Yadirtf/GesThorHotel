@@ -7,10 +7,6 @@ import { ConsultarReservas } from '../../../src/modulos/reservas/aplicacion/cons
 import { CrearReserva } from '../../../src/modulos/reservas/aplicacion/crear-reserva';
 import { HistorialDeHuesped } from '../../../src/modulos/reservas/aplicacion/historial-de-huesped';
 import type { RepositorioEstadias } from '../../../src/modulos/reservas/aplicacion/puertos/estadias';
-import type {
-  HuespedConocido,
-  NombresDeHuespedes,
-} from '../../../src/modulos/reservas/aplicacion/puertos/nombres';
 import { PrecioDeVenta } from '../../../src/modulos/reservas/aplicacion/precio-de-venta';
 import type {
   RepositorioReservas,
@@ -31,8 +27,9 @@ import { CotizarEstadias } from '../../../src/modulos/tarifas/aplicacion/cotizar
 import type { RepositorioTarifas } from '../../../src/modulos/tarifas/aplicacion/puertos/tarifario';
 import type { Plan, PrecioTipo, Temporada } from '../../../src/modulos/tarifas/dominio/tarifario';
 
-export const uuid = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-export const [ANA, RETIRADO] = [uuid(301), uuid(302)] as const;
+import { aQuienEnMemoria, uuid } from './a-quien-en-memoria';
+
+export { ANA, ANDINOS, RETIRADO, uuid } from './a-quien-en-memoria';
 export const quien = {
   empresaId: uuid(90),
   cuentaId: uuid(91),
@@ -63,6 +60,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     planes: [] as Plan[],
   };
   const cerradas: string[] = [];
+  const { huespedes, nombresCompanias, leerCompania, ...aQuien } = aQuienEnMemoria();
   const estado = { ahora, sedeActiva: true, lecturasDeTarifas: 0 };
   const condiciones: { -readonly [K in keyof Condiciones]: Condiciones[K] } = {
     horaEntrada: '15:00',
@@ -154,30 +152,21 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     },
     cambiar: () => Promise.resolve(fallo(errorDominio('x', 'x'))),
   } as unknown as RepositorioTarifas);
-  const huespedes: NombresDeHuespedes = {
-    leer: (_, ids) =>
-      Promise.resolve(
-        new Map<string, HuespedConocido>(
-          [
-            [ANA, { nombre: 'Ana Pérez', autoriza: true }] as const,
-            [RETIRADO, { nombre: 'Luis', autoriza: false }] as const,
-          ].filter(([id]) => ids.includes(id)),
-        ),
-      ),
-  };
   const reloj = { ahora: () => new Date(estado.ahora) };
   const inventario = {
     leer: () => Promise.resolve(new Map(tipos.map((t) => [t.tipoId, t.nombre]))),
   };
-  const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes);
+  const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes, leerCompania);
   const nombrar = new NombrarReservas(
     inventario,
     huespedes,
     { leer: () => Promise.resolve(new Map(tarifas.planes.map((p) => [p.planId, p.nombre]))) },
+    nombresCompanias,
     reloj,
   );
   return {
     cerradas,
+    ...aQuien,
     ocupaciones,
     reservas,
     eventos,

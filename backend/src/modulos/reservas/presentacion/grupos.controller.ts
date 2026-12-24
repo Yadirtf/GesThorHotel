@@ -148,6 +148,6 @@ export class GruposController {
   ): Promise<RespuestaGrupo> {
     const conPin = sesion.metodo === 'pin';
     const leido = await this.consultar.uno(solicitante(sesion, acceso), grupoId, conPin);
-    return aRespuestaGrupo(valorDe(leido));
+    return aRespuestaGrupo(valorDe(leido), conPin);
   }
 }

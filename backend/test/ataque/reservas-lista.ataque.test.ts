@@ -147,6 +147,7 @@ describe('la lista y su cursor', () => {
       'plan',
       'total',
       'cancelacion',
+      'compania',
       'grupo',
       'cancelable',
     ];

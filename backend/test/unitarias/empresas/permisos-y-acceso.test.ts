@@ -162,6 +162,10 @@ it('solo el dueño y el administrador manejan las empresas a las que se factura 
   expect(rolesCon('companias.gestionar')).toEqual(['administrador']);
   // Quien atiende la ficha de un huésped puede elegir por cuál empresa viene.
   expect(rolesCon('companias.ver')).toEqual(rolesCon('huespedes.gestionar'));
+  // Al reservar se dice por cuál viene (#92): quien reserva tiene que poder verlas.
+  expect(rolesCon('companias.ver')).toEqual(
+    expect.arrayContaining([...rolesCon('reservas.gestionar')]),
+  );
 });
 
 describe('quién reparte la limpieza y quién la hace (#89)', () => {

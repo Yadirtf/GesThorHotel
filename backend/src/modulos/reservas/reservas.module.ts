@@ -4,6 +4,7 @@ import {
   EJECUTOR_EMPRESA,
   type EjecutorEmpresa,
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
+import { CompaniasModule } from '../companias';
 import { EmpresasModule } from '../empresas';
 import { HabitacionesModule } from '../habitaciones';
 import { HuespedesModule } from '../huespedes';
@@ -33,7 +34,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
 
 /** Composición de las reservas de la sede: disponibilidad (#73), reservas (#80, #95), grupos (#93), calendario (#85) y políticas (#70). */
 @Module({
-  imports: [EmpresasModule, HabitacionesModule, HuespedesModule, TarifasModule],
+  imports: [EmpresasModule, HabitacionesModule, HuespedesModule, TarifasModule, CompaniasModule],
   controllers: [
     DisponibilidadController,
     ReservasController,

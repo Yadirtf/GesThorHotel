@@ -28,7 +28,13 @@ describe('historial de un huésped', () => {
       const fechas = { entrada: `2027-${mes}-10`, salida: `2027-${mes}-12` };
       const r = await sede.crear.ejecutar(quien, {
         ...{ reservaId: uuid(n + 1), tipoId: uuid(1), ...fechas, personas: 2 },
-        ...{ huespedId: ANA, planId: null, habitacionId: null, totalVisto: '360000.00' },
+        ...{
+          huespedId: ANA,
+          planId: null,
+          companiaId: null,
+          habitacionId: null,
+          totalVisto: '360000.00',
+        },
       });
       expect(r.ok).toBe(true);
     }
@@ -51,7 +57,10 @@ describe('historial de un huésped', () => {
         },
       } as never,
       { leer: () => Promise.resolve(new Map()) },
-      { leer: () => Promise.resolve(new Map([[ANA, { nombre: 'Ana', autoriza: true }]])) },
+      {
+        leer: () =>
+          Promise.resolve(new Map([[ANA, { nombre: 'Ana', autoriza: true, cubreCompania: true }]])),
+      },
     );
     await historial.ejecutar(con('recepcion', 'contador'), ANA);
     await historial.ejecutar(con('dueno', 'dueno'), ANA);

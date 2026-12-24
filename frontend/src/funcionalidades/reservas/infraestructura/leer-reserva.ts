@@ -27,6 +27,7 @@ export const esquemaReserva = z.object({
   personas: z.number(),
   tipo: z.string(),
   huesped: z.string().nullable(),
+  compania: z.string().nullable(),
   plan: z.object({ nombre: z.string(), noReembolsable: z.boolean() }).nullable(),
   total: z.string(),
   cancelacion: esquemaCancelacion,

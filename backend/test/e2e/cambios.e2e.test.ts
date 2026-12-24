@@ -37,7 +37,15 @@ beforeAll(async () => {
   ]);
   app = a.app;
   const r = await sede.crear.ejecutar(quien, {
-    ...{ reservaId: ID, tipoId: uuid(1), ...LUGAR, personas: 2, huespedId: ANA, planId: null },
+    ...{
+      reservaId: ID,
+      tipoId: uuid(1),
+      ...LUGAR,
+      personas: 2,
+      huespedId: ANA,
+      planId: null,
+      companiaId: null,
+    },
     totalVisto: '360000.00',
   });
   expect(r.ok).toBe(true);

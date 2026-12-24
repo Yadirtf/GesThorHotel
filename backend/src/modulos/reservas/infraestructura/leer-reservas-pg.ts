@@ -14,6 +14,7 @@ interface FilaReserva extends Record<string, unknown> {
   readonly personas: number;
   readonly huespedId: string | null;
   readonly planId: string | null;
+  readonly companiaId: string | null;
   readonly noReembolsable: boolean;
   readonly grupoId: string | null;
   readonly grupoNumero: number | null;
@@ -35,7 +36,7 @@ export const reservas = (resto: SQL): SQL => sql`
      WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id() ${resto}
   )
   SELECT r.id AS "reservaId", r.numero, r.tipo_id AS "tipoId", r.personas, r.huesped_id AS "huespedId",
-         r.plan_id AS "planId", r.no_reembolsable_desde IS NOT NULL AS "noReembolsable",
+         r.plan_id AS "planId", r.compania_id AS "companiaId", r.no_reembolsable_desde IS NOT NULL AS "noReembolsable",
          r.grupo_id AS "grupoId", g.numero AS "grupoNumero", g.huesped_id AS "responsableId",
          e.entrada::text, e.salida::text, c.motivo, c.penalidad::text,
          (SELECT sum(n.precio)::text FROM noches_reserva n

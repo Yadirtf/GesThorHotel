@@ -72,7 +72,14 @@ describe('grupos en PostgreSQL (#93)', () => {
   it('dos grupos y una reserva suelta por las mismas habitaciones: nunca se vende de más', async () => {
     const { tipoId } = await tipoCon(4);
     const suelta = {
-      ...{ reservaId: randomUUID(), tipoId, personas: 2, huespedId: null, planId: null },
+      ...{
+        reservaId: randomUUID(),
+        tipoId,
+        personas: 2,
+        huespedId: null,
+        planId: null,
+        companiaId: null,
+      },
       ...{ habitacionId: null, entrada: dia(10), salida: dia(12), totalVisto: '240000.00' },
     };
     const codigos = (

@@ -16,6 +16,13 @@ export interface HabitacionElegida {
   readonly numero: string;
 }
 
+/** Por cuál viene (#92). */
+export interface CompaniaDeReserva {
+  readonly companiaId: string;
+  readonly nit: string;
+  readonly razonSocial: string;
+}
+
 /** Lo que se va llenando. Vive solo en la memoria de la app: lleva el nombre de un huésped. */
 export interface Borrador extends FechasEscritas {
   /** El mismo en cada intento de esta reserva. */
@@ -26,12 +33,16 @@ export interface Borrador extends FechasEscritas {
   readonly habitacion: HabitacionElegida | null;
   /** null: la tarifa normal. */
   readonly plan: PlanOfrecido | null;
+  /** null: no viene por una empresa. */
+  readonly compania: CompaniaDeReserva | null;
   readonly huesped: HuespedDeReserva | null;
   /** No autorizó el uso de sus datos: se reserva sin ellos. */
   readonly sinDatos: boolean;
   /** Por qué no quedó la vez anterior. */
   readonly rechazo: {
     readonly motivo: Rechazo;
+    /** Por cuál venía. */
+    readonly compania: string | null;
     readonly tipo: string;
     readonly total: Dinero;
   } | null;
@@ -45,13 +56,16 @@ export const borradorVacio = (reservaId: string, hoy: Fecha): Borrador => ({
   tipoId: null,
   habitacion: null,
   plan: null,
+  compania: null,
   huesped: null,
   sinDatos: false,
   rechazo: null,
 });
 
 export type ErroresBorrador = Partial<
-  Readonly<Record<'entrada' | 'salida' | 'tipo' | 'plan' | 'huesped', string>>
+  Readonly<
+    Record<'entrada' | 'salida' | 'tipo' | 'compania' | 'plan' | 'huesped' | 'permiso', string>
+  >
 >;
 
 /** Lo que falta, en el orden de la pantalla. */
@@ -66,6 +80,10 @@ export function validarBorrador(
     readonly faltaTipo: string;
     /** Está llenando la ficha de un huésped nuevo. */
     readonly registrando: boolean;
+    /** Dejó abierta la lista de empresas. */
+    readonly eligiendoEmpresa: boolean;
+    /** El huésped no ha autorizado guardar su empresa. */
+    readonly faltaPermiso: boolean;
   },
 ): ErroresBorrador {
   const fechas = validarFechas(borrador, contexto.hoy);
@@ -73,9 +91,12 @@ export function validarBorrador(
   return {
     ...fechas,
     ...(contexto.habitacion || Object.keys(fechas).length > 0 ? {} : { tipo: contexto.faltaTipo }),
+    ...(contexto.eligiendoEmpresa ? { compania: 'Elige la empresa o toca Cancelar.' } : {}),
     ...(contexto.sinPlan ? { plan: 'Elige un plan o la tarifa normal.' } : {}),
     ...(conHuesped
-      ? {}
+      ? contexto.faltaPermiso
+        ? { permiso: 'Guarda su permiso o sigue sin empresa.' }
+        : {}
       : {
           huesped: contexto.registrando
             ? 'Guarda al huésped antes de crear la reserva.'
@@ -106,6 +127,7 @@ export function pedidoDe(
     personas: borrador.personas,
     huespedId: borrador.huesped?.huespedId ?? null,
     planId: borrador.plan?.planId ?? null,
+    companiaId: borrador.compania?.companiaId ?? null,
     totalVisto: elegido.total,
   };
 }
