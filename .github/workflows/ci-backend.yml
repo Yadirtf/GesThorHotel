@@ -39,9 +39,19 @@ jobs:
           if-no-files-found: ignore
 
   integracion:
-    name: Integración (PostgreSQL)
+    name: ${{ matrix.parte }} (PostgreSQL)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Cada parte tiene su propio PostgreSQL: los ataques van en orden contra una misma API y juntos pasaban de 10 minutos.
+        include:
+          - parte: Integración
+          - parte: Ataques 1 de 2
+            tramo: 1/2
+          - parte: Ataques 2 de 2
+            tramo: 2/2
     services:
       postgres:
         image: postgres:17-alpine
@@ -72,6 +82,7 @@ jobs:
       # Neon no da un superusuario: aquí se nota si a una migración le falta un permiso que un superusuario no necesita.
       # Va primero, porque los roles son del servidor entero y los tiene que crear quien migra.
       - name: Migrar como en producción, sin superusuario
+        if: ${{ !matrix.tramo }}
         env:
           DATABASE_URL: postgresql://migrador:solo-ci@localhost:5432/gesthor_migrador
         run: |
@@ -80,6 +91,8 @@ jobs:
             -c 'CREATE DATABASE gesthor_migrador OWNER migrador'
           pnpm --filter @gesthor/backend db:migrar
       - name: Migraciones (dos veces, deben ser idempotentes) y pruebas de integración con PostgreSQL y Redis
+        if: ${{ !matrix.tramo }}
         run: pnpm --filter @gesthor/backend test:integracion
       - name: Ataques de caja negra contra la API compilada en modo producción (entorno local, nunca producción)
-        run: pnpm --filter @gesthor/backend build && pnpm --filter @gesthor/backend test:ataque
+        if: ${{ matrix.tramo }}
+        run: pnpm --filter @gesthor/backend build && pnpm --filter @gesthor/backend test:ataque --shard=${{ matrix.tramo }}

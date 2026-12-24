@@ -152,12 +152,18 @@ describe('buscador: registros, tiempo y topes', () => {
   it('con 30.000 huéspedes, la búsqueda más cara y diez a la vez responden pronto', async () => {
     const leidoB = await ponerContacto('hotelB');
     await consultar(
-      `WITH h AS (INSERT INTO huespedes (empresa_id, id, nombres, apellidos, telefono)
-         SELECT $1, gen_random_uuid(), repeat('abcd ', 15) || i, repeat('abcx ', 15) || i,
-                '+57300' || lpad(i::text, 7, '0') FROM generate_series(1, 30000) i RETURNING id)
-       INSERT INTO autorizaciones_huesped
+      `INSERT INTO huespedes (empresa_id, id, nombres, apellidos, telefono)
+       SELECT $1, gen_random_uuid(), repeat('abcd ', 15) || i, repeat('abcx ', 15) || i,
+              '+57300' || lpad(i::text, 7, '0') FROM generate_series(1, 30000) i`,
+      [hotelB.empresaId],
+    );
+    // Con las estadísticas de cuando había pocos, comprobar cada llave recorre todos los de la empresa.
+    await consultar('ANALYZE huespedes', []);
+    await consultar(
+      `INSERT INTO autorizaciones_huesped
          (empresa_id, huesped_id, numero, decision, version_texto, responsable, canal, tomada_por)
-       SELECT $1, id, 1, 'otorgada', $2, $3, 'presencial', $4 FROM h`,
+       SELECT $1, id, 1, 'otorgada', $2, $3, 'presencial', $4
+         FROM huespedes WHERE empresa_id = $1 AND nombres LIKE 'abcd %'`,
       [hotelB.empresaId, leidoB.versionTexto, leidoB.responsable, hotelB.miembroId],
     );
     const deB = await como('dueno', 'hotelB');
