@@ -73,6 +73,11 @@ const AL_ANULAR: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
 };
 /** Lo que cambia, además, al anular una devolución. */
 const AL_ANULAR_DEVOLUCION: typeof AL_ANULAR = {
+  'anular-propio': {
+    titulo: 'Esta devolución la registraste tú',
+    detalle:
+      'No se anuló nada. Para cuidar tu caja, pídele al dueño o a otro administrador que lo haga.',
+  },
   'ya-anulado': {
     titulo: 'Ya estaba anulada',
     detalle: 'La anuló otra persona. No se anuló dos veces.',
@@ -86,6 +91,10 @@ const AL_ANULAR_DEVOLUCION: typeof AL_ANULAR = {
 };
 /** Lo que cambia al devolver. */
 const AL_DEVOLVER: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
+  'caja-cerrada': {
+    titulo: 'Abre tu caja para registrar la devolución',
+    detalle: 'Lo que escribiste sigue aquí.',
+  },
   'pide-autorizacion': {
     titulo: 'Esta devolución la registra el dueño o el administrador',
     detalle: 'La estadía ya empezó, o falta algo por pagar. No se anotó nada.',

@@ -29,6 +29,8 @@ const POR_CODIGO: Readonly<Record<string, ErrorAnotar>> = {
   'folio.anular_pide_autorizacion': 'pide-autorizacion',
   'folio.devolver_pide_autorizacion': 'pide-autorizacion',
   'folio.es_anulacion': 'ya-anulado',
+  'folio.caja_cerrada': 'caja-cerrada',
+  'folio.anular_propio': 'anular-propio',
   'cuenta.requiere_contrasena': 'pide-contrasena',
 };
 

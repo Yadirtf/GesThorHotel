@@ -10,6 +10,8 @@ const REGLAS = new Set([
   'sede.id_en_uso',
   'sede.fuera_de_alcance',
   'sede.invitaciones_pendientes',
+  'sede.con_reservas',
+  'sede.con_cajas_abiertas',
 ]);
 const CAMPOS: ReadonlySet<string> = new Set<CampoSede>(['nombre', 'municipioCodigo', 'rnt']);
 

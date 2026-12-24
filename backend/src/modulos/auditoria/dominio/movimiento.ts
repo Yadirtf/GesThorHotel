@@ -21,7 +21,7 @@ export interface Nombres {
   readonly modulo: (codigo: string) => string | null;
 }
 
-/** Un valor que cambió. `de`: a qué tipo de habitación se refiere, si es un precio. null: no había o ya no hay. */
+/** Un valor que cambió. `de`: a qué tipo de habitación se refiere, si es un precio, o el medio de pago, si es de una caja. null: no había o ya no hay. */
 export interface Cambio {
   readonly campo: CampoCambiado;
   readonly de: string | null;
@@ -71,6 +71,9 @@ export const CAMPOS_CAMBIADOS = [
   'plazoDias',
   'cupo',
   'compania',
+  'baseCaja',
+  'diferenciaCaja',
+  'motivoCaja',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 

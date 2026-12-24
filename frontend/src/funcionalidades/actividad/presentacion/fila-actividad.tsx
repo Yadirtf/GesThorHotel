@@ -12,7 +12,7 @@ export type EnlaceFicha = (huespedId: string) => ReactNode;
 /** Más de estos cambios se abren con un toque: un hecho no puede tapar a los demás del día. */
 const A_LA_VISTA = 4;
 /** Dónde pasó importa en lo que es de una sede; el equipo, los huéspedes y las sedes son de todo el hotel. */
-const DE_UNA_SEDE = /^(?:habitaciones|tarifas|reservas|suscripciones)\./;
+const DE_UNA_SEDE = /^(?:habitaciones|tarifas|reservas|suscripciones)\.|^folios\.caja-/;
 
 /** Un hecho: quién, qué, de cuánto a cuánto, cuándo y desde dónde. */
 export function Fila({

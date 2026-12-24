@@ -6,6 +6,7 @@ import {
   type EjecutorEmpresa,
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import { COMPANIAS_CON_CREDITO, type CompaniasConCredito, CompaniasModule } from '../companias';
+import { EmpresasModule } from '../empresas';
 import {
   CUENTA_DE_RESERVA,
   type CuentaDeReserva,
@@ -23,26 +24,32 @@ import { RegistrarDevolucion } from './aplicacion/registrar-devolucion';
 import { RegistrarPago } from './aplicacion/registrar-pago';
 import { RepartirCuenta } from './aplicacion/repartir-cuenta';
 import { LectorGarantiasPg } from './infraestructura/lector-garantias-pg';
+import { PROVEEDORES_CAJA } from './infraestructura/proveedores-caja';
 import { RepositorioFoliosPg } from './infraestructura/repositorio-folios-pg';
 import { AnulacionesController } from './presentacion/anulaciones.controller';
+import { CajaController } from './presentacion/caja.controller';
 import { DevolucionesController } from './presentacion/devoluciones.controller';
 import { FoliosController } from './presentacion/folios.controller';
 import { GarantiasController } from './presentacion/garantias.controller';
 import { RepartosController } from './presentacion/repartos.controller';
+import { TurnosCajaController } from './presentacion/turnos-caja.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
-/** Composición de la cuenta de cada reserva: consumos, pagos y lo que falta por pagar (#86). */
+/** Composición de la cuenta de cada reserva: consumos, pagos y lo que falta por pagar (#86), y la caja de cada turno (#97). */
 @Module({
-  imports: [ReservasModule, CompaniasModule],
+  imports: [ReservasModule, CompaniasModule, EmpresasModule],
   controllers: [
     FoliosController,
     DevolucionesController,
     AnulacionesController,
     GarantiasController,
     RepartosController,
+    CajaController,
+    TurnosCajaController,
   ],
   providers: [
+    ...PROVEEDORES_CAJA,
     {
       provide: REPOSITORIO_FOLIOS,
       inject: [EJECUTOR_EMPRESA, CUENTA_DE_RESERVA],

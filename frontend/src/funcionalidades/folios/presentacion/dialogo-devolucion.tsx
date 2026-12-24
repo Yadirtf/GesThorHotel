@@ -1,6 +1,7 @@
 import type { Dinero } from '@gesthor/dominio';
 import { useState } from 'react';
 
+import { type Medio, MEDIOS, TEXTO_MEDIO } from '@/compartido/dominio/medios-pago';
 import { Aviso } from '@/compartido/ui/aviso';
 import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { cifrasDeDinero, dineroDe, textoDinero } from '@/compartido/ui/dinero-escrito';
@@ -10,8 +11,6 @@ import { soloDe } from '../dominio/cuentas';
 import {
   conSaldoAFavor,
   type Folio,
-  type Medio,
-  MEDIOS,
   type Movimiento,
   type PedidoDeDevolucion,
 } from '../dominio/folio';
@@ -19,7 +18,6 @@ import { DialogoAnotar } from './dialogo-anotar';
 import { loQueEstabaBien } from './lo-que-estaba-bien';
 import { QueCuenta, useQueCuenta } from './que-cuenta';
 import { textoFalloAnotar } from './textos-anotar';
-import { TEXTO_MEDIO } from './textos-folio';
 import type { Anotar } from './use-anotar';
 
 const OPCIONES = MEDIOS.map((valor) => ({ valor, texto: TEXTO_MEDIO[valor] }));
@@ -115,6 +113,7 @@ export function DialogoDevolucion(propiedades: PropiedadesDialogoDevolucion) {
       folio={folio}
       // La cuenta ya elegida pudo quedar en cero aunque otra siga a favor.
       yaNo={conSaldoAFavor(folio).length > 0 ? null : NADA_POR_DEVOLVER}
+      listo={devolucion.monto !== null && devolucion.medio !== null}
       alEnviar={devolucion.confirmar}
     >
       {devolucion.cambio ? (

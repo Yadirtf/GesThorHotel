@@ -1,5 +1,6 @@
 import { type Dinero, type Fecha, fechaEn } from '@gesthor/dominio';
 
+import { medioEnFrase } from '@/compartido/dominio/medios-pago';
 import { textoNoches } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
@@ -7,7 +8,6 @@ import { cargosPorRepartir, estaDividida, type Porcentajes } from '../dominio/cu
 import {
   devueltoDe,
   type Folio,
-  type Medio,
   type MotivoAnulacion,
   type Movimiento,
   type NocheCobrada,
@@ -19,13 +19,6 @@ const DIA_Y_HORA = new Intl.DateTimeFormat('es-CO', {
   ...{ day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true },
   timeZone: ZONA,
 });
-
-export const TEXTO_MEDIO: Readonly<Record<Medio, string>> = {
-  efectivo: 'Efectivo',
-  tarjeta: 'Tarjeta',
-  nequi: 'Nequi',
-  transferencia: 'Transferencia',
-};
 
 /** Lo dice de lo anotado: «Está repetido». */
 export const TEXTO_MOTIVO: Readonly<
@@ -71,10 +64,7 @@ export const textoAnulado = ({ tipo, anulado }: Movimiento): string | null =>
 /** «2 gaseosas», «el pago por Nequi» o «la devolución en efectivo». */
 export const nombreDe = ({ tipo, concepto, medio }: Movimiento): string =>
   concepto ??
-  `${tipo === 'devolucion' ? 'la devolución' : 'el pago'} ${medio === 'efectivo' ? 'en' : medio === 'tarjeta' ? 'con' : 'por'} ${medio ? enFrase(medio) : ''}`;
-
-const enFrase = (medio: Medio): string =>
-  medio === 'nequi' ? 'Nequi' : TEXTO_MEDIO[medio].toLowerCase();
+  `${tipo === 'devolucion' ? 'la devolución' : 'el pago'} ${medio === 'efectivo' ? 'en' : medio === 'tarjeta' ? 'con' : 'por'} ${medio ? medioEnFrase(medio) : ''}`;
 
 /** «2 noches a $ 150.000 y 1 noche a $ 170.000»: para responder por qué vale eso. */
 function porNoche(noches: readonly NocheCobrada[]): string {
@@ -139,7 +129,7 @@ export const pagos = (folio: Folio, entrada: Fecha): readonly Renglon[] =>
       ? [
           {
             id: m.id,
-            que: `${m.tipo === 'devolucion' ? 'Devolución' : fechaEn(m.registradoEn, ZONA) < entrada ? 'Anticipo' : 'Pago'}, ${enFrase(m.medio)}`,
+            que: `${m.tipo === 'devolucion' ? 'Devolución' : fechaEn(m.registradoEn, ZONA) < entrada ? 'Anticipo' : 'Pago'}, ${medioEnFrase(m.medio)}`,
             resta: m.tipo === 'devolucion',
             detalle: cuando(m),
             monto: m.monto,

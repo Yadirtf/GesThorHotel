@@ -21,6 +21,7 @@ import { Route as MiPlanRouteImport } from './../rutas/mi-plan';
 import { Route as PoliticasRouteImport } from './../rutas/politicas';
 import { Route as RegistroRouteImport } from './../rutas/registro';
 import { Route as SedeRouteImport } from './../rutas/sede';
+import { Route as CajaIndexRouteImport } from './../rutas/caja.index';
 import { Route as ConsolaInteresRouteImport } from './../rutas/consola.interes';
 import { Route as ConsolaPruebasRouteImport } from './../rutas/consola.pruebas';
 import { Route as EmpresasIndexRouteImport } from './../rutas/empresas.index';
@@ -45,6 +46,7 @@ import { Route as SedesSedeIdRouteImport } from './../rutas/sedes.$sedeId';
 import { Route as SedesNuevaRouteImport } from './../rutas/sedes.nueva';
 import { Route as TarifasIndexRouteImport } from './../rutas/tarifas.index';
 import { Route as TarifasPreciosRouteImport } from './../rutas/tarifas.precios';
+import { Route as CajaTurnoIdCerrarRouteImport } from './../rutas/caja.$turnoId.cerrar';
 import { Route as ConsolaPlanesIndexRouteImport } from './../rutas/consola.planes.index';
 import { Route as ConsolaPlanesPlanIdRouteImport } from './../rutas/consola.planes.$planId';
 import { Route as ConsolaPlanesAparteRouteImport } from './../rutas/consola.planes.aparte';
@@ -126,6 +128,11 @@ const RegistroRoute = RegistroRouteImport.update({
 const SedeRoute = SedeRouteImport.update({
   id: '/sede',
   path: '/sede',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const CajaIndexRoute = CajaIndexRouteImport.update({
+  id: '/caja/',
+  path: '/caja/',
   getParentRoute: () => rootRouteImport,
 } as any);
 const ConsolaInteresRoute = ConsolaInteresRouteImport.update({
@@ -246,6 +253,11 @@ const TarifasIndexRoute = TarifasIndexRouteImport.update({
 const TarifasPreciosRoute = TarifasPreciosRouteImport.update({
   id: '/tarifas/precios',
   path: '/tarifas/precios',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const CajaTurnoIdCerrarRoute = CajaTurnoIdCerrarRouteImport.update({
+  id: '/caja/$turnoId/cerrar',
+  path: '/caja/$turnoId/cerrar',
   getParentRoute: () => rootRouteImport,
 } as any);
 const ConsolaPlanesIndexRoute = ConsolaPlanesIndexRouteImport.update({
@@ -395,6 +407,7 @@ export interface FileRoutesByFullPath {
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
+  '/caja/': typeof CajaIndexRoute;
   '/empresas/': typeof EmpresasIndexRoute;
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
@@ -403,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/reservas/': typeof ReservasIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
   '/tarifas/': typeof TarifasIndexRoute;
+  '/caja/$turnoId/cerrar': typeof CajaTurnoIdCerrarRoute;
   '/consola/planes/$planId': typeof ConsolaPlanesPlanIdRoute;
   '/consola/planes/aparte': typeof ConsolaPlanesAparteRoute;
   '/consola/planes/nuevo': typeof ConsolaPlanesNuevoRoute;
@@ -455,6 +469,7 @@ export interface FileRoutesByTo {
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
+  '/caja': typeof CajaIndexRoute;
   '/empresas': typeof EmpresasIndexRoute;
   '/equipo': typeof EquipoIndexRoute;
   '/habitaciones': typeof HabitacionesIndexRoute;
@@ -463,6 +478,7 @@ export interface FileRoutesByTo {
   '/reservas': typeof ReservasIndexRoute;
   '/sedes': typeof SedesIndexRoute;
   '/tarifas': typeof TarifasIndexRoute;
+  '/caja/$turnoId/cerrar': typeof CajaTurnoIdCerrarRoute;
   '/consola/planes/$planId': typeof ConsolaPlanesPlanIdRoute;
   '/consola/planes/aparte': typeof ConsolaPlanesAparteRoute;
   '/consola/planes/nuevo': typeof ConsolaPlanesNuevoRoute;
@@ -516,6 +532,7 @@ export interface FileRoutesById {
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
+  '/caja/': typeof CajaIndexRoute;
   '/empresas/': typeof EmpresasIndexRoute;
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
@@ -524,6 +541,7 @@ export interface FileRoutesById {
   '/reservas/': typeof ReservasIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
   '/tarifas/': typeof TarifasIndexRoute;
+  '/caja/$turnoId/cerrar': typeof CajaTurnoIdCerrarRoute;
   '/consola/planes/$planId': typeof ConsolaPlanesPlanIdRoute;
   '/consola/planes/aparte': typeof ConsolaPlanesAparteRoute;
   '/consola/planes/nuevo': typeof ConsolaPlanesNuevoRoute;
@@ -578,6 +596,7 @@ export interface FileRouteTypes {
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
+    | '/caja/'
     | '/empresas/'
     | '/equipo/'
     | '/habitaciones/'
@@ -586,6 +605,7 @@ export interface FileRouteTypes {
     | '/reservas/'
     | '/sedes/'
     | '/tarifas/'
+    | '/caja/$turnoId/cerrar'
     | '/consola/planes/$planId'
     | '/consola/planes/aparte'
     | '/consola/planes/nuevo'
@@ -638,6 +658,7 @@ export interface FileRouteTypes {
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
+    | '/caja'
     | '/empresas'
     | '/equipo'
     | '/habitaciones'
@@ -646,6 +667,7 @@ export interface FileRouteTypes {
     | '/reservas'
     | '/sedes'
     | '/tarifas'
+    | '/caja/$turnoId/cerrar'
     | '/consola/planes/$planId'
     | '/consola/planes/aparte'
     | '/consola/planes/nuevo'
@@ -698,6 +720,7 @@ export interface FileRouteTypes {
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
+    | '/caja/'
     | '/empresas/'
     | '/equipo/'
     | '/habitaciones/'
@@ -706,6 +729,7 @@ export interface FileRouteTypes {
     | '/reservas/'
     | '/sedes/'
     | '/tarifas/'
+    | '/caja/$turnoId/cerrar'
     | '/consola/planes/$planId'
     | '/consola/planes/aparte'
     | '/consola/planes/nuevo'
@@ -759,6 +783,7 @@ export interface RootRouteChildren {
   SedesSedeIdRoute: typeof SedesSedeIdRoute;
   SedesNuevaRoute: typeof SedesNuevaRoute;
   TarifasPreciosRoute: typeof TarifasPreciosRoute;
+  CajaIndexRoute: typeof CajaIndexRoute;
   EmpresasIndexRoute: typeof EmpresasIndexRoute;
   EquipoIndexRoute: typeof EquipoIndexRoute;
   HabitacionesIndexRoute: typeof HabitacionesIndexRoute;
@@ -767,6 +792,7 @@ export interface RootRouteChildren {
   ReservasIndexRoute: typeof ReservasIndexRoute;
   SedesIndexRoute: typeof SedesIndexRoute;
   TarifasIndexRoute: typeof TarifasIndexRoute;
+  CajaTurnoIdCerrarRoute: typeof CajaTurnoIdCerrarRoute;
   ConsolaPlanesPlanIdRoute: typeof ConsolaPlanesPlanIdRoute;
   ConsolaPlanesAparteRoute: typeof ConsolaPlanesAparteRoute;
   ConsolaPlanesNuevoRoute: typeof ConsolaPlanesNuevoRoute;
@@ -875,6 +901,13 @@ declare module '@tanstack/react-router' {
       path: '/sede';
       fullPath: '/sede';
       preLoaderRoute: typeof SedeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/caja/': {
+      id: '/caja/';
+      path: '/caja';
+      fullPath: '/caja/';
+      preLoaderRoute: typeof CajaIndexRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/consola/interes': {
@@ -1043,6 +1076,13 @@ declare module '@tanstack/react-router' {
       path: '/tarifas/precios';
       fullPath: '/tarifas/precios';
       preLoaderRoute: typeof TarifasPreciosRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/caja/$turnoId/cerrar': {
+      id: '/caja/$turnoId/cerrar';
+      path: '/caja/$turnoId/cerrar';
+      fullPath: '/caja/$turnoId/cerrar';
+      preLoaderRoute: typeof CajaTurnoIdCerrarRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/consola/planes/': {
@@ -1231,6 +1271,7 @@ const rootRouteChildren: RootRouteChildren = {
   SedesSedeIdRoute: SedesSedeIdRoute,
   SedesNuevaRoute: SedesNuevaRoute,
   TarifasPreciosRoute: TarifasPreciosRoute,
+  CajaIndexRoute: CajaIndexRoute,
   EmpresasIndexRoute: EmpresasIndexRoute,
   EquipoIndexRoute: EquipoIndexRoute,
   HabitacionesIndexRoute: HabitacionesIndexRoute,
@@ -1239,6 +1280,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReservasIndexRoute: ReservasIndexRoute,
   SedesIndexRoute: SedesIndexRoute,
   TarifasIndexRoute: TarifasIndexRoute,
+  CajaTurnoIdCerrarRoute: CajaTurnoIdCerrarRoute,
   ConsolaPlanesPlanIdRoute: ConsolaPlanesPlanIdRoute,
   ConsolaPlanesAparteRoute: ConsolaPlanesAparteRoute,
   ConsolaPlanesNuevoRoute: ConsolaPlanesNuevoRoute,

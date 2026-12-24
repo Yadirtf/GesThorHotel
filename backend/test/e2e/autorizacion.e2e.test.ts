@@ -100,6 +100,7 @@ describe('autorización por rol y sede', () => {
             'reservas.gestionar',
             'folios.gestionar',
             'folios.anular_pagos',
+            'caja.supervisar',
             'politicas.gestionar',
             'huespedes.gestionar',
             'companias.gestionar',

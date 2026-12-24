@@ -1,9 +1,8 @@
 import { Dinero, type Fecha, type Resultado } from '@gesthor/dominio';
 
-import { type Porcentajes, quedanAFavor, saldosSin, type Subcuenta } from './cuentas';
+import type { Medio } from '@/compartido/dominio/medios-pago';
 
-export const MEDIOS = ['efectivo', 'tarjeta', 'nequi', 'transferencia'] as const;
-export type Medio = (typeof MEDIOS)[number];
+import { type Porcentajes, quedanAFavor, saldosSin, type Subcuenta } from './cuentas';
 
 /** Por qué se anula. El último es solo de un pago. */
 export const MOTIVOS = [
@@ -143,6 +142,8 @@ export type ErrorAnotar =
   | 'reparto-a-favor'
   | 'pide-autorizacion'
   | 'pide-contrasena'
+  | 'caja-cerrada'
+  | 'anular-propio'
   | 'datos';
 
 export type RespuestaVer = Promise<Resultado<Folio, ErrorVer>>;
