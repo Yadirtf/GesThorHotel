@@ -16,6 +16,12 @@ export interface HabitacionActiva extends Pick<Habitacion, 'numero' | 'tipoId'> 
   readonly capacidad: number;
 }
 
+export interface MarcaDelDia {
+  readonly estado: EstadoDelDia;
+  /** null: de antes de que se anotara la hora. */
+  readonly marcadaEn: Date | null;
+}
+
 export interface HabitacionDelPlano extends Pick<
   Habitacion,
   'habitacionId' | 'numero' | 'pisoId' | 'tipoId'
@@ -52,6 +58,16 @@ export interface HabitacionesVendibles {
   retenerActiva(tx: TransaccionAbierta, habitacionId: string): Promise<HabitacionActiva | null>;
   /** Las que hoy están fuera de servicio (#81): existen, pero hoy no se ofrecen. Al vender, después de retener. */
   fueraDeServicio(tx: TransaccionAbierta): Promise<readonly string[]>;
+  /** Cómo están esas y desde cuándo (#98); la que nadie ha marcado no viene. Al entregarla, después de retener. */
+  marcas(
+    tx: TransaccionAbierta,
+    habitacionIds: readonly string[],
+  ): Promise<ReadonlyMap<string, MarcaDelDia>>;
+  /** Alguien la usó y no se quedó (#98): queda sucia. null si ya no estaba limpia. */
+  ensuciar(
+    tx: TransaccionAbierta,
+    habitacionId: string,
+  ): Promise<{ readonly numero: string; readonly anterior: EstadoDelDia } | null>;
   /** También las habitaciones fuera del inventario: pueden tener reservas de antes (#85). */
   plano(tx: TransaccionAbierta): Promise<PlanoSede>;
 }

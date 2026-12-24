@@ -17,7 +17,7 @@ interface FilaPasada extends Record<string, unknown> {
   readonly penalidad: string | null;
 }
 
-/** Las sedes las pone el contexto. Primero se eligen las más recientes y solo a esas se les suman las noches. */
+/** Las que están a su nombre y donde se alojó (#98). Las sedes las pone el contexto. Primero se eligen las más recientes y solo a esas se les suman las noches. */
 export async function leerDeHuesped(
   tx: Transaccion,
   huespedId: string,
@@ -30,7 +30,14 @@ export async function leerDeHuesped(
         JOIN estadias e
           ON e.empresa_id = v.empresa_id AND e.sede_id = v.sede_id AND e.reserva_id = v.id
        WHERE v.empresa_id = public.app_empresa_id() AND v.sede_id = ANY (public.app_sedes())
-         AND v.huesped_id = ${huespedId}
+         AND v.id = ANY (ARRAY(
+           SELECT id FROM reservas
+            WHERE empresa_id = public.app_empresa_id() AND huesped_id = ${huespedId}
+           UNION
+           SELECT l.reserva_id FROM llegadas l
+             JOIN estadias a ON a.empresa_id = l.empresa_id AND a.sede_id = l.sede_id
+                            AND a.reserva_id = l.reserva_id AND a.llegada_id = l.id
+            WHERE l.empresa_id = public.app_empresa_id() AND l.huesped_id = ${huespedId}))
        ORDER BY e.entrada DESC, v.id DESC LIMIT ${maximo}
     )
     SELECT r.id AS "reservaId", r.sede_id AS "sedeId", r.numero, r.tipo_id AS "tipoId",

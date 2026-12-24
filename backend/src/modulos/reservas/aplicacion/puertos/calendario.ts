@@ -32,7 +32,10 @@ export interface EstadiaEnCalendario extends Noches {
   readonly numero: number;
   /** Sube cada vez que se mueve o cambia de fechas. */
   readonly version: number;
+  /** Quien se aloja o, si no ha llegado, a nombre de quién está. */
   readonly huespedId: string | null;
+  /** Ya se hizo el check-in (#98). */
+  readonly alojado: boolean;
   /** null: es una reserva suelta (#93). */
   readonly grupo: Grupo | null;
   readonly personas: number;

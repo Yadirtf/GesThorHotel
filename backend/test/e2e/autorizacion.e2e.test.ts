@@ -98,6 +98,7 @@ describe('autorización por rol y sede', () => {
             'limpieza.asignar',
             'tarifas.gestionar',
             'reservas.gestionar',
+            'reservas.deshacer_llegada',
             'folios.gestionar',
             'folios.anular_pagos',
             'caja.supervisar',

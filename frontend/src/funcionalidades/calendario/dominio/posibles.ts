@@ -12,12 +12,12 @@ export type MotivoNoCabe = 'ocupada' | 'no-caben' | 'no-se-vende' | 'ya-empezo';
 /** Por qué esa reserva no puede quedar ahí, según lo que se ve; null si se puede. En la suya ya caben. */
 export function porQueNo(
   { tipos, hoy }: Pick<Calendario, 'tipos' | 'hoy'>,
-  { reservaId, personas, entrada: antes }: EstadiaCalendario,
+  { reservaId, personas, entrada: antes, alojado }: EstadiaCalendario,
   habitacion: HabitacionCalendario,
   { entrada, salida }: Noches,
 ): MotivoNoCabe | null {
   const esSuya = habitacion.estadias.some((e) => e.reservaId === reservaId);
-  if (antes < hoy && !esSuya) return 'ya-empezo';
+  if ((alojado || antes < hoy) && !esSuya) return 'ya-empezo';
   const desde = vendibleDesde(habitacion, hoy);
   // En la suya las noches que ya tenía se quedan, aunque hoy esté fuera de servicio.
   const primera = esSuya ? antes : (desde ?? salida);

@@ -54,6 +54,7 @@ export type ErrorCancelar =
   | 'ya-no-activa'
   | 'cobro-cambio'
   | 'fuera-de-plazo'
+  | 'ya-llego'
   | 'no-encontrada'
   | 'pide-contrasena'
   | 'sin-permiso'
@@ -65,6 +66,7 @@ export const esIncierto = (error: ErrorCancelar): boolean =>
 const SIN_SALIDA: ReadonlySet<ErrorCancelar> = new Set([
   'ya-no-activa',
   'fuera-de-plazo',
+  'ya-llego',
   'no-encontrada',
   'pide-contrasena',
   'sin-permiso',

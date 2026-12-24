@@ -30,7 +30,7 @@ export const TITULOS: Readonly<Record<Lista, string>> = {
 export const SIN_NADIE: Readonly<Record<Lista, string>> = {
   llegan: 'Hoy no llega nadie.',
   salen: 'Hoy no sale nadie.',
-  ayer: 'Ayer no llegaba nadie.',
+  ayer: 'De ayer no falta nadie.',
 };
 
 /** «201 · Luz Marina Pérez». */
@@ -61,8 +61,14 @@ export const textoHasta = (
   hoy: Fecha,
 ): string => `${textoNoches(diasEntre(entrada, salida))}, hasta el ${textoDiaSemana(salida, hoy)}`;
 
-/** Lo que falta para recibir a los de hoy: «2 por limpiar · 1 fuera de servicio». */
-export function resumenDe(llegan: readonly Llegada[]): string {
+/** Lo que falta para recibir a los de hoy: «Faltan 4 por llegar: 2 por limpiar · 1 fuera de servicio». */
+export function resumenDe(todas: readonly Llegada[]): string {
+  const llegan = todas.filter(({ estadia }) => !estadia.alojado);
+  if (llegan.length === 0) return todas.length === 1 ? 'Ya llegó.' : 'Ya llegaron todos.';
+  const cuantos =
+    llegan.length === todas.length
+      ? ''
+      : `${llegan.length === 1 ? 'Falta 1' : `Faltan ${llegan.length}`} por llegar. `;
   const cuantas = (cual: Preparacion) => llegan.filter((l) => l.preparacion === cual).length;
   const faltan = (
     [
@@ -72,8 +78,10 @@ export function resumenDe(llegan: readonly Llegada[]): string {
       [cuantas('retirada'), 'en habitación que ya no se vende'],
     ] as const
   ).filter(([n]) => n > 0);
-  if (faltan.length > 0) return faltan.map(([n, que]) => `${n} ${que}`).join(' · ');
-  return llegan.length === 1 ? 'La habitación está lista.' : 'Todas las habitaciones están listas.';
+  if (faltan.length > 0) {
+    return `${cuantos}${faltan.map(([n, que]) => `${n} ${que}`).join(' · ')}`;
+  }
+  return `${cuantos}${llegan.length === 1 ? 'La habitación está lista.' : 'Todas las habitaciones están listas.'}`;
 }
 
 /** Si otro huésped sale hoy de ahí, qué revisar antes de limpiarla o entregarla. */

@@ -20,7 +20,11 @@ export const HOTEL = [
   habitacionDe('202'),
   habitacionDe('203', [], { tipoId: FAMILIAR }),
 ];
-export async function abrir(extra: Manejadores = {}, hotel: readonly object[] = HOTEL) {
+export async function abrir(
+  extra: Manejadores = {},
+  hotel: readonly object[] = HOTEL,
+  boton = 'Cambiar habitación o fechas',
+) {
   vi.stubGlobal('matchMedia', conAncho(90));
   const app = renderizarApp('/calendario', {
     ...conCalendario(hotel),
@@ -29,7 +33,7 @@ export async function abrir(extra: Manejadores = {}, hotel: readonly object[] = 
     ...extra,
   });
   await userEvent.click(await screen.findByRole('button', { name: /^Luz Marina Pérez/ }));
-  await userEvent.click(screen.getByRole('button', { name: 'Cambiar habitación o fechas' }));
+  await userEvent.click(screen.getByRole('button', { name: boton }));
   return {
     ...app,
     dialogo: await screen.findByRole('dialog', { name: 'Cambiar la reserva 1042' }),

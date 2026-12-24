@@ -10,14 +10,14 @@ export async function leerPorLlegar(
 ): Promise<readonly ReservaPorLlegar[]> {
   const { rows } = await tx.execute<ReservaPorLlegar & Record<string, unknown>>(sql`
     WITH llegan AS MATERIALIZED (
-      SELECT r.empresa_id, r.sede_id, r.id, r.numero, r.grupo_id, r.compania_id, e.entrada
+      SELECT r.empresa_id, r.sede_id, r.id, r.numero, r.grupo_id, r.compania_id, e.entrada, e.llegada_id IS NULL AS por_llegar
         FROM estadias e
         JOIN reservas r
           ON r.empresa_id = e.empresa_id AND r.sede_id = e.sede_id AND r.id = e.reserva_id
        WHERE e.empresa_id = public.app_empresa_id() AND e.sede_id = public.app_sede_id()
          AND e.salida > ${hoy} AND e.entrada >= ${hoy} AND e.liberada_por IS NULL
     ), todas AS (
-      SELECT id, numero, grupo_id, compania_id, entrada, true AS por_llegar FROM llegan
+      SELECT id, numero, grupo_id, compania_id, entrada, por_llegar FROM llegan
       UNION ALL
       SELECT r.id, r.numero, r.grupo_id, r.compania_id, e.entrada, false
         FROM (SELECT DISTINCT empresa_id, sede_id, grupo_id FROM llegan WHERE grupo_id IS NOT NULL) d

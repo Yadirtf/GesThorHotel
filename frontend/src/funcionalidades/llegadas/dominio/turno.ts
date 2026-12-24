@@ -16,6 +16,8 @@ export interface Estadia {
   readonly personas: number;
   /** El tipo que se le vendió, solo si no es el de la habitación. */
   readonly tipoVendidoId: string | null;
+  /** Ya hizo su check-in (#98). */
+  readonly alojado: boolean;
 }
 export interface Habitacion {
   readonly habitacionId: string;
@@ -51,7 +53,7 @@ export interface Salida extends Movimiento {
 export interface Turno {
   readonly llegan: readonly Llegada[];
   readonly salen: readonly Salida[];
-  /** Entraban ayer: quien no apareció sigue ocupando la habitación. Si llegó de verdad lo dirá el check-in (#98). */
+  /** Entraban ayer y nadie anotó que llegaran: siguen ocupando la habitación. */
   readonly llegabanAyer: readonly Movimiento[];
 }
 
@@ -91,7 +93,7 @@ export function turnoDe({
       ...m,
       llegaOtro: m.habitacion.estadias.some((e) => e.entrada === hoy),
     })),
-    llegabanAyer: cuando((e) => e.entrada === ayer),
+    llegabanAyer: cuando((e) => e.entrada === ayer && !e.alojado),
   };
 }
 

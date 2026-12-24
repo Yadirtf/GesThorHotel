@@ -7,6 +7,8 @@ export type EstadoDelDia = (typeof ESTADOS_DEL_DIA)[number];
 /** La que nadie ha marcado: no se afirma una limpieza que nadie hizo. */
 export const ESTADO_INICIAL: EstadoDelDia = 'sucia';
 
+export const ESTA_LIMPIA: readonly EstadoDelDia[] = ['limpia', 'inspeccionada'];
+
 /** Se puede pasar de cualquiera a cualquiera (deshacer lo necesita): lo que limita es quién puede dejarla así. */
 export const PERMISO_PARA: Readonly<Record<EstadoDelDia, Permiso>> = {
   sucia: 'estados.gestionar',

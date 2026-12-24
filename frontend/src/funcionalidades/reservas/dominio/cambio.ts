@@ -10,6 +10,11 @@ export interface Lugar extends Estadia {
   readonly habitacionId: string;
 }
 
+/** Las noches de una reserva, y si ya hizo su check-in (#98). */
+interface Ocupada extends Estadia {
+  readonly alojado?: boolean;
+}
+
 /** Una habitación a la que se podría pasar. */
 export interface HabitacionPosible {
   readonly habitacionId: string;
@@ -23,7 +28,7 @@ export interface ReservaPorCambiar {
   readonly numero: number;
   readonly huesped: string | null;
   readonly grupo: GrupoDeReserva | null;
-  readonly lugar: Lugar;
+  readonly lugar: Lugar & Ocupada;
   readonly habitacion: string;
   readonly version: number;
 }
@@ -92,8 +97,9 @@ const SIN_SALIDA: ReadonlySet<ErrorCambio> = new Set([
 /** Elegir otra habitación u otras fechas no lo arregla. */
 export const noTieneArreglo = (error: ErrorCambio): boolean => SIN_SALIDA.has(error);
 
-/** Ya durmió ahí al menos una noche: solo se puede quedar más. */
-export const yaEmpezo = ({ entrada }: Estadia, hoy: Fecha): boolean => entrada < hoy;
+/** Ya tiene la llave, o durmió ahí al menos una noche: solo se puede quedar más. */
+export const yaEmpezo = ({ entrada, alojado = false }: Ocupada, hoy: Fecha): boolean =>
+  alojado || entrada < hoy;
 
 /** Las que ya terminaron no se cambian. */
 export const seCambia = ({ salida }: Estadia, hoy: Fecha): boolean => salida >= hoy;
@@ -104,7 +110,7 @@ export const seVeEnCalendario = ({ entrada }: Estadia, hoy: Fecha, conPin: boole
   !conPin || diasEntre(hoy, entrada) < DIAS_CON_PIN;
 
 /** Los errores de las fechas; las que no se tocaron no se revisan. */
-export function validarCambio(escritas: FechasEscritas, antes: Estadia, hoy: Fecha): ErroresFechas {
+export function validarCambio(escritas: FechasEscritas, antes: Ocupada, hoy: Fecha): ErroresFechas {
   if (escritas.entrada === antes.entrada) {
     const salida = leerFecha(escritas.salida);
     if (salida && yaEmpezo(antes, hoy) && salida < antes.salida) {
@@ -122,7 +128,7 @@ export function validarCambio(escritas: FechasEscritas, antes: Estadia, hoy: Fec
 /** El lugar que se pide, o null si no cambia nada o falta algo por corregir. */
 export function lugarPedido(
   escritas: FechasEscritas & { readonly habitacionId: string },
-  antes: Lugar,
+  antes: Lugar & Ocupada,
   hoy: Fecha,
 ): Lugar | null {
   const { habitacionId } = escritas;

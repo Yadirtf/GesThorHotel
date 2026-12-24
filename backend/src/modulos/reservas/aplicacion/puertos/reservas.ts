@@ -74,7 +74,7 @@ export interface RepositorioReservas {
   porId(contexto: ContextoEmpresa, reservaId: string): Promise<Reserva | null>;
   /** Las de esos ids en la sede activa, sin un orden. */
   varias(contexto: ContextoEmpresa, reservaIds: readonly string[]): Promise<readonly Reserva[]>;
-  /** Las de ese huésped en las sedes permitidas del contexto, de la entrada más reciente a la más antigua. */
+  /** Las de ese huésped, o donde se alojó, en las sedes permitidas del contexto, de la entrada más reciente a la más antigua. */
   deHuesped(
     contexto: ContextoEmpresa,
     huespedId: string,

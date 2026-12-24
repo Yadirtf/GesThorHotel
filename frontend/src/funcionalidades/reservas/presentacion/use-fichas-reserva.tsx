@@ -6,6 +6,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import { seCambia, seVeEnCalendario } from '../dominio/cambio';
 import type { Pregunta } from '../dominio/envio-cancelar';
 import { hoyEnElHotel } from '../dominio/estadia';
+import { pasoDeCheckIn } from '../dominio/llegada';
 import type { Estadia, Reserva } from '../dominio/reserva';
 import { AvisoHecha, AvisoPorRevisar } from './aviso-desenlace';
 import { DialogoCancelar } from './dialogo-cancelar';
@@ -17,6 +18,8 @@ export interface EnlacesDeFicha {
   readonly marca?: (reserva: Reserva) => ReactNode;
   /** null si quien mira no atiende las cuentas. */
   readonly enlaceCuenta: (reserva: Reserva) => ReactNode;
+  /** Hacer su check-in, o ver el que ya tiene. */
+  readonly enlaceCheckIn: (reserva: Reserva, hecho: boolean) => ReactNode;
   /** A sus días en el calendario: ahí se cambia de habitación o de fechas. */
   readonly enlaceCalendario: (entrada: Fecha, numero: number, texto: string) => ReactNode;
 }
@@ -24,12 +27,22 @@ export interface EnlacesDeFicha {
 const sePuedeMover = (reserva: Reserva, hoy: Fecha, conPin: boolean): boolean =>
   reserva.cancelacion === null && seCambia(reserva, hoy) && seVeEnCalendario(reserva, hoy, conPin);
 
+function elCheckIn(
+  reserva: Reserva,
+  hoy: Fecha,
+  enlace: EnlacesDeFicha['enlaceCheckIn'],
+): ReactNode {
+  const paso = pasoDeCheckIn(reserva, hoy);
+  return paso && enlace(reserva, paso === 'ver');
+}
+
 /** Las fichas de reservas de una lista, con cancelarlas ahí mismo y cómo terminó. */
 export function useFichasReserva({
   sedeId,
   conPin,
   marca,
   enlaceCuenta,
+  enlaceCheckIn,
   enlaceCalendario,
   enlaceGrupo = null,
   fechasDelGrupo = null,
@@ -62,10 +75,15 @@ export function useFichasReserva({
         fechasDelGrupo={fechasDelGrupo}
         marca={marca?.(reserva)}
         enlaceGrupo={reserva.grupo && enlaceGrupo ? enlaceGrupo(reserva.grupo) : null}
+        enlaceCheckIn={elCheckIn(reserva, hoy, enlaceCheckIn)}
         enlaceCuenta={enlaceCuenta(reserva)}
         enlaceCalendario={
           sePuedeMover(reserva, hoy, conPin)
-            ? enlaceCalendario(reserva.entrada, reserva.numero, 'Cambiar habitación o fechas')
+            ? enlaceCalendario(
+                reserva.entrada,
+                reserva.numero,
+                reserva.llegada ? 'Alargar la estadía' : 'Cambiar habitación o fechas',
+              )
             : null
         }
         alPedir={abrir}

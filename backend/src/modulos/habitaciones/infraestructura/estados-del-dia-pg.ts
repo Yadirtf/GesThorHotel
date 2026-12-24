@@ -84,7 +84,12 @@ async function retener(tx: Transaccion, habitacionId: string): Promise<Habitacio
   const [habitacion] = rows;
   if (!habitacion) return null;
   // Después del candado y en otra sentencia: así ve lo que confirmó quien lo tenía.
-  const guardado = await tx.execute<{ estado: NonNullable<HabitacionRetenida['estado']> }>(sql`
-    SELECT estado FROM estados_habitacion WHERE ${EN_SEDE} AND habitacion_id = ${habitacionId}`);
-  return { ...habitacion, estado: guardado.rows[0]?.estado ?? null };
+  const { rows: marcas } = await tx.execute<{
+    estado: NonNullable<HabitacionRetenida['estado']>;
+    marcadaEn: string | null;
+  }>(sql`
+    SELECT estado, to_char(marcada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "marcadaEn"
+      FROM estados_habitacion WHERE ${EN_SEDE} AND habitacion_id = ${habitacionId}`);
+  const { estado = null, marcadaEn = null } = marcas[0] ?? {};
+  return { ...habitacion, estado, marcadaEn: marcadaEn === null ? null : new Date(marcadaEn) };
 }

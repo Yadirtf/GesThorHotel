@@ -33,6 +33,7 @@ export const esquemaReserva = z.object({
   cancelacion: esquemaCancelacion,
   cancelable: z.array(esquemaMotivo),
   grupo: esquemaGrupoDeReserva.nullable(),
+  llegada: z.object({ llegadaId: z.string(), registradaEn: z.string() }).nullable(),
 });
 
 /** Un dato que no cumple el contrato: mejor decir que falló que mostrar otro precio u otra fecha. */

@@ -10256,6 +10256,409 @@
         ]
       }
     },
+    "/api/v1/reservas/{reservaId}/llegada": {
+      "get": {
+        "operationId": "LlegadasController_ver_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lo que hace falta para el check-in. Con PIN, solo si sigue en pie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreparacionDeLlegada"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      },
+      "put": {
+        "operationId": "LlegadasController_llego_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "llegadaId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Lo genera la app: repetirlo no registra dos veces"
+                  },
+                  "huespedId": {
+                    "nullable": true,
+                    "description": "null: no autorizó sus datos. Repetir el pedido ya con él los agrega",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "versionVista": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "La que se miraba. Si ya no es esa, no se registra"
+                  },
+                  "yaEstaba": {
+                    "default": false,
+                    "description": "Llegó el día en que entraba y no se anotó: no se mira la limpieza. El mismo día no cambia nada",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "llegadaId",
+                  "huespedId",
+                  "versionVista"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó. Repetirlo no cambia nada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hoy no le toca, la habitación no está lista, ya llegó o alguien la cambió",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/llegada/deshacer": {
+      "post": {
+        "operationId": "LlegadasController_noLlego_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "llegadaId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "La que se miraba: nunca se deshace otra"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "reserva-equivocada",
+                      "huesped-equivocado",
+                      "no-se-quedo"
+                    ]
+                  }
+                },
+                "required": [
+                  "llegadaId",
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó. Después de una hora lo hace un dueño o administrador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reserva"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No había llegado, ya terminó o pasó el plazo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "reservas"
+        ]
+      }
+    },
     "/api/v1/calendario": {
       "get": {
         "operationId": "CalendarioController_ver_v1",
@@ -17104,6 +17507,7 @@
                       "limpieza.propias",
                       "tarifas.gestionar",
                       "reservas.gestionar",
+                      "reservas.deshacer_llegada",
                       "folios.gestionar",
                       "folios.anular_pagos",
                       "folios.anular_propios",
@@ -18123,7 +18527,7 @@
           },
           "huesped": {
             "nullable": true,
-            "description": "null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló",
+            "description": "Quien se aloja o, si no ha llegado, a nombre de quién está. null: no autorizó sus datos, o retiró el permiso y ya se fue o se canceló",
             "type": "string"
           },
           "compania": {
@@ -18208,6 +18612,28 @@
             ],
             "additionalProperties": false
           },
+          "llegada": {
+            "nullable": true,
+            "description": "El check-in; null: no ha llegado",
+            "type": "object",
+            "properties": {
+              "llegadaId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "registradaEn": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "llegadaId",
+              "registradaEn"
+            ],
+            "additionalProperties": false
+          },
           "cancelable": {
             "type": "array",
             "items": {
@@ -18235,6 +18661,7 @@
           "total",
           "plan",
           "cancelacion",
+          "llegada",
           "cancelable"
         ],
         "additionalProperties": false
@@ -18588,6 +19015,101 @@
         ],
         "additionalProperties": false
       },
+      "PreparacionDeLlegada": {
+        "type": "object",
+        "properties": {
+          "reserva": {
+            "$ref": "#/components/schemas/Reserva"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Se manda al registrar, para no pisar otro cambio"
+          },
+          "huespedId": {
+            "nullable": true,
+            "description": "Quien se aloja o, si no ha llegado, a nombre de quién está",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "habitacion": {
+            "type": "object",
+            "properties": {
+              "habitacionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "numero": {
+                "type": "string"
+              },
+              "estado": {
+                "nullable": true,
+                "description": "Cómo está marcada; null: ya no está en el inventario",
+                "type": "string",
+                "enum": [
+                  "sucia",
+                  "limpia",
+                  "inspeccionada",
+                  "fuera-de-servicio"
+                ]
+              },
+              "lista": {
+                "type": "boolean",
+                "description": "Está limpia y nadie la usó después: se puede entregar ya"
+              }
+            },
+            "required": [
+              "habitacionId",
+              "numero",
+              "estado",
+              "lista"
+            ],
+            "additionalProperties": false
+          },
+          "otras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "habitacionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "numero": {
+                  "type": "string"
+                },
+                "tipo": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "habitacionId",
+                "numero",
+                "tipo"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Listas y libres esas noches, primero las del tipo vendido. Solo el día de entrada"
+          },
+          "hayMas": {
+            "type": "boolean",
+            "description": "Hay más habitaciones listas que las que vienen"
+          }
+        },
+        "required": [
+          "reserva",
+          "version",
+          "huespedId",
+          "habitacion",
+          "otras",
+          "hayMas"
+        ],
+        "additionalProperties": false
+      },
       "Calendario": {
         "type": "object",
         "properties": {
@@ -18714,6 +19236,10 @@
                         "description": "null: no autorizó sus datos, o retiró el permiso y ya se fue",
                         "type": "string"
                       },
+                      "alojado": {
+                        "type": "boolean",
+                        "description": "Ya se hizo el check-in: solo se le agregan noches"
+                      },
                       "grupo": {
                         "nullable": true,
                         "description": "null: es una reserva suelta",
@@ -18776,6 +19302,7 @@
                       "reservaId",
                       "numero",
                       "huesped",
+                      "alojado",
                       "grupo",
                       "entrada",
                       "salida",
@@ -19934,6 +20461,7 @@
                     "habitaciones.desactivada",
                     "habitaciones.eliminada",
                     "habitaciones.estado-cambiado",
+                    "habitaciones.limpieza-confirmada",
                     "limpieza.habitaciones-asignadas",
                     "tarifas.base-cambiada",
                     "tarifas.temporada-creada",
@@ -19951,6 +20479,9 @@
                     "reservas.estadia-cambiada",
                     "reservas.reserva-cancelada",
                     "reservas.no-show-marcado",
+                    "reservas.llegada-registrada",
+                    "reservas.huesped-de-llegada-registrado",
+                    "reservas.llegada-deshecha",
                     "reservas.politicas-definidas",
                     "folios.consumo-cargado",
                     "folios.pago-registrado",
@@ -20037,7 +20568,8 @@
                         "vencida",
                         "por-el-hotel",
                         "prueba",
-                        "regalo"
+                        "regalo",
+                        "ya-estaba"
                       ]
                     },
                     "huespedId": {
@@ -20130,7 +20662,8 @@
                               "compania",
                               "baseCaja",
                               "diferenciaCaja",
-                              "motivoCaja"
+                              "motivoCaja",
+                              "motivoDeshacer"
                             ]
                           },
                           "de": {

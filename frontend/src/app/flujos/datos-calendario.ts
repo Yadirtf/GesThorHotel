@@ -19,6 +19,7 @@ export const estadiaDe = (cambio: object = {}) => ({
   version: 1,
   personas: 2,
   tipoVendidoId: null as string | null,
+  alojado: false,
   ...cambio,
 });
 /** Guardada para un grupo desde hoy, sin vender. */

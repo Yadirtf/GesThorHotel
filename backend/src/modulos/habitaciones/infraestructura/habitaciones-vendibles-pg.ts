@@ -6,6 +6,8 @@ import type {
   HabitacionActiva,
   HabitacionesVendibles,
 } from '../aplicacion/puertos/habitaciones-vendibles';
+import { ESTA_LIMPIA, type EstadoDelDia } from '../dominio/estado-del-dia';
+import { estadosParaLimpiezaPg } from './estados-para-limpieza-pg';
 import { leerPlano } from './plano-sede-pg';
 import { ordenNatural } from '../dominio/numero-habitacion';
 
@@ -47,6 +49,31 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
       SELECT habitacion_id AS id FROM estados_habitacion
        WHERE ${EN_SEDE} AND estado = 'fuera-de-servicio'`);
     return rows.map((h) => h.id);
+  },
+
+  async marcas(tx, habitacionIds) {
+    const { rows } = await recibir(tx).execute<{
+      id: string;
+      estado: EstadoDelDia;
+      marcadaEn: string | null;
+    }>(sql`
+      SELECT habitacion_id AS id, estado,
+             to_char(marcada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "marcadaEn"
+        FROM estados_habitacion
+       WHERE ${EN_SEDE} AND habitacion_id = ANY(${sql.param(habitacionIds)}::uuid[])`);
+    return new Map(
+      rows.map(({ id, estado, marcadaEn }) => [
+        id,
+        { estado, marcadaEn: marcadaEn === null ? null : new Date(marcadaEn) },
+      ]),
+    );
+  },
+
+  async ensuciar(tx, habitacionId) {
+    const [habitacion] = await estadosParaLimpiezaPg.retener(tx, [habitacionId]);
+    if (!habitacion || !ESTA_LIMPIA.includes(habitacion.estado)) return null;
+    await estadosParaLimpiezaPg.guardar(tx, [habitacionId], 'sucia');
+    return { numero: habitacion.numero, anterior: habitacion.estado };
   },
 
   plano: (tx) => leerPlano(recibir(tx)),

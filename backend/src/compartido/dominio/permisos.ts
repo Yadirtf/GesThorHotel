@@ -38,6 +38,8 @@ export const PERMISOS = [
   'limpieza.propias',
   'tarifas.gestionar',
   'reservas.gestionar',
+  // Un check-in de hace más de una hora: deshacerlo permite marcar que no llegó y cobrar menos (#98).
+  'reservas.deshacer_llegada',
   'folios.gestionar',
   'folios.anular_pagos',
   // Anular lo que uno mismo recibió en su caja. Solo el dueño: si no, se cobra, se anula y la caja cuadra (#97).
@@ -75,6 +77,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'limpieza.propias': CODIGO_NUCLEO,
   'tarifas.gestionar': CODIGO_NUCLEO,
   'reservas.gestionar': CODIGO_NUCLEO,
+  'reservas.deshacer_llegada': CODIGO_NUCLEO,
   'folios.gestionar': CODIGO_NUCLEO,
   'folios.anular_pagos': CODIGO_NUCLEO,
   'folios.anular_propios': CODIGO_NUCLEO,
@@ -101,6 +104,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'limpieza.asignar',
     'tarifas.gestionar',
     'reservas.gestionar',
+    'reservas.deshacer_llegada',
     'folios.gestionar',
     'folios.anular_pagos',
     'caja.supervisar',

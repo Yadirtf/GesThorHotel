@@ -5,7 +5,13 @@ import { Campo } from '@/compartido/ui/campo';
 import { CampoSeleccion } from '@/compartido/ui/campo-seleccion';
 import { FilaCampos } from '@/compartido/ui/seccion-formulario';
 
-import { type HabitacionPosible, type Lugar, validarCambio, yaEmpezo } from '../dominio/cambio';
+import {
+  type HabitacionPosible,
+  type Lugar,
+  type ReservaPorCambiar,
+  validarCambio,
+  yaEmpezo,
+} from '../dominio/cambio';
 import {
   type FechasEscritas,
   MAXIMO_DIAS_DE_ANTICIPACION,
@@ -17,7 +23,7 @@ export type LugarEscrito = FechasEscritas & Pick<Lugar, 'habitacionId'>;
 
 interface PropiedadesCampos {
   readonly escrito: LugarEscrito;
-  readonly antes: Lugar;
+  readonly antes: ReservaPorCambiar['lugar'];
   readonly hoy: Fecha;
   readonly bloqueado: boolean;
   readonly alCambiar: (cambio: Partial<LugarEscrito>) => void;

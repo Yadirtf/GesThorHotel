@@ -42,11 +42,13 @@ const CON_PIN = [
   'put limpieza/mis-tareas/ID/estado',
   'put limpieza/reparto',
   'put reservas/ID/estadia',
+  'put reservas/ID/llegada',
   'reservas',
   'reservas/ID',
   'reservas/ID/cambio',
   'reservas/ID/cancelacion',
   'reservas/ID/folio',
+  'reservas/ID/llegada',
   'reservas/numero/ID',
   'sesion/yo',
 ];

@@ -23,6 +23,7 @@ const esquemaCosto = z.object({
 
 const POR_CODIGO: Readonly<Record<string, ErrorCancelar>> = {
   'reserva.ya_cancelada': 'ya-no-activa',
+  'reserva.ya_llego': 'ya-llego',
   'reserva.penalidad_cambio': 'cobro-cambio',
   'reserva.no_se_puede_cancelar': 'fuera-de-plazo',
   'cuenta.requiere_contrasena': 'pide-contrasena',

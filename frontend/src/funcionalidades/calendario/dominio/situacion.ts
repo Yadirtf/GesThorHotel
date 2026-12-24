@@ -2,10 +2,11 @@ import type { Fecha } from '@gesthor/dominio';
 
 import type { EstadiaCalendario } from './calendario';
 
-/** Lo que dicen las fechas. Si llegó de verdad lo dirá el check-in (#98). */
+/** Lo que dicen las fechas y su check-in (#98). */
 export const SITUACIONES = [
   'llega-hoy',
   'en-curso',
+  'sin-check-in',
   'sale-hoy',
   'por-llegar',
   'terminada',
@@ -13,11 +14,12 @@ export const SITUACIONES = [
 export type Situacion = (typeof SITUACIONES)[number];
 
 export function situacionDe(
-  { entrada, salida }: Pick<EstadiaCalendario, 'entrada' | 'salida'>,
+  { entrada, salida, alojado }: Pick<EstadiaCalendario, 'entrada' | 'salida' | 'alojado'>,
   hoy: Fecha,
 ): Situacion {
   if (entrada > hoy) return 'por-llegar';
-  if (entrada === hoy) return 'llega-hoy';
+  if (entrada === hoy) return alojado ? 'en-curso' : 'llega-hoy';
   if (salida === hoy) return 'sale-hoy';
-  return salida > hoy ? 'en-curso' : 'terminada';
+  if (salida < hoy) return 'terminada';
+  return alojado ? 'en-curso' : 'sin-check-in';
 }

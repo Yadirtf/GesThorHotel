@@ -22,7 +22,7 @@ describe('frases de la actividad', () => {
     for (const referencia of ['Suite', null]) {
       const texto = frase({ tipo, detalle: { referencia } });
       expect(texto).toMatch(/^Luis Pérez \p{Ll}/u);
-      expect(texto).not.toMatch(/null|undefined| {2}|-/);
+      expect(texto).not.toMatch(/null|undefined| {2}|(?<!check)-/);
       expect(frase({ tipo, autor: null, detalle: { referencia } })).toMatch(/^\p{Lu}/u);
     }
   });

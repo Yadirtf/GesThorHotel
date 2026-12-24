@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { type ReactNode, useCallback } from 'react';
 
 import { ElegirHuesped, type PropiedadesElegirHuesped } from '@/funcionalidades/huespedes';
 
@@ -22,10 +22,16 @@ export interface PropiedadesPersona extends Pick<
 export const SeccionHuesped = ({
   titulo,
   error,
+  pie,
   ...persona
-}: PropiedadesPersona & { readonly titulo: string; readonly error: string | undefined }) => (
+}: PropiedadesPersona & {
+  readonly titulo: string;
+  readonly error: string | undefined;
+  readonly pie?: ReactNode;
+}) => (
   <SeccionQuien {...{ titulo, error }}>
     <ElegirPersona {...persona} />
+    {pie}
   </SeccionQuien>
 );
 

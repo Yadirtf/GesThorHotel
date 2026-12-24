@@ -1,0 +1,65 @@
+import { createFileRoute, useRouterState } from '@tanstack/react-router';
+import { useState } from 'react';
+
+import type { AccesoListo } from '@/funcionalidades/acceso';
+import { BotonYaLimpia } from '@/funcionalidades/limpieza';
+import { type MarcarLimpia, PaginaCheckIn } from '@/funcionalidades/reservas';
+import { useSesion } from '@/funcionalidades/sesion';
+
+import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { EnlaceCuenta } from '../componentes/enlace-cuenta';
+import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
+import { enlaceContacto } from '../navegacion/pantalla-huespedes';
+import { PantallaReservas } from '../navegacion/pantalla-reservas';
+import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
+
+const marcarLimpia: MarcarLimpia = ({ estado, ...habitacion }, alQuedar) =>
+  estado && <BotonYaLimpia habitacion={{ ...habitacion, estado }} alQuedar={alQuedar} />;
+
+function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
+  const { reservaId } = Route.useParams();
+  const { sesion } = useSesion();
+  const alPendiente = useSalidaConAviso();
+  // Lo que traía al entrar: de la cuenta se vuelve a donde se estaba antes de venir aquí.
+  const [{ delCalendario, deLlegadas, deGrupo, deReservas }] = useState(
+    useRouterState({ select: (s) => s.location.state }),
+  );
+  const { sede } = acceso;
+  return (
+    <PaginaCheckIn
+      sede={sede}
+      reservaId={reservaId}
+      conPin={sesion.estado === 'activa' && sesion.perfil.conPin}
+      enlaceVolver={<EnlaceVolverReservas />}
+      enlaceCuenta={(reserva) =>
+        sede.permisos.includes('folios.gestionar') ? (
+          <EnlaceCuenta
+            principal
+            reserva={reserva}
+            {...(delCalendario && { delCalendario })}
+            {...(deLlegadas && { deLlegadas })}
+            {...(deGrupo && { deGrupo })}
+            deReservas={deReservas}
+          />
+        ) : null
+      }
+      marcarLimpia={sede.permisos.includes('estados.limpiar') ? marcarLimpia : null}
+      enlaceContacto={enlaceContacto(acceso)}
+      claseEnlace={clasesEnlaceSecundario}
+      alPendiente={alPendiente}
+    />
+  );
+}
+
+function RutaCheckIn() {
+  const { reservaId } = Route.useParams();
+  return (
+    <PantallaReservas volver={`/reservas/${reservaId}/check-in`} ancho="angosta" escribe>
+      {(acceso) => <CheckInDeSede key={`${acceso.sede.sedeId}${reservaId}`} acceso={acceso} />}
+    </PantallaReservas>
+  );
+}
+
+export const Route = createFileRoute('/reservas/$reservaId/check-in')({
+  component: RutaCheckIn,
+});

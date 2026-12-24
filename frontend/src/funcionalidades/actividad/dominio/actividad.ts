@@ -49,6 +49,7 @@ export const TIPOS = [
   'habitaciones.desactivada',
   'habitaciones.eliminada',
   'habitaciones.estado-cambiado',
+  'habitaciones.limpieza-confirmada',
   'habitaciones.importacion-solicitada',
   'habitaciones.importadas',
   'limpieza.habitaciones-asignadas',
@@ -68,6 +69,9 @@ export const TIPOS = [
   'reservas.estadia-cambiada',
   'reservas.reserva-cancelada',
   'reservas.no-show-marcado',
+  'reservas.llegada-registrada',
+  'reservas.huesped-de-llegada-registrado',
+  'reservas.llegada-deshecha',
   'folios.consumo-cargado',
   'folios.pago-registrado',
   'folios.consumo-anulado',
@@ -148,6 +152,7 @@ export const CAMPOS = [
   'baseCaja',
   'diferenciaCaja',
   'motivoCaja',
+  'motivoDeshacer',
   'plazoDias',
   'cupo',
   'apartadasHasta',
@@ -161,6 +166,7 @@ export const VARIANTES = [
   'por-el-hotel',
   'prueba',
   'regalo',
+  'ya-estaba',
 ] as const;
 
 export interface Cambio {

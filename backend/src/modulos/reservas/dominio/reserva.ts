@@ -1,6 +1,7 @@
 import type { Dinero, Fecha } from '@gesthor/dominio';
 import type { Cancelacion } from './cancelacion';
 import type { Grupo } from './grupo';
+import type { Llegada } from './llegada';
 import type { Noches } from './noches';
 
 /** Lo que se pide al reservar: una habitación de un tipo, para unas noches y unas personas (#80). */
@@ -31,7 +32,16 @@ export interface Reserva extends DatosReserva {
   readonly grupo: Grupo | null;
   /** null: sigue en pie. */
   readonly cancelacion: Cancelacion | null;
+  /** null: no ha llegado (#98). */
+  readonly llegada: Llegada | null;
 }
+
+/** Desde que llega, quien se registró; puede no ser a nombre de quien se reservó. */
+export const quienSeAloja = ({
+  huespedId,
+  llegada,
+}: Pick<Reserva, 'huespedId' | 'llegada'>): string | null =>
+  llegada ? llegada.huespedId : huespedId;
 
 /** El mismo pedido enviado otra vez (un reintento), y no otro que usa su id. */
 export const mismaReserva = (reserva: Reserva, pedida: DatosReserva, total: string): boolean =>

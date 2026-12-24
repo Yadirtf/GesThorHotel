@@ -69,15 +69,33 @@ describe('llegadas y salidas (#88)', () => {
     expect(enrutador.state.location.href).toBe('/llegadas?ver=salen');
   });
 
-  it('la que está por limpiar lleva a Limpieza y la que no sirve, a darle otra', async () => {
+  it('cada una lleva a su check-in, y la que está por limpiar también a Limpieza', async () => {
     const { enrutador } = abrir();
     const sucia = await fila('Llegan', '203 · Reserva 1003');
     expect(sucia.getByRole('link', { name: 'Ver en Limpieza la 203' })).toBeVisible();
-    expect(sucia.queryByRole('link', { name: /Cambiar habitación/ })).toBeNull();
+    expect(sucia.getByRole('link', { name: 'Hacer check-in, reserva 1003' })).toBeVisible();
     const cerrada = await fila('Llegan', '204 · Reserva 1004');
-    await userEvent.click(cerrada.getByRole('link', { name: /Cambiar habitación/ }));
-    expect(enrutador.state.location.pathname).toBe('/calendario');
-    expect(enrutador.state.location.state.buscada).toMatchObject({ que: 'reserva', id: '1004' });
+    await userEvent.click(cerrada.getByRole('link', { name: 'Hacer check-in, reserva 1004' }));
+    expect(enrutador.state.location.pathname).toMatch(/^\/reservas\/.+1004\/check-in$/);
+  });
+
+  it('quien ya hizo su check-in sigue en la lista como alojado y deja de contarse', async () => {
+    const [primera, ...resto] = HOTEL;
+    abrir({}, [{ ...primera, estadias: [{ ...LLEGA, alojado: true }] }, ...resto]);
+    const ficha = await fila('Llegan', '201 · Luz Marina Pérez');
+    expect(ficha.getByText('Alojado')).toBeVisible();
+    expect(ficha.getByRole('link', { name: /^Ver check-in, reserva 1001/ })).toBeVisible();
+    expect(screen.getByText(/^Faltan 3 por llegar\. 1 por limpiar/)).toBeVisible();
+  });
+
+  it('todos alojados: ya llegaron, y de ayer no falta nadie', async () => {
+    const alojado = { alojado: true };
+    abrir({}, [
+      { ...HOTEL[0], estadias: [{ ...LLEGA, ...alojado }] },
+      { ...HOTEL[4], estadias: [{ ...DE_AYER, ...alojado }] },
+    ]);
+    expect(await screen.findByText('Ya llegó.')).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Llegaban ayer 0' })).toBeVisible();
   });
 
   it('quien no atiende cuentas ni limpieza no ve esos enlaces', async () => {
@@ -108,7 +126,7 @@ describe('llegadas: sin nada, fallas y cambio de día', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Salen 0' }));
     expect(screen.getByText('Hoy no sale nadie.')).toBeVisible();
     await userEvent.click(screen.getByRole('radio', { name: 'Llegaban ayer 0' }));
-    expect(screen.getByText('Ayer no llegaba nadie.')).toBeVisible();
+    expect(screen.getByText('De ayer no falta nadie.')).toBeVisible();
   });
 
   it('sin habitaciones, dice para qué servirá', async () => {

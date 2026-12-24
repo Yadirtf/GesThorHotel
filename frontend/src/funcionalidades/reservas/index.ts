@@ -7,6 +7,11 @@ export {
   seCambia,
   yaEmpezo,
 } from './dominio/cambio';
+export {
+  type PropiedadesPaginaCheckIn,
+  PaginaCheckIn,
+} from './presentacion/llegada/pagina-check-in';
+export type { MarcarLimpia } from './presentacion/llegada/seccion-habitacion';
 export { AvisoCambio } from './presentacion/aviso-cambio';
 export { ConPermisoReservas } from './presentacion/con-permiso-reservas';
 export { DialogoCambiar, type HabitacionesPosibles } from './presentacion/dialogo-cambiar';

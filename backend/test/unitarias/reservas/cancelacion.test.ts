@@ -35,8 +35,13 @@ describe('qué se puede hacer cada día', () => {
     ['2027-01-17', ['no-show']],
     ['2027-01-18', []],
   ])('el %s: %j', (hoy, motivos) => {
-    expect(motivosPosibles(noches, f(hoy))).toEqual(motivos);
+    expect(motivosPosibles({ ...noches, llegada: null }, f(hoy))).toEqual(motivos);
   });
+});
+
+it('con check-in no se cancela ningún día', () => {
+  for (const hoy of ['2027-01-10', '2027-01-11', '2027-01-12'])
+    expect(motivosPosibles({ ...noches, llegada: {} }, f(hoy))).toEqual([]);
 });
 
 describe('lo que corresponde cobrar', () => {

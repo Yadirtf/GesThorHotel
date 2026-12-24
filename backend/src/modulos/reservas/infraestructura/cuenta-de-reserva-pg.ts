@@ -11,7 +11,7 @@ import {
   type CuentaReservada,
 } from '../aplicacion/puertos/cuenta-de-reserva';
 import { penalidadMaxima } from '../dominio/cancelacion';
-import type { NocheVendida, Reserva } from '../dominio/reserva';
+import { type NocheVendida, quienSeAloja, type Reserva } from '../dominio/reserva';
 import { aDinero, leerReserva } from './leer-reservas-pg';
 import { leerPorLlegar } from './reservas-por-llegar-pg';
 import { TURNO_RESERVAS } from './turno-de-reservas';
@@ -29,9 +29,10 @@ export const cuentaDeReservaPg: CuentaDeReserva = {
 async function leer(tx: Transaccion, reservaId: string): Promise<CuentaReservada | null> {
   const reserva = await leerReserva(tx, reservaId);
   if (!reserva) return null;
-  const { numero, entrada, salida, huespedId } = reserva;
+  const { numero, entrada, salida } = reserva;
   return {
-    ...{ reservaId, numero, entrada, salida, huespedId },
+    ...{ reservaId, numero, entrada, salida },
+    huespedId: quienSeAloja(reserva),
     noches: await leerNoches(tx, reservaId),
     cancelacion: cancelacionDe(reserva),
   };
