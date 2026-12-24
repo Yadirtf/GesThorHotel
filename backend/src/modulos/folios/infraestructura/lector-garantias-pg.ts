@@ -29,7 +29,7 @@ export class LectorGarantiasPg implements LectorDeGarantias {
   }
 }
 
-/** Una anulación resta: si era el único pago, la suma vuelve a cero. */
+/** Una anulación o una devolución resta: si era el único pago, la suma vuelve a cero. */
 async function conPago(tx: Transaccion, ids: readonly string[]): Promise<ReadonlySet<string>> {
   if (ids.length === 0) return new Set();
   const { rows } = await tx.execute<{ id: string }>(sql`

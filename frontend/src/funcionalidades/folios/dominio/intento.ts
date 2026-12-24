@@ -1,6 +1,6 @@
 import type { ErrorAnotar, Folio, PedidoDeAnulacion } from './folio';
 
-/** Lo último que se mandó de un consumo, de un pago o de una anulación. */
+/** Lo último que se mandó de un consumo, de un pago, de una devolución o de una anulación. */
 export interface Intento<P> {
   readonly pedido: P;
   /** null: esperando la respuesta. */

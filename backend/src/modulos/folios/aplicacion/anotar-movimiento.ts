@@ -4,7 +4,7 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import type { EventoDominio } from '../../../compartido/dominio/evento-dominio';
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import { type Cuenta, estaLlena, estaVigente, type Totales } from '../dominio/folio';
-import { mismoMovimiento, type MovimientoNuevo } from '../dominio/movimiento';
+import { claseDe, mismoMovimiento, type MovimientoNuevo } from '../dominio/movimiento';
 import type { RepositorioFolios } from './puertos/folios';
 import { hoyEnHotel, type VistaFolio, vistaDe } from './vista-folio';
 
@@ -12,7 +12,7 @@ interface Reglas {
   /** Una que terminó o se canceló responde igual que si no existiera. */
   readonly soloVigentes: boolean;
   /** Lo que impide anotarlo tal como está la cuenta; null si se puede. */
-  readonly impedimento: (folio: VistaFolio) => ErrorFolio | null;
+  readonly impedimento: (folio: VistaFolio, hoy: Fecha) => ErrorFolio | null;
   readonly evento: (
     cuenta: Cuenta,
     despues: Totales,
@@ -20,8 +20,8 @@ interface Reglas {
 }
 
 /**
- * Lo que comparten un consumo y un pago: con el turno tomado, primero se busca el id, para que un reintento reciba la
- * cuenta de hoy aunque ya no se pudiera anotar; después se comprueba y se guarda junto con su evento.
+ * Lo que comparten un consumo, un pago y una devolución: con el turno tomado, primero se busca el id, para que un
+ * reintento reciba la cuenta de hoy aunque ya no se pudiera anotar; después se comprueba y se guarda junto con su evento.
  */
 export function anotar(
   folios: RepositorioFolios,
@@ -44,8 +44,8 @@ export function anotar(
     }
     if (previo) return fallo(errorFolio('folio.id_en_uso'));
     const problema =
-      impedimento(antes) ??
-      (estaLlena(leida.movimientos, nuevo.tipo) ? errorFolio('folio.lleno') : null);
+      impedimento(antes, hoy) ??
+      (estaLlena(leida.movimientos, claseDe(nuevo)) ? errorFolio('folio.lleno') : null);
     if (problema) return fallo(problema);
     const anotado = await cambios.anotar(nuevo);
     const despues = vistaDe({ ...leida, movimientos: [...leida.movimientos, anotado] }, hoy);

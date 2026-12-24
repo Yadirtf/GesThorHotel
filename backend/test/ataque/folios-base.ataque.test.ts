@@ -128,7 +128,7 @@ it('montos, tipos y textos sin sentido: la base los rechaza', () =>
   sinAnotar(async () => {
     const cola = { tipo: 'consumo', concepto: 'Agua', medio: null };
     for (const cambios of [
-      ...['0', '-1000', '1.50', 'NaN', '1000000000001'].map((monto) => ({ monto })),
+      ...['0', '-1.50', '1.50', 'NaN', '1000000000001'].map((monto) => ({ monto })),
       ...['0', '-1', '0.99', 'NaN', '100000001'].map((monto) => ({ ...cola, monto })),
       ...[{ medio: 'cheque' }, { medio: null }, { concepto: 'Agua' }, { tipo: 'anulacion' }],
       ...[

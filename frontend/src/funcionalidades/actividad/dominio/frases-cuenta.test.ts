@@ -43,7 +43,7 @@ describe('la cuenta de una reserva (#86)', () => {
       { campo: 'motivoAnulacion', de: null, antes: null, despues: 'medio-equivocado' },
     ]);
     expect(monto).toMatch(/^Valor: \$\s180\.000$/);
-    expect(porQue).toBe('Por qué: la forma de pago estaba mal');
+    expect(porQue).toBe('Por qué: se pagó o se devolvió de otra forma');
   });
 
   it('dice cómo quedó dividida, y de qué cuenta es un pago (#96)', () => {

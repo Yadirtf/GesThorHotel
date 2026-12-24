@@ -167,12 +167,13 @@ describe('la base no deja', () => {
     const id = await vender();
     for (const [tipo, monto, concepto, medio] of [
       ['pago', '0', null, 'efectivo'],
-      ['pago', '-1', null, 'efectivo'],
+      ['pago', '-1.50', null, 'efectivo'],
       ['pago', '1.50', null, 'efectivo'],
       ['pago', '1000', null, 'cheque'],
       ['pago', '1000', 'Agua', 'efectivo'],
       ['pago', '1000', null, null],
       ['consumo', '1000', null, null],
+      ['consumo', '-1000', 'Agua', null],
       ['consumo', '100000001', 'Agua', null],
       ['consumo', '1000', 'A', null],
     ]) {

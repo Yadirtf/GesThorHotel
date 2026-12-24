@@ -12225,7 +12225,7 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                    "description": "Lo genera la app: repetirlo no cobra dos veces"
+                    "description": "Lo genera la app: repetirlo no lo anota dos veces"
                   },
                   "concepto": {
                     "type": "string",
@@ -12372,7 +12372,7 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                    "description": "Lo genera la app: repetirlo no cobra dos veces"
+                    "description": "Lo genera la app: repetirlo no lo anota dos veces"
                   },
                   "medio": {
                     "type": "string",
@@ -12464,6 +12464,170 @@
           },
           "409": {
             "description": "Cambió lo que falta, el pago es mayor que eso o el id ya se usó",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/folio/devoluciones": {
+      "post": {
+        "operationId": "DevolucionesController_registrar_v1",
+        "parameters": [
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "movimientoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Lo genera la app: repetirlo no lo anota dos veces"
+                  },
+                  "medio": {
+                    "type": "string",
+                    "enum": [
+                      "efectivo",
+                      "tarjeta",
+                      "nequi",
+                      "transferencia"
+                    ]
+                  },
+                  "monto": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,12}\\.00$"
+                  },
+                  "cuenta": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "description": "A la que se le devuelve. La 1 si la reserva no se dividió"
+                  },
+                  "aFavorVisto": {
+                    "description": "Lo que esa cuenta tenía a favor en la pantalla, en positivo. Si ya no es eso, no se guarda",
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,12}\\.00$"
+                  }
+                },
+                "required": [
+                  "movimientoId",
+                  "medio",
+                  "monto",
+                  "cuenta",
+                  "aFavorVisto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. Desde el día de entrada, o si otra cuenta debe, también pide `folios.anular_pagos`. El mismo pedido repetido no se anota otra vez",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cambió lo que esa cuenta tiene a favor, es más que eso o el id ya se usó\n\nTiene varias sedes: debe elegir una",
             "content": {
               "application/json": {
                 "schema": {
@@ -12708,7 +12872,7 @@
         },
         "responses": {
           "200": {
-            "description": "Como quedó la cuenta. No devuelve el dinero",
+            "description": "Como quedó la cuenta. También anula una devolución. No mueve dinero",
             "content": {
               "application/json": {
                 "schema": {
@@ -18561,7 +18725,7 @@
                 "monto": {
                   "type": "string",
                   "pattern": "^-?\\d{1,16}\\.\\d{2}$",
-                  "description": "Negativo si anula a otro"
+                  "description": "Negativo si anula a otro, o si es una devolución: un pago en contra con `anulacion` en null"
                 },
                 "concepto": {
                   "nullable": true,
@@ -18657,7 +18821,8 @@
               },
               "pagos": {
                 "type": "string",
-                "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+                "description": "Menos lo devuelto"
               }
             },
             "required": [
@@ -18891,6 +19056,8 @@
                     "folios.pago-registrado",
                     "folios.consumo-anulado",
                     "folios.pago-anulado",
+                    "folios.devolucion-registrada",
+                    "folios.devolucion-anulada",
                     "folios.cuenta-repartida",
                     "huespedes.huesped-registrado",
                     "huespedes.huesped-actualizado",

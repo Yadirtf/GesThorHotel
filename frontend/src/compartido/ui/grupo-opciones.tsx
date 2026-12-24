@@ -11,7 +11,7 @@ export interface PropiedadesGrupoOpciones<V extends string> extends Omit<
   /** null: aún no se elige. No se elige por la persona. */
   readonly elegida: V | null;
   readonly alElegir: (valor: V) => void;
-  /** De a dos por fila en vez de todas en una: para cuatro o cinco dentro de un diálogo. */
+  /** Las que quepan por fila, casi siempre dos: para cuatro o cinco dentro de un diálogo. */
   readonly enDos?: boolean;
   /** Una por fila: para textos que no caben de a dos en un celular. */
   readonly enLista?: boolean;
@@ -31,9 +31,8 @@ export function GrupoOpciones<V extends string>({
     <GrupoCampos {...grupo}>
       <div
         className={cn(
-          'grid',
+          enDos ? 'flex flex-wrap gap-2 *:max-w-full *:grow' : 'grid',
           enLista && 'gap-2',
-          enDos && 'gap-2 min-[22rem]:grid-cols-[auto_auto]',
           !enLista && !enDos && 'gap-3 sm:auto-cols-fr sm:grid-flow-col',
         )}
       >

@@ -4,7 +4,14 @@ import { textoNoches } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
 import { cargosPorRepartir, estaDividida, type Porcentajes } from '../dominio/cuentas';
-import type { Folio, Medio, MotivoAnulacion, Movimiento, NocheCobrada } from '../dominio/folio';
+import {
+  devueltoDe,
+  type Folio,
+  type Medio,
+  type MotivoAnulacion,
+  type Movimiento,
+  type NocheCobrada,
+} from '../dominio/folio';
 import { nombreCuenta, textoQuienPaga, textoSaldos } from './textos-cuentas';
 
 const ZONA = 'America/Bogota';
@@ -34,6 +41,11 @@ export const TEXTO_MOTIVO: Readonly<
     ...{ 'otra-cuenta': 'Es de otra reserva', 'no-recibido': 'No se recibió' },
     'medio-equivocado': 'La forma de pago está mal',
   },
+  devolucion: {
+    ...{ 'valor-equivocado': 'El valor está mal', repetido: 'Está repetida' },
+    ...{ 'otra-cuenta': 'Es de otra reserva', 'no-recibido': 'No se entregó' },
+    'medio-equivocado': 'Se devolvió de otra forma',
+  },
 };
 
 export interface Renglon {
@@ -43,6 +55,8 @@ export interface Renglon {
   readonly monto: Dinero;
   /** Qué cuenta lo paga; null si la reserva no se dividió o ya no suma. */
   readonly quien: string | null;
+  /** Resta de los pagos. */
+  readonly resta?: boolean;
   /** null: sale de la reserva, y aquí no se anula. */
   readonly movimiento: Movimiento | null;
 }
@@ -54,10 +68,10 @@ const cuando = ({ registradoEn }: Pick<Movimiento, 'registradoEn'>): string =>
 export const textoAnulado = ({ tipo, anulado }: Movimiento): string | null =>
   anulado && `${cuando(anulado)} · ${TEXTO_MOTIVO[tipo][anulado.motivo]}`;
 
-/** «2 gaseosas», o «el pago por Nequi». */
-export const nombreDe = ({ concepto, medio }: Movimiento): string =>
+/** «2 gaseosas», «el pago por Nequi» o «la devolución en efectivo». */
+export const nombreDe = ({ tipo, concepto, medio }: Movimiento): string =>
   concepto ??
-  `el pago ${medio === 'efectivo' ? 'en' : medio === 'tarjeta' ? 'con' : 'por'} ${medio ? enFrase(medio) : ''}`;
+  `${tipo === 'devolucion' ? 'la devolución' : 'el pago'} ${medio === 'efectivo' ? 'en' : medio === 'tarjeta' ? 'con' : 'por'} ${medio ? enFrase(medio) : ''}`;
 
 const enFrase = (medio: Medio): string =>
   medio === 'nequi' ? 'Nequi' : TEXTO_MEDIO[medio].toLowerCase();
@@ -118,14 +132,15 @@ export function cargos(folio: Folio, noLlego: boolean): readonly Renglon[] {
   ];
 }
 
-/** Lo que ya pagó. Lo recibido antes del día de entrada es un anticipo. */
+/** Lo que ya pagó, y lo que se le devolvió. Lo recibido antes del día de entrada es un anticipo. */
 export const pagos = (folio: Folio, entrada: Fecha): readonly Renglon[] =>
   folio.movimientos.flatMap((m) =>
-    m.tipo === 'pago' && m.medio
+    m.tipo !== 'consumo' && m.medio
       ? [
           {
             id: m.id,
-            que: `${fechaEn(m.registradoEn, ZONA) < entrada ? 'Anticipo' : 'Pago'}, ${enFrase(m.medio)}`,
+            que: `${m.tipo === 'devolucion' ? 'Devolución' : fechaEn(m.registradoEn, ZONA) < entrada ? 'Anticipo' : 'Pago'}, ${enFrase(m.medio)}`,
+            resta: m.tipo === 'devolucion',
             detalle: cuando(m),
             monto: m.monto,
             quien: estaDividida(folio) ? nombreCuenta(m.cuenta ?? 1) : null,
@@ -139,7 +154,9 @@ export const pagos = (folio: Folio, entrada: Fecha): readonly Renglon[] =>
 export function textoSaldo(folio: Folio): string {
   const { saldo, cuentas } = folio;
   if (estaDividida(folio)) return textoSaldos(cuentas, cargosPorRepartir(folio));
-  if (saldo.esCero()) return 'Todo pagado.';
+  if (saldo.esCero()) {
+    return devueltoDe(folio).esCero() ? 'Todo pagado.' : 'La cuenta quedó en cero.';
+  }
   return saldo.esNegativo()
     ? `A favor del huésped: ${textoDinero(saldo.negar())}.`
     : `Falta por pagar ${textoDinero(saldo)}.`;

@@ -8,6 +8,10 @@ const MENSAJES = {
     'A esta reserva hoy no se le agregan consumos: van desde el día de entrada hasta el siguiente a la salida',
   'folio.saldo_cambio': 'Cambió lo que falta por pagar. Díselo al huésped antes de seguir',
   'folio.pago_mayor_al_saldo': 'El pago es mayor que lo que falta por pagar',
+  'folio.a_favor_cambio': 'Cambió lo que hay a favor. Revisa cuánto es antes de devolverlo',
+  'folio.devolucion_mayor_a_favor': 'Es más de lo que hay a favor',
+  'folio.devolver_pide_autorizacion':
+    'La estadía ya empezó o falta algo por pagar: esta devolución la registra el dueño o el administrador',
   'folio.id_en_uso': 'Esto ya se registró con otros datos. Mira cómo quedó la cuenta',
   'folio.movimiento_no_encontrado': 'Esa cuenta no tiene ese renglón',
   'folio.es_anulacion': 'Una anulación no se anula',

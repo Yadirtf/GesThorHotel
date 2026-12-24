@@ -2,17 +2,17 @@ import type { ReactNode } from 'react';
 
 import { useMedio } from '@/compartido/ui/use-medio';
 import { BarraAcciones } from '@/compartido/ui/barra-acciones';
-import { Boton } from '@/compartido/ui/boton';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoLectura } from '@/compartido/ui/estado-lectura';
-import { hoyEnElHotel, type Reserva, textoFechas } from '@/funcionalidades/reservas';
+import { type Reserva, textoFechas } from '@/funcionalidades/reservas';
 
-import { debe, type Folio, sinCuenta } from '../dominio/folio';
+import { type Folio, sinCuenta } from '../dominio/folio';
 import { Avisos } from './avisos-cuenta';
+import { Botones, esAnticipo, hayQueHacer, JuntoAlSaldo } from './botones-cuenta';
 import { Contenido } from './contenido-cuenta';
 import { Dialogos } from './dialogos-cuenta';
 import { TarjetaSaldo } from './tarjeta-saldo';
-import { type Acciones, useAcciones } from './use-acciones';
+import { useAcciones } from './use-acciones';
 import type { Cuenta } from './use-cuenta';
 
 interface PropiedadesCuentaAbierta {
@@ -32,8 +32,9 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
   const anticipo = esAnticipo(reserva);
   const ancha = useMedio('(min-width: 64rem)');
   // Sin nada que hacer, ni la barra ni su espacio.
-  const botones =
-    folio.admiteConsumos || debe(folio) ? <Botones {...propiedades} acciones={acciones} /> : null;
+  const botones = hayQueHacer(propiedades) ? (
+    <Botones {...propiedades} acciones={acciones} />
+  ) : null;
   return (
     <>
       <EncabezadoPagina
@@ -46,11 +47,7 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
         <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
           {sinCuenta(folio) ? null : (
             <TarjetaSaldo folio={folio}>
-              {alPedirContrasena && debe(folio) ? (
-                <p className="text-detalle text-texto-suave">
-                  Para registrar un {anticipo ? 'anticipo' : 'pago'} te pediremos tu contraseña.
-                </p>
-              ) : null}
+              <JuntoAlSaldo {...propiedades} acciones={acciones} />
               {ancha && botones ? (
                 <div className="flex flex-col gap-3 *:whitespace-normal">{botones}</div>
               ) : null}
@@ -73,7 +70,7 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
         </div>
       </div>
       {ancha || !botones ? null : (
-        <BarraAcciones fija className="mx-0 px-0 *:*:flex-1 *:*:whitespace-normal">
+        <BarraAcciones fija className="mx-0 px-0 *:*:flex-1 *:*:py-2 *:*:whitespace-normal">
           {botones}
         </BarraAcciones>
       )}
@@ -89,35 +86,7 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
 const comoTermino = ({ cancelacion }: Reserva): string =>
   !cancelacion ? '' : cancelacion.motivo === 'no-show' ? ' · No llegó' : ' · Cancelada';
 
-/** Lo que se paga antes de llegar. Si ya canceló, paga el cobro por cancelar. */
-const esAnticipo = ({ cancelacion, entrada }: Reserva): boolean =>
-  !cancelacion && hoyEnElHotel() < entrada;
-
 function falloDe({ lectura }: Cuenta): 'sin-conexion' | 'otro' | null {
   if (!lectura?.error) return null;
   return lectura.error === 'sin-conexion' ? 'sin-conexion' : 'otro';
-}
-
-function Botones({
-  folio,
-  reserva,
-  alPedirContrasena,
-  acciones: { abrirConsumo, abrirPago },
-}: PropiedadesCuentaAbierta & { readonly acciones: Acciones }) {
-  const seCobra = debe(folio);
-  const hayPago = folio.movimientos.some(({ tipo, anulado }) => tipo === 'pago' && !anulado);
-  return (
-    <>
-      {folio.admiteConsumos ? (
-        <Boton variante={seCobra ? 'secundario' : 'primario'} onClick={abrirConsumo}>
-          Agregar consumo
-        </Boton>
-      ) : null}
-      {seCobra ? (
-        <Boton onClick={alPedirContrasena ?? abrirPago}>
-          {`Registrar ${hayPago ? 'otro ' : ''}${esAnticipo(reserva) ? 'anticipo' : 'pago'}`}
-        </Boton>
-      ) : null}
-    </>
-  );
 }

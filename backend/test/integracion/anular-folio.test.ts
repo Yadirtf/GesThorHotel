@@ -133,7 +133,10 @@ describe('la base solo acepta el inverso exacto', () => {
     ['sin motivo', { motivo: null }],
     ['con un motivo inventado', { motivo: 'porque sí' }],
     ['en contra de nada', { anula: null }],
-    ['negativo suelto', { anula: null, motivo: null }],
+    [
+      'un consumo negativo suelto',
+      { tipo: 'consumo', concepto: 'Agua', medio: null, anula: null, motivo: null },
+    ],
     ['con motivo y sin original', { monto: '100000', anula: null }],
     ['NaN', { monto: 'NaN' }],
   ])('%s: no', async (_, cambios) => {

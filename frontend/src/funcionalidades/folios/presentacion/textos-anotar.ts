@@ -6,8 +6,10 @@ export interface TextoAviso {
   readonly detalle: string;
 }
 
+type EnFuncionDelSaldo = 'saldo-cambio' | 'pago-mayor' | 'a-favor-cambio' | 'devolucion-mayor';
+
 /** Los que se dicen igual sea cual sea el saldo. */
-const FIJOS: Readonly<Record<Exclude<ErrorAnotar, 'saldo-cambio' | 'pago-mayor'>, TextoAviso>> = {
+const FIJOS: Readonly<Record<Exclude<ErrorAnotar, EnFuncionDelSaldo>, TextoAviso>> = {
   'no-admite-consumos': {
     titulo: 'Hoy no se le agregan consumos',
     detalle:
@@ -76,6 +78,18 @@ export function textoFalloAnotar(error: ErrorAnotar, folio: Folio): TextoAviso {
   if (error === 'pago-mayor') {
     return {
       titulo: 'Es más de lo que falta',
+      detalle: `${textoSaldo(folio)} Escribe ese valor o menos.`,
+    };
+  }
+  if (error === 'a-favor-cambio') {
+    return {
+      titulo: 'Cambió lo que hay a favor',
+      detalle: `${textoSaldo(folio)} Revisa el valor antes de seguir.`,
+    };
+  }
+  if (error === 'devolucion-mayor') {
+    return {
+      titulo: 'Es más de lo que tiene a favor',
       detalle: `${textoSaldo(folio)} Escribe ese valor o menos.`,
     };
   }

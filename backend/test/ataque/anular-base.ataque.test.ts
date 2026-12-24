@@ -57,7 +57,7 @@ describe('inversos falsos', () => {
         })),
         ...[{ medio: 'nequi' }, { motivo: null }, { motivo: 'otro' }, { anula: null }],
         ...[
-          { anula: null, motivo: null },
+          { ...deConsumo(), anula: null, motivo: null },
           { ...deConsumo(), anula: mia.pagos },
         ],
         { anula: null, motivo: 'repetido', monto: '100000' },

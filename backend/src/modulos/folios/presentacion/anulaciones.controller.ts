@@ -105,7 +105,7 @@ export class AnulacionesController {
   @LimitePorCuenta(TOPE)
   @ApiBody({ schema: cuerpoOpenApi(esquemaAnularPago) })
   @ApiOkResponse({
-    description: 'Como quedó la cuenta. No devuelve el dinero',
+    description: 'Como quedó la cuenta. También anula una devolución. No mueve dinero',
     standardSchema: esquemaFolio,
   })
   pago(

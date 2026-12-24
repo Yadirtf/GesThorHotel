@@ -54,11 +54,11 @@ cobro por cancelar en `cancelaciones`. Los dos cambian después de vender: la re
 ## Consecuencias
 
 - Las reservas anteriores a esta historia aparecen debiendo todo: sus pagos nunca se registraron.
-- Quitar noches ya pagadas deja saldo a favor. Devolver el dinero necesita su propia historia, antes del cierre de caja (#97).
+- Quitar noches ya pagadas deja saldo a favor. Devolver el dinero es un pago en contra (ADR-0029).
 - El cierre del día (#109) no debe crear cargos por noche: ya están en la cuenta.
 - El valor de un consumo incluye impuestos. Separarlos es de la factura (#107, #108).
-- Topes: 400 consumos y 100 pagos por reserva, para que la suma tenga límite. Las anulaciones no cuentan: hasta
-  1.000 renglones.
+- Topes: 400 consumos y 100 pagos por reserva, para que la suma tenga límite. Las anulaciones no cuentan. Con las
+  devoluciones, hasta 1.200 renglones (ADR-0029).
 - Lo que ya se facturó no se anula aquí: se corrige con nota crédito (#108). Anular un pago de una caja cerrada lo decide la #97.
 - Un administrador que también cobra puede anular lo que él mismo recibió. Lo frena la actividad, que solo ve el dueño; pedir que
   sea otra persona, y guardar quién anotó cada renglón, se decide con el cierre de caja (#97).

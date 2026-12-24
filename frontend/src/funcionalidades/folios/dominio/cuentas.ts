@@ -131,9 +131,11 @@ export function saldosSin(
     saldo:
       tipo === 'consumo'
         ? saldo.restar(partes[numero - 1] ?? Dinero.cero())
-        : numero === (cuenta ?? 1)
-          ? saldo.sumar(monto)
-          : saldo,
+        : numero !== (cuenta ?? 1)
+          ? saldo
+          : tipo === 'pago'
+            ? saldo.sumar(monto)
+            : saldo.restar(monto),
   }));
 }
 

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CompaniasConCreditoPg } from '../../src/modulos/companias/infraestructura/companias-con-credito-pg';
 import { AnularMovimiento } from '../../src/modulos/folios/aplicacion/anular-movimiento';
 import { ConsultarSinGarantia } from '../../src/modulos/folios/aplicacion/consultar-sin-garantia';
+import { RegistrarDevolucion } from '../../src/modulos/folios/aplicacion/registrar-devolucion';
 import { RegistrarPago } from '../../src/modulos/folios/aplicacion/registrar-pago';
 import { LectorGarantiasPg } from '../../src/modulos/folios/infraestructura/lector-garantias-pg';
 import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
@@ -26,6 +27,7 @@ import {
 const reloj = { ahora: () => new Date() };
 const folios = new RepositorioFoliosPg(ejecutor, cuentaDeReservaPg);
 const pagar = new RegistrarPago(folios, reloj);
+const devolver = new RegistrarDevolucion(folios, reloj);
 const anular = new AnularMovimiento(folios, reloj, randomUUID);
 /** Con el reloj del hotel adelantado esos días. */
 const consultarEn = (dias: number) =>
@@ -96,6 +98,26 @@ describe('las reservas sin garantía', () => {
     const alDiaSiguiente = await faltan(hotel.centro, 1);
     expect(alDiaSiguiente).toContain(manana);
     expect(alDiaSiguiente).not.toContain(hoy);
+  });
+
+  it('devolver lo que sobra no la vuelve a poner; anular después ese pago, sí (#236)', async () => {
+    const reservaId = await vender(9);
+    const pagado = { reservaId, medio: 'nequi', cuenta: 1 } as const;
+    const movimientoId = randomUUID();
+    const total = Dinero.dePesos(240_000n);
+    const pago = { ...pagado, movimientoId, monto: total, saldoVisto: total };
+    expect(codigo(await pagar.ejecutar(hotel.centro, pago))).toBe('ok');
+    // Le bajaron las dos noches a $ 1.000: quedan $ 238.000 a favor.
+    await s.admin.pool.query('UPDATE noches_reserva SET precio = 1000 WHERE reserva_id = $1', [
+      reservaId,
+    ]);
+    const sobra = Dinero.dePesos(238_000n);
+    const devolucion = { ...pagado, movimientoId: randomUUID(), monto: sobra, aFavorVisto: sobra };
+    expect(codigo(await devolver.ejecutar(hotel.centro, devolucion, false))).toBe('ok');
+    expect(await faltan()).not.toContain(reservaId);
+    const pedidoAnular = { movimientoId, tipo: 'pago', motivo: 'no-recibido' } as const;
+    expect(codigo(await anular.ejecutar(hotel.centro, reservaId, pedidoAnular, true))).toBe('ok');
+    expect(await faltan()).toContain(reservaId);
   });
 
   it('en un grupo, un anticipo cubre a todas mientras esa reserva siga en pie', async () => {

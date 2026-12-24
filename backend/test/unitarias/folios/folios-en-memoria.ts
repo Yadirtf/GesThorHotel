@@ -4,6 +4,7 @@ import { AnularMovimiento } from '../../../src/modulos/folios/aplicacion/anular-
 import { CargarConsumo } from '../../../src/modulos/folios/aplicacion/cargar-consumo';
 import { ConsultarFolio } from '../../../src/modulos/folios/aplicacion/consultar-folio';
 import type { RepositorioFolios } from '../../../src/modulos/folios/aplicacion/puertos/folios';
+import { RegistrarDevolucion } from '../../../src/modulos/folios/aplicacion/registrar-devolucion';
 import { RegistrarPago } from '../../../src/modulos/folios/aplicacion/registrar-pago';
 import { RepartirCuenta } from '../../../src/modulos/folios/aplicacion/repartir-cuenta';
 import { conReparto, SIN_DIVIDIR } from '../../../src/modulos/folios/dominio/reparto';
@@ -57,6 +58,7 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
     cargar: new CargarConsumo(repositorio, reloj),
     repartir: new RepartirCuenta(repositorio, reloj),
     pagar: new RegistrarPago(repositorio, reloj),
+    devolver: new RegistrarDevolucion(repositorio, reloj),
     anular: new AnularMovimiento(repositorio, reloj, () => uuid(9000 + movimientos.length)),
   };
 }

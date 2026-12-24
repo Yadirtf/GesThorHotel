@@ -5,7 +5,7 @@ import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import { cargosPorRepartir, estaDividida } from '../dominio/cuentas';
-import { cargosDe, type Folio, lasQueDeben } from '../dominio/folio';
+import { cargosDe, conSaldoAFavor, devueltoDe, type Folio, lasQueDeben } from '../dominio/folio';
 import { nombreCuenta, textoQuePaga, textoSuSaldo } from './textos-cuentas';
 
 /** Lo primero que se busca: cuánto falta. */
@@ -17,8 +17,9 @@ export function TarjetaSaldo({
   readonly children?: ReactNode;
 }) {
   const { cuentas, pagos } = folio;
+  const devuelto = devueltoDe(folio);
   const deben = lasQueDeben(folio);
-  const tienen = cuentas.filter(({ saldo }) => saldo.esNegativo());
+  const tienen = conSaldoAFavor(folio);
   // Lo que una tiene a favor no baja lo que otra debe: no se restan.
   const aFavor = deben.length === 0 && tienen.length > 0;
   const saldo = (aFavor ? tienen : deben).reduce((suma, c) => suma.sumar(c.saldo), Dinero.cero());
@@ -26,7 +27,9 @@ export function TarjetaSaldo({
     <Tarjeta className="space-y-4" aria-label="Saldo">
       <div className="space-y-1">
         {saldo.esCero() ? (
-          <p className="font-titulo text-titulo font-semibold">Todo pagado</p>
+          <p className="font-titulo text-titulo font-semibold">
+            {devuelto.esCero() ? 'Todo pagado' : 'Cuenta en cero'}
+          </p>
         ) : (
           <p>
             <span className="block font-medium text-texto-suave">
@@ -38,7 +41,8 @@ export function TarjetaSaldo({
           </p>
         )}
         <p className="text-detalle text-texto-suave tabular-nums">
-          Cargos {textoDinero(cargosDe(folio))} · Pagos {textoDinero(pagos)}
+          Cargos {textoDinero(cargosDe(folio))} · Pagos {textoDinero(pagos.sumar(devuelto))}
+          {devuelto.esCero() ? null : ` · Devuelto ${textoDinero(devuelto)}`}
         </p>
       </div>
       {estaDividida(folio) ? (
@@ -57,11 +61,6 @@ export function TarjetaSaldo({
             </li>
           ))}
         </ul>
-      ) : null}
-      {tienen.length > 0 ? (
-        <p className="text-detalle text-texto-suave">
-          Queda anotado. La devolución todavía no se registra aquí.
-        </p>
       ) : null}
       {children}
     </Tarjeta>

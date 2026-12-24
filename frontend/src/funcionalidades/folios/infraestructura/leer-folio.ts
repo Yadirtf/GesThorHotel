@@ -66,20 +66,23 @@ function aMovimientos(filas: readonly Fila[]): readonly Movimiento[] {
         : [],
     ),
   );
-  return filas.flatMap(({ anulacion, ...m }) =>
-    anulacion
-      ? []
-      : [
-          {
-            ...m,
-            monto: dinero(m.monto),
-            cuenta: m.tipo === 'pago' ? (m.cuenta ?? 1) : null,
-            porcentajes: m.tipo === 'consumo' ? porcentajes(m.porcentajes) : null,
-            registradoEn: instante(m.registradoEn),
-            anulado: anulados.get(m.id) ?? null,
-          },
-        ],
-  );
+  return filas.flatMap(({ anulacion, ...m }) => {
+    if (anulacion) return [];
+    const monto = dinero(m.monto);
+    // Un pago en contra que no anula a nadie es una devolución (ADR-0029).
+    const devuelve = m.tipo === 'pago' && monto.esNegativo();
+    return [
+      {
+        ...m,
+        tipo: devuelve ? ('devolucion' as const) : m.tipo,
+        monto: devuelve ? monto.negar() : monto,
+        cuenta: m.tipo === 'pago' ? (m.cuenta ?? 1) : null,
+        porcentajes: m.tipo === 'consumo' ? porcentajes(m.porcentajes) : null,
+        registradoEn: instante(m.registradoEn),
+        anulado: anulados.get(m.id) ?? null,
+      },
+    ];
+  });
 }
 
 export const aFolio = (f: z.infer<typeof esquemaFolio>): Folio => ({

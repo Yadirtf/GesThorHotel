@@ -59,18 +59,24 @@ const conCuenta = (c: Carga): Carga => ({ ...c, cuenta: c.cuenta === 1 ? null : 
 const partes = (valor: unknown): string | null =>
   Array.isArray(valor) ? valor.join('-').replace(/(-0)+$/, '') : null;
 
-/** Lo que pasa en la cuenta de una reserva (#86, #87). */
+/** Un pago o una devolución (#236): lo que valió, cómo y de qué cuenta. */
+const pago = (c: Carga) => ({
+  ...reserva(c),
+  cambios: diferencias(['pago', 'medio', 'cuenta'], {}, conCuenta(c)),
+});
+const pagoAnulado = (c: Carga) => anulacion('pago', 'medio', 'cuenta')(conCuenta(c));
+
+/** Lo que pasa en la cuenta de una reserva (#86, #87, #236). */
 export const DE_LA_CUENTA = {
   'folios.consumo-cargado': (c: Carga) => ({
     ...reserva(c),
     cambios: diferencias(['consumo'], {}, c),
   }),
-  'folios.pago-registrado': (c: Carga) => ({
-    ...reserva(c),
-    cambios: diferencias(['pago', 'medio', 'cuenta'], {}, conCuenta(c)),
-  }),
+  'folios.pago-registrado': pago,
+  'folios.devolucion-registrada': pago,
   'folios.consumo-anulado': (c: Carga) => anulacion('consumo', 'cuenta')(conCuenta(c)),
-  'folios.pago-anulado': (c: Carga) => anulacion('pago', 'medio', 'cuenta')(conCuenta(c)),
+  'folios.pago-anulado': pagoAnulado,
+  'folios.devolucion-anulada': pagoAnulado,
   /** En cuántas quedó, cómo se reparte el hospedaje y cuántos consumos cambiaron (#96). */
   'folios.cuenta-repartida': (c: Carga) => {
     const hospedaje = objeto(c.hospedaje);
