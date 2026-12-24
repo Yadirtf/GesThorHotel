@@ -28,6 +28,8 @@ export interface PropiedadesPaginaGrupo extends EnlacesDeFicha {
   readonly sede: AccesoListo['sede'];
   readonly grupoId: string;
   readonly conPin: boolean;
+  /** Nadie ha dejado un pago por el grupo, y quien mira atiende las cuentas. */
+  readonly sinAnticipo: boolean;
   readonly enlaceVolver: ReactNode;
   /** null con PIN: vender varias a la vez pide la contraseña. Con algo apartado, lo principal es confirmarlo. */
   readonly enlaceAgregar: (principal: boolean) => ReactNode;
@@ -62,6 +64,7 @@ function Grupo({
   sede: { sedeId, nombre },
   grupo,
   conPin,
+  sinAnticipo,
   enlaceAgregar,
   enlaceApartar,
   enlaceConfirmar,
@@ -100,6 +103,7 @@ function Grupo({
           ) : null
         }
       />
+      {sinAnticipo ? <SinAnticipo varias={enPie(grupo.reservas).length > 1} /> : null}
       {sigue && archivada ? <EmpresaArchivada /> : null}
       {recien?.grupoId === grupo.grupoId ? (
         <ZonaEnfocada>
@@ -122,6 +126,14 @@ function Grupo({
 const EmpresaArchivada = () => (
   <Aviso tono="advertencia" titulo="La empresa de este grupo ya no está activa">
     No se puede agregar, apartar ni confirmar. {VOLVER_A_USARLA}
+  </Aviso>
+);
+
+const SinAnticipo = ({ varias }: { readonly varias: boolean }) => (
+  <Aviso tono="advertencia" titulo="Sin anticipo">
+    {varias
+      ? 'Regístralo en cualquiera de sus reservas y cubre a todo el grupo. Si es más de lo que vale una, repártelo.'
+      : 'Nadie ha dejado un pago por este grupo.'}
   </Aviso>
 );
 

@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-23
-- **Historia:** #86 y #87
+- **Historia:** #86, #87 y #94
 - Precisa ADR-0012 (qué se abre con PIN), ADR-0014 (par nuevo) y ADR-0017 (cobro por cancelar).
 
 ## Contexto
@@ -43,6 +43,13 @@ cobro por cancelar en `cancelaciones`. Los dos cambian después de vender: la re
 13. **Un consumo lo anula quien lleva la cuenta; un pago, el dueño o el administrador** (`folios.anular_pagos`). También ellos si
     quitar el consumo deja saldo a favor o si la cuenta ya no admite consumos: eso justificaría sacar dinero de la caja. Ninguno
     con PIN. Anular un pago no devuelve dinero (#236).
+14. **«Sin anticipo» se calcula, no se guarda** (#94). Es una reserva en pie que entra hoy o después, sin ningún pago vigente en su
+    cuenta ni en la de otra reserva en pie de su grupo, y que no viene por una empresa a la que el hotel le fía. Cualquier monto la
+    quita: cuánto pedir lo decide quien atiende. Anular el pago, o cancelar la reserva que lo tenía, la vuelve a marcar.
+15. **La lista de sin anticipo se lee con contraseña y con `folios.gestionar`,** hasta 200 y con «hay más». Vive en `folios`, que ya
+    depende de `reservas`: la pantalla de Reservas la recibe desde la ruta.
+16. **No decide nada sobre quedarse con un anticipo.** Al cancelar, lo pagado de más queda a favor del huésped (punto 3), y solo se
+    cobra lo de ADR-0017.
 
 ## Consecuencias
 

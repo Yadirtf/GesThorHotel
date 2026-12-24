@@ -9,12 +9,13 @@ import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { Reserva } from '../dominio/reserva';
 import type { RepositorioReservas } from './puertos/reservas';
+import type { ReservasNombradas } from './puertos/reservas-nombradas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
 const POR_PAGINA = 20;
 
 /** Las últimas reservas creadas en la sede activa: para comprobar que lo recién vendido quedó (#80). */
-export class ConsultarReservas {
+export class ConsultarReservas implements ReservasNombradas {
   constructor(
     private readonly reservas: RepositorioReservas,
     private readonly nombrar: NombrarReservas,
@@ -55,6 +56,20 @@ export class ConsultarReservas {
   ): Promise<Resultado<VistaReserva, ErrorReserva>> {
     const contexto = contextoDe(solicitante);
     return this.mostrar(contexto, await this.reservas.porId(contexto, reservaId), soloEnPie);
+  }
+
+  async leer(
+    contexto: ContextoEmpresa,
+    reservaIds: readonly string[],
+  ): Promise<readonly VistaReserva[]> {
+    if (reservaIds.length === 0) return [];
+    const leidas = new Map(
+      (await this.reservas.varias(contexto, reservaIds)).map((r) => [r.reservaId, r]),
+    );
+    return this.nombrar.ejecutar(
+      contexto,
+      reservaIds.flatMap((id) => leidas.get(id) ?? []),
+    );
   }
 
   private async mostrar(

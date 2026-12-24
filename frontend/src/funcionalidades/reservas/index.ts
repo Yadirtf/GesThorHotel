@@ -20,11 +20,17 @@ export { useGrupo } from './presentacion/grupos/use-grupos';
 export { fechasParaAgregar, type GrupoCompleto } from './dominio/grupo';
 export { PaginaNuevaReserva } from './presentacion/pagina-nueva-reserva';
 export { type ParaQueEmpresa, usePonerEmpresa } from './presentacion/use-poner-empresa';
-export { PaginaReservas, type VistaReservas } from './presentacion/pagina-reservas';
+export {
+  leerVistaReservas,
+  PaginaReservas,
+  type VistaReservas,
+  type VistaSinAnticipo,
+} from './presentacion/pagina-reservas';
 export { ReservasDeHuesped } from './presentacion/reservas-de-huesped';
 export type { Reserva } from './dominio/reserva';
-export { useReservaPorId } from './presentacion/use-reservas';
+export { claveDeReservas, useReservaPorId } from './presentacion/use-reservas';
 export { type GrupoDeReserva, nombreGrupo, quienEs } from './dominio/quien-es';
+export { hoyEnElHotel } from './dominio/estadia';
 export { textoFechas } from './dominio/textos-reserva';
 export { type HuecoElegido, useReservarHabitacion } from './presentacion/use-reservar-habitacion';
 export { useNoLlego } from './presentacion/use-no-llego';

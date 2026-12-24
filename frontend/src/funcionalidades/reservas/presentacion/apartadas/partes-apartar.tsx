@@ -1,13 +1,13 @@
 import { leerFecha } from '@gesthor/dominio';
 import type { ReactNode } from 'react';
 
+import { textoHabitaciones } from '@/compartido/dominio/textos-cantidad';
 import { Aviso } from '@/compartido/ui/aviso';
 import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import { plazoDe, totalPorApartar } from '../../dominio/borrador-apartar';
-import { textoHabitaciones } from '../grupos/textos-grupo';
 import { textoFalloApartar, textoHasta } from './textos-apartadas';
 import type { PorApartar } from './use-apartar';
 

@@ -30,7 +30,9 @@ la factura (#107), así que cambiarlos después sale caro.
    ninguna historia los usa todavía.
 10. **El huésped tiene una empresa o ninguna,** `huespedes.compania_id`: la de hoy. El cobro (#101) y la tarifa de convenio guardarán
     la suya; no se deducen de la ficha. Se pone en la ficha, con contraseña, no al registrarlo.
-11. **Recepción la elige con `companias.ver`:** activas, solo nombre y NIT, hasta 10. El contacto y el crédito ni salen de la base.
+11. **Recepción la elige con `companias.ver`:** activas, solo nombre y NIT, hasta 10. El contacto y el crédito ni salen de la base. La única excepción es
+    interna: `folios` pregunta qué empresas tienen crédito, sin su plazo ni su tope, para no pedirles anticipo (ADR-0024, punto 14).
+    Recepción puede deducir a cuáles se les fía, porque sus reservas no salen sin anticipo; no ve el plazo ni el tope. Se acepta.
 12. **No se bloquea la compañía al asociarla.** Si la archivan en ese instante queda asociada y archivada, lo mismo que si lo hicieran
     después: se conserva y la ficha lo dice.
 13. **La reserva guarda su propia empresa,** `reservas.compania_id`: por cuál vino esa vez. Se dice al reservar, es opcional, no se

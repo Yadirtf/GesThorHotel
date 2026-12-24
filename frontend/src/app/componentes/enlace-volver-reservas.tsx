@@ -3,6 +3,7 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { Icono } from '@/compartido/ui/iconos';
 import { leerVista } from '@/funcionalidades/calendario';
 import { leerVistaLlegadas, type VistaLlegadas } from '@/funcionalidades/llegadas';
+import { leerVistaReservas, type VistaReservas } from '@/funcionalidades/reservas';
 
 import { clasesEnlaceTexto } from './enlace-boton';
 
@@ -12,19 +13,30 @@ declare module '@tanstack/react-router' {
     deLlegadas?: VistaLlegadas;
     /** El grupo de donde se salió. */
     deGrupo?: string;
+    /** Cuál de las listas de reservas. */
+    deReservas?: VistaReservas | undefined;
   }
 }
 
+/** En la dirección, las últimas no se dicen. */
+export const busquedaDeReservas = (ver: VistaReservas): { ver?: VistaReservas } =>
+  ver === 'ultimas' ? {} : { ver };
+
 /** A donde se estaba: el grupo, las llegadas o el calendario, en la misma lista o los mismos días; si no, a las reservas. */
 export function EnlaceVolverReservas() {
-  const { delCalendario, deLlegadas, deGrupo } = useRouterState({
+  const { delCalendario, deLlegadas, deGrupo, deReservas } = useRouterState({
     select: (s) => s.location.state,
   });
   const className = `${clasesEnlaceTexto} gap-2`;
   const atras = <Icono nombre="flecha" className="rotate-180" />;
   if (deGrupo) {
     return (
-      <Link to="/reservas/grupos/$grupoId" params={{ grupoId: deGrupo }} className={className}>
+      <Link
+        to="/reservas/grupos/$grupoId"
+        params={{ grupoId: deGrupo }}
+        state={deReservas ? { deReservas } : {}}
+        className={className}
+      >
         {atras}
         El grupo
       </Link>
@@ -47,7 +59,11 @@ export function EnlaceVolverReservas() {
     );
   }
   return (
-    <Link to="/reservas" className={className}>
+    <Link
+      to="/reservas"
+      search={busquedaDeReservas(leerVistaReservas(deReservas))}
+      className={className}
+    >
       {atras}
       Reservas
     </Link>

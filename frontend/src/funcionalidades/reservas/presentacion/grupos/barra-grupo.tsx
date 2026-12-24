@@ -1,11 +1,10 @@
-import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
+import { textoHabitaciones, textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
 import { leerEstadia } from '../../dominio/estadia';
 import { cuantasElegidas, noAlcanza } from '../../dominio/lineas-grupo';
-import { textoHabitaciones } from './textos-grupo';
 import type { VentaDeGrupo } from './use-vender-grupo';
 
 /** Por qué todavía no hay un total. */

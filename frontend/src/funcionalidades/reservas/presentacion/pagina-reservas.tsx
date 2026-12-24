@@ -8,6 +8,7 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import { vistaDe } from '../dominio/bandeja';
 import type { GrupoDeReserva } from '../dominio/quien-es';
+import type { Reserva } from '../dominio/reserva';
 import { AvisoEnvio } from './aviso-envio';
 import { BuscarReserva } from './buscar-reserva';
 import { ListaGrupos } from './grupos/lista-grupos';
@@ -16,17 +17,28 @@ import { useBandeja } from './use-bandeja';
 import { type EnlacesDeFicha, useFichasReserva } from './use-fichas-reserva';
 import { useRetomar } from './use-nueva-reserva';
 
-export type VistaReservas = 'ultimas' | 'grupos';
-const VISTAS = [
-  { valor: 'ultimas', texto: 'Últimas' },
-  { valor: 'grupos', texto: 'Grupos' },
-];
+export type VistaReservas = 'ultimas' | 'sin-anticipo' | 'grupos';
+const DESCRIPCIONES: Readonly<Record<VistaReservas, string>> = {
+  ultimas: 'Las últimas que se han hecho.',
+  'sin-anticipo': 'Las que vienen y no han dejado ningún pago.',
+  grupos: 'Los grupos que están o que van a llegar.',
+};
+
+/** Las que no han dejado un pago. Lo cuenta otra funcionalidad: aquí solo se muestra. */
+export interface VistaSinAnticipo {
+  /** null: no se sabe, o son más de las que caben. */
+  readonly cantidad: number | null;
+  readonly lista: ReactNode;
+}
 
 export interface PropiedadesPaginaReservas extends EnlacesDeFicha {
   readonly sede: AccesoListo['sede'];
   /** Con PIN no se ven las que ya terminaron, ni la lista de grupos, ni se cancela sin cobro. */
   readonly conPin: boolean;
   readonly vista: VistaReservas;
+  /** null: quien mira no atiende las cuentas. */
+  readonly sinAnticipo: VistaSinAnticipo | null;
+  readonly enlaceAnticipo: (reserva: Reserva) => ReactNode;
   readonly alCambiarVista: (vista: VistaReservas) => void;
   /** La que se eligió en el buscador de la barra; `vez` cambia aunque se elija la misma. */
   readonly buscada: { readonly numero: number; readonly vez: string } | null;
@@ -42,7 +54,9 @@ export interface PropiedadesPaginaReservas extends EnlacesDeFicha {
 export function PaginaReservas({
   sede: { sedeId, nombre },
   conPin,
-  vista,
+  vista: pedida,
+  sinAnticipo,
+  enlaceAnticipo,
   alCambiarVista,
   buscada,
   enlaceNueva,
@@ -58,7 +72,7 @@ export function PaginaReservas({
     // «Quedó la reserva» no puede seguir a la vista encima de la misma cancelada.
     alAbrir: olvidarConfirmadas,
   });
-  const verGrupos = vista === 'grupos' && !conPin;
+  const vista = conPin || (pedida === 'sin-anticipo' && !sinAnticipo) ? 'ultimas' : pedida;
   const deGrupos = (
     <>
       {enlaceApartar}
@@ -70,12 +84,10 @@ export function PaginaReservas({
       <EncabezadoPagina
         antetitulo={nombre}
         titulo="Reservas"
-        descripcion={
-          verGrupos ? 'Los grupos que están o que van a llegar.' : 'Las últimas que se han hecho.'
-        }
-        acciones={verGrupos ? deGrupos : enlaceNueva('Crear una reserva')}
+        descripcion={DESCRIPCIONES[vista]}
+        acciones={vista === 'grupos' ? deGrupos : enlaceNueva('Crear una reserva')}
       />
-      <Envios sedeId={sedeId} hoy={hoy} alRetomar={alRetomar} />
+      <Envios {...{ sedeId, hoy, enlaceAnticipo, alRetomar }} />
       {desenlaces}
       <BuscarReserva
         key={buscada?.vez}
@@ -85,8 +97,10 @@ export function PaginaReservas({
         ficha={ficha}
         alBuscar={olvidarHecha}
       >
-        {conPin ? null : <QueVer vista={vista} alCambiarVista={alCambiarVista} />}
-        {verGrupos ? (
+        {conPin ? null : <QueVer {...{ vista, sinAnticipo, alCambiarVista }} />}
+        {vista === 'sin-anticipo' ? (
+          sinAnticipo?.lista
+        ) : vista === 'grupos' ? (
           <ListaGrupos sedeId={sedeId} enlaceGrupo={enlaceGrupo} enlaceNuevo={enlaceNuevoGrupo} />
         ) : (
           <UltimasReservas sedeId={sedeId} ficha={ficha} enlaceNueva={enlaceNueva} />
@@ -97,16 +111,32 @@ export function PaginaReservas({
   );
 }
 
+/** Lo que venga en la dirección: si no es una de las vistas, las últimas. */
+export const leerVistaReservas = (valor: unknown): VistaReservas =>
+  valor === 'grupos' || valor === 'sin-anticipo' ? valor : 'ultimas';
+
 const QueVer = ({
   vista,
+  sinAnticipo,
   alCambiarVista,
-}: Pick<PropiedadesPaginaReservas, 'vista' | 'alCambiarVista'>) => (
+}: Pick<PropiedadesPaginaReservas, 'vista' | 'sinAnticipo' | 'alCambiarVista'>) => (
   <FiltroFichas
     etiqueta="Qué ver"
-    opciones={VISTAS}
+    opciones={[
+      { valor: 'ultimas', texto: 'Últimas' },
+      ...(sinAnticipo
+        ? [
+            {
+              ...{ valor: 'sin-anticipo', texto: 'Sin anticipo' },
+              ...(sinAnticipo.cantidad !== null && { cantidad: sinAnticipo.cantidad }),
+            },
+          ]
+        : []),
+      { valor: 'grupos', texto: 'Grupos' },
+    ]}
     elegida={vista}
     alElegir={(valor) => {
-      alCambiarVista(valor === 'grupos' ? 'grupos' : 'ultimas');
+      alCambiarVista(leerVistaReservas(valor));
     }}
   />
 );
@@ -114,8 +144,9 @@ const QueVer = ({
 function Envios({
   sedeId,
   hoy,
+  enlaceAnticipo,
   alRetomar,
-}: {
+}: Pick<PropiedadesPaginaReservas, 'enlaceAnticipo'> & {
   readonly sedeId: string;
   readonly hoy: Fecha;
   readonly alRetomar: () => void;
@@ -131,6 +162,7 @@ function Envios({
         envio={envio}
         hoy={hoy}
         hayOtra={hayOtra}
+        enlaceAnticipo={enlaceAnticipo}
         alReintentar={reintentar}
         alRetomar={() => {
           retomar(envio);

@@ -5,22 +5,33 @@ import {
   EJECUTOR_EMPRESA,
   type EjecutorEmpresa,
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
-import { CUENTA_DE_RESERVA, type CuentaDeReserva, ReservasModule } from '../reservas';
+import { COMPANIAS_CON_CREDITO, type CompaniasConCredito, CompaniasModule } from '../companias';
+import {
+  CUENTA_DE_RESERVA,
+  type CuentaDeReserva,
+  RESERVAS_NOMBRADAS,
+  type ReservasNombradas,
+  ReservasModule,
+} from '../reservas';
 import { AnularMovimiento } from './aplicacion/anular-movimiento';
 import { CargarConsumo } from './aplicacion/cargar-consumo';
 import { ConsultarFolio } from './aplicacion/consultar-folio';
+import { ConsultarSinGarantia } from './aplicacion/consultar-sin-garantia';
+import { LECTOR_GARANTIAS, type LectorDeGarantias } from './aplicacion/puertos/garantias';
 import { REPOSITORIO_FOLIOS, type RepositorioFolios } from './aplicacion/puertos/folios';
 import { RegistrarPago } from './aplicacion/registrar-pago';
+import { LectorGarantiasPg } from './infraestructura/lector-garantias-pg';
 import { RepositorioFoliosPg } from './infraestructura/repositorio-folios-pg';
 import { AnulacionesController } from './presentacion/anulaciones.controller';
 import { FoliosController } from './presentacion/folios.controller';
+import { GarantiasController } from './presentacion/garantias.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
 /** Composición de la cuenta de cada reserva: consumos, pagos y lo que falta por pagar (#86). */
 @Module({
-  imports: [ReservasModule],
-  controllers: [FoliosController, AnulacionesController],
+  imports: [ReservasModule, CompaniasModule],
+  controllers: [FoliosController, AnulacionesController, GarantiasController],
   providers: [
     {
       provide: REPOSITORIO_FOLIOS,
@@ -38,6 +49,25 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       inject: [REPOSITORIO_FOLIOS, RELOJ],
       useFactory: (folios: RepositorioFolios, reloj: Reloj) =>
         new AnularMovimiento(folios, reloj, randomUUID),
+    },
+    {
+      provide: LECTOR_GARANTIAS,
+      inject: [EJECUTOR_EMPRESA, CUENTA_DE_RESERVA],
+      useFactory: (
+        ejecutor: EjecutorEmpresa | null,
+        cuentas: CuentaDeReserva,
+      ): LectorDeGarantias =>
+        ejecutor ? new LectorGarantiasPg(ejecutor, cuentas) : { leer: sinBase },
+    },
+    {
+      provide: ConsultarSinGarantia,
+      inject: [LECTOR_GARANTIAS, COMPANIAS_CON_CREDITO, RESERVAS_NOMBRADAS, RELOJ],
+      useFactory: (
+        garantias: LectorDeGarantias,
+        companias: CompaniasConCredito,
+        reservas: ReservasNombradas,
+        reloj: Reloj,
+      ) => new ConsultarSinGarantia(garantias, companias, reservas, reloj),
     },
     ...[ConsultarFolio, CargarConsumo, RegistrarPago].map((Caso) => ({
       provide: Caso,

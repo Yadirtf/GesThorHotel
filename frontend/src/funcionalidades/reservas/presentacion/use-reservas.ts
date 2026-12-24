@@ -17,6 +17,9 @@ export class FalloReservas extends Error {
   }
 }
 
+/** Lo que otra funcionalidad lee de las reservas de la sede: se vuelve a leer cuando una cambia. */
+export const claveDeReservas = (sedeId: string) => ['reservas', 'derivado', sedeId];
+
 const claveUltimas = (sedeId: string) => ['reservas', 'ultimas', sedeId];
 const claveNumero = (sedeId: string, numero: number | null) => [
   'reservas',
@@ -85,6 +88,7 @@ export function useAnotarReserva(sedeId: string) {
           pages: previas.pages.map((p) => ({ ...p, reservas: p.reservas.map(cambiada) })),
         },
     );
+    void consultas.invalidateQueries({ queryKey: claveDeReservas(sedeId) });
     // Su grupo suma otra cosa y puede quedar vacío.
     if (reserva.grupo) {
       void consultas.invalidateQueries({ queryKey: ['reservas', 'grupo', sedeId] });

@@ -2,9 +2,6 @@ import type { ErrorGrupo, RechazoGrupo } from '../../dominio/grupo';
 import type { Rechazo, Reserva } from '../../dominio/reserva';
 import { type TextoAviso, textoLibres, textoRechazo } from '../textos-precio';
 
-export const textoHabitaciones = (n: number): string =>
-  n === 1 ? '1 habitación' : `${n} habitaciones`;
-
 /** «1042 a 1045» si van seguidas; si no, «1042, 1044 y 1050». */
 export function textoNumeros(reservas: readonly Pick<Reserva, 'numero'>[]): string {
   const numeros = reservas.map(({ numero }) => numero).toSorted((a, b) => a - b);

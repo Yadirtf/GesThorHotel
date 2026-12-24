@@ -17,8 +17,9 @@ export function useAnotar<P extends Pedido>(
   { lectura, refrescar, anotar }: Cuenta,
   mandar: (pedido: P) => RespuestaAnotar,
   quedoEn: (folio: Folio, pedido: P) => boolean = anotadoEn,
+  yaAbierto = false,
 ) {
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(yaAbierto);
   const [intento, setIntento] = useState<Intento<P> | null>(null);
   const [visto, setVisto] = useState<string | null>(null);
   const folio = lectura?.folio;

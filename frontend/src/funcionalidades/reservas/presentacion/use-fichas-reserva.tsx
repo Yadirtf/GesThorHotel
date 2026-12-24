@@ -13,6 +13,8 @@ import { FichaReserva } from './ficha-reserva';
 import { useCancelar } from './use-cancelar';
 
 export interface EnlacesDeFicha {
+  /** «Sin anticipo», si le falta y quien mira atiende las cuentas. */
+  readonly marca?: (reserva: Reserva) => ReactNode;
   /** null si quien mira no atiende las cuentas. */
   readonly enlaceCuenta: (reserva: Reserva) => ReactNode;
   /** A sus días en el calendario: ahí se cambia de habitación o de fechas. */
@@ -26,6 +28,7 @@ const sePuedeMover = (reserva: Reserva, hoy: Fecha, conPin: boolean): boolean =>
 export function useFichasReserva({
   sedeId,
   conPin,
+  marca,
   enlaceCuenta,
   enlaceCalendario,
   enlaceGrupo = null,
@@ -57,6 +60,7 @@ export function useFichasReserva({
         hoy={hoy}
         porNumero={enlaceGrupo === null}
         fechasDelGrupo={fechasDelGrupo}
+        marca={marca?.(reserva)}
         enlaceGrupo={reserva.grupo && enlaceGrupo ? enlaceGrupo(reserva.grupo) : null}
         enlaceCuenta={enlaceCuenta(reserva)}
         enlaceCalendario={

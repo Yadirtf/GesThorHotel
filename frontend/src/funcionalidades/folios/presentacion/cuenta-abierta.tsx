@@ -6,7 +6,7 @@ import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoLectura } from '@/compartido/ui/estado-lectura';
-import { type Reserva, textoFechas } from '@/funcionalidades/reservas';
+import { hoyEnElHotel, type Reserva, textoFechas } from '@/funcionalidades/reservas';
 
 import { debe, type Folio, sinCuenta } from '../dominio/folio';
 import { Avisos } from './avisos-cuenta';
@@ -24,14 +24,16 @@ interface PropiedadesCuentaAbierta {
   readonly folio: Folio;
   readonly reserva: Reserva;
   readonly alPedirContrasena: (() => void) | null;
+  readonly alAbrirPago: (() => void) | null;
   readonly puedeAnularPagos: boolean;
   readonly enlaceReservas: ReactNode;
 }
 
 export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
-  const { cuenta, folio, reserva, alPedirContrasena } = propiedades;
+  const { cuenta, folio, reserva, alPedirContrasena, alAbrirPago } = propiedades;
   const { reservaId, numero, huesped, tipo, cancelacion } = reserva;
-  const acciones = useAcciones(cuenta, folio);
+  const acciones = useAcciones(cuenta, folio, alPedirContrasena ? null : alAbrirPago);
+  const anticipo = esAnticipo(reserva);
   const ancha = useMedio('(min-width: 64rem)');
   // Sin nada que hacer, ni la barra ni su espacio.
   const botones =
@@ -46,14 +48,14 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
           cancelacion ? (cancelacion.motivo === 'no-show' ? ' · No llegó' : ' · Cancelada') : ''
         }`}
       />
-      <Avisos {...{ folio, acciones }} enlaceReservas={propiedades.enlaceReservas} />
+      <Avisos {...{ folio, acciones, anticipo }} enlaceReservas={propiedades.enlaceReservas} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
           {sinCuenta(folio) ? null : (
             <TarjetaSaldo folio={folio}>
               {alPedirContrasena && debe(folio) ? (
                 <p className="text-detalle text-texto-suave">
-                  Para registrar un pago te pediremos tu contraseña.
+                  Para registrar un {anticipo ? 'anticipo' : 'pago'} te pediremos tu contraseña.
                 </p>
               ) : null}
               {ancha && botones ? (
@@ -79,27 +81,33 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
         </BarraAcciones>
       )}
       <Dialogos
-        {...{ acciones, folio, reservaId, deQuien }}
+        {...{ acciones, folio, reservaId, deQuien, anticipo }}
         autoriza={propiedades.puedeAnularPagos}
       />
     </>
   );
 }
 
+/** Lo que se paga antes de llegar. Si ya canceló, paga el cobro por cancelar. */
+const esAnticipo = ({ cancelacion, entrada }: Reserva): boolean =>
+  !cancelacion && hoyEnElHotel() < entrada;
+
 function Dialogos({
   acciones: { consumo, pago, anular, porAnular, deAntes },
   autoriza,
+  anticipo,
   ...de
 }: Pick<Parameters<typeof DialogoPago>[0], 'folio' | 'reservaId' | 'deQuien'> & {
   readonly acciones: Acciones;
   readonly autoriza: boolean;
+  readonly anticipo: boolean;
 }) {
   return (
     <>
       {consumo.abierto ? (
         <DialogoConsumo anotar={consumo} concepto={deAntes?.concepto ?? ''} {...de} />
       ) : null}
-      {pago.abierto ? <DialogoPago anotar={pago} deAntes={deAntes} {...de} /> : null}
+      {pago.abierto ? <DialogoPago anotar={pago} {...{ deAntes, anticipo }} {...de} /> : null}
       {anular.abierto && porAnular ? (
         <DialogoAnular
           key={porAnular.id}
@@ -169,10 +177,12 @@ function falloDe({ lectura }: Cuenta): 'sin-conexion' | 'otro' | null {
 
 function Botones({
   folio,
+  reserva,
   alPedirContrasena,
   acciones: { abrirConsumo, abrirPago },
 }: PropiedadesCuentaAbierta & { readonly acciones: Acciones }) {
   const seCobra = debe(folio);
+  const hayPago = folio.movimientos.some(({ tipo, anulado }) => tipo === 'pago' && !anulado);
   return (
     <>
       {folio.admiteConsumos ? (
@@ -180,7 +190,11 @@ function Botones({
           Agregar consumo
         </Boton>
       ) : null}
-      {seCobra ? <Boton onClick={alPedirContrasena ?? abrirPago}>Registrar pago</Boton> : null}
+      {seCobra ? (
+        <Boton onClick={alPedirContrasena ?? abrirPago}>
+          {`Registrar ${hayPago ? 'otro ' : ''}${esAnticipo(reserva) ? 'anticipo' : 'pago'}`}
+        </Boton>
+      ) : null}
     </>
   );
 }

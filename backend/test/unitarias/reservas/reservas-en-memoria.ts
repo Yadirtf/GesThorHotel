@@ -107,6 +107,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
   const repositorio: RepositorioReservas = {
     porNumero: (_, numero) => Promise.resolve(reservas.find((r) => r.numero === numero) ?? null),
     porId: (_, id) => Promise.resolve(reservas.find((r) => r.reservaId === id) ?? null),
+    varias: (_, ids) => Promise.resolve(reservas.filter((r) => ids.includes(r.reservaId))),
     paraCancelar: (_, id) => paraCancelar(id),
     ultimas: (_, antesDe, maximo) =>
       Promise.resolve(

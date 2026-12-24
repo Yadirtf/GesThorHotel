@@ -25,7 +25,28 @@ const NADA_POR_PAGAR = {
   detalle: 'Lo registró otro equipo. No se anotó nada más.',
 };
 
+const TEXTOS = {
+  pago: {
+    titulo: 'Registrar pago',
+    pie: 'Aquí solo se anota. Confirma que ya recibiste el dinero.',
+    cuanto: '¿Cuánto paga?',
+    falta: 'Escribe cuánto paga',
+    como: '¿Cómo paga?',
+    faltaMedio: 'Elige cómo paga',
+  },
+  anticipo: {
+    titulo: 'Registrar anticipo',
+    pie: 'Aquí solo se anota. Revisa en Nequi o en el banco que el dinero sí llegó; no te fíes solo del comprobante.',
+    cuanto: '¿De cuánto es el anticipo?',
+    falta: 'Escribe de cuánto es',
+    como: '¿Cómo lo pagó?',
+    faltaMedio: 'Elige cómo lo pagó',
+  },
+} as const;
+
 interface PropiedadesDialogoPago {
+  /** Antes de llegar: el valor lo acuerdan, no es todo lo que falta. */
+  readonly anticipo: boolean;
   readonly anotar: Anotar<PedidoDePago>;
   readonly folio: Folio;
   readonly reservaId: string;
@@ -42,7 +63,8 @@ function loQueEstabaBien(deAntes: Movimiento | null, { saldo }: Folio) {
   return { cifras: cifrasDeDinero(monto.esMayorQue(saldo) ? saldo : monto), medio: null };
 }
 
-function usePago({ anotar, folio, reservaId, deAntes }: PropiedadesDialogoPago) {
+function usePago({ anotar, folio, reservaId, deAntes, anticipo }: PropiedadesDialogoPago) {
+  const textos = TEXTOS[anticipo ? 'anticipo' : 'pago'];
   const previo = anotar.intento?.pedido;
   const bien = loQueEstabaBien(deAntes, folio);
   const [movimientoId] = useState(() => previo?.movimientoId ?? crypto.randomUUID());
@@ -52,11 +74,11 @@ function usePago({ anotar, folio, reservaId, deAntes }: PropiedadesDialogoPago) 
   const [revisar, setRevisar] = useState(false);
   const [alAbrir] = useState(folio.saldo);
   const { saldo } = folio;
-  const cifras = escritas ?? (debe(folio) ? cifrasDeDinero(saldo) : '');
+  const cifras = escritas ?? (debe(folio) && !anticipo ? cifrasDeDinero(saldo) : '');
   const monto = dineroDe(cifras);
   const errorMonto =
     !monto || monto.esCero()
-      ? 'Escribe cuánto paga'
+      ? textos.falta
       : monto.esMayorQue(saldo)
         ? `${textoSaldo(folio)} Escribe ese valor o menos`
         : undefined;
@@ -70,12 +92,13 @@ function usePago({ anotar, folio, reservaId, deAntes }: PropiedadesDialogoPago) 
     return false;
   };
   return {
+    textos,
     ...{ cifras, setEscritas, medio, setMedio, confirmar },
     /** Lo que se va a registrar; null si aún no se puede. */
     monto: errorMonto ? null : monto,
     // De más se dice al momento; que falta escribirlo, solo al confirmar.
     errorMonto: revisar || (monto && !monto.esCero()) ? errorMonto : undefined,
-    errorMedio: revisar && !medio ? 'Elige cómo paga' : undefined,
+    errorMedio: revisar && !medio ? textos.faltaMedio : undefined,
     ayuda: queda && !queda.esCero() ? `Quedan por pagar ${textoDinero(queda)}.` : textoSaldo(folio),
     /** Otro equipo anotó algo con el diálogo abierto. */
     cambio:
@@ -90,10 +113,10 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
   return (
     <DialogoAnotar
       que="pago"
-      titulo="Registrar pago"
+      titulo={pago.textos.titulo}
       deQuien={deQuien}
-      pie="Aquí solo se anota. Confirma que ya recibiste el dinero."
-      boton={pago.monto ? `Registrar ${textoDinero(pago.monto)}` : 'Registrar pago'}
+      pie={pago.textos.pie}
+      boton={pago.monto ? `Registrar ${textoDinero(pago.monto)}` : pago.textos.titulo}
       enviando="Registrando…"
       anotar={anotar}
       folio={folio}
@@ -106,7 +129,7 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
         </Aviso>
       ) : null}
       <CampoDinero
-        etiqueta="¿Cuánto paga?"
+        etiqueta={pago.textos.cuanto}
         ayudaViva
         ayuda={pago.ayuda}
         cifras={pago.cifras}
@@ -114,7 +137,7 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
         error={pago.errorMonto}
       />
       <GrupoOpciones
-        titulo="¿Cómo paga?"
+        titulo={pago.textos.como}
         enDos
         opciones={OPCIONES}
         elegida={pago.medio}

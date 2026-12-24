@@ -1444,6 +1444,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folios/sin-garantia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GarantiasController_ver_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/limpieza/reparto": {
         parameters: {
             query?: never;
@@ -2580,6 +2596,31 @@ export interface components {
             saldo: string;
             /** @description Si hoy se le pueden agregar consumos */
             admiteConsumos: boolean;
+        };
+        ReservasSinGarantia: {
+            /** @description Primero la que llega antes */
+            reservas: {
+                /** Format: uuid */
+                reservaId: string;
+                numero: number;
+                /** Format: date */
+                entrada: string;
+                /** Format: date */
+                salida: string;
+                /** @description null: no autorizó sus datos */
+                huesped: string | null;
+                /** @description Un pago en cualquiera de sus reservas las quita a todas */
+                grupo: {
+                    /** Format: uuid */
+                    grupoId: string;
+                    numero: number;
+                    responsable: string | null;
+                } | null;
+                /** @description En pesos, con dos decimales */
+                total: string;
+            }[];
+            /** @description Solo vienen las primeras 200 */
+            hayMas: boolean;
         };
         Actividad: {
             movimientos: {
@@ -11724,6 +11765,74 @@ export interface operations {
             };
             /** @description No hay esa reserva en la sede, o su cuenta no tiene ese renglón */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    GarantiasController_ver_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description En pie, entran hoy o después, sin pagos en su cuenta ni en su grupo, y sin una empresa a la que se le fía */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservasSinGarantia"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

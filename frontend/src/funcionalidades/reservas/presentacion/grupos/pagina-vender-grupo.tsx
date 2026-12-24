@@ -1,6 +1,7 @@
 import type { Fecha } from '@gesthor/dominio';
 import type { ReactNode } from 'react';
 
+import { textoHabitaciones } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { ResumenErrores } from '@/compartido/ui/resumen-errores';
@@ -20,7 +21,6 @@ import { QueSeReserva } from './que-se-reserva';
 import { PlanDelGrupo } from './plan-del-grupo';
 import { type EmpresasDelHotel, SeccionResponsable } from './seccion-responsable';
 import type { EnlacesDeVenta } from './seccion-habitaciones';
-import { textoHabitaciones } from './textos-grupo';
 import type { GrupoExistente } from './use-borrador-grupo';
 import { useVenderGrupo, type VentaDeGrupo } from './use-vender-grupo';
 

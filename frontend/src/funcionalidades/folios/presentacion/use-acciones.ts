@@ -1,16 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import type { Folio, Movimiento, PedidoDeAnulacion } from '../dominio/folio';
-import { anuladoEn } from '../dominio/intento';
+import { debe, type Folio, type Movimiento, type PedidoDeAnulacion } from '../dominio/folio';
+import { anotadoEn, anuladoEn } from '../dominio/intento';
 import { useServicioFolios } from './contexto-folios';
 import { useAnotar } from './use-anotar';
 import type { Cuenta } from './use-cuenta';
 
-/** Lo que se le puede hacer a la cuenta: una cosa a la vez, y el aviso es de la última. */
-export function useAcciones(cuenta: Cuenta, folio: Folio) {
+/**
+ * Lo que se le puede hacer a la cuenta: una cosa a la vez, y el aviso es de la última. `alAbrirPago`: se llegó a registrar un pago,
+ * y se avisa al abrirlo.
+ */
+export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => void) | null) {
   const servicio = useServicioFolios();
   const consumo = useAnotar(cuenta, servicio.cargarConsumo);
-  const pago = useAnotar(cuenta, servicio.registrarPago);
+  const pago = useAnotar(
+    cuenta,
+    servicio.registrarPago,
+    anotadoEn,
+    alAbrirPago !== null && debe(folio),
+  );
+  useEffect(() => {
+    alAbrirPago?.();
+  }, [alAbrirPago]);
   const anular = useAnotar<PedidoDeAnulacion>(cuenta, servicio.anular, anuladoEn);
   const [anuladoId, setAnuladoId] = useState<string | null>(null);
   const [deAntes, setDeAntes] = useState<Movimiento | null>(null);

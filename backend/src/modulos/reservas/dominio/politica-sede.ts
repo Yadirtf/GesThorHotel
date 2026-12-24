@@ -11,7 +11,7 @@ export interface PoliticaSede {
   /**
    * `null`: cancelar tarde o no llegar no cuesta. Si no, el hotel cobra lo que permite la Ley 300 de 1996, art. 65:
    * el 20 % del precio total. Por eso no hay un campo para elegir cuánto; el cálculo es de #95. La otra salida de la
-   * ley, quedarse con el anticipo pactado, llega con los anticipos (#94).
+   * ley, quedarse con el anticipo, exige haberlo pactado al vender: no se ofrece (ADR-0024).
    */
   readonly diasCancelacionGratis: DiasCancelacionGratis | null;
   readonly recibeNinos: boolean;

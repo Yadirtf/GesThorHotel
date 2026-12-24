@@ -1,15 +1,28 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 
 import { Icono } from '@/compartido/ui/iconos';
-import { type GrupoDeReserva, nombreGrupo } from '@/funcionalidades/reservas';
+import {
+  type GrupoDeReserva,
+  leerVistaReservas,
+  nombreGrupo,
+  type VistaReservas,
+} from '@/funcionalidades/reservas';
 
 import { clasesEnlaceBoton, clasesEnlaceSecundario, clasesEnlaceTexto } from './enlace-boton';
 
 /** En una lista hay muchos iguales: el nombre accesible dice a cuál lleva. */
-export const EnlaceGrupo = ({ grupo }: { readonly grupo: GrupoDeReserva }) => (
+export const EnlaceGrupo = ({
+  grupo,
+  deReservas,
+}: {
+  readonly grupo: GrupoDeReserva;
+  /** La lista de donde se sale, si no es la de grupos. */
+  readonly deReservas?: VistaReservas;
+}) => (
   <Link
     to="/reservas/grupos/$grupoId"
     params={{ grupoId: grupo.grupoId }}
+    state={deReservas ? { deReservas } : {}}
     className={clasesEnlaceSecundario}
     aria-label={`Ver el grupo: ${nombreGrupo(grupo)}`}
   >
@@ -84,10 +97,18 @@ export const VolverAlGrupo = ({ grupoId }: { readonly grupoId: string }) => (
   </Link>
 );
 
-/** Atrás, a la lista de grupos. */
-export const VolverAGrupos = () => (
-  <Link to="/reservas" search={{ ver: 'grupos' }} className={`${clasesEnlaceTexto} gap-2`}>
-    <Icono nombre="flecha" className="rotate-180" />
-    Grupos
-  </Link>
-);
+/** Atrás, a la lista de grupos o a la de sin anticipo, si se venía de ella. */
+export function VolverAGrupos() {
+  const deReservas = useRouterState({ select: (s) => s.location.state.deReservas });
+  const sinAnticipo = leerVistaReservas(deReservas) === 'sin-anticipo';
+  return (
+    <Link
+      to="/reservas"
+      search={{ ver: sinAnticipo ? 'sin-anticipo' : 'grupos' }}
+      className={`${clasesEnlaceTexto} gap-2`}
+    >
+      <Icono nombre="flecha" className="rotate-180" />
+      {sinAnticipo ? 'Sin anticipo' : 'Grupos'}
+    </Link>
+  );
+}

@@ -2,3 +2,7 @@
 export { CompaniasModule } from './companias.module';
 export { COMPANIAS_BREVES, type CompaniasBreves } from './aplicacion/puertos/companias-breves';
 export { NOMBRES_COMPANIAS, type NombresCompanias } from './aplicacion/puertos/nombres-companias';
+export {
+  COMPANIAS_CON_CREDITO,
+  type CompaniasConCredito,
+} from './aplicacion/puertos/companias-con-credito';

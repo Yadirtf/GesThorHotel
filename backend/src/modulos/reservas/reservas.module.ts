@@ -13,6 +13,7 @@ import { GestionarPoliticas } from './aplicacion/gestionar-politicas';
 import { CUENTA_DE_RESERVA } from './aplicacion/puertos/cuenta-de-reserva';
 import { OCUPACION_DEL_DIA } from './aplicacion/puertos/ocupacion-del-dia';
 import { REPOSITORIO_POLITICAS, type RepositorioPoliticas } from './aplicacion/puertos/politicas';
+import { RESERVAS_NOMBRADAS } from './aplicacion/puertos/reservas-nombradas';
 import { PROVEEDOR_CUENTA_DE_RESERVA } from './infraestructura/cuenta-de-reserva-pg';
 import { PROVEEDOR_OCUPACION_DEL_DIA } from './infraestructura/ocupacion-del-dia-pg';
 import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
@@ -66,6 +67,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         new GestionarPoliticas(politicas, reloj),
     },
   ],
-  exports: [CUENTA_DE_RESERVA, OCUPACION_DEL_DIA],
+  exports: [CUENTA_DE_RESERVA, OCUPACION_DEL_DIA, RESERVAS_NOMBRADAS],
 })
 export class ReservasModule {}

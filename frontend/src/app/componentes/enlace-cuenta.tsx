@@ -3,12 +3,26 @@ import { Link } from '@tanstack/react-router';
 import type { VistaCalendario } from '@/funcionalidades/calendario';
 import type { VistaLlegadas } from '@/funcionalidades/llegadas';
 
+import type { VistaReservas } from '@/funcionalidades/reservas';
+
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from './enlace-boton';
+
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    /** Se va a la cuenta a registrar un pago: el diálogo se abre solo, una vez. */
+    aPagar?: boolean | undefined;
+  }
+}
+
+/** Lo que se va a hacer en la cuenta, si no es solo verla. */
+export type Registrar = 'anticipo' | 'pago';
 
 /** A la cuenta de una reserva. En una lista hay muchos iguales: el nombre accesible dice de cuál. */
 export function EnlaceCuenta({
   reserva: { reservaId, numero, huesped },
   principal = false,
+  registrar = null,
+  deReservas,
   delCalendario,
   deLlegadas,
   deGrupo,
@@ -19,11 +33,14 @@ export function EnlaceCuenta({
     readonly huesped: string | null;
   };
   readonly principal?: boolean;
+  readonly registrar?: Registrar | null;
   /** De dónde se sale, para volver a lo mismo. */
   readonly delCalendario?: VistaCalendario;
   readonly deLlegadas?: VistaLlegadas;
   readonly deGrupo?: string;
+  readonly deReservas?: VistaReservas | undefined;
 }) {
+  const texto = registrar ? `Registrar ${registrar}` : 'Ver la cuenta';
   return (
     <Link
       to="/reservas/$reservaId/cuenta"
@@ -32,11 +49,13 @@ export function EnlaceCuenta({
         ...(delCalendario && { delCalendario }),
         ...(deLlegadas && { deLlegadas }),
         ...(deGrupo && { deGrupo }),
+        ...(deReservas && { deReservas }),
+        ...(registrar && { aPagar: true }),
       }}
       className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}
-      aria-label={`Ver la cuenta de la reserva ${numero}${huesped ? `, ${huesped}` : ''}`}
+      aria-label={`${texto} de la reserva ${numero}${huesped ? `, ${huesped}` : ''}`}
     >
-      Ver la cuenta
+      {texto}
     </Link>
   );
 }

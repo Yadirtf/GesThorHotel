@@ -1,6 +1,7 @@
 import type { Fecha } from '@gesthor/dominio';
 import { type ReactNode, useEffect } from 'react';
 
+import { textoHabitaciones } from '@/compartido/dominio/textos-cantidad';
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
@@ -9,7 +10,6 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import { type Apartadas, cuantasApartadas } from '../../dominio/apartadas';
 import type { GrupoCompleto } from '../../dominio/grupo';
 import { textoFechas } from '../../dominio/textos-reserva';
-import { textoHabitaciones } from '../grupos/textos-grupo';
 import { DialogoApartadas } from './dialogo-apartadas';
 import { textoHasta, textoTipos, tituloQuedaronApartadas } from './textos-apartadas';
 import { useRecienApartadas } from './use-apartar';
