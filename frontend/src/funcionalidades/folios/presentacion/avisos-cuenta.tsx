@@ -5,6 +5,7 @@ import { Boton } from '@/compartido/ui/boton';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
+import { estaDividida } from '../dominio/cuentas';
 import { debe, type Folio } from '../dominio/folio';
 import { AvisoIntento } from './aviso-intento';
 import { textoSaldo } from './textos-folio';
@@ -21,11 +22,13 @@ interface PropiedadesAvisos {
 /** Lo recién hecho, y lo que quedó sin saberse al cerrar su diálogo. */
 export function Avisos(propiedades: PropiedadesAvisos) {
   const { folio, acciones } = propiedades;
-  const { consumo, pago, anular, porAnular, abrirConsumo, abrirPago, abrirAnular } = acciones;
+  const { consumo, pago, anular, dividir, porAnular } = acciones;
+  const { abrirConsumo, abrirPago, abrirAnular, abrirDividir } = acciones;
   const quedo = loQueQuedo(acciones, folio, propiedades.anticipo);
   const pendientes = [
     { que: 'pago', accion: pago, abrir: abrirPago },
     { que: 'consumo', accion: consumo, abrir: abrirConsumo },
+    { que: 'dividir', accion: dividir, abrir: abrirDividir },
     {
       que: porAnular?.tipo === 'pago' ? 'anular-pago' : 'anular-consumo',
       accion: anular,
@@ -70,10 +73,19 @@ export function Avisos(propiedades: PropiedadesAvisos) {
 
 /** Lo último primero: lo que se vuelve a anotar va después de anular. */
 function loQueQuedo(
-  { consumo, pago, anular, porAnular }: Acciones,
-  { movimientos }: Folio,
+  { consumo, pago, anular, dividir, porAnular }: Acciones,
+  folio: Folio,
   anticipo: boolean,
 ) {
+  const { movimientos } = folio;
+  if (dividir.hecho) {
+    return {
+      id: dividir.hecho.movimientoId,
+      titulo: estaDividida(folio)
+        ? 'Guardamos quién paga cada cosa'
+        : 'Volvió a ser una sola cuenta',
+    };
+  }
   const anotado = pago.hecho ?? consumo.hecho;
   if (anotado) {
     const { movimientoId: id, monto } = anotado;

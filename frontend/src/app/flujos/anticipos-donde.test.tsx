@@ -105,7 +105,8 @@ describe('Dónde se dice que falta el anticipo (#94)', () => {
       {
         ...conReservas('folios.gestionar'),
         [POR_ID]: () => exito(reservaDe()),
-        [FOLIO]: () => exito({ ...folioDe(), saldo: '0.00' }),
+        [FOLIO]: () =>
+          exito({ ...folioDe(), saldo: '0.00', cuentas: [{ numero: 1, saldo: '0.00' }] }),
       },
       { aPagar: true },
     );

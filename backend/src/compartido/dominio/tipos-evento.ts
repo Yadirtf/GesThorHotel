@@ -71,6 +71,7 @@ export const GRUPO_DE_EVENTO = {
   'folios.pago-registrado': 'cuentas',
   'folios.consumo-anulado': 'cuentas',
   'folios.pago-anulado': 'cuentas',
+  'folios.cuenta-repartida': 'cuentas',
   'huespedes.huesped-registrado': 'huespedes',
   'huespedes.huesped-actualizado': 'huespedes',
   'huespedes.documento-revelado': 'huespedes',

@@ -1,7 +1,9 @@
 import { exito, type Fecha, fallo, type Resultado } from '@gesthor/dominio';
 import { type ErrorFolio, errorFolio } from './errores-folio';
-import { admiteConsumos, type Cuenta, totalesDe } from './folio';
+import { admiteConsumos, type Cuenta } from './folio';
 import type { MotivoAnulacion, Movimiento, MovimientoNuevo } from './movimiento';
+import type { Repartos } from './reparto';
+import { quedaAFavor, subcuentasDe } from './subcuentas';
 
 export interface PedidoDeAnulacion {
   /** El renglón equivocado. */
@@ -38,13 +40,18 @@ export function anulacionDe(
 
 /**
  * Quitar un consumo ya pagado, o de una estadía que terminó, justificaría sacar dinero de la caja: eso lo decide quien
- * también puede anular pagos.
+ * también puede anular pagos. Se mira cada cuenta: que otra deba no lo compensa.
  */
 export const pideAutorizacion = (
   cuenta: Cuenta,
   movimientos: readonly Movimiento[],
+  repartos: Repartos,
   inverso: MovimientoNuevo,
   hoy: Fecha,
 ): boolean =>
   inverso.tipo === 'consumo' &&
-  (!admiteConsumos(cuenta, hoy) || totalesDe(cuenta, [...movimientos, inverso]).saldo.esNegativo());
+  (!admiteConsumos(cuenta, hoy) ||
+    quedaAFavor(
+      subcuentasDe(cuenta, movimientos, repartos),
+      subcuentasDe(cuenta, [...movimientos, inverso], repartos),
+    ));

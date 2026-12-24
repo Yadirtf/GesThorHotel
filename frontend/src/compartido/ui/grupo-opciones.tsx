@@ -13,6 +13,8 @@ export interface PropiedadesGrupoOpciones<V extends string> extends Omit<
   readonly alElegir: (valor: V) => void;
   /** De a dos por fila en vez de todas en una: para cuatro o cinco dentro de un diálogo. */
   readonly enDos?: boolean;
+  /** Una por fila: para textos que no caben de a dos en un celular. */
+  readonly enLista?: boolean;
 }
 
 /** Una sola respuesta entre pocas (dos a cinco), todas a la vista: radios nativos con forma de ficha. */
@@ -21,6 +23,7 @@ export function GrupoOpciones<V extends string>({
   elegida,
   alElegir,
   enDos = false,
+  enLista = false,
   ...grupo
 }: PropiedadesGrupoOpciones<V>) {
   const nombre = useId();
@@ -29,9 +32,9 @@ export function GrupoOpciones<V extends string>({
       <div
         className={cn(
           'grid',
-          enDos
-            ? 'gap-2 min-[22rem]:grid-cols-[auto_auto]'
-            : 'gap-3 sm:auto-cols-fr sm:grid-flow-col',
+          enLista && 'gap-2',
+          enDos && 'gap-2 min-[22rem]:grid-cols-[auto_auto]',
+          !enLista && !enDos && 'gap-3 sm:auto-cols-fr sm:grid-flow-col',
         )}
       >
         {opciones.map(({ valor, texto }) => (

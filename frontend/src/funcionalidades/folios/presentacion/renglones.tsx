@@ -44,7 +44,7 @@ export function Renglones({
 
 /** Lo anulado sigue en su lugar, tachado: explica por qué cambió la cuenta. */
 function FilaRenglon({
-  renglon: { que, detalle, monto, movimiento },
+  renglon: { que, detalle, monto, quien, movimiento },
   alAnular,
 }: {
   readonly renglon: Renglon;
@@ -57,6 +57,7 @@ function FilaRenglon({
       <div className="min-w-0 flex-1 basis-32">
         <p className={`font-medium wrap-break-word ${anulado ? 'text-texto-suave' : ''}`}>{que}</p>
         <p className="text-detalle text-texto-suave">{detalle}</p>
+        {quien ? <p className="text-detalle font-medium tabular-nums">{quien}</p> : null}
         {anulado ? (
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-detalle text-texto-suave">
             <InsigniaEstado tono="neutro">Anulado</InsigniaEstado> {anulado}

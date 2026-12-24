@@ -5,6 +5,8 @@ import { CargarConsumo } from '../../../src/modulos/folios/aplicacion/cargar-con
 import { ConsultarFolio } from '../../../src/modulos/folios/aplicacion/consultar-folio';
 import type { RepositorioFolios } from '../../../src/modulos/folios/aplicacion/puertos/folios';
 import { RegistrarPago } from '../../../src/modulos/folios/aplicacion/registrar-pago';
+import { RepartirCuenta } from '../../../src/modulos/folios/aplicacion/repartir-cuenta';
+import { conReparto, SIN_DIVIDIR } from '../../../src/modulos/folios/dominio/reparto';
 import type { Cuenta } from '../../../src/modulos/folios/dominio/folio';
 import type { Movimiento } from '../../../src/modulos/folios/dominio/movimiento';
 import { ANA, uuid } from '../reservas/reservas-en-memoria';
@@ -23,14 +25,14 @@ export const cuentaDe = (entrada: Fecha = HOY, resto: Partial<Cuenta> = {}): Cue
 
 /** Una cuenta en memoria; a mediodía en Bogotá. */
 export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`) {
-  const estado = { cuenta, ahora };
+  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR };
   const movimientos: Movimiento[] = [];
   const eventos: EventoDominio[] = [];
   const reloj = { ahora: () => new Date(estado.ahora) };
   const leer = (reservaId: string) =>
     Promise.resolve(
       estado.cuenta.reservaId === reservaId
-        ? { cuenta: estado.cuenta, movimientos: [...movimientos] }
+        ? { cuenta: estado.cuenta, movimientos: [...movimientos], repartos: estado.repartos }
         : null,
     );
   const repositorio: RepositorioFolios = {
@@ -44,6 +46,8 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
           movimientos.push(anotado);
           return Promise.resolve(anotado);
         },
+        repartir: (_reservaId, _version, cargos) =>
+          Promise.resolve(void (estado.repartos = conReparto(estado.repartos, cargos))),
         registrar: (evento) => Promise.resolve(void eventos.push(evento)),
       }),
   };
@@ -51,6 +55,7 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
     ...{ estado, movimientos, eventos },
     consultar: new ConsultarFolio(repositorio, reloj),
     cargar: new CargarConsumo(repositorio, reloj),
+    repartir: new RepartirCuenta(repositorio, reloj),
     pagar: new RegistrarPago(repositorio, reloj),
     anular: new AnularMovimiento(repositorio, reloj, () => uuid(9000 + movimientos.length)),
   };

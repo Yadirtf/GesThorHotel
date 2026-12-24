@@ -1,4 +1,4 @@
-import { Dinero, exito } from '@gesthor/dominio';
+import { Dinero, exito, repartirPorcentajes } from '@gesthor/dominio';
 
 import { type Manejadores, renderizarApp } from './app-falsa';
 import { conReservas, HOY, reservaDe } from './datos-reservas';
@@ -20,6 +20,8 @@ interface Renglon {
   readonly monto: string;
   readonly concepto: string | null;
   readonly medio: string | null;
+  readonly cuenta: number | null;
+  readonly porcentajes: readonly number[] | null;
   readonly registradoEn: string;
   readonly anulacion: { readonly anulaId: string; readonly motivo: string } | null;
 }
@@ -31,6 +33,9 @@ export const renglon = (cambio: Partial<Renglon>): Renglon => ({
   medio: null,
   registradoEn: new Date().toISOString(),
   anulacion: null,
+  ...(cambio.tipo === 'pago'
+    ? { cuenta: 1, porcentajes: null }
+    : { cuenta: null, porcentajes: [100] }),
   ...cambio,
 });
 /** El renglón en contra con que la API anula otro. */
@@ -55,6 +60,10 @@ export function folioDe(
 ) {
   const de = (tipo: string) => suma(movimientos.flatMap((m) => (m.tipo === tipo ? m.monto : [])));
   const alojamiento = penalidad ? '0.00' : '180000.00';
+  const saldo = suma([alojamiento, penalidad ?? '0.00'])
+    .sumar(de('consumo'))
+    .restar(de('pago'))
+    .aTexto();
   return {
     noches: penalidad ? [] : [{ fecha: HOY, precio: '180000.00' }],
     penalidad,
@@ -64,12 +73,53 @@ export function folioDe(
       consumos: de('consumo').aTexto(),
       pagos: de('pago').aTexto(),
     },
-    saldo: suma([alojamiento, penalidad ?? '0.00'])
-      .sumar(de('consumo'))
-      .restar(de('pago'))
-      .aTexto(),
+    saldo,
+    ...{
+      cuentas: [{ numero: 1, saldo }],
+      repartoHospedaje: [100] as readonly number[],
+      versionReparto: 0,
+    },
     admiteConsumos: penalidad === null,
     ...cambio,
+  };
+}
+
+export const REPARTOS = 'POST /api/v1/reservas/{reservaId}/folio/repartos';
+interface Cargo {
+  readonly consumoId: string | null;
+  readonly porcentajes: readonly number[];
+}
+/** Una API que divide de verdad: el saldo de cada cuenta sale de sus partes. */
+export function folioDividido(
+  movimientos: readonly Renglon[],
+  cargos: readonly Cargo[],
+  version = 1,
+) {
+  const folio = folioDe(movimientos);
+  const de = (id: string | null) => cargos.find((c) => c.consumoId === id)?.porcentajes ?? [100];
+  const hay = Math.max(...cargos.map((c) => c.porcentajes.length));
+  const parte = (monto: string, partes: readonly number[], i: number) =>
+    repartirPorcentajes(leer(monto), partes)[i] ?? Dinero.cero();
+  const cuentas = Array.from({ length: hay }, (_, i) => ({
+    numero: i + 1,
+    saldo: movimientos
+      .reduce(
+        (saldo, m) =>
+          m.tipo === 'consumo'
+            ? saldo.sumar(parte(m.monto, de(m.id), i))
+            : m.cuenta === i + 1
+              ? saldo.restar(leer(m.monto))
+              : saldo,
+        parte('180000.00', de(null), i),
+      )
+      .aTexto(),
+  }));
+  return {
+    ...folio,
+    ...{ cuentas, repartoHospedaje: de(null), versionReparto: version },
+    movimientos: movimientos.map((m) =>
+      m.tipo === 'consumo' ? { ...m, porcentajes: de(m.id) } : m,
+    ),
   };
 }
 

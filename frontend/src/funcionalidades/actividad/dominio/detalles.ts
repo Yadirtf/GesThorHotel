@@ -39,6 +39,14 @@ const cancelacion = (dias: string): string =>
   dias === '0' ? 'el mismo día' : dias === '1' ? '1 día antes' : `${dias} días antes`;
 const personas = (n: string): string => (n === '1' ? '1 persona' : `${n} personas`);
 
+/** «50-50»: el porcentaje de cada cuenta, en orden. */
+const partesDelHospedaje = (texto: string): string =>
+  new Intl.ListFormat('es-CO').format(
+    texto
+      .split('-')
+      .flatMap((parte, i) => (parte === '0' ? [] : [`Cuenta ${i + 1}: ${parte}\u00a0%`])),
+  );
+
 const MOTIVO_ANULACION: Readonly<Record<string, string>> = {
   'valor-equivocado': 'el valor estaba mal',
   repetido: 'estaba repetido',
@@ -82,6 +90,10 @@ const LECTURA: Readonly<
   consumo: ['Valor', () => pesos, null],
   pago: ['Valor', () => pesos, null],
   medio: ['Forma de pago', () => (v) => (v === 'nequi' ? 'Nequi' : v), null],
+  cuenta: ['Cuenta', () => (v) => v, null],
+  cuentas: ['En cuántas cuentas', () => (v) => v, null],
+  consumosRepartidos: ['Consumos que cambiaron de quién los paga', () => (v) => v, null],
+  pagaHospedaje: ['Hospedaje', () => partesDelHospedaje, null],
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],
   plazoDias: ['Crédito', () => (v) => `a ${v === '1' ? '1 día' : `${v} días`}`, 'paga al salir'],
   cupo: ['Tope del crédito', () => pesos, 'ninguno'],

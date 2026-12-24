@@ -20,18 +20,20 @@ import { ConsultarSinGarantia } from './aplicacion/consultar-sin-garantia';
 import { LECTOR_GARANTIAS, type LectorDeGarantias } from './aplicacion/puertos/garantias';
 import { REPOSITORIO_FOLIOS, type RepositorioFolios } from './aplicacion/puertos/folios';
 import { RegistrarPago } from './aplicacion/registrar-pago';
+import { RepartirCuenta } from './aplicacion/repartir-cuenta';
 import { LectorGarantiasPg } from './infraestructura/lector-garantias-pg';
 import { RepositorioFoliosPg } from './infraestructura/repositorio-folios-pg';
 import { AnulacionesController } from './presentacion/anulaciones.controller';
 import { FoliosController } from './presentacion/folios.controller';
 import { GarantiasController } from './presentacion/garantias.controller';
+import { RepartosController } from './presentacion/repartos.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
 /** Composición de la cuenta de cada reserva: consumos, pagos y lo que falta por pagar (#86). */
 @Module({
   imports: [ReservasModule, CompaniasModule],
-  controllers: [FoliosController, AnulacionesController, GarantiasController],
+  controllers: [FoliosController, AnulacionesController, GarantiasController, RepartosController],
   providers: [
     {
       provide: REPOSITORIO_FOLIOS,
@@ -69,7 +71,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         reloj: Reloj,
       ) => new ConsultarSinGarantia(garantias, companias, reservas, reloj),
     },
-    ...[ConsultarFolio, CargarConsumo, RegistrarPago].map((Caso) => ({
+    ...[ConsultarFolio, CargarConsumo, RegistrarPago, RepartirCuenta].map((Caso) => ({
       provide: Caso,
       inject: [REPOSITORIO_FOLIOS, RELOJ],
       useFactory: (folios: RepositorioFolios, reloj: Reloj) => new Caso(folios, reloj),

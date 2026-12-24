@@ -12387,8 +12387,15 @@
                     "type": "string",
                     "pattern": "^[1-9]\\d{0,12}\\.00$"
                   },
+                  "cuenta": {
+                    "default": 1,
+                    "description": "La que paga, si la reserva se dividió",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
                   "saldoVisto": {
-                    "description": "Lo que faltaba en la pantalla. Si ya no es eso, no se guarda",
+                    "description": "Lo que le faltaba a esa cuenta en la pantalla. Si ya no es eso, no se guarda",
                     "type": "string",
                     "pattern": "^[1-9]\\d{0,12}\\.00$"
                   }
@@ -12838,6 +12845,176 @@
           },
           "409": {
             "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/folio/repartos": {
+      "post": {
+        "operationId": "RepartosController_dividir_v1",
+        "parameters": [
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "versionVista": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200,
+                    "description": "La que tenía la pantalla. Si otra persona repartió después, no se guarda"
+                  },
+                  "cargos": {
+                    "minItems": 1,
+                    "maxItems": 401,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "consumoId": {
+                          "nullable": true,
+                          "description": "null: el hospedaje, o el cobro por cancelar",
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "porcentajes": {
+                          "minItems": 1,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "description": "Qué porcentaje paga cada cuenta, desde la 1. Suman 100"
+                        }
+                      },
+                      "required": [
+                        "consumoId",
+                        "porcentajes"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "versionVista",
+                  "cargos"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. Todos los cargos o ninguno. Repetirlo no cambia nada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Los porcentajes no suman 100",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede, o su cuenta no tiene ese cargo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Otra persona repartió antes, o una cuenta ya pagó más de lo que le quedaría\n\nTiene varias sedes: debe elegir una",
             "content": {
               "application/json": {
                 "schema": {
@@ -18402,6 +18579,23 @@
                     "transferencia"
                   ]
                 },
+                "cuenta": {
+                  "nullable": true,
+                  "description": "La que pagó. Solo en un pago",
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "porcentajes": {
+                  "nullable": true,
+                  "description": "Quién lo paga. Solo en un consumo",
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
                 "registradoEn": {
                   "type": "string",
                   "format": "date-time",
@@ -18441,6 +18635,8 @@
                 "monto",
                 "concepto",
                 "medio",
+                "cuenta",
+                "porcentajes",
                 "registradoEn",
                 "anulacion"
               ],
@@ -18476,6 +18672,44 @@
             "pattern": "^-?\\d{1,16}\\.\\d{2}$",
             "description": "Lo que falta por pagar. Negativo: a favor del huésped"
           },
+          "cuentas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "numero": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "saldo": {
+                  "type": "string",
+                  "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                }
+              },
+              "required": [
+                "numero",
+                "saldo"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Lo que le falta a cada cuenta. Una sola si no se ha dividido. Sus saldos suman el saldo"
+          },
+          "repartoHospedaje": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "Qué porcentaje paga cada cuenta, desde la 1"
+          },
+          "versionReparto": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Se manda de vuelta al repartir"
+          },
           "admiteConsumos": {
             "type": "boolean",
             "description": "Si hoy se le pueden agregar consumos"
@@ -18487,6 +18721,9 @@
           "movimientos",
           "totales",
           "saldo",
+          "cuentas",
+          "repartoHospedaje",
+          "versionReparto",
           "admiteConsumos"
         ],
         "additionalProperties": false
@@ -18654,6 +18891,7 @@
                     "folios.pago-registrado",
                     "folios.consumo-anulado",
                     "folios.pago-anulado",
+                    "folios.cuenta-repartida",
                     "huespedes.huesped-registrado",
                     "huespedes.huesped-actualizado",
                     "huespedes.documento-revelado",
@@ -18813,6 +19051,10 @@
                               "pago",
                               "medio",
                               "motivoAnulacion",
+                              "cuenta",
+                              "cuentas",
+                              "pagaHospedaje",
+                              "consumosRepartidos",
                               "plazoDias",
                               "cupo",
                               "compania"

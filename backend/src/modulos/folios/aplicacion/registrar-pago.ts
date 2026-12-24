@@ -1,4 +1,4 @@
-import type { Dinero, Resultado } from '@gesthor/dominio';
+import { Dinero, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
@@ -15,7 +15,9 @@ export interface PedidoDePago {
   readonly reservaId: string;
   readonly medio: Medio;
   readonly monto: Dinero;
-  /** Lo que se le dijo al huésped que faltaba: se compara y no se guarda. */
+  /** La que paga, de 1 a 5. */
+  readonly cuenta: number;
+  /** Lo que se le dijo a quien paga que le faltaba: se compara y no se guarda. */
   readonly saldoVisto: Dinero;
 }
 
@@ -31,20 +33,21 @@ export class RegistrarPago {
 
   ejecutar(
     solicitante: Solicitante,
-    { movimientoId: id, reservaId, medio, monto, saldoVisto }: PedidoDePago,
+    { movimientoId: id, reservaId, medio, monto, cuenta, saldoVisto }: PedidoDePago,
   ): Promise<Resultado<VistaFolio, ErrorFolio>> {
     return anotar(
       this.folios,
       this.reloj,
       contextoDe(solicitante),
-      { id, reservaId, monto, tipo: 'pago', concepto: null, medio, anulacion: null },
+      { id, reservaId, monto, tipo: 'pago', concepto: null, medio, cuenta, anulacion: null },
       {
         soloVigentes: false,
-        impedimento: ({ totales: { saldo } }) => {
+        impedimento: ({ subcuentas }) => {
+          const saldo = subcuentas.find((s) => s.numero === cuenta)?.saldo ?? Dinero.cero();
           if (!saldo.esIgualA(saldoVisto)) return errorFolio('folio.saldo_cambio');
           return monto.esMayorQue(saldo) ? errorFolio('folio.pago_mayor_al_saldo') : null;
         },
-        evento: () => ({ tipo: 'folios.pago-registrado', carga: { pago: monto, medio } }),
+        evento: () => ({ tipo: 'folios.pago-registrado', carga: { pago: monto, medio, cuenta } }),
       },
     );
   }

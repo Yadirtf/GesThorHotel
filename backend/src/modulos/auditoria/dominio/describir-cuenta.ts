@@ -1,5 +1,5 @@
 import { diferencias } from './diferencias';
-import { type Carga, texto, valorSimple } from './leer-carga';
+import { type Carga, objeto, texto, valorSimple } from './leer-carga';
 import type { CampoCambiado } from './movimiento';
 
 export const reserva = (c: Carga) => ({
@@ -53,6 +53,12 @@ const anulacion =
     cambios: [...diferencias(datos, c, {}), ...diferencias(['motivoAnulacion'], {}, c)],
   });
 
+/** Solo se dice cuál si la reserva se dividió: la 1 es la de siempre. */
+const conCuenta = (c: Carga): Carga => ({ ...c, cuenta: c.cuenta === 1 ? null : c.cuenta });
+/** «100-0-0»: el porcentaje de cada cuenta, sin las que no pagan al final. */
+const partes = (valor: unknown): string | null =>
+  Array.isArray(valor) ? valor.join('-').replace(/(-0)+$/, '') : null;
+
 /** Lo que pasa en la cuenta de una reserva (#86, #87). */
 export const DE_LA_CUENTA = {
   'folios.consumo-cargado': (c: Carga) => ({
@@ -61,8 +67,23 @@ export const DE_LA_CUENTA = {
   }),
   'folios.pago-registrado': (c: Carga) => ({
     ...reserva(c),
-    cambios: diferencias(['pago', 'medio'], {}, c),
+    cambios: diferencias(['pago', 'medio', 'cuenta'], {}, conCuenta(c)),
   }),
-  'folios.consumo-anulado': anulacion('consumo'),
-  'folios.pago-anulado': anulacion('pago', 'medio'),
+  'folios.consumo-anulado': (c: Carga) => anulacion('consumo', 'cuenta')(conCuenta(c)),
+  'folios.pago-anulado': (c: Carga) => anulacion('pago', 'medio', 'cuenta')(conCuenta(c)),
+  /** En cuántas quedó, cómo se reparte el hospedaje y cuántos consumos cambiaron (#96). */
+  'folios.cuenta-repartida': (c: Carga) => {
+    const hospedaje = objeto(c.hospedaje);
+    return {
+      ...reserva(c),
+      cambios: diferencias(
+        ['cuentas', 'pagaHospedaje', 'consumosRepartidos'],
+        { cuentas: c.cuentasAntes, pagaHospedaje: partes(hospedaje.antes) },
+        {
+          ...{ cuentas: c.cuentas, pagaHospedaje: partes(hospedaje.ahora) },
+          consumosRepartidos: c.consumos === 0 ? null : c.consumos,
+        },
+      ),
+    };
+  },
 };

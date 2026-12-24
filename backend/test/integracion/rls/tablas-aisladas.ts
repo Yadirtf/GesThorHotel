@@ -7,6 +7,7 @@ import {
   sembrarResponsable,
   sembrarTipo,
 } from './semillas';
+import { TABLA_REPARTOS } from './tablas-folios';
 import type { TablaAislada } from './probar-aislamiento';
 import { TABLAS_GRUPOS } from './tablas-grupos';
 import { TABLAS_COBROS } from './tablas-cobros';
@@ -188,4 +189,5 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   },
   ...TABLAS_COBROS,
   ...TABLAS_GRUPOS,
+  TABLA_REPARTOS,
 ];

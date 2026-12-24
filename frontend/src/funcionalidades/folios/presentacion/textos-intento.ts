@@ -1,13 +1,19 @@
 import type { ErrorAnotar, Folio } from '../dominio/folio';
 import { type TextoAviso, textoFalloAnotar } from './textos-anotar';
 
-export type Que = 'consumo' | 'pago' | 'anular-consumo' | 'anular-pago';
+export type Que = 'consumo' | 'pago' | 'anular-consumo' | 'anular-pago' | 'dividir';
 
 export function textoDuda(que: Que): TextoAviso {
   if (que === 'consumo' || que === 'pago') {
     return {
       titulo: `No sabemos si quedó el ${que}`,
       detalle: `${que === 'pago' ? 'No lo cobres otra vez. ' : ''}Reintentar no lo anota dos veces.`,
+    };
+  }
+  if (que === 'dividir') {
+    return {
+      titulo: 'No sabemos si quedó guardado',
+      detalle: 'Reintentar no divide la cuenta dos veces.',
     };
   }
   return {
@@ -41,6 +47,31 @@ const AL_ANULAR: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
   },
   inesperado: { titulo: 'No quedó anulado', detalle: 'Vuelve a intentarlo.' },
 };
+/** Lo que cambia al dividir. */
+const AL_DIVIDIR: Partial<Readonly<Record<ErrorAnotar, TextoAviso>>> = {
+  'no-encontrada': {
+    titulo: 'Un cargo ya no está en esta cuenta',
+    detalle: 'No se cambió nada. Vuelve a la cuenta y mira cómo quedó.',
+  },
+  'ya-anulado': {
+    titulo: 'Otra persona anuló un cargo',
+    detalle: 'No se cambió nada. Vuelve a la cuenta y mira cómo quedó.',
+  },
+  'pide-contrasena': {
+    titulo: 'Para dividir la cuenta, entra con tu contraseña',
+    detalle: 'No se cambió nada.',
+  },
+  'muy-seguido': {
+    titulo: 'Hiciste muchos cambios seguidos',
+    detalle: 'No se guardó. Espera un minuto y vuelve a intentarlo.',
+  },
+  datos: { titulo: 'No se pudo guardar', detalle: 'Revisa los porcentajes.' },
+  'sin-conexion': {
+    titulo: 'No quedó guardado',
+    detalle: 'Revisa tu internet e inténtalo de nuevo.',
+  },
+  inesperado: { titulo: 'No quedó guardado', detalle: 'Vuelve a intentarlo en un momento.' },
+};
 const SIN_PERMISO: Readonly<Record<'anular-consumo' | 'anular-pago', TextoAviso>> = {
   'anular-pago': {
     titulo: 'No puedes anular pagos',
@@ -54,6 +85,7 @@ const SIN_PERMISO: Readonly<Record<'anular-consumo' | 'anular-pago', TextoAviso>
 
 export function textoFallo(que: Que, error: ErrorAnotar, folio: Folio): TextoAviso {
   if (que === 'consumo' || que === 'pago') return textoFalloAnotar(error, folio);
+  if (que === 'dividir') return AL_DIVIDIR[error] ?? textoFalloAnotar(error, folio);
   if (error === 'sin-permiso') return SIN_PERMISO[que];
   return AL_ANULAR[error] ?? textoFalloAnotar(error, folio);
 }

@@ -29,7 +29,7 @@ const como = (r: Resultado<VistaFolio, ErrorFolio>) =>
 const pesos = (n: bigint) => Dinero.dePesos(n);
 const pago = (reservaId: string, monto: bigint, saldoVisto = 240_000n) => ({
   ...{ movimientoId: randomUUID() as string, reservaId, medio: 'efectivo' as const },
-  ...{ monto: pesos(monto), saldoVisto: pesos(saldoVisto) },
+  ...{ monto: pesos(monto), saldoVisto: pesos(saldoVisto), cuenta: 1 },
 });
 const consumo = (reservaId: string) => ({
   ...{ movimientoId: randomUUID() as string, reservaId, concepto: '2 gaseosas' },

@@ -5,6 +5,7 @@ import { Campo } from '@/compartido/ui/campo';
 import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { cifrasDeDinero, dineroDe, textoDinero } from '@/compartido/ui/dinero-escrito';
 
+import { estaDividida } from '../dominio/cuentas';
 import type { Folio, PedidoDeConsumo } from '../dominio/folio';
 import { DialogoAnotar } from './dialogo-anotar';
 import type { Anotar } from './use-anotar';
@@ -59,7 +60,9 @@ export function DialogoConsumo(propiedades: PropiedadesDialogoConsumo) {
       que="consumo"
       titulo="Agregar consumo"
       deQuien={deQuien}
-      pie="Revisa el valor: si queda mal, hay que anularlo."
+      pie={`Revisa el valor: si queda mal, hay que anularlo.${
+        estaDividida(folio) ? ' Lo pagará la Cuenta 1; después puedes cambiarlo.' : ''
+      }`}
       boton={monto && !monto.esCero() ? `Agregar ${textoDinero(monto)}` : 'Agregar'}
       enviando="Agregando…"
       anotar={anotar}

@@ -42,6 +42,7 @@ export class CargarConsumo {
         tipo: 'consumo',
         concepto: concepto.valor,
         medio: null,
+        cuenta: 1,
         anulacion: null,
       },
       {

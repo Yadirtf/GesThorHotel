@@ -20,6 +20,7 @@ import type {
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import type { Cuenta } from '../dominio/folio';
 import type { Medio, MotivoAnulacion, Movimiento, MovimientoNuevo } from '../dominio/movimiento';
+import { guardarRepartos, leerRepartos } from './repartos-pg';
 
 type FilaMovimiento = {
   readonly id: string;
@@ -29,8 +30,18 @@ type FilaMovimiento = {
   readonly anulaId: string | null;
   readonly motivo: MotivoAnulacion | null;
 } & (
-  | { readonly tipo: 'consumo'; readonly concepto: string; readonly medio: null }
-  | { readonly tipo: 'pago'; readonly concepto: null; readonly medio: Medio }
+  | {
+      readonly tipo: 'consumo';
+      readonly concepto: string;
+      readonly medio: null;
+      readonly cuenta: 1;
+    }
+  | {
+      readonly tipo: 'pago';
+      readonly concepto: null;
+      readonly medio: Medio;
+      readonly cuenta: number;
+    }
 ) &
   Record<string, unknown>;
 
@@ -63,6 +74,7 @@ export class RepositorioFoliosPg implements RepositorioFolios {
             conMovimientos(tx, await this.reservas.retener(compartir(tx), contexto, reservaId)),
           movimiento: async (id) => (await leer(tx, sql`AND id = ${id}`))[0] ?? null,
           anotar: (movimiento) => anotar(tx, movimiento),
+          repartir: (reservaId, version, cargos) => guardarRepartos(tx, reservaId, version, cargos),
           registrar: (evento) => registrarEventos(tx, [evento]),
         }),
       );
@@ -87,10 +99,14 @@ async function conMovimientos(
   cuenta: Cuenta | null,
 ): Promise<CuentaConMovimientos | null> {
   if (!cuenta) return null;
-  return { cuenta, movimientos: await leer(tx, sql`AND reserva_id = ${cuenta.reservaId}`) };
+  return {
+    cuenta,
+    movimientos: await leer(tx, sql`AND reserva_id = ${cuenta.reservaId}`),
+    repartos: await leerRepartos(tx, cuenta.reservaId),
+  };
 }
 
-const COLUMNAS = sql`id, reserva_id AS "reservaId", tipo, monto::text, concepto, medio, motivo,
+const COLUMNAS = sql`id, reserva_id AS "reservaId", tipo, monto::text, concepto, medio, cuenta::int, motivo,
   anula_id AS "anulaId",
   to_char(registrado_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "registradoEn"`;
 
@@ -104,9 +120,9 @@ async function anotar(tx: Transaccion, m: MovimientoNuevo): Promise<Movimiento> 
   const { rows } = await traducirChoques(
     tx.execute<FilaMovimiento>(sql`
       INSERT INTO movimientos_folio (empresa_id, sede_id, id, reserva_id, tipo, monto, concepto, medio,
-        anula_id, motivo)
+        cuenta, anula_id, motivo)
       VALUES (${LLAVE_SEDE}, ${m.id}, ${m.reservaId}, ${m.tipo}, ${m.monto.aTexto()}, ${m.concepto}, ${m.medio},
-        ${m.anulacion?.anulaId ?? null}, ${m.anulacion?.motivo ?? null})
+        ${m.cuenta}, ${m.anulacion?.anulaId ?? null}, ${m.anulacion?.motivo ?? null})
       RETURNING ${COLUMNAS}`),
     CHOQUES,
   );

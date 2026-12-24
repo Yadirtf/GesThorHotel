@@ -148,6 +148,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'folios.pago-registrado': enCuenta('registró un pago'),
   'folios.consumo-anulado': enCuenta('anuló un consumo'),
   'folios.pago-anulado': enCuenta('anuló un pago'),
+  'folios.cuenta-repartida': enCuenta('cambió quién paga'),
   'reservas.politicas-definidas': fijo('cambió las políticas'),
   'companias.compania-creada': compania('registró'),
   'companias.compania-actualizada': ({ referencia }) =>

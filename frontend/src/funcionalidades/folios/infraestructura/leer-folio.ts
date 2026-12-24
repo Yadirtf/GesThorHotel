@@ -1,6 +1,7 @@
 import { Dinero, leerFecha } from '@gesthor/dominio';
 import { z } from 'zod';
 
+import type { Porcentajes } from '../dominio/cuentas';
 import type { ListaDeSinAnticipo } from '../dominio/garantia';
 import { type Folio, MEDIOS, MOTIVOS, type Movimiento } from '../dominio/folio';
 
@@ -14,6 +15,8 @@ export const esquemaFolio = z.object({
       monto: z.string(),
       concepto: z.string().nullable(),
       medio: z.enum(MEDIOS).nullable(),
+      cuenta: z.number().nullable().default(null),
+      porcentajes: z.array(z.number()).nullable().default(null),
       registradoEn: z.string(),
       anulacion: z.object({ anulaId: z.string(), motivo: z.enum(MOTIVOS) }).nullable(),
     }),
@@ -21,6 +24,10 @@ export const esquemaFolio = z.object({
   totales: z.object({ alojamiento: z.string(), consumos: z.string(), pagos: z.string() }),
   saldo: z.string(),
   admiteConsumos: z.boolean(),
+  // Mientras se publica, la API anterior puede responder sin ellos: es una sola cuenta.
+  cuentas: z.array(z.object({ numero: z.number(), saldo: z.string() })).default([]),
+  repartoHospedaje: z.array(z.number()).default([100]),
+  versionReparto: z.number().default(0),
 });
 
 /** Un dato que no cumple el contrato: mejor decir que falló que mostrar otra cuenta. */
@@ -41,6 +48,13 @@ function instante(texto: string): Date {
   return leido;
 }
 
+function porcentajes(partes: readonly number[] | null): Porcentajes {
+  const leidos = partes ?? [100];
+  const validos = leidos.every((p) => Number.isInteger(p) && p >= 0);
+  if (!validos || leidos.reduce((suma, p) => suma + p, 0) !== 100) throw new DatoIlegible();
+  return leidos;
+}
+
 type Fila = z.infer<typeof esquemaFolio>['movimientos'][number];
 
 /** La API manda la anulación como otro renglón en contra; en la pantalla es un dato del que anula. */
@@ -59,6 +73,8 @@ function aMovimientos(filas: readonly Fila[]): readonly Movimiento[] {
           {
             ...m,
             monto: dinero(m.monto),
+            cuenta: m.tipo === 'pago' ? (m.cuenta ?? 1) : null,
+            porcentajes: m.tipo === 'consumo' ? porcentajes(m.porcentajes) : null,
             registradoEn: instante(m.registradoEn),
             anulado: anulados.get(m.id) ?? null,
           },
@@ -75,6 +91,12 @@ export const aFolio = (f: z.infer<typeof esquemaFolio>): Folio => ({
   pagos: dinero(f.totales.pagos),
   saldo: dinero(f.saldo),
   admiteConsumos: f.admiteConsumos,
+  cuentas: (f.cuentas.length > 0 ? f.cuentas : [{ numero: 1, saldo: f.saldo }]).map((c) => ({
+    numero: c.numero,
+    saldo: dinero(c.saldo),
+  })),
+  repartoHospedaje: porcentajes(f.repartoHospedaje),
+  versionReparto: f.versionReparto,
 });
 
 export const esquemaSinAnticipo = z.object({

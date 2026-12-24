@@ -23,7 +23,8 @@ export function useAnotar<P extends Pedido>(
   const [intento, setIntento] = useState<Intento<P> | null>(null);
   const [visto, setVisto] = useState<string | null>(null);
   const folio = lectura?.folio;
-  const quedo = !!folio && intento !== null && quedoEn(folio, intento.pedido);
+  const quedo =
+    intento !== null && (intento.quedo === true || (!!folio && quedoEn(folio, intento.pedido)));
   const duda = !quedo && enDuda(intento, lectura?.leidoEn ?? 0);
   const enviando = intento?.error === null && !quedo;
 
@@ -32,6 +33,7 @@ export function useAnotar<P extends Pedido>(
     const r = await mandar(pedido);
     if (r.ok) {
       await anotar(r.valor);
+      setIntento((previo) => (previo?.pedido === pedido ? { ...previo, quedo: true } : previo));
       return;
     }
     // Antes de releer: dentro del cambio de estado, la hora saldría después de la lectura que resuelve la duda.

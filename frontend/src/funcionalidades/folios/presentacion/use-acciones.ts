@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { type PedidoDeReparto, repartidoEn } from '../dominio/cuentas';
 import { debe, type Folio, type Movimiento, type PedidoDeAnulacion } from '../dominio/folio';
 import { anotadoEn, anuladoEn } from '../dominio/intento';
 import { useServicioFolios } from './contexto-folios';
@@ -23,11 +24,12 @@ export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => vo
     alAbrirPago?.();
   }, [alAbrirPago]);
   const anular = useAnotar<PedidoDeAnulacion>(cuenta, servicio.anular, anuladoEn);
+  const dividir = useAnotar<PedidoDeReparto>(cuenta, servicio.repartir, repartidoEn);
   const [anuladoId, setAnuladoId] = useState<string | null>(null);
   const [deAntes, setDeAntes] = useState<Movimiento | null>(null);
   const porAnular = folio.movimientos.find(({ id }) => id === anuladoId) ?? null;
   const olvidar = () => {
-    for (const accion of [consumo, pago, anular]) accion.olvidarHecho();
+    for (const accion of [consumo, pago, anular, dividir]) accion.olvidarHecho();
   };
   const abrirConsumo = () => {
     olvidar();
@@ -40,7 +42,11 @@ export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => vo
     pago.abrir();
   };
   return {
-    ...{ consumo, pago, anular, abrirConsumo, abrirPago },
+    ...{ consumo, pago, anular, dividir, abrirConsumo, abrirPago },
+    abrirDividir: () => {
+      olvidar();
+      dividir.abrir();
+    },
     /** El renglón que se está anulando o que se acaba de anular. */
     porAnular,
     /** Lo anulado que se está volviendo a anotar bien. */
@@ -53,7 +59,7 @@ export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => vo
     /** Sin olvidar la anulación: si vuelve sin anotarlo, el atajo sigue ahí. */
     corregir: (anulado: Movimiento) => {
       const accion = anulado.tipo === 'pago' ? pago : consumo;
-      for (const otra of [consumo, pago]) otra.olvidarHecho();
+      for (const otra of [consumo, pago, dividir]) otra.olvidarHecho();
       setDeAntes(anulado);
       accion.abrir();
     },

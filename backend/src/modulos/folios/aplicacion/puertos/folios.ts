@@ -4,11 +4,14 @@ import type { EventoDominio } from '../../../../compartido/dominio/evento-domini
 import type { ErrorFolio } from '../../dominio/errores-folio';
 import type { Cuenta } from '../../dominio/folio';
 import type { Movimiento, MovimientoNuevo } from '../../dominio/movimiento';
+import type { RepartoDeCargo, Repartos } from '../../dominio/reparto';
 
 export interface CuentaConMovimientos {
   readonly cuenta: Cuenta;
   /** Del más antiguo al más nuevo. */
   readonly movimientos: readonly Movimiento[];
+  /** Quién paga cada cargo. */
+  readonly repartos: Repartos;
 }
 
 /** Con el turno de ventas de la sede: hasta terminar, nadie cobra, mueve ni cancela esa reserva. */
@@ -17,6 +20,7 @@ export interface CambiosFolio {
   /** El de ese id en la sede, sea de la reserva que sea. */
   movimiento(id: string): Promise<Movimiento | null>;
   anotar(movimiento: MovimientoNuevo): Promise<Movimiento>;
+  repartir(reservaId: string, version: number, cargos: readonly RepartoDeCargo[]): Promise<void>;
   registrar(evento: EventoDominio): Promise<void>;
 }
 
