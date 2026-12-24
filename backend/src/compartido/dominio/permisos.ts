@@ -43,6 +43,7 @@ export const PERMISOS = [
   'politicas.gestionar',
   'huespedes.gestionar',
   'huespedes.configurar',
+  'companias.gestionar',
   'auditoria.ver',
   'suscripcion.ver',
   'suscripcion.pagar',
@@ -73,6 +74,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'politicas.gestionar': CODIGO_NUCLEO,
   'huespedes.gestionar': CODIGO_NUCLEO,
   'huespedes.configurar': CODIGO_NUCLEO,
+  'companias.gestionar': CODIGO_NUCLEO,
   'auditoria.ver': CODIGO_NUCLEO,
   'suscripcion.ver': CODIGO_NUCLEO,
   'suscripcion.pagar': CODIGO_NUCLEO,
@@ -94,6 +96,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'folios.anular_pagos',
     'politicas.gestionar',
     'huespedes.gestionar',
+    'companias.gestionar',
   ],
   recepcion: [
     'estados.gestionar',

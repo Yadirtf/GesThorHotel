@@ -1,5 +1,6 @@
 import { type ReactNode, type SyntheticEvent, useState } from 'react';
 
+import { textoTelefono } from '@/compartido/dominio/textos-contacto';
 import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
@@ -10,7 +11,7 @@ import { type HuespedEscrito, validarHuesped } from '../dominio/validar-huesped'
 import { ResumenDeEnvio, AvisoDeFallo, erroresDe } from './aviso-error-huespedes';
 import { CamposHuesped } from './campos-huesped';
 import { useCasosHuespedes } from './contexto-huespedes';
-import { textoDocumento, textoTelefono } from './textos-huespedes';
+import { textoDocumento } from './textos-huespedes';
 import { useAccionHuesped } from './use-huespedes';
 
 interface PropiedadesFormulario {

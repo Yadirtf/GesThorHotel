@@ -18,6 +18,8 @@ const NOMBRE_CAMPO: Readonly<Record<string, string>> = {
   nombres: 'el nombre',
   apellidos: 'los apellidos',
   telefono: 'el celular',
+  correo: 'el correo',
+  razonSocial: 'la razón social',
   documento: 'el documento',
 };
 
@@ -78,6 +80,8 @@ const LECTURA: Readonly<
   pago: ['Valor', () => pesos, null],
   medio: ['Forma de pago', () => (v) => (v === 'nequi' ? 'Nequi' : v), null],
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],
+  plazoDias: ['Crédito', () => (v) => `a ${v === '1' ? '1 día' : `${v} días`}`, 'paga al salir'],
+  cupo: ['Tope del crédito', () => pesos, 'ninguno'],
   penalidadPerdonada: ['Dejó de cobrarse', () => pesos, null],
 };
 
@@ -90,7 +94,8 @@ function lineaDe({ campo, de, antes, despues }: Cambio, hoy: Fecha, alcance: Alc
   const [previo, nuevo] = [mostrar(antes), mostrar(despues)];
   const que = [de, campo === 'precio' ? null : nombre].filter(Boolean).join(', ');
   const con = (valor: string) => mayuscula(que ? `${que}: ${valor}` : valor);
-  if (alcance === 'todo-nuevo' || previo === null) return con(nuevo ?? 'sin definir');
+  if (alcance === 'todo-nuevo' || previo === null || previo === nuevo)
+    return con(nuevo ?? 'sin definir');
   if (alcance === 'todo-quitado' || nuevo === null) return con(previo);
   return con(`antes ${previo}, ahora ${nuevo}`);
 }
@@ -99,7 +104,7 @@ function lineaDe({ campo, de, antes, despues }: Cambio, hoy: Fecha, alcance: Alc
 type Alcance = 'cambio' | 'todo-nuevo' | 'todo-quitado';
 
 function alcanceDe({ tipo, detalle: { cambios } }: Movimiento): Alcance {
-  if (tipo === 'tarifas.plan-creado') return 'todo-nuevo';
+  if (tipo === 'tarifas.plan-creado' || tipo === 'companias.compania-creada') return 'todo-nuevo';
   const fechas = cambios.filter((c) => c.campo === 'desde' || c.campo === 'hasta');
   if (fechas.some((c) => c.antes === null)) return 'todo-nuevo';
   return fechas.some((c) => c.despues === null) ? 'todo-quitado' : 'cambio';
@@ -113,10 +118,14 @@ function sinRepetirTipo({ tipo, detalle: { cambios } }: Movimiento): readonly Ca
     : cambios;
 }
 
+/** El de una empresa puede ser fijo. */
+const nombreDe = (campo: string, tipo: Movimiento['tipo']): string | undefined =>
+  campo === 'telefono' && tipo.startsWith('companias.') ? 'el teléfono' : NOMBRE_CAMPO[campo];
+
 export function detallesDe(movimiento: Movimiento, hoy: Fecha): readonly string[] {
   const { campos } = movimiento.detalle;
   const alcance = alcanceDe(movimiento);
-  const nombrados = campos.flatMap((campo) => NOMBRE_CAMPO[campo] ?? []);
+  const nombrados = campos.flatMap((campo) => nombreDe(campo, movimiento.tipo) ?? []);
   return [
     ...(nombrados.length > 0 ? [`Cambió ${new Intl.ListFormat('es-CO').format(nombrados)}`] : []),
     ...sinRepetirTipo(movimiento).map((cambio) => lineaDe(cambio, hoy, alcance)),

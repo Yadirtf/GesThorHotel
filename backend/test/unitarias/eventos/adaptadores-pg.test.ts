@@ -72,4 +72,40 @@ describe('adaptadores de PostgreSQL de los eventos', () => {
     expect(cola.reencolar).not.toHaveBeenCalled();
     expect(execute).toHaveBeenCalledTimes(2);
   });
+
+  it('el despachador encola una entrega por manejador y solo después marca publicado', async () => {
+    const { execute, ejecutor } = transaccionFalsa([{ id: 'e', tipo: 'a.b' }]);
+    const alEncolar: number[] = [];
+    const encolar = vi.fn(() => {
+      alEncolar.push(execute.mock.calls.length);
+      return Promise.resolve();
+    });
+    const suscritos = (tipo: string) => (tipo === 'a.b' ? ['m.n', 'm.o'] : []);
+    const cola = { encolar, reencolar: vi.fn() };
+    expect(await new DespachadorOutbox(ejecutor, cola, suscritos).publicarPendientes()).toBe(1);
+    expect(encolar).toHaveBeenCalledWith([entrega, { eventoId: 'e', manejador: 'm.o' }]);
+    // Leer y crear las entregas van antes de encolar; marcar publicado, después.
+    expect(alEncolar).toEqual([2]);
+    expect(execute).toHaveBeenCalledTimes(3);
+  });
+
+  it('si la cola falla, el despachador pospone el lote y no lo da por publicado', async () => {
+    const { execute, ejecutor } = transaccionFalsa([{ id: 'e', tipo: 'a.b' }]);
+    const cola = {
+      encolar: () => Promise.reject(new Error('Redis no responde')),
+      reencolar: vi.fn(),
+    };
+    const despachador = new DespachadorOutbox(ejecutor, cola, () => ['m.n']);
+    expect(await despachador.publicarPendientes()).toBe(0);
+    // Leer, crear entregas y posponer.
+    expect(execute).toHaveBeenCalledTimes(3);
+  });
+
+  it('el reconciliador vuelve a encolar las entregas perdidas y les corre la marca', async () => {
+    const { execute, ejecutor } = transaccionFalsa([{ evento_id: 'e', manejador: 'm.n' }]);
+    const cola = { encolar: vi.fn(), reencolar: vi.fn(() => Promise.resolve()) };
+    expect(await new ReconciliadorOutbox(ejecutor, cola).reencolarPerdidas()).toBe(1);
+    expect(cola.reencolar).toHaveBeenCalledWith([entrega]);
+    expect(execute).toHaveBeenCalledTimes(2);
+  });
 });

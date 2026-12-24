@@ -5,6 +5,7 @@ import {
   REGISTRO_ACTIVIDAD,
 } from '../../src/modulos/auditoria/aplicacion/puertos/registro-actividad';
 import type { Hecho } from '../../src/modulos/auditoria/dominio/movimiento';
+import { NOMBRES_COMPANIAS } from '../../src/modulos/companias';
 import { DIRECTORIO_EMPRESA } from '../../src/modulos/empresas';
 import { NOMBRES_INVENTARIO } from '../../src/modulos/habitaciones';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
@@ -59,6 +60,7 @@ beforeAll(async () => {
           }),
       },
     },
+    { provide: NOMBRES_COMPANIAS, useValue: { leer: () => Promise.resolve(new Map()) } },
     { provide: NOMBRES_INVENTARIO, useValue: { leer: () => Promise.resolve(new Map()) } },
   ]);
   app = a.app;

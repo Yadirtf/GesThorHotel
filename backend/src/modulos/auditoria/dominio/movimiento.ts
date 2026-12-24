@@ -16,6 +16,8 @@ export interface Hecho {
 /** Cómo se llama hoy cada cosa del hotel. Lo que ya no existe no está. */
 export interface Nombres {
   readonly porId: ReadonlyMap<string, string>;
+  /** Aparte: su id lo elige quien la registra, y podría ser el de una sede o el de un tipo de habitación. */
+  readonly companias: ReadonlyMap<string, string>;
   readonly modulo: (codigo: string) => string | null;
 }
 
@@ -59,6 +61,8 @@ export const CAMPOS_CAMBIADOS = [
   'pago',
   'medio',
   'motivoAnulacion',
+  'plazoDias',
+  'cupo',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 

@@ -1,0 +1,3 @@
+// API pública del módulo de compañías (#92). Otros módulos solo pueden importar desde aquí.
+export { CompaniasModule } from './companias.module';
+export { NOMBRES_COMPANIAS, type NombresCompanias } from './aplicacion/puertos/nombres-companias';

@@ -18,6 +18,7 @@ import { ConversionModule } from './modulos/conversion';
 import { EmpresasModule } from './modulos/empresas';
 import { FoliosModule } from './modulos/folios';
 import { HabitacionesModule } from './modulos/habitaciones';
+import { CompaniasModule } from './modulos/companias';
 import { HuespedesModule } from './modulos/huespedes';
 import { IdentidadModule } from './modulos/identidad';
 import { LimpiezaModule } from './modulos/limpieza';
@@ -53,6 +54,7 @@ import { TiempoRealModule } from './modulos/tiempo-real';
     FoliosModule,
     LimpiezaModule,
     HuespedesModule,
+    CompaniasModule,
     AuditoriaModule,
     OfertaModule,
     CobrosModule,

@@ -16,6 +16,14 @@ export interface NombresDeEmpresa {
   }>;
 }
 
+/** Empresas y agencias a las que factura el hotel: los da companias (su NombresCompanias). */
+export interface NombresDeCompanias {
+  leer(
+    contexto: ContextoEmpresa,
+    companiaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, string>>;
+}
+
 /** Pisos y tipos de habitación: los da habitaciones (su NombresInventario). */
 export interface NombresDeInventario {
   /** De todas esas sedes, también las desactivadas: su historial sigue siendo del hotel. */

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
+import { textoTelefono } from '@/compartido/dominio/textos-contacto';
 import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import type { Huesped } from '../dominio/huespedes';
 import { DocumentoProtegido } from './documento-protegido';
-import { textoTelefono } from './textos-huespedes';
 
 /** Con qué se identifica y cómo contactarlo. */
 export function DatosFicha({

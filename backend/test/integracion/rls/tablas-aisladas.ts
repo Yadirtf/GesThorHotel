@@ -113,6 +113,20 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinCambiar: true,
     sinBorrar: true,
   },
+  // Empresas y agencias (#92): se archivan, no se borran.
+  {
+    tabla: 'companias',
+    conSede: false,
+    columnas: () =>
+      Promise.resolve({
+        id: randomUUID(),
+        nit: String(randomInt(100_000_000, 999_999_999)),
+        razon_social: 'Agencia',
+        correo: 'pagos@agencia.com',
+      }),
+    columnaEditable: 'razon_social',
+    sinBorrar: true,
+  },
   // Políticas de la sede (#70): cada cambio es una fila nueva.
   {
     tabla: 'politicas_sede',

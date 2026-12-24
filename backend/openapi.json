@@ -11181,6 +11181,752 @@
         ]
       }
     },
+    "/api/v1/companias/busquedas": {
+      "post": {
+        "operationId": "CompaniasController_buscar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texto": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "archivadas": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "texto",
+                  "archivadas"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Por el comienzo del NIT o de palabras del nombre, hasta 50",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompaniasEncontradas"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "companias"
+        ]
+      }
+    },
+    "/api/v1/companias": {
+      "post": {
+        "operationId": "CompaniasController_crear_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "companiaId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "nit": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "description": "Con o sin dígito de verificación; si va, debe ser el suyo"
+                  },
+                  "razonSocial": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "correo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "telefono": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "credito": {
+                    "nullable": true,
+                    "description": "null: paga al salir",
+                    "type": "object",
+                    "properties": {
+                      "plazoDias": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 90,
+                        "description": "Días para pagar desde la fecha de la factura"
+                      },
+                      "cupo": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 20,
+                        "description": "Lo máximo que puede deber al tiempo, en pesos; null, sin tope",
+                        "example": "5000000.00"
+                      }
+                    },
+                    "required": [
+                      "plazoDias",
+                      "cupo"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "companiaId",
+                  "nit",
+                  "razonSocial",
+                  "correo",
+                  "telefono",
+                  "credito"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "La compañía registrada (o la misma, si se repite)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Compania"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NIT ya registrado, tope alcanzado o id con otros datos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "companias"
+        ]
+      }
+    },
+    "/api/v1/companias/{companiaId}": {
+      "get": {
+        "operationId": "CompaniasController_una_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companiaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La compañía",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Compania"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en este hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "companias"
+        ]
+      },
+      "patch": {
+        "operationId": "CompaniasController_editar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companiaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "razonSocial": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "correo": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "telefono": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "credito": {
+                    "nullable": true,
+                    "description": "null: paga al salir",
+                    "type": "object",
+                    "properties": {
+                      "plazoDias": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 90,
+                        "description": "Días para pagar desde la fecha de la factura"
+                      },
+                      "cupo": {
+                        "nullable": true,
+                        "type": "string",
+                        "maxLength": 20,
+                        "description": "Lo máximo que puede deber al tiempo, en pesos; null, sin tope",
+                        "example": "5000000.00"
+                      }
+                    },
+                    "required": [
+                      "plazoDias",
+                      "cupo"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La compañía como quedó",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Compania"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en este hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Alguien la cambió antes, o está archivada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "companias"
+        ]
+      }
+    },
+    "/api/v1/companias/{companiaId}/archivar": {
+      "post": {
+        "operationId": "CompaniasController_archivar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companiaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ya no se ofrece (o ya estaba archivada)"
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en este hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "companias"
+        ]
+      }
+    },
+    "/api/v1/companias/{companiaId}/reactivar": {
+      "post": {
+        "operationId": "CompaniasController_reactivar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companiaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Se vuelve a ofrecer (o ya se ofrecía)"
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en este hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "companias"
+        ]
+      }
+    },
     "/api/v1/auditoria": {
       "get": {
         "operationId": "AuditoriaController_consultar_v1",
@@ -11215,6 +11961,7 @@
                 "habitaciones",
                 "limpieza",
                 "huespedes",
+                "companias",
                 "equipo",
                 "hotel"
               ],
@@ -13790,6 +14537,7 @@
                       "politicas.gestionar",
                       "huespedes.gestionar",
                       "huespedes.configurar",
+                      "companias.gestionar",
                       "auditoria.ver",
                       "suscripcion.ver",
                       "suscripcion.pagar"
@@ -15604,6 +16352,98 @@
         ],
         "additionalProperties": false
       },
+      "CompaniasEncontradas": {
+        "type": "object",
+        "properties": {
+          "companias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Compania"
+            }
+          },
+          "hayMas": {
+            "type": "boolean",
+            "description": "Hay más de 50: toca afinar la búsqueda"
+          },
+          "hayArchivadas": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "companias",
+          "hayMas",
+          "hayArchivadas"
+        ],
+        "additionalProperties": false
+      },
+      "Compania": {
+        "type": "object",
+        "properties": {
+          "companiaId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "nit": {
+            "type": "string",
+            "example": "900373913-4"
+          },
+          "razonSocial": {
+            "type": "string"
+          },
+          "correo": {
+            "nullable": true,
+            "type": "string"
+          },
+          "telefono": {
+            "nullable": true,
+            "type": "string"
+          },
+          "credito": {
+            "nullable": true,
+            "description": "null: paga al salir",
+            "type": "object",
+            "properties": {
+              "plazoDias": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 90,
+                "description": "Días para pagar desde la fecha de la factura"
+              },
+              "cupo": {
+                "nullable": true,
+                "type": "string",
+                "description": "Lo máximo que puede deber al tiempo, en pesos; null, sin tope",
+                "example": "5000000.00"
+              }
+            },
+            "required": [
+              "plazoDias",
+              "cupo"
+            ],
+            "additionalProperties": false
+          },
+          "archivada": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "companiaId",
+          "nit",
+          "razonSocial",
+          "correo",
+          "telefono",
+          "credito",
+          "archivada",
+          "version"
+        ],
+        "additionalProperties": false
+      },
       "Actividad": {
         "type": "object",
         "properties": {
@@ -15679,6 +16519,10 @@
                     "huespedes.contacto-definido",
                     "huespedes.autorizacion-otorgada",
                     "huespedes.autorizacion-revocada",
+                    "companias.compania-creada",
+                    "companias.compania-actualizada",
+                    "companias.compania-archivada",
+                    "companias.compania-reactivada",
                     "identidad.sesion-abierta",
                     "identidad.sesion-cerrada",
                     "identidad.sesion-reusada",
@@ -15824,7 +16668,9 @@
                               "consumo",
                               "pago",
                               "medio",
-                              "motivoAnulacion"
+                              "motivoAnulacion",
+                              "plazoDias",
+                              "cupo"
                             ]
                           },
                           "de": {

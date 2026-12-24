@@ -22,6 +22,8 @@ describe('Nit', () => {
     expect(leer('800197268-4')).toBe('800197268-4');
     expect(leer(' 800.197.268-4 ')).toBe('800197268-4');
     expect(leer('800 197 268-4')).toBe('800197268-4');
+    expect(leer('800.197.268 4')).toBe('800197268-4');
+    expect(leer('800 197 268')).toBe('800197268-4');
   });
 
   it('rechaza un DV que no corresponde', () => {
@@ -63,5 +65,13 @@ describe('Nit', () => {
         expect(leer(`${base}-${String((dv + 1) % 10)}`)).toBe('nit.digito_invalido');
       }),
     );
+  });
+
+  it('acepta varios espacios antes del dígito y no se demora con una entrada larga', () => {
+    const r = Nit.deTexto('900.373.913 \t 4');
+    expect(r.ok && r.valor.aTexto()).toBe('900373913-4');
+    const inicio = performance.now();
+    expect(Nit.deTexto(`9${'\t'.repeat(100_000)}x`).ok).toBe(false);
+    expect(performance.now() - inicio).toBeLessThan(1000);
   });
 });
