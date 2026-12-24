@@ -9,7 +9,7 @@ import type { Respuesta } from './cliente';
 
 /** Apoyo de los ataques a la cuenta de la reserva (#86): pedidos legítimos y foto de lo anotado. */
 export const FUGA_FOLIOS =
-  /movimientos_folio|registrado_en|empresa_id|sede_id|advisory|row-level|deadlock|\b(40P01|42501|23505|23514|22P02|22021|22003)\b/;
+  /movimientos_folio|repartos_folio|registrado_en|empresa_id|sede_id|advisory|row-level|deadlock|\b(40P01|42501|23505|23514|22P02|22021|22003)\b/;
 
 export function sinFuga(r: Respuesta, estado: number, muestra: string): void {
   sinFugaReservas(r, estado, muestra);
@@ -76,6 +76,7 @@ export const anotados = (reservaId: string, empresaId = atacadas()[0]) =>
 const foto = () =>
   consultar(
     `SELECT to_jsonb(m)::text AS fila FROM movimientos_folio m WHERE empresa_id = ANY($1)
+      UNION ALL SELECT to_jsonb(r)::text FROM repartos_folio r WHERE empresa_id = ANY($1)
       UNION ALL SELECT id::text FROM plataforma.outbox
         WHERE empresa_id = ANY($1) AND tipo LIKE 'folios.%' ORDER BY 1`,
     [atacadas()],
@@ -97,8 +98,9 @@ export const rellenarFolio = (reservaId: string, tipo: 'consumo' | 'pago', n: nu
     [reservaId, tipo, n, atacadas()],
   );
 
-/** Los movimientos apuntan a su reserva sin cascada: se van antes que ella. */
+/** Los repartos apuntan a su consumo (#96), y los movimientos a su reserva, sin cascada: se van antes que ella. */
 export async function limpiarFolios(): Promise<void> {
+  await consultar('DELETE FROM repartos_folio WHERE empresa_id = ANY($1)', [atacadas()]);
   await consultar('DELETE FROM movimientos_folio WHERE empresa_id = ANY($1)', [atacadas()]);
   await limpiar();
 }

@@ -1,5 +1,7 @@
 import { Dinero, type Fecha, type Resultado } from '@gesthor/dominio';
 
+import { type Porcentajes, quedanAFavor, saldosSin, type Subcuenta } from './cuentas';
+
 export const MEDIOS = ['efectivo', 'tarjeta', 'nequi', 'transferencia'] as const;
 export type Medio = (typeof MEDIOS)[number];
 
@@ -26,6 +28,10 @@ export interface Movimiento {
   readonly concepto: string | null;
   /** Solo en un pago. */
   readonly medio: Medio | null;
+  /** La que pagó. Solo en un pago. */
+  readonly cuenta: number | null;
+  /** Quién lo paga. Solo en un consumo. */
+  readonly porcentajes: Porcentajes | null;
   readonly registradoEn: Date;
   /** Sigue a la vista, pero no suma (#87). */
   readonly anulado: { readonly motivo: MotivoAnulacion; readonly registradoEn: Date } | null;
@@ -45,21 +51,25 @@ export interface Folio {
   /** Lo que falta por pagar. Negativo: a favor del huésped. */
   readonly saldo: Dinero;
   readonly admiteConsumos: boolean;
+  /** Una sola si no se ha dividido. Sus saldos suman el saldo. */
+  readonly cuentas: readonly Subcuenta[];
+  readonly repartoHospedaje: Porcentajes;
+  readonly versionReparto: number;
 }
 
 export const cargosDe = ({ alojamiento, penalidad, consumos }: Folio): Dinero =>
   alojamiento.sumar(penalidad ?? Dinero.cero()).sumar(consumos);
 
-/** Cuánto faltaría si ese renglón no contara. */
-export const saldoSin = ({ saldo }: Folio, { tipo, monto }: Movimiento): Dinero =>
-  tipo === 'consumo' ? saldo.restar(monto) : saldo.sumar(monto);
-
 /** La API solo deja anularlo a quien puede anular pagos. */
 export const pideAutorizacion = (folio: Folio, movimiento: Movimiento): boolean =>
   movimiento.tipo === 'consumo' &&
-  (!folio.admiteConsumos || saldoSin(folio, movimiento).esNegativo());
+  (!folio.admiteConsumos || quedanAFavor(folio, saldosSin(folio, movimiento)).length > 0);
 
-export const debe = ({ saldo }: Folio): boolean => !saldo.esCero() && !saldo.esNegativo();
+const porPagar = ({ saldo }: Subcuenta): boolean => !saldo.esCero() && !saldo.esNegativo();
+/** Las cuentas a las que les falta algo. Lo que otra tenga a favor no les ayuda. */
+export const lasQueDeben = ({ cuentas }: Pick<Folio, 'cuentas'>): readonly Subcuenta[] =>
+  cuentas.filter(porPagar);
+export const debe = (folio: Pick<Folio, 'cuentas'>): boolean => lasQueDeben(folio).length > 0;
 
 /** Se canceló sin cobro y nadie anotó nada. */
 export const sinCuenta = ({ penalidad, movimientos }: Folio): boolean =>
@@ -77,7 +87,9 @@ export interface PedidoDePago {
   readonly reservaId: string;
   readonly medio: Medio;
   readonly monto: Dinero;
-  /** Lo que faltaba en la pantalla: si ya no es eso, no se guarda. */
+  /** La que paga: la 1 si la reserva no se dividió. */
+  readonly cuenta: number;
+  /** Lo que le faltaba en la pantalla: si ya no es eso, no se guarda. */
   readonly saldoVisto: Dinero;
 }
 
@@ -101,6 +113,9 @@ export type ErrorAnotar =
   | 'id-en-uso'
   | 'llena'
   | 'ya-anulado'
+  | 'reparto-tope'
+  | 'reparto-cambio'
+  | 'reparto-a-favor'
   | 'pide-autorizacion'
   | 'pide-contrasena'
   | 'datos';

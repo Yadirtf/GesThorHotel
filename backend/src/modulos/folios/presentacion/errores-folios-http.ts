@@ -18,6 +18,10 @@ const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?
   'folio.es_anulacion': [CONFLICT],
   'folio.ya_anulado': [CONFLICT],
   'folio.anular_pide_autorizacion': [FORBIDDEN],
+  'folio.reparto_invalido': [BAD_REQUEST, 'cargos'],
+  'folio.reparto_cambio': [CONFLICT],
+  'folio.reparto_deja_a_favor': [CONFLICT],
+  'folio.reparto_tope': [CONFLICT],
   'folio.lleno': [CONFLICT],
 };
 

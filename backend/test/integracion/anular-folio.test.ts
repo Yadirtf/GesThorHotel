@@ -37,7 +37,7 @@ async function cuenta(en = hotel.centro) {
   };
   const pago = {
     ...{ movimientoId: randomUUID() as string, reservaId: p.reservaId, medio: 'efectivo' as const },
-    ...{ monto: pesos(100_000n), saldoVisto: pesos(245_000n) },
+    ...{ monto: pesos(100_000n), saldoVisto: pesos(245_000n), cuenta: 1 },
   };
   await f.cargar.ejecutar(en, agua, false);
   expect(como(await f.pagar.ejecutar(en, pago))).toBe('145000.00');

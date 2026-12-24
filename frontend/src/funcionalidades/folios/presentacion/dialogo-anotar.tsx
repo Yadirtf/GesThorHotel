@@ -17,6 +17,8 @@ const SIN_ARREGLO: ReadonlySet<string> = new Set([
   'id-en-uso',
   'llena',
   'ya-anulado',
+  'reparto-cambio',
+  'reparto-tope',
   'pide-autorizacion',
   'no-encontrada',
   'sin-permiso',

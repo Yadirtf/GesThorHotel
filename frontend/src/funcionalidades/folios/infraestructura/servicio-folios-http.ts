@@ -20,6 +20,10 @@ const POR_CODIGO: Readonly<Record<string, ErrorAnotar>> = {
   'folio.id_en_uso': 'id-en-uso',
   'folio.lleno': 'llena',
   'folio.ya_anulado': 'ya-anulado',
+  'folio.reparto_tope': 'reparto-tope',
+  'folio.reparto_cambio': 'reparto-cambio',
+  'folio.reparto_deja_a_favor': 'reparto-a-favor',
+  'folio.movimiento_no_encontrado': 'no-encontrada',
   'folio.anular_pide_autorizacion': 'pide-autorizacion',
   'folio.es_anulacion': 'ya-anulado',
   'cuenta.requiere_contrasena': 'pide-contrasena',
@@ -68,11 +72,33 @@ export const crearServicioFoliosHttp = (cliente: ClienteHttp): ServicioFolios =>
       aFolio,
       alAnotar,
     ),
-  registrarPago: ({ reservaId, monto, saldoVisto, ...pedido }) =>
+  registrarPago: ({ reservaId, monto, saldoVisto, cuenta, ...pedido }) =>
     leer(
       cliente.enviar(
         `${RUTA}/pagos`,
-        { ...pedido, monto: monto.aTexto(), saldoVisto: saldoVisto.aTexto() },
+        {
+          ...pedido,
+          ...{ monto: monto.aTexto(), saldoVisto: saldoVisto.aTexto() },
+          // La API anterior no lo conoce; sin él es la 1.
+          ...(cuenta === 1 ? {} : { cuenta }),
+        },
+        esquemaFolio,
+        { parametros: { reservaId } },
+      ),
+      aFolio,
+      alAnotar,
+    ),
+  repartir: ({ reservaId, versionVista, cargos }) =>
+    leer(
+      cliente.enviar(
+        `${RUTA}/repartos`,
+        {
+          versionVista,
+          cargos: cargos.map(({ consumoId, porcentajes }) => ({
+            consumoId,
+            porcentajes: [...porcentajes],
+          })),
+        },
         esquemaFolio,
         { parametros: { reservaId } },
       ),

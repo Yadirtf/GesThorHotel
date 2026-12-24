@@ -70,7 +70,7 @@ describe('anular lo que quedó mal en la cuenta', () => {
     expect(cargos).toHaveTextContent(
       /2 gaseosas.*Anulado.*El valor está mal.*No suma: \$\s12\.000/,
     );
-    expect(within(cargos).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(cargos).queryByRole('button', { name: /^Anular/ })).not.toBeInTheDocument();
     expect(await tarjeta('Saldo')).toHaveTextContent(/Falta por pagar \$\s120\.000/);
 
     await tocar('Anotarlo bien');
@@ -149,7 +149,7 @@ describe('anular lo que quedó mal en la cuenta', () => {
 
   it('con PIN pide la contraseña', async () => {
     abrir({ 'GET /api/v1/sesion/yo': () => exito({ ...PERFIL, conPin: true }) });
-    await screen.findByText(/Para anular algo, entra con tu contraseña/);
+    await screen.findByText(/Para anular algo o dividir la cuenta, entra con tu contraseña/);
     expect(screen.queryByRole('button', { name: /^Anular/ })).not.toBeInTheDocument();
     await tocar('Entrar con contraseña');
     expect(await screen.findByText('Escribe tu contraseña para seguir')).toBeVisible();

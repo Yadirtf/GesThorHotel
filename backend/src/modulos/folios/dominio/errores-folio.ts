@@ -14,6 +14,10 @@ const MENSAJES = {
   'folio.anular_pide_autorizacion':
     'Dejaría dinero a favor del huésped o la estadía ya terminó: lo anula el dueño o el administrador',
   'folio.ya_anulado': 'Ya estaba anulado',
+  'folio.reparto_invalido': 'Los porcentajes de cada cargo deben sumar 100',
+  'folio.reparto_cambio': 'Otra persona cambió quién paga. Revisa cómo quedó y vuelve a guardarlo',
+  'folio.reparto_deja_a_favor': 'Una cuenta ya pagó más de lo que le quedaría',
+  'folio.reparto_tope': 'Ya cambiaron demasiadas veces quién paga esta cuenta',
   'folio.lleno': 'Esta cuenta ya tiene el máximo de renglones',
 } as const;
 

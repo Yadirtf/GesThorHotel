@@ -351,6 +351,13 @@
       "when": 1799110414000,
       "tag": "0049_grupo_compania",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1799110415000,
+      "tag": "0050_repartos_folio",
+      "breakpoints": true
     }
   ]
 }

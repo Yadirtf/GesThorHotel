@@ -141,13 +141,13 @@ describe('la actividad', () => {
       {
         ...comun,
         ...{ movimientoId: inversoDe(uno, agua.movimientoId), anulaId: agua.movimientoId },
-        ...{ consumo: '7000.00', motivoAnulacion: 'no-recibido', saldo: '239000.00' },
+        ...{ consumo: '7000.00', motivoAnulacion: 'no-recibido', cuenta: 1, saldo: '239000.00' },
       },
       {
         ...comun,
         ...{ movimientoId: inversoDe(dos, abono.movimientoId), anulaId: abono.movimientoId },
         ...{ pago: '1000.00', medio: 'nequi', motivoAnulacion: 'medio-equivocado' },
-        saldo: '240000.00',
+        ...{ cuenta: 1, saldo: '240000.00' },
       },
     ]);
     const enBase = (await registroEnBase(hotelA.empresaId, 'folios.%-anulado')).filter((e) =>

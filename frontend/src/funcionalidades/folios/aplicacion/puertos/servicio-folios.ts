@@ -1,3 +1,4 @@
+import type { PedidoDeReparto } from '../../dominio/cuentas';
 import type {
   PedidoDeAnulacion,
   PedidoDeConsumo,
@@ -14,5 +15,7 @@ export interface ServicioFolios {
   readonly sinAnticipo: () => RespuestaSinAnticipo;
   readonly cargarConsumo: (pedido: PedidoDeConsumo) => RespuestaAnotar;
   readonly registrarPago: (pedido: PedidoDePago) => RespuestaAnotar;
+  /** Quién paga cada cargo. */
+  readonly repartir: (pedido: PedidoDeReparto) => RespuestaAnotar;
   readonly anular: (pedido: PedidoDeAnulacion) => RespuestaAnotar;
 }

@@ -6,6 +6,7 @@ import {
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { anulacionDe, type PedidoDeAnulacion, pideAutorizacion } from '../dominio/anulacion';
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
+import { cuentaUnica, repartoDe } from '../dominio/reparto';
 import type { RepositorioFolios } from './puertos/folios';
 import { hoyEnHotel, type VistaFolio, vistaDe } from './vista-folio';
 
@@ -35,7 +36,10 @@ export class AnularMovimiento {
       const inverso = anulacionDe(leida.movimientos, pedido, this.nuevoId());
       if (!inverso.ok) return inverso;
       if (!inverso.valor) return exito(vistaDe(leida, hoy));
-      if (!autoriza && pideAutorizacion(leida.cuenta, leida.movimientos, inverso.valor, hoy)) {
+      if (
+        !autoriza &&
+        pideAutorizacion(leida.cuenta, leida.movimientos, leida.repartos, inverso.valor, hoy)
+      ) {
         return fallo(errorFolio('folio.anular_pide_autorizacion'));
       }
       const anotado = await cambios.anotar(inverso.valor);
@@ -48,7 +52,12 @@ export class AnularMovimiento {
         carga: {
           ...{ reservaId, movimientoId: id, anulaId: pedido.movimientoId },
           ...{ numero: leida.cuenta.numero, huespedId: leida.cuenta.huespedId },
-          ...(tipo === 'consumo' ? { consumo: valor } : { pago: valor, medio }),
+          ...(tipo === 'consumo'
+            ? {
+                consumo: valor,
+                cuenta: cuentaUnica(repartoDe(leida.repartos, pedido.movimientoId)),
+              }
+            : { pago: valor, medio, cuenta: anotado.cuenta }),
           ...{ motivoAnulacion: pedido.motivo, saldo: despues.totales.saldo },
         },
       });

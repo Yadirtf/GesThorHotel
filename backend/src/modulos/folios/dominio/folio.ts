@@ -24,7 +24,7 @@ export interface Totales {
 
 const MAXIMOS = { consumo: 400, pago: 100 } as const;
 
-const sumar = (montos: readonly Dinero[]): Dinero =>
+export const sumar = (montos: readonly Dinero[]): Dinero =>
   montos.reduce((suma, monto) => suma.sumar(monto), Dinero.cero());
 
 export function totalesDe(

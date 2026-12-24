@@ -5,6 +5,7 @@ import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { cifrasDeDinero, dineroDe, textoDinero } from '@/compartido/ui/dinero-escrito';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 
+import { estaDividida, soloDe } from '../dominio/cuentas';
 import {
   debe,
   type Folio,
@@ -13,6 +14,7 @@ import {
   type Movimiento,
   type PedidoDePago,
 } from '../dominio/folio';
+import { QuienPaga, useQuienPaga } from './quien-paga';
 import { TEXTO_MEDIO, textoSaldo } from './textos-folio';
 import { DialogoAnotar } from './dialogo-anotar';
 import { textoFalloAnotar } from './textos-anotar';
@@ -63,7 +65,10 @@ function loQueEstabaBien(deAntes: Movimiento | null, { saldo }: Folio) {
   return { cifras: cifrasDeDinero(monto.esMayorQue(saldo) ? saldo : monto), medio: null };
 }
 
-function usePago({ anotar, folio, reservaId, deAntes, anticipo }: PropiedadesDialogoPago) {
+function usePago(
+  { anotar, folio, reservaId, deAntes, anticipo }: PropiedadesDialogoPago,
+  cuenta: number | null,
+) {
   const textos = TEXTOS[anticipo ? 'anticipo' : 'pago'];
   const previo = anotar.intento?.pedido;
   const bien = loQueEstabaBien(deAntes, folio);
@@ -72,20 +77,23 @@ function usePago({ anotar, folio, reservaId, deAntes, anticipo }: PropiedadesDia
   const [escritas, setEscritas] = useState(previo ? cifrasDeDinero(previo.monto) : bien.cifras);
   const [medio, setMedio] = useState<Medio | null>(previo?.medio ?? bien.medio);
   const [revisar, setRevisar] = useState(false);
-  const [alAbrir] = useState(folio.saldo);
+  const [alAbrir] = useState({ cuenta, saldo: folio.saldo });
   const { saldo } = folio;
-  const cifras = escritas ?? (debe(folio) && !anticipo ? cifrasDeDinero(saldo) : '');
+  const cifras =
+    escritas ?? (cuenta !== null && debe(folio) && !anticipo ? cifrasDeDinero(saldo) : '');
   const monto = dineroDe(cifras);
+  // Sin saber quién paga no hay con qué comparar el valor.
   const errorMonto =
     !monto || monto.esCero()
       ? textos.falta
-      : monto.esMayorQue(saldo)
+      : cuenta !== null && monto.esMayorQue(saldo)
         ? `${textoSaldo(folio)} Escribe ese valor o menos`
         : undefined;
-  const queda = escritas !== null && monto && !errorMonto ? saldo.restar(monto) : null;
+  const queda =
+    cuenta !== null && escritas !== null && monto && !errorMonto ? saldo.restar(monto) : null;
   const confirmar = (): boolean => {
-    if (monto && !errorMonto && medio) {
-      anotar.enviar({ movimientoId, reservaId, medio, monto, saldoVisto: saldo });
+    if (cuenta !== null && monto && !errorMonto && medio) {
+      anotar.enviar({ movimientoId, reservaId, medio, monto, cuenta, saldoVisto: saldo });
       return true;
     }
     setRevisar(true);
@@ -95,21 +103,35 @@ function usePago({ anotar, folio, reservaId, deAntes, anticipo }: PropiedadesDia
     textos,
     ...{ cifras, setEscritas, medio, setMedio, confirmar },
     /** Lo que se va a registrar; null si aún no se puede. */
-    monto: errorMonto ? null : monto,
+    monto: errorMonto || cuenta === null ? null : monto,
     // De más se dice al momento; que falta escribirlo, solo al confirmar.
     errorMonto: revisar || (monto && !monto.esCero()) ? errorMonto : undefined,
+    errorCuenta: revisar && cuenta === null ? 'Elige quién paga' : undefined,
     errorMedio: revisar && !medio ? textos.faltaMedio : undefined,
-    ayuda: queda && !queda.esCero() ? `Quedan por pagar ${textoDinero(queda)}.` : textoSaldo(folio),
+    ayuda:
+      cuenta === null
+        ? 'Primero elige quién paga.'
+        : queda && !queda.esCero()
+          ? `Quedan por pagar ${textoDinero(queda)}.`
+          : textoSaldo(folio),
     /** Otro equipo anotó algo con el diálogo abierto. */
     cambio:
-      !anotar.intento && !saldo.esIgualA(alAbrir) ? textoFalloAnotar('saldo-cambio', folio) : null,
+      !anotar.intento && alAbrir.cuenta === cuenta && !saldo.esIgualA(alAbrir.saldo)
+        ? textoFalloAnotar('saldo-cambio', folio)
+        : null,
   };
 }
 
 /** Un pago ya recibido. Viene lleno con lo que falta: lo normal son tres toques (#86). */
 export function DialogoPago(propiedades: PropiedadesDialogoPago) {
-  const { anotar, folio, deQuien } = propiedades;
-  const pago = usePago(propiedades);
+  const { anotar, deQuien } = propiedades;
+  const { cuenta, setElegida, deben } = useQuienPaga(propiedades);
+  // Desde que se sabe quién paga, todo habla solo de lo suyo.
+  const folio =
+    cuenta !== null && estaDividida(propiedades.folio)
+      ? soloDe(propiedades.folio, cuenta)
+      : propiedades.folio;
+  const pago = usePago({ ...propiedades, folio }, cuenta);
   return (
     <DialogoAnotar
       que="pago"
@@ -120,7 +142,7 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
       enviando="Registrando…"
       anotar={anotar}
       folio={folio}
-      yaNo={debe(folio) ? null : NADA_POR_PAGAR}
+      yaNo={debe(folio) || deben.length > 1 ? null : NADA_POR_PAGAR}
       alEnviar={pago.confirmar}
     >
       {pago.cambio ? (
@@ -128,6 +150,12 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
           <p>{pago.cambio.detalle}</p>
         </Aviso>
       ) : null}
+      <QuienPaga
+        {...{ cuenta, deben }}
+        folio={propiedades.folio}
+        alElegir={setElegida}
+        error={pago.errorCuenta}
+      />
       <CampoDinero
         etiqueta={pago.textos.cuanto}
         ayudaViva

@@ -3,7 +3,9 @@ import { type Dinero, type Fecha, fechaEn } from '@gesthor/dominio';
 import { textoNoches } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
+import { cargosPorRepartir, estaDividida, type Porcentajes } from '../dominio/cuentas';
 import type { Folio, Medio, MotivoAnulacion, Movimiento, NocheCobrada } from '../dominio/folio';
+import { nombreCuenta, textoQuienPaga, textoSaldos } from './textos-cuentas';
 
 const ZONA = 'America/Bogota';
 const DIA_Y_HORA = new Intl.DateTimeFormat('es-CO', {
@@ -39,6 +41,8 @@ export interface Renglon {
   readonly que: string;
   readonly detalle: string;
   readonly monto: Dinero;
+  /** Qué cuenta lo paga; null si la reserva no se dividió o ya no suma. */
+  readonly quien: string | null;
   /** null: sale de la reserva, y aquí no se anula. */
   readonly movimiento: Movimiento | null;
 }
@@ -74,6 +78,8 @@ function porNoche(noches: readonly NocheCobrada[]): string {
 /** Lo que se cobra: hospedaje o cobro por cancelar, y lo que consumió. */
 export function cargos(folio: Folio, noLlego: boolean): readonly Renglon[] {
   const { noches, alojamiento, penalidad, movimientos } = folio;
+  const quien = (monto: Dinero, partes: Porcentajes | null) =>
+    partes && estaDividida(folio) ? textoQuienPaga(monto, partes) : null;
   const principal: readonly Renglon[] = penalidad
     ? penalidad.esCero()
       ? []
@@ -83,6 +89,7 @@ export function cargos(folio: Folio, noLlego: boolean): readonly Renglon[] {
             que: noLlego ? 'Cobro porque no llegó' : 'Cobro por cancelar',
             detalle: 'Según las condiciones con que reservó',
             monto: penalidad,
+            quien: quien(penalidad, folio.repartoHospedaje),
             movimiento: null,
           },
         ]
@@ -92,6 +99,7 @@ export function cargos(folio: Folio, noLlego: boolean): readonly Renglon[] {
           que: 'Hospedaje',
           detalle: porNoche(noches),
           monto: alojamiento,
+          quien: quien(alojamiento, folio.repartoHospedaje),
           movimiento: null,
         },
       ];
@@ -104,14 +112,15 @@ export function cargos(folio: Folio, noLlego: boolean): readonly Renglon[] {
         que: m.concepto ?? '',
         detalle: cuando(m),
         monto: m.monto,
+        quien: m.anulado ? null : quien(m.monto, m.porcentajes),
         movimiento: m,
       })),
   ];
 }
 
 /** Lo que ya pagó. Lo recibido antes del día de entrada es un anticipo. */
-export const pagos = ({ movimientos }: Folio, entrada: Fecha): readonly Renglon[] =>
-  movimientos.flatMap((m) =>
+export const pagos = (folio: Folio, entrada: Fecha): readonly Renglon[] =>
+  folio.movimientos.flatMap((m) =>
     m.tipo === 'pago' && m.medio
       ? [
           {
@@ -119,14 +128,17 @@ export const pagos = ({ movimientos }: Folio, entrada: Fecha): readonly Renglon[
             que: `${fechaEn(m.registradoEn, ZONA) < entrada ? 'Anticipo' : 'Pago'}, ${enFrase(m.medio)}`,
             detalle: cuando(m),
             monto: m.monto,
+            quien: estaDividida(folio) ? nombreCuenta(m.cuenta ?? 1) : null,
             movimiento: m,
           },
         ]
       : [],
   );
 
-/** «Falta por pagar $ 132.000.» */
-export function textoSaldo({ saldo }: Pick<Folio, 'saldo'>): string {
+/** «Falta por pagar $ 132.000.» Si se dividió, lo de cada cuenta. */
+export function textoSaldo(folio: Folio): string {
+  const { saldo, cuentas } = folio;
+  if (estaDividida(folio)) return textoSaldos(cuentas, cargosPorRepartir(folio));
   if (saldo.esCero()) return 'Todo pagado.';
   return saldo.esNegativo()
     ? `A favor del huésped: ${textoDinero(saldo.negar())}.`

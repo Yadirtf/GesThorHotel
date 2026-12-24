@@ -45,4 +45,23 @@ describe('la cuenta de una reserva (#86)', () => {
     expect(monto).toMatch(/^Valor: \$\s180\.000$/);
     expect(porQue).toBe('Por qué: la forma de pago estaba mal');
   });
+
+  it('dice cómo quedó dividida, y de qué cuenta es un pago (#96)', () => {
+    expect(frase({ tipo: 'folios.cuenta-repartida', detalle: { referencia: '1042' } })).toBe(
+      'Luis Pérez cambió quién paga en la cuenta de la reserva 1042',
+    );
+    expect(
+      detalle([
+        { campo: 'cuentas', de: null, antes: '1', despues: '2' },
+        { campo: 'pagaHospedaje', de: null, antes: '100', despues: '0-100' },
+        { campo: 'consumosRepartidos', de: null, antes: null, despues: '3' },
+        { campo: 'cuenta', de: null, antes: null, despues: '2' },
+      ]),
+    ).toEqual([
+      'En cuántas cuentas: antes 1, ahora 2',
+      'Hospedaje: antes Cuenta 1: 100 %, ahora Cuenta 2: 100 %',
+      'Consumos que cambiaron de quién los paga: 3',
+      'Cuenta: 2',
+    ]);
+  });
 });

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 
+import { estaDividida, quedanAFavor, saldosSin } from '../dominio/cuentas';
 import {
   type Folio,
   type MotivoAnulacion,
@@ -10,9 +11,9 @@ import {
   type Movimiento,
   type PedidoDeAnulacion,
   pideAutorizacion,
-  saldoSin,
 } from '../dominio/folio';
 import { DialogoAnotar } from './dialogo-anotar';
+import { nombreCuenta } from './textos-cuentas';
 import { nombreDe, TEXTO_MOTIVO } from './textos-folio';
 import { textoFallo } from './textos-intento';
 import type { Anotar } from './use-anotar';
@@ -30,15 +31,18 @@ interface PropiedadesDialogoAnular {
 /** Lo que pasa después de anular, antes de confirmarlo. */
 function consecuencias(movimiento: Movimiento, folio: Folio): string {
   const { tipo } = movimiento;
-  const queda = saldoSin(folio, movimiento);
+  const sobra = quedanAFavor(folio, saldosSin(folio, movimiento));
   return [
     'Queda en la cuenta como anulado. No se puede deshacer.',
     ...(tipo === 'pago' ? ['Anularlo no devuelve el dinero.'] : []),
     ...(tipo === 'consumo' && !folio.admiteConsumos
       ? ['Ya no podrás anotarlo otra vez en esta cuenta.']
       : []),
-    ...(tipo === 'consumo' && queda.esNegativo()
-      ? [`Quedarán ${textoDinero(queda.negar())} a favor del huésped.`]
+    ...(tipo === 'consumo'
+      ? sobra.map(
+          ({ numero, saldo }) =>
+            `Quedarán ${textoDinero(saldo.negar())} a favor ${estaDividida(folio) ? `de la ${nombreCuenta(numero)}` : 'del huésped'}.`,
+        )
       : []),
   ].join(' ');
 }

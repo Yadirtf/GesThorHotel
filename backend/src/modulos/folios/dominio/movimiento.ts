@@ -23,8 +23,20 @@ export type MovimientoNuevo = {
   /** El renglón que deshace y por qué; null: es un original. */
   readonly anulacion: { readonly anulaId: string; readonly motivo: MotivoAnulacion } | null;
 } & (
-  | { readonly tipo: 'consumo'; readonly concepto: string; readonly medio: null }
-  | { readonly tipo: 'pago'; readonly concepto: null; readonly medio: Medio }
+  | {
+      readonly tipo: 'consumo';
+      readonly concepto: string;
+      readonly medio: null;
+      /** Quién lo paga lo dice su reparto (ADR-0028). */
+      readonly cuenta: 1;
+    }
+  | {
+      readonly tipo: 'pago';
+      readonly concepto: null;
+      readonly medio: Medio;
+      /** La que recibe el pago, de 1 a 5. */
+      readonly cuenta: number;
+    }
 );
 
 export type Movimiento = MovimientoNuevo & { readonly registradoEn: Date };
@@ -49,4 +61,5 @@ export const mismoMovimiento = (uno: MovimientoNuevo, otro: MovimientoNuevo): bo
   uno.tipo === otro.tipo &&
   uno.concepto === otro.concepto &&
   uno.medio === otro.medio &&
+  uno.cuenta === otro.cuenta &&
   uno.monto.esIgualA(otro.monto);

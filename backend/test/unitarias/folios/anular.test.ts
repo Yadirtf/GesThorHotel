@@ -22,7 +22,7 @@ async function conAnotaciones() {
   const saldoVisto = pesos(545_000n);
   await f.pagar.ejecutar(quien, {
     ...{ movimientoId: uuid(2), reservaId: RESERVA, medio: 'nequi' as const },
-    ...{ monto: pesos(300_000n), saldoVisto },
+    ...{ monto: pesos(300_000n), saldoVisto, cuenta: 1 },
   });
   const anular = (
     tipo: 'consumo' | 'pago',

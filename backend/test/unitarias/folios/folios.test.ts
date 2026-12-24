@@ -13,7 +13,7 @@ const consumo = (n: number, resto: object = {}) => ({
 });
 const pago = (n: number, monto: bigint, saldoVisto: bigint) => ({
   ...{ movimientoId: uuid(n), reservaId: RESERVA, medio: 'nequi' as const },
-  ...{ monto: pesos(monto), saldoVisto: pesos(saldoVisto) },
+  ...{ monto: pesos(monto), saldoVisto: pesos(saldoVisto), cuenta: 1 },
 });
 
 describe('lo que falta por pagar', () => {

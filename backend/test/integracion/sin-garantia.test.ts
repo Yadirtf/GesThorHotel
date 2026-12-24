@@ -53,7 +53,7 @@ async function anticipar(reservaId: string) {
   const movimientoId = randomUUID();
   const r = await pagar.ejecutar(hotel.centro, {
     ...{ movimientoId, reservaId, medio: 'nequi' },
-    ...{ monto: Dinero.dePesos(50_000n), saldoVisto: Dinero.dePesos(240_000n) },
+    ...{ monto: Dinero.dePesos(50_000n), saldoVisto: Dinero.dePesos(240_000n), cuenta: 1 },
   });
   expect(r.ok && r.valor.totales.saldo.aTexto()).toBe('190000.00');
   return movimientoId;

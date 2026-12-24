@@ -2,6 +2,7 @@ import { Dinero } from '@gesthor/dominio';
 import { z } from 'zod';
 import type { VistaFolio } from '../aplicacion/vista-folio';
 import { MEDIOS, MOTIVOS_CONSUMO, MOTIVOS_PAGO } from '../dominio/movimiento';
+import { MAX_CUENTAS, repartoDe } from '../dominio/reparto';
 
 /** Pesos enteros, más de cero. */
 const cobro = z
@@ -29,7 +30,15 @@ export const esquemaPago = z.strictObject({
   movimientoId,
   medio: z.enum(MEDIOS, 'Elige cómo paga'),
   monto: cobro,
-  saldoVisto: cobro.describe('Lo que faltaba en la pantalla. Si ya no es eso, no se guarda'),
+  cuenta: z
+    .int('Elige quién paga')
+    .min(1, 'Elige quién paga')
+    .max(MAX_CUENTAS, 'Elige quién paga')
+    .default(1)
+    .describe('La que paga, si la reserva se dividió'),
+  saldoVisto: cobro.describe(
+    'Lo que le faltaba a esa cuenta en la pantalla. Si ya no es eso, no se guarda',
+  ),
 });
 export type CuerpoPago = z.output<typeof esquemaPago>;
 
@@ -42,6 +51,8 @@ export const esquemaAnularPago = z.strictObject({
 });
 export type CuerpoAnularPago = z.output<typeof esquemaAnularPago>;
 
+/** Tantas partes como cuentas en uso; un cargo anulado puede traer más, porque la suya ya no cuenta. */
+const porcentajes = z.array(z.int()).describe('Qué porcentaje paga cada cuenta, desde la 1');
 const monto = z.string().regex(/^-?\d{1,16}\.\d{2}$/);
 
 export const esquemaFolio = z
@@ -60,6 +71,8 @@ export const esquemaFolio = z
           monto: monto.describe('Negativo si anula a otro'),
           concepto: z.string().nullable().describe('Solo en un consumo'),
           medio: z.enum(MEDIOS).nullable().describe('Solo en un pago'),
+          cuenta: z.int().nullable().describe('La que pagó. Solo en un pago'),
+          porcentajes: porcentajes.nullable().describe('Quién lo paga. Solo en un consumo'),
           registradoEn: z.iso.datetime(),
           anulacion: z
             .object({ anulaId: z.uuid(), motivo: z.enum(MOTIVOS_PAGO) })
@@ -70,30 +83,51 @@ export const esquemaFolio = z
       .describe('Del más antiguo al más nuevo'),
     totales: z.object({ alojamiento: monto, consumos: monto, pagos: monto }),
     saldo: monto.describe('Lo que falta por pagar. Negativo: a favor del huésped'),
+    cuentas: z
+      .array(z.object({ numero: z.int(), saldo: monto }))
+      .describe(
+        'Lo que le falta a cada cuenta. Una sola si no se ha dividido. Sus saldos suman el saldo',
+      ),
+    repartoHospedaje: porcentajes,
+    versionReparto: z.int().describe('Se manda de vuelta al repartir'),
     admiteConsumos: z.boolean().describe('Si hoy se le pueden agregar consumos'),
   })
   .meta({ id: 'Folio' });
 export type RespuestaFolio = z.output<typeof esquemaFolio>;
 
-export const aRespuestaFolio = (v: VistaFolio): RespuestaFolio => ({
-  noches: v.cuenta.cancelacion
-    ? []
-    : v.cuenta.noches.map(({ fecha, precio }) => ({ fecha, precio: precio.aTexto() })),
-  penalidad: v.cuenta.cancelacion?.penalidad.aTexto() ?? null,
-  movimientos: v.movimientos.map((m) => ({
-    id: m.id,
-    tipo: m.tipo,
-    monto: m.monto.aTexto(),
-    concepto: m.concepto,
-    medio: m.medio,
-    registradoEn: m.registradoEn.toISOString(),
-    anulacion: m.anulacion,
-  })),
-  totales: {
-    alojamiento: v.totales.alojamiento.aTexto(),
-    consumos: v.totales.consumos.aTexto(),
-    pagos: v.totales.pagos.aTexto(),
-  },
-  saldo: v.totales.saldo.aTexto(),
-  admiteConsumos: v.admiteConsumos,
-});
+export function aRespuestaFolio(v: VistaFolio): RespuestaFolio {
+  const partesDe = (cargo: string | null) => {
+    const partes = repartoDe(v.repartos, cargo);
+    const ultima = partes.findLastIndex((parte) => parte > 0) + 1;
+    return partes.slice(0, Math.max(v.cuentasEnUso, ultima));
+  };
+  return {
+    noches: v.cuenta.cancelacion
+      ? []
+      : v.cuenta.noches.map(({ fecha, precio }) => ({ fecha, precio: precio.aTexto() })),
+    penalidad: v.cuenta.cancelacion?.penalidad.aTexto() ?? null,
+    movimientos: v.movimientos.map((m) => ({
+      id: m.id,
+      tipo: m.tipo,
+      monto: m.monto.aTexto(),
+      concepto: m.concepto,
+      medio: m.medio,
+      cuenta: m.tipo === 'pago' ? m.cuenta : null,
+      porcentajes: m.tipo === 'consumo' ? partesDe(m.anulacion?.anulaId ?? m.id) : null,
+      registradoEn: m.registradoEn.toISOString(),
+      anulacion: m.anulacion,
+    })),
+    totales: {
+      alojamiento: v.totales.alojamiento.aTexto(),
+      consumos: v.totales.consumos.aTexto(),
+      pagos: v.totales.pagos.aTexto(),
+    },
+    saldo: v.totales.saldo.aTexto(),
+    cuentas: v.subcuentas
+      .slice(0, v.cuentasEnUso)
+      .map(({ numero, saldo }) => ({ numero, saldo: saldo.aTexto() })),
+    repartoHospedaje: partesDe(null),
+    versionReparto: v.repartos.version,
+    admiteConsumos: v.admiteConsumos,
+  };
+}

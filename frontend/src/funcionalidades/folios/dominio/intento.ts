@@ -7,6 +7,8 @@ export interface Intento<P> {
   readonly error: ErrorAnotar | null;
   /** Desde cuándo no se sabe si quedó, en milisegundos; null si la API ya lo dijo. */
   readonly dudaDesde: number | null;
+  /** La API dijo que sí: lo que otra persona cambie después no lo quita. */
+  readonly quedo?: boolean;
 }
 
 const esIncierto = (error: ErrorAnotar): boolean =>
