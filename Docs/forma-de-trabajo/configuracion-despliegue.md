@@ -134,7 +134,8 @@ la misma cédula:
 2. Intercambia los dos valores: la nueva queda en `CLAVE_DATOS_HUESPEDES` y la vieja en `_ANTERIOR`. Corre Despliegue.
 
 La vieja **nunca se borra**: los documentos ya guardados la siguen usando. No rotes una segunda vez hasta que exista la
-tarea que vuelve a cifrar lo guardado: solo caben dos llaves y los primeros documentos quedarían ilegibles.
+tarea que vuelve a cifrar lo guardado: solo caben dos llaves y los primeros documentos y firmas de llegada
+(ADR-0032) quedarían ilegibles.
 
 Registrar huéspedes está cerrado en producción hasta aprobar el texto de la autorización de datos (Ley 1581). Para
 abrirlo pon `HUESPEDES_ABIERTO=si` en Render. Después, el dueño de cada hotel escribe su contacto para datos

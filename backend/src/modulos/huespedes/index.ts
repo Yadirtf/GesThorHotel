@@ -5,3 +5,4 @@ export {
   type NombreHuesped,
   type NombresHuespedes,
 } from './aplicacion/puertos/nombres-huespedes';
+export { PERMISOS_DE_FIRMA, type PermisosDeFirma } from './aplicacion/puertos/permiso-de-firma';

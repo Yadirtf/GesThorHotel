@@ -2,6 +2,8 @@ import type { Resultado } from '@gesthor/dominio';
 
 import type { RolSede } from '@/compartido/dominio/roles';
 
+import type { CAMPOS, VARIANTES } from './campos';
+
 export const GRUPOS = [
   'reservas',
   'cuentas',
@@ -72,6 +74,8 @@ export const TIPOS = [
   'reservas.llegada-registrada',
   'reservas.huesped-de-llegada-registrado',
   'reservas.llegada-deshecha',
+  'reservas.hoja-firmada',
+  'reservas.firma-vista',
   'folios.consumo-cargado',
   'folios.pago-registrado',
   'folios.consumo-anulado',
@@ -111,63 +115,6 @@ export const TIPOS = [
   'otro',
 ] as const;
 export type Tipo = (typeof TIPOS)[number];
-
-export const CAMPOS = [
-  'precio',
-  'precioUnaPersona',
-  'precioAdicional',
-  'personasIncluidas',
-  'nombre',
-  'desde',
-  'hasta',
-  'estanciaMinima',
-  'suplemento',
-  'descuento',
-  'noReembolsable',
-  'soloConvenio',
-  'convenio',
-  'horaEntrada',
-  'horaSalida',
-  'diasCancelacionGratis',
-  'recibeNinos',
-  'recibeMascotas',
-  'estadoDelDia',
-  'habitaciones',
-  'quedaronSucias',
-  'ultimoDia',
-  'habitacion',
-  'entrada',
-  'salida',
-  'total',
-  'penalidad',
-  'penalidadPerdonada',
-  'consumo',
-  'pago',
-  'medio',
-  'motivoAnulacion',
-  'cuenta',
-  'cuentas',
-  'pagaHospedaje',
-  'consumosRepartidos',
-  'baseCaja',
-  'diferenciaCaja',
-  'motivoCaja',
-  'motivoDeshacer',
-  'plazoDias',
-  'cupo',
-  'apartadasHasta',
-  'compania',
-] as const;
-
-export const VARIANTES = [
-  'dado',
-  'quitado',
-  'vencida',
-  'por-el-hotel',
-  'prueba',
-  'regalo',
-  'ya-estaba',
-] as const;
 
 export interface Cambio {
   readonly campo: (typeof CAMPOS)[number];

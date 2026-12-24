@@ -54,7 +54,10 @@ function armar({ choque, guardado = false, cambiadas = 1 }: Base = {}) {
     retenerActivas: () => Promise.resolve(new Map([[uuid(1), ids]])),
     fueraDeServicio: () => Promise.resolve([]),
   } as unknown as HabitacionesVendibles;
-  const sede: SedeVendible = { retenerActiva: () => Promise.resolve(true) };
+  const sede: SedeVendible = {
+    retenerActiva: () => Promise.resolve(true),
+    nombre: () => Promise.resolve('Centro'),
+  };
   const repositorio = new RepositorioBloqueosPg(
     { ejecutar: (_, trabajo) => trabajo({ execute } as unknown as Transaccion) },
     habitaciones,

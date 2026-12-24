@@ -2,46 +2,30 @@ import type { Detalle, Movimiento, Tipo } from './actividad';
 import { cerroSuCaja, contoSuCaja } from './frases-caja';
 import { roles } from './frases-equipo';
 import { precios } from './frases-precios';
+import {
+  type Contar,
+  con,
+  sede,
+  piso,
+  tipoDe,
+  habitacion,
+  temporada,
+  plan,
+  compania,
+  reserva,
+  paraGrupo,
+  enCuenta,
+  persona,
+  modulo,
+  COMO_SE_DIO,
+  fijo,
+} from './verbos';
 
 /** Quién y qué: «Luis Pérez» «desactivó la habitación 204». Sin `quien`, la frase se cuenta sola. */
 export interface Frase {
   readonly quien: string | null;
   readonly que: string;
 }
-
-type Contar = (detalle: Detalle, autor?: string | null) => string;
-
-const con =
-  (verbo: string, cosa: string, siNoHay: string): Contar =>
-  ({ referencia }) =>
-    referencia ? `${verbo} ${cosa} ${referencia}` : `${verbo} ${siNoHay}`;
-const sede = (verbo: string) => con(verbo, 'la sede', 'una sede');
-const piso = (verbo: string) => con(verbo, 'el piso', 'un piso');
-const tipoDe = (verbo: string) => con(verbo, 'el tipo', 'un tipo de habitación');
-const habitacion = (verbo: string) => con(verbo, 'la habitación', 'una habitación');
-const temporada = (verbo: string) => con(verbo, 'la temporada', 'una temporada');
-const plan = (verbo: string) => con(verbo, 'el plan', 'un plan');
-const compania = (verbo: string) => con(verbo, 'la empresa', 'una empresa');
-type Notas = Partial<Record<NonNullable<Detalle['variante']>, string>>;
-const reserva =
-  (verbo: string, notas: Notas = {}): Contar =>
-  (d) =>
-    `${con(verbo, 'la reserva', 'una reserva')(d)}${(d.variante && notas[d.variante]) ?? ''}`;
-const paraGrupo = (verbo: string, preposicion: 'para el' | 'del') =>
-  con(verbo, `${preposicion} grupo`, preposicion === 'del' ? 'de un grupo' : 'para un grupo');
-const enCuenta = (verbo: string) =>
-  con(verbo, 'en la cuenta de la reserva', 'en la cuenta de una reserva');
-const persona = (verbo: string, preposicion = 'a') =>
-  con(verbo, preposicion, `${preposicion} alguien del equipo`);
-const modulo = (verbo: string) => con(verbo, 'el módulo', 'un módulo');
-const COMO_SE_DIO: Notas = {
-  prueba: 'dio de prueba',
-  regalo: 'regaló',
-};
-const fijo =
-  (texto: string): Contar =>
-  () =>
-    texto;
 
 /** Una prueba o un regalo lo da GesThorHotel; lo demás se encendió al pagarlo (#74). */
 const encendido: Contar = (d) => modulo((d.variante && COMO_SE_DIO[d.variante]) ?? 'encendió')(d);
@@ -138,6 +122,8 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   }),
   'reservas.huesped-de-llegada-registrado': reserva('agregó quién se aloja en'),
   'reservas.llegada-deshecha': reserva('deshizo el check-in de'),
+  'reservas.hoja-firmada': reserva('guardó la firma de llegada de'),
+  'reservas.firma-vista': reserva('vio la firma de llegada de'),
   'folios.consumo-cargado': enCuenta('agregó un consumo'),
   'folios.pago-registrado': enCuenta('registró un pago'),
   'folios.consumo-anulado': enCuenta('anuló un consumo'),

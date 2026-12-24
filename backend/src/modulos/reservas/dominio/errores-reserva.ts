@@ -42,6 +42,19 @@ const MENSAJES = {
   'llegada.no_registrada': 'Ese check-in ya no está. Mira cómo quedó',
   'llegada.plazo_para_deshacer':
     'Pasó más de una hora: pide a un dueño o administrador que lo deshaga',
+  'firma.trazo_vacio': 'Firme en el recuadro o escriba su nombre',
+  'firma.trazo_invalido': 'No pudimos leer esa firma. Bórrela y firme otra vez',
+  'firma.nombre_invalido': 'Escriba su nombre completo',
+  'firma.no_encontrada': 'No encontramos esa firma',
+  'firma.falta_huesped': 'Falta registrar al huésped: sin sus datos no guardamos su firma',
+  'firma.sin_autorizacion':
+    'El huésped retiró su autorización de datos: su firma no se guarda ni se ve',
+  'firma.texto_no_la_cubre':
+    'Lo que autorizó el huésped no incluye su firma. Pídele permiso antes de guardarla',
+  'firma.hoja_cambio':
+    'La reserva cambió mientras firmaba. Pide la firma otra vez con la hoja nueva',
+  'firma.ya_registrada': 'Esta hoja ya estaba firmada',
+  'firma.no_disponible': 'Ahora no se pueden guardar ni ver firmas. Intenta más tarde',
   'grupo.no_encontrado': 'No encontramos ese grupo en esta sede',
   'grupo.id_en_uso': 'Este grupo ya se creó con otros datos. Míralo en la lista de grupos',
   'grupo.compania_archivada':

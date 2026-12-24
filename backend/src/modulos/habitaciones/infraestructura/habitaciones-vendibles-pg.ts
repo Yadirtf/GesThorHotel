@@ -44,6 +44,14 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
   activa: (tx, id) => leerActiva(tx, id, sql``),
   retenerActiva: (tx, id) => leerActiva(tx, id, sql`FOR SHARE`),
 
+  async numero(tx, habitacionId) {
+    const { rows } = await recibir(tx).execute<{ numero: string }>(
+      sql`SELECT numero FROM habitaciones WHERE ${EN_SEDE} AND id = ${habitacionId}`,
+    );
+    if (!rows[0]) throw new Error('Esa habitación no es de la sede');
+    return rows[0].numero;
+  },
+
   async fueraDeServicio(tx) {
     const { rows } = await recibir(tx).execute<{ id: string }>(sql`
       SELECT habitacion_id AS id FROM estados_habitacion

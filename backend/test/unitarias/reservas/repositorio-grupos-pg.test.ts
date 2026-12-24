@@ -39,7 +39,10 @@ function armar(choque?: { readonly tabla: string; readonly constraint: string; c
       Promise.resolve(new Map([[uuid(1), Array.from({ length: 20 }, (_, i) => uuid(100 + i))]])),
     fueraDeServicio: () => Promise.resolve([]),
   } as unknown as HabitacionesVendibles;
-  const sede: SedeVendible = { retenerActiva: () => Promise.resolve(true) };
+  const sede: SedeVendible = {
+    retenerActiva: () => Promise.resolve(true),
+    nombre: () => Promise.resolve('Centro'),
+  };
   const repositorio = new RepositorioGruposPg(
     { ejecutar: (_, trabajo) => trabajo({ execute } as unknown as Transaccion) },
     habitaciones,

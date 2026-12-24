@@ -121,6 +121,7 @@ export const enSede = (token: string, sede = inject('entorno').hotelA.sedeId) =>
 /** La estadía señala su llegada y la llegada a su reserva: se van antes que el resto. */
 export async function limpiarLlegadas(): Promise<void> {
   await consultar('DELETE FROM estadias WHERE empresa_id = ANY($1)', [atacadas()]);
+  await consultar('DELETE FROM firmas_llegada WHERE empresa_id = ANY($1)', [atacadas()]);
   await consultar('DELETE FROM llegadas WHERE empresa_id = ANY($1)', [atacadas()]);
   await consultar('DELETE FROM estados_habitacion WHERE empresa_id = ANY($1)', [atacadas()]);
   await limpiar();

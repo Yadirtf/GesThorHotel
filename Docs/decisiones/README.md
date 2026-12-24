@@ -36,3 +36,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0029](0029-devoluciones.md)                             | Devolver dinero: un pago en contra que no anula a nadie, con tope en lo que la cuenta tiene a favor   | Aceptada |
 | [0030](0030-caja-por-turno.md)                           | Una caja por persona y sede, contada a ciegas, con motivo por cada diferencia                         | Aceptada |
 | [0031](0031-check-in.md) | Check-in: tabla de llegadas que solo se agrega, y con el huésped adentro la estadía solo se alarga | Aceptada |
+| [0032](0032-firma-de-llegada.md) | Firma de llegada: puntos y hoja cifrados en PostgreSQL, sin URL, con permiso que la nombra | Aceptada |
