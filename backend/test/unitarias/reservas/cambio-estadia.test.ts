@@ -32,10 +32,14 @@ describe('cuándo se puede', () => {
   const impide = (
     despues: ReturnType<typeof lugar>,
     hoy: number,
-    { cuesta = false, cancelada = false, llego = false } = {},
+    { cuesta = false, cancelada = false, llego = false, salio = false } = {},
   ) =>
     impideCambiar(
-      { cancelacion: cancelada ? ({} as never) : null, llegada: llego ? ({} as never) : null },
+      {
+        cancelacion: cancelada ? ({} as never) : null,
+        llegada: llego ? ({} as never) : null,
+        cierre: salio ? ({} as never) : null,
+      },
       ANTES,
       despues,
       {
@@ -64,6 +68,10 @@ describe('cuándo se puede', () => {
     expect(impide(lugar(10, 14), 10, { llego: true })).toBeNull();
     for (const otro of [lugar(10, 14, 'b'), lugar(11, 14), lugar(10, 12)])
       expect(impide(otro, 10, { llego: true })).toBe('reserva.ya_llego');
+  });
+
+  it('con el check-out hecho no cambia nada, tampoco se alarga', () => {
+    expect(impide(lugar(10, 14), 13, { llego: true, salio: true })).toBe('reserva.ya_salio');
   });
 
   it('una cancelada no se cambia', () => {

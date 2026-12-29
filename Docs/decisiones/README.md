@@ -39,3 +39,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0032](0032-firma-de-llegada.md) | Firma de llegada: puntos y hoja cifrados en PostgreSQL, sin URL, con permiso que la nombra | Aceptada |
 | [0033](0033-cuentas-por-cobrar.md) | Lo que debe una empresa: un traslado que no es pago, con tope en toda la cadena | Aceptada |
 | [0034](0034-pagos-de-empresas.md) | Lo que paga una empresa: baja su deuda en la sede sin repartirse entre reservas, y entra a la caja | Aceptada |
+| [0035](0035-check-out.md) | Check-out: una salida que solo se agrega, con cada cuenta en cero, y desde ahí los cargos no cambian | Aceptada |

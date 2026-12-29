@@ -46,6 +46,17 @@ const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?
   'folio.sede_inactiva': [CONFLICT],
   'folio.motivo_invalido': [BAD_REQUEST, 'motivo'],
   'folio.lleno': [CONFLICT],
+  'folio.estadia_cerrada': [CONFLICT],
+  'salida.sin_llegada': [CONFLICT],
+  'salida.antes_de_tiempo': [CONFLICT],
+  'salida.saldo_pendiente': [CONFLICT],
+  'salida.saldo_a_favor': [CONFLICT],
+  'salida.ya_registrada': [CONFLICT],
+  'salida.deshecha': [CONFLICT],
+  'salida.id_en_uso': [CONFLICT],
+  'salida.no_registrada': [CONFLICT],
+  'salida.plazo_para_deshacer': [CONFLICT],
+  'salida.habitacion_ocupada': [CONFLICT],
 };
 
 export function valorDe<T>(resultado: Resultado<T, ErrorFolio>): T {

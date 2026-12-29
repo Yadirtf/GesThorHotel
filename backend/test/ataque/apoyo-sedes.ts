@@ -107,6 +107,7 @@ export async function restaurarHoteles(): Promise<void> {
       'pagos_compania',
       'traslados_folio',
       'estadias',
+      'salidas',
       'firmas_llegada',
       'llegadas',
       'cancelaciones',

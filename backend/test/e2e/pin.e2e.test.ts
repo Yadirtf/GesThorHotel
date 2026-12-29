@@ -44,6 +44,7 @@ const CON_PIN = [
   'put reservas/ID/estadia',
   'put reservas/ID/llegada',
   'put reservas/ID/llegada/firma',
+  'put reservas/ID/salida',
   'reservas',
   'reservas/ID',
   'reservas/ID/cambio',

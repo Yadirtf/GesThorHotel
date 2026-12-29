@@ -49,6 +49,7 @@ describe('crear una reserva', () => {
       grupo: null,
       cancelacion: null,
       llegada: null,
+      cierre: null,
       cancelable: ['huesped', 'hotel'],
     });
     expect(sede.eventos).toHaveLength(1);

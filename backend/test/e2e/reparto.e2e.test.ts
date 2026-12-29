@@ -25,7 +25,13 @@ const pisos = [
 ];
 let habitaciones: HabitacionPorRepartir[] = [];
 let asignaciones = new Map<string, string | null>();
-const dia = () => ({ habitaciones, asignaciones, ocupacion: new Map([[H1, 'sale' as const]]) });
+/** Si quien sale hoy de la 101 ya se fue. */
+let yaSalio = false;
+const dia = () => ({
+  habitaciones,
+  asignaciones,
+  ocupacion: new Map([[H1, { situacion: 'sale' as const, yaSalio }]]),
+});
 const cambios: CambiosTarea = {
   marcar: (ids, estado) => {
     habitaciones = habitaciones.map((h) => (ids.includes(h.habitacionId) ? { ...h, estado } : h));
@@ -45,9 +51,7 @@ const repositorio: RepositorioReparto = {
       {
         ...cambios,
         asignar: (nuevas) => {
-          for (const { habitacionId, miembroId } of nuevas) {
-            asignaciones.set(habitacionId, miembroId);
-          }
+          for (const n of nuevas) asignaciones.set(n.habitacionId, n.miembroId);
           return Promise.resolve();
         },
       },
@@ -62,11 +66,8 @@ const personas = [
 let a: Awaited<ReturnType<typeof armarAutorizacion>>;
 let app: INestApplication;
 const conRol = (rol: RolSede) => {
-  a.darAccesos({
-    miembroId: MIEMBRO,
-    esDueno: false,
-    sedes: [{ sedeId: SEDE_1, nombre: 'Centro', rol }],
-  });
+  const sedes = [{ sedeId: SEDE_1, nombre: 'Centro', rol }];
+  a.darAccesos({ miembroId: MIEMBRO, esDueno: false, sedes });
 };
 const ver = (ruta: string) => a.con(a.api.get(ruta), SEDE_1);
 const cambio = (habitacionId: string, miembroId: string | null, visto: string | null = null) => ({
@@ -87,6 +88,7 @@ beforeAll(async () => {
   app = a.app;
 });
 beforeEach(() => {
+  yaSalio = false;
   asignaciones = new Map();
   habitaciones = [
     { habitacionId: H1, numero: '101', pisoId: uuid(50), estado: 'limpia', marcadaEn: null },
@@ -111,6 +113,7 @@ describe('reparto de la limpieza por HTTP', () => {
           pisoId: uuid(50),
           estado: 'limpia',
           situacion: 'sale',
+          yaSalio: false,
           asignadaA: null,
         },
         {
@@ -119,6 +122,7 @@ describe('reparto de la limpieza por HTTP', () => {
           pisoId: uuid(51),
           estado: 'sucia',
           situacion: null,
+          yaSalio: false,
           asignadaA: null,
         },
       ],
@@ -131,6 +135,13 @@ describe('reparto de la limpieza por HTTP', () => {
         { asignadaA: MIEMBRO, estado: 'sucia' },
       ],
     });
+  });
+
+  it('la que se limpió después de que se fueran no se ensucia al repartirla', async () => {
+    yaSalio = true;
+    await repartir([cambio(H1, ROSA)]).expect(204);
+    const r = await ver(REPARTO).expect(200);
+    expect(r.body).toMatchObject({ habitaciones: [{ estado: 'limpia', yaSalio: true }, {}] });
   });
 
   it('dice por qué no: otro día, choque, persona, habitación o cuerpo inválido', async () => {
@@ -161,7 +172,14 @@ describe('reparto de la limpieza por HTTP', () => {
       fecha: HOY,
       pisos: [pisos[1]],
       tareas: [
-        { habitacionId: H2, numero: '201', pisoId: uuid(51), estado: 'sucia', situacion: null },
+        {
+          habitacionId: H2,
+          numero: '201',
+          pisoId: uuid(51),
+          estado: 'sucia',
+          situacion: null,
+          yaSalio: false,
+        },
       ],
     });
     await marcar(H2, 'limpia', 'sucia').expect(204);

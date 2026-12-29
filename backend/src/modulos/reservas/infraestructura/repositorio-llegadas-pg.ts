@@ -83,6 +83,7 @@ export class RepositorioLlegadasPg implements RepositorioLlegadas {
   }
 }
 
+/** Con el check-out hecho ya quedó sucia en ese momento: lo que se marque después vale. */
 async function leerUsadas(
   tx: Transaccion,
   habitaciones: readonly PorComprobar[],
@@ -96,7 +97,7 @@ async function leerUsadas(
                     WHERE e.empresa_id = public.app_empresa_id() AND e.sede_id = public.app_sede_id()
                       AND e.habitacion_id = h.id AND e.salida <= ${hoy}
                       AND e.salida >= coalesce(h.desde, DATE '2020-01-01')
-                      AND e.liberada_por IS NULL AND e.reserva_id <> ${reservaId})`);
+                      AND e.liberada_por IS NULL AND e.salida_id IS NULL AND e.reserva_id <> ${reservaId})`);
   return new Set(rows.map((h) => h.id));
 }
 

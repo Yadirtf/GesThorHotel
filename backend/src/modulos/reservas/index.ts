@@ -10,6 +10,7 @@ export {
   type CuentaDeReserva,
   type CuentaReservada,
 } from './aplicacion/puertos/cuenta-de-reserva';
+export { CIERRE_DE_ESTADIA, type CierreDeEstadia } from './aplicacion/puertos/cierre-de-estadia';
 export {
   type NumeroDeReserva,
   NUMEROS_DE_RESERVA,

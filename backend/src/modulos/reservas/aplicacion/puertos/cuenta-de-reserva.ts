@@ -2,6 +2,7 @@ import type { Fecha } from '@gesthor/dominio';
 import type { TransaccionAbierta } from '../../../../compartido/aplicacion/puertos/transaccion-abierta';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { Cancelacion } from '../../dominio/cancelacion';
+import type { Cierre } from '../../dominio/cierre';
 import type { NocheVendida } from '../../dominio/reserva';
 
 /** Lo que una reserva le aporta a su cuenta (#86). */
@@ -19,6 +20,10 @@ export interface CuentaReservada {
   readonly noches: readonly NocheVendida[];
   /** La penalidad nunca pasa del máximo legal sobre lo vendido, aunque se haya anotado más. */
   readonly cancelacion: Cancelacion | null;
+  /** Si se hizo el check-in. */
+  readonly llego: boolean;
+  /** null: no ha hecho el check-out (#102). */
+  readonly cierre: Cierre | null;
 }
 
 /** Una reserva en pie, con lo que hace falta para saber si tiene garantía (#94). */

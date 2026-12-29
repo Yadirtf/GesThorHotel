@@ -64,6 +64,17 @@ describe('la cuenta de una reserva (#86)', () => {
     expect(porQue).toBe('Por qué: la empresa no la aceptó');
   });
 
+  it('dice quién hizo el check-out, y por qué se deshizo (#102)', () => {
+    const que = (tipo: Tipo) => frase({ tipo, detalle: { referencia: '1042' } });
+    expect(que('folios.estadia-cerrada')).toBe('Luis Pérez hizo el check-out de la reserva 1042');
+    expect(que('folios.salida-deshecha')).toBe(
+      'Luis Pérez deshizo el check-out de la reserva 1042',
+    );
+    expect(
+      detalle([{ campo: 'motivoDeshacer', de: null, antes: null, despues: 'falta-un-consumo' }]),
+    ).toEqual(['Por qué: faltaba un consumo']);
+  });
+
   it('dice cómo quedó dividida, y de qué cuenta es un pago (#96)', () => {
     expect(frase({ tipo: 'folios.cuenta-repartida', detalle: { referencia: '1042' } })).toBe(
       'Luis Pérez cambió quién paga en la cuenta de la reserva 1042',

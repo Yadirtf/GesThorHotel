@@ -12,8 +12,8 @@ import type { RepositorioFolios } from './puertos/folios';
 import { hoyEnHotel, type VistaFolio, vistaDe } from './vista-folio';
 
 /**
- * Dice quién paga cada cargo: moverlo, dividirlo por porcentaje o volver a una sola cuenta (#96). Se puede siempre,
- * también en una reserva cancelada o terminada, porque no cambia lo que se debe en total.
+ * Dice quién paga cada cargo: moverlo, dividirlo por porcentaje o volver a una sola cuenta (#96). Se puede
+ * también en una reserva cancelada o terminada, porque no cambia lo que se debe en total. Con el check-out hecho, no (#102).
  */
 export class RepartirCuenta {
   constructor(
@@ -35,6 +35,7 @@ export class RepartirCuenta {
       const cambian = cambiosDeReparto(leida.repartos, leida.movimientos, pedido);
       if (!cambian.ok) return cambian;
       if (cambian.valor.length === 0) return exito(antes);
+      if (leida.cuenta.cierre) return fallo(errorFolio('folio.estadia_cerrada'));
       if (quitaLoTrasladado(leida, cambian.valor)) {
         return fallo(errorFolio('folio.deshacer_traslado'));
       }

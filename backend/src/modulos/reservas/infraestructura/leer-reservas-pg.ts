@@ -33,6 +33,8 @@ interface FilaReserva extends ColumnasDeGrupo {
   readonly alojadoId: string | null;
   readonly primeraNoche: Fecha | null;
   readonly registradaEn: string | null;
+  readonly salidaId: string | null;
+  readonly salioEn: string | null;
 }
 
 /**
@@ -51,11 +53,13 @@ export const reservas = (resto: SQL): SQL => sql`
          e.entrada::text, e.salida::text, c.motivo, c.penalidad::text,
          l.id AS "llegadaId", l.huesped_id AS "alojadoId", l.primera_noche::text AS "primeraNoche",
          to_char(l.registrada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "registradaEn",
+         s.id AS "salidaId", to_char(s.registrada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "salioEn",
          (SELECT sum(n.precio)::text FROM noches_reserva n
            WHERE n.empresa_id = r.empresa_id AND n.sede_id = r.sede_id AND n.reserva_id = r.id) AS total
     FROM r
     JOIN estadias e ON e.empresa_id = r.empresa_id AND e.sede_id = r.sede_id AND e.reserva_id = r.id
     LEFT JOIN llegadas l ON l.empresa_id = e.empresa_id AND l.id = e.llegada_id
+    LEFT JOIN salidas s ON s.empresa_id = e.empresa_id AND s.id = e.salida_id
     LEFT JOIN grupos g ON g.empresa_id = r.empresa_id AND g.sede_id = r.sede_id AND g.id = r.grupo_id
     LEFT JOIN cancelaciones c
       ON c.empresa_id = r.empresa_id AND c.sede_id = r.sede_id AND c.reserva_id = r.id
@@ -135,6 +139,8 @@ function aReserva({
   alojadoId,
   primeraNoche,
   registradaEn,
+  salidaId,
+  salioEn,
   ...fila
 }: FilaReserva): Reserva {
   return {
@@ -150,6 +156,8 @@ function aReserva({
             ...{ llegadaId, primeraNoche, huespedId: alojadoId },
             registradaEn: new Date(registradaEn),
           },
+    cierre:
+      salidaId === null || salioEn === null ? null : { salidaId, registradaEn: new Date(salioEn) },
   };
 }
 

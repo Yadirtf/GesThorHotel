@@ -13,7 +13,7 @@ import type { Transaccion } from '../../../compartido/infraestructura/base-datos
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
 import type { CreditoDeCompania } from '../../companias';
 import type { SedeVendible } from '../../empresas';
-import type { CuentaDeReserva } from '../../reservas';
+import type { CierreDeEstadia, CuentaDeReserva } from '../../reservas';
 import type {
   CambiosFolio,
   CuentaConMovimientos,
@@ -61,6 +61,7 @@ export class RepositorioFoliosPg implements RepositorioFolios {
     private readonly reservas: CuentaDeReserva,
     private readonly companias: CreditoDeCompania,
     private readonly sede: SedeVendible,
+    private readonly cierres: CierreDeEstadia,
   ) {
     this.escrituras = turnoDeFolios(ejecutor);
   }
@@ -98,6 +99,9 @@ export class RepositorioFoliosPg implements RepositorioFolios {
             // Se suma después de bloquearla: antes se perdería lo que otra sede acaba de pasarle.
             return compania && { ...compania, deuda: await deudaDe(tx, companiaId) };
           },
+          reservaDeSalida: (id) => this.cierres.reservaDe(compartir(tx), id),
+          cerrar: (reservaId, id) => this.cierres.cerrar(compartir(tx), reservaId, id),
+          reabrir: (reservaId) => this.cierres.reabrir(compartir(tx), reservaId),
           registrar: (evento) => registrarEventos(tx, [evento]),
         }),
       );
@@ -113,6 +117,7 @@ const CHOQUES = {
   // El id ya existe en otra sede de la empresa, que desde aquí no se ve.
   movimientos_folio_pkey: 'folio.id_en_uso',
   movimientos_folio_una_anulacion: 'folio.ya_anulado',
+  salidas_pkey: 'salida.id_en_uso',
   ...CHOQUES_TRASLADO,
 } as const;
 const SEDE_APAGADA = 'folio.reserva_no_encontrada';

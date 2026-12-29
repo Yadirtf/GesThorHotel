@@ -99,8 +99,11 @@ describe('sin check-in', () => {
           [desde + 1, hasta],
         ] as [number, number][])
           limpio(await mover(llamar, id, cuerpo(suya, fechas, { totalVisto: null })), 409, 'mover');
-        expect((await llegar(llamar, id, pedido({ yaEstaba: true }))).estado).toBe(409);
       }
+      // La llegada que se olvidó anotar sí se anota (ADR-0035), y a la empresa no le cambia nada.
+      const olvidada = pedido({ yaEstaba: true });
+      sinFuga(await llegar(ana, id, olvidada), 200, 'olvidada');
+      sinFuga(await deshacer(jefa, id, olvidada.llegadaId), 409, 'deshacerla');
       expect((await verFolio(ana, id)).json?.saldo).toBe('0.00');
     }
   });

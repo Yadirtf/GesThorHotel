@@ -179,12 +179,15 @@ describe('la habitación', () => {
       await llegar(rosa!.llamar, una, pedido({ versionVista: 2 })),
       'reserva.cambio_entretanto',
     );
-    for (const [desde, hasta, codigo] of [
-      [1, 3, 'llegada.aun_no_es_el_dia'],
-      [-3, -1, 'llegada.fuera_de_fechas'],
+    const siempre = [false, true];
+    for (const [desde, hasta, codigo, casos] of [
+      [1, 3, 'llegada.aun_no_es_el_dia', siempre],
+      // El olvido se anota hasta siete días después (ADR-0035).
+      [-3, -1, 'llegada.fuera_de_fechas', [false]],
+      [-10, -8, 'llegada.fuera_de_fechas', siempre],
     ] as const) {
       await correr(una, desde, hasta);
-      for (const yaEstaba of [false, true])
+      for (const yaEstaba of casos)
         niega(await llegar(rosa!.llamar, una, pedido({ yaEstaba })), codigo);
     }
     await correr(una, 0, 2);

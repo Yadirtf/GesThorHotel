@@ -173,7 +173,10 @@ describe('lo que otros módulos leen', () => {
       ...[tarde.id, dia(0)],
     ]);
     const durmieron = await leer((tx) => ocupacionDelDiaPg.leer(tx, dia(0)));
-    expect(durmieron.get(puntual.habitacionId)).toBe('sigue');
+    expect(durmieron.get(puntual.habitacionId)).toMatchObject({
+      situacion: 'sigue',
+      yaSalio: false,
+    });
     expect(durmieron.has(tarde.habitacionId)).toBe(false);
   });
 

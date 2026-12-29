@@ -1,6 +1,8 @@
 import { Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
 import type { EventoDominio } from '../../../src/compartido/dominio/evento-dominio';
 import { AnularMovimiento } from '../../../src/modulos/folios/aplicacion/anular-movimiento';
+import { CerrarEstadia } from '../../../src/modulos/folios/aplicacion/cerrar-estadia';
+import { ReabrirEstadia } from '../../../src/modulos/folios/aplicacion/reabrir-estadia';
 import { CargarConsumo } from '../../../src/modulos/folios/aplicacion/cargar-consumo';
 import { ConsultarFolio } from '../../../src/modulos/folios/aplicacion/consultar-folio';
 import type { RepositorioFolios } from '../../../src/modulos/folios/aplicacion/puertos/folios';
@@ -21,6 +23,7 @@ import { ANA, uuid } from '../reservas/reservas-en-memoria';
 
 export const RESERVA = uuid(8001);
 export const HOY = '2026-12-22' as Fecha;
+const HABITACION = { habitacionId: uuid(8101), numero: '204', anterior: 'limpia' };
 export const pesos = (n: bigint) => Dinero.dePesos(n);
 
 /** Tres noches de $ 180.000 desde `entrada`. */
@@ -28,14 +31,16 @@ export const cuentaDe = (entrada: Fecha = HOY, resto: Partial<Cuenta> = {}): Cue
   ...{ reservaId: RESERVA, numero: 1001, entrada, salida: sumarDias(entrada, 3), huespedId: ANA },
   ...{ companiaId: null, firmeDesde: null },
   noches: [0, 1, 2].map((n) => ({ fecha: sumarDias(entrada, n), precio: pesos(180_000n) })),
-  cancelacion: null,
+  ...{ cancelacion: null, llego: false, cierre: null },
   ...resto,
 });
 
 /** Una cuenta en memoria; a mediodía en Bogotá. */
 export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`) {
   const cero = { pagado: pesos(0n), retenido: pesos(0n) };
-  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR, conCaja: true, ...cero };
+  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR, conCaja: true, ocupada: false, ...cero };
+  /** De qué reserva es cada check-out, también los deshechos. */
+  const salidas = new Map<string, string>();
   const traslados: Traslado[] = [];
   /** Las empresas del hotel; lo que deben lo suma `retenerCredito`. */
   const empresas = new Map<string, CreditoDisponible>();
@@ -93,6 +98,18 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
           traslados.push(hecho);
           return Promise.resolve(hecho);
         },
+        reservaDeSalida: (id) => Promise.resolve(salidas.get(id) ?? null),
+        cerrar: (reservaId, salidaId) => {
+          salidas.set(salidaId, reservaId);
+          const cierre = { salidaId, registradaEn: reloj.ahora() };
+          estado.cuenta = { ...estado.cuenta, cierre };
+          return Promise.resolve({ ...HABITACION, cierre });
+        },
+        reabrir: () => {
+          if (estado.ocupada) return Promise.resolve(null);
+          estado.cuenta = { ...estado.cuenta, cierre: null };
+          return Promise.resolve({ ...HABITACION, anterior: null });
+        },
         registrar: (evento) => Promise.resolve(void eventos.push(evento)),
       }),
   };
@@ -112,6 +129,8 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
     repartir: new RepartirCuenta(repositorio, reloj),
     pagar: new RegistrarPago(repositorio, reloj),
     devolver: new RegistrarDevolucion(repositorio, reloj),
+    cerrar: new CerrarEstadia(repositorio, reloj),
+    reabrir: new ReabrirEstadia(repositorio, reloj),
     anular: new AnularMovimiento(repositorio, reloj, () => uuid(9000 + movimientos.length)),
   };
 }

@@ -85,6 +85,8 @@ export const TIPOS = [
   'folios.cuenta-repartida',
   'folios.saldo-trasladado',
   'folios.traslado-deshecho',
+  'folios.estadia-cerrada',
+  'folios.salida-deshecha',
   'folios.pago-de-empresa-registrado',
   'folios.pago-de-empresa-anulado',
   'folios.retencion-registrada',

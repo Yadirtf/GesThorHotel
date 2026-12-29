@@ -61,6 +61,7 @@ describe('calendario por HTTP', () => {
                   numero: 1001,
                   huesped: 'Ana Pérez',
                   alojado: false,
+                  yaSalio: false,
                   grupo: null,
                 },
                 ...{ entrada, salida, version: 1, personas: 2, tipoVendidoId: null },

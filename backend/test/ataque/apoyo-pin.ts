@@ -47,6 +47,7 @@ export const CON_PIN = [
   'put reservas/{reservaId}/estadia',
   'put reservas/{reservaId}/llegada',
   'put reservas/{reservaId}/llegada/firma',
+  'put reservas/{reservaId}/salida',
 ];
 
 export function pinNuevo(distintoDe?: string): string {

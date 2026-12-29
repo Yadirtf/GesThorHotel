@@ -43,7 +43,10 @@ export class GuardarReparto {
     const pedidas = cambios.map((c) => c.habitacionId);
     return this.reparto.cambiar(contexto, hoy, pedidas, async (c, dia) => {
       const { habitaciones, asignaciones } = dia;
-      const ocupadas = new Set(dia.ocupacion.keys());
+      // La que se limpió después de que se fueran ya no tiene a nadie: no se ensucia otra vez.
+      const ocupadas = new Set(
+        [...dia.ocupacion].flatMap(([id, { yaSalio }]) => (yaSalio ? [] : [id])),
+      );
       const lotes = repartir(cambios, { hoy, habitaciones, asignaciones, ocupadas, asignables });
       if (!lotes.ok) return lotes;
       if (lotes.valor.length === 0) return exito(undefined);

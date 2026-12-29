@@ -33,6 +33,7 @@ export const mismoLugar = (a: Lugar, b: Lugar): boolean =>
 type NoSePuede =
   | 'reserva.ya_cancelada'
   | 'reserva.ya_llego'
+  | 'reserva.ya_salio'
   | 'reserva.ya_termino'
   | 'reserva.no_se_puede_mover'
   | 'reserva.quitar_noches_cuesta';
@@ -42,12 +43,13 @@ type NoSePuede =
  * huésped adentro, de #103. Quitar noches cuando cancelar ya cuesta sería una forma de no pagarlo.
  */
 export function impideCambiar(
-  { cancelacion, llegada }: Pick<Reserva, 'cancelacion' | 'llegada'>,
+  { cancelacion, llegada, cierre }: Pick<Reserva, 'cancelacion' | 'llegada' | 'cierre'>,
   antes: Lugar,
   despues: Lugar,
   { hoy, cancelarCuesta }: { readonly hoy: Fecha; readonly cancelarCuesta: boolean },
 ): NoSePuede | null {
   if (cancelacion) return 'reserva.ya_cancelada';
+  if (cierre) return 'reserva.ya_salio';
   if (antes.salida < hoy) return 'reserva.ya_termino';
   if (llegada || antes.entrada < hoy) {
     const soloAlarga =

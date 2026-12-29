@@ -1,5 +1,6 @@
 import type { Dinero, Fecha } from '@gesthor/dominio';
 import type { Cancelacion } from './cancelacion';
+import type { Cierre } from './cierre';
 import type { Grupo } from './grupo';
 import type { Llegada } from './llegada';
 import type { Noches } from './noches';
@@ -34,6 +35,8 @@ export interface Reserva extends DatosReserva {
   readonly cancelacion: Cancelacion | null;
   /** null: no ha llegado (#98). */
   readonly llegada: Llegada | null;
+  /** null: no ha hecho el check-out (#102). */
+  readonly cierre: Cierre | null;
 }
 
 /** Desde que llega, quien se registró; puede no ser a nombre de quien se reservó. */

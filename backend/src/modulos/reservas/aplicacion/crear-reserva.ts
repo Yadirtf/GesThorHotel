@@ -111,6 +111,7 @@ export class CrearReserva {
       grupo: null,
       cancelacion: null,
       llegada: null,
+      cierre: null,
     });
   }
 }

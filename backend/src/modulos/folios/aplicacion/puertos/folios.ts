@@ -2,10 +2,11 @@ import type { Resultado } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { EventoDominio } from '../../../../compartido/dominio/evento-dominio';
 import type { ErrorFolio } from '../../dominio/errores-folio';
-import type { Cuenta } from '../../dominio/folio';
+import type { Cierre, Cuenta } from '../../dominio/folio';
 import type { PosicionEnSede } from '../../dominio/lo-que-paga-una-empresa';
 import type { Movimiento, MovimientoNuevo } from '../../dominio/movimiento';
 import type { RepartoDeCargo, Repartos } from '../../dominio/reparto';
+import type { HabitacionQueSeDeja } from '../../dominio/salida';
 import type { CreditoDisponible, Traslado, TrasladoNuevo } from '../../dominio/traslado';
 
 export interface CuentaConMovimientos {
@@ -36,6 +37,14 @@ export interface CambiosFolio {
   /** Lo que esa empresa debe, se le ha pasado y ha retenido en la sede activa. */
   posicionEnSede(companiaId: string): Promise<PosicionEnSede>;
   trasladar(traslado: TrasladoNuevo): Promise<Traslado>;
+  /** De qué reserva de la sede es ese check-out, vigente o deshecho (#102). */
+  reservaDeSalida(salidaId: string): Promise<string | null>;
+  cerrar(
+    reservaId: string,
+    salidaId: string,
+  ): Promise<HabitacionQueSeDeja & { readonly cierre: Cierre }>;
+  /** null: otra persona ya está en la habitación. */
+  reabrir(reservaId: string): Promise<HabitacionQueSeDeja | null>;
   registrar(evento: EventoDominio): Promise<void>;
 }
 

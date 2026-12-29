@@ -1,5 +1,6 @@
-import { type Fecha, sumarDias } from '@gesthor/dominio';
+import { type Fecha, fechaEn, sumarDias } from '@gesthor/dominio';
 import { nocheDe, TERMINA_LA_NOCHE } from '../../../compartido/dominio/noche-de-hotel';
+import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import type { Momento } from './cancelacion';
 import type { Noches } from './noches';
 
@@ -23,12 +24,18 @@ export type MotivoDeDeshacer = (typeof MOTIVOS_DE_DESHACER)[number];
 /** Lo que tiene recepción para corregir su propio error; después, solo quien tenga el permiso. */
 export const MINUTOS_PARA_DESHACER = 60;
 
+/** Lo que hay para anotar una llegada olvidada: después, decir que alguien durmió ahí ya no se puede comprobar. */
+export const DIAS_PARA_ANOTARLA = 7;
+
+/** `yaEstaba`: después de que terminó solo se anota el olvido, que es lo que falta para poder cerrarla (#102). */
 export function impideLlegar(
   { entrada, salida }: Noches,
   hoy: Fecha,
+  yaEstaba: boolean,
 ): 'llegada.aun_no_es_el_dia' | 'llegada.fuera_de_fechas' | null {
   if (hoy < entrada) return 'llegada.aun_no_es_el_dia';
-  return hoy > salida ? 'llegada.fuera_de_fechas' : null;
+  const hasta = yaEstaba ? sumarDias(salida, DIAS_PARA_ANOTARLA) : salida;
+  return hoy > hasta ? 'llegada.fuera_de_fechas' : null;
 }
 
 /** La noche que empieza a usar: antes de las cinco todavía es la de ayer. `yaEstaba`: llegó el día en que entraba. */
@@ -57,5 +64,16 @@ export function dejaDeValer({ marcadaEn }: MarcaDeLimpieza): Fecha | null {
   return marcadaEn && sumarDias(nocheDe(marcadaEn), 1);
 }
 
-export const aTiempoDeDeshacer = ({ registradaEn }: Llegada, ahora: Date): boolean =>
-  ahora.getTime() - registradaEn.getTime() <= MINUTOS_PARA_DESHACER * 60_000;
+/** Qué impide deshacerla, o null. La que se anotó cuando ya había terminado tiene el mismo tiempo para corregirse. */
+export function impideDeshacer(
+  { registradaEn }: Llegada,
+  salida: Fecha,
+  ahora: Date,
+  supervisa: boolean,
+): 'reserva.ya_termino' | 'llegada.plazo_para_deshacer' | null {
+  const anotada = fechaEn(registradaEn, ZONA_HOTEL);
+  const hasta = anotada > salida ? sumarDias(anotada, 1) : salida;
+  if (fechaEn(ahora, ZONA_HOTEL) > hasta) return 'reserva.ya_termino';
+  const aTiempo = ahora.getTime() - registradaEn.getTime() <= MINUTOS_PARA_DESHACER * 60_000;
+  return supervisa || aTiempo ? null : 'llegada.plazo_para_deshacer';
+}

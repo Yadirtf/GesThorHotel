@@ -81,6 +81,10 @@ export const esquemaReserva = z
       .object({ llegadaId: z.uuid(), registradaEn: z.iso.datetime() })
       .nullable()
       .describe('El check-in; null: no ha llegado'),
+    cierre: z
+      .object({ salidaId: z.uuid(), registradaEn: z.iso.datetime() })
+      .nullable()
+      .describe('El check-out; null: no se ha ido'),
     cancelable: z.array(motivo).describe('Con qué motivos se puede cancelar hoy'),
   })
   .meta({ id: 'Reserva' });
@@ -119,6 +123,10 @@ export const aRespuestaReserva = (v: VistaReserva, conPin: boolean): RespuestaRe
   llegada: v.llegada && {
     llegadaId: v.llegada.llegadaId,
     registradaEn: v.llegada.registradaEn.toISOString(),
+  },
+  cierre: v.cierre && {
+    salidaId: v.cierre.salidaId,
+    registradaEn: v.cierre.registradaEn.toISOString(),
   },
   cancelable: [...v.cancelable],
 });

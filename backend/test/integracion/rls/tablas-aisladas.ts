@@ -113,6 +113,18 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     columnaEditable: 'huesped_id',
     sinBorrar: true,
   },
+  // Check-out (#102): solo se agrega; deshacerlo es soltarlo de la estadía.
+  {
+    tabla: 'salidas',
+    conSede: true,
+    columnas: async (empresaId, sedeId) => ({
+      id: randomUUID(),
+      reserva_id: await sembrarReserva(empresaId, sedeId),
+    }),
+    columnaEditable: 'reserva_id',
+    sinCambiar: true,
+    sinBorrar: true,
+  },
   // Consumos y pagos (#86): se anulan con otro igual en contra, nunca se tocan.
   {
     tabla: 'movimientos_folio',
