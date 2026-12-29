@@ -21612,13 +21612,35 @@
               "additionalProperties": false
             },
             "description": "Libres todas esas noches y donde caben todos, también las que faltan por limpiar"
+          },
+          "tipos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tipoId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "nombre": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tipoId",
+                "nombre"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
           "reserva",
           "version",
           "habitacion",
-          "libres"
+          "libres",
+          "tipos"
         ],
         "additionalProperties": false
       },

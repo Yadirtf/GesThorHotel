@@ -60,6 +60,7 @@ describe('cambiar de habitación por HTTP', () => {
       ...{ habitacionId: uuid(102), numero: '102', tipoId: uuid(1) },
       ...{ estado: 'limpia', lista: true, porSalir: false },
     });
+    expect(body).toMatchObject({ tipos: [{ tipoId: uuid(1), nombre: 'Doble' }, {}, {}] });
     await cambiar(pedido).expect(200);
     expect((await cambiar(pedido).expect(200)).body).toMatchObject({ reservaId: id });
     const otra = await cambiar({ ...pedido, habitacionId: uuid(201) }).expect(409);

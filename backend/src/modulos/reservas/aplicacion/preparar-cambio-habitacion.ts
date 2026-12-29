@@ -20,6 +20,7 @@ export interface PreparacionDeCambio {
   readonly habitacion: Pick<HabitacionDelCalendario, 'habitacionId' | 'numero' | 'tipoId'>;
   /** Libres desde hoy hasta que se va y donde caben, también las que faltan por limpiar. */
   readonly libres: readonly HabitacionParaHoy[];
+  readonly tipos: readonly { readonly tipoId: string; readonly nombre: string }[];
 }
 
 /** A cuáles se puede pasar a quien ya está adentro (#103). No guarda nada. */
@@ -53,7 +54,8 @@ export class PrepararCambioHabitacion {
       const { salida, personas } = reserva;
       const libres = await libresParaHoy(l, plano, { entrada: hoy, salida, personas }, hoy);
       const { numero, tipoId } = suya;
-      return exito({ reserva, version, habitacion: { habitacionId, numero, tipoId }, libres });
+      const habitacion = { habitacionId, numero, tipoId };
+      return exito({ reserva, version, habitacion, libres, tipos: plano.tipos });
     });
     if (!leida.ok) return leida;
     const [reserva] = await this.nombrar.ejecutar(contexto, [leida.valor.reserva]);

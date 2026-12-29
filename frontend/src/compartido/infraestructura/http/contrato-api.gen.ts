@@ -2759,6 +2759,11 @@ export interface components {
                 /** @description Quien ya debía salir no tiene check-out: puede seguir adentro */
                 porSalir: boolean;
             }[];
+            tipos: {
+                /** Format: uuid */
+                tipoId: string;
+                nombre: string;
+            }[];
         };
         PreparacionDeLlegada: {
             reserva: components["schemas"]["Reserva"];

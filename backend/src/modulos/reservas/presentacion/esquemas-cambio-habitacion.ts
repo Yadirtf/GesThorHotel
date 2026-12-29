@@ -23,14 +23,16 @@ export const esquemaPreparacionCambio = z
       .object({ habitacionId: z.uuid(), numero: z.string(), tipoId: z.uuid() })
       .describe('Donde está ahora'),
     libres: habitacionesParaHoy,
+    tipos: z.array(z.object({ tipoId: z.uuid(), nombre: z.string() })),
   })
   .meta({ id: 'PreparacionDeCambioDeHabitacion' });
 export type RespuestaPreparacionCambio = z.output<typeof esquemaPreparacionCambio>;
 
 export const aRespuestaPreparacionCambio = (
-  { reserva, version, habitacion, libres }: PreparacionDeCambio,
+  { reserva, version, habitacion, libres, tipos }: PreparacionDeCambio,
   conPin: boolean,
 ): RespuestaPreparacionCambio => ({
   reserva: aRespuestaReserva(reserva, conPin),
   ...{ version, habitacion, libres: enInventario(libres) },
+  tipos: tipos.map(({ tipoId, nombre }) => ({ tipoId, nombre })),
 });
