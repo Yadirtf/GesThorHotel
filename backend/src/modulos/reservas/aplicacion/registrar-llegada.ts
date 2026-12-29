@@ -61,7 +61,7 @@ export class RegistrarLlegada {
       if (que.reserva.cancelacion) return no('reserva.ya_cancelada');
       return que.reserva.llegada
         ? yaLlego(c, que.reserva, que.reserva.llegada, pedido, { conocido, instante })
-        : registrar(c, que, pedido, { conocido, instante });
+        : registrarLlegada(c, que, pedido, { conocido, instante });
     });
     if (!hecha.ok) return hecha;
     const [vista] = await this.nombrar.ejecutar(contexto, [hecha.valor]);
@@ -70,7 +70,7 @@ export class RegistrarLlegada {
   }
 }
 
-interface Situacion {
+export interface Situacion {
   readonly conocido: HuespedConocido | undefined;
   readonly instante: Date;
 }
@@ -109,7 +109,8 @@ async function yaLlego(
   return exito({ ...reserva, llegada: { ...llegada, huespedId } });
 }
 
-async function registrar(
+/** También para quien llega sin reserva (#103), en la misma transacción que la vende. */
+export async function registrarLlegada(
   cambios: EscrituraDeLlegada,
   { reserva, habitacionId, version }: ReservaQueLlega,
   pedido: PedidoDeLlegada,

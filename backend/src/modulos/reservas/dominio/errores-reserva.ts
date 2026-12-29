@@ -35,6 +35,7 @@ const MENSAJES = {
   'reserva.habitacion_fuera_de_servicio': 'Esa habitación está fuera de servicio hoy. Elige otra',
   'reserva.no_caben_en_habitacion': 'No caben todos en esa habitación. Elige una más grande',
   'reserva.no_se_puede_cancelar': 'Hoy no se puede hacer esto con la reserva. Recarga la lista',
+  'llegada.entrada_no_es_hoy': 'Quien llega sin reserva entra hoy. Para otro día, haz una reserva',
   'llegada.aun_no_es_el_dia': 'Todavía no es el día de su entrada',
   'llegada.fuera_de_fechas': 'Esta reserva ya terminó: no se puede hacer el check-in',
   'llegada.habitacion_no_lista': 'La habitación no está limpia. Márcala como limpia o elige otra',

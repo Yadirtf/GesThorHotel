@@ -94,27 +94,34 @@ export class RepositorioReservasPg implements RepositorioReservas {
     trabajo: (cambios: CambiosReservas) => Promise<Resultado<T, ErrorReserva>>,
   ): Promise<Resultado<T, ErrorReserva>> {
     try {
-      return await this.escrituras.ejecutar(contexto, (tx) => trabajo(this.cambiosEn(tx)));
+      return await this.escrituras.ejecutar(contexto, (tx) =>
+        trabajo(ventasEn(tx, this.habitaciones, this.sede)),
+      );
     } catch (causa) {
       if (causa instanceof ChoqueDeBase)
         return fallo(ERRORES_AL_VENDER[causa.codigo as ChoqueAlVender]);
       throw causa;
     }
   }
+}
 
-  private cambiosEn(tx: Transaccion): CambiosReservas {
-    return {
-      leer: (reservaId) => leerReserva(tx, reservaId),
-      habitacionDe: (reservaId) => leerHabitacionDe(tx, reservaId),
-      paraCancelar: (reservaId) => leerParaCancelar(tx, reservaId),
-      cancelar: (reservaId, cancelacion) => cancelar(tx, reservaId, cancelacion),
-      retenerSede: () => this.sede.retenerActiva(compartir(tx)),
-      retenerActivas: async (tipoId) =>
-        (await this.habitaciones.retenerActivas(compartir(tx), [tipoId])).get(tipoId) ?? [],
-      ocupadas: (noches, hoy) => sinOfrecer(tx, this.habitaciones, noches, hoy),
-      fueraDeServicio: async () => new Set(await this.habitaciones.fueraDeServicio(compartir(tx))),
-      crear: (reservas, grupoId) => crearReservas(tx, reservas, grupoId),
-      registrar: (evento) => registrarEventos(tx, [evento]),
-    };
-  }
+/** Lo que se puede hacer con el turno de reservas tomado. */
+export function ventasEn(
+  tx: Transaccion,
+  habitaciones: HabitacionesVendibles,
+  sede: SedeVendible,
+): CambiosReservas {
+  return {
+    leer: (reservaId) => leerReserva(tx, reservaId),
+    habitacionDe: (reservaId) => leerHabitacionDe(tx, reservaId),
+    paraCancelar: (reservaId) => leerParaCancelar(tx, reservaId),
+    cancelar: (reservaId, cancelacion) => cancelar(tx, reservaId, cancelacion),
+    retenerSede: () => sede.retenerActiva(compartir(tx)),
+    retenerActivas: async (tipoId) =>
+      (await habitaciones.retenerActivas(compartir(tx), [tipoId])).get(tipoId) ?? [],
+    ocupadas: (noches, hoy) => sinOfrecer(tx, habitaciones, noches, hoy),
+    fueraDeServicio: async () => new Set(await habitaciones.fueraDeServicio(compartir(tx))),
+    crear: (reservas, grupoId) => crearReservas(tx, reservas, grupoId),
+    registrar: (evento) => registrarEventos(tx, [evento]),
+  };
 }

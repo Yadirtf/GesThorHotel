@@ -44,6 +44,7 @@ const RESPUESTAS: Readonly<
   'reserva.habitacion_fuera_de_servicio': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.no_caben_en_habitacion': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.no_se_puede_cancelar': { estado: HttpStatus.CONFLICT, campos: [] },
+  'llegada.entrada_no_es_hoy': { estado: HttpStatus.BAD_REQUEST, campos: ['entrada'] },
   'llegada.aun_no_es_el_dia': { estado: HttpStatus.CONFLICT, campos: [] },
   'llegada.fuera_de_fechas': { estado: HttpStatus.CONFLICT, campos: [] },
   'llegada.habitacion_no_lista': { estado: HttpStatus.CONFLICT, campos: [] },

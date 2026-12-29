@@ -6,9 +6,10 @@ import {
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import { quienSeAloja } from '../dominio/reserva';
+import { dondeCaben } from './donde-caben';
 import { listasDe } from './habitaciones-listas';
 import { momento } from './momento';
-import type { HabitacionDelCalendario, PlanoDeLaSede } from './puertos/calendario';
+import type { HabitacionDelCalendario } from './puertos/calendario';
 import type { LecturaParaPreparar, RepositorioLlegadas, ReservaQueLlega } from './puertos/llegadas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
@@ -77,13 +78,16 @@ async function habitaciones(
   // Desde el día siguiente ya no se mueve de habitación: es de #103.
   const cambiable = reserva.entrada === hoy && !reserva.llegada && !reserva.cancelacion;
   const libres = cambiable ? await dondeCaben(lectura, plano, reserva, hoy) : [];
+  const delTipo = (h: HabitacionDelCalendario) => h.tipoId === reserva.tipoId;
   const listas = await listasDe(
     lectura,
     [habitacionId, ...libres.map((h) => h.habitacionId)],
     reserva.reservaId,
     hoy,
   );
-  const otras = libres.filter((h) => listas.has(h.habitacionId) && h.habitacionId !== habitacionId);
+  const otras = [...libres.filter(delTipo), ...libres.filter((h) => !delTipo(h))].filter(
+    (h) => listas.has(h.habitacionId) && h.habitacionId !== habitacionId,
+  );
   const tipos = new Map(plano.tipos.map((t) => [t.tipoId, t.nombre]));
   const { numero, estado } = suya;
   return {
@@ -97,19 +101,4 @@ async function habitaciones(
     })),
     hayMas: otras.length > MAXIMO_OTRAS,
   };
-}
-
-async function dondeCaben(
-  lectura: LecturaParaPreparar,
-  { tipos, habitaciones: todas }: PlanoDeLaSede,
-  reserva: ReservaQueLlega['reserva'],
-  hoy: Fecha,
-): Promise<readonly HabitacionDelCalendario[]> {
-  const ocupadas = await lectura.ocupadas(reserva, hoy);
-  const caben = new Set(tipos.filter((t) => t.capacidad >= reserva.personas).map((t) => t.tipoId));
-  const libres = todas.filter(
-    (h) => h.estado !== null && caben.has(h.tipoId) && !ocupadas.has(h.habitacionId),
-  );
-  const delTipo = (h: HabitacionDelCalendario) => h.tipoId === reserva.tipoId;
-  return [...libres.filter(delTipo), ...libres.filter((h) => !delTipo(h))];
 }

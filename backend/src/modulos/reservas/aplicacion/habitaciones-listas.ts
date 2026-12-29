@@ -6,7 +6,7 @@ import type { LecturaDeLlegada } from './puertos/llegadas';
 export async function listasDe(
   lectura: LecturaDeLlegada,
   habitacionIds: readonly string[],
-  reservaId: string,
+  reservaId: string | null,
   hoy: Fecha,
 ): Promise<ReadonlySet<string>> {
   const marcas = await lectura.marcas(habitacionIds);

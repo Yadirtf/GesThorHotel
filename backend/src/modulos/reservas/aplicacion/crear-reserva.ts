@@ -5,14 +5,12 @@ import {
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
-import { primeraLibre } from '../dominio/disponibilidad';
-import { errorDisponibilidad } from '../dominio/errores-disponibilidad';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import { nochesEscritas, vendiblesDesde } from '../dominio/noches';
-import { type DatosReserva, mismaReserva, type Reserva } from '../dominio/reserva';
-import type { PrecioDeVenta, Venta } from './precio-de-venta';
-import { type CambiosReservas, numeroDe, type RepositorioReservas } from './puertos/reservas';
-import { reservaCreada } from './reserva-creada';
+import { type DatosReserva, mismaReserva } from '../dominio/reserva';
+import type { PrecioDeVenta } from './precio-de-venta';
+import type { RepositorioReservas } from './puertos/reservas';
+import { venderHabitacion } from './vender-habitacion';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
 export interface PedidoDeReserva extends Omit<DatosReserva, 'entrada' | 'salida'> {
@@ -70,48 +68,18 @@ export class CrearReserva {
           : fallo(errorReserva('reserva.id_en_uso'));
       }
       return vendible.ok
-        ? this.vender(cambios, { reservaId, habitacionId }, datos, vendible.valor)
+        ? venderHabitacion(
+            cambios,
+            { reservaId, habitacionId },
+            datos,
+            vendible.valor,
+            this.reloj.ahora(),
+          )
         : vendible;
     });
     if (!creada.ok) return creada;
     const [vista] = await this.nombrar.ejecutar(contexto, [creada.valor]);
     if (!vista) throw new Error('La reserva creada no se pudo mostrar');
     return exito(vista);
-  }
-
-  private async vender(
-    cambios: CambiosReservas,
-    { reservaId, habitacionId: elegida }: Pick<PedidoDeReserva, 'reservaId' | 'habitacionId'>,
-    datos: DatosReserva,
-    { precios, plan, hoy }: Venta,
-  ): Promise<Resultado<Reserva, ErrorReserva>> {
-    const [precio] = precios;
-    if (!precio) throw new Error('No llegó el precio pedido');
-    const { noches, total } = precio;
-    if (!(await cambios.retenerSede())) return fallo(errorReserva('reserva.sede_inactiva'));
-    const activas = await cambios.retenerActivas(datos.tipoId);
-    const ocupadas = await cambios.ocupadas(datos, hoy);
-    const candidatas = elegida === null ? activas : activas.filter((id) => id === elegida);
-    const habitacionId = primeraLibre(candidatas, ocupadas, await cambios.fueraDeServicio());
-    if (!habitacionId) {
-      return fallo(
-        elegida === null
-          ? errorDisponibilidad('disponibilidad.agotada')
-          : errorReserva('reserva.habitacion_ocupada'),
-      );
-    }
-    const noReembolsableDesde = plan?.noReembolsable ? hoy : null;
-    const nueva = { ...datos, reservaId, habitacionId, noches, noReembolsableDesde };
-    const creadas = await cambios.crear([nueva], null);
-    const numero = numeroDe(creadas.numeros, reservaId);
-    await cambios.registrar(reservaCreada(nueva, creadas, this.reloj.ahora()));
-    return exito({
-      ...{ ...datos, reservaId, numero, total },
-      noReembolsable: plan?.noReembolsable ?? false,
-      grupo: null,
-      cancelacion: null,
-      llegada: null,
-      cierre: null,
-    });
   }
 }

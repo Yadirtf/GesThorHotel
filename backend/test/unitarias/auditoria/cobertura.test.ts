@@ -72,6 +72,7 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST planes/{planId}/archivar': 'tarifas.plan-archivado',
   'PUT convenios/{companiaId}': 'tarifas.convenio-cambiado',
   'POST reservas': 'reservas.reserva-creada',
+  'POST reservas/con-llegada': 'reservas.llegada-registrada',
   'POST grupos': 'reservas.grupo-creado',
   'POST grupos/{grupoId}/reservas': 'reservas.reserva-creada',
   'POST bloqueos': 'reservas.habitaciones-apartadas',

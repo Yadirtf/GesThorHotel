@@ -980,6 +980,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservas/con-llegada": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SinReservaController_habitaciones_v1"];
+        put?: never;
+        post: operations["SinReservaController_llego_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservas": {
         parameters: {
             query?: never;
@@ -2520,6 +2536,22 @@ export interface components {
                 entrada: string;
                 /** Format: date */
                 salida: string;
+            }[];
+        };
+        HabitacionesParaHoy: {
+            /** @description Libres todas esas noches y donde caben todos, también las que faltan por limpiar */
+            habitaciones: {
+                /** Format: uuid */
+                habitacionId: string;
+                numero: string;
+                /** Format: uuid */
+                tipoId: string;
+                /** @enum {string} */
+                estado: "sucia" | "limpia" | "inspeccionada" | "fuera-de-servicio";
+                /** @description Está limpia y nadie la usó después: se puede entregar ya */
+                lista: boolean;
+                /** @description Quien ya debía salir no tiene check-out: puede seguir adentro */
+                porSalir: boolean;
             }[];
         };
         Reserva: {
@@ -9333,6 +9365,208 @@ export interface operations {
                 };
             };
             /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    SinReservaController_habitaciones_v1: {
+        parameters: {
+            query: {
+                personas: string;
+                salida: string;
+                entrada: string;
+            };
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Las libres esas noches. El precio lo dice la disponibilidad */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitacionesParaHoy"];
+                };
+            };
+            /** @description Datos inválidos, o no entra hoy */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    SinReservaController_llego_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Lo genera la app: repetirlo no vende dos veces
+                     */
+                    reservaId: string;
+                    /** Format: uuid */
+                    tipoId: string;
+                    entrada: string;
+                    salida: string;
+                    personas: number;
+                    /**
+                     * Format: uuid
+                     * @description null: se reserva sin sus datos
+                     */
+                    huespedId: string | null;
+                    /**
+                     * Format: uuid
+                     * @description null o sin decirlo: tarifa normal
+                     * @default null
+                     */
+                    planId?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description Por cuál empresa o agencia viene; no admite PIN. null o sin decirlo: por ninguna
+                     * @default null
+                     */
+                    companiaId?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description La que se le entrega: tiene que estar libre y lista
+                     */
+                    habitacionId: string;
+                    /** @description El que se le dijo a quien llama. Si ya no es ese, no se reserva */
+                    totalVisto: string;
+                    /**
+                     * Format: uuid
+                     * @description Lo genera la app, igual que reservaId: repetir el pedido no lo recibe dos veces
+                     */
+                    llegadaId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description La reserva, con su check-in hecho. El mismo pedido repetido devuelve la misma */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reserva"];
+                };
+            };
+            /** @description Datos inválidos, o no entra hoy */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description La habitación no está libre o lista, cambió el precio, el huésped o la empresa no se pueden usar, o el id es de otra reserva. No queda nada guardado */
             409: {
                 headers: {
                     [name: string]: unknown;

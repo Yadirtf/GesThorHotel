@@ -191,6 +191,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
     nombrar,
     cotizar: new ConsultarDisponibilidad(estadias, precios, leerCompania, reloj),
     crear: new CrearReserva(repositorio, precioDeVenta, nombrar, reloj),
+    ventas: repositorio,
     // Lo que usan los grupos en memoria (#93).
     ...{ grupos, tipos, inventario, huespedes, reloj, precioDeVenta, ocupadas, guardarReservas },
     ultimas: new ConsultarReservas(repositorio, nombrar, reloj),

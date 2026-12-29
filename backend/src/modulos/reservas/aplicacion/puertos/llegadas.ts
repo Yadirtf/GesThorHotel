@@ -24,10 +24,10 @@ export interface LecturaDeLlegada {
   deReserva(reservaId: string): Promise<ReservaQueLlega | null>;
   /** Cómo están esas habitaciones; la que nadie ha marcado no viene. */
   marcas(habitacionIds: readonly string[]): Promise<ReadonlyMap<string, MarcaDeLimpieza>>;
-  /** En cuáles terminó otra estadía entre `desde` y hoy. */
+  /** En cuáles terminó otra estadía entre `desde` y hoy, o hay alguien adentro. null: todavía no hay reserva, cuentan todas. */
   usadas(
     habitaciones: readonly PorComprobar[],
-    reservaId: string,
+    reservaId: string | null,
     hoy: Fecha,
   ): Promise<ReadonlySet<string>>;
 }
@@ -36,6 +36,8 @@ export interface LecturaDeLlegada {
 export interface LecturaParaPreparar extends LecturaDeLlegada {
   plano(): Promise<PlanoDeLaSede>;
   ocupadas(noches: Noches, hoy: Fecha): Promise<ReadonlySet<string>>;
+  /** Donde alguien hizo check-in, sin check-out, y qué día sale. Quien salía antes de `desde` ya no cuenta. */
+  adentro(desde: Fecha, hoy: Fecha): Promise<ReadonlyMap<string, Fecha>>;
 }
 
 export type LlegadaNueva = Omit<Llegada, 'registradaEn'>;
