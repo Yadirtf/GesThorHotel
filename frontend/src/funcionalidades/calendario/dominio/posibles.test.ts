@@ -54,6 +54,14 @@ describe('a dónde se puede pasar una reserva', () => {
     expect(porQueNo(CALENDARIO, alojada, habitacion({}, alojada), noches)).toBeNull();
   });
 
+  it('quien cambió a donde otro durmió antes puede alargar', () => {
+    const cambio = { habitacionDesde: f('2026-12-23'), alojado: true };
+    const alojada = { ...estadia(1, '2026-12-22', '2026-12-24'), ...cambio };
+    const suyaAhora = habitacion({}, estadia(2, '2026-12-22', '2026-12-23'), alojada);
+    const noches = { entrada: f('2026-12-22'), salida: f('2026-12-25') };
+    expect(porQueNo(CALENDARIO, alojada, suyaAhora, noches)).toBeNull();
+  });
+
   it('a una apartada en esas noches no se puede pasar', () => {
     const guardada = habitacion({
       habitacionId: 'guardada',

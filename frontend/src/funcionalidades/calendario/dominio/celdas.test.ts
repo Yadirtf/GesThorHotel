@@ -56,6 +56,19 @@ describe('celdas de una habitación', () => {
     ]);
   });
 
+  it('quien cambió de habitación ocupa la nueva solo desde ese día', () => {
+    const cambiada = {
+      ...estadia(1, '2026-12-20', '2026-12-25'),
+      habitacionDesde: f('2026-12-23'),
+    };
+    const antes = estadia(2, '2026-12-20', '2026-12-23');
+    expect(forma(ver(habitacion({}, antes, cambiada)))).toEqual([
+      [2, 0, 3],
+      [1, 3, 4],
+      ['2026-12-25', 7, 7],
+    ]);
+  });
+
   it('la mañana antes de quien llega el primer día no es una noche libre', () => {
     expect(forma(ver(habitacion({}, estadia(1, '2026-12-22', '2026-12-29'))))).toEqual([
       ['-', 0, 1],

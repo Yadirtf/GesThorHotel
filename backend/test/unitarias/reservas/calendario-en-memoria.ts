@@ -2,6 +2,7 @@ import type { Fecha } from '@gesthor/dominio';
 import { ConsultarCalendario } from '../../../src/modulos/reservas/aplicacion/consultar-calendario';
 import type {
   ApartadaEnCalendario,
+  DejadaEnCalendario,
   EstadiaEnCalendario,
   HabitacionDelCalendario,
 } from '../../../src/modulos/reservas/aplicacion/puertos/calendario';
@@ -32,6 +33,7 @@ export const estadia = (
   version: 1,
   huespedId: ANA,
   alojado: false,
+  habitacionDesde: null,
   yaSalio: false,
   grupo: null,
   personas: 2,
@@ -47,6 +49,7 @@ export function calendarioEnMemoria(
   estadias: readonly EstadiaEnCalendario[],
   ahora: string,
   apartadas: readonly ApartadaEnCalendario[] = [],
+  dejadas: readonly DejadaEnCalendario[] = [],
 ) {
   const pedidos: Ventana[] = [];
   const nombrados: (readonly string[])[] = [];
@@ -55,7 +58,7 @@ export function calendarioEnMemoria(
       leer: (_, ventana) => {
         pedidos.push(ventana);
         const tipos = [{ tipoId: uuid(1), nombre: 'Doble', capacidad: 2 }];
-        return Promise.resolve({ pisos: [], tipos, habitaciones, estadias, apartadas });
+        return Promise.resolve({ pisos: [], tipos, habitaciones, estadias, apartadas, dejadas });
       },
     },
     {

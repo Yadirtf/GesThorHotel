@@ -11,6 +11,7 @@ import { nochesSinServicio, tocaSinServicio } from '../dominio/fuera-de-servicio
 import type { Noches } from '../dominio/noches';
 import type { Ocupacion } from '../dominio/otras-fechas';
 import { apartadasEn } from './bloqueos-vivos';
+import { dejadasEn, EN_SU_HABITACION } from './en-su-habitacion';
 
 /** Lectura de las noches ocupadas de la sede en PostgreSQL, con gesthor_app y RLS (ADR-0005). */
 export class RepositorioEstadiasPg implements RepositorioEstadias {
@@ -33,8 +34,10 @@ export class RepositorioEstadiasPg implements RepositorioEstadias {
   ): Promise<readonly Ocupacion[]> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
       const { rows } = await tx.execute<Ocupacion & Record<string, unknown>>(sql`
-        SELECT habitacion_id AS "habitacionId", entrada::text, salida::text FROM estadias
+        SELECT habitacion_id AS "habitacionId", ${EN_SU_HABITACION}::text AS entrada, salida::text FROM estadias
          WHERE ${EN_SEDE} AND ${enNoches(ventana)}
+        UNION ALL
+        SELECT d.habitacion_id, d.desde::text, d.hasta::text ${dejadasEn(ventana)}
         UNION ALL
         SELECT a.habitacion_id, b.entrada::text, b.salida::text ${apartadasEn(ventana, hoy)}`);
       const cerradas = await fueraDeServicio(tx, this.habitaciones, ventana, hoy);
@@ -48,7 +51,7 @@ export class RepositorioEstadiasPg implements RepositorioEstadias {
 
 /** Ocupan de verdad: no las soltó una cancelación (#95). Sin &&: con RLS no usaría el índice (0018). */
 const enNoches = ({ entrada, salida }: Noches) =>
-  sql`salida > ${entrada} AND entrada < ${salida} AND liberada_por IS NULL`;
+  sql`salida > ${entrada} AND ${EN_SU_HABITACION} < ${salida} AND liberada_por IS NULL`;
 
 async function ocupadasEn(
   tx: Transaccion,
@@ -57,6 +60,8 @@ async function ocupadasEn(
 ): Promise<ReadonlySet<string>> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     SELECT habitacion_id AS id FROM estadias WHERE ${EN_SEDE} AND ${enNoches(noches)}
+    UNION
+    SELECT d.habitacion_id ${dejadasEn(noches)}
     UNION
     SELECT a.habitacion_id ${apartadasEn(noches, hoy)}`);
   return new Set(rows.map((e) => e.id));

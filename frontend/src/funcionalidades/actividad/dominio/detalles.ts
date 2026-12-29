@@ -77,6 +77,11 @@ const MOTIVO_DESHACER: Readonly<Record<string, string>> = {
   'sigue-alojado': 'el huésped sigue alojado',
   'falta-un-consumo': 'faltaba un consumo',
 };
+const MOTIVO_CAMBIO: Readonly<Record<string, string>> = {
+  dano: 'algo no servía en la habitación',
+  'lo-pidio': 'lo pidió el huésped',
+  'error-del-hotel': 'fue un error del hotel',
+};
 
 type Mostrar = (valor: string) => string;
 /** Cómo se llama cada dato, cómo se lee su valor y qué significa que no haya (null: que aún no se había dicho). */
@@ -119,6 +124,8 @@ const LECTURA: Readonly<
   baseCaja: ['Empezó con', () => pesos, null],
   diferenciaCaja: ['', () => diferenciaDeCaja, null],
   motivoDeshacer: ['Por qué', () => (v) => MOTIVO_DESHACER[v] ?? v, null],
+  motivoCambio: ['Por qué', () => (v) => MOTIVO_CAMBIO[v] ?? v, null],
+  otroTipo: ['Es de otro tipo, por el mismo precio', () => siNo, null],
   motivoCaja: ['por qué', () => motivoDeCaja, null],
   pagaHospedaje: ['Hospedaje', () => partesDelHospedaje, null],
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],

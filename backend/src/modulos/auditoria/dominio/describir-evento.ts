@@ -134,6 +134,15 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
     ...reserva(c),
     cambios: diferencias(['motivoDeshacer'], {}, { motivoDeshacer: c.motivo }),
   }),
+  'reservas.habitacion-cambiada': (c) => ({
+    ...reserva(c),
+    cambios: [
+      ...diferencias(['habitacion'], objeto(c.anterior), objeto(c.nueva)),
+      ...diferencias(['motivoCambio'], {}, { motivoCambio: c.motivo }),
+      // Por el mismo precio: quien revisa quiere verlo.
+      ...(c.otroTipo === true ? diferencias(['otroTipo'], {}, { otroTipo: true }) : []),
+    ],
+  }),
   'reservas.hoja-firmada': reserva,
   'reservas.firma-vista': reserva,
   'reservas.politicas-definidas': (c) => ({

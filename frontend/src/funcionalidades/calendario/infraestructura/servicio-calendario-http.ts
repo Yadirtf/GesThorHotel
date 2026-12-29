@@ -42,8 +42,12 @@ const esquemaCalendario = z.object({
           alojado: z.boolean(),
           // La API anterior no lo manda.
           yaSalio: z.boolean().default(false),
+          habitacionDesde: z.string().nullable().default(null),
         }),
       ),
+      dejadas: z
+        .array(z.object({ reservaId: z.string(), desde: z.string(), hasta: z.string() }))
+        .default([]),
       apartadas: z.array(
         z.object({
           bloqueoId: z.string(),
@@ -75,6 +79,7 @@ const aCalendario = (c: z.infer<typeof esquemaCalendario>): Calendario => ({
       ...e,
       entrada: fecha(e.entrada),
       salida: fecha(e.salida),
+      habitacionDesde: e.habitacionDesde === null ? null : fecha(e.habitacionDesde),
     })),
     apartadas: h.apartadas.map((a) => ({
       ...a,

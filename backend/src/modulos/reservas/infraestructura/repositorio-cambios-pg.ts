@@ -1,4 +1,4 @@
-import { fallo, type Resultado } from '@gesthor/dominio';
+import { fallo, type Fecha, type Resultado } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import {
@@ -22,6 +22,7 @@ import type {
 } from '../aplicacion/puertos/cambio-de-estadia';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import { apartadasEn } from './bloqueos-vivos';
+import { EN_SU_HABITACION } from './en-su-habitacion';
 import { leerNoches } from './cuenta-de-reserva-pg';
 import { leerParaCancelar } from './leer-reservas-pg';
 import { turnoDeReservas } from './turno-de-reservas';
@@ -66,26 +67,35 @@ export class RepositorioCambiosPg implements RepositorioCambios {
   private lectura(tx: Transaccion, como: 'activa' | 'retenerActiva'): LecturaDeCambio {
     return {
       paraCambiar: (reservaId) => leerParaCambiar(tx, reservaId),
-      destino: async (habitacionId) => {
-        const habitacion = await this.habitaciones[como](compartir(tx), habitacionId);
-        if (!habitacion) return null;
-        const cerradas = await this.habitaciones.fueraDeServicio(compartir(tx));
-        return { ...habitacion, fueraDeServicio: cerradas.includes(habitacionId) };
-      },
-      ocupadaPorOtra: async (reservaId, { habitacionId, entrada, salida }, hoy) => {
-        const { rowCount } = await tx.execute(sql`
+      ...destinosEn(tx, this.habitaciones, como),
+    };
+  }
+}
+
+/** A dónde se puede pasar y si otra reserva la ocupa. */
+export const destinosEn = (
+  tx: Transaccion,
+  habitaciones: HabitacionesVendibles,
+  como: 'activa' | 'retenerActiva',
+): Pick<LecturaDeCambio, 'destino' | 'ocupadaPorOtra'> => ({
+  destino: async (habitacionId) => {
+    const habitacion = await habitaciones[como](compartir(tx), habitacionId);
+    if (!habitacion) return null;
+    const cerradas = await habitaciones.fueraDeServicio(compartir(tx));
+    return { ...habitacion, fueraDeServicio: cerradas.includes(habitacionId) };
+  },
+  ocupadaPorOtra: async (reservaId, { habitacionId, entrada, salida }, hoy) => {
+    const { rowCount } = await tx.execute(sql`
           SELECT 1 FROM estadias
-           WHERE ${EN_SEDE} AND salida > ${entrada} AND entrada < ${salida}
+           WHERE ${EN_SEDE} AND salida > ${entrada} AND ${EN_SU_HABITACION} < ${salida}
              AND habitacion_id = ${habitacionId} AND reserva_id <> ${reservaId}
              AND liberada_por IS NULL
           UNION ALL
           SELECT 1 ${apartadasEn({ entrada, salida }, hoy)} AND a.habitacion_id = ${habitacionId}
            LIMIT 1`);
-        return rowCount !== 0;
-      },
-    };
-  }
-}
+    return rowCount !== 0;
+  },
+});
 
 async function leerParaCambiar(
   tx: Transaccion,
@@ -93,8 +103,12 @@ async function leerParaCambiar(
 ): Promise<ReservaParaCambiar | null> {
   const leida = await leerParaCancelar(tx, reservaId);
   if (!leida) return null;
-  const { rows: estadias } = await tx.execute<{ habitacionId: string; version: number }>(sql`
-    SELECT habitacion_id AS "habitacionId", version FROM estadias
+  const { rows: estadias } = await tx.execute<{
+    habitacionId: string;
+    habitacionDesde: Fecha | null;
+    version: number;
+  }>(sql`
+    SELECT habitacion_id AS "habitacionId", habitacion_desde::text AS "habitacionDesde", version FROM estadias
      WHERE ${EN_SEDE} AND reserva_id = ${reservaId}`);
   const [estadia] = estadias;
   if (!estadia) throw new Error('La reserva no tiene su estadía');
@@ -102,6 +116,7 @@ async function leerParaCambiar(
   return {
     ...leida,
     lugar: { habitacionId: estadia.habitacionId, entrada, salida },
+    habitacionDesde: estadia.habitacionDesde,
     version: estadia.version,
     noches: await leerNoches(tx, reservaId),
   };

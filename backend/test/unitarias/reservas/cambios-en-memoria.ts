@@ -27,6 +27,7 @@ export function cambiosEnMemoria(sede: ReturnType<typeof sedeEnMemoria>) {
       return Promise.resolve({
         ...{ reserva, politica: 1, condiciones: { ...sede.condiciones } },
         lugar: { ...ocupacion },
+        habitacionDesde: null,
         noches: nochesDe(reserva),
         version: versiones.get(id) ?? 1,
       });

@@ -44,6 +44,14 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
   activa: (tx, id) => leerActiva(tx, id, sql``),
   retenerActiva: (tx, id) => leerActiva(tx, id, sql`FOR SHARE`),
 
+  async retener(tx, habitacionIds) {
+    // El mismo candado y orden que la limpieza: dos que toman varias no se esperan una a la otra.
+    await recibir(tx).execute(sql`
+      SELECT 1 FROM habitaciones
+       WHERE ${EN_SEDE} AND id = ANY(${sql.param(habitacionIds)}::uuid[])
+       ORDER BY id FOR NO KEY UPDATE`);
+  },
+
   async numero(tx, habitacionId) {
     const { rows } = await recibir(tx).execute<{ numero: string }>(
       sql`SELECT numero FROM habitaciones WHERE ${EN_SEDE} AND id = ${habitacionId}`,

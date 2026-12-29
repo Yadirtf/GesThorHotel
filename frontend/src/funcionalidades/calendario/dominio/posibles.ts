@@ -12,7 +12,7 @@ export type MotivoNoCabe = 'ocupada' | 'no-caben' | 'no-se-vende' | 'ya-empezo';
 /** Por qué esa reserva no puede quedar ahí, según lo que se ve; null si se puede. En la suya ya caben. */
 export function porQueNo(
   { tipos, hoy }: Pick<Calendario, 'tipos' | 'hoy'>,
-  { reservaId, personas, entrada: antes, alojado }: EstadiaCalendario,
+  { reservaId, personas, entrada: antes, habitacionDesde, alojado }: EstadiaCalendario,
   habitacion: HabitacionCalendario,
   { entrada, salida }: Noches,
 ): MotivoNoCabe | null {
@@ -26,9 +26,13 @@ export function porQueNo(
   }
   const capacidad = tipos.find((t) => t.tipoId === habitacion.tipoId)?.capacidad ?? 0;
   if (!esSuya && capacidad < personas) return 'no-caben';
-  const otras = habitacion.estadias.filter((e) => e.reservaId !== reservaId);
+  const otras = habitacion.estadias
+    .filter((e) => e.reservaId !== reservaId)
+    .map((e) => ({ entrada: e.habitacionDesde ?? e.entrada, salida: e.salida }));
+  // Antes de que pasara a la suya, ahí pudo dormir otra persona.
+  const llega = (esSuya ? habitacionDesde : null) ?? entrada;
   const libre = [...otras, ...habitacion.apartadas].every(
-    (e) => e.salida <= entrada || e.entrada >= salida,
+    (e) => e.salida <= llega || e.entrada >= salida,
   );
   return libre ? null : 'ocupada';
 }

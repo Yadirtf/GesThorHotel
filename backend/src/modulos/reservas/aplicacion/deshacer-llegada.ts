@@ -7,7 +7,8 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import { impideDeshacer, type MotivoDeDeshacer } from '../dominio/llegada';
 import type { Reserva } from '../dominio/reserva';
-import type { EscrituraDeLlegada, RepositorioLlegadas } from './puertos/llegadas';
+import { dejarSucia } from './dejar-sucia';
+import type { RepositorioLlegadas } from './puertos/llegadas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
 export interface PedidoDeDeshacer {
@@ -63,16 +64,4 @@ export class DeshacerLlegada {
     if (!vista) throw new Error('La reserva no se pudo mostrar');
     return exito(vista);
   }
-}
-
-/** Entró y salió: nadie la entrega a otro sin volver a mirarla. */
-async function dejarSucia(c: EscrituraDeLlegada, habitacionId: string, ocurridoEn: Date) {
-  const antes = await c.ensuciar(habitacionId);
-  if (!antes) return;
-  const { numero, anterior } = antes;
-  await c.registrar({
-    tipo: 'habitaciones.estado-cambiado',
-    ocurridoEn,
-    carga: { habitacionId, numero, anterior, nuevo: 'sucia' },
-  });
 }

@@ -106,6 +106,7 @@ export async function restaurarHoteles(): Promise<void> {
     for (const tabla of [
       'pagos_compania',
       'traslados_folio',
+      'habitaciones_dejadas',
       'estadias',
       'salidas',
       'firmas_llegada',

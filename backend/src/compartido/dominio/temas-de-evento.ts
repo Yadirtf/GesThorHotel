@@ -67,6 +67,7 @@ const TEMAS_DE_EVENTO: Readonly<Record<TipoEvento, readonly TemaAviso[]>> = {
   'reservas.llegada-registrada': CALENDARIO,
   'reservas.huesped-de-llegada-registrado': CALENDARIO,
   'reservas.llegada-deshecha': CALENDARIO,
+  'reservas.habitacion-cambiada': CALENDARIO,
   'reservas.hoja-firmada': NADA,
   'reservas.firma-vista': NADA,
   'reservas.politicas-definidas': NADA,

@@ -122,6 +122,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   }),
   'reservas.huesped-de-llegada-registrado': reserva('agregó quién se aloja en'),
   'reservas.llegada-deshecha': reserva('deshizo el check-in de'),
+  'reservas.habitacion-cambiada': reserva('cambió de habitación'),
   'reservas.hoja-firmada': reserva('guardó la firma de llegada de'),
   'reservas.firma-vista': reserva('vio la firma de llegada de'),
   'folios.consumo-cargado': enCuenta('agregó un consumo'),

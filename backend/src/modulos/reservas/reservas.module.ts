@@ -22,6 +22,7 @@ import { PROVEEDOR_NUMEROS_DE_RESERVA } from './infraestructura/numeros-de-reser
 import { PROVEEDOR_OCUPACION_DEL_DIA } from './infraestructura/ocupacion-del-dia-pg';
 import { RepositorioPoliticasPg } from './infraestructura/politicas-pg';
 import { PROVEEDORES_BLOQUEOS } from './infraestructura/proveedores-bloqueos';
+import { PROVEEDORES_CAMBIO_HABITACION } from './infraestructura/proveedores-cambio-habitacion';
 import { PROVEEDORES_CAMBIOS } from './infraestructura/proveedores-cambios';
 import { PROVEEDORES_FIRMAS } from './infraestructura/proveedores-firmas';
 import { PROVEEDORES_GRUPOS } from './infraestructura/proveedores-grupos';
@@ -31,6 +32,7 @@ import { PROVEEDORES_SIN_RESERVA } from './infraestructura/proveedores-sin-reser
 import { BloqueosController } from './presentacion/bloqueos.controller';
 import { CalendarioController } from './presentacion/calendario.controller';
 import { CambiosController } from './presentacion/cambios.controller';
+import { CambioHabitacionController } from './presentacion/cambio-habitacion.controller';
 import { CancelacionesController } from './presentacion/cancelaciones.controller';
 import { DisponibilidadController } from './presentacion/disponibilidad.controller';
 import { FirmasLlegadaController } from './presentacion/firmas-llegada.controller';
@@ -55,6 +57,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     BloqueosController,
     CancelacionesController,
     CambiosController,
+    CambioHabitacionController,
     LlegadasController,
     FirmasLlegadaController,
     CalendarioController,
@@ -64,6 +67,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   providers: [
     ...PROVEEDORES_RESERVAS,
     ...PROVEEDORES_CAMBIOS,
+    ...PROVEEDORES_CAMBIO_HABITACION,
     ...PROVEEDORES_LLEGADAS,
     ...PROVEEDORES_SIN_RESERVA,
     ...PROVEEDORES_FIRMAS,

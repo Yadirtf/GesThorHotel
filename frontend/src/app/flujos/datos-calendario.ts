@@ -21,6 +21,7 @@ export const estadiaDe = (cambio: object = {}) => ({
   tipoVendidoId: null as string | null,
   yaSalio: false,
   alojado: false,
+  habitacionDesde: null as string | null,
   ...cambio,
 });
 /** Guardada para un grupo desde hoy, sin vender. */

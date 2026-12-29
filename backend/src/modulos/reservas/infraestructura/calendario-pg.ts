@@ -7,6 +7,7 @@ import type { Transaccion } from '../../../compartido/infraestructura/base-datos
 import type { HabitacionesVendibles } from '../../habitaciones';
 import type {
   ApartadaEnCalendario,
+  DejadaEnCalendario,
   EstadiaEnCalendario,
   LecturaCalendario,
   RepositorioCalendario,
@@ -46,14 +47,15 @@ export class CalendarioPg implements RepositorioCalendario {
       // También quien sale ese primer día. Primero las estadías de la ventana y solo de esas su reserva: los años de historia no se leen.
       const { rows } = await tx.execute<FilaEstadia>(sql`
         WITH e AS MATERIALIZED (
-          SELECT empresa_id, sede_id, reserva_id, habitacion_id, entrada, salida, version, llegada_id, salida_id
+          SELECT empresa_id, sede_id, reserva_id, habitacion_id, habitacion_desde, entrada, salida, version, llegada_id, salida_id
             FROM estadias
            WHERE empresa_id = public.app_empresa_id() AND sede_id = public.app_sede_id()
              AND salida >= ${desde} AND entrada < ${hasta} AND liberada_por IS NULL
         )
         SELECT e.habitacion_id AS "habitacionId", r.id AS "reservaId", r.numero,
                CASE WHEN l.id IS NULL THEN r.huesped_id ELSE l.huesped_id END AS "huespedId",
-               l.id IS NOT NULL AS alojado, e.salida_id IS NOT NULL AS "yaSalio", r.personas, r.tipo_id AS "tipoId",
+               l.id IS NOT NULL AS alojado, e.salida_id IS NOT NULL AS "yaSalio",
+               e.habitacion_desde::text AS "habitacionDesde", r.personas, r.tipo_id AS "tipoId",
                g.id AS "grupoId", g.numero AS "grupoNumero", g.huesped_id AS "responsableId",
                g.compania_id AS "grupoCompaniaId",
                e.entrada::text, e.salida::text, e.version
@@ -65,10 +67,25 @@ export class CalendarioPg implements RepositorioCalendario {
       return {
         ...plano,
         estadias: rows.map(aEstadia),
+        dejadas: await leerDejadas(tx, { desde, hasta }),
         apartadas: await leerApartadas(tx, { entrada: desde, salida: hasta }, hoy),
       };
     });
   }
+}
+
+async function leerDejadas(
+  tx: Transaccion,
+  { desde, hasta }: Ventana,
+): Promise<readonly DejadaEnCalendario[]> {
+  const { rows } = await tx.execute<{ [K in keyof DejadaEnCalendario]: DejadaEnCalendario[K] }>(sql`
+    SELECT d.habitacion_id AS "habitacionId", d.reserva_id AS "reservaId", d.desde::text, d.hasta::text
+      FROM habitaciones_dejadas d
+      JOIN estadias e ON e.empresa_id = d.empresa_id AND e.sede_id = d.sede_id AND e.reserva_id = d.reserva_id
+     WHERE d.empresa_id = public.app_empresa_id() AND d.sede_id = public.app_sede_id()
+       AND d.hasta >= ${desde} AND d.desde < ${hasta} AND e.liberada_por IS NULL
+     ORDER BY d.desde`);
+  return rows;
 }
 
 async function leerApartadas(

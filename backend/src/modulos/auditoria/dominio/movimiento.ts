@@ -79,6 +79,8 @@ export const CAMPOS_CAMBIADOS = [
   'diferenciaCaja',
   'motivoCaja',
   'motivoDeshacer',
+  'motivoCambio',
+  'otroTipo',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 

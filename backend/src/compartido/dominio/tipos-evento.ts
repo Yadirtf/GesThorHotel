@@ -70,6 +70,7 @@ export const GRUPO_DE_EVENTO = {
   'reservas.llegada-registrada': 'reservas',
   'reservas.huesped-de-llegada-registrado': 'reservas',
   'reservas.llegada-deshecha': 'reservas',
+  'reservas.habitacion-cambiada': 'reservas',
   'reservas.hoja-firmada': 'reservas',
   'reservas.firma-vista': 'huespedes',
   'reservas.politicas-definidas': 'hotel',

@@ -6,7 +6,7 @@ import type { Destino, LecturaDeCambio, ReservaParaCambiar } from './puertos/cam
 /** La habitación a la que pasa, si ahí caben y está libre esas noches; si no, por qué no. */
 export async function comprobarDestino(
   lectura: LecturaDeCambio,
-  { reserva: { reservaId, personas }, lugar: antes }: ReservaParaCambiar,
+  { reserva: { reservaId, personas }, lugar: antes, habitacionDesde }: ReservaParaCambiar,
   despues: Lugar,
   hoy: Fecha,
 ): Promise<Resultado<Destino, ErrorReserva>> {
@@ -16,7 +16,10 @@ export async function comprobarDestino(
   if (antes.habitacionId !== despues.habitacionId && personas > destino.capacidad) {
     return fallo(errorReserva('reserva.no_caben_en_habitacion'));
   }
-  if (await lectura.ocupadaPorOtra(reservaId, despues, hoy)) {
+  // Antes de que pasara a la suya, ahí pudo dormir otra persona.
+  const entrada = antes.habitacionId === despues.habitacionId ? habitacionDesde : null;
+  const suyas = { ...despues, entrada: entrada ?? despues.entrada };
+  if (await lectura.ocupadaPorOtra(reservaId, suyas, hoy)) {
     return fallo(errorReserva('reserva.habitacion_ocupada'));
   }
   return destino.fueraDeServicio && empiezaAUsarla(antes, despues, hoy)

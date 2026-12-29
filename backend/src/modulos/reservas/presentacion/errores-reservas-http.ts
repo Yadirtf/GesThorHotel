@@ -36,6 +36,8 @@ const RESPUESTAS: Readonly<
   'reserva.cambio_entretanto': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.no_se_puede_mover': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.ya_llego': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.sin_llegada': { estado: HttpStatus.CONFLICT, campos: [] },
+  'reserva.sale_hoy': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.ya_salio': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.ya_termino': { estado: HttpStatus.CONFLICT, campos: [] },
   'reserva.quitar_noches_cuesta': { estado: HttpStatus.CONFLICT, campos: [] },

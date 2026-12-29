@@ -16,6 +16,7 @@ import {
 import { nombreVisible } from './nombre-visible';
 import type {
   ApartadaEnCalendario,
+  DejadaEnCalendario,
   EstadiaEnCalendario,
   HabitacionDelCalendario,
   PlanoDeLaSede,
@@ -31,6 +32,8 @@ export interface EstadiaVisible extends Noches {
   readonly huesped: string | null;
   /** Ya se hizo el check-in (#98): solo se alarga. */
   readonly alojado: boolean;
+  /** Desde qué día está en esta habitación, si antes estuvo en otra (#103). */
+  readonly habitacionDesde: Fecha | null;
   readonly yaSalio: boolean;
   readonly grupo: VistaGrupo | null;
   readonly personas: number;
@@ -49,6 +52,8 @@ export interface Calendario extends Ventana, Pick<PlanoDeLaSede, 'pisos' | 'tipo
   readonly habitaciones: readonly (HabitacionDelCalendario & {
     readonly estadias: readonly EstadiaVisible[];
     readonly apartadas: readonly ApartadaVisible[];
+    /** Quien durmió ahí y pasó a otra: su estadía está en la habitación de ahora. */
+    readonly dejadas: readonly Omit<DejadaEnCalendario, 'habitacionId'>[];
   })[];
 }
 
@@ -71,7 +76,7 @@ export class ConsultarCalendario {
     if (!ventana.ok) return ventana;
     if (conPin && !alcanzaConPin(ventana.valor, hoy)) return fallo('requiere-contrasena');
     const contexto = contextoDe(solicitante);
-    const { pisos, tipos, habitaciones, estadias, apartadas } = await this.calendario.leer(
+    const { pisos, tipos, habitaciones, estadias, apartadas, dejadas } = await this.calendario.leer(
       contexto,
       ventana.valor,
       hoy,
@@ -87,6 +92,7 @@ export class ConsultarCalendario {
     const nombres = { huespedes, companias };
     const porHabitacion = agrupar(estadias);
     const suyas = agrupar(apartadas);
+    const durmieron = agrupar(dejadas);
     return exito({
       hoy,
       ...ventana.valor,
@@ -94,13 +100,19 @@ export class ConsultarCalendario {
       tipos,
       habitaciones: habitaciones
         // Una fuera del inventario solo se muestra si alguien la tiene reservada.
-        .filter((h) => h.estado !== null || porHabitacion.has(h.habitacionId))
+        .filter(
+          ({ estado, habitacionId: id }) =>
+            estado !== null || porHabitacion.has(id) || durmieron.has(id),
+        )
         .map((h) => ({
           ...h,
           estadias: (porHabitacion.get(h.habitacionId) ?? []).map((e) =>
             visible(e, h.tipoId, nombres, hoy),
           ),
           apartadas: (suyas.get(h.habitacionId) ?? []).map((a) => apartada(a, nombres, hoy)),
+          dejadas: (durmieron.get(h.habitacionId) ?? []).map(({ reservaId, desde, hasta }) => ({
+            ...{ reservaId, desde, hasta },
+          })),
         })),
     });
   }
@@ -142,6 +154,7 @@ const visible = (
   version: e.version,
   alojado: e.alojado,
   yaSalio: e.yaSalio,
+  habitacionDesde: e.habitacionDesde,
   huesped: nombreVisible(nombres.huespedes, { ...e, cancelada: false }, hoy),
   grupo: e.grupo && vistaDeGrupo(e.grupo, nombres, { salida: e.salida, cancelada: false }, hoy),
   entrada: e.entrada,

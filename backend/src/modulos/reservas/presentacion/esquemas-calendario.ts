@@ -47,7 +47,15 @@ export const esquemaCalendario = z
                 .string()
                 .nullable()
                 .describe('null: no autorizó sus datos, o retiró el permiso y ya se fue'),
-              alojado: z.boolean().describe('Ya se hizo el check-in: solo se le agregan noches'),
+              alojado: z
+                .boolean()
+                .describe(
+                  'Ya se hizo el check-in: solo se le agregan noches o cambia de habitación',
+                ),
+              habitacionDesde: z.iso
+                .date()
+                .nullable()
+                .describe('Desde qué día está en esta habitación, si antes estuvo en otra'),
               yaSalio: z.boolean().describe('Ya se hizo el check-out: no cambia nada'),
               grupo: esquemaGrupoDeReserva.nullable().describe('null: es una reserva suelta'),
               entrada: z.iso.date(),
@@ -71,6 +79,15 @@ export const esquemaCalendario = z
               }),
             )
             .describe('Para un grupo, sin vender'),
+          dejadas: z
+            .array(
+              z.object({
+                reservaId: z.uuid(),
+                desde: z.iso.date(),
+                hasta: z.iso.date().describe('El día en que pasó a otra'),
+              }),
+            )
+            .describe('Quien durmió ahí y pasó a otra: su reserva viene en la habitación de ahora'),
         }),
       )
       .describe('Por número, con sus reservas en pie que tocan esos días'),
@@ -86,5 +103,6 @@ export const aRespuestaCalendario = (c: Calendario, conPin: boolean): RespuestaC
     ...h,
     estadias: h.estadias.map((e) => ({ ...e, grupo: e.grupo && aGrupoDeReserva(e.grupo, conPin) })),
     apartadas: h.apartadas.map((a) => ({ ...a, grupo: aGrupoDeReserva(a.grupo, conPin) })),
+    dejadas: [...h.dejadas],
   })),
 });
