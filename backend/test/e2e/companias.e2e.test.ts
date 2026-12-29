@@ -10,10 +10,10 @@ const RAIZ = '/api/v1/companias';
 let a: Awaited<ReturnType<typeof armarAutorizacion>>;
 let app: INestApplication;
 const memoria = companiasEnMemoria();
-const conRol = (rol: 'administrador' | 'recepcion') =>
+const conRol = (rol: 'dueno' | 'administrador' | 'recepcion') =>
   a.darAccesos({
     miembroId: MIEMBRO,
-    esDueno: false,
+    esDueno: rol === 'dueno',
     sedes: [{ sedeId: SEDE_1, nombre: 'Centro', rol }],
   });
 
@@ -22,7 +22,7 @@ beforeAll(async () => {
     { provide: REPOSITORIO_COMPANIAS, useValue: memoria.repositorio },
   ]);
   app = a.app;
-  conRol('administrador');
+  conRol('dueno');
 });
 afterAll(() => app.close());
 
@@ -32,7 +32,7 @@ const UNA = `/${uuid(1)}`;
 const buscar = (archivadas: boolean) => pedir('post', '/busquedas', { texto: '', archivadas });
 
 describe('empresas y agencias por HTTP', () => {
-  it('el administrador registra una, la encuentra y la abre sin que quede en caché', async () => {
+  it('el dueño registra una, la encuentra y la abre sin que quede en caché', async () => {
     const creada = await pedir('post', '', pedida()).expect(201);
     expect(creada.body).toEqual({
       companiaId: uuid(1),
@@ -65,6 +65,15 @@ describe('empresas y agencias por HTTP', () => {
     expect(vieja.body).toMatchObject({ codigo: 'compania.version_vieja' });
     // El NIT no se corrige.
     await pedir('patch', UNA, { version: 2, nit: '800197268-4' }).expect(400);
+  });
+
+  it('el administrador la edita, pero fiarle es del dueño (#101)', async () => {
+    conRol('administrador');
+    const credito = { plazoDias: 15, cupo: null };
+    const r = await pedir('patch', UNA, { version: 2, credito }).expect(403);
+    expect(r.body).toMatchObject({ codigo: 'compania.credito_solo_dueno' });
+    await pedir('post', '', pedida({ companiaId: uuid(5) })).expect(403);
+    await pedir('patch', UNA, { version: 2, credito: null }).expect(200);
   });
 
   it('archivar la saca de la lista, no se deja editar y reactivar la devuelve', async () => {

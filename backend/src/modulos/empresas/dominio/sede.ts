@@ -49,7 +49,8 @@ export type CodigoErrorSede =
   | 'sede.fuera_de_alcance'
   | 'sede.invitaciones_pendientes'
   | 'sede.con_reservas'
-  | 'sede.con_cajas_abiertas';
+  | 'sede.con_cajas_abiertas'
+  | 'sede.con_cuentas_por_cobrar';
 
 export type ErrorSede = ErrorDominio<CodigoErrorSede>;
 
@@ -66,6 +67,8 @@ const MENSAJES: Readonly<Record<CodigoErrorSede, string>> = {
   'sede.fuera_de_alcance': 'Las sedes las gestiona un dueño del hotel',
   'sede.invitaciones_pendientes':
     'Hay invitaciones pendientes a esta sede. Anúlalas en Tu equipo antes de desactivarla',
+  'sede.con_cuentas_por_cobrar':
+    'Una empresa todavía le debe a esta sede. Resuélvelo antes de desactivarla',
   'sede.con_cajas_abiertas': 'Hay una caja abierta en esta sede. Ciérrala antes de desactivarla',
   'sede.con_reservas':
     'Esta sede tiene reservas o habitaciones apartadas desde hoy. Podrás desactivarla cuando terminen',

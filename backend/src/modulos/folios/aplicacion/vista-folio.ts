@@ -17,13 +17,13 @@ export interface VistaFolio extends CuentaConMovimientos {
 export const hoyEnHotel = (instante: Date): Fecha => fechaEn(instante, ZONA_HOTEL);
 
 export function vistaDe(leida: CuentaConMovimientos, hoy: Fecha): VistaFolio {
-  const { cuenta, movimientos, repartos } = leida;
-  const subcuentas = subcuentasDe(cuenta, movimientos, repartos);
+  const { cuenta, movimientos, repartos, traslados } = leida;
+  const subcuentas = subcuentasDe(cuenta, movimientos, repartos, traslados);
   return {
     ...leida,
     subcuentas,
     cuentasEnUso: cuentasEnUso(subcuentas, movimientos, repartos),
-    totales: totalesDe(cuenta, movimientos),
+    totales: totalesDe(cuenta, movimientos, traslados),
     admiteConsumos: admiteConsumos(cuenta, hoy),
   };
 }

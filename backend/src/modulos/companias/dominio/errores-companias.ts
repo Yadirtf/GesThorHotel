@@ -15,6 +15,8 @@ const MENSAJES = {
   'compania.id_en_uso': 'Esta empresa ya se registró con otros datos. Recarga la página para verla',
   'compania.tope_alcanzado': 'Llegaste a 1.000 empresas, contando las archivadas',
   'compania.version_vieja': 'Alguien más cambió esta empresa. Revísala y guarda otra vez',
+  'compania.con_saldo': 'Todavía le debe al hotel: no se puede archivar hasta que esté en cero',
+  'compania.credito_solo_dueno': 'El crédito de las empresas lo decide el dueño',
   'compania.archivada': 'Está archivada. Vuelve a usarla antes de cambiar sus datos',
 } as const;
 

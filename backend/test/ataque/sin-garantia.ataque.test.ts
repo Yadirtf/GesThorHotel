@@ -160,7 +160,9 @@ describe('solo lo de la sede activa', () => {
 
   it('el crédito que da otra empresa a la misma compañía no cubre la mía', async () => {
     const companiaId = randomUUID();
-    await conCompania(await como('dueno', 'hotelB'), { companiaId });
+    await conCompania(await como('dueno', 'hotelB'), {
+      ...{ companiaId, credito: { plazoDias: 30, cupo: null } },
+    });
     await conCompania(await como('dueno'), { companiaId, credito: null });
     const id = await desdeHoy(ana.llamar, tipoA, { companiaId });
     const suya = await desdeHoy(deB.llamar, tipoB, { companiaId });

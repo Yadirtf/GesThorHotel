@@ -14,6 +14,7 @@ const ESTADOS: Readonly<Record<CodigoErrorSede, HttpStatus>> = {
   'sede.ultima_activa': HttpStatus.CONFLICT,
   'sede.con_reservas': HttpStatus.CONFLICT,
   'sede.con_cajas_abiertas': HttpStatus.CONFLICT,
+  'sede.con_cuentas_por_cobrar': HttpStatus.CONFLICT,
   'sede.id_en_uso': HttpStatus.CONFLICT,
   'sede.no_encontrada': HttpStatus.NOT_FOUND,
   'sede.fuera_de_alcance': HttpStatus.FORBIDDEN,

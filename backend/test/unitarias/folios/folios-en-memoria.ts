@@ -6,10 +6,13 @@ import { ConsultarFolio } from '../../../src/modulos/folios/aplicacion/consultar
 import type { RepositorioFolios } from '../../../src/modulos/folios/aplicacion/puertos/folios';
 import { RegistrarDevolucion } from '../../../src/modulos/folios/aplicacion/registrar-devolucion';
 import { RegistrarPago } from '../../../src/modulos/folios/aplicacion/registrar-pago';
+import { DeshacerTraslado } from '../../../src/modulos/folios/aplicacion/deshacer-traslado';
+import { TrasladarSaldo } from '../../../src/modulos/folios/aplicacion/trasladar-saldo';
 import { RepartirCuenta } from '../../../src/modulos/folios/aplicacion/repartir-cuenta';
 import { conReparto, SIN_DIVIDIR } from '../../../src/modulos/folios/dominio/reparto';
 import type { Cuenta } from '../../../src/modulos/folios/dominio/folio';
 import type { Movimiento } from '../../../src/modulos/folios/dominio/movimiento';
+import type { CreditoDisponible, Traslado } from '../../../src/modulos/folios/dominio/traslado';
 import { ANA, uuid } from '../reservas/reservas-en-memoria';
 
 export const RESERVA = uuid(8001);
@@ -19,6 +22,7 @@ export const pesos = (n: bigint) => Dinero.dePesos(n);
 /** Tres noches de $ 180.000 desde `entrada`. */
 export const cuentaDe = (entrada: Fecha = HOY, resto: Partial<Cuenta> = {}): Cuenta => ({
   ...{ reservaId: RESERVA, numero: 1001, entrada, salida: sumarDias(entrada, 3), huespedId: ANA },
+  ...{ companiaId: null, firmeDesde: null },
   noches: [0, 1, 2].map((n) => ({ fecha: sumarDias(entrada, n), precio: pesos(180_000n) })),
   cancelacion: null,
   ...resto,
@@ -27,15 +31,26 @@ export const cuentaDe = (entrada: Fecha = HOY, resto: Partial<Cuenta> = {}): Cue
 /** Una cuenta en memoria; a mediodía en Bogotá. */
 export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`) {
   const estado = { cuenta, ahora, repartos: SIN_DIVIDIR, conCaja: true };
+  const traslados: Traslado[] = [];
+  /** Las empresas del hotel; lo que deben lo suma `retenerCredito`. */
+  const empresas = new Map<string, CreditoDisponible>();
   /** Los que entraron a la caja de quien pregunta. */
   const suyos = new Set<string>();
   const movimientos: Movimiento[] = [];
   const eventos: EventoDominio[] = [];
   const reloj = { ahora: () => new Date(estado.ahora) };
+  /** Como en la base: nada se anota en el mismo instante que otra cosa. */
+  let anotados = 0;
+  const alAnotar = () => new Date(reloj.ahora().getTime() + (anotados += 1));
   const leer = (reservaId: string) =>
     Promise.resolve(
       estado.cuenta.reservaId === reservaId
-        ? { cuenta: estado.cuenta, movimientos: [...movimientos], repartos: estado.repartos }
+        ? {
+            cuenta: estado.cuenta,
+            movimientos: [...movimientos],
+            repartos: estado.repartos,
+            traslados: [...traslados],
+          }
         : null,
     );
   const repositorio: RepositorioFolios = {
@@ -47,17 +62,34 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
         tieneCaja: () => Promise.resolve(estado.conCaja),
         esDeSuCaja: (id) => Promise.resolve(suyos.has(id)),
         anotar: (nuevo) => {
-          const anotado = { ...nuevo, registradoEn: reloj.ahora() };
+          const anotado = { ...nuevo, registradoEn: alAnotar() };
           movimientos.push(anotado);
           return Promise.resolve(anotado);
         },
         repartir: (_reservaId, _version, cargos) =>
           Promise.resolve(void (estado.repartos = conReparto(estado.repartos, cargos))),
+        traslado: (id) => Promise.resolve(traslados.find((t) => t.id === id) ?? null),
+        retenerCredito: (id) => {
+          const empresa = empresas.get(id);
+          const suyos = traslados.filter((t) => t.companiaId === id);
+          return Promise.resolve(
+            empresa
+              ? { ...empresa, deuda: suyos.reduce((d, t) => d.sumar(t.monto), empresa.deuda) }
+              : null,
+          );
+        },
+        trasladar: (nuevo) => {
+          const hecho = { ...nuevo, registradoEn: alAnotar() };
+          traslados.push(hecho);
+          return Promise.resolve(hecho);
+        },
         registrar: (evento) => Promise.resolve(void eventos.push(evento)),
       }),
   };
   return {
-    ...{ estado, movimientos, eventos, suyos },
+    ...{ estado, movimientos, eventos, suyos, traslados, empresas, repositorio },
+    trasladar: new TrasladarSaldo(repositorio, reloj),
+    deshacer: new DeshacerTraslado(repositorio, reloj, () => uuid(9500 + traslados.length)),
     consultar: new ConsultarFolio(repositorio, reloj),
     cargar: new CargarConsumo(repositorio, reloj),
     repartir: new RepartirCuenta(repositorio, reloj),

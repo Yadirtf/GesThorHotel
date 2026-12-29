@@ -1,9 +1,10 @@
 import { exito, type Fecha, fallo, type Resultado } from '@gesthor/dominio';
 import { type ErrorFolio, errorFolio } from './errores-folio';
 import { admiteConsumos, type Cuenta } from './folio';
-import type { MotivoAnulacion, Movimiento, MovimientoNuevo } from './movimiento';
-import type { Repartos } from './reparto';
+import { claseDe, type MotivoAnulacion, type Movimiento, type MovimientoNuevo } from './movimiento';
+import { repartoDe, type Repartos } from './reparto';
 import { quedaAFavor, subcuentasDe } from './subcuentas';
+import { type Traslado, yaPaso } from './traslado';
 
 export interface PedidoDeAnulacion {
   /** El renglón equivocado. */
@@ -43,15 +44,41 @@ export function anulacionDe(
  * también puede anular pagos. Se mira cada cuenta: que otra deba no lo compensa.
  */
 export const pideAutorizacion = (
-  cuenta: Cuenta,
-  movimientos: readonly Movimiento[],
-  repartos: Repartos,
+  leida: CuentaLeida,
   inverso: MovimientoNuevo,
   hoy: Fecha,
-): boolean =>
-  inverso.tipo === 'consumo' &&
-  (!admiteConsumos(cuenta, hoy) ||
-    quedaAFavor(
-      subcuentasDe(cuenta, movimientos, repartos),
-      subcuentasDe(cuenta, [...movimientos, inverso], repartos),
-    ));
+): boolean => {
+  if (inverso.tipo !== 'consumo') return false;
+  const { antes, despues } = conYSin(leida, inverso);
+  return !admiteConsumos(leida.cuenta, hoy) || quedaAFavor(antes, despues);
+};
+
+/**
+ * Le quitaría a la empresa algo que ya debe (#101): un consumo que iba en lo que se le pasó, o una devolución que lo
+ * aumentó. Primero se deshace el traslado. Un pago anulado no: solo falta otra vez.
+ */
+export function quitaLoQueDebeLaEmpresa(
+  { movimientos, repartos, traslados }: CuentaLeida,
+  movimientoId: string,
+): boolean {
+  const original = movimientos.find((m) => m.id === movimientoId);
+  if (!original || claseDe(original) === 'pago') return false;
+  const partes = repartoDe(repartos, movimientoId);
+  return yaPaso(traslados, original.registradoEn, (n) =>
+    original.tipo === 'pago' ? n === original.cuenta : (partes[n - 1] ?? 0) > 0,
+  );
+}
+
+interface CuentaLeida {
+  readonly cuenta: Cuenta;
+  readonly movimientos: readonly Movimiento[];
+  readonly repartos: Repartos;
+  readonly traslados: readonly Traslado[];
+}
+const conYSin = (
+  { cuenta, movimientos, repartos, traslados }: CuentaLeida,
+  inverso: MovimientoNuevo,
+) => ({
+  antes: subcuentasDe(cuenta, movimientos, repartos, traslados),
+  despues: subcuentasDe(cuenta, [...movimientos, inverso], repartos, traslados),
+});

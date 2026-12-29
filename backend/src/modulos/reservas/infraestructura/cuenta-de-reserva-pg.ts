@@ -10,7 +10,7 @@ import {
   type CuentaDeReserva,
   type CuentaReservada,
 } from '../aplicacion/puertos/cuenta-de-reserva';
-import { penalidadMaxima } from '../dominio/cancelacion';
+import { firmeDesde, penalidadMaxima } from '../dominio/cancelacion';
 import { type NocheVendida, quienSeAloja, type Reserva } from '../dominio/reserva';
 import { aDinero, leerReserva } from './leer-reservas-pg';
 import { leerPorLlegar } from './reservas-por-llegar-pg';
@@ -33,6 +33,8 @@ async function leer(tx: Transaccion, reservaId: string): Promise<CuentaReservada
   return {
     ...{ reservaId, numero, entrada, salida },
     huespedId: quienSeAloja(reserva),
+    companiaId: reserva.grupo ? reserva.grupo.companiaId : reserva.companiaId,
+    firmeDesde: firmeDesde(reserva),
     noches: await leerNoches(tx, reservaId),
     cancelacion: cancelacionDe(reserva),
   };

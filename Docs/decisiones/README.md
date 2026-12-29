@@ -37,3 +37,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0030](0030-caja-por-turno.md)                           | Una caja por persona y sede, contada a ciegas, con motivo por cada diferencia                         | Aceptada |
 | [0031](0031-check-in.md) | Check-in: tabla de llegadas que solo se agrega, y con el huésped adentro la estadía solo se alarga | Aceptada |
 | [0032](0032-firma-de-llegada.md) | Firma de llegada: puntos y hoja cifrados en PostgreSQL, sin URL, con permiso que la nombra | Aceptada |
+| [0033](0033-cuentas-por-cobrar.md) | Lo que debe una empresa: un traslado que no es pago, con tope en toda la cadena | Aceptada |

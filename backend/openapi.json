@@ -14708,6 +14708,620 @@
         ]
       }
     },
+    "/api/v1/reservas/{reservaId}/folio/traslados": {
+      "get": {
+        "operationId": "TrasladosController_ver_v1",
+        "parameters": [
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "La empresa a la que se le factura y lo que ya se le pasó",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Traslados"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede, esa empresa o ese traslado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      },
+      "post": {
+        "operationId": "TrasladosController_pasar_v1",
+        "parameters": [
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "trasladoId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Lo genera la app: repetirlo no lo pasa dos veces"
+                  },
+                  "cuenta": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "description": "La que pasa entera. La 1 si la reserva no se dividió"
+                  },
+                  "companiaId": {
+                    "nullable": true,
+                    "description": "La de la reserva; null si no se puede ver cuál es. Si no tiene, la elige quien tiene `folios.anular_pagos`",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "saldoVisto": {
+                    "description": "Lo que le faltaba a esa cuenta en la pantalla. Si ya no es eso, no pasa nada",
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,12}\\.00$"
+                  }
+                },
+                "required": [
+                  "trasladoId",
+                  "cuenta",
+                  "companiaId",
+                  "saldoVisto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. El mismo pedido repetido no la pasa otra vez",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede, esa empresa o ese traslado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Falta el check-in, cambió lo que falta, la paga otra empresa, o esa no tiene crédito o llegó a su tope\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/folio/traslados/{trasladoId}/anulacion": {
+      "post": {
+        "operationId": "TrasladosController_anular_v1",
+        "parameters": [
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trasladoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "empresa-equivocada",
+                      "cambio-la-cuenta",
+                      "empresa-no-acepta"
+                    ]
+                  }
+                },
+                "required": [
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta: vuelve a faltar. Repetirlo no lo deshace otra vez",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta el motivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede, esa empresa o ese traslado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya estaba deshecho\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
+    "/api/v1/cartera": {
+      "get": {
+        "operationId": "CarteraController_empresas_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Las que deben, hasta 100",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cartera"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cartera"
+        ]
+      }
+    },
+    "/api/v1/cartera/{companiaId}": {
+      "get": {
+        "operationId": "CarteraController_estadoDeCuenta_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companiaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "El `siguiente` previo",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Su estado de cuenta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoDeCuenta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cursor inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe en este hotel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cartera"
+        ]
+      }
+    },
     "/api/v1/limpieza/reparto": {
       "get": {
         "operationId": "RepartoController_ver_v1",
@@ -17975,6 +18589,8 @@
                       "huespedes.configurar",
                       "companias.gestionar",
                       "companias.ver",
+                      "companias.fiar",
+                      "cartera.ver",
                       "auditoria.ver",
                       "suscripcion.ver",
                       "suscripcion.pagar"
@@ -20638,12 +21254,18 @@
                 "type": "string",
                 "pattern": "^-?\\d{1,16}\\.\\d{2}$",
                 "description": "Menos lo devuelto"
+              },
+              "trasladado": {
+                "type": "string",
+                "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+                "description": "Lo que quedó debiendo una empresa. No es dinero recibido"
               }
             },
             "required": [
               "alojamiento",
               "consumos",
-              "pagos"
+              "pagos",
+              "trasladado"
             ],
             "additionalProperties": false
           },
@@ -21066,6 +21688,346 @@
         ],
         "additionalProperties": false
       },
+      "Traslados": {
+        "type": "object",
+        "properties": {
+          "empresa": {
+            "nullable": true,
+            "description": "A la que se le factura esta reserva. null: no viene por ninguna",
+            "type": "object",
+            "properties": {
+              "companiaId": {
+                "nullable": true,
+                "description": "null, como su nombre y su NIT: no se puede decir cuál es",
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "razonSocial": {
+                "nullable": true,
+                "type": "string"
+              },
+              "nit": {
+                "nullable": true,
+                "type": "string"
+              },
+              "archivada": {
+                "type": "boolean"
+              },
+              "conCredito": {
+                "type": "boolean",
+                "description": "Si tiene plazo para pagar después"
+              }
+            },
+            "required": [
+              "companiaId",
+              "razonSocial",
+              "nit",
+              "archivada",
+              "conCredito"
+            ],
+            "additionalProperties": false
+          },
+          "desde": {
+            "nullable": true,
+            "description": "Sin check-in, desde qué día se puede pasar. null: ya se puede",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "traslados": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "cuenta": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "companiaId": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "razonSocial": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "monto": {
+                  "type": "string",
+                  "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+                  "description": "Negativo si deshace a otro"
+                },
+                "registradoEn": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "anulacion": {
+                  "nullable": true,
+                  "description": "El que deshace y por qué. null: es un original",
+                  "type": "object",
+                  "properties": {
+                    "anulaId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "motivo": {
+                      "type": "string",
+                      "enum": [
+                        "empresa-equivocada",
+                        "cambio-la-cuenta",
+                        "empresa-no-acepta"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "anulaId",
+                    "motivo"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "cuenta",
+                "companiaId",
+                "razonSocial",
+                "monto",
+                "registradoEn",
+                "anulacion"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Del más antiguo al más nuevo"
+          }
+        },
+        "required": [
+          "empresa",
+          "desde",
+          "traslados"
+        ],
+        "additionalProperties": false
+      },
+      "Cartera": {
+        "type": "object",
+        "properties": {
+          "empresas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "companiaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "razonSocial": {
+                  "type": "string"
+                },
+                "saldo": {
+                  "type": "string",
+                  "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                }
+              },
+              "required": [
+                "companiaId",
+                "razonSocial",
+                "saldo"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Las que deben en las sedes donde puede cobrar, de la que más debe a la que menos"
+          },
+          "hayMas": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "empresas",
+          "hayMas"
+        ],
+        "additionalProperties": false
+      },
+      "EstadoDeCuenta": {
+        "type": "object",
+        "properties": {
+          "companiaId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "razonSocial": {
+            "type": "string"
+          },
+          "nit": {
+            "type": "string"
+          },
+          "archivada": {
+            "type": "boolean"
+          },
+          "credito": {
+            "nullable": true,
+            "description": "null: paga al salir",
+            "type": "object",
+            "properties": {
+              "plazoDias": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "cupo": {
+                "nullable": true,
+                "description": "null: sin tope",
+                "type": "string",
+                "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+              }
+            },
+            "required": [
+              "plazoDias",
+              "cupo"
+            ],
+            "additionalProperties": false
+          },
+          "saldo": {
+            "type": "string",
+            "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+            "description": "Lo que debe en las sedes donde puede cobrar"
+          },
+          "enOtrasSedes": {
+            "type": "string",
+            "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+            "description": "Lo que debe en las demás. También cuenta para su tope"
+          },
+          "cuentas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "sedeId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "reservaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "numero": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "entrada": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "salida": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "cuenta": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "monto": {
+                  "type": "string",
+                  "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                },
+                "registradoEn": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "porQuien": {
+                  "nullable": true,
+                  "description": "Quien la pasó. null: ya no se sabe",
+                  "type": "string"
+                },
+                "deshecho": {
+                  "nullable": true,
+                  "description": "null: no se ha deshecho",
+                  "type": "object",
+                  "properties": {
+                    "en": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "porQuien": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "motivo": {
+                      "type": "string",
+                      "enum": [
+                        "empresa-equivocada",
+                        "cambio-la-cuenta",
+                        "empresa-no-acepta"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "en",
+                    "porQuien",
+                    "motivo"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "sedeId",
+                "reservaId",
+                "numero",
+                "entrada",
+                "salida",
+                "cuenta",
+                "monto",
+                "registradoEn",
+                "porQuien",
+                "deshecho"
+              ],
+              "additionalProperties": false
+            },
+            "description": "De la más nueva a la más antigua. Sin quién se alojó"
+          },
+          "siguiente": {
+            "nullable": true,
+            "description": "Se manda como `cursor`. null: no hay más",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companiaId",
+          "razonSocial",
+          "nit",
+          "archivada",
+          "credito",
+          "saldo",
+          "enOtrasSedes",
+          "cuentas",
+          "siguiente"
+        ],
+        "additionalProperties": false
+      },
       "Actividad": {
         "type": "object",
         "properties": {
@@ -21149,6 +22111,8 @@
                     "folios.devolucion-registrada",
                     "folios.devolucion-anulada",
                     "folios.cuenta-repartida",
+                    "folios.saldo-trasladado",
+                    "folios.traslado-deshecho",
                     "folios.caja-abierta",
                     "folios.caja-descuadrada",
                     "folios.caja-cerrada",
@@ -21312,6 +22276,9 @@
                               "pago",
                               "medio",
                               "motivoAnulacion",
+                              "empresa",
+                              "trasladado",
+                              "motivoTraslado",
                               "cuenta",
                               "cuentas",
                               "pagaHospedaje",

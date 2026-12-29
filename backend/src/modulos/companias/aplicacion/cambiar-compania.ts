@@ -29,6 +29,8 @@ export class CambiarCompania {
     solicitante: Solicitante,
     companiaId: string,
     { version, ...cambios }: CambioPedido,
+    /** También decide a quién se le fía y cuánto. */
+    puedeFiar: boolean,
   ): Promise<Resultado<Compania, ErrorCompanias>> {
     return this.companias.cambiar(contextoDe(solicitante), async (c) => {
       const previa = await c.leer(companiaId);
@@ -38,6 +40,9 @@ export class CambiarCompania {
       const campos = camposDistintos(previa, datos.valor);
       // Antes que la versión: repetir un cambio ya guardado no es un choque.
       if (campos.length === 0) return exito(previa);
+      if (!puedeFiar && campos.includes('credito')) {
+        return fallo(errorCompanias('compania.credito_solo_dueno'));
+      }
       if (previa.archivada) return fallo(errorCompanias('compania.archivada'));
       if (previa.version !== version) return fallo(errorCompanias('compania.version_vieja'));
       const nueva = { ...previa, ...datos.valor };

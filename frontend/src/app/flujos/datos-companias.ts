@@ -30,7 +30,7 @@ const acceso = (permisos: readonly string[]) =>
 /** Una API que recuerda: archivar, volver a usar y buscar cambian lo que se ve después. */
 export function conCompanias(
   iniciales: readonly Compania[],
-  permisos: readonly string[] = ['companias.gestionar'],
+  permisos: readonly string[] = ['companias.gestionar', 'companias.fiar'],
 ): Manejadores {
   const guardadas = new Map(iniciales.map((c) => [c.companiaId, c]));
   const cambiar = (id: string | undefined, cambio: Partial<Compania>) => {

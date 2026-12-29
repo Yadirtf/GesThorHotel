@@ -40,6 +40,8 @@ const MENSAJES = {
   'llegada.deshecha': 'Ese check-in se deshizo. Mira cómo quedó y vuelve a empezar',
   'llegada.id_en_uso': 'Este check-in ya se hizo con otros datos. Mira cómo quedó',
   'llegada.no_registrada': 'Ese check-in ya no está. Mira cómo quedó',
+  'llegada.saldo_trasladado':
+    'Lo que debe ya pasó a la cuenta de una empresa. Primero hay que deshacer eso en su cuenta',
   'llegada.plazo_para_deshacer':
     'Pasó más de una hora: pide a un dueño o administrador que lo deshaga',
   'firma.trazo_vacio': 'Firme en el recuadro o escriba su nombre',

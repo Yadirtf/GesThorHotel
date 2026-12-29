@@ -60,6 +60,9 @@ import {
 
 const idCompania = (valor: string): string => idDeRuta(valor, companiaInexistente);
 
+/** Todo lo demás de una compañía lo maneja también el administrador (#101). */
+const puedeFiar = ({ permisos }: AccesoDePeticion): boolean => permisos.includes('companias.fiar');
+
 /** Cada cambio deja un hecho en la actividad. */
 const CAMBIOS = {
   topes: [
@@ -126,7 +129,8 @@ export class CompaniasController {
     @AccesoActual() acceso: AccesoDePeticion,
     @Body(new CuerpoValidado(esquemaRegistrarCompania)) cuerpo: CuerpoRegistrarCompania,
   ): Promise<RespuestaCompania> {
-    return aCompania(valorDe(await this.registrar.ejecutar(solicitante(sesion, acceso), cuerpo)));
+    const quien = solicitante(sesion, acceso);
+    return aCompania(valorDe(await this.registrar.ejecutar(quien, cuerpo, puedeFiar(acceso))));
   }
 
   @Get(':companiaId')
@@ -158,7 +162,8 @@ export class CompaniasController {
   ): Promise<RespuestaCompania> {
     const cambios = cuerpo as Partial<DatosPedidos> & { version: number };
     const quien = solicitante(sesion, acceso);
-    return aCompania(valorDe(await this.cambiar.editar(quien, idCompania(companiaId), cambios)));
+    const id = idCompania(companiaId);
+    return aCompania(valorDe(await this.cambiar.editar(quien, id, cambios, puedeFiar(acceso))));
   }
 
   @Post(':companiaId/archivar')

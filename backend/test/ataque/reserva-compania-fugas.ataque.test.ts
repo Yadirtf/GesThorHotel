@@ -46,7 +46,7 @@ beforeAll(async () => {
   await vaciarCompanias();
   tipo = await enVenta(await como('dueno'), 14);
   ana = (await recepcionistas(1))[0]!.llamar;
-  agencia = await conCompania(await como('administrador'), {
+  agencia = await conCompania(await como('dueno'), {
     ...{ razonSocial: 'Turismo Delator', correo: 'pagos-secretos@agencia.test' },
     credito: { plazoDias: 47, cupo: '7654321' },
   });

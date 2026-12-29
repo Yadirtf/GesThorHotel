@@ -16,7 +16,6 @@ import { crear, GRUPOS, habitaciones, pedidoGrupo, sinVender, vendido, ver } fro
 import { registroDesde } from './apoyo-habitaciones';
 import { limpiarHuespedes, ponerContacto, sembrarFicha } from './apoyo-huespedes';
 import type { Llamar } from './apoyo-invitaciones';
-import { gerentes } from './apoyo-planes';
 import { despedir, enVenta, recepcionistas, RESERVAS } from './apoyo-reservas';
 import { como } from './apoyo-sedes';
 import { usarIpsDesde } from './cliente';
@@ -37,8 +36,7 @@ beforeAll(async () => {
   await vaciarCompanias();
   tipo = await enVenta(await como('dueno'), 14);
   ana = (await recepcionistas(1))[0]?.llamar ?? (await como('recepcion'));
-  const jefa = (await gerentes(1))[0]?.llamar ?? (await como('dueno'));
-  agencia = await conCompania(jefa, {
+  agencia = await conCompania(await como('dueno'), {
     ...{ razonSocial: 'Turismo Delator', correo: 'pagos-secretos@agencia.test' },
     credito: { plazoDias: 47, cupo: '7654321' },
   });

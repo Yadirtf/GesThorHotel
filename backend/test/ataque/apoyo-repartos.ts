@@ -51,14 +51,14 @@ export function cuadra(r: Respuesta): void {
     saldo: string;
     penalidad: string | null;
     cuentas: { numero: number; saldo: string }[];
-    totales: { alojamiento: string; consumos: string; pagos: string };
+    totales: { alojamiento: string; consumos: string; pagos: string; trasladado: string };
     repartoHospedaje: number[];
   };
   const suma = j.cuentas.reduce((total, c) => total + pesos(c.saldo), 0n);
   expect(suma, r.texto).toBe(pesos(j.saldo));
-  const { alojamiento, consumos, pagos } = j.totales;
+  const { alojamiento, consumos, pagos, trasladado } = j.totales;
   const debido = pesos(alojamiento) + pesos(j.penalidad ?? '0.00') + pesos(consumos);
-  expect(debido - pesos(pagos), r.texto).toBe(suma);
+  expect(debido - pesos(pagos) - pesos(trasladado), r.texto).toBe(suma);
   for (const c of j.cuentas) expect(c.saldo).toMatch(/\.00$/);
   expect(j.cuentas.map((c) => c.numero)).toEqual(j.cuentas.map((_, i) => i + 1));
   expect(j.repartoHospedaje).toHaveLength(j.cuentas.length);

@@ -38,7 +38,7 @@ beforeAll(async () => {
     ...{ version: 1, razonSocial: 'Turismo Corregido', correo: 'nuevo@secreto.test' },
     ...{ telefono: TELEFONO, credito: { plazoDias: 60, cupo: null } },
   };
-  sinFuga(await admin('PATCH', rutaDe(mia.companiaId), cambio), 200, 'editar');
+  sinFuga(await duena('PATCH', rutaDe(mia.companiaId), cambio), 200, 'editar');
   for (const ruta of [archivar, reactivar])
     sinFuga(await admin('POST', ruta(mia.companiaId)), 204, 'archivar');
   ajena = await conCompania(deB, { razonSocial: 'Secreto Del Vecino' });
@@ -98,7 +98,7 @@ it('quien administra no la ve', async () => {
 });
 
 it('una empresa registrada con el id de la sede no se esconde tras el nombre de la sede', async () => {
-  const c = await conCompania(admin, {
+  const c = await conCompania(duena, {
     ...{ companiaId: hotelA.sedeId, razonSocial: 'Fantasma Sin Tope' },
     credito: { plazoDias: 90, cupo: null },
   });

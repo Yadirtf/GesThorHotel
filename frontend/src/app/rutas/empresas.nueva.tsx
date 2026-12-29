@@ -14,18 +14,21 @@ import {
 function RutaNuevaEmpresa() {
   return (
     <PantallaCompanias volver="/empresas/nueva" ancho="angosta">
-      {({ sede }) => <Nueva sedeId={sede.sedeId} />}
+      {({ sede }) => (
+        <Nueva sedeId={sede.sedeId} puedeFiar={sede.permisos.includes('companias.fiar')} />
+      )}
     </PantallaCompanias>
   );
 }
 
 /** Al terminar se vuelve a la lista, o a lo que se estaba llenando, con la empresa ya puesta. */
-function Nueva({ sedeId }: { readonly sedeId: string }) {
+function Nueva({ sedeId, puedeFiar }: { readonly sedeId: string; readonly puedeFiar: boolean }) {
   const { alPendiente, volver, seguirCon } = useFormularioDeCompanias();
   const para = useRouterState({ select: (s) => s.location.state.empresaPara });
   const ponerEmpresa = usePonerEmpresa(sedeId);
   return (
     <PaginaNuevaCompania
+      puedeFiar={puedeFiar}
       enlaceVolver={para ? <EnlaceLoQueSeLlenaba para={para} /> : <EnlaceCompanias />}
       enlaceRepetida={({ companiaId, razonSocial }) => (
         <Link

@@ -1,6 +1,10 @@
-import type { Resultado } from '@gesthor/dominio';
+import { fallo, type Resultado } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
+import {
+  ChoqueDeBase,
+  traducirChoques,
+} from '../../../compartido/infraestructura/base-datos/choques';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import { registrarEventos } from '../../../compartido/infraestructura/eventos/registrar-eventos';
@@ -8,7 +12,7 @@ import type { CambiosCompanias, RepositorioCompanias } from '../aplicacion/puert
 import type { NombresCompanias } from '../aplicacion/puertos/nombres-companias';
 import type { Busqueda } from '../dominio/busqueda';
 import type { Compania } from '../dominio/compania';
-import type { ErrorCompanias } from '../dominio/errores-companias';
+import { errorCompanias, type ErrorCompanias } from '../dominio/errores-companias';
 import { buscarCompanias, EN_EMPRESA, leerUna } from './leer-companias-pg';
 
 /** Compañías en PostgreSQL (#92), con gesthor_app y RLS por empresa: las ven todas las sedes. */
@@ -35,11 +39,16 @@ export class RepositorioCompaniasPg implements RepositorioCompanias {
     });
   }
 
-  cambiar<T>(
+  async cambiar<T>(
     contexto: ContextoEmpresa,
     trabajo: (c: CambiosCompanias) => Promise<Resultado<T, ErrorCompanias>>,
   ): Promise<Resultado<T, ErrorCompanias>> {
-    return this.ejecutor.ejecutar(contexto, (tx) => trabajo(cambiosEn(tx)));
+    try {
+      return await this.ejecutor.ejecutar(contexto, (tx) => trabajo(cambiosEn(tx)));
+    } catch (causa) {
+      if (causa instanceof ChoqueDeBase) return fallo(errorCompanias('compania.con_saldo'));
+      throw causa;
+    }
   }
 }
 
@@ -79,12 +88,14 @@ const cambiosEn = (tx: Transaccion): CambiosCompanias => ({
     return rowCount === 1;
   },
   async guardar({ companiaId, razonSocial, correo, telefono, credito, archivada }) {
-    const { rowCount } = await tx.execute(sql`
+    // Lo que debe lo sabe folios, en todas las sedes: lo comprueba la base al archivarla (#101, ADR-0033).
+    const actualizar = tx.execute(sql`
       UPDATE companias
          SET razon_social = ${razonSocial}, correo = ${correo}, telefono = ${telefono},
              plazo_dias = ${credito?.plazoDias ?? null}, cupo = ${credito?.cupo?.aTexto() ?? null},
              archivada = ${archivada}, version = version + 1
        WHERE ${EN_EMPRESA} AND id = ${companiaId}`);
+    const { rowCount } = await traducirChoques(actualizar, { companias_con_saldo: 'con_saldo' });
     if (rowCount !== 1) throw new Error('La compañía bloqueada desapareció');
   },
   registrar: (evento) => registrarEventos(tx, [evento]),

@@ -136,7 +136,7 @@ describe('el crédito de las empresas', () => {
   });
 
   it('quitarle el crédito devuelve sus reservas a la lista; archivarla no cambia nada', async () => {
-    const c = await conCompania(dueno);
+    const c = await conCompania(dueno, { credito: { plazoDias: 30, cupo: null } });
     const { p } = await vendida(quien(), tipoId, { companiaId: c.companiaId });
     expect((await lista()).de(p.reservaId)).toBeUndefined();
     sinFuga(await dueno('POST', archivar(c.companiaId), { version: 1 }), 204, 'archivar');

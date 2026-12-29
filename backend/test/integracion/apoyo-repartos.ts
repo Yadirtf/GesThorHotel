@@ -8,8 +8,7 @@ import { RegistrarPago } from '../../src/modulos/folios/aplicacion/registrar-pag
 import { RepartirCuenta } from '../../src/modulos/folios/aplicacion/repartir-cuenta';
 import type { VistaFolio } from '../../src/modulos/folios/aplicacion/vista-folio';
 import type { ErrorFolio } from '../../src/modulos/folios/dominio/errores-folio';
-import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
-import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
+import { foliosPg } from './apoyo-folios';
 import { conCajaAbierta } from './apoyo-caja-abierta';
 import { codigo } from './apoyo-habitaciones';
 import { crear, hotel, otroEjecutor, pedido, tipoCon } from './apoyo-reservas';
@@ -17,7 +16,7 @@ import { crear, hotel, otroEjecutor, pedido, tipoCon } from './apoyo-reservas';
 /** Una cuenta sobre la base real y dos instancias que la dividen (#96). */
 const reloj = { ahora: () => new Date() };
 export const instancia = () => {
-  const repositorio = new RepositorioFoliosPg(otroEjecutor(), cuentaDeReservaPg);
+  const repositorio = foliosPg(otroEjecutor());
   return {
     consultar: new ConsultarFolio(repositorio, reloj),
     cargar: new CargarConsumo(repositorio, reloj),

@@ -4,7 +4,12 @@ import {
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
-import { anulacionDe, type PedidoDeAnulacion, pideAutorizacion } from '../dominio/anulacion';
+import {
+  anulacionDe,
+  type PedidoDeAnulacion,
+  pideAutorizacion,
+  quitaLoQueDebeLaEmpresa,
+} from '../dominio/anulacion';
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import { cuentaUnica, repartoDe } from '../dominio/reparto';
 import { claseDe } from '../dominio/movimiento';
@@ -49,10 +54,10 @@ export class AnularMovimiento {
       const inverso = anulacionDe(leida.movimientos, pedido, this.nuevoId());
       if (!inverso.ok) return inverso;
       if (!inverso.valor) return exito(vistaDe(leida, hoy));
-      if (
-        !autoriza &&
-        pideAutorizacion(leida.cuenta, leida.movimientos, leida.repartos, inverso.valor, hoy)
-      ) {
+      if (quitaLoQueDebeLaEmpresa(leida, pedido.movimientoId)) {
+        return fallo(errorFolio('folio.deshacer_traslado'));
+      }
+      if (!autoriza && pideAutorizacion(leida, inverso.valor, hoy)) {
         return fallo(errorFolio('folio.anular_pide_autorizacion'));
       }
       if (

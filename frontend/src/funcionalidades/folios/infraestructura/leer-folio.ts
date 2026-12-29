@@ -23,7 +23,12 @@ export const esquemaFolio = z.object({
       anulacion: z.object({ anulaId: z.string(), motivo: z.enum(MOTIVOS) }).nullable(),
     }),
   ),
-  totales: z.object({ alojamiento: z.string(), consumos: z.string(), pagos: z.string() }),
+  totales: z.object({
+    alojamiento: z.string(),
+    consumos: z.string(),
+    pagos: z.string(),
+    trasladado: z.string().default('0.00'),
+  }),
   saldo: z.string(),
   admiteConsumos: z.boolean(),
   // Mientras se publica, la API anterior puede responder sin ellos: es una sola cuenta.

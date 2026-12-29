@@ -18,7 +18,7 @@ import { estados } from './apoyo-habitaciones';
 import { codigo, type Llamar } from './apoyo-invitaciones';
 import { gerentes, porTurnos } from './apoyo-planes';
 import { despedir } from './apoyo-reservas';
-import { restaurarHoteles } from './apoyo-sedes';
+import { como, restaurarHoteles } from './apoyo-sedes';
 import { type Respuesta, usarIpsDesde } from './cliente';
 
 /** Empresas a la vez (#92): mismo NIT, reintentos, versión, archivar contra editar y el tope de 1.000. */
@@ -81,7 +81,7 @@ describe('registrar a la vez', () => {
   it('el id ya usado con otros datos: 409 y no cambia la primera', async () => {
     const c = await conCompania(alguien());
     const antes = await filaDe(c.companiaId);
-    for (const otra of [{ nit: nitNuevo() }, { credito: null }, { razonSocial: 'Otra Cosa' }])
+    for (const otra of [{ nit: nitNuevo() }, { correo: null }, { razonSocial: 'Otra Cosa' }])
       expect(codigo(await alguien()('POST', COMPANIAS, { ...c, ...otra }))).toBe(
         'compania.id_en_uso',
       );
@@ -117,8 +117,9 @@ describe('registrar a la vez', () => {
 describe('cambiar a la vez', () => {
   it('con la misma versión: gana uno, los demás deben revisar', async () => {
     const c = await conCompania(alguien());
+    const dueno = await como('dueno');
     const rs = await aLaVez(16, [200, 409], (i) =>
-      alguien()('PATCH', rutaDe(c.companiaId), {
+      dueno('PATCH', rutaDe(c.companiaId), {
         ...{ version: 1, credito: { plazoDias: i + 1, cupo: null } },
       }),
     );

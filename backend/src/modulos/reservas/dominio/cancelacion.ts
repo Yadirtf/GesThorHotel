@@ -46,6 +46,24 @@ export function motivosPosibles(
   return hoy <= sumarDias(entrada, DIAS_PARA_NO_SHOW) ? ['no-show'] : [];
 }
 
+/**
+ * El primer día en que lo que debe ya no puede bajar: ni cancelarla, ni marcar que no llegó, ni quitarle noches. null: ya
+ * es así, porque llegó o se canceló (#101).
+ */
+export function firmeDesde({
+  entrada,
+  salida,
+  llegada,
+  cancelacion,
+}: Noches & {
+  readonly llegada: object | null;
+  readonly cancelacion: object | null;
+}): Fecha | null {
+  if (llegada || cancelacion) return null;
+  const [terminada, sinNoShow] = [sumarDias(salida, 1), sumarDias(entrada, DIAS_PARA_NO_SHOW + 1)];
+  return terminada > sinNoShow ? terminada : sinNoShow;
+}
+
 /** Hasta cuándo cancelar es gratis: ese minuto incluido, siempre, o nunca lo fue. */
 export type PlazoGratis = Momento | 'siempre' | 'nunca';
 

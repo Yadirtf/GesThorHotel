@@ -29,6 +29,8 @@ const VACIA: CompaniaEscrita = {
 };
 
 interface PropiedadesFormulario {
+  /** Si también decide el plazo y el tope. */
+  readonly puedeFiar: boolean;
   /** «Ver empresa»: a la que ya tiene ese NIT. */
   readonly enlaceRepetida: (compania: Compania) => ReactNode;
   readonly alPendiente: (pendiente: boolean) => void;
@@ -48,7 +50,7 @@ export function PaginaNuevaCompania({
   );
 }
 
-function Formulario({ enlaceRepetida, alPendiente, alTerminar }: PropiedadesFormulario) {
+function Formulario({ puedeFiar, enlaceRepetida, alPendiente, alTerminar }: PropiedadesFormulario) {
   const casos = useCasosCompanias();
   // El id se genera una vez: tocar el botón dos veces no registra dos.
   const [companiaId] = useState(() => crypto.randomUUID());
@@ -96,7 +98,7 @@ function Formulario({ enlaceRepetida, alPendiente, alTerminar }: PropiedadesForm
         <CampoRazonSocial {...campos} />
       </SeccionFormulario>
       <SeccionContacto {...campos} />
-      <SeccionCredito {...campos} />
+      <SeccionCredito {...campos} acordado={null} puedeFiar={puedeFiar} />
     </MarcoFormulario>
   );
 }
