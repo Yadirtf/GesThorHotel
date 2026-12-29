@@ -160,7 +160,8 @@ describe('la habitación', () => {
 
   it('desde el día siguiente «ya estaba» no mira la limpieza y queda dicho; sin decirlo, sí la mira', async () => {
     const una = await entraHoy(rosa!.llamar, t.tipoId, t.ids[4]!);
-    await correr(una, -1, 1);
+    // Dos días: antes de las cinco, la noche en curso todavía es la de ayer.
+    await correr(una, -2, 1);
     await limpias([t.ids[4]!], 'sucia');
     niega(await llegar(rosa!.llamar, una), 'llegada.habitacion_no_lista');
     await alojada(rosa!.llamar, una, { yaEstaba: true });

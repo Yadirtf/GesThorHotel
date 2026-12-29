@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react';
 import { Boton } from '@/compartido/ui/boton';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
-import type { CedulaLeida } from '../dominio/cedula-leida';
+import type { DocumentoLeido } from '../dominio/documento-leido';
 import type { Huesped } from '../dominio/huespedes';
 import { AvisoDeFallo, ResumenDeEnvio } from './aviso-error-huespedes';
 import { CamposHuesped } from './campos-huesped';
-import { AvisoCedulaLeida } from './cedula/aviso-cedula-leida';
-import { LeerParaRegistrar } from './cedula/leer-para-registrar';
+import { AvisoDocumentoLeido } from './lector/aviso-documento-leido';
+import { LeerParaRegistrar } from './lector/leer-para-registrar';
 import type { AutorizacionLista } from './con-autorizacion';
 import { PreguntaAutorizacion } from './pregunta-autorizacion';
 import { useNumeroBuscado } from './use-huespedes';
@@ -20,8 +20,8 @@ export type EstadoRegistro = 'cerrado' | 'abierto' | 'guardando';
 interface PropiedadesRegistroEnSitio {
   readonly autorizacion: AutorizacionLista;
   readonly claseEnlace: string;
-  /** Lo que se leyó de su cédula: los campos salen llenos. */
-  readonly leida: CedulaLeida | null;
+  /** Lo que se leyó de su documento: los campos salen llenos. */
+  readonly leida: DocumentoLeido | null;
   readonly alPendiente: (pendiente: boolean) => void;
   readonly alGuardar: (huesped: Huesped) => void;
   readonly alNoAutorizar: () => void;
@@ -54,7 +54,7 @@ export function RegistroEnSitio({
   return (
     <ZonaEnfocada className="space-y-5">
       <h3 className="font-titulo text-subtitulo font-semibold">Registrar huésped</h3>
-      {leida ? <AvisoCedulaLeida /> : <LeerEnSitio {...{ registro, buscarFicha }} />}
+      <LeerEnSitio {...{ registro, leida, buscarFicha }} />
       <AvisoDeFallo
         resultado={accion.data}
         clave={accion.submittedAt}
@@ -91,16 +91,19 @@ export function RegistroEnSitio({
 }
 
 function LeerEnSitio({
-  registro: { refFormulario, escrito, ponerCedula },
+  registro: { refFormulario, escrito, ponerLeido },
+  leida,
   buscarFicha,
 }: {
   readonly registro: ReturnType<typeof useRegistro>;
+  readonly leida: DocumentoLeido | null;
   readonly buscarFicha: (numero: string) => void;
 }) {
+  if (leida) return <AvisoDocumentoLeido leido={leida} />;
   return (
     <LeerParaRegistrar
       escrito={escrito}
-      alPoner={ponerCedula}
+      alPoner={ponerLeido}
       alEscribir={() => {
         refFormulario.current?.querySelector<HTMLElement>('select, input')?.focus();
       }}

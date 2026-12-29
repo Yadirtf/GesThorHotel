@@ -4,12 +4,12 @@ import { Boton } from '@/compartido/ui/boton';
 import { HojaInferior } from '@/compartido/ui/hoja-inferior';
 import { Icono } from '@/compartido/ui/iconos';
 
-import type { CedulaLeida } from '../../dominio/cedula-leida';
+import type { DocumentoLeido } from '../../dominio/documento-leido';
 import { useCasosHuespedes } from '../contexto-huespedes';
-import { CamaraCedula } from './camara-cedula';
+import { CamaraDocumento } from './camara-documento';
 
-/** Llena los datos leyendo el reverso de la cédula. No sale donde no hay cómo usar la cámara. */
-export function BotonLeerCedula({
+/** Llena los datos leyendo una cédula o un pasaporte. No sale donde no hay cómo usar la cámara. */
+export function BotonLeerDocumento({
   ocupado,
   mientras,
   alLeer,
@@ -18,7 +18,7 @@ export function BotonLeerCedula({
   readonly ocupado: boolean;
   /** Lo que dice mientras se busca a quien se leyó, si no lo dice otro botón. */
   readonly mientras?: string;
-  readonly alLeer: (cedula: CedulaLeida) => void;
+  readonly alLeer: (leido: DocumentoLeido) => void;
   /** Prefirió escribirlo: hay que llevar el foco a donde se escribe. */
   readonly alEscribir: () => void;
 }) {
@@ -44,21 +44,21 @@ export function BotonLeerCedula({
         ) : (
           <>
             <Icono nombre="camara" />
-            Leer cédula con la cámara
+            Leer documento con la cámara
           </>
         )}
       </Boton>
       <HojaInferior
         abierto={abierta}
         alCerrar={cerrar}
-        titulo="Leer la cédula"
+        titulo="Leer el documento"
         centradaEnEscritorio
       >
-        <CamaraCedula
+        <CamaraDocumento
           camara={camara}
-          alLeer={(cedula) => {
+          alLeer={(leido) => {
             cerrar();
-            alLeer(cedula);
+            alLeer(leido);
           }}
           alCerrar={cerrar}
           alEscribir={() => {

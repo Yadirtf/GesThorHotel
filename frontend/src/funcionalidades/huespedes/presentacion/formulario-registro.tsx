@@ -10,7 +10,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import type { Huesped } from '../dominio/huespedes';
 import { ResumenDeEnvio, AvisoDeFallo } from './aviso-error-huespedes';
 import { CamposHuesped } from './campos-huesped';
-import { LeerParaRegistrar } from './cedula/leer-para-registrar';
+import { LeerParaRegistrar } from './lector/leer-para-registrar';
 import type { AutorizacionLista } from './con-autorizacion';
 import { PreguntaAutorizacion } from './pregunta-autorizacion';
 import { useRegistro } from './use-registro';
@@ -81,7 +81,7 @@ function SeccionesRegistro({
   autorizacion,
   claseEnlace,
   enlaceFicha,
-  registro: { refFormulario, escrito, errores, cambiar, ponerCedula, alSalir },
+  registro: { refFormulario, escrito, errores, cambiar, ponerLeido, alSalir },
   otraVez,
 }: Pick<PropiedadesRegistro, 'autorizacion' | 'claseEnlace' | 'enlaceFicha'> & {
   readonly registro: ReturnType<typeof useRegistro>;
@@ -97,7 +97,7 @@ function SeccionesRegistro({
       >
         <LeerParaRegistrar
           {...{ escrito, enlaceFicha }}
-          alPoner={ponerCedula}
+          alPoner={ponerLeido}
           alEscribir={() => {
             refFormulario.current?.querySelector('select')?.focus();
           }}

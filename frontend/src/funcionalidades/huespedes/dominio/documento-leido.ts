@@ -1,27 +1,19 @@
-import { leerDocumento } from '@gesthor/dominio';
+import { leerDocumento, type TipoDocumento } from '@gesthor/dominio';
 
-/** Lo único que se usa del código de la cédula. */
-export interface CedulaLeida {
+import { leerFranja } from './leer-franja';
+import { comoSeEscribe, esMayor } from './nombres-leidos';
+
+/** Lo único que se usa de un documento leído con la cámara. */
+export interface DocumentoLeido {
+  readonly tipo: TipoDocumento;
   readonly numero: string;
   readonly nombres: string;
   readonly apellidos: string;
+  /** Salió de la franja `<<<`, que no trae tildes ni eñes y corta los nombres largos. */
+  readonly deFranja: boolean;
 }
 
 const MARCA = 'PubDSK_';
-const MAYORIA_DE_EDAD = 18;
-const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
-
-/** «MARÍA DE LOS ÁNGELES» se lee mejor como lo escribiría recepción. */
-const comoSeEscribe = (texto: string): string =>
-  texto
-    .toLocaleLowerCase('es-CO')
-    .split(' ')
-    .map((palabra, i) =>
-      i > 0 && PARTICULAS.has(palabra)
-        ? palabra
-        : palabra.replace(/^\p{L}/u, (inicial) => inicial.toLocaleUpperCase('es-CO')),
-    )
-    .join(' ');
 
 /** Un campo de ancho fijo, relleno con bytes en cero. null si trae algo que no es de un nombre. */
 function nombreEn(codigo: string, desde: number, hasta: number): string | null {
@@ -35,19 +27,12 @@ function nombreEn(codigo: string, desde: number, hasta: number): string | null {
   return /^[\p{L} .'-]*$/u.test(texto) ? texto : null;
 }
 
-/** `AAAAMMDD`. La tarjeta de identidad de un menor puede traer un código parecido, y no es una cédula. */
-function esMayor(nacimiento: string, hoy: Date): boolean {
-  if (!/^\d{8}$/.test(nacimiento)) return false;
-  const cumple = Number(nacimiento) + MAYORIA_DE_EDAD * 10_000;
-  return cumple <= hoy.getFullYear() * 10_000 + (hoy.getMonth() + 1) * 100 + hoy.getDate();
-}
-
 /**
  * El código de barras del reverso de la cédula amarilla. La Registraduría no publica su forma: estas posiciones son las
  * que usan los lectores conocidos, así que ante cualquier duda no se lee. La huella y lo demás que trae se descartan
  * aquí mismo.
  */
-export function leerCodigoCedula(codigo: string, hoy = new Date()): CedulaLeida | null {
+function leerCodigoCedula(codigo: string, hoy: Date): DocumentoLeido | null {
   if (!codigo.slice(0, 48).includes(MARCA)) return null;
   const cifras = codigo.slice(48, 58);
   const documento = /^\d{10}$/.test(cifras) ? leerDocumento('cc', cifras.replace(/^0+/, '')) : null;
@@ -66,5 +51,17 @@ export function leerCodigoCedula(codigo: string, hoy = new Date()): CedulaLeida 
         .filter(Boolean)
         .join(' '),
     );
-  return { numero: documento.numero, nombres: unir(0), apellidos: unir(2) };
+  return {
+    ...{ tipo: 'cc', numero: documento.numero },
+    ...{ nombres: unir(0), apellidos: unir(2) },
+    deFranja: false,
+  };
 }
+
+/** La franja llega con un salto entre renglones. El código de barras también puede traer ese byte, entre otros. */
+export const pareceFranja = (codigo: string): boolean =>
+  /^[A-Z0-9<]+(?:\n[A-Z0-9<]+){1,2}$/.test(codigo);
+
+/** Lo que ve la cámara: la franja o el código de barras. */
+export const leerDocumentoDe = (codigo: string, hoy = new Date()): DocumentoLeido | null =>
+  pareceFranja(codigo) ? leerFranja(codigo.split('\n'), hoy) : leerCodigoCedula(codigo, hoy);

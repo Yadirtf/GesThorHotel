@@ -4,17 +4,17 @@ import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
-import type { CedulaLeida } from '../../dominio/cedula-leida';
+import type { DocumentoLeido } from '../../dominio/documento-leido';
 import { nombreCompleto } from '../../dominio/huespedes';
 import type { HuespedEscrito } from '../../dominio/validar-huesped';
-import { AvisoCedulaLeida } from './aviso-cedula-leida';
-import { BotonLeerCedula } from './boton-leer-cedula';
-import { type Lectura, type PonerCedula, useLeerParaRegistrar } from './use-leer-para-registrar';
+import { AvisoDocumentoLeido } from './aviso-documento-leido';
+import { BotonLeerDocumento } from './boton-leer-documento';
+import { type Lectura, type PonerLeido, useLeerParaRegistrar } from './use-leer-para-registrar';
 
 /** El camino a la ficha de quien ya está registrado. */
 export type EnlaceARegistrado = (huespedId: string, texto: string, numero: string) => ReactNode;
 
-/** Al registrar: lee la cédula y llena sus datos. */
+/** Al registrar: lee el documento y llena sus datos. */
 export function LeerParaRegistrar({
   escrito,
   alPoner,
@@ -22,14 +22,14 @@ export function LeerParaRegistrar({
   enlaceFicha,
 }: {
   readonly escrito: HuespedEscrito;
-  readonly alPoner: PonerCedula;
+  readonly alPoner: PonerLeido;
   readonly alEscribir: () => void;
   readonly enlaceFicha: EnlaceARegistrado;
 }) {
   const { lectura, buscando, leer, empezarCon } = useLeerParaRegistrar(escrito, alPoner);
   return (
     <div className="space-y-4">
-      <BotonLeerCedula
+      <BotonLeerDocumento
         ocupado={buscando}
         mientras="Buscando si ya está…"
         alLeer={leer}
@@ -51,34 +51,34 @@ function LoQuePaso({
 }: {
   readonly lectura: Lectura;
   readonly enlaceFicha: EnlaceARegistrado;
-  readonly alEmpezar: (cedula: CedulaLeida) => void;
+  readonly alEmpezar: (leido: DocumentoLeido) => void;
 }) {
-  const { cedula } = lectura;
-  if (lectura.tipo === 'lleno') return <AvisoCedulaLeida />;
+  const { leido } = lectura;
+  if (lectura.tipo === 'lleno') return <AvisoDocumentoLeido leido={leido} />;
   if (lectura.tipo === 'registrado') {
     return (
       <Aviso tono="info" titulo="Ya está registrado">
         <p>{nombreCompleto(lectura.huesped)}</p>
         <div className="mt-3">
-          {enlaceFicha(lectura.huesped.huespedId, 'Ver su ficha', cedula.numero)}
+          {enlaceFicha(lectura.huesped.huespedId, 'Ver su ficha', leido.numero)}
         </div>
       </Aviso>
     );
   }
   return (
-    <Aviso tono="advertencia" titulo="Lo que escribiste no es igual a esta cédula">
+    <Aviso tono="advertencia" titulo="Lo que escribiste no es igual a este documento">
       <p>
-        La cédula dice {cedula.nombres} {cedula.apellidos}, número {cedula.numero}. Si es a quien
-        vas a registrar, empieza con ella: se borra lo demás.
+        El documento dice {leido.nombres} {leido.apellidos}, número {leido.numero}. Si es a quien
+        vas a registrar, empieza con él: se borra lo demás.
       </p>
       <Boton
         variante="secundario"
         className="mt-3 h-auto max-w-full whitespace-normal"
         onClick={() => {
-          alEmpezar(cedula);
+          alEmpezar(leido);
         }}
       >
-        Empezar con esta cédula
+        Empezar con este documento
       </Boton>
     </Aviso>
   );

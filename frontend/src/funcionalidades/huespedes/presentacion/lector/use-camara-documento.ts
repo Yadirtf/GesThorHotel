@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import type { CamaraCodigos, FalloCamara } from '../../aplicacion/puertos/camara-codigos';
-import { type CedulaLeida, leerCodigoCedula } from '../../dominio/cedula-leida';
+import { type DocumentoLeido, leerDocumentoDe } from '../../dominio/documento-leido';
 
-/** Lo que tarda en acomodar la cédula quien ya sabe cómo. */
+/** Lo que tarda en acomodar el documento quien ya sabe cómo. */
 const ANTES_DE_AYUDAR_MS = 8000;
 /** Cuánto se sigue diciendo que ese no era el código, desde la última vez que se vio. */
 const OTRO_CODIGO_MS = 4000;
@@ -11,12 +11,12 @@ const OTRO_CODIGO_MS = 4000;
 export type EstadoCamara = 'permiso' | 'buscando' | 'ayuda' | 'otro-codigo' | FalloCamara;
 
 /** La cámara prendida mientras se ve; se apaga al leer, al cerrar y al irse a otra aplicación. */
-export function useCamaraCedula(
+export function useCamaraDocumento(
   camara: CamaraCodigos,
   {
     alLeer,
     alCerrar,
-  }: { readonly alLeer: (cedula: CedulaLeida) => void; readonly alCerrar: () => void },
+  }: { readonly alLeer: (leido: DocumentoLeido) => void; readonly alCerrar: () => void },
 ) {
   const refVideo = useRef<HTMLVideoElement>(null);
   const [estado, setEstado] = useState<EstadoCamara>('permiso');
@@ -63,7 +63,7 @@ function prender(
   avisos: {
     readonly setEstado: (estado: EstadoCamara) => void;
     readonly setDeFrente: (deFrente: boolean) => void;
-    readonly alLeer: (cedula: CedulaLeida) => void;
+    readonly alLeer: (leido: DocumentoLeido) => void;
     readonly alCerrar: () => void;
   },
 ): () => void {
@@ -76,11 +76,11 @@ function prender(
     control.abort();
   };
   const alLeer = (codigo: string) => {
-    const cedula = leerCodigoCedula(codigo);
+    const leido = leerDocumentoDe(codigo);
     window.clearTimeout(olvidar);
-    if (cedula) {
+    if (leido) {
       apagar();
-      avisos.alLeer(cedula);
+      avisos.alLeer(leido);
       return;
     }
     setEstado('otro-codigo');

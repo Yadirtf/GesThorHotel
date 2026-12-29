@@ -4,7 +4,7 @@ import { Boton } from '@/compartido/ui/boton';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
-import type { CedulaLeida } from '../dominio/cedula-leida';
+import type { DocumentoLeido } from '../dominio/documento-leido';
 import { BuscarParaElegir } from './buscar-para-elegir';
 import { Registrar, Salidas } from './registrar-para-elegir';
 import { useNumeroBuscado } from './use-huespedes';
@@ -100,7 +100,7 @@ function Buscar({
   readonly alHacerAlgo: () => void;
 }) {
   const buscado = useNumeroBuscado();
-  const [registrando, setRegistrando] = useState<{ readonly leida: CedulaLeida | null } | null>(
+  const [registrando, setRegistrando] = useState<{ readonly leida: DocumentoLeido | null } | null>(
     null,
   );
   const elegir = (huesped: HuespedElegido) => {

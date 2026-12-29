@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { leerCodigoCedula } from '../../dominio/cedula-leida';
+import { leerDocumentoDe } from '../../dominio/documento-leido';
 import { ANCHO_CODIGO, FILAS_CEDULA } from './datos-codigo';
 import { type ImagenGris, leerPdf417 } from './leer-pdf417';
 
@@ -33,7 +33,7 @@ describe('leer el código PDF417', () => {
   it('saca de la imagen el número y el nombre, con tildes y eñes', () => {
     const codigo = leerPdf417(imprimir(FILAS_CEDULA));
     expect(codigo).toHaveLength(531);
-    expect(leerCodigoCedula(codigo ?? '')).toEqual({
+    expect(leerDocumentoDe(codigo ?? '')).toMatchObject({
       numero: '52876345',
       nombres: 'María de los Ángeles',
       apellidos: 'Peñaranda Gómez',
