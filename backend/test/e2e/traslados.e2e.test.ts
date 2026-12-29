@@ -12,6 +12,7 @@ import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
 import { cuentaDe, foliosEnMemoria, pesos, RESERVA } from '../unitarias/folios/folios-en-memoria';
 import { ANA, uuid } from '../unitarias/reservas/reservas-en-memoria';
 import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
+import { deCompania, RENGLON } from './apoyo-cartera';
 
 /** Pasar una cuenta a una empresa y ver lo que debe, por HTTP (#101). */
 let a: Awaited<ReturnType<typeof armarAutorizacion>>;
@@ -22,20 +23,6 @@ const ANDINOS = uuid(700);
 const empresa = { companiaId: ANDINOS, razonSocial: 'Andinos', nit: '900373913-4' };
 const hoy = fechaEn(new Date(), ZONA_HOTEL);
 const f = foliosEnMemoria(cuentaDe(hoy, { companiaId: ANDINOS }), new Date().toISOString());
-const RENGLON = {
-  ...{ id: uuid(1), sedeId: SEDE_1, reservaId: RESERVA, cuenta: 1, monto: pesos(1_000n) },
-  ...{ registradoEn: new Date('2026-12-22T17:00:00.123Z'), registradoPor: uuid(5) },
-  deshecho: {
-    ...{ en: new Date('2026-12-23T17:00:00Z'), por: uuid(6) },
-    motivo: 'empresa-no-acepta' as const,
-  },
-};
-const deCompania = vi.fn(() =>
-  Promise.resolve({
-    renglones: Array.from({ length: 51 }, () => RENGLON),
-    ...{ saldo: pesos(51_000n), saldoDelHotel: pesos(60_000n) },
-  }),
-);
 const conRol = (rol: RolSede) =>
   a.darAccesos({
     miembroId: MIEMBRO,
@@ -178,11 +165,22 @@ describe('lo que deben las empresas por HTTP', () => {
       hayMas: false,
     });
     const r = await ver(`/api/v1/cartera/${ANDINOS}`).expect(200);
-    const { cuentas, siguiente, ...cabeza } = r.body as { cuentas: object[]; siguiente: string };
-    expect(cabeza).toMatchObject({ saldo: '51000.00', enOtrasSedes: '9000.00', credito: null });
-    expect(cuentas).toHaveLength(50);
-    expect(cuentas[0]).toMatchObject({
-      ...{ numero: 1001, monto: '1000.00', porQuien: 'Rosa' },
+    const { renglones, siguiente, ...cabeza } = r.body as {
+      renglones: object[];
+      siguiente: string;
+    };
+    expect(cabeza).toMatchObject({
+      saldo: '51000.00',
+      saldoEnSede: '50000.00',
+      enOtrasSedes: '9000.00',
+      credito: null,
+    });
+    expect(renglones).toHaveLength(50);
+    expect(renglones[0]).toMatchObject({
+      ...{ clase: 'retencion', retencion: 'reteica', porQuien: 'Rosa', deshecho: null },
+    });
+    expect(renglones[1]).toMatchObject({
+      ...{ clase: 'cuenta', numero: 1001, monto: '1000.00', porQuien: 'Rosa' },
       deshecho: { porQuien: null, motivo: 'empresa-no-acepta' },
     });
     expect(JSON.stringify(r.body)).not.toContain('huesped');

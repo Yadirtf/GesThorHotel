@@ -33,6 +33,10 @@ export class DeshacerTraslado {
       if (!inverso.valor) return exito(vistaDe(leida, hoy));
       // Lo que debe cambia: nadie la archiva ni le pasa otra cuenta mientras tanto.
       await cambios.retenerCredito(inverso.valor.companiaId);
+      // Lo que ya pagó no se le devuelve a la cuenta del huésped: ella quedaría con dinero a favor.
+      const debe = await cambios.debeEnSede(inverso.valor.companiaId);
+      if (inverso.valor.monto.negar().esMayorQue(debe))
+        return fallo(errorFolio('folio.traslado_pagado'));
       const hecho = await cambios.trasladar(inverso.valor);
       const despues = vistaDe({ ...leida, traslados: [...leida.traslados, hecho] }, hoy);
       await cambios.registrar(eventoDeTraslado(hecho, despues, instante));

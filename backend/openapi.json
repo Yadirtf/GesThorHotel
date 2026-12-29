@@ -18591,6 +18591,7 @@
                       "companias.ver",
                       "companias.fiar",
                       "cartera.ver",
+                      "cartera.cobrar",
                       "auditoria.ver",
                       "suscripcion.ver",
                       "suscripcion.pagar"
@@ -21902,112 +21903,304 @@
             "pattern": "^-?\\d{1,16}\\.\\d{2}$",
             "description": "Lo que debe en las sedes donde puede cobrar"
           },
+          "saldoEnSede": {
+            "type": "string",
+            "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+            "description": "Lo que debe en la sede donde está: lo más que puede pagar aquí"
+          },
           "enOtrasSedes": {
             "type": "string",
             "pattern": "^-?\\d{1,16}\\.\\d{2}$",
-            "description": "Lo que debe en las demás. También cuenta para su tope"
+            "description": "Lo que debe en las que no ve. También cuenta para su tope"
           },
-          "cuentas": {
+          "renglones": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "sedeId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "reservaId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "numero": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "entrada": {
-                  "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                },
-                "salida": {
-                  "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                },
-                "cuenta": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "monto": {
-                  "type": "string",
-                  "pattern": "^-?\\d{1,16}\\.\\d{2}$"
-                },
-                "registradoEn": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                },
-                "porQuien": {
-                  "nullable": true,
-                  "description": "Quien la pasó. null: ya no se sabe",
-                  "type": "string"
-                },
-                "deshecho": {
-                  "nullable": true,
-                  "description": "null: no se ha deshecho",
+              "oneOf": [
+                {
                   "type": "object",
                   "properties": {
-                    "en": {
+                    "clase": {
+                      "type": "string",
+                      "enum": [
+                        "cuenta"
+                      ],
+                      "description": "Una cuenta que se le pasó: sube lo que debe"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sedeId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "monto": {
+                      "type": "string",
+                      "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                    },
+                    "registradoEn": {
                       "type": "string",
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                     },
                     "porQuien": {
                       "nullable": true,
+                      "description": "Quien lo anotó. null: ya no se sabe",
                       "type": "string"
                     },
-                    "motivo": {
+                    "deshecho": {
+                      "nullable": true,
+                      "description": "null: no se ha deshecho",
+                      "type": "object",
+                      "properties": {
+                        "en": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "porQuien": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "empresa-equivocada",
+                            "cambio-la-cuenta",
+                            "empresa-no-acepta"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "en",
+                        "porQuien",
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reservaId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "numero": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "cuenta": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "entrada": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "salida": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    }
+                  },
+                  "required": [
+                    "clase",
+                    "id",
+                    "sedeId",
+                    "monto",
+                    "registradoEn",
+                    "porQuien",
+                    "deshecho",
+                    "reservaId",
+                    "numero",
+                    "cuenta",
+                    "entrada",
+                    "salida"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "clase": {
                       "type": "string",
                       "enum": [
-                        "empresa-equivocada",
-                        "cambio-la-cuenta",
-                        "empresa-no-acepta"
+                        "pago"
+                      ],
+                      "description": "Dinero que entregó: baja lo que debe"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sedeId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "monto": {
+                      "type": "string",
+                      "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                    },
+                    "registradoEn": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "porQuien": {
+                      "nullable": true,
+                      "description": "Quien lo anotó. null: ya no se sabe",
+                      "type": "string"
+                    },
+                    "deshecho": {
+                      "nullable": true,
+                      "description": "null: no se ha deshecho",
+                      "type": "object",
+                      "properties": {
+                        "en": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "porQuien": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "valor-equivocado",
+                            "repetido",
+                            "empresa-equivocada",
+                            "no-recibido",
+                            "medio-equivocado"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "en",
+                        "porQuien",
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "medio": {
+                      "type": "string",
+                      "enum": [
+                        "efectivo",
+                        "tarjeta",
+                        "nequi",
+                        "transferencia"
                       ]
                     }
                   },
                   "required": [
-                    "en",
+                    "clase",
+                    "id",
+                    "sedeId",
+                    "monto",
+                    "registradoEn",
                     "porQuien",
-                    "motivo"
+                    "deshecho",
+                    "medio"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "clase": {
+                      "type": "string",
+                      "enum": [
+                        "retencion"
+                      ],
+                      "description": "Un impuesto que retuvo: baja lo que debe"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "sedeId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "monto": {
+                      "type": "string",
+                      "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                    },
+                    "registradoEn": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "porQuien": {
+                      "nullable": true,
+                      "description": "Quien lo anotó. null: ya no se sabe",
+                      "type": "string"
+                    },
+                    "deshecho": {
+                      "nullable": true,
+                      "description": "null: no se ha deshecho",
+                      "type": "object",
+                      "properties": {
+                        "en": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "porQuien": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "valor-equivocado",
+                            "repetido",
+                            "empresa-equivocada",
+                            "no-recibido",
+                            "impuesto-equivocado"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "en",
+                        "porQuien",
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "retencion": {
+                      "type": "string",
+                      "enum": [
+                        "retefuente",
+                        "reteica",
+                        "reteiva"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "clase",
+                    "id",
+                    "sedeId",
+                    "monto",
+                    "registradoEn",
+                    "porQuien",
+                    "deshecho",
+                    "retencion"
                   ],
                   "additionalProperties": false
                 }
-              },
-              "required": [
-                "id",
-                "sedeId",
-                "reservaId",
-                "numero",
-                "entrada",
-                "salida",
-                "cuenta",
-                "monto",
-                "registradoEn",
-                "porQuien",
-                "deshecho"
-              ],
-              "additionalProperties": false
+              ]
             },
-            "description": "De la más nueva a la más antigua. Sin quién se alojó"
+            "description": "Del más nuevo al más antiguo. Sin quién se alojó"
           },
           "siguiente": {
             "nullable": true,
@@ -22022,8 +22215,9 @@
           "archivada",
           "credito",
           "saldo",
+          "saldoEnSede",
           "enOtrasSedes",
-          "cuentas",
+          "renglones",
           "siguiente"
         ],
         "additionalProperties": false
@@ -22113,6 +22307,10 @@
                     "folios.cuenta-repartida",
                     "folios.saldo-trasladado",
                     "folios.traslado-deshecho",
+                    "folios.pago-de-empresa-registrado",
+                    "folios.pago-de-empresa-anulado",
+                    "folios.retencion-registrada",
+                    "folios.retencion-anulada",
                     "folios.caja-abierta",
                     "folios.caja-descuadrada",
                     "folios.caja-cerrada",
@@ -22279,6 +22477,7 @@
                               "empresa",
                               "trasladado",
                               "motivoTraslado",
+                              "retencion",
                               "cuenta",
                               "cuentas",
                               "pagaHospedaje",

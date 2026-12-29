@@ -37,6 +37,7 @@ const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?
   'folio.nada_por_pasar': [CONFLICT],
   'folio.traslado_no_encontrado': [NOT_FOUND],
   'folio.deshacer_traslado': [CONFLICT],
+  'folio.traslado_pagado': [CONFLICT],
   'folio.lleno': [CONFLICT],
 };
 

@@ -26,16 +26,14 @@ import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuer
 import { ConsultarCartera } from '../aplicacion/consultar-cartera';
 import { errorFolio } from '../dominio/errores-folio';
 import { valorDe } from './errores-folios-http';
+import { aRespuestaCartera, esquemaCartera, type RespuestaCartera } from './esquemas-cartera';
 import {
-  aRespuestaCartera,
   aRespuestaEstadoDeCuenta,
   type ConsultaCartera,
-  esquemaCartera,
   esquemaConsultaCartera,
   esquemaEstadoDeCuenta,
-  type RespuestaCartera,
   type RespuestaEstadoDeCuenta,
-} from './esquemas-cartera';
+} from './esquemas-estado-de-cuenta';
 
 const sinEmpresa = (): never =>
   valorDe({ ok: false, error: errorFolio('folio.empresa_no_encontrada') });

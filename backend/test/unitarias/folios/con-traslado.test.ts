@@ -47,6 +47,16 @@ describe('mientras una empresa la debe', () => {
     expect(await anular(60, 'pago')).toBe('60000.00');
   });
 
+  it('si la empresa ya pagó, solo se deshace lo que todavía debe en la sede', async () => {
+    const m = armar();
+    await m.pasar(1);
+    m.estado.pagado = pesos(1n);
+    expect(await m.deshacer()).toBe('folio.traslado_pagado');
+    expect(m.traslados).toHaveLength(1);
+    m.estado.pagado = pesos(0n);
+    expect(await m.deshacer()).toBe('540000.00');
+  });
+
   it('lo que el huésped pagó después y sobra es suyo: se le devuelve sin deshacer nada', async () => {
     const m = armar();
     await m.pasar(1);

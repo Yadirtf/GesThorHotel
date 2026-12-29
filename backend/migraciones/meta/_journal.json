@@ -393,6 +393,13 @@
       "when": 1799110420000,
       "tag": "0055_traslados_folio",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1799110421000,
+      "tag": "0056_pagos_compania",
+      "breakpoints": true
     }
   ]
 }

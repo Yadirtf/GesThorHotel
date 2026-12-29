@@ -107,7 +107,7 @@ it('a la quincuagésima vez se frena, pero lo pasado todavía se deshace', async
   do {
     const r = await estadoDe(jefa, empresa, cursor);
     sinFuga(r, 200, 'página');
-    vistos.push(...(r.json!.cuentas as { id: string }[]).map((c) => c.id));
+    vistos.push(...(r.json!.renglones as { id: string }[]).map((c) => c.id));
     cursor = (r.json!.siguiente as string | null) ?? undefined;
   } while (cursor);
   expect([vistos.length, new Set(vistos).size]).toEqual([50, 50]);

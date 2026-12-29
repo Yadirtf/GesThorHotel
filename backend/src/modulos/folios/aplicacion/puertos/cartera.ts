@@ -1,26 +1,35 @@
 import type { Dinero } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
+import type { Medio } from '../../dominio/movimiento';
+import type { MotivoPagoCompania, MotivoRetencion, Retencion } from '../../dominio/pago-compania';
 import type { MotivoDeTraslado } from '../../dominio/traslado';
 
-export interface PosicionTraslado {
+/** Por dónde va la lista: del más nuevo al más antiguo. */
+export interface PosicionCartera {
   readonly registradoEn: Date;
   readonly id: string;
 }
 
-/** Una cuenta que se le pasó, en la sede en que fue. */
-export interface RenglonDeCartera extends PosicionTraslado {
+interface Anotado<M> extends PosicionCartera {
   readonly sedeId: string;
+  readonly monto: Dinero;
+  /** La cuenta de quien lo anotó. */
+  readonly registradoPor: string;
+  readonly deshecho: { readonly en: Date; readonly por: string; readonly motivo: M } | null;
+}
+
+/** Una cuenta que se le pasó. */
+export interface CuentaPasada extends Anotado<MotivoDeTraslado> {
+  readonly clase: 'cuenta';
   readonly reservaId: string;
   readonly cuenta: number;
-  readonly monto: Dinero;
-  /** La cuenta de quien la pasó. */
-  readonly registradoPor: string;
-  readonly deshecho: {
-    readonly en: Date;
-    readonly por: string;
-    readonly motivo: MotivoDeTraslado;
-  } | null;
 }
+/** Dinero que entregó, o un impuesto que retuvo. */
+export type LoPagado =
+  | (Anotado<MotivoPagoCompania> & { readonly clase: 'pago'; readonly medio: Medio })
+  | (Anotado<MotivoRetencion> & { readonly clase: 'retencion'; readonly retencion: Retencion });
+/** Lo que le suma o le resta a lo que debe una empresa, en la sede en que fue. */
+export type RenglonDeCartera = CuentaPasada | LoPagado;
 
 export interface SaldoDeCompania {
   readonly companiaId: string;
@@ -35,10 +44,12 @@ export interface LectorDeCartera {
   deCompania(
     contexto: ContextoEmpresa,
     companiaId: string,
-    pagina: { readonly despuesDe: PosicionTraslado | null; readonly cuantos: number },
+    pagina: { readonly despuesDe: PosicionCartera | null; readonly cuantos: number },
   ): Promise<{
     readonly renglones: readonly RenglonDeCartera[];
     readonly saldo: Dinero;
+    /** Lo que se le puede cobrar aquí: solo en la sede activa. */
+    readonly saldoEnSede: Dinero;
     readonly saldoDelHotel: Dinero;
   }>;
 }

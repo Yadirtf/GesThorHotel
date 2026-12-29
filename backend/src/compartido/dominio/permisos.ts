@@ -56,6 +56,8 @@ export const PERMISOS = [
   'companias.fiar',
   // Cuánto deben las empresas y por cuáles reservas, con su crédito (#101).
   'cartera.ver',
+  // Anotar lo que pagan o retienen. Recepción no: tendría que ver cuánto deben (#101).
+  'cartera.cobrar',
   'auditoria.ver',
   'suscripcion.ver',
   'suscripcion.pagar',
@@ -93,6 +95,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'companias.ver': CODIGO_NUCLEO,
   'companias.fiar': CODIGO_NUCLEO,
   'cartera.ver': CODIGO_NUCLEO,
+  'cartera.cobrar': CODIGO_NUCLEO,
   'auditoria.ver': CODIGO_NUCLEO,
   'suscripcion.ver': CODIGO_NUCLEO,
   'suscripcion.pagar': CODIGO_NUCLEO,
@@ -119,6 +122,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'companias.gestionar',
     'companias.ver',
     'cartera.ver',
+    'cartera.cobrar',
   ],
   recepcion: [
     'estados.gestionar',

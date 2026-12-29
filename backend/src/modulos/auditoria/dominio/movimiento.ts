@@ -67,6 +67,7 @@ export const CAMPOS_CAMBIADOS = [
   'empresa',
   'trasladado',
   'motivoTraslado',
+  'retencion',
   'cuenta',
   'cuentas',
   'pagaHospedaje',

@@ -1,4 +1,4 @@
-import type { Resultado } from '@gesthor/dominio';
+import type { Dinero, Resultado } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { EventoDominio } from '../../../../compartido/dominio/evento-dominio';
 import type { ErrorFolio } from '../../dominio/errores-folio';
@@ -32,6 +32,8 @@ export interface CambiosFolio {
   traslado(id: string): Promise<Traslado | null>;
   /** Con la empresa bloqueada en todo el hotel: hasta terminar, nadie le pasa otra cuenta ni la archiva. */
   retenerCredito(companiaId: string): Promise<CreditoDisponible | null>;
+  /** Lo que esa empresa debe hoy en la sede activa, ya restado lo que pagó. */
+  debeEnSede(companiaId: string): Promise<Dinero>;
   trasladar(traslado: TrasladoNuevo): Promise<Traslado>;
   registrar(evento: EventoDominio): Promise<void>;
 }

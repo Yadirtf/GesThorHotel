@@ -111,3 +111,20 @@ export const DE_LA_CUENTA = {
     };
   },
 };
+
+/** Lo que entrega o retiene una empresa (#101). Lo anulado va en «antes»: ya no cuenta. */
+const DATOS_PAGADO = ['pago', 'medio', 'retencion'] as const;
+const loPagado = (c: Carga, nombreDe: NombreDe) => ({
+  referencia: nombreDe(c.companiaId),
+  cambios: diferencias(DATOS_PAGADO, {}, c),
+});
+const loPagadoAnulado = (c: Carga, nombreDe: NombreDe) => ({
+  referencia: nombreDe(c.companiaId),
+  cambios: [...diferencias(DATOS_PAGADO, c, {}), ...diferencias(['motivoAnulacion'], {}, c)],
+});
+export const DE_LO_QUE_PAGAN = {
+  'folios.pago-de-empresa-registrado': loPagado,
+  'folios.pago-de-empresa-anulado': loPagadoAnulado,
+  'folios.retencion-registrada': loPagado,
+  'folios.retencion-anulada': loPagadoAnulado,
+};

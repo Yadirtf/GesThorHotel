@@ -1,9 +1,9 @@
 import { sql, type SQL } from 'drizzle-orm';
-import { Dinero } from '@gesthor/dominio';
 import { traducirChoques } from '../../../compartido/infraestructura/base-datos/choques';
 import { EN_SEDE, LLAVE_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
 import type { MotivoDeTraslado, Traslado, TrasladoNuevo } from '../dominio/traslado';
+import { dinero } from './deuda-pg';
 
 type Fila = Record<string, unknown> & {
   readonly id: string;
@@ -21,6 +21,9 @@ type Fila = Record<string, unknown> & {
 export const CHOQUES_TRASLADO = {
   traslados_folio_pkey: 'folio.id_en_uso',
   traslados_folio_una_anulacion: 'folio.ya_anulado',
+  // Disparador de la 0056: la empresa ya pagó o retuvo, y quedaría con saldo a favor o con demasiado retenido.
+  companias_saldo_a_favor: 'folio.traslado_pagado',
+  companias_retencion_excesiva: 'folio.traslado_pagado',
 } as const;
 
 const COLUMNAS = sql`id, reserva_id AS "reservaId", cuenta::int, compania_id AS "companiaId", monto::text,
@@ -47,20 +50,6 @@ export async function guardarTraslado(tx: Transaccion, t: TrasladoNuevo): Promis
   const [fila] = rows;
   if (!fila) throw new Error('El traslado no se guardó');
   return aTraslado(fila);
-}
-
-/** En todas las sedes del hotel, también las que esta persona no ve: de ellas solo sale el total. */
-export async function deudaDe(tx: Transaccion, companiaId: string): Promise<Dinero> {
-  const { rows } = await tx.execute<{ deuda: string }>(
-    sql`SELECT public.deuda_de_compania(${companiaId})::text AS deuda`,
-  );
-  return dinero(rows[0]?.deuda ?? '');
-}
-
-export function dinero(texto: string): Dinero {
-  const leido = Dinero.deTexto(texto);
-  if (!leido.ok) throw new Error('La base devolvió un monto ilegible');
-  return leido.valor;
 }
 
 const aTraslado = ({ monto, registradoEn, anulaId, motivo, ...fila }: Fila): Traslado => ({

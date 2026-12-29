@@ -107,6 +107,7 @@ describe('autorización por rol y sede', () => {
             'companias.gestionar',
             'companias.ver',
             'cartera.ver',
+            'cartera.cobrar',
           ],
           modulos: [],
         },

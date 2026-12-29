@@ -22,9 +22,10 @@ import type {
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import type { Cuenta } from '../dominio/folio';
 import type { Medio, MotivoAnulacion, Movimiento, MovimientoNuevo } from '../dominio/movimiento';
+import { deudaDe, deudaVisible } from './deuda-pg';
 import { guardarRepartos, leerRepartos } from './repartos-pg';
 import { esDeSuCaja, tieneCaja } from './su-caja-pg';
-import { CHOQUES_TRASLADO, deudaDe, guardarTraslado, leerTraslados } from './traslados-pg';
+import { CHOQUES_TRASLADO, guardarTraslado, leerTraslados } from './traslados-pg';
 import { turnoDeFolios } from './turno-de-folios';
 
 type FilaMovimiento = {
@@ -91,6 +92,7 @@ export class RepositorioFoliosPg implements RepositorioFolios {
               throw new ChoqueDeBase(SEDE_APAGADA);
             return guardarTraslado(tx, traslado);
           },
+          debeEnSede: async (companiaId) => (await deudaVisible(tx, companiaId)).enSede,
           retenerCredito: async (companiaId) => {
             const compania = await this.companias.retener(compartir(tx), companiaId);
             // Se suma después de bloquearla: antes se perdería lo que otra sede acaba de pasarle.

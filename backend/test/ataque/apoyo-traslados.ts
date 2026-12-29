@@ -148,6 +148,7 @@ export async function sinPasar(trabajo: () => Promise<void>): Promise<void> {
 /** Lo pasado apunta a la reserva y a la empresa; el check-in, a la reserva: se van en ese orden. */
 export async function limpiarTraslados(): Promise<void> {
   await quitarAdministradoras();
+  await consultar('DELETE FROM pagos_compania WHERE empresa_id = ANY($1)', [atacadas()]);
   await consultar('DELETE FROM traslados_folio WHERE empresa_id = ANY($1)', [atacadas()]);
   await consultar('DELETE FROM repartos_folio WHERE empresa_id = ANY($1)', [atacadas()]);
   await consultar('DELETE FROM movimientos_folio WHERE empresa_id = ANY($1)', [atacadas()]);
