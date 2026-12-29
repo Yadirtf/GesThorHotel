@@ -1,36 +1,16 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { exito } from '@gesthor/dominio';
 
 import { type Manejadores, error, renderizarApp } from './app-falsa';
 import { CAMBIAR, COTIZAR_CAMBIO, cotizado, guardar, HOTEL, tocar } from './apoyo-mover';
-import { conAncho, conCalendario, dia, estadiaDe, H202, habitacionDe } from './datos-calendario';
+import { con, conCuadriculaMedida, filas, llevar, soltar, sombra, yDe } from './apoyo-arrastrar';
+import { conCalendario, dia, estadiaDe, H202, habitacionDe } from './datos-calendario';
 import { reservaDe } from './datos-reservas';
 
-// jsdom no mide: cada fila va una debajo de otra, de 50 px, y sus 14 días ocupan 1.400 px desde el 100.
-const ALTO = 50;
-const DIA = 100;
-const filas = () => [...document.querySelectorAll<HTMLElement>('[data-dias]')];
-const yDe = (fila: number) => fila * ALTO + ALTO / 2;
-
-beforeEach(() => {
-  vi.stubGlobal('matchMedia', conAncho(90));
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
-    this: HTMLElement,
-  ) {
-    const fila = filas().indexOf(this.closest<HTMLElement>('[data-dias]') ?? this);
-    return fila < 0 ? new DOMRect(0, 0, 1_500, 600) : new DOMRect(100, fila * ALTO, 1_400, ALTO);
-  });
-  document.elementFromPoint = (_x, y) => filas()[Math.floor(y / ALTO)] ?? null;
-  HTMLElement.prototype.setPointerCapture = vi.fn();
-});
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
+conCuadriculaMedida();
 
 async function abrir(extra: Manejadores = {}, hotel: readonly object[] = HOTEL) {
   const app = renderizarApp('/calendario', {
@@ -41,31 +21,6 @@ async function abrir(extra: Manejadores = {}, hotel: readonly object[] = HOTEL) 
   });
   return { ...app, barra: await screen.findByRole('button', { name: /^Luz Marina Pérez/ }) };
 }
-const con = (clientX: number, y: number, extra = {}) => ({
-  ...{
-    clientX,
-    clientY: y,
-    pointerId: 1,
-    button: 0,
-    pointerType: 'mouse',
-    bubbles: true,
-    ...extra,
-  },
-});
-/** Toma la barra por el centro y la lleva sin soltarla. */
-function llevar(
-  barra: HTMLElement,
-  { fila, dias = 0, desde = 800 }: { fila: number; dias?: number; desde?: number },
-) {
-  fireEvent.pointerDown(barra, con(desde, yDe(0)));
-  fireEvent.pointerMove(barra, con(desde + dias * DIA, yDe(fila)));
-}
-const soltar = (barra: HTMLElement) => {
-  fireEvent.pointerUp(barra, con(0, 0));
-  fireEvent.click(barra, { detail: 1 });
-};
-const sombra = () => document.querySelector<HTMLElement>('[data-sombra]');
-
 describe('arrastrar una reserva', () => {
   it('a otra habitación del mismo tipo queda de una vez y se puede deshacer', async () => {
     const { barra, de } = await abrir();
@@ -181,15 +136,6 @@ describe('arrastrar una reserva', () => {
     expect(barra).toHaveAttribute('data-llevada');
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(barra).not.toHaveAttribute('data-llevada');
-  });
-
-  it('la de un huésped alojado dice que solo se alarga', async () => {
-    const alojada = estadiaDe({ entrada: dia(-1), salida: dia(2) });
-    const { barra, de } = await abrir({}, [habitacionDe('201', [alojada]), habitacionDe('202')]);
-    llevar(barra, { fila: 1 });
-    expect(sombra()).toHaveTextContent('202: ya empezó, solo se alarga');
-    soltar(barra);
-    expect(de(CAMBIAR)).toEqual([]);
   });
 
   it('al cerrar el aviso el foco vuelve a la reserva', async () => {

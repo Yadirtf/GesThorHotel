@@ -5,7 +5,12 @@ import { textoDia, textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
 import type { NombreIcono } from '@/compartido/ui/iconos';
 import { nombreGrupo, quienEs, textoFechas } from '@/funcionalidades/reservas';
 
-import type { ApartadaCalendario, EstadiaCalendario } from '../dominio/calendario';
+import type {
+  ApartadaCalendario,
+  DejadaCalendario,
+  EstadiaCalendario,
+} from '../dominio/calendario';
+import type { EstadiaEnHabitacion } from '../dominio/dejadas';
 import type { HabitacionDelDia } from '../dominio/del-dia';
 import type { Hueco } from '../dominio/hueco';
 import type { Situacion } from '../dominio/situacion';
@@ -70,6 +75,23 @@ export const APARTADA = {
 } as const;
 export const describirApartada = (a: ApartadaCalendario, hoy: Fecha): string =>
   `Apartada para el ${enFrase(nombreGrupo(a.grupo))}, ${textoFechas(a, hoy)}`;
+/** Durmió aquí y ya está en otra (#103). */
+export const DEJADA = {
+  texto: 'Pasó a otra',
+  icono: 'derecha',
+  clases: 'border-dashed border-borde-control bg-superficie text-texto-suave',
+} as const;
+export const describirDejada = (
+  { desde, hasta }: DejadaCalendario,
+  ahora: EstadiaEnHabitacion | null,
+  hoy: Fecha,
+): string => {
+  const cuando = textoFechas({ entrada: desde, salida: hasta }, hoy);
+  return ahora
+    ? `${quienEs(ahora.estadia)} durmió aquí, ${cuando}. Pasó a la ${ahora.habitacion.numero}`
+    : `Alguien durmió aquí, ${cuando}. Pasó a otra habitación`;
+};
+
 /** «grupo de Luz…» dentro de una frase. */
 export const enFrase = (nombre: string): string => nombre.replace(/^G/, 'g');
 

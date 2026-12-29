@@ -1,6 +1,12 @@
 import { diasEntre, type Fecha, sumarDias } from '@gesthor/dominio';
 
-import type { ApartadaCalendario, EstadiaCalendario, HabitacionCalendario } from './calendario';
+import type {
+  ApartadaCalendario,
+  DejadaCalendario,
+  EstadiaCalendario,
+  HabitacionCalendario,
+} from './calendario';
+import { desdeCuando, type DondeEsta, type EstadiaEnHabitacion } from './dejadas';
 import { type Hueco, porVender } from './hueco';
 
 interface Lugar {
@@ -11,7 +17,13 @@ interface Lugar {
 /** Lo que ocupa la habitación esas noches. */
 type Ocupacion =
   | { readonly tipo: 'estadia'; readonly estadia: EstadiaCalendario }
-  | { readonly tipo: 'apartada'; readonly apartada: ApartadaCalendario };
+  | { readonly tipo: 'apartada'; readonly apartada: ApartadaCalendario }
+  | {
+      readonly tipo: 'dejada';
+      readonly dejada: DejadaCalendario;
+      /** Dónde está ahora; null si no está en lo que se ve. */
+      readonly ahora: EstadiaEnHabitacion | null;
+    };
 
 export type Celda =
   | (Lugar &
@@ -26,20 +38,38 @@ export type Celda =
 
 const nochesDe = (o: Ocupacion) =>
   o.tipo === 'estadia'
-    ? { entrada: o.estadia.habitacionDesde ?? o.estadia.entrada, salida: o.estadia.salida }
-    : o.apartada;
+    ? { entrada: desdeCuando(o.estadia), salida: o.estadia.salida }
+    : o.tipo === 'dejada'
+      ? { entrada: o.dejada.desde, salida: o.dejada.hasta }
+      : o.apartada;
 
-/** Reservas y apartadas, en orden: la API impide que se crucen. */
-const ocupacionesDe = ({ estadias, apartadas }: HabitacionCalendario): readonly Ocupacion[] =>
+/** Todo lo que la ocupa, en orden: la API impide que se crucen. */
+const ocupacionesDe = (
+  { estadias, apartadas, dejadas }: HabitacionCalendario,
+  donde: DondeEsta,
+): readonly Ocupacion[] =>
   [
     ...estadias.map((estadia) => ({ tipo: 'estadia', estadia }) as const),
     ...apartadas.map((apartada) => ({ tipo: 'apartada', apartada }) as const),
+    ...dejadas.map(
+      (dejada) => ({ tipo: 'dejada', dejada, ahora: donde.get(dejada.reservaId) ?? null }) as const,
+    ),
   ].toSorted((a, b) => (nochesDe(a).entrada < nochesDe(b).entrada ? -1 : 1));
 
 /** La fila de una habitación, de izquierda a derecha y sin dejar espacios. */
 export function celdasDe(
   habitacion: HabitacionCalendario,
-  { desde, dias, hoy }: { readonly desde: Fecha; readonly dias: number; readonly hoy: Fecha },
+  {
+    desde,
+    dias,
+    hoy,
+    donde,
+  }: {
+    readonly desde: Fecha;
+    readonly dias: number;
+    readonly hoy: Fecha;
+    readonly donde: DondeEsta;
+  },
 ): readonly Celda[] {
   const fin = dias * 2;
   const medioDe = (fecha: Fecha) => diasEntre(desde, fecha) * 2 + 1;
@@ -64,7 +94,7 @@ export function celdasDe(
     } else nada(sinVender, false);
     if (hueco) celdas.push({ tipo: 'hueco', hueco, inicio: cursor, medios: medio - cursor });
   };
-  for (const ocupacion of ocupacionesDe(habitacion)) {
+  for (const ocupacion of ocupacionesDe(habitacion, donde)) {
     const { entrada, salida } = nochesDe(ocupacion);
     const inicio = Math.max(0, medioDe(entrada));
     const termina = Math.min(fin, medioDe(salida));

@@ -14,11 +14,14 @@ const POR_QUE_NO: Readonly<Record<MotivoNoCabe, string>> = {
   'no-caben': 'No caben',
   'no-se-vende': 'No se vende',
   'ya-empezo': 'Ya empezó, solo se alarga',
+  'sin-check-in': 'Falta su check-in',
+  'sale-hoy': 'Se va hoy, alárgala',
 };
 
-function texto({ destino, motivo }: EnElAire, guardando: boolean): string {
+function texto({ destino, motivo, pasa }: EnElAire, guardando: boolean): string {
   if (guardando) return 'Guardando…';
   if (motivo) return `${destino.habitacion.numero}: ${POR_QUE_NO[motivo].toLowerCase()}`;
+  if (pasa) return `${destino.habitacion.numero} · desde hoy`;
   return `${destino.habitacion.numero} · ${fechasCortas(destino.entrada, destino.salida)}`;
 }
 

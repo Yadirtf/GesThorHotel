@@ -45,6 +45,7 @@ export const habitacionDe = (numero: string, estadias: readonly object[] = [], c
   estado: 'limpia',
   estadias,
   apartadas: [] as readonly object[],
+  dejadas: [] as readonly object[],
   ...cambio,
 });
 

@@ -1,6 +1,11 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
-import { leerVista, PaginaCalendario, type VistaCalendario } from '@/funcionalidades/calendario';
+import {
+  leerVista,
+  PaginaCalendario,
+  type PropiedadesPaginaCalendario,
+  type VistaCalendario,
+} from '@/funcionalidades/calendario';
 import {
   hoyEnElHotel,
   type HuecoElegido,
@@ -12,6 +17,7 @@ import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import { useBuscada } from '../buscador/use-buscada';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { EnlaceCambiarHabitacion } from '../componentes/enlace-cambiar-habitacion';
 import { EnlaceCheckIn } from '../componentes/enlace-check-in';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
@@ -41,6 +47,46 @@ const enlaceGrupo = ({ grupoId }: { readonly grupoId: string }) => (
   </Link>
 );
 
+/** Lo que se hace con la reserva que se tocó. */
+const enlacesDe = (
+  sede: AccesoListo['sede'],
+  vista: VistaCalendario,
+): Pick<
+  PropiedadesPaginaCalendario,
+  'enlaceReserva' | 'enlaceCuenta' | 'enlaceCheckIn' | 'enlaceHabitacion'
+> => ({
+  enlaceReserva: (numero, principal) => (
+    <Link
+      to="/reservas"
+      state={{ buscada: { que: 'reserva', id: String(numero), sedeId: sede.sedeId } }}
+      className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}
+    >
+      Ver la reserva
+    </Link>
+  ),
+  enlaceCuenta: sede.permisos.includes('folios.gestionar')
+    ? (estadia, principal) => (
+        <EnlaceCuenta
+          reserva={estadia}
+          principal={principal}
+          delCalendario={vista}
+          alCheckOut={estadia.alojado && !estadia.yaSalio && estadia.salida <= hoyEnElHotel()}
+        />
+      )
+    : null,
+  enlaceCheckIn: (estadia, principal) => (
+    <EnlaceCheckIn
+      reserva={estadia}
+      paso={estadia.alojado ? 'ver' : 'hacer'}
+      principal={principal}
+      delCalendario={vista}
+    />
+  ),
+  enlaceHabitacion: ({ reservaId }) => (
+    <EnlaceCambiarHabitacion reservaId={reservaId} delCalendario={vista} />
+  ),
+});
+
 function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
   const vista = Route.useSearch();
   const navegar = useNavigate();
@@ -67,35 +113,14 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
         void navegar({ to: '/reservas/recibir', state: { delCalendario: vista } });
       }}
       porCambiar={elegida && { numero: Number(elegida.id), vez: elegida.vez }}
-      enlaceReserva={(numero, principal) => (
-        <Link
-          to="/reservas"
-          state={{ buscada: { que: 'reserva', id: String(numero), sedeId: sede.sedeId } }}
-          className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}
-        >
-          Ver la reserva
-        </Link>
-      )}
-      enlaceCuenta={
-        sede.permisos.includes('folios.gestionar')
-          ? (estadia, principal) => (
-              <EnlaceCuenta
-                reserva={estadia}
-                principal={principal}
-                delCalendario={vista}
-                alCheckOut={estadia.alojado && !estadia.yaSalio && estadia.salida <= hoyEnElHotel()}
-              />
-            )
-          : null
+      {...enlacesDe(sede, vista)}
+      alPasar={(reservaId, pasarA) =>
+        void navegar({
+          to: '/reservas/$reservaId/habitacion',
+          params: { reservaId },
+          state: { delCalendario: vista, pasarA },
+        })
       }
-      enlaceCheckIn={(estadia, principal) => (
-        <EnlaceCheckIn
-          reserva={estadia}
-          paso={estadia.alojado ? 'ver' : 'hacer'}
-          principal={principal}
-          delCalendario={vista}
-        />
-      )}
       enlaceGrupo={enlaceGrupo}
       {...{ enlaceNueva: ENLACE_NUEVA, enlaceAgregar: ENLACE_AGREGAR }}
     />

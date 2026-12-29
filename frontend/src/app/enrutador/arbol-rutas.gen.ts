@@ -62,6 +62,7 @@ import { Route as HuespedesHuespedIdIndexRouteImport } from './../rutas/huespede
 import { Route as HuespedesHuespedIdCorregirRouteImport } from './../rutas/huespedes.$huespedId.corregir';
 import { Route as ReservasReservaIdCheckInRouteImport } from './../rutas/reservas.$reservaId.check-in';
 import { Route as ReservasReservaIdCuentaRouteImport } from './../rutas/reservas.$reservaId.cuenta';
+import { Route as ReservasReservaIdHabitacionRouteImport } from './../rutas/reservas.$reservaId.habitacion';
 import { Route as ReservasGruposApartarRouteImport } from './../rutas/reservas.grupos.apartar';
 import { Route as ReservasGruposNuevoRouteImport } from './../rutas/reservas.grupos.nuevo';
 import { Route as TarifasPlanesPlanIdRouteImport } from './../rutas/tarifas.planes.$planId';
@@ -342,6 +343,12 @@ const ReservasReservaIdCuentaRoute = ReservasReservaIdCuentaRouteImport.update({
   path: '/reservas/$reservaId/cuenta',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ReservasReservaIdHabitacionRoute =
+  ReservasReservaIdHabitacionRouteImport.update({
+    id: '/reservas/$reservaId/habitacion',
+    path: '/reservas/$reservaId/habitacion',
+    getParentRoute: () => rootRouteImport,
+  } as any);
 const ReservasGruposApartarRoute = ReservasGruposApartarRouteImport.update({
   id: '/reservas/grupos/apartar',
   path: '/reservas/grupos/apartar',
@@ -449,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
   '/reservas/$reservaId/check-in': typeof ReservasReservaIdCheckInRoute;
   '/reservas/$reservaId/cuenta': typeof ReservasReservaIdCuentaRoute;
+  '/reservas/$reservaId/habitacion': typeof ReservasReservaIdHabitacionRoute;
   '/reservas/grupos/apartar': typeof ReservasGruposApartarRoute;
   '/reservas/grupos/nuevo': typeof ReservasGruposNuevoRoute;
   '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
@@ -514,6 +522,7 @@ export interface FileRoutesByTo {
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
   '/reservas/$reservaId/check-in': typeof ReservasReservaIdCheckInRoute;
   '/reservas/$reservaId/cuenta': typeof ReservasReservaIdCuentaRoute;
+  '/reservas/$reservaId/habitacion': typeof ReservasReservaIdHabitacionRoute;
   '/reservas/grupos/apartar': typeof ReservasGruposApartarRoute;
   '/reservas/grupos/nuevo': typeof ReservasGruposNuevoRoute;
   '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
@@ -580,6 +589,7 @@ export interface FileRoutesById {
   '/huespedes/$huespedId/corregir': typeof HuespedesHuespedIdCorregirRoute;
   '/reservas/$reservaId/check-in': typeof ReservasReservaIdCheckInRoute;
   '/reservas/$reservaId/cuenta': typeof ReservasReservaIdCuentaRoute;
+  '/reservas/$reservaId/habitacion': typeof ReservasReservaIdHabitacionRoute;
   '/reservas/grupos/apartar': typeof ReservasGruposApartarRoute;
   '/reservas/grupos/nuevo': typeof ReservasGruposNuevoRoute;
   '/tarifas/planes/$planId': typeof TarifasPlanesPlanIdRoute;
@@ -647,6 +657,7 @@ export interface FileRouteTypes {
     | '/huespedes/$huespedId/corregir'
     | '/reservas/$reservaId/check-in'
     | '/reservas/$reservaId/cuenta'
+    | '/reservas/$reservaId/habitacion'
     | '/reservas/grupos/apartar'
     | '/reservas/grupos/nuevo'
     | '/tarifas/planes/$planId'
@@ -712,6 +723,7 @@ export interface FileRouteTypes {
     | '/huespedes/$huespedId/corregir'
     | '/reservas/$reservaId/check-in'
     | '/reservas/$reservaId/cuenta'
+    | '/reservas/$reservaId/habitacion'
     | '/reservas/grupos/apartar'
     | '/reservas/grupos/nuevo'
     | '/tarifas/planes/$planId'
@@ -777,6 +789,7 @@ export interface FileRouteTypes {
     | '/huespedes/$huespedId/corregir'
     | '/reservas/$reservaId/check-in'
     | '/reservas/$reservaId/cuenta'
+    | '/reservas/$reservaId/habitacion'
     | '/reservas/grupos/apartar'
     | '/reservas/grupos/nuevo'
     | '/tarifas/planes/$planId'
@@ -843,6 +856,7 @@ export interface RootRouteChildren {
   HuespedesHuespedIdCorregirRoute: typeof HuespedesHuespedIdCorregirRoute;
   ReservasReservaIdCheckInRoute: typeof ReservasReservaIdCheckInRoute;
   ReservasReservaIdCuentaRoute: typeof ReservasReservaIdCuentaRoute;
+  ReservasReservaIdHabitacionRoute: typeof ReservasReservaIdHabitacionRoute;
   ReservasGruposApartarRoute: typeof ReservasGruposApartarRoute;
   ReservasGruposNuevoRoute: typeof ReservasGruposNuevoRoute;
   TarifasPlanesPlanIdRoute: typeof TarifasPlanesPlanIdRoute;
@@ -1231,6 +1245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReservasReservaIdCuentaRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/reservas/$reservaId/habitacion': {
+      id: '/reservas/$reservaId/habitacion';
+      path: '/reservas/$reservaId/habitacion';
+      fullPath: '/reservas/$reservaId/habitacion';
+      preLoaderRoute: typeof ReservasReservaIdHabitacionRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/reservas/grupos/apartar': {
       id: '/reservas/grupos/apartar';
       path: '/reservas/grupos/apartar';
@@ -1355,6 +1376,7 @@ const rootRouteChildren: RootRouteChildren = {
   HuespedesHuespedIdCorregirRoute: HuespedesHuespedIdCorregirRoute,
   ReservasReservaIdCheckInRoute: ReservasReservaIdCheckInRoute,
   ReservasReservaIdCuentaRoute: ReservasReservaIdCuentaRoute,
+  ReservasReservaIdHabitacionRoute: ReservasReservaIdHabitacionRoute,
   ReservasGruposApartarRoute: ReservasGruposApartarRoute,
   ReservasGruposNuevoRoute: ReservasGruposNuevoRoute,
   TarifasPlanesPlanIdRoute: TarifasPlanesPlanIdRoute,

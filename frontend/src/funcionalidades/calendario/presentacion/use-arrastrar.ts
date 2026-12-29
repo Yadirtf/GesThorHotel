@@ -6,7 +6,7 @@ import { seCambia, yaEmpezo } from '@/funcionalidades/reservas';
 import { type Agarre, agarreEn, nochesAlMover } from '../dominio/arrastre';
 import type { Calendario, HabitacionCalendario } from '../dominio/calendario';
 import type { FilaCuadricula } from '../dominio/cuadricula';
-import { type MotivoNoCabe, porQueNo } from '../dominio/posibles';
+import { type MotivoNoCabe, porQueNo, porQueNoPasa } from '../dominio/posibles';
 import { diasDe } from '../dominio/ventana';
 import type { EstadiaAbierta } from './hoja-estadia';
 import { anchoDelDia, habitacionEn, techoDe } from './medir-cuadricula';
@@ -21,6 +21,8 @@ export interface Destino {
 }
 export interface EnElAire extends EstadiaAbierta {
   readonly destino: Destino;
+  /** Ya está adentro: pasa hoy a otra habitación y sus fechas no cambian (#103). */
+  readonly pasa: boolean;
   /** null: ahí se puede. */
   readonly motivo: MotivoNoCabe | null;
 }
@@ -52,7 +54,11 @@ function tomarDe(
   const { habitacionId } = habitacion;
   return {
     ...{ estadia: celda.estadia, habitacion },
-    agarre: agarreEn(evento.clientX - barra.left, barra.width, celda),
+    agarre: agarreEn(evento.clientX - barra.left, barra.width, {
+      // Si ya empezó, el día en que llegó no se cambia: ese borde es parte del centro.
+      vieneDeAntes: celda.vieneDeAntes || yaEmpezo(celda.estadia, hoy),
+      sigueDespues: celda.sigueDespues,
+    }),
     anchoDia: anchoDelDia(evento.currentTarget, habitacionId, diasDe(desde, hasta).length),
   };
 }
@@ -71,11 +77,17 @@ function llevada(
   if (!nueva) return 'afuera';
   // El día cambia al cruzar la mitad del siguiente.
   const noches = nochesAlMover(estadia, agarre, Math.round(dx / anchoDia), hoy);
-  const destino = { habitacion: nueva, ...noches };
+  const empezo = yaEmpezo(estadia, hoy);
+  const pasa = empezo && nueva.habitacionId !== habitacion.habitacionId;
+  const noPasa = pasa ? porQueNoPasa(calendario, estadia, nueva) : null;
+  // Las noches que ya durmió se quedan donde las durmió.
+  const conQueda = pasa && noPasa !== 'sale-hoy' && noPasa !== 'sin-check-in';
+  const destino = { habitacion: nueva, ...noches, ...(conQueda && { entrada: hoy }) };
   if (previo && previo !== 'afuera' && mismoLugar(previo.destino, destino)) return previo;
-  const soloSeAlarga = agarre !== 'salida' && yaEmpezo(estadia, hoy);
-  const motivo = soloSeAlarga ? 'ya-empezo' : porQueNo(calendario, estadia, nueva, noches);
-  return { estadia, habitacion, destino, motivo };
+  const soloSeAlarga = agarre !== 'salida' && empezo;
+  const enLaSuya = () =>
+    soloSeAlarga ? 'ya-empezo' : porQueNo(calendario, estadia, nueva, noches);
+  return { estadia, habitacion, destino, pasa, motivo: pasa ? noPasa : enLaSuya() };
 }
 
 /** Llevar una reserva a otra habitación o a otros días sin abrir nada (#85). */

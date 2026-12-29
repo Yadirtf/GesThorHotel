@@ -42,6 +42,13 @@ export interface ApartadaCalendario {
   readonly hasta: Fecha;
 }
 
+/** Las noches que alguien durmió aquí antes de pasar a otra (#103). La de `hasta` ya no. */
+export interface DejadaCalendario {
+  readonly reservaId: string;
+  readonly desde: Fecha;
+  readonly hasta: Fecha;
+}
+
 export interface HabitacionCalendario {
   readonly habitacionId: string;
   readonly numero: string;
@@ -51,6 +58,7 @@ export interface HabitacionCalendario {
   readonly estado: (typeof ESTADOS_HOY)[number] | null;
   readonly estadias: readonly EstadiaCalendario[];
   readonly apartadas: readonly ApartadaCalendario[];
+  readonly dejadas: readonly DejadaCalendario[];
 }
 
 export interface TipoCalendario {

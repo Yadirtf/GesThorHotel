@@ -1,5 +1,6 @@
 import type { Calendario, HabitacionCalendario } from './calendario';
 import { type Celda, celdasDe } from './celdas';
+import { dondeEsta } from './dejadas';
 import { agrupar } from './grupos';
 import { diasDe } from './ventana';
 
@@ -20,7 +21,7 @@ export function cuadriculaDe(
   por: 'piso' | 'tipo',
 ): readonly GrupoCuadricula[] {
   const { desde, hasta, hoy } = calendario;
-  const lugar = { desde, hoy, dias: diasDe(desde, hasta).length };
+  const lugar = { desde, hoy, dias: diasDe(desde, hasta).length, donde: dondeEsta(calendario) };
   let indice = 0;
   return agrupar(calendario, por).map(({ id, nombre, habitaciones }) => ({
     ...{ id, nombre },
@@ -37,7 +38,11 @@ export interface Posicion {
   readonly celda: number;
 }
 
-const seToca = (celda: Celda | undefined): boolean => celda !== undefined && celda.tipo !== 'nada';
+/** De quien ya no está en lo que se ve no hay nada que abrir. */
+export const seToca = (celda: Celda | undefined): boolean =>
+  celda !== undefined &&
+  celda.tipo !== 'nada' &&
+  !(celda.tipo === 'dejada' && celda.ahora === null);
 
 /** La primera que se puede tocar desde `inicio`, hacia adelante o hacia atrás. */
 function enFila({ celdas }: FilaCuadricula, inicio: number, paso: 1 | -1): number | null {

@@ -2,10 +2,16 @@ import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
 
 import { SITUACIONES, type Situacion } from '../dominio/situacion';
-import { APARTADA, ASPECTO, NO_SE_VENDE } from './textos-calendario';
+import { APARTADA, ASPECTO, DEJADA, NO_SE_VENDE } from './textos-calendario';
 
-export function MarcaSituacion({ situacion }: { readonly situacion: Situacion | 'apartada' }) {
-  const { texto, icono, clases } = situacion === 'apartada' ? APARTADA : ASPECTO[situacion];
+const ASPECTOS = { ...ASPECTO, apartada: APARTADA, dejada: DEJADA } as const;
+
+export function MarcaSituacion({
+  situacion,
+}: {
+  readonly situacion: Situacion | 'apartada' | 'dejada';
+}) {
+  const { texto, icono, clases } = ASPECTOS[situacion];
   return (
     <span
       className={cn(
@@ -23,7 +29,7 @@ export function MarcaSituacion({ situacion }: { readonly situacion: Situacion | 
 export const Leyenda = () => (
   <div className="space-y-2">
     <ul aria-label="Qué significa cada marca" className="flex flex-wrap gap-2">
-      {([...SITUACIONES, 'apartada'] as const).map((situacion) => (
+      {([...SITUACIONES, 'dejada', 'apartada'] as const).map((situacion) => (
         <li key={situacion}>
           <MarcaSituacion situacion={situacion} />
         </li>

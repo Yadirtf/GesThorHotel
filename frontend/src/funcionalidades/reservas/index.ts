@@ -11,6 +11,8 @@ export {
   type PropiedadesPaginaCheckIn,
   PaginaCheckIn,
 } from './presentacion/llegada/pagina-check-in';
+export { PaginaCambiarHabitacion } from './presentacion/cambio-habitacion/pagina-cambiar-habitacion';
+export { puedeCambiarDeHabitacion } from './dominio/cambio-habitacion';
 export type { MarcarLimpia } from './presentacion/llegada/seccion-habitacion';
 export { PaginaRecibir } from './presentacion/sin-reserva/pagina-recibir';
 export { useDuda } from './presentacion/sin-reserva/use-enviar-recibir';

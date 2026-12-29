@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { apartada, estadia, f, habitacion } from './apoyo-pruebas';
-import { cumple, delDia } from './del-dia';
+import type { HabitacionCalendario } from './calendario';
+import { dondeEsta, dondeEstuvo } from './dejadas';
+import { cumple, delDia as delDiaEn } from './del-dia';
 import { situacionDe } from './situacion';
 
 const dias = { desde: f('2026-12-22'), hasta: f('2026-12-30'), hoy: f('2026-12-22') };
+const delDia = (h: HabitacionCalendario, en: typeof dias, ...otras: HabitacionCalendario[]) =>
+  delDiaEn(h, en, dondeEsta({ habitaciones: [h, ...otras] }));
 
 describe('una habitación un día', () => {
   it('dice quién sale y quién llega el mismo día', () => {
@@ -75,5 +79,46 @@ describe('una habitación un día', () => {
     const esaNoche = delDia(h, { ...dias, desde: f('2026-12-25') });
     expect(esaNoche.apartada?.bloqueoId).toBe('b2026-12-24');
     expect([esaNoche.libre, esaNoche.llega]).toEqual([null, null]);
+  });
+});
+
+describe('quien pasó de una habitación a otra (#103)', () => {
+  const luz = {
+    ...estadia(1, '2026-12-20', '2026-12-25'),
+    ...{ alojado: true, habitacionDesde: f('2026-12-22') },
+  };
+  const nueva = habitacion({ habitacionId: 'h204', numero: '204' }, luz);
+  const dejada = { reservaId: 'r1', desde: f('2026-12-20'), hasta: f('2026-12-22') };
+  const antes = habitacion({ habitacionId: 'h203', numero: '203', dejadas: [dejada] });
+  const ayer = { ...dias, desde: f('2026-12-21') };
+
+  it('la noche anterior durmió en la que dejó, y la nueva estaba libre', () => {
+    const vieja = delDia(antes, ayer, nueva);
+    expect(vieja.dejada?.ahora?.habitacion.numero).toBe('204');
+    expect([vieja.libre, vieja.sigue]).toEqual([null, null]);
+    const otra = delDia(nueva, ayer);
+    expect([otra.sigue, otra.llega]).toEqual([null, null]);
+    expect(otra.libre?.noches).toBe(1);
+  });
+
+  it('desde que pasó sigue en la nueva, no llega, y la que dejó queda libre', () => {
+    const hoy = delDia(nueva, dias);
+    expect([hoy.sigue?.numero, hoy.llega]).toEqual([1, null]);
+    expect(delDia(antes, dias, nueva)).toMatchObject({ dejada: null, libre: { oMas: true } });
+  });
+
+  it('si no se ve dónde está, lo dice sin nombrarlo', () => {
+    expect(delDia(antes, ayer).dejada).toEqual({ ahora: null });
+  });
+
+  it('dice dónde estuvo antes, en orden', () => {
+    const primera = habitacion({
+      numero: '101',
+      dejadas: [{ reservaId: 'r1', desde: f('2026-12-19'), hasta: f('2026-12-20') }],
+    });
+    expect(dondeEstuvo({ habitaciones: [antes, primera, nueva] }, 'r1')).toEqual([
+      { numero: '101', hasta: '2026-12-20' },
+      { numero: '203', hasta: '2026-12-22' },
+    ]);
   });
 });

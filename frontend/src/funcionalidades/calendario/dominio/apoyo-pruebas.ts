@@ -39,5 +39,6 @@ export const habitacion = (
   estado: 'limpia',
   estadias,
   apartadas: [],
+  dejadas: [],
   ...cambio,
 });

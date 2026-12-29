@@ -12,7 +12,9 @@ import { situacionDe } from '../dominio/situacion';
 import {
   APARTADA,
   ASPECTO,
+  DEJADA,
   describirApartada,
+  describirDejada,
   describirEstadia,
   describirHueco,
   NO_SE_VENDE,
@@ -79,6 +81,8 @@ export function CeldaCalendario({ celda, numero, hoy, lugar, conTabulador }: Pro
     <div role="gridcell" className={cn('min-w-0 px-px py-1', ancho)}>
       {celda.tipo === 'apartada' ? (
         <Apartada {...{ celda, boton, hoy }} />
+      ) : celda.tipo === 'dejada' ? (
+        <Dejada {...{ celda, boton, hoy }} />
       ) : (
         <Reservada {...{ celda, boton, hoy }} />
       )}
@@ -94,7 +98,7 @@ interface PropiedadesOcupada<T extends Celda['tipo']> {
 const corteDe = ({
   vieneDeAntes,
   sigueDespues,
-}: PropiedadesOcupada<'estadia'>['celda'] | PropiedadesOcupada<'apartada'>['celda']) =>
+}: PropiedadesOcupada<'estadia' | 'apartada' | 'dejada'>['celda']) =>
   cn(vieneDeAntes && 'rounded-l-none border-l-0', sigueDespues && 'rounded-r-none border-r-0');
 
 function Apartada({ celda, boton, hoy }: PropiedadesOcupada<'apartada'>) {
@@ -110,6 +114,35 @@ function Apartada({ celda, boton, hoy }: PropiedadesOcupada<'apartada'>) {
       {/* Angosta no cabe «Grupo de…»: primero lo que distingue. */}
       <span className="truncate">{celda.apartada.grupo.responsable ?? nombre}</span>
     </button>
+  );
+}
+
+/** Lleva a donde está ahora. Si no está en lo que se ve, solo lo dice. */
+function Dejada({ celda, boton, hoy }: PropiedadesOcupada<'dejada'>) {
+  const { dejada, ahora } = celda;
+  const clases = cn(CAJA, DEJADA.clases, corteDe(celda));
+  const contenido = (
+    <>
+      <span className="truncate">{ahora ? quienEs(ahora.estadia) : DEJADA.texto}</span>
+      <Icono nombre={DEJADA.icono} className="size-4" />
+    </>
+  );
+  return ahora ? (
+    <button
+      {...boton}
+      aria-label={describirDejada(dejada, ahora, hoy)}
+      title={describirDejada(dejada, ahora, hoy)}
+      className={clases}
+    >
+      {contenido}
+    </button>
+  ) : (
+    <div className={cn(clases, 'cursor-default hover:brightness-100')}>
+      <span className="sr-only">{describirDejada(dejada, ahora, hoy)}</span>
+      <span aria-hidden className="contents">
+        {contenido}
+      </span>
+    </div>
   );
 }
 
@@ -130,6 +163,8 @@ function Reservada({ celda, boton, hoy }: PropiedadesOcupada<'estadia'>) {
         clases,
         seLleva && 'pointer-fine:cursor-grab',
         corteDe(celda),
+        // Viene de otra habitación.
+        estadia.habitacionDesde && 'rounded-l-none',
       )}
     >
       {seLleva && !vieneDeAntes && !yaEmpezo(estadia, hoy) ? <Borde lado="left-0" /> : null}

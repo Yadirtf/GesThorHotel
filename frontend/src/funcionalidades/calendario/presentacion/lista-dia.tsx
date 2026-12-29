@@ -2,6 +2,7 @@ import { FiltroFichas } from '@/compartido/ui/filtro-fichas';
 
 import type { Calendario } from '../dominio/calendario';
 import { cumple, delDia, type FiltroDia, FILTROS_DIA } from '../dominio/del-dia';
+import { dondeEsta } from '../dominio/dejadas';
 import { agrupar } from '../dominio/grupos';
 import { conCambio, type VistaCalendario } from '../dominio/ventana';
 import type { AccionesCalendario } from './cuadricula';
@@ -38,9 +39,10 @@ export function ListaDia({
   readonly alCambiar: (vista: VistaCalendario) => void;
 }) {
   const filtro: FiltroDia = vista.solo ?? 'todas';
+  const donde = dondeEsta(calendario);
   const grupos = agrupar(calendario, vista.por ?? 'piso').map((g) => ({
     ...g,
-    fichas: g.habitaciones.map((h) => delDia(h, calendario)),
+    fichas: g.habitaciones.map((h) => delDia(h, calendario, donde)),
   }));
   const todas = grupos.flatMap((g) => g.fichas);
   const conFichas = grupos

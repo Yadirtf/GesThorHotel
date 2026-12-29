@@ -2,11 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { apartada, estadia, f, habitacion } from './apoyo-pruebas';
 import type { HabitacionCalendario } from './calendario';
+import type { DondeEsta } from './dejadas';
 import { type Celda, celdasDe, nochesDelHueco } from './celdas';
 
 const HOY = f('2026-12-22');
-const ver = (h: HabitacionCalendario, desde = '2026-12-22', dias = 7) =>
-  celdasDe(h, { desde: f(desde), dias, hoy: HOY });
+const ver = (
+  h: HabitacionCalendario,
+  desde = '2026-12-22',
+  dias = 7,
+  donde: DondeEsta = new Map(),
+) => celdasDe(h, { desde: f(desde), dias, hoy: HOY, donde });
 const forma = (celdas: readonly Celda[]) =>
   celdas.map((c) => [
     c.tipo === 'estadia' ? c.estadia.numero : c.tipo === 'hueco' ? c.hueco.entrada : '-',
@@ -135,5 +140,21 @@ describe('celdas de una habitación', () => {
       ['estadia', 7, 4],
       ['hueco', 11, 3],
     ]);
+  });
+
+  it('quien pasó a otra ocupa la nueva desde ese día, y en la que dejó queda dónde está', () => {
+    const luz = { ...estadia(1, '2026-12-20', '2026-12-25'), habitacionDesde: f('2026-12-22') };
+    const nueva = habitacion({ numero: '204' }, luz);
+    expect(forma(ver(nueva, '2026-12-20')).slice(0, 2)).toEqual([
+      ['-', 0, 5],
+      [1, 5, 6],
+    ]);
+    const dejada = { reservaId: 'r1', desde: f('2026-12-20'), hasta: f('2026-12-22') };
+    const donde = new Map([['r1', { estadia: luz, habitacion: nueva }]]);
+    const vieja = ver(habitacion({ dejadas: [dejada] }), '2026-12-20', 7, donde);
+    expect(vieja[1]).toMatchObject({ tipo: 'dejada', inicio: 1, medios: 4 });
+    expect(vieja[1]?.tipo === 'dejada' && vieja[1].ahora?.habitacion.numero).toBe('204');
+    const sinVerla = ver(habitacion({ dejadas: [dejada] }), '2026-12-20');
+    expect(sinVerla[1]).toMatchObject({ tipo: 'dejada', ahora: null });
   });
 });

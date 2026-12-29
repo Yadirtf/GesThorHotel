@@ -45,6 +45,10 @@ function alTocar(
     alVerApartada(celda.apartada, fila.habitacion);
     return;
   }
+  if (celda.tipo === 'dejada') {
+    if (celda.ahora) alAbrir(celda.ahora.estadia, celda.ahora.habitacion);
+    return;
+  }
   // Con el teclado no hay una noche tocada: es la primera libre.
   const tocada = (evento.target as Element).closest('[data-noche]')?.getAttribute('data-noche');
   alReservar(fila.habitacion, leerFecha(tocada ?? '') ?? celda.hueco.entrada);
