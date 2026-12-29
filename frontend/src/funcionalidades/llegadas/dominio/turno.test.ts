@@ -8,6 +8,7 @@ const estadia = (numero: number, entrada: string, salida: string): Estadia => ({
   ...{ reservaId: `r${numero}`, numero, huesped: null, personas: 2, tipoVendidoId: null },
   grupo: null,
   alojado: false,
+  yaSalio: false,
   ...{ entrada: entrada as Fecha, salida: salida as Fecha },
 });
 const habitacion = (
@@ -51,6 +52,12 @@ describe('el turno de hoy', () => {
     const sucia = turno(habitacion('101', 'sucia', sale, llega));
     expect(sucia.llegan[0]?.preparacion).toBe('por-limpiar');
     expect(turno(habitacion('101', 'sucia', sale)).salen[0]?.llegaOtro).toBe(false);
+  });
+
+  it('si quien estaba ya hizo el check-out, la marca de limpia vale (#102)', () => {
+    const salio = { ...estadia(2, '2026-12-29', HOY), alojado: true, yaSalio: true };
+    const { llegan } = turno(habitacion('101', 'limpia', salio, llega));
+    expect(llegan[0]).toMatchObject({ preparacion: 'lista', saleOtro: false });
   });
 
   it('de la dirección solo se lee lo que existe', () => {

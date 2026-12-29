@@ -52,9 +52,9 @@ function LlegadasDeSede({
           }
           enlaceCuenta={
             permisos.includes('folios.gestionar')
-              ? (estadia) => (
+              ? (estadia, alCheckOut = false) => (
                   <EnlaceCuenta
-                    reserva={estadia}
+                    {...{ reserva: estadia, alCheckOut }}
                     registrar={registrar(estadia.reservaId)}
                     deLlegadas={vista}
                   />

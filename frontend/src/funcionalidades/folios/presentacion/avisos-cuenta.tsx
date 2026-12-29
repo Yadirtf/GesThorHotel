@@ -48,12 +48,14 @@ export function Avisos(propiedades: PropiedadesAvisos) {
 function SinSaberse({ folio, acciones }: Pick<PropiedadesAvisos, 'folio' | 'acciones'>) {
   const { consumo, pago, devolucion, anular, dividir, porAnular } = acciones;
   const { abrirConsumo, abrirPago, abrirDevolucion, abrirAnular, abrirDividir } = acciones;
+  const { reabrir, abrirReabrir } = acciones;
   const { pasar, deshacer, porDeshacer, abrirPasar, abrirDeshacer, leerDeEmpresa } = acciones;
   const pendientes = [
     { que: 'pago', accion: pago, abrir: abrirPago },
     { que: 'devolucion', accion: devolucion, abrir: abrirDevolucion },
     { que: 'consumo', accion: consumo, abrir: abrirConsumo },
     { que: 'dividir', accion: dividir, abrir: abrirDividir },
+    { que: 'reabrir', accion: reabrir, abrir: abrirReabrir },
     { que: 'pasar', accion: pasar, abrir: leerDeEmpresa ?? abrirPasar },
     {
       que: 'deshacer',

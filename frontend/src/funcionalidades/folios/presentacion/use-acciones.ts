@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import { type PedidoDeReparto, repartidoEn } from '../dominio/cuentas';
-import { debe, type Folio, type Movimiento, type PedidoDeAnulacion } from '../dominio/folio';
-import { anotadoEn, anuladoEn } from '../dominio/intento';
+import { debe, type Folio, type Movimiento } from '../dominio/folio';
+import { anotadoEn } from '../dominio/intento';
 import type { Traslado } from '../dominio/traslado';
 import { useServicioFolios } from './contexto-folios';
 import { useAnotar } from './use-anotar';
+import { useAnulacion } from './use-anulacion';
+import { useSalida } from './use-salida';
 import { useAccionesEmpresa } from './use-acciones-empresa';
 import type { Cuenta } from './use-cuenta';
 import type { LoDeLaEmpresa } from './use-traslados';
@@ -22,27 +24,22 @@ export function useAcciones(
 ) {
   const servicio = useServicioFolios();
   const consumo = useAnotar(cuenta, 'consumo', servicio.cargarConsumo, anotadoEn);
-  const pago = useAnotar(
-    cuenta,
-    'pago',
-    servicio.registrarPago,
-    anotadoEn,
-    alAbrirPago !== null && debe(folio),
-  );
+  const yaAbierto = alAbrirPago !== null && debe(folio);
+  const pago = useAnotar(cuenta, 'pago', servicio.registrarPago, anotadoEn, yaAbierto);
   const devolucion = useAnotar(cuenta, 'devolucion', servicio.registrarDevolucion, anotadoEn);
   useEffect(() => {
     alAbrirPago?.();
   }, [alAbrirPago]);
-  const anular = useAnotar<PedidoDeAnulacion>(cuenta, 'anular', servicio.anular, anuladoEn);
+  const { elegirPorAnular, ...anulacion } = useAnulacion(cuenta, folio);
+  const { anular } = anulacion;
   const dividir = useAnotar<PedidoDeReparto>(cuenta, 'dividir', servicio.repartir, repartidoEn);
   const { elegirPorDeshacer, ...empresa } = useAccionesEmpresa(deEmpresa);
   const { pasar, deshacer } = empresa;
-  const [anuladoId, setAnuladoId] = useState<string | null>(null);
+  const { hacerSalida, ...salida } = useSalida(cuenta);
   const [deAntes, setDeAntes] = useState<Movimiento | null>(null);
-  // Al volver a la página, el que quedó sin saberse.
-  const suId = anular.intento?.pedido.movimientoId ?? anuladoId ?? anular.hecho?.movimientoId;
-  const porAnular = folio.movimientos.find(({ id }) => id === suId) ?? null;
-  const todas = [consumo, pago, devolucion, anular, dividir, pasar, deshacer];
+  const deDinero = { consumo, pago, devolucion };
+  const cambios = { dividir, ...salida };
+  const todas = [anular, pasar, deshacer, ...Object.values({ ...deDinero, ...cambios })];
   const olvidar = () => {
     for (const accion of todas) accion.olvidarHecho();
   };
@@ -52,29 +49,29 @@ export function useAcciones(
     accion.abrir();
   };
   return {
-    ...{ consumo, pago, devolucion, anular, dividir, ...empresa },
+    ...{ ...deDinero, ...anulacion, ...empresa, ...cambios },
     ...{ abrirConsumo: abrir(consumo), abrirPago: abrir(pago), abrirPasar: abrir(pasar) },
     ...{ abrirDevolucion: abrir(devolucion), abrirDividir: abrir(dividir) },
     abrirDeshacer: ({ id }: Pick<Traslado, 'id'>) => {
       olvidar();
       elegirPorDeshacer(id);
     },
-    /** El renglón que se está anulando o que se acaba de anular. */
-    porAnular,
+    hacerSalida: (reservaId: string) => {
+      olvidar();
+      hacerSalida(reservaId);
+    },
+    abrirReabrir: abrir(salida.reabrir),
     /** Lo anulado que se está volviendo a anotar bien. */
     deAntes,
     abrirAnular: ({ id }: Movimiento) => {
       olvidar();
-      // Hasta saber si quedó la anterior no se empieza otra: se retoma esa.
-      anular.abrir(id !== suId);
-      if (!anular.duda && !anular.enviando) setAnuladoId(id);
+      elegirPorAnular(id);
     },
     /** Sin olvidar la anulación: si vuelve sin anotarlo, el atajo sigue ahí. */
     corregir: (anulado: Movimiento) => {
-      const accion = { consumo, pago, devolucion }[anulado.tipo];
       for (const otra of todas) if (otra !== anular) otra.olvidarHecho();
       setDeAntes(anulado);
-      accion.abrir();
+      deDinero[anulado.tipo].abrir();
     },
   };
 }

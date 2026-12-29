@@ -61,6 +61,8 @@ export interface Reserva extends Estadia {
   readonly grupo: GrupoDeReserva | null;
   /** El check-in (#98); null: no ha llegado, o no se anotó. */
   readonly llegada: { readonly llegadaId: string; readonly registradaEn: string } | null;
+  /** El check-out (#102); null: no ha salido, o no se anotó. */
+  readonly cierre: { readonly salidaId: string; readonly registradaEn: string } | null;
 }
 
 /** Una reserva en el historial de un huésped (#84), en cualquiera de las sedes que lleva quien mira. */

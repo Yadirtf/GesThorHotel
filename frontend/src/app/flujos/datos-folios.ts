@@ -67,6 +67,8 @@ export function folioDe(
     admiteConsumos?: boolean;
     /** Lo que ahora debe la empresa (#101). */
     aCargo?: string;
+    /** Su check-out (#102). */
+    cierre?: object | null;
   } = {},
 ) {
   const de = (tipo: string) => suma(movimientos.flatMap((m) => (m.tipo === tipo ? m.monto : [])));
@@ -94,6 +96,7 @@ export function folioDe(
       versionReparto: 0,
     },
     admiteConsumos: penalidad === null,
+    cierre: null as object | null,
     ...cambio,
   };
 }

@@ -33,10 +33,18 @@ export const textoFallo = ({ tipo }: ErrorReparto) => FALLO[tipo];
 export const seReabre = ({ tipo }: ErrorReparto): boolean =>
   tipo === 'otro-dia' || tipo === 'repartio-otro' || tipo === 'no-disponible';
 
-export const SITUACION: Readonly<Record<NonNullable<Tarea['situacion']>, string>> = {
+const SITUACION: Readonly<Record<NonNullable<Tarea['situacion']>, string>> = {
   sale: 'Sale hoy',
   sigue: 'Sigue ocupada',
 };
+/** Si quien durmió ahí ya se fue, se queda o sale hoy; null si nadie. */
+export function textoSituacion({
+  situacion,
+  yaSalio,
+}: Pick<Tarea, 'situacion' | 'yaSalio'>): string | null {
+  if (yaSalio) return 'Ya salió: se puede entrar';
+  return situacion && SITUACION[situacion];
+}
 
 export const textoRecienPropuestas = (n: number): string =>
   n === 1

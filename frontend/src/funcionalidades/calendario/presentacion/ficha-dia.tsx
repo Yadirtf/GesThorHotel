@@ -104,7 +104,7 @@ function Ocupacion({
     ) : null;
   return (
     <>
-      {deReserva('Sale', 'salir', sale)}
+      {sale?.yaSalio ? deReserva('Ya salió', 'check', sale) : deReserva('Sale', 'salir', sale)}
       {llega?.alojado ? deReserva('Alojado', 'cama', llega) : deReserva('Llega', 'flecha', llega)}
       {esHoy && sigue?.alojado === false
         ? deReserva('Sin check-in', 'alerta', sigue)

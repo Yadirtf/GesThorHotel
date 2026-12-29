@@ -11,6 +11,8 @@ export interface PersonaAsignable {
 export interface Tarea extends HabitacionTablero {
   /** Quien durmió ahí sale hoy o sigue; null si nadie. */
   readonly situacion: 'sale' | 'sigue' | null;
+  /** Quien salía hoy ya hizo el check-out (#102). */
+  readonly yaSalio: boolean;
 }
 
 export interface HabitacionReparto extends Tarea {

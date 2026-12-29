@@ -17,9 +17,9 @@ const boton = (numero: string) =>
   screen.findByRole('button', { name: `La ${numero} ya está limpia` });
 
 function abrir(mias: readonly string[], extra: Parameters<typeof hotelConReparto>[0] = {}) {
-  const { duenas, estados, manejadores } = hotelConReparto(extra, ['limpieza.propias']);
+  const { duenas, estados, salieron, manejadores } = hotelConReparto(extra, ['limpieza.propias']);
   for (const numero of mias) duenas[numero] = ANA;
-  return { duenas, estados, ...renderizarApp('/limpieza', manejadores) };
+  return { duenas, estados, salieron, ...renderizarApp('/limpieza', manejadores) };
 }
 
 describe('Las habitaciones de quien limpia (#89)', () => {
@@ -42,6 +42,15 @@ describe('Las habitaciones de quien limpia (#89)', () => {
     });
     expect(de(TABLERO)).toHaveLength(0);
     expect(de(REPARTO)).toHaveLength(0);
+  });
+
+  it('dice cuándo ya se puede entrar porque el huésped salió (#102)', async () => {
+    const { salieron } = abrir(['101']);
+    expect(await boton('101')).toBeVisible();
+    expect(screen.queryByText(/Ya salió/)).toBeNull();
+    salieron.add('101');
+    window.dispatchEvent(new Event('visibilitychange'));
+    expect(await screen.findByText('Ya salió: se puede entrar')).toBeVisible();
   });
 
   it('se deshace, y al terminar todas lo dice', async () => {

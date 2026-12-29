@@ -32,7 +32,7 @@ export {
   type VistaSinAnticipo,
 } from './presentacion/pagina-reservas';
 export { ReservasDeHuesped } from './presentacion/reservas-de-huesped';
-export type { PasoDeCheckIn } from './dominio/llegada';
+export { type PasoDeCheckIn, pasoDeCheckIn, tocaSalir } from './dominio/llegada';
 export type { Reserva } from './dominio/reserva';
 export { claveDeReservas, useReservaPorId } from './presentacion/use-reservas';
 export { type GrupoDeReserva, nombreGrupo, quienEs } from './dominio/quien-es';

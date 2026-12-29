@@ -28,6 +28,7 @@ const POR_CODIGO: Readonly<Record<string, ErrorCambio>> = {
   'reserva.no_se_puede_mover': 'ya-empezo',
   'reserva.ya_llego': 'ya-empezo',
   'reserva.ya_termino': 'ya-termino',
+  'reserva.ya_salio': 'ya-salio',
   'reserva.ya_cancelada': 'ya-no-activa',
   'reserva.quitar_noches_cuesta': 'quitar-cuesta',
   'reserva.plan_archivado': 'plan-archivado',

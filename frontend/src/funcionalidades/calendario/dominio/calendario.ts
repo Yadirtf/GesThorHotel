@@ -26,6 +26,8 @@ export interface EstadiaCalendario {
   readonly tipoVendidoId: string | null;
   /** Ya hizo su check-in (#98). */
   readonly alojado: boolean;
+  /** Ya hizo el check-out (#102). */
+  readonly yaSalio: boolean;
 }
 
 /** Guardada para un grupo sin venderla: no se puede vender, pero tampoco llega nadie todavía (#93). */

@@ -5,6 +5,7 @@ import { PaginaCuenta } from '@/funcionalidades/folios';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { EnlaceCheckIn } from '../componentes/enlace-check-in';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 
@@ -25,10 +26,24 @@ function useAPagar() {
   return aPagar ? alAbrirPago : null;
 }
 
+/** Lo que traía al entrar: del check-in se vuelve a donde se estaba antes. */
+function useDeDonde() {
+  const { delCalendario, deLlegadas, deGrupo, deReservas } = useRouterState({
+    select: (s) => s.location.state,
+  });
+  return {
+    ...(delCalendario && { delCalendario }),
+    ...(deLlegadas && { deLlegadas }),
+    ...(deGrupo && { deGrupo }),
+    deReservas,
+  };
+}
+
 function RutaCuenta() {
   const alAbrirPago = useAPagar();
   const { reservaId } = Route.useParams();
   const { sesion } = useSesion();
+  const deDonde = useDeDonde();
   const [paraCobrar, setParaCobrar] = useState(false);
   return (
     <PantallaReservas
@@ -50,6 +65,9 @@ function RutaCuenta() {
               : null
           }
           enlaceVolver={<EnlaceVolverReservas />}
+          enlaceCheckIn={(reserva, paso) => (
+            <EnlaceCheckIn principal {...deDonde} {...{ reserva, paso }} />
+          )}
           enlaceReservas={
             <Link to="/reservas" className={clasesEnlaceSecundario}>
               Ir a Reservas

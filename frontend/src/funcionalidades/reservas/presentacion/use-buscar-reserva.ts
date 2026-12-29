@@ -22,7 +22,11 @@ const aFila = (reserva: Reserva) => ({
   id: String(reserva.numero),
   titulo: `Reserva ${reserva.numero} · ${reserva.huesped ?? 'Sin datos del huésped'}`,
   detalles: [textoEstadia(reserva, hoyEnElHotel())],
-  insignia: reserva.cancelacion && textoCancelada(reserva.cancelacion),
+  insignia: reserva.cancelacion
+    ? textoCancelada(reserva.cancelacion)
+    : reserva.cierre
+      ? 'Ya salió'
+      : null,
 });
 
 /** La reserva con ese número, para el buscador de la barra (#84). */

@@ -9,6 +9,7 @@ import { clasesEnlaceBoton, clasesEnlaceSecundario } from './enlace-boton';
 const TEXTO: Readonly<Record<PasoDeCheckIn, string>> = {
   hacer: 'Hacer check-in',
   ver: 'Ver check-in',
+  olvidada: 'Anotar que se alojó',
   hoja: 'Ver hoja de llegada',
 };
 

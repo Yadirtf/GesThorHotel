@@ -55,17 +55,25 @@ function Acciones({
 }
 
 const Insignias = ({
-  reserva: { cancelacion, llegada },
+  reserva: { cancelacion, llegada, cierre, salida },
+  hoy,
   marca,
 }: {
   readonly reserva: Reserva;
+  readonly hoy: Fecha;
   readonly marca: ReactNode;
 }) =>
   cancelacion ? (
     <InsigniaEstado tono="neutro">{textoCancelada(cancelacion)}</InsigniaEstado>
   ) : (
     <>
-      {llegada ? (
+      {cierre ? (
+        <InsigniaEstado tono="neutro" icono="check">
+          Ya salió
+        </InsigniaEstado>
+      ) : llegada && salida < hoy ? (
+        <InsigniaEstado tono="neutro">Sin check-out</InsigniaEstado>
+      ) : llegada ? (
         <InsigniaEstado tono="exito" icono="cama">
           Alojado
         </InsigniaEstado>
@@ -110,7 +118,7 @@ export function FichaReserva({
     <Ficha
       titulo={nombre}
       atenuada={cancelacion !== null}
-      insignias={<Insignias {...{ reserva, marca }} />}
+      insignias={<Insignias {...{ reserva, hoy, marca }} />}
       detalles={[
         datos,
         ...(mismasFechas ? [] : [textoEstadia(reserva, hoy)]),

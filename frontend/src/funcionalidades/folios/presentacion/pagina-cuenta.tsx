@@ -4,7 +4,13 @@ import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import type { AccesoListo } from '@/funcionalidades/acceso';
-import { type Reserva, useReservaPorId } from '@/funcionalidades/reservas';
+import {
+  hoyEnElHotel,
+  type PasoDeCheckIn,
+  pasoDeCheckIn,
+  type Reserva,
+  useReservaPorId,
+} from '@/funcionalidades/reservas';
 
 import type { ErrorVer } from '../dominio/folio';
 import { CuentaAbierta } from './cuenta-abierta';
@@ -20,6 +26,8 @@ export interface PropiedadesPaginaCuenta {
   /** Se llegó a registrar un pago: el diálogo se abre solo, y se avisa para que sea una vez. null: solo a verla. */
   readonly alAbrirPago: (() => void) | null;
   readonly enlaceVolver: ReactNode;
+  /** A hacer su check-in, o a anotar el que se olvidó. */
+  readonly enlaceCheckIn: (reserva: Reserva, paso: PasoDeCheckIn) => ReactNode;
   readonly enlaceReservas: ReactNode;
 }
 
@@ -30,6 +38,7 @@ export function PaginaCuenta({
   alPedirContrasena,
   alAbrirPago,
   enlaceVolver,
+  enlaceCheckIn,
   enlaceReservas,
 }: PropiedadesPaginaCuenta) {
   const cuenta = useCuenta(sede.sedeId, reservaId);
@@ -51,6 +60,8 @@ export function PaginaCuenta({
         <CuentaAbierta
           {...{ cuenta, deEmpresa, folio, alPedirContrasena, alAbrirPago, enlaceReservas }}
           reserva={vista}
+          supervisaSalidas={sede.permisos.includes('reservas.deshacer_llegada')}
+          enlaceCheckIn={elQueFalta(vista, alPedirContrasena !== null, enlaceCheckIn)}
           puedeAnularPagos={sede.permisos.includes('folios.anular_pagos')}
         />
       ) : error ? (
@@ -77,6 +88,16 @@ export function PaginaCuenta({
       )}
     </>
   );
+}
+
+/** Con PIN no se anota el que se olvidó. */
+function elQueFalta(
+  reserva: Reserva,
+  conPin: boolean,
+  enlace: PropiedadesPaginaCuenta['enlaceCheckIn'],
+): ReactNode {
+  const paso = pasoDeCheckIn(reserva, hoyEnElHotel());
+  return paso === 'hacer' || (paso === 'olvidada' && !conPin) ? enlace(reserva, paso) : null;
 }
 
 /** Si falla al volver a leerla, la cuenta sigue abierta con la que había: cerrarla borraría lo que se acaba de anotar. */

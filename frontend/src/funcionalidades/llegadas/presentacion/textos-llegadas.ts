@@ -7,7 +7,7 @@ import type { TonoInsignia } from '@/compartido/ui/insignia-estado';
 import type { TipoCalendario } from '@/funcionalidades/calendario';
 import { quienEs } from '@/funcionalidades/reservas';
 
-import type { Estadia, Lista, Llegada, Movimiento, Preparacion } from '../dominio/turno';
+import type { Estadia, Lista, Llegada, Movimiento, Preparacion, Salida } from '../dominio/turno';
 
 export const ASPECTO: Readonly<
   Record<
@@ -84,12 +84,20 @@ export function resumenDe(todas: readonly Llegada[]): string {
   return `${cuantos}${llegan.length === 1 ? 'La habitación está lista.' : 'Todas las habitaciones están listas.'}`;
 }
 
+/** Cuántos faltan por salir, desde que sale el primero. */
+export function resumenSalen(todas: readonly Salida[]): string | null {
+  const faltan = todas.filter(({ estadia }) => !estadia.yaSalio).length;
+  if (faltan === 0) return todas.length === 1 ? 'Ya salió.' : 'Ya salieron todos.';
+  if (faltan === todas.length) return null;
+  return faltan === 1 ? 'Falta 1 por salir.' : `Faltan ${faltan} por salir.`;
+}
+
 /** Si otro huésped sale hoy de ahí, qué revisar antes de limpiarla o entregarla. */
 export function avisoDeSalida({ preparacion, saleOtro }: Llegada): readonly string[] {
   if (!saleOtro) return [];
   return preparacion === 'por-confirmar'
     ? [
-        'Está marcada como limpia, pero hoy sale otro huésped. Si ya salió y la limpiaron después, puedes entregarla.',
+        'Está marcada como limpia, pero falta el check-out del huésped anterior. Hazlo antes de entregarla.',
       ]
-    : ['Hoy sale otro huésped: confirma que ya salió.'];
+    : ['Falta el check-out del huésped que sale hoy de ahí.'];
 }

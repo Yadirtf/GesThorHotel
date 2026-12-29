@@ -22,6 +22,7 @@ export function EnlaceCuenta({
   reserva: { reservaId, numero, huesped },
   principal = false,
   registrar = null,
+  alCheckOut = false,
   deReservas,
   delCalendario,
   deLlegadas,
@@ -34,13 +35,19 @@ export function EnlaceCuenta({
   };
   readonly principal?: boolean;
   readonly registrar?: Registrar | null;
+  /** Ya es su día de salida: ahí se hace el check-out (#102). */
+  readonly alCheckOut?: boolean;
   /** De dónde se sale, para volver a lo mismo. */
   readonly delCalendario?: VistaCalendario;
   readonly deLlegadas?: VistaLlegadas;
   readonly deGrupo?: string;
   readonly deReservas?: VistaReservas | undefined;
 }) {
-  const texto = registrar ? `Registrar ${registrar}` : 'Ver la cuenta';
+  const texto = registrar
+    ? `Registrar ${registrar}`
+    : alCheckOut
+      ? 'Ir al check-out'
+      : 'Ver la cuenta';
   return (
     <Link
       to="/reservas/$reservaId/cuenta"
@@ -55,7 +62,8 @@ export function EnlaceCuenta({
       className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}
       aria-label={`${texto} de la reserva ${numero}${huesped ? `, ${huesped}` : ''}`}
     >
-      {texto}
+      {/* Con guion que no se parte al final del renglón. */}
+      {texto.replaceAll('-', '\u2011')}
     </Link>
   );
 }

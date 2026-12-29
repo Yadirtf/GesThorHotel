@@ -30,9 +30,11 @@ export function Contenido({
   const { cancelacion, entrada } = reserva;
   const noLlego = cancelacion?.motivo === 'no-show';
   const vigentes = folio.movimientos.filter(({ anulado }) => !anulado);
-  const hayConsumo = vigentes.some(({ tipo }) => tipo === 'consumo');
+  const hayConsumo = !folio.cierre && vigentes.some(({ tipo }) => tipo === 'consumo');
   const hayPago = vigentes.some(({ tipo }) => tipo !== 'consumo');
-  const seReparte = cargosPorRepartir(folio).length > 0;
+  // Después del check-out los cargos no cambian.
+  const cerrada = folio.cierre !== null;
+  const seReparte = !cerrada && cargosPorRepartir(folio).length > 0;
   const conPin = alPedirContrasena !== null;
   return sinCuenta(folio) ? (
     <Aviso tono="info" titulo="No hay nada por cobrar">
@@ -44,12 +46,12 @@ export function Contenido({
         titulo="Cargos"
         renglones={cargos(folio, noLlego)}
         vacio="No hay cargos."
-        alAnular={conPin ? null : alAnular}
+        alAnular={conPin || cerrada ? null : alAnular}
       >
         {conPin || !seReparte ? null : (
           <Boton
             variante="fantasma"
-            className="-ml-3 text-left whitespace-normal"
+            className="-ml-(--relleno-control) text-left whitespace-normal"
             onClick={alDividir}
           >
             {estaDividida(folio) ? 'Cambiar quién paga' : 'Dividir la cuenta'}
@@ -67,17 +69,30 @@ export function Contenido({
         ) : null}
       </Renglones>
       {alPedirContrasena && (seReparte || (puedeAnularPagos && hayPago)) ? (
-        <p className="flex flex-wrap items-center gap-x-2 text-detalle text-texto-suave">
-          Para {hayConsumo || puedeAnularPagos ? 'anular algo o ' : ''}dividir la cuenta, entra con
-          tu contraseña.
-          <Boton variante="fantasma" onClick={alPedirContrasena}>
-            Entrar con contraseña
-          </Boton>
-        </p>
+        <ConContrasena alPedir={alPedirContrasena}>
+          {cerrada
+            ? 'anular un pago'
+            : `${hayConsumo || puedeAnularPagos ? 'anular algo o ' : ''}dividir la cuenta`}
+        </ConContrasena>
       ) : null}
     </>
   );
 }
+
+const ConContrasena = ({
+  alPedir,
+  children,
+}: {
+  readonly alPedir: () => void;
+  readonly children: string;
+}) => (
+  <p className="flex flex-wrap items-center gap-x-2 text-detalle text-texto-suave">
+    Para {children}, entra con tu contraseña.
+    <Boton variante="fantasma" onClick={alPedir}>
+      Entrar con contraseña
+    </Boton>
+  </p>
+);
 
 const QuienAnula = ({ seDevolvio }: { readonly seDevolvio: boolean }) => (
   <p className="text-detalle text-texto-suave">

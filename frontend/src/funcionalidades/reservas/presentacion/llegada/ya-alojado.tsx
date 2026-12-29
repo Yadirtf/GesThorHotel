@@ -1,3 +1,4 @@
+import type { Fecha } from '@gesthor/dominio';
 import { type ReactNode, useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
@@ -6,7 +7,7 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 import type { TextosElegir } from '@/funcionalidades/huespedes';
 
 import type { HuespedDeReserva } from '../../dominio/borrador';
-import { type Preparacion, puedeDeshacer } from '../../dominio/llegada';
+import { type Preparacion, quienDeshace } from '../../dominio/llegada';
 import type { Reserva } from '../../dominio/reserva';
 import { SeccionHoja } from '../hoja/seccion-hoja';
 import { SeccionHuesped } from '../seccion-huesped';
@@ -23,7 +24,7 @@ export function YaAlojado({
   conPin,
   autoriza,
   sedeId,
-  termino,
+  hoy,
   releer,
   alPrestar,
   enlaceCuenta,
@@ -37,26 +38,27 @@ export function YaAlojado({
   /** Lo deshace aunque ya haya pasado una hora. */
   readonly autoriza: boolean;
   readonly sedeId: string;
-  /** Ya se fue: solo se mira. */
-  readonly termino: boolean;
+  readonly hoy: Fecha;
   readonly releer: () => Promise<void>;
   readonly alPrestar: (prestado: boolean) => void;
   readonly enlaceCuenta: ReactNode;
 }) {
-  const impide = porQueNoDeshace(conPin, puedeDeshacer(llegada, leidaEn, autoriza));
+  const quien = quienDeshace(reserva, llegada, leidaEn, autoriza);
+  const termino = reserva.cierre !== null || reserva.salida < hoy;
   return (
     <div className="space-y-6">
       <Donde
         numero={habitacion.numero}
-        enlaceCuenta={enlaceCuenta}
-        impide={impide}
-        termino={termino}
+        impide={quien === 'nadie' ? null : porQueNoDeshace(conPin, quien === 'quien-mira')}
+        {...{ reserva, hoy, enlaceCuenta }}
         deshacer={
-          <Deshacer
-            {...{ checkIn, reserva }}
-            llegadaId={llegada.llegadaId}
-            numero={habitacion.numero}
-          />
+          quien === 'nadie' ? null : (
+            <Deshacer
+              {...{ checkIn, reserva }}
+              llegadaId={llegada.llegadaId}
+              numero={habitacion.numero}
+            />
+          )
         }
       />
       {huespedId === null && reserva.huesped === null && !termino ? (
@@ -81,32 +83,52 @@ function porQueNoDeshace(conPin: boolean, aTiempo: boolean): string | null {
   return aTiempo ? null : '¿Hay un error? El administrador o el dueño pueden deshacer el check-in.';
 }
 
+const ComoVa = ({
+  reserva: { cierre, salida },
+  hoy,
+}: {
+  readonly reserva: Reserva;
+  readonly hoy: Fecha;
+}) =>
+  cierre ? (
+    <InsigniaEstado tono="neutro" icono="check">
+      Ya salió
+    </InsigniaEstado>
+  ) : salida < hoy ? (
+    <InsigniaEstado tono="neutro">Sin check-out</InsigniaEstado>
+  ) : (
+    <InsigniaEstado tono="exito" icono="cama">
+      Alojado
+    </InsigniaEstado>
+  );
+
 const Donde = ({
   numero,
   enlaceCuenta,
   impide,
-  termino,
+  reserva,
+  hoy,
   deshacer,
 }: {
   readonly numero: string;
   readonly enlaceCuenta: ReactNode;
   /** Por qué no lo puede deshacer; null: puede. */
   readonly impide: string | null;
-  readonly termino: boolean;
+  readonly reserva: Reserva;
+  readonly hoy: Fecha;
+  /** null: ya nadie puede. */
   readonly deshacer: ReactNode;
 }) => (
   <Tarjeta className="space-y-4">
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <strong className="font-titulo text-titulo font-semibold tabular-nums">{numero}</strong>
-      <InsigniaEstado tono={termino ? 'neutro' : 'exito'} icono="cama">
-        {termino ? 'Ya se fue' : 'Alojado'}
-      </InsigniaEstado>
+      <ComoVa {...{ reserva, hoy }} />
     </p>
     <div className="flex flex-wrap gap-3 empty:hidden">
       {enlaceCuenta}
-      {impide === null && !termino ? deshacer : null}
+      {impide === null ? deshacer : null}
     </div>
-    {impide === null || termino ? null : <p className="text-detalle text-texto-suave">{impide}</p>}
+    {impide === null ? null : <p className="text-detalle text-texto-suave">{impide}</p>}
   </Tarjeta>
 );
 

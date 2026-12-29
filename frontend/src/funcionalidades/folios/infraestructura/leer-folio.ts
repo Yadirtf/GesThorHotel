@@ -91,6 +91,10 @@ export const aFolio = (f: z.infer<typeof esquemaFolio>): Folio => ({
   })),
   repartoHospedaje: porcentajes(f.repartoHospedaje),
   versionReparto: f.versionReparto,
+  cierre: f.cierre && {
+    salidaId: f.cierre.salidaId,
+    registradaEn: instante(f.cierre.registradaEn),
+  },
 });
 
 export const esquemaSinAnticipo = z.object({

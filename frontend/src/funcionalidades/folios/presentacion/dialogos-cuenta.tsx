@@ -1,3 +1,5 @@
+import type { Reserva } from '@/funcionalidades/reservas';
+
 import type { Traslados } from '../dominio/traslado';
 import { DialogoAnular } from './dialogo-anular';
 import { DialogoConsumo } from './dialogo-consumo';
@@ -6,21 +8,27 @@ import { DialogoDevolucion } from './dialogo-devolucion';
 import { DialogoDividir } from './dialogo-dividir';
 import { DialogoPago } from './dialogo-pago';
 import { DialogoPasar } from './dialogo-pasar';
+import { DialogoReabrir } from './dialogo-reabrir';
 import type { Acciones } from './use-acciones';
 
 /** El de lo que se está haciendo: uno a la vez. */
 export function Dialogos({
-  acciones: { consumo, pago, devolucion, anular, dividir, porAnular, deAntes, ...empresa },
+  acciones: { consumo, pago, devolucion, anular, dividir, porAnular, deAntes, reabrir, ...empresa },
   traslados,
   autoriza,
   anticipo,
-  ...de
-}: Pick<Parameters<typeof DialogoPago>[0], 'folio' | 'reservaId' | 'deQuien'> & {
+  reserva,
+  ...resto
+}: Pick<Parameters<typeof DialogoPago>[0], 'folio' | 'deQuien'> & {
   readonly acciones: Acciones;
+  readonly reserva: Reserva;
   readonly traslados: Traslados | null;
   readonly autoriza: boolean;
   readonly anticipo: boolean;
 }) {
+  const de = { ...resto, reservaId: reserva.reservaId };
+  // Si otra persona lo cambia con la pregunta abierta, se responde por el que se preguntó.
+  const salidaId = reabrir.intento?.pedido.movimientoId ?? de.folio.cierre?.salidaId;
   return (
     <>
       {consumo.abierto ? (
@@ -41,6 +49,9 @@ export function Dialogos({
           traslado={empresa.porDeshacer}
           {...de}
         />
+      ) : null}
+      {reabrir.abierto && salidaId ? (
+        <DialogoReabrir anotar={reabrir} {...{ salidaId, reserva }} {...resto} />
       ) : null}
       {anular.abierto && porAnular ? (
         <DialogoAnular

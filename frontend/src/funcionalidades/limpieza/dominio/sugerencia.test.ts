@@ -15,6 +15,7 @@ const hab = (n: number, cambios: Partial<HabitacionReparto> = {}): HabitacionRep
   pisoId: n < 200 ? 'p1' : 'p2',
   estado: 'sucia',
   situacion: null,
+  yaSalio: false,
   asignadaA: null,
   ...cambios,
 });

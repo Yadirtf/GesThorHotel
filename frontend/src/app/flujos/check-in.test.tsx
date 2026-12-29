@@ -95,7 +95,7 @@ describe('hacer el check-in (#98)', () => {
   it.each([
     [{ entrada: dia(1), salida: dia(2) }, 'Todavía no es su día de entrada'],
     [{ cancelacion: { motivo: 'huesped', penalidad: '0.00' } }, 'Esta reserva ya no está activa'],
-    [{ entrada: dia(-3), salida: dia(-1) }, 'Esta reserva ya terminó'],
+    [{ entrada: dia(-10), salida: dia(-8) }, 'Esta reserva terminó hace más de 7 días'],
   ])('la que no se puede recibir dice por qué: %o', async (reserva, texto) => {
     abrir(preparada(reserva));
     expect(await screen.findByText(texto)).toBeVisible();

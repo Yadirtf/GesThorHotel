@@ -40,7 +40,7 @@ describe('llegadas y salidas (#88)', () => {
     ).toBeVisible();
     const confirmar = await fila('Llegan', '202 · Reserva 1002');
     expect(confirmar.getByText('Confirma la salida')).toBeVisible();
-    expect(confirmar.getByText(/hoy sale otro huésped/)).toBeVisible();
+    expect(confirmar.getByText(/falta el check-out del huésped anterior/)).toBeVisible();
     expect(
       (await fila('Salen', `202 · ${SALE.huesped}`)).getByText(/Hoy llega otro huésped/),
     ).toBeVisible();
