@@ -16,6 +16,7 @@ import { EstadoElegida } from './estado-elegida';
 import { SinLibres } from './sin-libres';
 import { detalleFalloLectura } from './textos-recibir';
 import type { Recibir } from './use-recibir';
+import { VerLasDemas } from './ver-las-demas';
 
 export interface EnlacesDeInventario {
   /** null si no le corresponde: se le dice a quién pedirlo. */
@@ -155,28 +156,3 @@ function Libres({
     </div>
   );
 }
-
-const VerLasDemas = ({
-  cuantas,
-  todas,
-  setTodas,
-}: {
-  readonly cuantas: number;
-  readonly todas: boolean;
-  readonly setTodas: (todas: boolean) => void;
-}) => (
-  <Boton
-    variante="fantasma"
-    className="h-auto max-w-full whitespace-normal"
-    aria-expanded={todas}
-    onClick={() => {
-      setTodas(!todas);
-    }}
-  >
-    {todas
-      ? 'Ocultar las que no están listas'
-      : cuantas === 1
-        ? 'Ver 1 que no está lista'
-        : `Ver ${String(cuantas)} que no están listas`}
-  </Boton>
-);

@@ -16,6 +16,7 @@ import {
 } from './leer-reserva';
 import { crearApartadasHttp } from './apartadas-http';
 import { crearCambiosHttp } from './cambios-http';
+import { crearCambioHabitacionHttp } from './cambio-habitacion-http';
 import { crearCancelacionesHttp } from './cancelaciones-http';
 import { crearGruposHttp } from './grupos-http';
 import { crearHojasHttp } from './hojas-http';
@@ -137,6 +138,7 @@ export const crearServicioReservasHttp = (cliente: ClienteHttp): ServicioReserva
     ),
   ...crearCancelacionesHttp(cliente),
   ...crearCambiosHttp(cliente),
+  ...crearCambioHabitacionHttp(cliente),
   ...crearGruposHttp(cliente),
   ...crearApartadasHttp(cliente),
   ...crearLlegadasHttp(cliente),

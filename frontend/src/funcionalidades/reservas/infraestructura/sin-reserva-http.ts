@@ -9,7 +9,7 @@ import type { ErrorSinReserva } from '../dominio/sin-reserva';
 import { aReserva, codigoDe, convertirCon, esquemaReserva } from './leer-reserva';
 import { traducirErrorReservas } from './traducir-error-reservas';
 
-const esquemaParaHoy = z.object({
+export const esquemaParaHoy = z.object({
   habitaciones: z.array(
     z.object({
       habitacionId: z.string(),

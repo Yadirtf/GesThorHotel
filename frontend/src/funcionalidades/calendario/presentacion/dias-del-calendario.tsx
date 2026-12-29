@@ -34,6 +34,8 @@ interface PropiedadesDias {
   readonly enlaceCuenta: PropiedadesPaginaCalendario['enlaceCuenta'];
   readonly enlaceCheckIn: PropiedadesPaginaCalendario['enlaceCheckIn'];
   readonly enlaceGrupo: PropiedadesPaginaCalendario['enlaceGrupo'];
+  readonly enlaceHabitacion: PropiedadesPaginaCalendario['enlaceHabitacion'];
+  readonly alPasar: PropiedadesPaginaCalendario['alPasar'];
   readonly porCambiar: PropiedadesPaginaCalendario['porCambiar'];
 }
 
@@ -55,6 +57,8 @@ export function DiasDelCalendario({
   enlaceCuenta,
   enlaceCheckIn,
   enlaceGrupo,
+  enlaceHabitacion,
+  alPasar,
   porCambiar,
   ...salidas
 }: PropiedadesDias) {
@@ -64,10 +68,9 @@ export function DiasDelCalendario({
   const { mover, soltar, moviendo } = useMover({
     calendario,
     sedeId: sede.sedeId,
-    ...{ conPin, modo, vista, alCambiar, alCambiarReserva },
+    ...{ conPin, modo, vista, alCambiar, alCambiarReserva, alPasar },
     porCambiar: cambiandoDias ? null : porCambiar,
   });
-  const { tipos, hoy } = calendario;
   const acciones = {
     alAbrir: (estadia: EstadiaAbierta['estadia'], habitacion: HabitacionCalendario) => {
       setAbierta({ estadia, habitacion });
@@ -90,7 +93,7 @@ export function DiasDelCalendario({
       {hojaHueco}
       <HojaEstadia
         abierta={abierta}
-        {...{ tipos, hoy, enlaceReserva, enlaceCuenta, enlaceCheckIn }}
+        {...{ calendario, enlaceReserva, enlaceCuenta, enlaceCheckIn, enlaceHabitacion }}
         alMover={(que) => {
           setAbierta(null);
           mover(que);

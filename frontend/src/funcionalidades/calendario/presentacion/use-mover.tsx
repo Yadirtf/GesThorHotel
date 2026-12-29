@@ -1,4 +1,4 @@
-import { sumarDias } from '@gesthor/dominio';
+import { type Fecha, sumarDias } from '@gesthor/dominio';
 import { type ReactNode, useState } from 'react';
 
 import {
@@ -7,6 +7,7 @@ import {
   type Lugar,
   type ReservaPorCambiar,
   useCambiar,
+  yaEmpezo,
 } from '@/funcionalidades/reservas';
 
 import type { Calendario } from '../dominio/calendario';
@@ -36,6 +37,10 @@ const hayQuePreguntar = ({ estadia, habitacion }: EstadiaAbierta, destino: Desti
   estadia.salida !== destino.salida ||
   habitacion.tipoId !== destino.habitacion.tipoId;
 
+/** Ya está adentro y se soltó sobre otra habitación. */
+const pasaAOtra = ({ estadia, habitacion }: EstadiaAbierta, destino: Destino, hoy: Fecha) =>
+  yaEmpezo(estadia, hoy) && destino.habitacion.habitacionId !== habitacion.habitacionId;
+
 interface PropiedadesMover {
   readonly calendario: Calendario;
   readonly sedeId: string;
@@ -45,6 +50,14 @@ interface PropiedadesMover {
   readonly vista: VistaCalendario;
   readonly alCambiar: (vista: VistaCalendario) => void;
   readonly porCambiar: PropiedadesPaginaCalendario['porCambiar'];
+  /** Quien ya está adentro pasa a otra en su propia pantalla, donde se dice por qué (#103). */
+  readonly alPasar: PropiedadesPaginaCalendario['alPasar'];
+}
+
+interface Mover {
+  readonly mover: (abierta: EstadiaAbierta) => void;
+  readonly soltar: AlSoltar;
+  readonly moviendo: ReactNode;
 }
 
 /** Pasar una reserva a otra habitación o a otras fechas: la pregunta y, al guardar, cómo quedó. */
@@ -57,11 +70,8 @@ export function useMover({
   vista,
   alCambiar,
   porCambiar: elegidaEnReservas,
-}: PropiedadesMover): {
-  readonly mover: (abierta: EstadiaAbierta) => void;
-  readonly soltar: AlSoltar;
-  readonly moviendo: ReactNode;
-} {
+  alPasar,
+}: PropiedadesMover): Mover {
   const [elegida, setElegida] = useState<EstadiaAbierta | null>(null);
   const cambiar = useCambiar(sedeId, alCambiarReserva);
   const posibles = useHabitacionesPosibles(calendario, sedeId, conPin);
@@ -83,6 +93,10 @@ export function useMover({
   return {
     mover,
     soltar: async (tomada, destino) => {
+      if (pasaAOtra(tomada, destino, hoy)) {
+        alPasar(tomada.estadia.reservaId, destino.habitacion.habitacionId);
+        return;
+      }
       const lugar = lugarDelDestino(destino);
       if (hayQuePreguntar(tomada, destino)) {
         mover(tomada, lugar);

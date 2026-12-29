@@ -81,6 +81,7 @@ const aCalendario = (c: z.infer<typeof esquemaCalendario>): Calendario => ({
       salida: fecha(e.salida),
       habitacionDesde: e.habitacionDesde === null ? null : fecha(e.habitacionDesde),
     })),
+    dejadas: h.dejadas.map((d) => ({ ...d, desde: fecha(d.desde), hasta: fecha(d.hasta) })),
     apartadas: h.apartadas.map((a) => ({
       ...a,
       entrada: fecha(a.entrada),

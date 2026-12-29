@@ -29,6 +29,8 @@ export interface PropiedadesPaginaCheckIn extends EnlacesDeHuesped {
   readonly enlaceVolver: ReactNode;
   /** null si quien mira no atiende las cuentas. */
   readonly enlaceCuenta: (reserva: Reserva) => ReactNode;
+  /** Pasar a otra a quien ya está adentro (#103). */
+  readonly enlaceHabitacion: ReactNode;
   /** null si quien mira no marca habitaciones. */
   readonly marcarLimpia: MarcarLimpia | null;
   /** Mientras el equipo está en manos del huésped, «Atrás» no sale de aquí. */
@@ -88,6 +90,7 @@ function DeLaReserva({
   releer,
   alPrestar,
   enlaceCuenta,
+  enlaceHabitacion,
   marcarLimpia,
   enlaceContacto,
   claseEnlace,
@@ -121,6 +124,7 @@ function DeLaReserva({
           {...{ sedeId: sede.sedeId, hoy }}
           autoriza={sede.permisos.includes('reservas.deshacer_llegada')}
           enlaceCuenta={enlaceCuenta(reserva)}
+          enlaceHabitacion={enlaceHabitacion}
         />
       ) : noSePuede ? (
         <Aviso tono="advertencia" titulo={textoFalloLlegada(noSePuede).titulo}>

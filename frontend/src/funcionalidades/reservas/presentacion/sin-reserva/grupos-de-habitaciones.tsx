@@ -1,7 +1,7 @@
 import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { Icono } from '@/compartido/ui/iconos';
-import type { GrupoDeRejilla } from '@/compartido/ui/rejilla-opciones';
+import type { GrupoDeRejilla, OpcionDeRejilla } from '@/compartido/ui/rejilla-opciones';
 
 import { type HabitacionParaHoy, seEntregaYa, type TipoParaHoy } from '../../dominio/sin-reserva';
 
@@ -17,14 +17,19 @@ export const gruposDe = (
       titulo: tipo.nombre,
       detalle: `hasta ${textoPersonas(tipo.capacidad)}`,
       dato: conPrecios ? textoDinero(tipo.total) : '…',
-      opciones: habitaciones.filter(seVe).map((h) => ({
-        valor: h.habitacionId,
-        texto: h.numero,
-        descripcion: `${tipo.nombre}, ${textoDinero(tipo.total)}, ${comoEsta(h).toLowerCase()}`,
-        insignia: seEntregaYa(h) ? null : <Falta habitacion={h} />,
-      })),
+      opciones: habitaciones
+        .filter(seVe)
+        .map((h) => opcionDe(h, `${tipo.nombre}, ${textoDinero(tipo.total)}`)),
     }))
     .filter(({ opciones }) => opciones.length > 0);
+
+/** Una habitación en la rejilla; `cual` es lo que se ve alrededor y el lector de pantalla no sabe. */
+export const opcionDe = (h: HabitacionParaHoy, cual: string): OpcionDeRejilla => ({
+  valor: h.habitacionId,
+  texto: h.numero,
+  descripcion: `${cual}, ${comoEsta(h).toLowerCase()}`,
+  insignia: seEntregaYa(h) ? null : <Falta habitacion={h} />,
+});
 
 function comoEsta(h: HabitacionParaHoy): string {
   if (seEntregaYa(h)) return 'Lista';

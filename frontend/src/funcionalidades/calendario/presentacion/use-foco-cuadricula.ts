@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type RefObject, useState } from 'react';
 
-import { type FilaCuadricula, mover, type Posicion, primera } from '../dominio/cuadricula';
+import { type FilaCuadricula, mover, type Posicion, primera, seToca } from '../dominio/cuadricula';
 
 /** Qué celda se tocó, si el evento salió de una. */
 export function lugarDe(destino: EventTarget): Posicion | null {
@@ -15,7 +15,7 @@ export function useFocoCuadricula(
   filas: readonly FilaCuadricula[],
 ) {
   const [elegida, setElegida] = useState<Posicion | null>(null);
-  const sigue = elegida && (filas[elegida.fila]?.celdas[elegida.celda]?.tipo ?? 'nada') !== 'nada';
+  const sigue = elegida && seToca(filas[elegida.fila]?.celdas[elegida.celda]);
   return {
     enfocada: sigue ? elegida : primera(filas),
     alEnfocar: (destino: EventTarget) => {

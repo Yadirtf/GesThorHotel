@@ -10,6 +10,7 @@ import {
   yaQuedo,
 } from '../../dominio/sin-reserva';
 import { useServicioReservas } from '../contexto-reservas';
+import { useAlVolverInternet } from '../use-al-volver-internet';
 import { useEnMemoria } from '../use-en-memoria';
 import { useAnotarReserva } from '../use-reservas';
 
@@ -22,16 +23,6 @@ function useMontado() {
     };
   }, []);
   return montado;
-}
-
-function useAlVolverInternet(activo: boolean, reintentar: () => void) {
-  useEffect(() => {
-    if (!activo) return;
-    window.addEventListener('online', reintentar);
-    return () => {
-      window.removeEventListener('online', reintentar);
-    };
-  }, [activo, reintentar]);
 }
 
 const SIN_DUDA = (): DudaSinReserva | null => null;

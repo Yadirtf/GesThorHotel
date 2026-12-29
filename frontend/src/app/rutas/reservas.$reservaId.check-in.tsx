@@ -6,6 +6,7 @@ import { hoyEnElHotel, PaginaCheckIn, tocaSalir } from '@/funcionalidades/reserv
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { EnlaceCambiarHabitacion } from '../componentes/enlace-cambiar-habitacion';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
 import { marcarLimpia } from '../componentes/marcar-limpia';
@@ -52,6 +53,15 @@ function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
             deReservas={deReservas}
           />
         ) : null
+      }
+      enlaceHabitacion={
+        <EnlaceCambiarHabitacion
+          reservaId={reservaId}
+          {...(delCalendario && { delCalendario })}
+          {...(deLlegadas && { deLlegadas })}
+          {...(deGrupo && { deGrupo })}
+          deReservas={deReservas}
+        />
       }
       marcarLimpia={sede.permisos.includes('estados.limpiar') ? marcarLimpia : null}
       enlaceContacto={enlaceContacto(acceso)}

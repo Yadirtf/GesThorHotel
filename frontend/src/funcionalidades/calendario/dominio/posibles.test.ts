@@ -1,7 +1,8 @@
+import { sumarDias } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
 
 import { apartada, estadia, f, habitacion } from './apoyo-pruebas';
-import { porQueNo, posiblesPara } from './posibles';
+import { porQueNo, porQueNoPasa, posiblesPara } from './posibles';
 
 const luz = estadia(1, '2026-12-24', '2026-12-26');
 const suya = habitacion({}, luz);
@@ -71,5 +72,24 @@ describe('a dónde se puede pasar una reserva', () => {
       porQueNo(CALENDARIO, luz, guardada, { entrada: f(entrada), salida: f(salida) });
     expect(en('2026-12-24', '2026-12-26')).toBe('ocupada');
     expect(en('2026-12-27', '2026-12-28')).toBeNull();
+  });
+
+  it('quien ya está adentro pasa desde hoy a la que esté libre lo que falta', () => {
+    const hoy = CALENDARIO.hoy;
+    const alojada = { ...estadia(1, sumarDias(hoy, -2), sumarDias(hoy, 2)), alojado: true };
+    const con = (entra: number, sale: number) =>
+      habitacion({ habitacionId: 'otra' }, estadia(2, sumarDias(hoy, entra), sumarDias(hoy, sale)));
+    const pasa = (h = habitacion({ habitacionId: 'otra' }), cambio = {}) =>
+      porQueNoPasa(CALENDARIO, { ...alojada, ...cambio }, h);
+    expect(pasa()).toBeNull();
+    expect(pasa(con(-2, 0))).toBeNull();
+    expect(pasa(con(1, 2))).toBe('ocupada');
+    expect(pasa(con(2, 3))).toBeNull();
+    expect(pasa(undefined, { salida: hoy })).toBe('sale-hoy');
+    expect(pasa(undefined, { alojado: false })).toBe('sin-check-in');
+    expect(pasa(undefined, { personas: 99 })).toBe('no-caben');
+    expect(pasa(habitacion({ habitacionId: 'otra', estado: 'fuera-de-servicio' }))).toBe(
+      'no-se-vende',
+    );
   });
 });

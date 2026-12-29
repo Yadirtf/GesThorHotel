@@ -96,7 +96,7 @@ export function FichaDia({
 
 /** Quién sale, llega o se queda, y para quién se guarda. */
 function Ocupacion({
-  ficha: { habitacion, sale, llega, sigue, apartada },
+  ficha: { habitacion, sale, llega, sigue, apartada, dejada },
   esHoy,
   alAbrir,
   alVerApartada,
@@ -104,13 +104,19 @@ function Ocupacion({
   readonly ficha: HabitacionDelDia;
   readonly esHoy: boolean;
 }) {
-  const deReserva = (que: string, icono: NombreIcono, estadia: EstadiaCalendario | null) =>
+  const ahora = dejada?.ahora;
+  const deReserva = (
+    que: string,
+    icono: NombreIcono,
+    estadia: EstadiaCalendario | null | undefined,
+    donde = habitacion,
+  ) =>
     estadia ? (
       <Movimiento
         {...{ que, icono }}
         quien={quienEs(estadia)}
         alAbrir={() => {
-          alAbrir(estadia, habitacion);
+          alAbrir(estadia, donde);
         }}
       />
     ) : null;
@@ -121,6 +127,10 @@ function Ocupacion({
       {esHoy && sigue?.alojado === false
         ? deReserva('Sin check-in', 'alerta', sigue)
         : deReserva('Se queda', 'cama', sigue)}
+      {deReserva('Durmió aquí', 'cama', ahora?.estadia, ahora?.habitacion)}
+      {dejada && !ahora ? (
+        <p className="text-texto-suave">Quien durmió aquí pasó a otra habitación.</p>
+      ) : null}
       {apartada ? (
         <Movimiento
           que={APARTADA.texto}

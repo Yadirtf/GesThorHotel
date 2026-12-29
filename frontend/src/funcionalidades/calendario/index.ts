@@ -9,5 +9,8 @@ export type {
 } from './dominio/calendario';
 export { leerVista, type VistaCalendario } from './dominio/ventana';
 export { SinHabitaciones } from './presentacion/avisos-calendario';
-export { PaginaCalendario } from './presentacion/pagina-calendario';
+export {
+  PaginaCalendario,
+  type PropiedadesPaginaCalendario,
+} from './presentacion/pagina-calendario';
 export { useCalendario } from './presentacion/use-calendario';
