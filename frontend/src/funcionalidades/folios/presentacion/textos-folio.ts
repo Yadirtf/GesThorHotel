@@ -2,6 +2,7 @@ import { type Dinero, type Fecha, fechaEn } from '@gesthor/dominio';
 
 import { medioEnFrase } from '@/compartido/dominio/medios-pago';
 import { textoNoches } from '@/compartido/dominio/textos-cantidad';
+import { textoCuando } from '@/compartido/dominio/textos-tiempo';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
 import { cargosPorRepartir, estaDividida, type Porcentajes } from '../dominio/cuentas';
@@ -15,11 +16,6 @@ import {
 import { nombreCuenta, textoQuienPaga, textoSaldos } from './textos-cuentas';
 
 const ZONA = 'America/Bogota';
-const DIA_Y_HORA = new Intl.DateTimeFormat('es-CO', {
-  ...{ day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true },
-  timeZone: ZONA,
-});
-
 /** Lo dice de lo anotado: «Está repetido». */
 export const TEXTO_MOTIVO: Readonly<
   Record<Movimiento['tipo'], Readonly<Record<MotivoAnulacion, string>>>
@@ -55,7 +51,7 @@ export interface Renglon {
 }
 
 const cuando = ({ registradoEn }: Pick<Movimiento, 'registradoEn'>): string =>
-  DIA_Y_HORA.format(registradoEn);
+  textoCuando(registradoEn);
 
 /** «23 de dic, 11:02 a. m. · Está repetido» */
 export const textoAnulado = ({ tipo, anulado }: Movimiento): string | null =>
@@ -142,9 +138,11 @@ export const pagos = (folio: Folio, entrada: Fecha): readonly Renglon[] =>
 
 /** «Falta por pagar $ 132.000.» Si se dividió, lo de cada cuenta. */
 export function textoSaldo(folio: Folio): string {
-  const { saldo, cuentas } = folio;
-  if (estaDividida(folio)) return textoSaldos(cuentas, cargosPorRepartir(folio));
+  const { saldo, cuentas, trasladado } = folio;
+  if (estaDividida(folio))
+    return textoSaldos(cuentas, cargosPorRepartir(folio), !trasladado.esCero());
   if (saldo.esCero()) {
+    if (!trasladado.esCero()) return 'Aquí no falta nada por cobrar.';
     return devueltoDe(folio).esCero() ? 'Todo pagado.' : 'La cuenta quedó en cero.';
   }
   return saldo.esNegativo()

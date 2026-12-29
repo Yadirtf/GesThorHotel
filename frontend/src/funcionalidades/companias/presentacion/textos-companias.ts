@@ -37,6 +37,11 @@ export function mensajeErrorCompanias(error: ErrorCompanias): { titulo: string; 
       };
     case 'no-encontrada':
       return { titulo: 'No encontramos esa empresa', detalle: 'Vuelve a la lista.' };
+    case 'con-saldo':
+      return {
+        titulo: 'Todavía te debe',
+        detalle: 'No se puede archivar hasta que quede en cero.',
+      };
     case 'cambio-antes':
       return {
         titulo: 'Alguien más cambió esta empresa mientras la editabas',

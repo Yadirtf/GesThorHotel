@@ -65,6 +65,13 @@ export function useCuenta(sedeId: string, reservaId: string) {
     },
     [consultas, sedeId, reservaId],
   );
-  return { lectura: data, cargando: isFetching, enPausa, refrescar, anotar };
+  return {
+    clave: `cuenta/${sedeId}/${reservaId}`,
+    lectura: data,
+    cargando: isFetching,
+    enPausa,
+    refrescar,
+    anotar,
+  };
 }
 export type Cuenta = ReturnType<typeof useCuenta>;

@@ -38,3 +38,13 @@ export function textoALas(instante: number): string {
   const hora = HORA_HOTEL.format(instante);
   return `${/^1:/.test(hora) ? 'la' : 'las'} ${hora}`;
 }
+
+const enElHotel = (opciones: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('es-CO', { ...opciones, timeZone: 'America/Bogota' });
+const HORA = { hour: 'numeric', minute: '2-digit', hour12: true } as const;
+const DIA_Y_HORA = enElHotel({ day: 'numeric', month: 'short', ...HORA });
+const CON_ANO_Y_HORA = enElHotel({ day: 'numeric', month: 'short', year: 'numeric', ...HORA });
+const ANO = enElHotel({ year: 'numeric' });
+/** «23 de dic, 11:02 a. m.»: cuándo se anotó algo en el hotel, con el año si no es el de `hoy`. */
+export const textoCuando = (instante: Date, hoy: Date = new Date()): string =>
+  (ANO.format(instante) === ANO.format(hoy) ? DIA_Y_HORA : CON_ANO_Y_HORA).format(instante);

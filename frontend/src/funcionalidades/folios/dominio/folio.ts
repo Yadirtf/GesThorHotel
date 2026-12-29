@@ -49,6 +49,8 @@ export interface Folio {
   readonly consumos: Dinero;
   /** Menos lo devuelto. */
   readonly pagos: Dinero;
+  /** Lo que ahora debe la empresa y no el huésped (#101). */
+  readonly trasladado: Dinero;
   /** Lo que falta por pagar. Negativo: a favor del huésped. */
   readonly saldo: Dinero;
   readonly admiteConsumos: boolean;

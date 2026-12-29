@@ -14,6 +14,7 @@ export function ListaCompanias({
   buscando,
   enlaceNueva,
   enlaceCompania,
+  deudaDe,
 }: {
   readonly encontradas: CompaniasEncontradas;
   readonly texto: string;
@@ -22,6 +23,7 @@ export function ListaCompanias({
   readonly buscando: boolean;
   readonly enlaceNueva: ReactNode;
   readonly enlaceCompania: (compania: Compania) => ReactNode;
+  readonly deudaDe: (compania: Compania) => ReactNode;
 }) {
   if (companias.length === 0 && !buscando) {
     return <SinResultados {...{ texto, archivadas, hayArchivadas, enlaceNueva }} />;
@@ -48,7 +50,8 @@ export function ListaCompanias({
               </span>,
               textoCredito(c.credito),
               textoContacto(c),
-            ]}
+              deudaDe(c),
+            ].filter(Boolean)}
             accion={enlaceCompania(c)}
           />
         ))}

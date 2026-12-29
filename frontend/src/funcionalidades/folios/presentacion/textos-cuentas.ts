@@ -21,12 +21,16 @@ export const nombreCuenta = (numero: number): string => `Cuenta ${numero}`;
 const queLeTocan = (cargos: readonly RepartoDeCargo[], numero: number) =>
   cargos.filter((c) => (c.porcentajes[numero - 1] ?? 0) > 0);
 
-/** «falta $ 24.000», «pagada», «$ 5.000 a favor» o «sin cargos». */
+/** «falta $ 24.000», «pagada», «en cero» si parte la debe la empresa, «$ 5.000 a favor» o «sin cargos». */
 export function textoSuSaldo(
   { numero, saldo }: Subcuenta,
   cargos: readonly RepartoDeCargo[],
+  conTraslado: boolean,
 ): string {
-  if (saldo.esCero()) return queLeTocan(cargos, numero).length > 0 ? 'pagada' : 'sin cargos';
+  if (saldo.esCero()) {
+    if (queLeTocan(cargos, numero).length === 0) return 'sin cargos';
+    return conTraslado ? 'en cero' : 'pagada';
+  }
   return saldo.esNegativo()
     ? `${textoDinero(saldo.negar())} a favor`
     : `falta ${textoDinero(saldo)}`;
@@ -34,8 +38,9 @@ export function textoSuSaldo(
 export const textoSaldos = (
   cuentas: readonly Subcuenta[],
   cargos: readonly RepartoDeCargo[],
+  conTraslado: boolean,
 ): string =>
-  `${LISTA.format(cuentas.map((c) => `${nombreCuenta(c.numero)}: ${textoSuSaldo(c, cargos)}`))}.`;
+  `${LISTA.format(cuentas.map((c) => `${nombreCuenta(c.numero)}: ${textoSuSaldo(c, cargos, conTraslado)}`))}.`;
 
 /** Para saber cuál es cuál sin nombrar a nadie: «Hospedaje y parte de los consumos». */
 export function textoQuePaga(folio: Folio, numero: number): string | null {

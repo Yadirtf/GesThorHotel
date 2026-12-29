@@ -99,6 +99,7 @@ export const aFolio = (f: z.infer<typeof esquemaFolio>): Folio => ({
   alojamiento: dinero(f.totales.alojamiento),
   consumos: dinero(f.totales.consumos),
   pagos: dinero(f.totales.pagos),
+  trasladado: dinero(f.totales.trasladado),
   saldo: dinero(f.saldo),
   admiteConsumos: f.admiteConsumos,
   cuentas: (f.cuentas.length > 0 ? f.cuentas : [{ numero: 1, saldo: f.saldo }]).map((c) => ({

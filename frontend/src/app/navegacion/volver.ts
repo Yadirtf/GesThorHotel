@@ -9,7 +9,7 @@ const HABITACIONES = `habitaciones(?:/agregar|/importar|/tipos/nuevo|/tipos/${UU
 const TARIFAS = `tarifas(?:/precios|/temporadas/nueva|/temporadas/${UUID}|/planes/nuevo|/planes/${UUID})?`;
 const HUESPEDES = `huespedes(?:/nuevo|/autorizacion|/${UUID}(?:/corregir)?)?`;
 const RESERVAS = `reservas(?:/nueva|/${UUID}/(?:cuenta|check-in)|/grupos/nuevo|/grupos/${UUID}(?:/agregar)?)?`;
-const EMPRESAS = `empresas(?:/nueva|/${UUID}(?:/convenio)?)?`;
+const EMPRESAS = `empresas(?:/nueva|/${UUID}(?:/convenio|/cuenta)?)?`;
 const CAJA = `caja(?:/${UUID}/cerrar)?`;
 /** Con la transacción que agrega Wompi al volver: sin ella no se sabe qué pago mirar. */
 const PAGAR = `pagar/${UUID}(?:\\?id=[\\w-]{1,64})?`;

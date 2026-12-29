@@ -2,27 +2,26 @@ import { textoNit } from '@/compartido/ui/texto-nit';
 import { type ReactNode, useCallback, useState } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
-import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
-import { Tarjeta } from '@/compartido/ui/tarjeta';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import type { Compania } from '../dominio/companias';
 import { Archivar } from './archivar-compania';
-import { AvisoDeFallo, CargaFallida } from './aviso-error-companias';
-import { useCasosCompanias } from './contexto-companias';
+import { Archivada } from './compania-archivada';
+import { CargaFallida } from './aviso-error-companias';
 import { FormularioEditar } from './formulario-editar';
-import { textoContacto, textoCredito } from './textos-companias';
-import { useAccionCompanias, useCompania } from './use-companias';
+import { useCompania } from './use-companias';
 
 export interface PropiedadesPaginaCompania {
   /** Si también decide el plazo y el tope de su crédito. */
   readonly puedeFiar: boolean;
   readonly companiaId: string;
   readonly enlaceVolver: ReactNode;
+  /** Cuánto debe y su estado de cuenta; null si no le corresponde verlo. */
+  readonly cuenta: ReactNode;
   /** Su tarifa de convenio en la sede; null si no le corresponde verla. */
   readonly convenio: ReactNode;
   readonly alPendiente: (pendiente: boolean) => void;
@@ -75,6 +74,7 @@ function Contenido({
   puedeFiar,
   hecho,
   enlaceVolver,
+  cuenta,
   convenio,
   alPendiente,
   alGuardar,
@@ -103,6 +103,7 @@ function Contenido({
           <Aviso tono="exito" titulo={hecho} />
         </ZonaEnfocada>
       ) : null}
+      {cuenta}
       {compania.archivada ? (
         <Archivada
           compania={compania}
@@ -139,37 +140,5 @@ function Encabezado({ compania }: { readonly compania: Compania }) {
         </span>
       }
     />
-  );
-}
-
-function Archivada({
-  compania,
-  alReactivar,
-}: {
-  readonly compania: Compania;
-  readonly alReactivar: () => void;
-}) {
-  const casos = useCasosCompanias();
-  const accion = useAccionCompanias(() => casos.reactivar(compania.companiaId));
-  return (
-    <Tarjeta aria-label="Datos de la empresa" className="space-y-4">
-      <AvisoDeFallo resultado={accion.data} clave={accion.submittedAt} />
-      <p>{textoCredito(compania.credito)}</p>
-      <p className="break-words">{textoContacto(compania)}</p>
-      <p className="text-texto-suave">Para cambiar sus datos, primero vuelve a usarla.</p>
-      <Boton
-        className="h-auto max-w-full py-2 whitespace-normal"
-        cargando={accion.isPending}
-        onClick={() => {
-          accion.mutate(undefined, {
-            onSuccess: (r) => {
-              if (r.ok) alReactivar();
-            },
-          });
-        }}
-      >
-        Volver a usarla
-      </Boton>
-    </Tarjeta>
   );
 }

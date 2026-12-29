@@ -17,5 +17,10 @@ export const funcionalidad = definirFuncionalidad({
     grupo: 'administracion',
     orden: 15,
     permiso: 'companias.gestionar',
+    // El contador no las maneja, pero ve lo que deben (#101).
+    tambienCon: {
+      permiso: 'cartera.ver',
+      atajo: { ruta: '/empresas', texto: 'Ver qué empresas te deben' },
+    },
   },
 });
