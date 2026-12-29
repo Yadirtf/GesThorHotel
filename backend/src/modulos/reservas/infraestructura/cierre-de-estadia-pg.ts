@@ -106,7 +106,7 @@ async function leerHabitacion(tx: Transaccion, reservaId: string): Promise<EnSuH
            EXISTS (SELECT 1 FROM estadias o
                     WHERE o.empresa_id = e.empresa_id AND o.sede_id = e.sede_id
                       AND o.habitacion_id = e.habitacion_id AND o.reserva_id <> e.reserva_id
-                      AND o.entrada >= e.salida AND o.entrada <= public.hoy_en_hotel()
+                      AND coalesce(o.habitacion_desde, o.entrada) BETWEEN e.salida AND public.hoy_en_hotel()
                       AND o.salida >= public.hoy_en_hotel() AND o.liberada_por IS NULL
                       AND o.llegada_id IS NOT NULL AND o.salida_id IS NULL) AS ocupada
       FROM estadias e

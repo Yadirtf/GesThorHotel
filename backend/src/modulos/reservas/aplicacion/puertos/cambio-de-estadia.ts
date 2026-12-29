@@ -8,6 +8,8 @@ import type { ReservaConCondiciones } from './reservas';
 
 export interface ReservaParaCambiar extends ReservaConCondiciones {
   readonly lugar: Lugar;
+  /** Desde cuándo está en su habitación, si cambió con el check-in hecho (#103). */
+  readonly habitacionDesde: Fecha | null;
   /** Con el precio con que se vendió cada una. */
   readonly noches: readonly NocheVendida[];
   /** Sube con cada cambio. */

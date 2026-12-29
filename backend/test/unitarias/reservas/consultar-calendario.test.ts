@@ -1,4 +1,6 @@
+import type { Fecha } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
+import type { Calendario } from '../../../src/modulos/reservas/aplicacion/consultar-calendario';
 import { calendarioEnMemoria, estadia, habitacion } from './calendario-en-memoria';
 import { ANA, quien, RETIRADO, uuid } from './reservas-en-memoria';
 
@@ -97,6 +99,26 @@ describe('calendario de la sede', () => {
       AHORA,
     );
     expect(await ver(sede)).toMatchObject({ habitaciones: [{ numero: '102', estado: null }] });
+  });
+
+  it('donde durmió antes de cambiar de habitación también se ve, aunque ya no se venda', async () => {
+    const desde = { desde: '2026-12-20' as Fecha, hasta: '2026-12-22' as Fecha };
+    const sede = calendarioEnMemoria(
+      [habitacion(101, null), habitacion(102)],
+      [
+        estadia(1001, 102, '2026-12-20', '2026-12-24', {
+          habitacionDesde: '2026-12-22' as Fecha,
+        }),
+      ],
+      AHORA,
+      [],
+      [{ habitacionId: uuid(101), reservaId: uuid(6001), ...desde }],
+    );
+    const { habitaciones } = (await ver(sede)) as Calendario;
+    expect(habitaciones).toMatchObject([
+      { numero: '101', estadias: [], dejadas: [{ reservaId: uuid(6001), ...desde }] },
+      { numero: '102', estadias: [{ habitacionDesde: '2026-12-22' }], dejadas: [] },
+    ]);
   });
 
   it('quien retiró el permiso deja de tener nombre el día después de salir', async () => {

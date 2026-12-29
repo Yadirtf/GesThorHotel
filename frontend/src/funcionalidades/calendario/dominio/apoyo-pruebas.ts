@@ -16,6 +16,7 @@ export const estadia = (numero: number, entrada: string, salida: string): Estadi
   personas: 2,
   tipoVendidoId: null,
   alojado: false,
+  habitacionDesde: null,
   yaSalio: false,
 });
 

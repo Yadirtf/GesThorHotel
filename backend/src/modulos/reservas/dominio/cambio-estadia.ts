@@ -39,8 +39,8 @@ type NoSePuede =
   | 'reserva.quitar_noches_cuesta';
 
 /**
- * Qué impide el cambio, o null. Si ya empezó solo se alarga: salir antes es de #102 y cambiar de habitación con el
- * huésped adentro, de #103. Quitar noches cuando cancelar ya cuesta sería una forma de no pagarlo.
+ * Qué impide el cambio, o null. Si ya empezó solo se alarga: salir antes (#102) y cambiar de habitación con el huésped
+ * adentro (#103) van aparte. Quitar noches cuando cancelar ya cuesta sería una forma de no pagarlo.
  */
 export function impideCambiar(
   { cancelacion, llegada, cierre }: Pick<Reserva, 'cancelacion' | 'llegada' | 'cierre'>,

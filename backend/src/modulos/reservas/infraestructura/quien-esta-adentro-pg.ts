@@ -45,7 +45,7 @@ export async function leerAdentro(
        AND NOT EXISTS (SELECT 1 FROM estadias n
                         WHERE n.empresa_id = e.empresa_id AND n.sede_id = e.sede_id
                           AND n.habitacion_id = e.habitacion_id AND n.salida > e.salida
-                          AND n.entrada BETWEEN e.salida AND ${hoy} AND n.llegada_id IS NOT NULL)
+                          AND coalesce(n.habitacion_desde, n.entrada) BETWEEN e.salida AND ${hoy} AND n.llegada_id IS NOT NULL)
      GROUP BY e.habitacion_id`);
   return new Map(rows.map((h) => [h.id, h.salida]));
 }

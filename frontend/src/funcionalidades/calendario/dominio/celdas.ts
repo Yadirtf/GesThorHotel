@@ -24,7 +24,10 @@ export type Celda =
   /** Nada que tocar: noches que ya pasaron, medio día suelto o, si está `cerrada`, noches que no se venden. */
   | (Lugar & { readonly tipo: 'nada'; readonly cerrada: boolean });
 
-const nochesDe = (o: Ocupacion) => (o.tipo === 'estadia' ? o.estadia : o.apartada);
+const nochesDe = (o: Ocupacion) =>
+  o.tipo === 'estadia'
+    ? { entrada: o.estadia.habitacionDesde ?? o.estadia.entrada, salida: o.estadia.salida }
+    : o.apartada;
 
 /** Reservas y apartadas, en orden: la API impide que se crucen. */
 const ocupacionesDe = ({ estadias, apartadas }: HabitacionCalendario): readonly Ocupacion[] =>

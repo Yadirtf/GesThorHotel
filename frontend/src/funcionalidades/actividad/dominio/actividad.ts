@@ -74,6 +74,7 @@ export const TIPOS = [
   'reservas.llegada-registrada',
   'reservas.huesped-de-llegada-registrado',
   'reservas.llegada-deshecha',
+  'reservas.habitacion-cambiada',
   'reservas.hoja-firmada',
   'reservas.firma-vista',
   'folios.consumo-cargado',

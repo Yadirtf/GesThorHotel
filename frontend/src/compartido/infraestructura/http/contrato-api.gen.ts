@@ -1188,6 +1188,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservas/{reservaId}/habitacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CambioHabitacionController_ver_v1"];
+        put: operations["CambioHabitacionController_cambiar_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservas/{reservaId}/llegada": {
         parameters: {
             query?: never;
@@ -2717,6 +2733,38 @@ export interface components {
             /** @description Con esas fechas cancelar ya cuesta, y después no se le podrían quitar noches */
             cancelarCuesta: boolean;
         };
+        PreparacionDeCambioDeHabitacion: {
+            reserva: components["schemas"]["Reserva"];
+            /** @description Se manda al cambiarla, para no pisar otro cambio */
+            version: number;
+            /** @description Donde está ahora */
+            habitacion: {
+                /** Format: uuid */
+                habitacionId: string;
+                numero: string;
+                /** Format: uuid */
+                tipoId: string;
+            };
+            /** @description Libres todas esas noches y donde caben todos, también las que faltan por limpiar */
+            libres: {
+                /** Format: uuid */
+                habitacionId: string;
+                numero: string;
+                /** Format: uuid */
+                tipoId: string;
+                /** @enum {string} */
+                estado: "sucia" | "limpia" | "inspeccionada" | "fuera-de-servicio";
+                /** @description Está limpia y nadie la usó después: se puede entregar ya */
+                lista: boolean;
+                /** @description Quien ya debía salir no tiene check-out: puede seguir adentro */
+                porSalir: boolean;
+            }[];
+            tipos: {
+                /** Format: uuid */
+                tipoId: string;
+                nombre: string;
+            }[];
+        };
         PreparacionDeLlegada: {
             reserva: components["schemas"]["Reserva"];
             /** @description Se manda al registrar, para no pisar otro cambio */
@@ -2849,8 +2897,13 @@ export interface components {
                     numero: number;
                     /** @description null: no autorizó sus datos, o retiró el permiso y ya se fue */
                     huesped: string | null;
-                    /** @description Ya se hizo el check-in: solo se le agregan noches */
+                    /** @description Ya se hizo el check-in: solo se le agregan noches o cambia de habitación */
                     alojado: boolean;
+                    /**
+                     * Format: date
+                     * @description Desde qué día está en esta habitación, si antes estuvo en otra
+                     */
+                    habitacionDesde: string | null;
                     /** @description Ya se hizo el check-out: no cambia nada */
                     yaSalio: boolean;
                     /** @description null: es una reserva suelta */
@@ -2894,6 +2947,18 @@ export interface components {
                     /**
                      * Format: date
                      * @description El último día en que sigue apartada
+                     */
+                    hasta: string;
+                }[];
+                /** @description Quien durmió ahí y pasó a otra: su reserva viene en la habitación de ahora */
+                dejadas: {
+                    /** Format: uuid */
+                    reservaId: string;
+                    /** Format: date */
+                    desde: string;
+                    /**
+                     * Format: date
+                     * @description El día en que pasó a otra
                      */
                     hasta: string;
                 }[];
@@ -3347,7 +3412,7 @@ export interface components {
                 /** Format: date-time */
                 ocurridoEn: string;
                 /** @enum {string} */
-                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "habitaciones.limpieza-confirmada" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.llegada-registrada" | "reservas.huesped-de-llegada-registrado" | "reservas.llegada-deshecha" | "reservas.hoja-firmada" | "reservas.firma-vista" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "folios.saldo-trasladado" | "folios.traslado-deshecho" | "folios.estadia-cerrada" | "folios.salida-deshecha" | "folios.salida-anticipada" | "folios.pago-de-empresa-registrado" | "folios.pago-de-empresa-anulado" | "folios.retencion-registrada" | "folios.retencion-anulada" | "folios.caja-abierta" | "folios.caja-descuadrada" | "folios.caja-cerrada" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
+                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "habitaciones.limpieza-confirmada" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.llegada-registrada" | "reservas.huesped-de-llegada-registrado" | "reservas.llegada-deshecha" | "reservas.habitacion-cambiada" | "reservas.hoja-firmada" | "reservas.firma-vista" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "folios.saldo-trasladado" | "folios.traslado-deshecho" | "folios.estadia-cerrada" | "folios.salida-deshecha" | "folios.salida-anticipada" | "folios.pago-de-empresa-registrado" | "folios.pago-de-empresa-anulado" | "folios.retencion-registrada" | "folios.retencion-anulada" | "folios.caja-abierta" | "folios.caja-descuadrada" | "folios.caja-cerrada" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
                 autor: {
                     /** Format: uuid */
                     miembroId: string;
@@ -3370,7 +3435,7 @@ export interface components {
                     campos: string[];
                     cambios: {
                         /** @enum {string} */
-                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "soloConvenio" | "convenio" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada" | "apartadasHasta" | "estadoDelDia" | "habitaciones" | "quedaronSucias" | "ultimoDia" | "habitacion" | "entrada" | "salida" | "total" | "consumo" | "pago" | "medio" | "motivoAnulacion" | "empresa" | "trasladado" | "motivoTraslado" | "retencion" | "cuenta" | "cuentas" | "pagaHospedaje" | "consumosRepartidos" | "plazoDias" | "cupo" | "compania" | "baseCaja" | "diferenciaCaja" | "motivoCaja" | "motivoDeshacer";
+                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "soloConvenio" | "convenio" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada" | "apartadasHasta" | "estadoDelDia" | "habitaciones" | "quedaronSucias" | "ultimoDia" | "habitacion" | "entrada" | "salida" | "total" | "consumo" | "pago" | "medio" | "motivoAnulacion" | "empresa" | "trasladado" | "motivoTraslado" | "retencion" | "cuenta" | "cuentas" | "pagaHospedaje" | "consumosRepartidos" | "plazoDias" | "cupo" | "compania" | "baseCaja" | "diferenciaCaja" | "motivoCaja" | "motivoDeshacer" | "motivoCambio" | "otroTipo";
                         /** @description Tipo de habitación, si el campo es un precio */
                         de: string | null;
                         antes: string | null;
@@ -10977,6 +11042,190 @@ export interface operations {
              *
              *     Tiene varias sedes: debe elegir una
              */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    CambioHabitacionController_ver_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                reservaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dónde está y a cuáles puede pasar desde hoy */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreparacionDeCambioDeHabitacion"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay esa reserva en la sede */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No tiene check-in, ya salió o se va hoy */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    CambioHabitacionController_cambiar_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                reservaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description A la que pasa, desde hoy
+                     */
+                    habitacionId: string;
+                    /** @description La que se miraba. Si alguien la cambió entretanto, no se cambia nada */
+                    versionVista: number;
+                    /**
+                     * @description Queda en la actividad
+                     * @enum {string}
+                     */
+                    motivo: "dano" | "lo-pidio" | "error-del-hotel";
+                };
+            };
+        };
+        responses: {
+            /** @description La reserva, por el mismo precio. Repetirlo no cambia nada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reserva"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay esa reserva en la sede */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No tiene check-in, se va hoy, alguien la cambió, o la habitación está ocupada, no está lista o no caben */
             409: {
                 headers: {
                     [name: string]: unknown;

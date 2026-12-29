@@ -149,10 +149,12 @@ describe('las llegadas', () => {
 });
 
 describe('la estadía con el huésped adentro', () => {
-  it('no se mueve, se corre, se acorta, se suelta ni señala otra llegada', () =>
+  it('no se corre, se acorta, se suelta ni señala otra llegada, tampoco al cambiar de habitación', () =>
     sinLlegar(async () => {
       for (const [sql, valor] of [
-        ['habitacion_id = $2', t.ids[3]],
+        // Cambiar de habitación sí se puede (ADR-0037), pero solo eso.
+        ['habitacion_id = $2, salida = salida + 1', t.ids[3]],
+        ['habitacion_id = $2, entrada = entrada - 1', t.ids[3]],
         ['entrada = $2', dia(1)],
         ['entrada = $2', dia(-1)],
         ['salida = $2', dia(1)],

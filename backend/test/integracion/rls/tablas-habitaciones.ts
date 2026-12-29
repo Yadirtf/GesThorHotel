@@ -74,4 +74,10 @@ export const TABLAS_HABITACIONES: readonly TablaAislada[] = [
     },
     columnaEditable: 'estado',
   },
+  // La escribe un disparador al cambiar de habitación (#103): cambio-habitacion-despues.test.ts.
+  {
+    tabla: 'habitaciones_dejadas',
+    conSede: true,
+    pruebaPropia: '../cambio-habitacion-despues.test.ts',
+  },
 ];

@@ -36,6 +36,8 @@ export interface EstadiaEnCalendario extends Noches {
   readonly huespedId: string | null;
   /** Ya se hizo el check-in (#98). */
   readonly alojado: boolean;
+  /** Desde qué día está en esta habitación, si antes estuvo en otra (#103). */
+  readonly habitacionDesde: Fecha | null;
   /** Ya se hizo el check-out. */
   readonly yaSalio: boolean;
   /** null: es una reserva suelta (#93). */
@@ -54,7 +56,16 @@ export interface ApartadaEnCalendario extends Noches {
   readonly hasta: Fecha;
 }
 
+/** Una habitación donde durmió alguien antes de pasar a otra (#103). Su estadía viene siempre en la misma lectura. */
+export interface DejadaEnCalendario {
+  readonly habitacionId: string;
+  readonly reservaId: string;
+  readonly desde: Fecha;
+  readonly hasta: Fecha;
+}
+
 export interface LecturaCalendario extends PlanoDeLaSede {
+  readonly dejadas: readonly DejadaEnCalendario[];
   /** Lo que ese día sigue apartado. */
   readonly apartadas: readonly ApartadaEnCalendario[];
   readonly estadias: readonly EstadiaEnCalendario[];

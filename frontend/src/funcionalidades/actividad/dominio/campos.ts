@@ -44,6 +44,8 @@ export const CAMPOS = [
   'diferenciaCaja',
   'motivoCaja',
   'motivoDeshacer',
+  'motivoCambio',
+  'otroTipo',
   'plazoDias',
   'cupo',
   'apartadasHasta',

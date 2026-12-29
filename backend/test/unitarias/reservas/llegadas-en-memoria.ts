@@ -144,7 +144,7 @@ export function llegadasEnMemoria(ahora = '2026-12-22T20:00:00Z') {
   };
   return {
     ...sede,
-    ...{ marcas, salidas, adentro, inactivas, vender },
+    ...{ marcas, salidas, adentro, inactivas, vender, versiones, llegadas: repositorio },
     preparar: new PrepararLlegada(repositorio, nombrar, reloj),
     paraHoy: new HabitacionesParaHoy(repositorio, reloj),
     recibir: new RecibirSinReserva(recepcion, sede.precioDeVenta, huespedes, nombrar, reloj),

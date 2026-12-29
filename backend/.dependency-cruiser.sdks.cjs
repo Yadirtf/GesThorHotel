@@ -101,7 +101,7 @@ module.exports = [
         '^src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg\\.ts$',
         '^src/modulos/empresas/aplicacion/puertos/sede-vendible\\.ts$',
         '^src/modulos/empresas/infraestructura/sede-vendible-pg\\.ts$',
-        '^src/modulos/reservas/infraestructura/(calendario|repositorio-(bloqueos|cambios|estadias|firmas|grupos|llegadas|reservas))-pg\\.ts$',
+        '^src/modulos/reservas/infraestructura/(calendario|repositorio-(bloqueos|cambio-habitacion|cambios|estadias|firmas|grupos|llegadas|reservas))-pg\\.ts$',
         '^src/modulos/huespedes/aplicacion/puertos/permiso-de-firma\\.ts$',
         '^src/modulos/huespedes/infraestructura/permisos-de-firma-pg\\.ts$',
         '^src/modulos/reservas/aplicacion/puertos/cuenta-de-reserva\\.ts$',

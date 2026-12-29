@@ -83,6 +83,7 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'PUT reservas/{reservaId}/estadia': 'reservas.estadia-cambiada',
   // Si solo se dice quién es deja `reservas.huesped-de-llegada-registrado`.
   'PUT reservas/{reservaId}/llegada': 'reservas.llegada-registrada',
+  'PUT reservas/{reservaId}/habitacion': 'reservas.habitacion-cambiada',
   'POST reservas/{reservaId}/llegada/deshacer': 'reservas.llegada-deshecha',
   'PUT reservas/{reservaId}/llegada/firma': 'reservas.hoja-firmada',
   'POST reservas/{reservaId}/llegada/firma/ver': 'reservas.firma-vista',

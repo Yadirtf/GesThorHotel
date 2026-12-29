@@ -56,6 +56,8 @@ export interface HabitacionesVendibles {
   activa(tx: TransaccionAbierta, habitacionId: string): Promise<HabitacionActiva | null>;
   /** Lo mismo, y hasta que la transacción termine nadie la desactiva, elimina ni cambia de tipo. */
   retenerActiva(tx: TransaccionAbierta, habitacionId: string): Promise<HabitacionActiva | null>;
+  /** Nadie las marca, vende, desactiva ni cambia de tipo hasta terminar (#103). Siempre en el mismo orden. */
+  retener(tx: TransaccionAbierta, habitacionIds: readonly string[]): Promise<void>;
   /** El número de esa habitación de la sede, también si está inactiva (#98). */
   numero(tx: TransaccionAbierta, habitacionId: string): Promise<string>;
   /** Las que hoy están fuera de servicio (#81): existen, pero hoy no se ofrecen. Al vender, después de retener. */

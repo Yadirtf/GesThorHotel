@@ -28,6 +28,8 @@ export interface EstadiaCalendario {
   readonly alojado: boolean;
   /** Ya hizo el check-out (#102). */
   readonly yaSalio: boolean;
+  /** Desde qué noche está en esta habitación; null si es la misma desde que entró. */
+  readonly habitacionDesde: Fecha | null;
 }
 
 /** Guardada para un grupo sin venderla: no se puede vender, pero tampoco llega nadie todavía (#93). */
