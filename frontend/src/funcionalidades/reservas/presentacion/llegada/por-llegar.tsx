@@ -28,7 +28,7 @@ export type EnlacesDeHuesped = Pick<
   'enlaceContacto' | 'claseEnlace' | 'alPendiente'
 >;
 
-const SIN_SUS_DATOS: TextosElegir = {
+export const SIN_SUS_DATOS: TextosElegir = {
   sinDatos: 'Sin datos del huésped',
   buscar: 'Buscar al huésped',
   alConfirmar: 'Se aloja igual. Si después los autoriza, puedes agregarlos aquí.',

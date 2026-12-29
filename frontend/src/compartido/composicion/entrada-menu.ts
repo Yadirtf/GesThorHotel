@@ -30,4 +30,6 @@ export interface EntradaMenu {
   /** Se abre también con PIN en un dispositivo compartido (#66). Sin él, pide antes la contraseña, como la API. */
   readonly conPin?: boolean;
   readonly atajo?: AtajoMenu;
+  /** La segunda tarea más frecuente; en Inicio va justo después. */
+  readonly otroAtajo?: AtajoMenu & { readonly icono: NombreIcono };
 }

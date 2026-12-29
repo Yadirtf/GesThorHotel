@@ -22,6 +22,8 @@ export interface AccionesCalendario {
   readonly alAbrir: (estadia: EstadiaCalendario, habitacion: HabitacionCalendario) => void;
   readonly alVerApartada: (apartada: ApartadaCalendario, habitacion: HabitacionCalendario) => void;
   readonly alReservar: (habitacion: HabitacionCalendario, noche: Fecha) => void;
+  /** Para quien ya está en recepción: solo en la lista del día de hoy (#103). */
+  readonly alRecibir: (habitacion: HabitacionCalendario) => void;
   readonly alSoltar: AlSoltar;
 }
 

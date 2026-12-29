@@ -1,7 +1,12 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
 import { leerVista, PaginaCalendario, type VistaCalendario } from '@/funcionalidades/calendario';
-import { hoyEnElHotel, type HuecoElegido, useReservarHabitacion } from '@/funcionalidades/reservas';
+import {
+  hoyEnElHotel,
+  type HuecoElegido,
+  useRecibirEn,
+  useReservarHabitacion,
+} from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
@@ -30,6 +35,12 @@ const ENLACE_AGREGAR = (
   </Link>
 );
 
+const enlaceGrupo = ({ grupoId }: { readonly grupoId: string }) => (
+  <Link to="/reservas/grupos/$grupoId" params={{ grupoId }} className={clasesEnlaceBoton}>
+    Ver el grupo
+  </Link>
+);
+
 function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
   const vista = Route.useSearch();
   const navegar = useNavigate();
@@ -37,6 +48,7 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
   const { densidad } = usePreferencias();
   const elegida = useBuscada('reserva')(sede.sedeId);
   const reservar = useReservarHabitacion(sede.sedeId);
+  const recibir = useRecibirEn(sede.sedeId);
   return (
     <PaginaCalendario
       sede={sede}
@@ -49,6 +61,10 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
       alReservar={(hueco: HuecoElegido) => {
         reservar(hueco);
         void navegar({ to: '/reservas/nueva', state: { delCalendario: vista } });
+      }}
+      alRecibir={(hueco) => {
+        recibir(hueco);
+        void navegar({ to: '/reservas/recibir', state: { delCalendario: vista } });
       }}
       porCambiar={elegida && { numero: Number(elegida.id), vez: elegida.vez }}
       enlaceReserva={(numero, principal) => (
@@ -80,13 +96,8 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
           delCalendario={vista}
         />
       )}
-      enlaceGrupo={({ grupoId }) => (
-        <Link to="/reservas/grupos/$grupoId" params={{ grupoId }} className={clasesEnlaceBoton}>
-          Ver el grupo
-        </Link>
-      )}
-      enlaceNueva={ENLACE_NUEVA}
-      enlaceAgregar={ENLACE_AGREGAR}
+      enlaceGrupo={enlaceGrupo}
+      {...{ enlaceNueva: ENLACE_NUEVA, enlaceAgregar: ENLACE_AGREGAR }}
     />
   );
 }

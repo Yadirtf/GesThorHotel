@@ -1,4 +1,4 @@
-import { diasEntre, type Fecha, sumarDias } from '@gesthor/dominio';
+import { diasEntre } from '@gesthor/dominio';
 import { useState } from 'react';
 
 import { cn } from '@/compartido/ui/cn';
@@ -10,24 +10,11 @@ import { DIAS, type Modo, type VistaCalendario } from '../dominio/ventana';
 import { type AccionesCalendario, Cuadricula } from './cuadricula';
 import { useHojaApartada } from './hoja-apartada';
 import { type EstadiaAbierta, HojaEstadia } from './hoja-estadia';
+import { useHuecos } from './hoja-hueco-hoy';
 import { Leyenda } from './leyenda';
 import { ListaDia } from './lista-dia';
 import type { PropiedadesPaginaCalendario } from './pagina-calendario';
 import { useMover } from './use-mover';
-
-/** Una noche en esa habitación: lo demás se ajusta al reservar. */
-function huecoDe(
-  { habitacionId, numero, tipoId }: HabitacionCalendario,
-  entrada: Fecha,
-  { tipos }: Calendario,
-): HuecoElegido {
-  const capacidad = tipos.find((t) => t.tipoId === tipoId)?.capacidad ?? 1;
-  return {
-    ...{ entrada, salida: sumarDias(entrada, 1) },
-    habitacion: { habitacionId, numero },
-    tipo: { tipoId, capacidad },
-  };
-}
 
 interface PropiedadesDias {
   readonly calendario: Calendario;
@@ -41,6 +28,8 @@ interface PropiedadesDias {
   readonly cambiandoDias: boolean;
   readonly alCambiar: (vista: VistaCalendario) => void;
   readonly alReservar: (hueco: HuecoElegido) => void;
+  /** Entregarla ahora a quien llegó sin reserva (#103). */
+  readonly alRecibir: (hueco: HuecoElegido) => void;
   readonly enlaceReserva: PropiedadesPaginaCalendario['enlaceReserva'];
   readonly enlaceCuenta: PropiedadesPaginaCalendario['enlaceCuenta'];
   readonly enlaceCheckIn: PropiedadesPaginaCalendario['enlaceCheckIn'];
@@ -61,14 +50,15 @@ export function DiasDelCalendario({
   vista,
   cambiandoDias,
   alCambiarReserva,
-  alReservar,
   alCambiar,
   enlaceReserva,
   enlaceCuenta,
   enlaceCheckIn,
   enlaceGrupo,
   porCambiar,
+  ...salidas
 }: PropiedadesDias) {
+  const { huecos, hojaHueco } = useHuecos(calendario, cabe(calendario, modo), salidas);
   const [abierta, setAbierta] = useState<EstadiaAbierta | null>(null);
   const { alVerApartada, hojaApartada } = useHojaApartada(calendario.hoy, enlaceGrupo);
   const { mover, soltar, moviendo } = useMover({
@@ -83,9 +73,7 @@ export function DiasDelCalendario({
       setAbierta({ estadia, habitacion });
     },
     alVerApartada,
-    alReservar: (habitacion: HabitacionCalendario, noche: Fecha) => {
-      alReservar(huecoDe(habitacion, noche, calendario));
-    },
+    ...huecos,
   };
   return (
     <div
@@ -99,6 +87,7 @@ export function DiasDelCalendario({
       {moviendo}
       <LosDias {...{ calendario, modo, vista, alCambiar }} {...acciones} alSoltar={soltar} />
       {hojaApartada}
+      {hojaHueco}
       <HojaEstadia
         abierta={abierta}
         {...{ tipos, hoy, enlaceReserva, enlaceCuenta, enlaceCheckIn }}

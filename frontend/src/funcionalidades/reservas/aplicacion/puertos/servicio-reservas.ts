@@ -23,10 +23,11 @@ import type { ServicioApartadas } from './servicio-apartadas';
 import type { ServicioGrupos } from './servicio-grupos';
 import type { ServicioHojas } from './servicio-hojas';
 import type { ServicioLlegadas } from './servicio-llegadas';
+import type { ServicioSinReserva } from './servicio-sin-reserva';
 
 /** Lo que la app necesita de la API para reservar. La sede la pone el cliente en cada petición. */
 export interface ServicioReservas
-  extends ServicioGrupos, ServicioApartadas, ServicioLlegadas, ServicioHojas {
+  extends ServicioGrupos, ServicioApartadas, ServicioLlegadas, ServicioSinReserva, ServicioHojas {
   /** Con la empresa por la que viene, trae también su tarifa de convenio. */
   readonly cotizar: (
     estadia: Estadia,

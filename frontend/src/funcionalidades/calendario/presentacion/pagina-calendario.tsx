@@ -22,6 +22,7 @@ export interface PropiedadesPaginaCalendario {
   readonly guiado: boolean;
   readonly alCambiar: (vista: VistaCalendario) => void;
   readonly alReservar: (hueco: HuecoElegido) => void;
+  readonly alRecibir: (hueco: HuecoElegido) => void;
   /** `principal`: no hay otra cosa que hacer con ella. */
   readonly enlaceReserva: (numero: number, principal: boolean) => ReactNode;
   /** null: quien mira no atiende las cuentas. */

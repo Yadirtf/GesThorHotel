@@ -24,6 +24,8 @@ export interface PropiedadesPaginaCheckIn extends EnlacesDeHuesped {
   readonly sede: AccesoListo['sede'];
   readonly reservaId: string;
   readonly conPin: boolean;
+  /** Se acaba de recibir sin reserva (#103): se dice cómo quedó. */
+  readonly recienRecibido?: boolean;
   readonly enlaceVolver: ReactNode;
   /** null si quien mira no atiende las cuentas. */
   readonly enlaceCuenta: (reserva: Reserva) => ReactNode;
@@ -78,6 +80,7 @@ export function PaginaCheckIn(propiedades: PropiedadesPaginaCheckIn) {
 
 function DeLaReserva({
   sede,
+  recienRecibido = false,
   conPin,
   preparacion,
   leidaEn,
@@ -110,7 +113,7 @@ function DeLaReserva({
         titulo={quienEs(reserva)}
         descripcion={<QueReservo {...{ reserva, hoy }} />}
       />
-      <ComoQuedo {...{ checkIn, preparacion, hoy }} />
+      <ComoQuedo {...{ checkIn, preparacion, hoy, recienRecibido }} />
       {llegada ? (
         <YaAlojado
           key={llegada.llegadaId}

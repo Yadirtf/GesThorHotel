@@ -18,5 +18,6 @@ export const funcionalidad = definirFuncionalidad({
     permiso: 'reservas.gestionar',
     conPin: true,
     atajo: { ruta: '/reservas/nueva', texto: 'Crear una reserva' },
+    otroAtajo: { ruta: '/reservas/recibir', texto: 'Recibir sin reserva', icono: 'llave' },
   },
 });

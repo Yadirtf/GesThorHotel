@@ -10,6 +10,7 @@ import { ConAnticipos } from '../componentes/con-anticipos';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { EnlaceCheckIn } from '../componentes/enlace-check-in';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
+import { EnlaceRecibir } from '../componentes/enlace-recibir';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 
 const EnlaceLimpieza = ({
@@ -26,6 +27,12 @@ const EnlaceLimpieza = ({
     aria-label={`Ver en Limpieza la ${numero}`}
   >
     Ver en Limpieza
+  </Link>
+);
+
+const ENLACE_AGREGAR = (
+  <Link to="/habitaciones/agregar" className={clasesEnlaceBoton}>
+    Agregar habitaciones
   </Link>
 );
 
@@ -74,16 +81,13 @@ function LlegadasDeSede({
               deLlegadas={vista}
             />
           )}
+          enlaceRecibir={<EnlaceRecibir deLlegadas={vista} />}
           enlaceCalendario={
             <Link to="/calendario" className={clasesEnlaceSecundario}>
               Ver el calendario
             </Link>
           }
-          enlaceAgregar={
-            <Link to="/habitaciones/agregar" className={clasesEnlaceBoton}>
-              Agregar habitaciones
-            </Link>
-          }
+          enlaceAgregar={ENLACE_AGREGAR}
         />
       )}
     </ConAnticipos>

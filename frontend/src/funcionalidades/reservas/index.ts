@@ -12,6 +12,9 @@ export {
   PaginaCheckIn,
 } from './presentacion/llegada/pagina-check-in';
 export type { MarcarLimpia } from './presentacion/llegada/seccion-habitacion';
+export { PaginaRecibir } from './presentacion/sin-reserva/pagina-recibir';
+export { useDuda } from './presentacion/sin-reserva/use-enviar-recibir';
+export { useRecibirEn } from './presentacion/sin-reserva/use-recibir';
 export { AvisoCambio } from './presentacion/aviso-cambio';
 export { ConPermisoReservas } from './presentacion/con-permiso-reservas';
 export { DialogoCambiar, type HabitacionesPosibles } from './presentacion/dialogo-cambiar';

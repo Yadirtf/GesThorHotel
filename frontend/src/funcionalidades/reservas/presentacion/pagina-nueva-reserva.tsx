@@ -24,6 +24,8 @@ export interface PropiedadesPaginaNuevaReserva extends Pick<
   readonly enlaceVolver: ReactNode;
   /** null si no le corresponde: se le dice a quién pedirlo. */
   readonly enlaceHabitaciones: ReactNode;
+  /** Para quien ya está en el hotel (#103). */
+  readonly enlaceRecibir: ReactNode;
   readonly enlaceTarifas: ReactNode;
   /** Para quien pide varias habitaciones; null con PIN. */
   readonly enlaceGrupo: ((alIr: () => void) => ReactNode) | null;
@@ -36,6 +38,7 @@ export interface PropiedadesPaginaNuevaReserva extends Pick<
 export function PaginaNuevaReserva({
   sede,
   enlaceVolver,
+  enlaceRecibir,
   enlaceGrupo,
   alCrear,
   ...enlaces
@@ -50,9 +53,16 @@ export function PaginaNuevaReserva({
       <EncabezadoPagina
         antetitulo={sede.nombre}
         titulo="Nueva reserva"
-        descripcion={enlaceGrupo?.(() => {
-          llevarFechas(borrador);
-        })}
+        descripcion={
+          <>
+            <p>{enlaceRecibir}</p>
+            <p className="empty:hidden">
+              {enlaceGrupo?.(() => {
+                llevarFechas(borrador);
+              })}
+            </p>
+          </>
+        }
       />
       <div ref={refPantalla} className="@container space-y-6">
         <AvisoRetomar

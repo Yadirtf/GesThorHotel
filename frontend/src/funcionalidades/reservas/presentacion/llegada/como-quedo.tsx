@@ -1,6 +1,7 @@
 import type { Fecha } from '@gesthor/dominio';
 
 import { Aviso } from '@/compartido/ui/aviso';
+import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import { type Preparacion, quedoEnDuda } from '../../dominio/llegada';
@@ -12,16 +13,20 @@ export function ComoQuedo({
   checkIn: { fallo, hecho, llegadaId },
   preparacion: { reserva, habitacion },
   hoy,
+  recienRecibido,
 }: {
   readonly checkIn: CheckIn;
   readonly preparacion: Preparacion;
   readonly hoy: Fecha;
+  readonly recienRecibido: boolean;
 }) {
   const { llegada } = reserva;
   const quedo = llegada?.llegadaId === llegadaId;
   const enDuda = fallo !== null && quedoEnDuda(fallo.error);
   const registrada =
-    hecho === 'registrar' || (enDuda && fallo.que === 'registrar' && quedo && reserva.huesped);
+    hecho === 'registrar' ||
+    (recienRecibido && !hecho && !fallo && !reserva.cierre) ||
+    (enDuda && fallo.que === 'registrar' && quedo && reserva.huesped);
   if (llegada && registrada) {
     const quien = reserva.huesped ?? `La reserva ${reserva.numero}`;
     const titulo =
@@ -30,7 +35,11 @@ export function ComoQuedo({
         : `${quien} ya está en la ${habitacion.numero}`;
     return (
       <ZonaEnfocada key={`${llegada.llegadaId}-${quien}`}>
-        <Aviso tono="exito" titulo={titulo} />
+        <Aviso tono="exito" titulo={titulo}>
+          {recienRecibido
+            ? `Reserva ${String(reserva.numero)} · Total: ${textoDinero(reserva.total)}`
+            : null}
+        </Aviso>
       </ZonaEnfocada>
     );
   }

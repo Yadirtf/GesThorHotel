@@ -61,7 +61,31 @@ describe('calendario en el computador: la cuadrícula', () => {
     expect(document.activeElement).toHaveAttribute('tabindex', '0');
     expect(grid.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
     await userEvent.keyboard('{Enter}');
+    // Es la de esta noche: puede ser para quien ya está en recepción.
+    await userEvent.click(await screen.findByRole('button', { name: 'No, reservar desde hoy' }));
     expect(enrutador.state.location.pathname).toBe('/reservas/nueva');
+  });
+
+  it('el hueco de esta noche también sirve para recibir a quien ya llegó', async () => {
+    enPantallaAncha();
+    const { enrutador } = renderizarApp('/calendario', conCalendario(HOTEL));
+    const hueco = within(await cuadricula()).getByRole('button', { name: /^Reservar la 202/ });
+    hueco.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(await screen.findByRole('button', { name: 'Sí, recibirlo ahora' }));
+    expect(enrutador.state.location.pathname).toBe('/reservas/recibir');
+  });
+
+  it('de madrugada también ofrece recibirlo: es cuando más llegan sin reservar', async () => {
+    enPantallaAncha();
+    vi.useFakeTimers({ now: new Date(`${dia(0)}T07:00:00Z`), toFake: ['Date'] });
+    renderizarApp('/calendario', conCalendario(HOTEL));
+    within(await cuadricula())
+      .getByRole('button', { name: /^Reservar la 202/ })
+      .focus();
+    await userEvent.keyboard('{Enter}');
+    expect(await screen.findByRole('button', { name: 'Sí, recibirlo ahora' })).toBeVisible();
+    vi.useRealTimers();
   });
 
   it('en un hueco ancho reserva la noche que se toca', async () => {
