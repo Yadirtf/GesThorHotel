@@ -57,7 +57,8 @@ describe('el valor que se vio', () => {
         ...['-240000.00', '-0.00', '0.00', '0', '240000', '240000.0', '240000.001', '240000.50'],
         ...['NaN', 'Infinity', '1e5', '2.4e5', '0x3A980', '٢٤٠٠٠٠.٠٠', ' 240000.00', '240,000.00'],
         ...['240000.00\n', '240000.00\u0000', '+240000.00', '00240000.00', '', '9'.repeat(400)],
-        ...['99999999999999.00', 240000, 240000.0, -1, null, true, ['240000.00']],
+        ...['99999999999999.00', '9999999999999.00', '1000000000000.00', ['240000.00']],
+        ...[240000, 240000.0, -1, null, true],
         ...[{ $gt: '' }, { centavos: '24000000' }, undefined],
       ])
         sinFuga(
@@ -69,7 +70,7 @@ describe('el valor que se vio', () => {
 
   it('bien escrito pero falso, hasta el más grande que cabe: 409 sin decir cuánto es', () =>
     sinPasar(async () => {
-      for (const saldoVisto of ['1.00', '239999.00', '240001.00', '9999999999999.00'])
+      for (const saldoVisto of ['1.00', '239999.00', '240001.00', '999999999999.00'])
         niega(
           await pasar(alguien(), id, traslado(empresa, { saldoVisto })),
           409,
