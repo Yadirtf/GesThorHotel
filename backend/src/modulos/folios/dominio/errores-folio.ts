@@ -40,6 +40,15 @@ const MENSAJES = {
   'folio.deshacer_traslado': 'Eso ya pasó a la cuenta de una empresa. Primero hay que deshacerlo',
   'folio.traslado_pagado':
     'La empresa no debe tanto en esta sede. Para deshacerlo, primero anula lo que se le anotó como pagado o retenido',
+  'folio.deuda_cambio':
+    'Cambió lo que debe la empresa en esta sede. Revisa cuánto es antes de seguir',
+  'folio.pago_mayor_a_la_deuda': 'Es más de lo que la empresa debe en esta sede',
+  'folio.retencion_excesiva':
+    'Lo retenido pasaría del 15 % de lo que se le ha cobrado. Revisa el valor con la empresa',
+  'folio.pago_no_encontrado': 'No encontramos ese pago en esta sede',
+  'folio.pago_de_archivada': 'Esa empresa está archivada y volvería a deber. Primero reactívala',
+  'folio.sede_inactiva': 'Esta sede está desactivada: aquí no puede volver a deber',
+  'folio.motivo_invalido': 'Ese motivo no corresponde a lo que se anotó',
   'folio.lleno': 'Esta cuenta ya tiene el máximo de renglones',
 } as const;
 

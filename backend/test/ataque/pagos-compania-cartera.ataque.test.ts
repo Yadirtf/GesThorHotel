@@ -104,16 +104,10 @@ describe('quién lo ve', () => {
     expect((await deB('GET', CARTERA)).texto).not.toContain(empresa);
   });
 
-  it('todavía no hay ruta que escriba: ni pagar ni anular', async () => {
-    for (const [metodo, ruta] of [
-      ...[
-        ['POST', 'pagos'],
-        ['PUT', 'pagos'],
-        ['DELETE', `pagos/${suyos.centro}`],
-      ],
-      ['POST', `pagos/${suyos.centro}/anulacion`],
-    ] as [string, string][])
-      expect((await dueno(metodo, `${CARTERA}/${empresa}/${ruta}`, {})).estado, ruta).toBe(404);
+  it('un pago no se cambia ni se borra: no hay ruta', async () => {
+    const ruta = `${CARTERA}/${empresa}/pagos/${suyos.centro}`;
+    for (const metodo of ['PUT', 'PATCH', 'DELETE'])
+      expect((await dueno(metodo, ruta, {})).estado, metodo).toBe(404);
   });
 });
 
@@ -142,13 +136,18 @@ describe('lo que dice', () => {
     expect(anulado?.deshecho).toMatchObject({ motivo: 'repetido' });
   });
 
-  it('la que paga todo en una sede sale de la lista de quien solo ve esa', async () => {
+  it('la que paga todo en una sede queda en cero para quien solo ve esa', async () => {
     const otra = await deudora(aqui, '100');
     await fiarle(otra, alla, '100');
     await anotar(centro, otra, { monto: '100' });
     const conta = await conRoles('contador');
-    expect((await conta.llamar('GET', CARTERA)).texto).not.toContain(otra);
-    expect((await dueno('GET', CARTERA)).texto).toContain(otra);
+    for (const [llamar, saldo] of [
+      [conta.llamar, '0.00'],
+      [dueno, '100.00'],
+    ] as const)
+      expect((await llamar('GET', CARTERA)).json!.empresas).toContainEqual(
+        expect.objectContaining({ companiaId: otra, saldo }),
+      );
     expect((await estadoDe(conta.llamar, otra)).json).toMatchObject({
       ...{ saldo: '0.00', enOtrasSedes: '100.00' },
     });

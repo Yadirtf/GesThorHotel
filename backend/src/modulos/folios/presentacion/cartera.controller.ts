@@ -49,7 +49,10 @@ export class CarteraController {
   @Get()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'cartera', topes: [[60, MINUTO]] })
-  @ApiOkResponse({ description: 'Las que deben, hasta 100', standardSchema: esquemaCartera })
+  @ApiOkResponse({
+    description: 'Las que deben y las que ya pagaron, hasta 100',
+    standardSchema: esquemaCartera,
+  })
   async empresas(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,

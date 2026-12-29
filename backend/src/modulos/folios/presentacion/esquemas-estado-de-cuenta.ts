@@ -29,6 +29,9 @@ const renglon = z.discriminatedUnion('clase', [
     clase: z.literal('pago').describe('Dinero que entregó: baja lo que debe'),
     ...anotado(MOTIVOS_PAGO_COMPANIA),
     medio: z.enum(MEDIOS),
+    enTuCaja: z
+      .boolean()
+      .describe('Lo recibió quien pregunta: anularlo pide `folios.anular_propios`'),
   }),
   z.object({
     clase: z.literal('retencion').describe('Un impuesto que retuvo: baja lo que debe'),
@@ -81,7 +84,13 @@ function aRenglon(r: RenglonVisto, nombreDe: (cuentaId: string) => string | null
     return { ...comun, clase, ...estadia, deshecho: deshecho(r.deshecho) };
   }
   return r.clase === 'pago'
-    ? { ...comun, clase: r.clase, medio: r.medio, deshecho: deshecho(r.deshecho) }
+    ? {
+        ...comun,
+        clase: r.clase,
+        medio: r.medio,
+        enTuCaja: r.enSuCaja,
+        deshecho: deshecho(r.deshecho),
+      }
     : { ...comun, clase: r.clase, retencion: r.retencion, deshecho: deshecho(r.deshecho) };
 }
 

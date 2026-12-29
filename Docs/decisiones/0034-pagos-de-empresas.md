@@ -34,7 +34,9 @@ tiene que cuadrar con la caja de quien lo recibió.
 7. **Una empresa archivada no puede volver a deber:** para anular un pago suyo hay que reactivarla.
 8. **Lo retenido no pasa del 15 %** de lo que se le ha pasado en la sede, ni al anotarlo ni al deshacer una cuenta. Las tres
    retenciones juntas no llegan a tanto: más que eso es un error al escribir o una deuda borrada sin que entre dinero.
-9. **Lo anota quien tiene `cartera.cobrar`,** dueño y administrador. Recepción no, porque tendría que ver cuánto debe cada empresa.
+9. **Anotar y anular van en una transacción** con el turno de las cuentas y las cajas de la sede, y con la empresa bloqueada
+   (ADR-0014): ninguna caja se cierra a mitad de un pago.
+10. **Lo anota quien tiene `cartera.cobrar`,** dueño y administrador. Recepción no, porque tendría que ver cuánto debe cada empresa.
 
 ## Consecuencias
 

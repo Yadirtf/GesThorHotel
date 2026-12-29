@@ -33,6 +33,7 @@ import { RepartirCuenta } from './aplicacion/repartir-cuenta';
 import { LectorGarantiasPg } from './infraestructura/lector-garantias-pg';
 import { PROVEEDORES_CAJA } from './infraestructura/proveedores-caja';
 import { PROVEEDORES_CARTERA } from './infraestructura/proveedores-cartera';
+import { PROVEEDORES_PAGOS_COMPANIA } from './infraestructura/proveedores-pagos-compania';
 import { RepositorioFoliosPg } from './infraestructura/repositorio-folios-pg';
 import { AnulacionesController } from './presentacion/anulaciones.controller';
 import { CajaController } from './presentacion/caja.controller';
@@ -40,6 +41,7 @@ import { CarteraController } from './presentacion/cartera.controller';
 import { DevolucionesController } from './presentacion/devoluciones.controller';
 import { FoliosController } from './presentacion/folios.controller';
 import { GarantiasController } from './presentacion/garantias.controller';
+import { PagosCompaniaController } from './presentacion/pagos-compania.controller';
 import { RepartosController } from './presentacion/repartos.controller';
 import { TrasladosController } from './presentacion/traslados.controller';
 import { TurnosCajaController } from './presentacion/turnos-caja.controller';
@@ -59,10 +61,12 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     TurnosCajaController,
     TrasladosController,
     CarteraController,
+    PagosCompaniaController,
   ],
   providers: [
     ...PROVEEDORES_CAJA,
     ...PROVEEDORES_CARTERA,
+    ...PROVEEDORES_PAGOS_COMPANIA,
     {
       provide: REPOSITORIO_FOLIOS,
       inject: [EJECUTOR_EMPRESA, CUENTA_DE_RESERVA, CREDITO_DE_COMPANIA, SEDE_VENDIBLE],

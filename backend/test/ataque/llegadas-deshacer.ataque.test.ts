@@ -69,8 +69,9 @@ describe('deshacer a la vez', () => {
         esperar(i).then(() => llegar(alguien(), id, nueva)),
         esperar(i * 2).then(() => deshacer(alguien(), id, vieja)),
       ]);
-      sinFuga(a, 200, 'deshacer');
-      if (b.estado !== 200) niega(b, 'llegada.no_registrada');
+      // Gana cualquiera de los dos: si la nueva entra antes que el otro, ese ya no encuentra la vieja.
+      sinFuga(a.estado === 200 ? a : b, 200, 'deshacer');
+      for (const r of [a, b]) if (r.estado !== 200) niega(r, 'llegada.no_registrada');
       if (llego.estado === 200) vieja = nueva.llegadaId;
       else {
         niega(llego, 'llegada.ya_registrada');

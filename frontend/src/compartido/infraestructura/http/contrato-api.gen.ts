@@ -1700,6 +1700,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cartera/{companiaId}/pagos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PagosCompaniaController_pagar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cartera/{companiaId}/pagos/{pagoId}/anulacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PagosCompaniaController_anularlo_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/limpieza/reparto": {
         parameters: {
             query?: never;
@@ -3081,7 +3113,7 @@ export interface components {
             }[];
         };
         Cartera: {
-            /** @description Las que deben en las sedes donde puede cobrar, de la que más debe a la que menos */
+            /** @description Las que deben o han debido en las sedes donde puede cobrar, de la que más debe a la que menos */
             empresas: {
                 /** Format: uuid */
                 companiaId: string;
@@ -3165,6 +3197,8 @@ export interface components {
                 } | null;
                 /** @enum {string} */
                 medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+                /** @description Lo recibió quien pregunta: anularlo pide `folios.anular_propios` */
+                enTuCaja: boolean;
             } | {
                 /**
                  * @description Un impuesto que retuvo: baja lo que debe
@@ -3193,6 +3227,10 @@ export interface components {
             })[];
             /** @description Se manda como `cursor`. null: no hay más */
             siguiente: string | null;
+        };
+        SaldoEnSede: {
+            /** @description Lo que sigue debiendo en esta sede */
+            saldoEnSede: string;
         };
         Actividad: {
             movimientos: {
@@ -13981,7 +14019,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Las que deben, hasta 100 */
+            /** @description Las que deben y las que ya pagaron, hasta 100 */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -14100,6 +14138,237 @@ export interface operations {
                 };
             };
             /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    PagosCompaniaController_pagar_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                companiaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Dinero que entregó: entra a la caja de quien lo anota
+                     * @enum {string}
+                     */
+                    clase: "pago";
+                    /**
+                     * Format: uuid
+                     * @description Lo genera la app: repetirlo no lo anota dos veces
+                     */
+                    pagoId: string;
+                    monto: string;
+                    /** @description Lo que debía en esta sede según la pantalla. Si ya no es eso, no se anota nada */
+                    saldoVisto: string;
+                    /** @enum {string} */
+                    medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+                } | {
+                    /**
+                     * @description Un impuesto que retuvo: no entra a ninguna caja
+                     * @enum {string}
+                     */
+                    clase: "retencion";
+                    /**
+                     * Format: uuid
+                     * @description Lo genera la app: repetirlo no lo anota dos veces
+                     */
+                    pagoId: string;
+                    monto: string;
+                    /** @description Lo que debía en esta sede según la pantalla. Si ya no es eso, no se anota nada */
+                    saldoVisto: string;
+                    /** @enum {string} */
+                    retencion: "retefuente" | "reteica" | "reteiva";
+                };
+            };
+        };
+        responses: {
+            /** @description Lo que sigue debiendo. El mismo pedido repetido no lo anota otra vez */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaldoEnSede"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay esa empresa en el hotel, o ese pago en la sede */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /**
+             * @description Cambió lo que debe, es más de lo que debe, se retuvo demasiado, falta abrir la caja, o ese id ya se usó o se anuló
+             *
+             *     Tiene varias sedes: debe elegir una
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    PagosCompaniaController_anularlo_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                companiaId: string;
+                pagoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description `medio-equivocado` solo si fue un pago; `impuesto-equivocado`, si fue retención
+                     * @enum {string}
+                     */
+                    motivo: "valor-equivocado" | "repetido" | "empresa-equivocada" | "no-recibido" | "medio-equivocado" | "impuesto-equivocado";
+                };
+            };
+        };
+        responses: {
+            /** @description Lo que vuelve a deber. No mueve dinero. Lo que recibió uno mismo en su caja pide `folios.anular_propios` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaldoEnSede"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay esa empresa en el hotel, o ese pago en la sede */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /**
+             * @description Ya estaba anulado, es una anulación, o la empresa está archivada
+             *
+             *     Tiene varias sedes: debe elegir una
+             */
             409: {
                 headers: {
                     [name: string]: unknown;

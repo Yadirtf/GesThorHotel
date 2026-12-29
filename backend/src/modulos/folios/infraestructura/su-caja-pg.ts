@@ -9,14 +9,17 @@ export async function tieneCaja(tx: Transaccion, cuentaId: string): Promise<bool
   return rowCount === 1;
 }
 
-/** Lo cobrado sin caja, antes de #97, no es de nadie. */
+const COBROS = { movimientos_folio: sql`movimientos_folio`, pagos_compania: sql`pagos_compania` };
+
+/** Lo cobrado sin caja, antes de #97, no es de nadie; lo retenido por una empresa, tampoco. */
 export async function esDeSuCaja(
   tx: Transaccion,
   cuentaId: string,
-  movimientoId: string,
+  tabla: keyof typeof COBROS,
+  id: string,
 ): Promise<boolean> {
   const { rowCount } = await tx.execute(sql`
     SELECT 1 FROM turnos_caja WHERE ${EN_SEDE} AND abierto_por = ${cuentaId}
-       AND id = (SELECT turno_id FROM movimientos_folio WHERE ${EN_SEDE} AND id = ${movimientoId})`);
+       AND id = (SELECT turno_id FROM ${COBROS[tabla]} WHERE ${EN_SEDE} AND id = ${id})`);
   return rowCount === 1;
 }
