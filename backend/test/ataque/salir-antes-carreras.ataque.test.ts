@@ -148,15 +148,17 @@ describe('contra la reserva y la habitación', () => {
       const { antes, r } = await cruce(i, id, () =>
         i % 2 ? deshacer(alguien(), id, llegadaId) : mover(alguien(), id, alargar),
       );
-      if (i % 2) {
-        sinFuga(r, 200, 'deshacer');
-        if (antes.estado !== 200) expect(antes.json?.codigo).toBe('salida.sin_llegada');
+      // Cada pedido dice qué versión vio: gana el primero, y al otro se le dice que cambió.
+      expect([antes.estado, r.estado].sort()).toEqual([200, 409]);
+      if (r.estado !== 200) {
+        const porQue = i % 2 ? 'llegada.con_noches_quitadas' : 'reserva.cambio_entretanto';
+        expect(r.json?.codigo).toBe(porQue);
+        expect(await dondeAcaba(id)).toBe(dia(0));
       } else {
-        // Las dos decisiones son compatibles: quien se va hoy paga lo mismo aunque la alargaran antes.
-        sinFuga(antes, 200, 'irse');
-        if (r.estado !== 200) expect(r.json?.codigo).toBe('reserva.cambio_entretanto');
+        const porQue = i % 2 ? 'salida.sin_llegada' : 'salida.cambio_la_cuenta';
+        expect(antes.json?.codigo).toBe(porQue);
+        expect(await dondeAcaba(id)).toBe(i % 2 ? dia(2) : dia(3));
       }
-      expect(await dondeAcaba(id)).toBe(antes.estado === 200 ? dia(0) : dia(2));
     }
     await enOrden();
   });
