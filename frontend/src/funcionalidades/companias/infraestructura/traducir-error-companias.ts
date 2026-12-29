@@ -28,6 +28,7 @@ export function traducirErrorCompanias(error: ErrorHttp): ErrorCompanias {
   if (codigo === 'compania.nit_en_uso' || codigo === 'compania.nit_archivada') {
     return { tipo: 'repetida', archivada: codigo === 'compania.nit_archivada', cual: null };
   }
+  if (codigo === 'compania.con_saldo') return { tipo: 'con-saldo' };
   if (CAMBIO_ANTES.has(codigo)) return { tipo: 'cambio-antes' };
   if (REGLAS.has(codigo) || (error.estado === 429 && mensaje))
     return { tipo: 'rechazado', mensaje };

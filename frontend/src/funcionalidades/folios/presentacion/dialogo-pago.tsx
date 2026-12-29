@@ -2,10 +2,11 @@ import type { Dinero } from '@gesthor/dominio';
 import { useState } from 'react';
 
 import { type Medio, MEDIOS, TEXTO_MEDIO } from '@/compartido/dominio/medios-pago';
-import { Aviso } from '@/compartido/ui/aviso';
+import { AvisoSaldoCambio } from '@/compartido/ui/aviso-saldo-cambio';
 import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { cifrasDeDinero, dineroDe, textoDinero } from '@/compartido/ui/dinero-escrito';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
+import { useSaldoVisto } from '@/compartido/ui/use-saldo-visto';
 
 import { estaDividida, soloDe } from '../dominio/cuentas';
 import {
@@ -77,8 +78,12 @@ function usePago(
   const [escritas, setEscritas] = useState(previo ? cifrasDeDinero(previo.monto) : bien.cifras);
   const [medio, setMedio] = useState<Medio | null>(previo?.medio ?? bien.medio);
   const [revisar, setRevisar] = useState(false);
-  const [alAbrir] = useState({ cuenta, saldo: folio.saldo });
   const { saldo } = folio;
+  const error = anotar.intento?.error;
+  const visto = useSaldoVisto(saldo, {
+    ...{ de: cuenta, alRetomar: previo?.saldoVisto },
+    yaSeDice: anotar.enviando || error === 'saldo-cambio' || error === 'pago-mayor',
+  });
   const cifras =
     escritas ?? (cuenta !== null && debe(folio) && !anticipo ? cifrasDeDinero(saldo) : '');
   const monto = dineroDe(cifras);
@@ -92,6 +97,7 @@ function usePago(
   const queda =
     cuenta !== null && escritas !== null && monto && !errorMonto ? saldo.restar(monto) : null;
   const confirmar = (): boolean => {
+    if (!visto.reconocer()) return false;
     if (cuenta !== null && monto && !errorMonto && medio) {
       anotar.enviar({ movimientoId, reservaId, medio, monto, cuenta, saldoVisto: saldo });
       return true;
@@ -114,11 +120,7 @@ function usePago(
         : queda && !queda.esCero()
           ? `Quedan por pagar ${textoDinero(queda)}.`
           : textoSaldo(folio),
-    /** Otro equipo anotó algo con el diálogo abierto. */
-    cambio:
-      !anotar.intento && alAbrir.cuenta === cuenta && !saldo.esIgualA(alAbrir.saldo)
-        ? textoFalloAnotar('saldo-cambio', folio)
-        : null,
+    visto,
   };
 }
 
@@ -147,14 +149,10 @@ export function DialogoPago(propiedades: PropiedadesDialogoPago) {
       anotar={anotar}
       folio={folio}
       yaNo={debe(folio) || deben.length > 1 ? null : NADA_POR_PAGAR}
-      listo={pago.monto !== null && pago.medio !== null}
+      listo={pago.monto !== null && pago.medio !== null && !pago.visto.cambio}
       alEnviar={pago.confirmar}
     >
-      {pago.cambio ? (
-        <Aviso tono="advertencia" titulo={pago.cambio.titulo}>
-          <p>{pago.cambio.detalle}</p>
-        </Aviso>
-      ) : null}
+      <AvisoSaldoCambio saldo={pago.visto} {...textoFalloAnotar('saldo-cambio', folio)} />
       <QueCuenta
         {...{ cuenta, textos: DE_QUIEN }}
         posibles={deben}

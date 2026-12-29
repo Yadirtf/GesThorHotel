@@ -8,6 +8,12 @@ import { useCasosCompanias } from './contexto-companias';
 /** Son de todo el hotel: no cambian con la sede en la que se trabaja. */
 const CLAVE = ['companias'] as const;
 
+export type Cuales = 'activas' | 'te-deben' | 'archivadas';
+interface Vista {
+  readonly texto: string;
+  readonly cuales: Cuales;
+}
+
 /**
  * Lo que se estaba viendo, para encontrarlo igual al volver de una empresa. Vive en el caché de consultas: se borra al
  * cerrar sesión y a los minutos de no usarlo. Nunca va en la dirección.
@@ -15,12 +21,12 @@ const CLAVE = ['companias'] as const;
 export function useVistaCompanias() {
   const consultas = useQueryClient();
   const clave = [...CLAVE, 'vista'];
-  const [vista, setVista] = useState<Busqueda>(
-    () => consultas.getQueryData<Busqueda>(clave) ?? { texto: '', archivadas: false },
+  const [vista, setVista] = useState<Vista>(
+    () => consultas.getQueryData<Vista>(clave) ?? { texto: '', cuales: 'activas' },
   );
   return {
     ...vista,
-    ver: (nueva: Busqueda) => {
+    ver: (nueva: Vista) => {
       setVista(nueva);
       consultas.setQueryData(clave, nueva);
     },

@@ -2,10 +2,11 @@ import type { Dinero } from '@gesthor/dominio';
 import { useState } from 'react';
 
 import { type Medio, MEDIOS, TEXTO_MEDIO } from '@/compartido/dominio/medios-pago';
-import { Aviso } from '@/compartido/ui/aviso';
+import { AvisoSaldoCambio } from '@/compartido/ui/aviso-saldo-cambio';
 import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { cifrasDeDinero, dineroDe, textoDinero } from '@/compartido/ui/dinero-escrito';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
+import { useSaldoVisto } from '@/compartido/ui/use-saldo-visto';
 
 import { soloDe } from '../dominio/cuentas';
 import {
@@ -54,7 +55,11 @@ function useDevolucion(
   const [escritas, setEscritas] = useState(previo ? cifrasDeDinero(previo.monto) : bien.cifras);
   const [medio, setMedio] = useState<Medio | null>(previo?.medio ?? bien.medio);
   const [revisar, setRevisar] = useState(false);
-  const [alAbrir] = useState({ cuenta, saldo });
+  const error = anotar.intento?.error;
+  const visto = useSaldoVisto(saldo, {
+    ...{ de: cuenta, alRetomar: previo?.aFavorVisto.negar() },
+    yaSeDice: anotar.enviando || error === 'a-favor-cambio' || error === 'devolucion-mayor',
+  });
   const cifras = escritas ?? (aFavor ? cifrasDeDinero(aFavor) : '');
   const monto = dineroDe(cifras);
   const tiene = aFavor ? `Tiene ${textoDinero(aFavor)} a favor.` : 'Primero elige a qué cuenta.';
@@ -74,12 +79,9 @@ function useDevolucion(
     errorCuenta: revisar && cuenta === null ? 'Elige a qué cuenta se le devolvió' : undefined,
     errorMedio: revisar && !medio ? 'Elige cómo se le devolvió' : undefined,
     ayuda: queda && !queda.esCero() ? `Quedarán ${textoDinero(queda)} a favor.` : tiene,
-    /** Otro equipo anotó algo con el diálogo abierto. */
-    cambio:
-      !anotar.intento && alAbrir.cuenta === cuenta && !saldo.esIgualA(alAbrir.saldo)
-        ? textoFalloAnotar('a-favor-cambio', folio)
-        : null,
+    visto,
     confirmar: (): boolean => {
+      if (!visto.reconocer()) return false;
       if (cuenta !== null && aFavor && monto && !errorMonto && medio) {
         anotar.enviar({ movimientoId, reservaId, medio, monto, cuenta, aFavorVisto: aFavor });
         return true;
@@ -113,14 +115,10 @@ export function DialogoDevolucion(propiedades: PropiedadesDialogoDevolucion) {
       folio={folio}
       // La cuenta ya elegida pudo quedar en cero aunque otra siga a favor.
       yaNo={conSaldoAFavor(folio).length > 0 ? null : NADA_POR_DEVOLVER}
-      listo={devolucion.monto !== null && devolucion.medio !== null}
+      listo={devolucion.monto !== null && devolucion.medio !== null && !devolucion.visto.cambio}
       alEnviar={devolucion.confirmar}
     >
-      {devolucion.cambio ? (
-        <Aviso tono="advertencia" titulo={devolucion.cambio.titulo}>
-          <p>{devolucion.cambio.detalle}</p>
-        </Aviso>
-      ) : null}
+      <AvisoSaldoCambio saldo={devolucion.visto} {...textoFalloAnotar('a-favor-cambio', folio)} />
       <QueCuenta
         {...{ cuenta, posibles, textos: A_QUIEN }}
         folio={propiedades.folio}

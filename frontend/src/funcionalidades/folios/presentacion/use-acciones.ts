@@ -13,22 +13,25 @@ import type { Cuenta } from './use-cuenta';
  */
 export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => void) | null) {
   const servicio = useServicioFolios();
-  const consumo = useAnotar(cuenta, servicio.cargarConsumo);
+  const consumo = useAnotar(cuenta, 'consumo', servicio.cargarConsumo, anotadoEn);
   const pago = useAnotar(
     cuenta,
+    'pago',
     servicio.registrarPago,
     anotadoEn,
     alAbrirPago !== null && debe(folio),
   );
-  const devolucion = useAnotar(cuenta, servicio.registrarDevolucion);
+  const devolucion = useAnotar(cuenta, 'devolucion', servicio.registrarDevolucion, anotadoEn);
   useEffect(() => {
     alAbrirPago?.();
   }, [alAbrirPago]);
-  const anular = useAnotar<PedidoDeAnulacion>(cuenta, servicio.anular, anuladoEn);
-  const dividir = useAnotar<PedidoDeReparto>(cuenta, servicio.repartir, repartidoEn);
+  const anular = useAnotar<PedidoDeAnulacion>(cuenta, 'anular', servicio.anular, anuladoEn);
+  const dividir = useAnotar<PedidoDeReparto>(cuenta, 'dividir', servicio.repartir, repartidoEn);
   const [anuladoId, setAnuladoId] = useState<string | null>(null);
   const [deAntes, setDeAntes] = useState<Movimiento | null>(null);
-  const porAnular = folio.movimientos.find(({ id }) => id === anuladoId) ?? null;
+  // Al volver a la página, el que quedó sin saberse.
+  const suId = anular.intento?.pedido.movimientoId ?? anuladoId ?? anular.hecho?.movimientoId;
+  const porAnular = folio.movimientos.find(({ id }) => id === suId) ?? null;
   const olvidar = () => {
     for (const accion of [consumo, pago, devolucion, anular, dividir]) accion.olvidarHecho();
   };
@@ -60,8 +63,9 @@ export function useAcciones(cuenta: Cuenta, folio: Folio, alAbrirPago: (() => vo
     deAntes,
     abrirAnular: ({ id }: Movimiento) => {
       olvidar();
-      anular.abrir(id !== anuladoId);
-      setAnuladoId(id);
+      // Hasta saber si quedó la anterior no se empieza otra: se retoma esa.
+      anular.abrir(id !== suId);
+      if (!anular.duda && !anular.enviando) setAnuladoId(id);
     },
     /** Sin olvidar la anulación: si vuelve sin anotarlo, el atajo sigue ahí. */
     corregir: (anulado: Movimiento) => {

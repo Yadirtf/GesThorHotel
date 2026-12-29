@@ -42,6 +42,8 @@ export type Campos = Readonly<Record<string, string>>;
 
 export type ErrorCompanias =
   | { readonly tipo: 'sin-permiso' | 'no-encontrada' | 'sin-conexion' | 'inesperado' }
+  /** Todavía debe: no se archiva. */
+  | { readonly tipo: 'con-saldo' }
   /** Otra persona la cambió mientras tanto. */
   | { readonly tipo: 'cambio-antes' }
   | { readonly tipo: 'datos'; readonly campos: Campos }

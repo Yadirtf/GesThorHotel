@@ -1,6 +1,8 @@
 import { type HistoryState, Link, useNavigate } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 
 import { Icono } from '@/compartido/ui/iconos';
+import type { AccesoListo } from '@/funcionalidades/acceso';
 import { ConPermisoCompanias, type HechoCompania } from '@/funcionalidades/companias';
 import type { ParaQueEmpresa } from '@/funcionalidades/reservas';
 
@@ -9,31 +11,45 @@ import { PantallaTrabajo, type PropiedadesPantallaTrabajo } from './pantalla-tra
 import { useSalidaConAviso } from './use-salida-con-aviso';
 
 /** Marco de las pantallas de empresas y agencias: con sesión, sede y permiso para manejarlas. */
-export function PantallaCompanias({ children, ...marco }: PropiedadesPantallaTrabajo) {
+export function PantallaCompanias({
+  children,
+  soloMira,
+  ...marco
+}: PropiedadesPantallaTrabajo & {
+  /** Para quien no las maneja pero ve lo que deben, como el contador. */
+  readonly soloMira?: (acceso: AccesoListo) => ReactNode;
+}) {
   return (
     <PantallaTrabajo {...marco}>
-      {(acceso) => (
-        <ConPermisoCompanias
-          acceso={acceso}
-          enlaceInicio={
-            <Link to="/" className={clasesEnlaceSecundario}>
-              Ir a Inicio
-            </Link>
-          }
-        >
-          {children(acceso)}
-        </ConPermisoCompanias>
-      )}
+      {(acceso) =>
+        soloMira && soloVeDeudas(acceso) ? (
+          soloMira(acceso)
+        ) : (
+          <ConPermisoCompanias
+            acceso={acceso}
+            enlaceInicio={
+              <Link to="/" className={clasesEnlaceSecundario}>
+                Ir a Inicio
+              </Link>
+            }
+          >
+            {children(acceso)}
+          </ConPermisoCompanias>
+        )
+      }
     </PantallaTrabajo>
   );
 }
 
+export const soloVeDeudas = ({ sede: { permisos } }: AccesoListo): boolean =>
+  permisos.includes('cartera.ver') && !permisos.includes('companias.gestionar');
+
 /** «← Empresas y agencias», arriba del título: la salida sin guardar nada. */
-export function EnlaceCompanias() {
+export function EnlaceCompanias({ texto = 'Empresas y agencias' }: { readonly texto?: string }) {
   return (
     <Link to="/empresas" className={`${clasesEnlaceTexto} gap-2`}>
       <Icono nombre="flecha" className="rotate-180" />
-      Empresas y agencias
+      {texto}
     </Link>
   );
 }

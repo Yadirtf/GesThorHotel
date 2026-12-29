@@ -57,13 +57,24 @@ const suma = (montos: readonly string[]): Dinero =>
 /** La cuenta como la arma la API: una noche de $ 180.000, o lo que cueste cancelar. */
 export function folioDe(
   movimientos: readonly Renglon[] = [],
-  { penalidad = null, ...cambio }: { penalidad?: string | null; admiteConsumos?: boolean } = {},
+  {
+    penalidad = null,
+    aCargo = '0.00',
+    ...cambio
+  }: {
+    penalidad?: string | null;
+    admiteConsumos?: boolean;
+    /** Lo que ahora debe la empresa (#101). */
+    aCargo?: string;
+  } = {},
 ) {
   const de = (tipo: string) => suma(movimientos.flatMap((m) => (m.tipo === tipo ? m.monto : [])));
+  const trasladado = leer(aCargo);
   const alojamiento = penalidad ? '0.00' : '180000.00';
   const saldo = suma([alojamiento, penalidad ?? '0.00'])
     .sumar(de('consumo'))
     .restar(de('pago'))
+    .restar(trasladado)
     .aTexto();
   return {
     noches: penalidad ? [] : [{ fecha: HOY, precio: '180000.00' }],
@@ -73,6 +84,7 @@ export function folioDe(
       alojamiento,
       consumos: de('consumo').aTexto(),
       pagos: de('pago').aTexto(),
+      trasladado: trasladado.aTexto(),
     },
     saldo,
     ...{

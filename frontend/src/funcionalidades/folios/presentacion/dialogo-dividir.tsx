@@ -54,7 +54,7 @@ export function DialogoDividir(propiedades: PropiedadesDialogoDividir) {
         error={modo === null ? reparto.error : undefined}
       />
       <Detalle {...{ folio, reparto, hospedaje }} />
-      <ComoQueda reparto={reparto} />
+      <ComoQueda reparto={reparto} conTraslado={!folio.trasladado.esCero()} />
     </DialogoAnotar>
   );
 }
@@ -138,7 +138,13 @@ function consejo(modo: Modo, soloHospedaje: boolean): string {
 }
 
 /** El saldo de cada cuenta antes de guardarlo, o por qué no se puede. */
-function ComoQueda({ reparto }: { readonly reparto: Reparto }) {
+function ComoQueda({
+  reparto,
+  conTraslado,
+}: {
+  readonly reparto: Reparto;
+  readonly conTraslado: boolean;
+}) {
   const { modo, error, aFavor, quedan, cargos, revisar } = reparto;
   const [sobra] = aFavor;
   return (
@@ -170,7 +176,7 @@ function ComoQueda({ reparto }: { readonly reparto: Reparto }) {
       ) : null}
       {/* Siempre está: un lector no anuncia lo que nace ya con texto. */}
       <p role="status" className="font-medium tabular-nums empty:hidden">
-        {modo && !sobra ? `Así queda. ${textoSaldos(quedan, cargos)}` : null}
+        {modo && !sobra ? `Así queda. ${textoSaldos(quedan, cargos, conTraslado)}` : null}
       </p>
     </>
   );

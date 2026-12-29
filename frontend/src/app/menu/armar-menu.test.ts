@@ -24,6 +24,7 @@ const ADMINISTRADOR: readonly Permiso[] = [
   'companias.gestionar',
   'estados.inspeccionar',
   'limpieza.asignar',
+  ...(['cartera.ver', 'cartera.cobrar'] as const),
   ...RECEPCION,
 ];
 /** Los mismos permisos que da la API a cada rol (backend/src/compartido/dominio/permisos.ts). */
@@ -47,7 +48,7 @@ const PERMISOS_DE: Readonly<Record<RolEfectivo, readonly Permiso[]>> = {
   ],
   camarera: ['limpieza.propias'],
   mantenimiento: ['estados.gestionar'],
-  contador: [],
+  contador: ['cartera.ver'],
 };
 
 const sede = (rol: RolEfectivo, modulos: SedeAcceso['modulos'] = []): SedeAcceso => ({
@@ -120,7 +121,7 @@ describe('menú según el rol', () => {
     ['ama-de-llaves', ['Limpieza']],
     ['camarera', ['Limpieza']],
     ['mantenimiento', ['Limpieza']],
-    ['contador', []],
+    ['contador', ['Empresas']],
   ] as const)('%s', (rol, esperado) => {
     expect(textos(armarMenu(entradasRegistradas, sede(rol)))).toEqual(esperado);
   });
@@ -132,6 +133,8 @@ describe('menú según el rol', () => {
       'Buscar o registrar huésped',
       'Ver cómo van las habitaciones',
     ]);
+    const [suyo] = atajosDe(armarMenu(entradasRegistradas, sede('contador')));
+    expect(suyo?.texto).toBe('Ver qué empresas te deben');
     const activos = [
       { codigo: 'servicios', estado: 'activo' },
       { codigo: 'lavanderia', estado: 'activo' },

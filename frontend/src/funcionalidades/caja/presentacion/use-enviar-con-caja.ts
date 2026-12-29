@@ -1,7 +1,7 @@
 import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
-import { useAbrirCaja } from '@/funcionalidades/caja';
+import type { Anotar, Pedido } from '@/compartido/ui/use-anotar';
 
-import type { Anotar, Pedido } from './use-anotar';
+import { useAbrirCaja } from './use-abrir-caja';
 
 /** Mandar lo escrito. Sin caja abierta no se registra dinero: se abre ahí mismo y se manda lo mismo, con su id. */
 export function useEnviarConCaja<P extends Pedido>(
