@@ -18,6 +18,13 @@ const soloSi = (campos: ErroresPorCampo, pasa: (campo: string) => boolean): Erro
 function useRevision(mostrar: (malos: ErroresPorCampo) => void) {
   const pendientes = useRef<ErroresPorCampo>({});
   const espera = useRef<number | undefined>(undefined);
+  // Si se sale de la página en ese momento, ya no hay a quién avisarle.
+  useEffect(
+    () => () => {
+      window.clearTimeout(espera.current);
+    },
+    [],
+  );
   return {
     olvidar: (cual: (campo: string) => boolean) => {
       pendientes.current = soloSi(pendientes.current, (campo) => !cual(campo));
