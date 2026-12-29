@@ -175,3 +175,7 @@ DROP TRIGGER IF EXISTS llegada_sin_traslado ON public.estadias;
 CREATE TRIGGER llegada_sin_traslado AFTER UPDATE OF llegada_id ON public.estadias
   FOR EACH ROW WHEN (OLD.llegada_id IS NOT NULL AND NEW.llegada_id IS NULL)
   EXECUTE FUNCTION public.llegada_sin_traslado();
+--> statement-breakpoint
+-- De 0038, corre una vez por cada noche vendida. Con la tabla casi vacía una conexión guardaba el plan de leerla entera, y
+-- después lo repetía en cada una de las 7.320 noches de un grupo grande: 1,7 s en vez de 0,15.
+ALTER FUNCTION public.noche_de_su_estadia() SET enable_seqscan = off;
