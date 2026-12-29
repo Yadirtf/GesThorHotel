@@ -6,6 +6,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 
+import { AvisoPorEnviar } from '@/funcionalidades/limpieza';
 import { PaginaEntrar, useSesion } from '@/funcionalidades/sesion';
 
 import { Acceso } from '../componentes/acceso';
@@ -36,6 +37,7 @@ function RutaEntrar() {
     IDENTIFICADOR.test(identificador);
   return (
     <Acceso>
+      <AvisoPorEnviar />
       <PlanGuardado volver={busqueda.volver} />
       <PaginaEntrar
         identificadorInicial={valido ? identificador : ''}

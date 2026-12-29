@@ -34,6 +34,8 @@ export function hotelConReparto(extra: Manejadores = {}, permisos: readonly stri
   const situacion: Readonly<Record<string, string>> = { '102': 'sale', '201': 'sigue' };
   /** Las de quien ya hizo el check-out (#102). */
   const salieron = new Set<string>();
+  /** El cambio que dejó así cada una (#104): distinto si alguien la usó después. */
+  const cambios: Record<string, string | null> = {};
   const { estados, manejadores } = hotelVivo({}, permisos);
   const tarea = (numero: string) => ({
     habitacionId: idDe(numero),
@@ -69,16 +71,24 @@ export function hotelConReparto(extra: Manejadores = {}, permisos: readonly stri
         pisos: PISOS,
         tareas: Object.keys(estados)
           .filter((numero) => duenas[numero] === ANA)
-          .map(tarea),
+          .map((numero) => ({ ...tarea(numero), cambioId: cambios[numero] ?? null })),
       }),
     [MARCAR]: (cuerpo, parametros) => {
-      const { estado, estadoVisto } = cuerpo as { estado: string; estadoVisto: string };
+      const { estado, operacionId, sobre } = cuerpo as Record<string, string | null>;
       const numero = (parametros?.habitacionId ?? '').slice(-3);
       if (duenas[numero] !== ANA) return error(404, 'limpieza.tarea_no_encontrada');
-      if (estados[numero] !== estadoVisto) return error(409, 'limpieza.estado_cambio');
-      estados[numero] = estado;
+      if (estados[numero] === estado) return exito(undefined);
+      if ((cambios[numero] ?? null) !== sobre) return error(409, 'limpieza.estado_cambio');
+      estados[numero] = estado ?? '';
+      cambios[numero] = operacionId ?? null;
       return exito(undefined);
     },
   };
-  return { estados, duenas, salieron, manejadores: { ...manejadores, ...propios, ...extra } };
+  return {
+    estados,
+    duenas,
+    salieron,
+    cambios,
+    manejadores: { ...manejadores, ...propios, ...extra },
+  };
 }

@@ -1,44 +1,42 @@
 import { useEffect, useId } from 'react';
 
-import { Boton } from '@/compartido/ui/boton';
-import { cn } from '@/compartido/ui/cn';
 import { EstadoVacio } from '@/compartido/ui/estado-vacio';
-import { useToqueDeliberado } from '@/compartido/ui/use-toque-deliberado';
 
 import type { MisTareas, Tarea } from '../dominio/reparto';
 import { type GrupoPiso, porPiso } from '../dominio/tablero';
-import { AvisoCambio } from './aviso-cambio';
-import { idFicha, MarcaEstado } from './ficha-limpieza';
-import { textoSituacion } from './textos-reparto';
-import { type DestinoCambios, useCambiarEstado } from './use-cambiar-estado';
-import { idsDe, type Marcas, volverA } from './use-trabajo-limpieza';
+import { AvisoMarcas } from './aviso-marcas';
+import { FilaTarea, type MarcasDeFila } from './fila-tarea';
+import { ANTES_DE_IRTE, tituloFaltaEnviar } from './textos-envio';
+import type { Marcado } from './use-marcar';
+import { useTardaEnEnviar } from './use-tarda-en-enviar';
+import { idsDe, volverA } from './use-trabajo-limpieza';
 
-const ESPERA_MS = 300;
-
-/** Las de una persona, por piso y sin cambiar de lugar al marcarlas: un toque y queda limpia. */
+/** Las de una persona, por piso y sin cambiar de lugar al marcarlas: un toque y queda limpia, con señal o sin ella. */
 export function ListaMisTareas({
   datos,
-  destino,
-  refrescar,
+  marcado,
   alPendiente,
 }: {
-  readonly datos: MisTareas;
-  readonly destino: DestinoCambios;
-  readonly refrescar: () => Promise<void>;
+  /** Como está en la API, si se pudo leer; `marcado.lista` es como la ve quien limpia. */
+  readonly datos: MisTareas | null;
+  readonly marcado: Marcado;
   readonly alPendiente: (pendiente: boolean) => void;
 }) {
-  const cambios = useCambiarEstado(destino, refrescar);
-  const { enCurso, fallidos, ultimo } = cambios;
-  const pendiente = enCurso.length + fallidos.length > 0;
+  const { lista, pendientes, faltan, sinGuardar, guardando, corte } = marcado;
+  const pendiente = sinGuardar.length > 0 || guardando !== null;
   useEffect(() => {
     alPendiente(pendiente);
   }, [alPendiente, pendiente]);
-  const marcas = { guardando: idsDe(enCurso), sinGuardar: idsDe(fallidos) };
-  const pisos = porPiso({ pisos: datos.pisos, habitaciones: datos.tareas });
+  const marcas = {
+    guardando: idsDe(guardando ? [guardando] : []),
+    sinGuardar: idsDe(sinGuardar),
+    porEnviar: new Set(pendientes.map((m) => m.habitacionId)),
+    hayCorte: corte !== null,
+  };
   return (
     <div className="space-y-6">
-      <NadaPorLimpiar tareas={datos.tareas} />
-      {pisos.map((piso) => (
+      <NadaPorLimpiar tareas={lista.tareas} faltan={faltan} hayCorte={corte !== null} />
+      {porPiso({ pisos: lista.pisos, habitaciones: lista.tareas }).map((piso) => (
         <PisoPropio
           key={piso.pisoId ?? 'sin-piso'}
           piso={piso}
@@ -47,33 +45,55 @@ export function ListaMisTareas({
             const cambio = { habitacionId, numero, antes: 'sucia', nuevo: 'limpia' } as const;
             // El botón se va al marcarla: el foco se queda en la habitación.
             volverA(cambio);
-            cambios.cambiar(cambio);
+            marcado.marcar(cambio);
           }}
         />
       ))}
-      <AvisoCambio
-        cambios={cambios}
-        puedeDeshacer={() => true}
-        alReintentar={(pendientes) => {
-          volverA(pendientes[0]);
-          for (const cambio of pendientes) cambios.cambiar(cambio);
+      <AvisoMarcas
+        marcado={marcado}
+        datos={datos}
+        alReintentar={() => {
+          volverA(sinGuardar[0]);
+          void marcado.reintentar();
         }}
         alDeshacer={(cambio) => {
           volverA(cambio);
-          cambios.deshacer(cambio);
+          marcado.deshacer(cambio);
         }}
         alCerrar={() => {
-          volverA(fallidos[0] ?? (ultimo && 'cambio' in ultimo ? ultimo.cambio : undefined));
-          cambios.cerrar();
+          const { ultimo, rechazadas } = marcado;
+          const contada = rechazadas.length === 1 ? rechazadas[0] : undefined;
+          // Si queda otro aviso, el foco sigue en su botón.
+          if (rechazadas.length < 2) {
+            volverA(
+              sinGuardar[0] ?? contada ?? (ultimo && 'cambio' in ultimo ? ultimo.cambio : null),
+            );
+          }
+          marcado.cerrar();
         }}
       />
     </div>
   );
 }
 
-/** Aún no le toca nada, o ya terminó. */
-function NadaPorLimpiar({ tareas }: Pick<MisTareas, 'tareas'>) {
+/** Aún no le toca nada, o ya terminó. Si falta enviar algo, que no se vaya sin saberlo. */
+function NadaPorLimpiar({
+  tareas,
+  faltan,
+  hayCorte,
+}: Pick<MisTareas, 'tareas'> & { readonly faltan: number; readonly hayCorte: boolean }) {
+  const tarda = useTardaEnEnviar(faltan > 0);
   if (tareas.some((t) => t.estado === 'sucia')) return null;
+  if (faltan > 0 && (tarda || hayCorte)) {
+    return (
+      <EstadoVacio
+        icono="reloj"
+        titulo={tituloFaltaEnviar(faltan)}
+        descripcion={ANTES_DE_IRTE}
+        className="py-8"
+      />
+    );
+  }
   const ninguna = tareas.length === 0;
   return (
     <EstadoVacio
@@ -95,7 +115,7 @@ function PisoPropio({
   alTerminar,
 }: {
   readonly piso: GrupoPiso<Tarea>;
-  readonly marcas: Marcas;
+  readonly marcas: MarcasDeFila;
   readonly alTerminar: (tarea: Tarea) => void;
 }) {
   const id = useId();
@@ -109,63 +129,11 @@ function PisoPropio({
           <FilaTarea
             key={tarea.habitacionId}
             tarea={tarea}
-            guardando={marcas.guardando.has(tarea.habitacionId)}
-            sinGuardar={marcas.sinGuardar.has(tarea.habitacionId)}
+            marcas={marcas}
             alTerminar={alTerminar}
           />
         ))}
       </ul>
     </section>
-  );
-}
-
-function FilaTarea({
-  tarea,
-  guardando,
-  sinGuardar,
-  alTerminar,
-}: {
-  readonly tarea: Tarea;
-  readonly guardando: boolean;
-  readonly sinGuardar: boolean;
-  readonly alTerminar: (tarea: Tarea) => void;
-}) {
-  const { habitacionId, numero, estado } = tarea;
-  const situacion = textoSituacion(tarea);
-  const siEsDeliberado = useToqueDeliberado(estado, ESPERA_MS);
-  const falta = estado === 'sucia';
-  return (
-    <li
-      id={idFicha(habitacionId)}
-      tabIndex={-1}
-      className={cn(
-        'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-tarjeta border border-borde p-4',
-        falta ? 'bg-superficie shadow-reposo' : 'bg-superficie-alterna',
-      )}
-    >
-      <div className="min-w-0 flex-1 basis-32">
-        <p className="text-subtitulo font-semibold break-words tabular-nums">{numero}</p>
-        {situacion && falta ? <p className="text-detalle text-texto-suave">{situacion}</p> : null}
-        {sinGuardar ? (
-          <p className="text-detalle font-semibold text-peligro-texto">Sin guardar</p>
-        ) : null}
-      </div>
-      {falta ? (
-        <Boton
-          className="flex-1 basis-40 sm:flex-none"
-          cargando={guardando}
-          aria-label={guardando ? `Guardando la ${numero}` : `La ${numero} ya está limpia`}
-          onClick={() => {
-            siEsDeliberado(() => {
-              alTerminar(tarea);
-            });
-          }}
-        >
-          {guardando ? 'Guardando…' : 'Ya está limpia'}
-        </Boton>
-      ) : (
-        <MarcaEstado estado={estado} />
-      )}
-    </li>
   );
 }

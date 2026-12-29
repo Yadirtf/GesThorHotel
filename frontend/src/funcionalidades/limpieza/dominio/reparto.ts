@@ -27,9 +27,16 @@ export interface Reparto {
   readonly habitaciones: readonly HabitacionReparto[];
 }
 
+export interface TareaPropia extends Tarea {
+  /** El cambio que la dejó así; se manda al marcarla (#104). null si nunca se ha marcado. */
+  readonly cambioId: string | null;
+}
+
 export interface MisTareas {
+  /** El día de la lista. */
+  readonly fecha: string;
   readonly pisos: Tablero['pisos'];
-  readonly tareas: readonly Tarea[];
+  readonly tareas: readonly TareaPropia[];
 }
 
 /** De quién se veía a quién queda. */

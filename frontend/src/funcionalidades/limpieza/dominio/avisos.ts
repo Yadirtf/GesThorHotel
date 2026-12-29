@@ -55,6 +55,7 @@ export function avisoDeError(
   ahora: EstadoLimpieza | null,
 ): Aviso | null {
   if (tipo === 'cambio-otro') return { tipo, numero, ahora };
+  if (tipo === 'otro-dia') return { tipo: 'cambio-otro', numero, ahora };
   return tipo === 'no-esta' || tipo === 'no-es-tuya' || tipo === 'sin-permiso'
     ? { tipo, numero }
     : null;

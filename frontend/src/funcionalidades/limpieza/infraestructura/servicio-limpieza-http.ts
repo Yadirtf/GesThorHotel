@@ -16,12 +16,14 @@ const POR_CODIGO: Readonly<Record<string, ErrorLimpieza['tipo']>> = {
   'habitacion.inactiva': 'no-esta',
   'limpieza.tarea_no_encontrada': 'no-es-tuya',
   'limpieza.estado_cambio': 'cambio-otro',
+  'limpieza.tarea_de_otro_dia': 'otro-dia',
 };
 
 function traducir(error: ErrorHttp): ErrorLimpieza {
   if (error.tipo === 'red' || error.tipo === 'tiempo-agotado') return { tipo: 'sin-conexion' };
   if (error.tipo === 'formato') return { tipo: 'inesperado' };
   if (error.estado === 403) return { tipo: 'sin-permiso' };
+  if (error.estado === 400) return { tipo: 'no-valida' };
   const analisis = esquemaErrorApi.safeParse(error.cuerpo);
   const codigo = analisis.success ? (analisis.data.codigo ?? '') : '';
   return { tipo: POR_CODIGO[codigo] ?? 'inesperado' };
@@ -47,11 +49,11 @@ export const crearServicioLimpiezaHttp = (cliente: ClienteHttp): ServicioLimpiez
       ),
     ),
   misTareas: () => convertir(cliente.obtener('/api/v1/limpieza/mis-tareas', esquemaMisTareas)),
-  marcarTarea: (habitacionId, estado, estadoVisto) =>
+  marcarTarea: ({ id, habitacionId, nuevo, sobre, fecha }) =>
     convertir(
       cliente.reemplazar(
         '/api/v1/limpieza/mis-tareas/{habitacionId}/estado',
-        { estado, estadoVisto },
+        { estado: nuevo, operacionId: id, sobre, fecha },
         z.undefined(),
         { parametros: { habitacionId } },
       ),

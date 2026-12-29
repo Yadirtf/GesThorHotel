@@ -37,7 +37,7 @@ describe('Las habitaciones de quien limpia (#89)', () => {
     expect(screen.getByRole('heading', { name: 'Piso 1' })).toBeInTheDocument();
     expect(document.activeElement).toHaveTextContent('101Limpia');
     expect(de(MARCAR)[0]).toMatchObject({
-      cuerpo: { estado: 'limpia', estadoVisto: 'sucia' },
+      cuerpo: { estado: 'limpia', sobre: null, fecha: '2026-12-23' },
       parametros: { habitacionId: idDe('101') },
     });
     expect(de(TABLERO)).toHaveLength(0);
@@ -84,12 +84,12 @@ describe('Las habitaciones de quien limpia (#89)', () => {
     });
   });
 
-  it('sin red no se da por guardada, y se puede reintentar', async () => {
+  it('si el celular no deja guardar y no hay señal, lo dice y se puede reintentar', async () => {
     abrir(['101'], { [MARCAR]: () => fallo({ tipo: 'red' }) });
     await boton('101');
     await lista();
     await userEvent.click(await boton('101'));
-    expect(await screen.findByText('No se guardó el cambio de la 101')).toBeInTheDocument();
+    expect(await screen.findByText(/La 101 no quedó guardada/)).toBeInTheDocument();
     expect(screen.getByText('Sin guardar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
