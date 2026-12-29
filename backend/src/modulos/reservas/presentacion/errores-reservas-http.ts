@@ -51,6 +51,7 @@ const RESPUESTAS: Readonly<
   'llegada.deshecha': { estado: HttpStatus.CONFLICT, campos: [] },
   'llegada.id_en_uso': { estado: HttpStatus.CONFLICT, campos: [] },
   'llegada.saldo_trasladado': { estado: HttpStatus.CONFLICT, campos: [] },
+  'llegada.con_noches_quitadas': { estado: HttpStatus.CONFLICT, campos: [] },
   'llegada.no_registrada': { estado: HttpStatus.CONFLICT, campos: [] },
   'llegada.plazo_para_deshacer': { estado: HttpStatus.CONFLICT, campos: [] },
   'firma.trazo_vacio': { estado: HttpStatus.BAD_REQUEST, campos: [] },

@@ -156,7 +156,9 @@ describe('según la reserva y quién mira', () => {
     salirEl(0);
     fireEvent.blur(screen.getByLabelText('Salida'));
     expect(
-      await screen.findByText('Ya empezó: aquí solo se puede quedar más noches.'),
+      await screen.findByText(
+        'Ya empezó: aquí solo se puede quedar más noches. Si se va hoy, abre su cuenta y toca «Se va hoy».',
+      ),
     ).toBeVisible();
   });
 

@@ -44,6 +44,8 @@ const MENSAJES = {
   'llegada.no_registrada': 'Ese check-in ya no está. Mira cómo quedó',
   'llegada.saldo_trasladado':
     'Lo que debe ya pasó a la cuenta de una empresa. Primero hay que deshacer eso en su cuenta',
+  'llegada.con_noches_quitadas':
+    'Se anotó que se iba antes. Primero devuélvele las noches en el calendario',
   'llegada.plazo_para_deshacer':
     'Pasó más de una hora: pide a un dueño o administrador que lo deshaga',
   'firma.trazo_vacio': 'Firme en el recuadro o escriba su nombre',

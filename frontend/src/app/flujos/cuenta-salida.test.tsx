@@ -63,7 +63,7 @@ describe('hacer el check-out desde la cuenta (#102)', () => {
 describe('lo que falta para el check-out (#102)', () => {
   it.each([
     [{ movimientos: [] }, 'Cuando no falte nada por pagar, podrás hacer el check-out.'],
-    [{ reserva: { salida: MANANA } }, /^Hoy no es su día de salida: es el .* Ese día harás aquí/],
+    [{ reserva: { salida: MANANA } }, /^Hoy no es su día de salida: es el /],
   ])('lo dice en vez de apagar el botón', async (caso, texto) => {
     abrirSalida(caso);
     expect(await screen.findByText(texto)).toBeVisible();

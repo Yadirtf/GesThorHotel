@@ -58,6 +58,10 @@ const TEXTOS: Readonly<Record<ErrorLlegada, TextoAviso>> = {
     titulo: 'La cuenta ya está a cargo de una empresa',
     detalle: 'Para deshacer el check-in, primero deshaz eso en la cuenta de la reserva.',
   },
+  'con-noches-quitadas': {
+    titulo: 'Se había anotado que se iba antes',
+    detalle: 'Primero devuélvele sus noches en el calendario. Después podrás deshacer el check-in.',
+  },
   'no-encontrada': {
     titulo: 'No encontramos esta reserva',
     detalle: 'Puede ser de otra sede, o ya terminó.',

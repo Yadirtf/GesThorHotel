@@ -46,6 +46,8 @@ const POR_CODIGO: Readonly<Record<string, ErrorAnotar>> = {
   'salida.saldo_a_favor': 'salida-a-favor',
   'salida.ya_registrada': 'salida-ya-hecha',
   'salida.deshecha': 'salida-deshecha',
+  'salida.nada_por_quitar': 'salida-nada-por-quitar',
+  'salida.cambio_la_cuenta': 'salida-cambio',
   'salida.id_en_uso': 'salida-id-en-uso',
   'salida.no_registrada': 'salida-no-esta',
   'salida.plazo_para_deshacer': 'salida-plazo',

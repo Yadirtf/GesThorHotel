@@ -61,6 +61,7 @@ export function folioDe(
   {
     penalidad = null,
     aCargo = '0.00',
+    noches = penalidad ? [] : [{ fecha: HOY, precio: '180000.00' }],
     ...cambio
   }: {
     penalidad?: string | null;
@@ -69,18 +70,23 @@ export function folioDe(
     aCargo?: string;
     /** Su check-out (#102). */
     cierre?: object | null;
+    noches?: readonly { fecha: string; precio: string }[];
+    /** Irse antes (#102). */
+    version?: number;
+    saleDesde?: string;
+    siSeVaHoy?: string | null;
   } = {},
 ) {
   const de = (tipo: string) => suma(movimientos.flatMap((m) => (m.tipo === tipo ? m.monto : [])));
   const trasladado = leer(aCargo);
-  const alojamiento = penalidad ? '0.00' : '180000.00';
+  const alojamiento = suma(noches.map((n) => n.precio)).aTexto();
   const saldo = suma([alojamiento, penalidad ?? '0.00'])
     .sumar(de('consumo'))
     .restar(de('pago'))
     .restar(trasladado)
     .aTexto();
   return {
-    noches: penalidad ? [] : [{ fecha: HOY, precio: '180000.00' }],
+    noches,
     penalidad,
     movimientos,
     totales: {
@@ -97,6 +103,7 @@ export function folioDe(
     },
     admiteConsumos: penalidad === null,
     cierre: null as object | null,
+    ...{ version: 2, saleDesde: '9999-12-31', siSeVaHoy: null as string | null },
     ...cambio,
   };
 }

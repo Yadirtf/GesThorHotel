@@ -407,6 +407,13 @@
       "when": 1799110422000,
       "tag": "0057_salidas",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1799110423000,
+      "tag": "0058_salida_anticipada",
+      "breakpoints": true
     }
   ]
 }

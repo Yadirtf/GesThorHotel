@@ -31,6 +31,10 @@ export const esquemaFolio = z.object({
   }),
   saldo: z.string(),
   admiteConsumos: z.boolean(),
+  // La API anterior no los manda: sin ellos, el check-out es el día de salida y nadie se va antes.
+  version: z.number().default(0),
+  saleDesde: z.string().default('9999-12-31'),
+  siSeVaHoy: z.string().nullable().default(null),
   // Mientras se publica, la API anterior puede responder sin ellos: es una sola cuenta.
   cuentas: z.array(z.object({ numero: z.number(), saldo: z.string() })).default([]),
   repartoHospedaje: z.array(z.number()).default([100]),
@@ -91,6 +95,9 @@ export const aFolio = (f: z.infer<typeof esquemaFolio>): Folio => ({
   })),
   repartoHospedaje: porcentajes(f.repartoHospedaje),
   versionReparto: f.versionReparto,
+  version: f.version,
+  saleDesde: fecha(f.saleDesde),
+  siSeVaHoy: f.siSeVaHoy === null ? null : fecha(f.siSeVaHoy),
   cierre: f.cierre && {
     salidaId: f.cierre.salidaId,
     registradaEn: instante(f.cierre.registradaEn),

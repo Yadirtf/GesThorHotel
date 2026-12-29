@@ -12,6 +12,7 @@ import type {
 } from '../../dominio/folio';
 import type { RespuestaSinAnticipo } from '../../dominio/garantia';
 import type { PedidoDeReabrir, PedidoDeSalida } from '../../dominio/salida';
+import type { PedidoDeSalirAntes } from '../../dominio/salir-antes';
 import type { PedidoDeDeshacer, PedidoDeTraslado, Traslados } from '../../dominio/traslado';
 
 /** Lo que la app necesita de la API para la cuenta de una reserva. Repetir un pedido no lo anota dos veces. */
@@ -32,5 +33,7 @@ export interface ServicioFolios {
   readonly anular: (pedido: PedidoDeAnulacion) => RespuestaAnotar;
   /** El check-out (#102). */
   readonly salir: (pedido: PedidoDeSalida) => RespuestaAnotar;
+  /** Quita las noches que no va a dormir. */
+  readonly salirAntes: (pedido: PedidoDeSalirAntes) => RespuestaAnotar;
   readonly reabrir: (pedido: PedidoDeReabrir) => RespuestaAnotar;
 }

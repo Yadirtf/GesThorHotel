@@ -20,8 +20,10 @@ export interface Cuenta {
   readonly firmeDesde: Fecha | null;
   readonly noches: readonly { readonly fecha: Fecha; readonly precio: Dinero }[];
   readonly cancelacion: { readonly penalidad: Dinero } | null;
-  /** Si se hizo el check-in. */
-  readonly llego: boolean;
+  /** La que empezó a usar al llegar; null: no se ha hecho el check-in. */
+  readonly primeraNoche: Fecha | null;
+  /** Cambia con cada cambio de fechas, habitación o llegada. */
+  readonly version: number;
   /** El check-out (#102): desde ahí los cargos no cambian. */
   readonly cierre: Cierre | null;
 }

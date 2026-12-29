@@ -119,7 +119,10 @@ export function validarCambio(escritas: FechasEscritas, antes: Ocupada, hoy: Fec
   if (escritas.entrada === antes.entrada) {
     const salida = leerFecha(escritas.salida);
     if (salida && yaEmpezo(antes, hoy) && salida < antes.salida) {
-      return { salida: 'Ya empezó: aquí solo se puede quedar más noches.' };
+      return {
+        salida:
+          'Ya empezó: aquí solo se puede quedar más noches. Si se va hoy, abre su cuenta y toca «Se va hoy».',
+      };
     }
     // La entrada de una que ya empezó puede ser de hace días.
     const { salida: error } = validarFechas(escritas, hoy < antes.entrada ? hoy : antes.entrada);

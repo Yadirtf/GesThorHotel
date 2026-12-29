@@ -4,7 +4,7 @@ import { useIntento } from '@/funcionalidades/intentos';
 import type { ErrorAnotar, Folio, RespuestaAnotar } from '../dominio/folio';
 import type { Cuenta } from './use-cuenta';
 
-type Que = 'consumo' | 'pago' | 'devolucion' | 'anular' | 'dividir' | 'salir' | 'reabrir';
+type Que = 'consumo' | 'pago' | 'devolucion' | 'anular' | 'dividir' | 'salir' | 'antes' | 'reabrir';
 export type { Pedido };
 export type Anotar<P extends Pedido> = AnotarEn<P, ErrorAnotar>;
 

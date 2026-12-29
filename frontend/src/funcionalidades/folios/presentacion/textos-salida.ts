@@ -8,10 +8,14 @@ export const TEXTO_MOTIVO_REABRIR: Readonly<Record<MotivoDeReabrir, string>> = {
   'falta-un-consumo': 'Faltó un consumo',
 };
 
-export const DUDA_DE_SALIDA: Readonly<Record<'salir' | 'reabrir', TextoAviso>> = {
+export const DUDA_DE_SALIDA: Readonly<Record<'salir' | 'antes' | 'reabrir', TextoAviso>> = {
   salir: {
     titulo: 'No sabemos si quedó el check-out',
     detalle: 'No lo des por hecho todavía. Reintentar no lo hace dos veces.',
+  },
+  antes: {
+    titulo: 'No sabemos si quedó anotado que se va hoy',
+    detalle: 'No cobres ni devuelvas todavía. Reintentar no quita más noches.',
   },
   reabrir: {
     titulo: 'No sabemos si se deshizo el check-out',
@@ -55,6 +59,14 @@ export const DE_SALIDA: Readonly<Record<ErrorDeSalida, TextoAviso>> = {
     titulo: 'Otra persona ya está en esa habitación',
     detalle: 'El check-out queda como está.',
   },
+  'salida-nada-por-quitar': {
+    titulo: 'Ya no hay noches por quitar',
+    detalle: 'Vuelve a la cuenta y mira cómo quedó.',
+  },
+  'salida-cambio': {
+    titulo: 'La cuenta cambió',
+    detalle: 'No se quitó nada. Revisa cómo queda antes de seguir.',
+  },
   'estadia-cerrada': {
     titulo: 'Ya se hizo el check-out',
     detalle: 'No se cambió nada. Si fue un error, deshazlo en la cuenta.',
@@ -84,6 +96,35 @@ export const AL_SALIR: Cambia = {
   'muy-seguido': {
     titulo: 'Hiciste muchos cambios seguidos',
     detalle: 'No se hizo el check-out. Espera un minuto y vuelve a intentarlo.',
+  },
+};
+const SIGUEN = 'No se quitó ninguna noche.';
+export const AL_SALIR_ANTES: Cambia = {
+  'sin-conexion': {
+    titulo: 'No se quitaron las noches',
+    detalle: 'Revisa tu internet e inténtalo de nuevo.',
+  },
+  inesperado: {
+    titulo: 'No se quitaron las noches',
+    detalle: 'Vuelve a intentarlo en un momento.',
+  },
+  datos: { titulo: 'No se quitaron las noches', detalle: 'Vuelve a intentarlo.' },
+  'deshacer-traslado': {
+    titulo: 'Esta cuenta ya la debe una empresa',
+    detalle: `${SIGUEN} Primero hay que deshacer ese paso; lo hace el dueño o el administrador.`,
+  },
+  'pide-contrasena': {
+    titulo: 'Para anotar que se va hoy, entra con tu contraseña',
+    detalle: SIGUEN,
+  },
+  'sin-permiso': {
+    titulo: 'No tienes permiso para esto',
+    detalle: `${SIGUEN} Pídele al dueño que revise tu rol.`,
+  },
+  'no-encontrada': { titulo: 'No encontramos esta reserva', detalle: SIGUEN },
+  'muy-seguido': {
+    titulo: 'Hiciste muchos cambios seguidos',
+    detalle: `${SIGUEN} Espera un minuto y vuelve a intentarlo.`,
   },
 };
 const NADA = 'No se deshizo nada.';

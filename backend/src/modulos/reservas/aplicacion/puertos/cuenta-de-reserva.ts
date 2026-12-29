@@ -14,14 +14,17 @@ export interface CuentaReservada {
   readonly huespedId: string | null;
   /** La que se le factura: la suya, o la que responde por su grupo. */
   readonly companiaId: string | null;
-  /** El primer día en que lo que debe ya no puede bajar; null: ya llegó o se canceló. */
+  /** El primer día en que lo que debe ya no puede bajar; null: ya llegó o se canceló. Después, irse antes la baja,
+   * pero no mientras la deba una empresa (ADR-0036). */
   readonly firmeDesde: Fecha | null;
   /** Las vendidas, en orden, también si se canceló: entonces lo que se cobra es la penalidad. */
   readonly noches: readonly NocheVendida[];
   /** La penalidad nunca pasa del máximo legal sobre lo vendido, aunque se haya anotado más. */
   readonly cancelacion: Cancelacion | null;
-  /** Si se hizo el check-in. */
-  readonly llego: boolean;
+  /** La que empezó a usar al llegar; null: no se ha hecho el check-in. */
+  readonly primeraNoche: Fecha | null;
+  /** La de la estadía: cambia con cada cambio de fechas, habitación o llegada. */
+  readonly version: number;
   /** null: no ha hecho el check-out (#102). */
   readonly cierre: Cierre | null;
 }

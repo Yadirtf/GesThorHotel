@@ -44,6 +44,17 @@ export class CierreDeEstadiaPg implements CierreDeEstadia {
     return { ...habitacion, cierre: { salidaId, registradaEn: new Date(fila.registradaEn) } };
   }
 
+  async acortar(abierta: TransaccionAbierta, reservaId: string, salida: Fecha): Promise<void> {
+    const tx = recibir(abierta);
+    const { rowCount } = await tx.execute(sql`
+      UPDATE estadias SET salida = ${salida}, version = version + 1
+       WHERE ${EN_SEDE} AND reserva_id = ${reservaId} AND salida > ${salida}`);
+    if (rowCount !== 1) throw new Error('La estadía no se acortó');
+    await tx.execute(sql`
+      DELETE FROM noches_reserva
+       WHERE ${EN_SEDE} AND reserva_id = ${reservaId} AND fecha >= ${salida}`);
+  }
+
   async reabrir(
     abierta: TransaccionAbierta,
     reservaId: string,

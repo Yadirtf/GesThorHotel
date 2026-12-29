@@ -7,6 +7,7 @@ import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import { hoyEnElHotel, type Reserva } from '@/funcionalidades/reservas';
 
 import { conSaldoAFavor, debe, type ErrorAnotar, type Folio } from '../dominio/folio';
+import { type PedidoDeSalirAntes, seQuitaronEn } from '../dominio/salir-antes';
 import type { TextoAviso } from './textos-anotar';
 import { textoSaldo } from './textos-folio';
 import { textoDuda, textoFallo } from './textos-intento';
@@ -21,8 +22,9 @@ interface PropiedadesAvisoSalida {
 
 /** Cómo quedó el check-out: no tiene diálogo, así que lo que la API no aceptó también se dice aquí. */
 export function AvisoSalida(propiedades: PropiedadesAvisoSalida) {
-  const { salir, reabrir } = propiedades.acciones;
+  const { salir, antes, reabrir } = propiedades.acciones;
   if (reabrir.hecho) return <SeDeshizo {...propiedades} />;
+  if (antes.hecho) return <SeVaAntes {...propiedades} pedido={antes.hecho} />;
   if (salir.hecho) return <Salio {...propiedades} salidaId={salir.hecho.movimientoId} />;
   return <NoQuedo {...propiedades} />;
 }
@@ -45,7 +47,24 @@ function Salio({
     <ZonaEnfocada key={salidaId}>
       <Aviso tono="exito" titulo={`Listo el check-out de ${huesped ?? `la reserva ${numero}`}`}>
         Los cargos ya no cambian.
-        {salida === hoyEnElHotel() ? ' Limpieza ya sabe que salió.' : ''}
+        {salida >= hoyEnElHotel() ? ' Limpieza ya sabe que salió.' : ''}
+      </Aviso>
+    </ZonaEnfocada>
+  );
+}
+
+function SeVaAntes({
+  folio,
+  reserva: { huesped, numero },
+  pedido,
+}: PropiedadesAvisoSalida & { readonly pedido: PedidoDeSalirAntes }) {
+  // Mientras se leía este aviso, alguien le devolvió las noches.
+  if (!seQuitaronEn(folio, pedido)) return null;
+  const { quita, movimientoId } = pedido;
+  return (
+    <ZonaEnfocada key={movimientoId}>
+      <Aviso tono="exito" titulo={`${huesped ?? `El huésped de la reserva ${numero}`} se va hoy`}>
+        {quita === 1 ? 'Se quitó 1 noche.' : `Se quitaron ${quita} noches.`} {textoSaldo(folio)}
       </Aviso>
     </ZonaEnfocada>
   );

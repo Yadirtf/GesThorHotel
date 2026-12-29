@@ -135,6 +135,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'folios.traslado-deshecho': reserva('le quitó a una empresa la cuenta de'),
   'folios.estadia-cerrada': reserva('hizo el check-out de'),
   'folios.salida-deshecha': reserva('deshizo el check-out de'),
+  'folios.salida-anticipada': reserva('anotó que el huésped se va antes en'),
   'folios.caja-abierta': fijo('abrió su caja'),
   'folios.caja-descuadrada': contoSuCaja,
   'folios.caja-cerrada': cerroSuCaja,

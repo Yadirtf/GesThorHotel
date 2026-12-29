@@ -49,7 +49,8 @@ export class ReabrirEstadia {
       for (const evento of eventosDeSalida(leida.cuenta, salidaId, habitacion, ahora, motivo)) {
         await cambios.registrar(evento);
       }
-      return exito(vistaDe({ ...leida, cuenta: { ...leida.cuenta, cierre: null } }, hoy));
+      const version = leida.cuenta.version + 1;
+      return exito(vistaDe({ ...leida, cuenta: { ...leida.cuenta, version, cierre: null } }, hoy));
     });
   }
 }

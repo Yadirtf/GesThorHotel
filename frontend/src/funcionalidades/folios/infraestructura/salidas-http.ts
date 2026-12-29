@@ -6,13 +6,24 @@ import { alAnotar, leer } from './traducir-folios';
 
 const RUTA = '/api/v1/reservas/{reservaId}/salida';
 
-/** El check-out y deshacerlo (#102): la respuesta es la cuenta como quedó. */
+/** El check-out, irse antes y deshacerlo (#102): la respuesta es la cuenta como quedó. */
 export const crearSalidasHttp = (
   cliente: ClienteHttp,
-): Pick<ServicioFolios, 'salir' | 'reabrir'> => ({
+): Pick<ServicioFolios, 'salir' | 'salirAntes' | 'reabrir'> => ({
   salir: ({ movimientoId: salidaId, reservaId }) =>
     leer(
       cliente.reemplazar(RUTA, { salidaId }, esquemaFolio, { parametros: { reservaId } }),
+      aFolio,
+      alAnotar,
+    ),
+  salirAntes: ({ reservaId, salida, totalVisto, versionVista }) =>
+    leer(
+      cliente.reemplazar(
+        `${RUTA}/anticipada`,
+        { salida, totalVisto: totalVisto.aTexto(), versionVista },
+        esquemaFolio,
+        { parametros: { reservaId } },
+      ),
       aFolio,
       alAnotar,
     ),

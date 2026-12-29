@@ -116,6 +116,14 @@ export const esquemaFolio = z
       .nullable()
       .describe('El check-out: desde ahí los cargos no cambian. null: no se ha ido'),
     admiteConsumos: z.boolean().describe('Si hoy se le pueden agregar consumos'),
+    version: z.int().describe('Se manda al irse antes: si las fechas cambiaron, no se quita nada'),
+    saleDesde: z.iso
+      .date()
+      .describe('El primer día en que puede hacer el check-out. Con PIN, solo el de su salida'),
+    siSeVaHoy: z.iso
+      .date()
+      .nullable()
+      .describe('Hasta qué día se le cobraría si se fuera hoy. null: no se quitaría ninguna noche'),
   })
   .meta({ id: 'Folio' });
 export type RespuestaFolio = z.output<typeof esquemaFolio>;
@@ -159,5 +167,6 @@ export function aRespuestaFolio(v: VistaFolio): RespuestaFolio {
       registradaEn: v.cuenta.cierre.registradaEn.toISOString(),
     },
     admiteConsumos: v.admiteConsumos,
+    ...{ version: v.cuenta.version, saleDesde: v.saleDesde, siSeVaHoy: v.siSeVaHoy },
   };
 }

@@ -16,7 +16,8 @@ import type { Anotar, Pedido } from './use-anotar';
 /** Lo que ya no se arregla cambiando lo escrito. */
 const SIN_ARREGLO: ReadonlySet<string> = new Set([
   ...Object.keys(DE_EMPRESA),
-  ...Object.keys(DE_SALIDA),
+  // Si solo cambió la cuenta, se mira cómo queda y se sigue.
+  ...Object.keys(DE_SALIDA).filter((error) => error !== 'salida-cambio'),
   'no-admite-consumos',
   'id-en-uso',
   'llena',

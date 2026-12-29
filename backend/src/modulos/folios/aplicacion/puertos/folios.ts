@@ -1,4 +1,4 @@
-import type { Resultado } from '@gesthor/dominio';
+import type { Fecha, Resultado } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { EventoDominio } from '../../../../compartido/dominio/evento-dominio';
 import type { ErrorFolio } from '../../dominio/errores-folio';
@@ -43,6 +43,8 @@ export interface CambiosFolio {
     reservaId: string,
     salidaId: string,
   ): Promise<HabitacionQueSeDeja & { readonly cierre: Cierre }>;
+  /** Se va ese día: las noches desde ahí se quitan y vuelven a la venta. */
+  acortar(reservaId: string, salida: Fecha): Promise<void>;
   /** null: otra persona ya está en la habitación. */
   reabrir(reservaId: string): Promise<HabitacionQueSeDeja | null>;
   registrar(evento: EventoDominio): Promise<void>;

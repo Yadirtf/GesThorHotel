@@ -3,6 +3,7 @@ import type { EventoDominio } from '../../../src/compartido/dominio/evento-domin
 import { AnularMovimiento } from '../../../src/modulos/folios/aplicacion/anular-movimiento';
 import { CerrarEstadia } from '../../../src/modulos/folios/aplicacion/cerrar-estadia';
 import { ReabrirEstadia } from '../../../src/modulos/folios/aplicacion/reabrir-estadia';
+import { SalirAntes } from '../../../src/modulos/folios/aplicacion/salir-antes';
 import { CargarConsumo } from '../../../src/modulos/folios/aplicacion/cargar-consumo';
 import { ConsultarFolio } from '../../../src/modulos/folios/aplicacion/consultar-folio';
 import type { RepositorioFolios } from '../../../src/modulos/folios/aplicacion/puertos/folios';
@@ -31,7 +32,7 @@ export const cuentaDe = (entrada: Fecha = HOY, resto: Partial<Cuenta> = {}): Cue
   ...{ reservaId: RESERVA, numero: 1001, entrada, salida: sumarDias(entrada, 3), huespedId: ANA },
   ...{ companiaId: null, firmeDesde: null },
   noches: [0, 1, 2].map((n) => ({ fecha: sumarDias(entrada, n), precio: pesos(180_000n) })),
-  ...{ cancelacion: null, llego: false, cierre: null },
+  ...{ cancelacion: null, primeraNoche: null, version: 2, cierre: null },
   ...resto,
 });
 
@@ -102,12 +103,23 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
         cerrar: (reservaId, salidaId) => {
           salidas.set(salidaId, reservaId);
           const cierre = { salidaId, registradaEn: reloj.ahora() };
-          estado.cuenta = { ...estado.cuenta, cierre };
+          estado.cuenta = { ...estado.cuenta, version: estado.cuenta.version + 1, cierre };
           return Promise.resolve({ ...HABITACION, cierre });
+        },
+        acortar: (_reservaId, salida) => {
+          const noches = estado.cuenta.noches.filter(({ fecha }) => fecha < salida);
+          return Promise.resolve(
+            void (estado.cuenta = {
+              ...estado.cuenta,
+              salida,
+              noches,
+              version: estado.cuenta.version + 1,
+            }),
+          );
         },
         reabrir: () => {
           if (estado.ocupada) return Promise.resolve(null);
-          estado.cuenta = { ...estado.cuenta, cierre: null };
+          estado.cuenta = { ...estado.cuenta, version: estado.cuenta.version + 1, cierre: null };
           return Promise.resolve({ ...HABITACION, anterior: null });
         },
         registrar: (evento) => Promise.resolve(void eventos.push(evento)),
@@ -131,6 +143,7 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
     devolver: new RegistrarDevolucion(repositorio, reloj),
     cerrar: new CerrarEstadia(repositorio, reloj),
     reabrir: new ReabrirEstadia(repositorio, reloj),
+    salirAntes: new SalirAntes(repositorio, reloj),
     anular: new AnularMovimiento(repositorio, reloj, () => uuid(9000 + movimientos.length)),
   };
 }

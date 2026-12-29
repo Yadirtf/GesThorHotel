@@ -5,6 +5,7 @@ import type { RolSede } from '../../src/compartido/dominio/permisos';
 import { ZONA_HOTEL } from '../../src/compartido/dominio/zona-hotel';
 import { CerrarEstadia } from '../../src/modulos/folios/aplicacion/cerrar-estadia';
 import { ReabrirEstadia } from '../../src/modulos/folios/aplicacion/reabrir-estadia';
+import { SalirAntes } from '../../src/modulos/folios/aplicacion/salir-antes';
 import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenticar-acceso';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
 import { cuentaDe, foliosEnMemoria, RESERVA } from '../unitarias/folios/folios-en-memoria';
@@ -15,7 +16,7 @@ import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
 let a: Awaited<ReturnType<typeof armarAutorizacion>>;
 let app: INestApplication;
 const hoy = fechaEn(new Date(), ZONA_HOTEL);
-const debiendo = cuentaDe(sumarDias(hoy, -3), { llego: true });
+const debiendo = cuentaDe(sumarDias(hoy, -3), { primeraNoche: sumarDias(hoy, -3) });
 const f = foliosEnMemoria(debiendo, new Date().toISOString());
 const conRol = (rol: RolSede) =>
   a.darAccesos({
@@ -34,6 +35,7 @@ beforeAll(async () => {
   a = await armarAutorizacion([], () => [
     { provide: CerrarEstadia, useValue: f.cerrar },
     { provide: ReabrirEstadia, useValue: f.reabrir },
+    { provide: SalirAntes, useValue: f.salirAntes },
   ]);
   app = a.app;
 });
@@ -78,7 +80,45 @@ describe('check-out por HTTP', () => {
     await volver().expect(403);
   });
 
-  it('con PIN sale, y deshacerlo pide la contraseña', async () => {
+  describe('irse antes', () => {
+    const antes = (cuerpo: object) => a.con(a.api.put(`${RUTA}/anticipada`), SEDE_1).send(cuerpo);
+    const primera = sumarDias(hoy, -1);
+    const bien = { salida: hoy, totalVisto: '180000.00', versionVista: 2 };
+    beforeEach(() => {
+      f.estado.cuenta = cuentaDe(primera, { primeraNoche: primera });
+    });
+
+    it('quita las noches que no duerme, y la cuenta dice cuánto queda', async () => {
+      const r = await antes(bien).expect(200);
+      expect(r.headers['cache-control']).toContain('no-store');
+      expect(r.body).toMatchObject({ saldo: '180000.00', saleDesde: primera, siSeVaHoy: null });
+    });
+
+    it('solo acepta la fecha y el total que se vieron', async () => {
+      const malos = [
+        ...[{}, { ...bien, salida: '2026-02-30' }, { ...bien, salida: 'hoy' }],
+        ...[
+          { ...bien, totalVisto: '180000' },
+          { ...bien, totalVisto: 180_000 },
+        ],
+        ...[
+          { ...bien, totalVisto: '-1.00' },
+          { ...bien, motivo: 'x' },
+          { ...bien, versionVista: '2' },
+        ],
+      ];
+      for (const cuerpo of malos) await antes(cuerpo).expect(400);
+      const otro = await antes({ ...bien, totalVisto: '0.00' }).expect(409);
+      expect(otro.body).toMatchObject({ codigo: 'salida.cambio_la_cuenta' });
+    });
+
+    it.each(['camarera', 'contador'] as const)('%s no puede', async (rol) => {
+      conRol(rol);
+      await antes(bien).expect(403);
+    });
+  });
+
+  it('con PIN sale; irse antes y deshacer piden la contraseña', async () => {
     const autenticar = app.get(AutenticarAcceso);
     const original = autenticar.ejecutar.bind(autenticar);
     const conPin = vi.spyOn(autenticar, 'ejecutar').mockImplementation(async (token) => {
@@ -87,6 +127,8 @@ describe('check-out por HTTP', () => {
     });
     await salir({ salidaId: uuid(5) }).expect(200);
     await volver({ salidaId: uuid(5) }).expect(403);
+    const irse = a.con(a.api.put(`${RUTA}/anticipada`), SEDE_1);
+    await irse.send({ salida: hoy, totalVisto: '180000.00', versionVista: 2 }).expect(403);
     conPin.mockRestore();
   });
 });

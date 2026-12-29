@@ -1,3 +1,4 @@
+import type { Fecha } from '@gesthor/dominio';
 import type { TransaccionAbierta } from '../../../../compartido/aplicacion/puertos/transaccion-abierta';
 import type { Cierre } from '../../dominio/cierre';
 
@@ -21,6 +22,8 @@ export interface CierreDeEstadia {
     reservaId: string,
     salidaId: string,
   ): Promise<HabitacionQueSeDeja & { readonly cierre: Cierre }>;
+  /** Se va antes: las noches desde `salida` se quitan y vuelven a la venta. */
+  acortar(tx: TransaccionAbierta, reservaId: string, salida: Fecha): Promise<void>;
   /** null: otra persona ya está adentro y no se cambió nada. */
   reabrir(tx: TransaccionAbierta, reservaId: string): Promise<HabitacionQueSeDeja | null>;
 }

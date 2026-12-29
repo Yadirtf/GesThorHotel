@@ -4,6 +4,7 @@ import type { Solicitante } from '../../src/compartido/aplicacion/acceso/context
 import { CargarConsumo } from '../../src/modulos/folios/aplicacion/cargar-consumo';
 import { CerrarEstadia } from '../../src/modulos/folios/aplicacion/cerrar-estadia';
 import { ReabrirEstadia } from '../../src/modulos/folios/aplicacion/reabrir-estadia';
+import { SalirAntes } from '../../src/modulos/folios/aplicacion/salir-antes';
 import { RegistrarPago } from '../../src/modulos/folios/aplicacion/registrar-pago';
 import type { MotivoDeReabrir } from '../../src/modulos/folios/dominio/salida';
 import { conCajaAbierta } from './apoyo-caja-abierta';
@@ -21,6 +22,7 @@ const proceso = () => {
   return {
     cerrar: new CerrarEstadia(folios, reloj),
     reabrir: new ReabrirEstadia(folios, reloj),
+    antes: new SalirAntes(folios, reloj),
     cargar: new CargarConsumo(folios, reloj),
     pagar: new RegistrarPago(folios, reloj),
   };
