@@ -9,7 +9,9 @@ export interface LectorAparte {
 
 /** El lector de códigos en su propio hilo. Al cerrarlo se corta lo que esté leyendo. */
 export function crearLectorAparte(): LectorAparte {
-  const hilo = new Worker(new URL('./trabajador-pdf417.ts', import.meta.url), { type: 'module' });
+  const hilo = new Worker(new URL('./trabajador-documentos.ts', import.meta.url), {
+    type: 'module',
+  });
   const respuesta = () =>
     new Promise<string | null>((cumplir, fallar) => {
       hilo.onmessage = ({ data }: MessageEvent<string | null>) => {

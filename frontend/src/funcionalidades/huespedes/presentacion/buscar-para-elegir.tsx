@@ -1,8 +1,8 @@
 import { Boton } from '@/compartido/ui/boton';
 
-import type { CedulaLeida } from '../dominio/cedula-leida';
+import type { DocumentoLeido } from '../dominio/documento-leido';
 import { nombreCompleto } from '../dominio/huespedes';
-import { BotonLeerCedula } from './cedula/boton-leer-cedula';
+import { BotonLeerDocumento } from './lector/boton-leer-documento';
 import type { HuespedElegido } from './elegir-huesped';
 import { FormularioBusqueda } from './formulario-busqueda';
 import { ResultadosBusqueda } from './resultados-busqueda';
@@ -16,8 +16,8 @@ export function BuscarParaElegir({
 }: {
   readonly enfocar: boolean;
   readonly alElegir: (huesped: HuespedElegido) => void;
-  /** Uno nuevo; con lo que se leyó de su cédula, si se leyó. */
-  readonly alRegistrar: (leida: CedulaLeida | null) => void;
+  /** Uno nuevo; con lo que se leyó de su documento, si se leyó. */
+  readonly alRegistrar: (leida: DocumentoLeido | null) => void;
 }) {
   const busqueda = useBusqueda({
     sirve: ({ estado }) => estado === 'otorgada',
@@ -41,6 +41,7 @@ export function BuscarParaElegir({
           enlaceNuevo={(texto) => (
             <Boton
               variante="secundario"
+              className="h-auto max-w-full whitespace-normal"
               onClick={() => {
                 alRegistrar(busqueda.leida);
               }}
@@ -52,6 +53,7 @@ export function BuscarParaElegir({
             estado === 'otorgada' ? (
               <Boton
                 variante="secundario"
+                className="h-auto max-w-full whitespace-normal"
                 aria-label={`Es esta persona: ${nombre}`}
                 onClick={() => {
                   alElegir({ huespedId, nombre });
@@ -69,9 +71,9 @@ export function BuscarParaElegir({
 
 function LeerParaBuscar({ busqueda }: { readonly busqueda: ReturnType<typeof useBusqueda> }) {
   return (
-    <BotonLeerCedula
+    <BotonLeerDocumento
       ocupado={busqueda.buscando}
-      alLeer={busqueda.buscarCedula}
+      alLeer={busqueda.buscarLeido}
       alEscribir={() => {
         busqueda.refFormulario.current?.querySelector('input')?.focus();
       }}

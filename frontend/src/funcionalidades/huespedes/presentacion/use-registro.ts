@@ -2,10 +2,10 @@ import { type SyntheticEvent, useState } from 'react';
 
 import { useCamposFormulario } from '@/compartido/ui/use-campos-formulario';
 
-import type { CedulaLeida } from '../dominio/cedula-leida';
+import type { DocumentoLeido } from '../dominio/documento-leido';
 import type { AutorizacionDatos, Huesped } from '../dominio/huespedes';
 import {
-  deLaCedula,
+  deLoLeido,
   empezarCon,
   type HuespedEscrito,
   type PermisoEscrito,
@@ -22,9 +22,22 @@ const TODOS = [
   ...['canal', 'acepta'],
 ];
 
-const soloDe = (leida: CedulaLeida) => ({ ...empezarCon(''), ...deLaCedula(leida) });
+const soloDe = (leida: DocumentoLeido) => ({ ...empezarCon(''), ...deLoLeido(leida) });
 
-/** El registro de un huésped: empieza con el número que se buscó o con la cédula que se leyó. */
+/** Lo que cambia al leer un documento. Su respuesta se le vuelve a preguntar. */
+function cambioDe(leido: DocumentoLeido, previo: Escrito, desdeCero: boolean): Partial<Escrito> {
+  if (desdeCero) return { ...soloDe(leido), canal: null, acepta: false };
+  const cambio = { ...deLoLeido(leido), acepta: false };
+  if (!leido.deFranja) return cambio;
+  // Lo escrito es de la misma persona y puede traer las tildes que a la franja le faltan.
+  return {
+    ...cambio,
+    nombres: previo.nombres.trim() || leido.nombres,
+    apellidos: previo.apellidos.trim() || leido.apellidos,
+  };
+}
+
+/** El registro de un huésped: empieza con el número que se buscó o con el documento que se leyó. */
 export function useRegistro(
   autorizacion: AutorizacionDatos,
   {
@@ -34,7 +47,7 @@ export function useRegistro(
   }: {
     readonly alPendiente: (pendiente: boolean) => void;
     readonly alGuardar: (huesped: Huesped) => void;
-    readonly leida?: CedulaLeida | null;
+    readonly leida?: DocumentoLeido | null;
   },
 ) {
   const casos = useCasosHuespedes();
@@ -62,10 +75,9 @@ export function useRegistro(
     ...formulario,
     accion,
     cambiar: poner,
-    /** Lo leído manda, y su respuesta se le pregunta a la persona de esa cédula. */
-    ponerCedula: (cedula: CedulaLeida, { desdeCero }: { readonly desdeCero: boolean }) => {
-      const cambio = desdeCero ? { ...soloDe(cedula), canal: null } : deLaCedula(cedula);
-      poner({ ...cambio, acepta: false }, TODOS);
+    /** Lo leído manda, y su respuesta se le pregunta a la persona de ese documento. */
+    ponerLeido: (leido: DocumentoLeido, { desdeCero }: { readonly desdeCero: boolean }) => {
+      cambiar((previo) => ({ ...previo, ...cambioDe(leido, previo, desdeCero) }), TODOS);
     },
     /** Dijo que no, o el texto cambió: hay que volver a preguntarle. */
     olvidarRespuesta: () => {

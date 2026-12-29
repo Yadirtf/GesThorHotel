@@ -22,3 +22,13 @@ export const CEDULA_DE_PEDRO = codigoDe([
   [58, 'ROJAS'],
   [104, 'PEDRO'],
 ]);
+/** La franja de la cédula digital de la misma persona. */
+export const FRANJA_CEDULA = [
+  'ICCOL0041720141<<<<<<<<<<<<<<<',
+  '8804123F3308143COL52876345<<<2',
+  'PENARANDA<GOMEZ<<MARIA<DE<LOS<',
+].join('\n');
+export const FRANJA_PASAPORTE = [
+  'P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<',
+  'L898902C36UTO7408122F1204159ZE184226B<<<<<10',
+].join('\n');

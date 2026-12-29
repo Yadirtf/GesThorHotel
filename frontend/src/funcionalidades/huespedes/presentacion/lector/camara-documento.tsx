@@ -6,8 +6,8 @@ import { cn } from '@/compartido/ui/cn';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
 import type { CamaraCodigos, FalloCamara } from '../../aplicacion/puertos/camara-codigos';
-import type { CedulaLeida } from '../../dominio/cedula-leida';
-import { type EstadoCamara, useCamaraCedula } from './use-camara-cedula';
+import type { DocumentoLeido } from '../../dominio/documento-leido';
+import { type EstadoCamara, useCamaraDocumento } from './use-camara-documento';
 
 const FALLOS: Readonly<Record<FalloCamara, { readonly titulo: string; readonly detalle: string }>> =
   {
@@ -27,26 +27,27 @@ const FALLOS: Readonly<Record<FalloCamara, { readonly titulo: string; readonly d
 
 const MIENTRAS: Readonly<Record<Exclude<EstadoCamara, FalloCamara>, string>> = {
   permiso: 'Abriendo la cámara… Si el navegador pregunta, permítela.',
-  buscando: 'Buscando el código…',
+  buscando: 'Buscando el documento…',
   ayuda:
-    '¿No lee? Acércala hasta que se vea nítida y sin reflejos. La cédula digital no tiene este código: escríbela a mano.',
-  'otro-codigo': 'Ese no es el código de una cédula amarilla. Está en el reverso.',
+    '¿No lee? Que se vean las dos puntas dentro del marco, nítido y sin reflejos. Si no se puede, escríbelo a mano.',
+  'otro-codigo':
+    'Este documento no lo podemos leer. Sirven la cédula de ciudadanía y el pasaporte de un adulto. Si es otro, escríbelo a mano.',
 };
 
 const esFallo = (estado: EstadoCamara): estado is FalloCamara => estado in FALLOS;
 
 /** Lee sola en cuanto el código queda nítido en el marco; escribirlo a mano está siempre a un toque. */
-export function CamaraCedula({
+export function CamaraDocumento({
   camara,
   alEscribir,
   ...avisos
 }: {
   readonly camara: CamaraCodigos;
-  readonly alLeer: (cedula: CedulaLeida) => void;
+  readonly alLeer: (leido: DocumentoLeido) => void;
   readonly alCerrar: () => void;
   readonly alEscribir: () => void;
 }) {
-  const { refVideo, estado, deFrente, reintentar } = useCamaraCedula(camara, avisos);
+  const { refVideo, estado, deFrente, reintentar } = useCamaraDocumento(camara, avisos);
   return (
     <>
       {esFallo(estado) ? (
@@ -56,8 +57,10 @@ export function CamaraCedula({
       ) : (
         <>
           <p data-foco-inicial tabIndex={-1} className="outline-none">
-            Muestra el reverso de la cédula amarilla. Pon el código de barras derecho y que llene el
-            marco. La foto no se guarda ni se envía.
+            Muestra el reverso de la cédula o la página con foto del pasaporte. El código de barras
+            o los renglones con <span aria-hidden="true">&lt;&lt;&lt;</span>
+            <span className="sr-only">signos de menor que</span> deben verse completos, de lado a
+            lado del marco. La foto no se guarda ni se envía.
           </p>
           <div
             aria-hidden="true"

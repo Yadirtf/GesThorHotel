@@ -28,11 +28,11 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const LEER = 'Leer cédula con la cámara';
+const LEER = 'Leer documento con la cámara';
 const boton = (name: string | RegExp) => screen.findByRole('button', { name });
 const buscar = () =>
   userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Buscar' }));
-const hoja = () => screen.getByRole('dialog', { name: 'Leer la cédula' });
+const hoja = () => screen.getByRole('dialog', { name: 'Leer el documento' });
 /** La cámara ve un código. */
 const ver = (codigo: string) => {
   act(() => {
@@ -52,7 +52,7 @@ const enRegistro = (extra: Manejadores = {}) =>
 
 async function leer(codigo = CODIGO_CEDULA) {
   await userEvent.click(await boton(LEER));
-  await within(hoja()).findByText('Buscando el código…');
+  await within(hoja()).findByText('Buscando el documento…');
   ver(codigo);
 }
 
@@ -60,7 +60,7 @@ describe('leer la cédula al buscar a quien se aloja (#98)', () => {
   it('si no está registrado, abre su registro lleno y sin autorizar por él', async () => {
     const { de } = enCheckIn();
     await leer();
-    expect(await screen.findByText('Leímos la cédula')).toBeVisible();
+    expect(await screen.findByText('Leímos el documento')).toBeVisible();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(senal()?.aborted).toBe(true);
     expect(de(BUSCAR)[0]?.cuerpo).toEqual({ texto: '52876345' });
@@ -114,7 +114,7 @@ describe('leer la cédula al buscar a quien se aloja (#98)', () => {
     enCheckIn();
     await leer('FACTURA 123');
     expect(within(hoja()).getByRole('status')).toHaveTextContent(
-      'Ese no es el código de una cédula amarilla.',
+      'Este documento no lo podemos leer.',
     );
     const { violations } = await axe.run(document.body, {
       rules: { 'color-contrast': { enabled: false } },
@@ -168,7 +168,7 @@ describe('leer la cédula al registrar', () => {
     await userEvent.type(await screen.findByLabelText('Número de documento'), '52.876.345');
     await userEvent.type(screen.getByLabelText('Celular'), '3001234567');
     await leer();
-    expect(await screen.findByText('Leímos la cédula')).toBeVisible();
+    expect(await screen.findByText('Leímos el documento')).toBeVisible();
     expect(screen.getByLabelText('Tipo de documento')).toHaveValue('cc');
     expect(screen.getByLabelText('Nombres')).toHaveValue('María de los Ángeles');
     expect(screen.getByLabelText('Celular')).toHaveValue('3001234567');
@@ -181,9 +181,9 @@ describe('leer la cédula al registrar', () => {
     await userEvent.click(screen.getByRole('checkbox'));
     await userEvent.clear(screen.getByLabelText('Número de documento'));
     await leer(CEDULA_DE_PEDRO);
-    expect(await screen.findByText('Lo que escribiste no es igual a esta cédula')).toBeVisible();
+    expect(await screen.findByText('Lo que escribiste no es igual a este documento')).toBeVisible();
     expect(screen.getByLabelText('Número de documento')).toHaveValue('');
-    await userEvent.click(await boton('Empezar con esta cédula'));
+    await userEvent.click(await boton('Empezar con este documento'));
     expect(screen.getByLabelText('Número de documento')).toHaveValue('41234567');
     expect(screen.getByLabelText('Nombres')).toHaveValue('Pedro');
     expect(screen.getByLabelText('Apellidos (opcional)')).toHaveValue('Rojas');
@@ -203,7 +203,7 @@ describe('leer la cédula al registrar', () => {
     expect(await boton('Buscando si ya está…')).toBeVisible();
     await userEvent.type(screen.getByLabelText('Número de documento'), '1098764321');
     act(responder);
-    expect(await screen.findByText('Lo que escribiste no es igual a esta cédula')).toBeVisible();
+    expect(await screen.findByText('Lo que escribiste no es igual a este documento')).toBeVisible();
     expect(screen.getByLabelText('Nombres')).toHaveValue('');
   });
 

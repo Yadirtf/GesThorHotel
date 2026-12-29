@@ -4,7 +4,7 @@ import { type SyntheticEvent, useRef, useState } from 'react';
 
 import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
 
-import type { CedulaLeida } from '../dominio/cedula-leida';
+import type { DocumentoLeido } from '../dominio/documento-leido';
 import type { Encontrado, Encontrados, ErrorHuespedes } from '../dominio/huespedes';
 import { useCasosHuespedes } from './contexto-huespedes';
 import { useNumeroBuscado } from './use-huespedes';
@@ -23,8 +23,8 @@ export function useBusqueda({
   readonly alEncontrar: (huesped: Encontrado) => void;
   /** Si al que apareció se le puede elegir solo; si no, se muestra. */
   readonly sirve?: (huesped: Encontrado) => boolean;
-  /** La cédula que se leyó no es de nadie registrado. */
-  readonly alFaltar?: (leida: CedulaLeida) => void;
+  /** El documento que se leyó no es de nadie registrado. */
+  readonly alFaltar?: (leida: DocumentoLeido) => void;
 }) {
   const casos = useCasosHuespedes();
   const buscado = useNumeroBuscado();
@@ -32,24 +32,24 @@ export function useBusqueda({
   // Al volver de una ficha que no era, el número sigue escrito.
   const [texto, setTexto] = useState(buscado.leerNumero);
   // Lo leído vale mientras no se escriba otro número: reintentar no obliga a leerla de nuevo.
-  const [leida, setLeida] = useState<CedulaLeida | null>(null);
+  const [leida, setLeida] = useState<DocumentoLeido | null>(null);
   const { data, mutate, reset, isPending, submittedAt } = useMutation({
     mutationFn: casos.buscar,
     gcTime: 0,
   });
-  // Quien leyó la cédula no miró el número: se le muestra a quién encontró antes de elegirlo.
-  const elegible = (r: Resultado<Encontrados, ErrorHuespedes>, cedula: CedulaLeida | null) => {
-    const huesped = cedula ? undefined : unico(texto, r);
+  // Quien leyó el documento no miró el número: se le muestra a quién encontró antes de elegirlo.
+  const elegible = (r: Resultado<Encontrados, ErrorHuespedes>, leido: DocumentoLeido | null) => {
+    const huesped = leido ? undefined : unico(texto, r);
     return huesped && sirve(huesped) ? huesped : undefined;
   };
-  const buscar = (numero: string, cedula: CedulaLeida | null) => {
+  const buscar = (numero: string, leido: DocumentoLeido | null) => {
     mutate(numero, {
       onSuccess: (r) => {
-        const huesped = elegible(r, cedula);
+        const huesped = elegible(r, leido);
         buscado.poner(r.ok ? numero.trim() : '');
         if (huesped) alEncontrar(huesped);
         else if (!r.ok) enfocarPrimerError(refFormulario.current);
-        else if (cedula && r.valor.huespedes.length === 0) alFaltar?.(cedula);
+        else if (leido && r.valor.huespedes.length === 0) alFaltar?.(leido);
       },
     });
   };
@@ -72,10 +72,10 @@ export function useBusqueda({
       evento.preventDefault();
       buscar(texto, leida);
     },
-    buscarCedula: (cedula: CedulaLeida) => {
-      setTexto(cedula.numero);
-      setLeida(cedula);
-      buscar(cedula.numero, cedula);
+    buscarLeido: (leido: DocumentoLeido) => {
+      setTexto(leido.numero);
+      setLeida(leido);
+      buscar(leido.numero, leido);
     },
   };
 }

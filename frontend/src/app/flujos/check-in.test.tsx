@@ -1,7 +1,7 @@
 import axe from 'axe-core';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { exito } from '@gesthor/dominio';
 
@@ -19,7 +19,7 @@ import {
 } from './datos-check-in';
 import { BUSCAR, encontrada, LUZ } from './datos-huespedes';
 import { CAMBIAR as MARCAR } from './datos-limpieza';
-import { reservaDe } from './datos-reservas';
+import { HOY, reservaDe } from './datos-reservas';
 
 const SIN_CONTRASTE = { rules: { 'color-contrast': { enabled: false } } };
 const abrir = (
@@ -30,7 +30,10 @@ const boton = (name: string | RegExp) => screen.findByRole('button', { name });
 const HACER = 'Hacer check-in en la 201';
 const sucia = { habitacion: habitacionLista({ estado: 'sucia', lista: false }) };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('hacer el check-in (#98)', () => {
   it('con todo en orden es un solo toque, y de ahí a su cuenta', async () => {
@@ -78,6 +81,8 @@ describe('hacer el check-in (#98)', () => {
   });
 
   it('desde el día siguiente pregunta cuándo llegó; si ya estaba, no mira la limpieza', async () => {
+    // Antes de las 5:00 todavía es la noche anterior, y no se pregunta.
+    vi.useFakeTimers({ now: new Date(`${HOY}T17:00:00Z`), toFake: ['Date'] });
     const { de } = abrir(preparada({ entrada: dia(-1), salida: dia(2) }, sucia));
     await tocar(await boton(HACER));
     expect(await screen.findByText('Elige cuándo llegó.')).toBeVisible();

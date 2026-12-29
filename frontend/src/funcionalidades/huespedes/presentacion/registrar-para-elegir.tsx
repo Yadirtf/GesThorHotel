@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 
 import { Boton } from '@/compartido/ui/boton';
 
-import type { CedulaLeida } from '../dominio/cedula-leida';
+import type { DocumentoLeido } from '../dominio/documento-leido';
 import { nombreCompleto } from '../dominio/huespedes';
 import { ConAutorizacion } from './con-autorizacion';
 import type { HuespedElegido, PropiedadesElegirHuesped } from './elegir-huesped';
@@ -20,7 +20,7 @@ export function Registrar({
   alSeguirSinDatos,
   alVolver,
 }: Omit<PropiedadesElegirHuesped, 'elegido' | 'sinDatos' | 'alElegir'> & {
-  readonly leida: CedulaLeida | null;
+  readonly leida: DocumentoLeido | null;
   readonly alElegir: (huesped: HuespedElegido) => void;
   readonly alVolver: () => void;
 }) {

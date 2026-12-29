@@ -8,7 +8,7 @@ import {
   type TipoDocumento,
 } from '@gesthor/dominio';
 
-import type { CedulaLeida } from './cedula-leida';
+import type { DocumentoLeido } from './documento-leido';
 import type { Campos, Canal, DatosHuesped } from './huespedes';
 
 /** Lo escrito en el formulario, tal como está en los campos. */
@@ -119,7 +119,7 @@ export function empezarCon(buscado: string): HuespedEscrito {
   return { ...vacio, numero: buscado, tipoDocumento: unico && !otro ? unico.tipo : '' };
 }
 
-const DE_LA_CEDULA = ['numero', 'nombres', 'apellidos'] as const;
+const DE_LO_LEIDO = ['numero', 'nombres', 'apellidos'] as const;
 /** «52.876.345» y «maria» son lo mismo que «52876345» y «María». */
 const sinForma = (texto: string) =>
   texto
@@ -127,15 +127,26 @@ const sinForma = (texto: string) =>
     .replace(/[^\p{L}\p{N}]/gu, '')
     .toLowerCase();
 
-/** Si algo de lo escrito no es de esta cédula: puede ser otra persona, y no se mezclan. */
-export const noEsDe = (escrito: HuespedEscrito, leida: CedulaLeida): boolean =>
-  DE_LA_CEDULA.some(
-    (campo) =>
-      sinForma(escrito[campo]) !== '' && sinForma(escrito[campo]) !== sinForma(leida[campo]),
-  );
+/** Si algo de lo escrito no es de este documento: puede ser otra persona, y no se mezclan. */
+export function noEsDe(escrito: HuespedEscrito, leida: DocumentoLeido): boolean {
+  const { tipoDocumento } = escrito;
+  const mismoNumero = sinForma(escrito.numero) === sinForma(leida.numero);
+  if (escrito.numero.trim() !== '' && tipoDocumento !== '' && tipoDocumento !== leida.tipo) {
+    return true;
+  }
+  return DE_LO_LEIDO.some((campo) => {
+    const [puesto, visto] = [sinForma(escrito[campo]), sinForma(leida[campo])];
+    if (puesto === '' || puesto === visto) return false;
+    // La franja corta los nombres largos: con el mismo número, el completo es de la misma persona.
+    return !(leida.deFranja && mismoNumero && campo !== 'numero' && puesto.startsWith(visto));
+  });
+}
 
-/** Los campos que salen de la cédula. */
-export const deLaCedula = (leida: CedulaLeida) => ({ tipoDocumento: 'cc', ...leida }) as const;
+/** Los campos que salen del documento leído. */
+export const deLoLeido = ({ tipo, numero, nombres, apellidos }: DocumentoLeido) => ({
+  ...{ tipoDocumento: tipo, numero },
+  ...{ nombres, apellidos },
+});
 
 /** El contacto del hotel. La API lo revisa igual. */
 export const validarContacto = (contacto: {

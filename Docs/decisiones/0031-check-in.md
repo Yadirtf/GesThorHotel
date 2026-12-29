@@ -48,6 +48,13 @@ habitación, o moverlo desde el calendario. Recepción necesita entregar la llav
     autorización se pregunta igual. Si lo escrito no es de esa cédula no se llena nada: se ofrece empezar de nuevo con ella, para no mezclar a
     dos personas.
 
+13. **La franja `<<<` de la cédula digital y del pasaporte la lee un lector propio,** también en JavaScript y en el mismo hilo. Los
+    disponibles usan WebAssembly o están sin mantenimiento. Busca los renglones, endereza cada signo y lo reconoce con una red pequeña
+    (23 KB) entrenada con letras dibujadas por computador, nunca con documentos de personas. Solo entrega lo que cuadra con los dígitos de
+    control de la norma OACI 9303 y se ve igual en dos imágenes. Los guiones del entrenamiento están en `Docs/herramientas/lector-franja`.
+14. **De la franja sirven la cédula de ciudadanía y el pasaporte de cualquier país, de un adulto.** No trae tildes ni eñes, y corta los
+    nombres largos: la pantalla pide corregirlos.
+
 ## Consecuencias
 
 - Riesgo aceptado: recepción puede deshacer un check-in en la primera hora y luego marcar «No llegó». Con no anotar nunca la llegada
@@ -60,5 +67,6 @@ habitación, o moverlo desde el calendario. Recepción necesita entregar la llav
 - Una sede desactivada no se comprueba al llegar: solo se desactiva sin reservas activas.
 - Acompañantes, menores y los datos de la tarjeta de registro esperan a #37.
 - La Registraduría no publica cómo es el código de la cédula amarilla: las posiciones son las de los lectores conocidos y ante una duda no
-  se lee. La cédula digital no tiene ese código: su franja va en otra entrega.
+  se lee. Tampoco publica en qué lugar de la
+  franja va el número de la persona: se toma del dato opcional del segundo renglón, y si no son cifras no se lee.
 - El código no trae una firma que se pueda comprobar aquí: leerlo no prueba que la cédula sea auténtica. Por eso se pide compararla.
