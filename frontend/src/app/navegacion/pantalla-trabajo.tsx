@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { Pagina } from '@/compartido/ui/pagina';
 import { ConAcceso, type AccesoListo } from '@/funcionalidades/acceso';
-import { ConContrasena } from '@/funcionalidades/sesion';
+import { ConContrasena, useSesion } from '@/funcionalidades/sesion';
 
 import { VolverAInicio } from '../componentes/volver-a-inicio';
 import { entradasRegistradas } from '../menu/entradas-registradas';
@@ -41,6 +41,9 @@ export function PantallaTrabajo({
   children,
 }: PropiedadesPantallaTrabajo) {
   const { confirmar } = usePendientes();
+  const { sesion } = useSesion();
+  // Sin señal no se sabe si la sesión sigue viva: al saberlo, vuelve sola a esta pantalla.
+  const seguiraAqui = sesion.estado === 'anonima' && sesion.sinComprobar !== undefined;
   return (
     <Pagina ancho={ancho}>
       <ConContrasena
@@ -49,7 +52,13 @@ export function PantallaTrabajo({
         exigir={conContrasena || entradaDe(entradasRegistradas, volver)?.conPin !== true}
       >
         <ConAcceso
-          sinSesion={<Navigate to="/entrar" search={volverAlEntrar ? { volver } : {}} replace />}
+          sinSesion={
+            <Navigate
+              to="/entrar"
+              search={volverAlEntrar || seguiraAqui ? { volver } : {}}
+              replace
+            />
+          }
           elegirSede={<Navigate to="/sede" search={{ volver }} replace />}
         >
           {(acceso) => (

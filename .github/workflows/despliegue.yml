@@ -148,6 +148,8 @@ jobs:
       VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN_FRONTEND }}
       # Clave PÚBLICA del sitio de Turnstile (#153). Sin ella el registro no muestra el reto.
       VITE_TURNSTILE_SITIO: ${{ vars.TURNSTILE_SITIO }}
+      # 'true' publica un trabajador que se quita solo de los celulares (ADR-0039). Nunca se borra sw.js.
+      SIN_SENAL_APAGADO: ${{ vars.SIN_SENAL_APAGADO }}
       URL_FRONTEND: https://gesthor.creathor.workers.dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -180,6 +182,8 @@ jobs:
           # La página de presentación llega completa y sin scripts; si faltara, la aplicación respondería 200.
           grep -q '<h1' frontend/dist/hoteles.html
           ! grep -qi '<script' frontend/dist/hoteles.html || exit 1
+          # Sin sw.js la aplicación respondería 200 con HTML y los celulares seguirían con el trabajador viejo.
+          grep -q 'gesthor-app-' frontend/dist/sw.js
       - name: Ajustar la CSP al dominio de la API
         if: steps.config.outputs.listo == 'true'
         run: |
@@ -213,12 +217,13 @@ jobs:
             cabeceras=$(curl --silent --head --max-time 15 "$URL_FRONTEND/ruta-que-no-existe" || true)
             if grep -qi "^content-security-policy:.*${origen}" <<<"$cabeceras" &&
                grep -qi "^content-security-policy:.*${origen/#http/ws}" <<<"$cabeceras" &&
-               grep -qi '^strict-transport-security:' <<<"$cabeceras"; then
+               grep -qi '^strict-transport-security:' <<<"$cabeceras" &&
+               curl --silent --head --max-time 15 "$URL_FRONTEND/sw.js" | grep -qi '^content-type:.*javascript'; then
               echo "Cabeceras correctas en $URL_FRONTEND"; exit 0
             fi
             sleep 6
           done
-          echo "::error::El frontend publicado no tiene la CSP o HSTS esperadas"; echo "$cabeceras"; exit 1
+          echo "::error::El frontend publicado no tiene la CSP o HSTS esperadas, o no sirve sw.js"; echo "$cabeceras"; exit 1
 
   workers:
     name: Workers de borde (Cloudflare)

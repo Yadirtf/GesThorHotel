@@ -3,7 +3,13 @@ import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { cn } from '@/compartido/ui/cn';
 import { Icono } from '@/compartido/ui/iconos';
 import { SelectorSede } from '@/funcionalidades/acceso';
-import { AvisoSalida, MenuCuenta, useSalida, type Salida } from '@/funcionalidades/sesion';
+import {
+  AvisoSalida,
+  MenuCuenta,
+  useSalida,
+  useSesion,
+  type Salida,
+} from '@/funcionalidades/sesion';
 
 import { BotonBuscar, OpcionBuscar } from '../buscador/boton-buscar';
 import { Buscador } from '../buscador/buscador';
@@ -45,13 +51,15 @@ function Cuenta({
   readonly alNavegar?: () => void;
   readonly enHoja?: boolean;
 }) {
+  const { sesion } = useSesion();
+  const sinSenal = sesion.estado === 'anonima' && sesion.sinComprobar === 'sin-senal';
   return (
     <MenuCuenta
       salida={salida}
       enHoja={enHoja}
       enlaceEntrar={
-        // En la página de entrar, el enlace llevaría a la misma página.
-        ruta === '/entrar' ? null : (
+        // En la página de entrar llevaría a la misma página; sin señal no se puede entrar.
+        ruta === '/entrar' || sinSenal ? null : (
           <Link to="/entrar" search={volver} className={cn(clasesEnlaceTexto, 'shrink-0')}>
             Entrar
           </Link>

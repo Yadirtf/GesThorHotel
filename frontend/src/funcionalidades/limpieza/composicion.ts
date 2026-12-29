@@ -3,7 +3,9 @@
 import { definirFuncionalidad } from '@/compartido/composicion';
 
 import { crearCasosLimpieza } from './aplicacion/casos-limpieza';
+import { crearAlmacenListaIndexedDb } from './infraestructura/almacen-lista-indexeddb';
 import { crearAlmacenMarcasIndexedDb } from './infraestructura/almacen-marcas-indexeddb';
+import { crearCelularNavegador } from './infraestructura/celular-navegador';
 import { crearServicioLimpiezaHttp } from './infraestructura/servicio-limpieza-http';
 import { crearServicioRepartoHttp } from './infraestructura/servicio-reparto-http';
 import { ProveedorLimpieza } from './presentacion/contexto-limpieza';
@@ -14,7 +16,11 @@ export const funcionalidad = definirFuncionalidad({
     crearCasosLimpieza(
       crearServicioLimpiezaHttp(clienteHttp),
       crearServicioRepartoHttp(clienteHttp),
-      crearAlmacenMarcasIndexedDb(),
+      {
+        marcas: crearAlmacenMarcasIndexedDb(),
+        lista: crearAlmacenListaIndexedDb(),
+        celular: crearCelularNavegador(),
+      },
       // La sede cambia al instante y la pantalla se entera después: se mira justo antes de enviar.
       ({ miembroId, sedeId }) => sedeActiva.activaDe(miembroId) === sedeId,
     ),

@@ -18,8 +18,11 @@ export function useMisTareas(sedeId: string, miembroId: string) {
 /** Deja la lista como quedó en la API, sin esperar a leerla otra vez. */
 export function useAnotarMarca() {
   const consultas = useQueryClient();
+  const { lista } = useCasosLimpieza();
   return useCallback(
-    async ({ id, sedeId, miembroId, habitacionId, nuevo }: Marca) => {
+    async (marca: Marca) => {
+      const { id, sedeId, miembroId, habitacionId, nuevo } = marca;
+      await lista.anotar(marca);
       const queryKey = llave(sedeId, miembroId);
       // Una lectura que ya venía en camino la mostraría como antes.
       await consultas.cancelQueries({ queryKey });
@@ -37,6 +40,6 @@ export function useAnotarMarca() {
           : previa,
       );
     },
-    [consultas],
+    [consultas, lista],
   );
 }

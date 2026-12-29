@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 import { paginaEstatica } from './plugins/pagina-estatica';
+import { sinSenal } from './plugins/sin-senal';
 
 export default defineConfig({
   plugins: [
@@ -22,6 +23,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     paginaEstatica(),
+    sinSenal({ apagado: process.env.SIN_SENAL_APAGADO === 'true' }),
   ],
   resolve: {
     alias: {
@@ -70,6 +72,7 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx}'],
       exclude: [
         'src/main.tsx',
+        'src/app/sin-senal/sw.ts',
         'src/**/*.test.{ts,tsx}',
         // Archivos de solo tipos (puertos e interfaces): no tienen código ejecutable.
         'src/**/aplicacion/puertos/**',

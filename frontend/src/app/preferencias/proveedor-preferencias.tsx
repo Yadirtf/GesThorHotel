@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 
 import { useAtributoDocumento } from './use-atributo-documento';
 
@@ -25,6 +25,11 @@ function temaDelSistema(): Tema {
 export function ProveedorPreferencias({ children }: { readonly children: ReactNode }) {
   const [tema, setTema] = useAtributoDocumento<Tema>('tema', temaDelSistema);
   const [densidad, setDensidad] = useAtributoDocumento<Densidad>('densidad', () => 'estandar');
+  useEffect(() => {
+    // La barra del celular con la app instalada, del color del fondo.
+    const fondo = getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();
+    if (fondo) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fondo);
+  }, [tema]);
   return (
     <ContextoPreferencias value={{ tema, setTema, densidad, setDensidad }}>
       {children}

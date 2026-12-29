@@ -1,15 +1,20 @@
-import type { ComponentProps } from 'react';
+import type { ReactNode } from 'react';
 
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
+import { esDe, type ListaGuardada } from '../dominio/lista-guardada';
 import type { Quien } from '../dominio/marcas';
 import { estaLista, type MisTareas } from '../dominio/reparto';
 import { FalloAlCargar } from './fallo-al-cargar';
 import { ListaMisTareas } from './mis-tareas';
 import { comoSeLeyo } from './como-se-leyo';
-import { EstadoEnvio } from './estado-envio';
+import { EstadoEnvio, type LecturaDeLista } from './estado-envio';
+import { TarjetaInstalar } from './tarjeta-instalar';
+import { useGuardarLista, useListaGuardada } from './use-lista-guardada';
+import type { Lectura } from './use-lectura-en-vivo';
+import { useColaPropia } from './use-cola';
 import { useMarcar } from './use-marcar';
 import { useMisTareas } from './use-mis-tareas';
 
@@ -25,27 +30,61 @@ function textoFaltan({ tareas }: MisTareas): string {
 export function PaginaMisTareas({
   sede,
   miembroId,
+  compartido,
+  seguia,
   alPendiente,
 }: {
   readonly sede: AccesoListo['sede'];
   readonly miembroId: string;
+  /** En la tableta del hotel no se guarda la lista de nadie. */
+  readonly compartido: boolean;
+  /** Venía marcando en la lista guardada: sigue a la vista hasta leer la de ahora. */
+  readonly seguia: boolean;
   readonly alPendiente: (pendiente: boolean) => void;
 }) {
   const quien = { sedeId: sede.sedeId, miembroId };
   const enVivo = useMisTareas(quien.sedeId, miembroId);
-  const { lectura, cargando, refrescar } = enVivo;
+  const { lectura } = enVivo;
+  const guardada = useMientrasTanto(quien, lectura, compartido, seguia);
   const antetitulo = `${sede.nombre} · Hoy`;
-  if (lectura?.datos) {
+  const datos = lectura?.datos ?? guardada?.datos;
+  if (datos) {
+    // La misma lista antes y después de leerla: nada salta bajo el dedo de quien está marcando.
     return (
       <ConLista
         antetitulo={antetitulo}
         quien={quien}
-        datos={lectura.datos}
-        lectura={{ ...enVivo, ...comoSeLeyo(lectura) }}
+        datos={datos}
+        lectura={{
+          ...enVivo,
+          leidoEn: guardada?.leidaEn ?? lectura?.leidoEn ?? 0,
+          fallo: lectura ? comoSeLeyo(lectura).fallo : 'sin-conexion',
+        }}
         alPendiente={alPendiente}
-      />
+      >
+        {compartido || !lectura?.datos ? null : (
+          <EnSuCelular
+            quien={quien}
+            sede={sede.nombre}
+            datos={lectura.datos}
+            leidaEn={lectura.leidoEn}
+            alDia={lectura.error === null}
+          />
+        )}
+      </ConLista>
     );
   }
+  return <SinLista antetitulo={antetitulo} enVivo={enVivo} />;
+}
+
+/** Aún no se ha podido leer ninguna. */
+function SinLista({
+  antetitulo,
+  enVivo: { lectura, cargando, refrescar },
+}: {
+  readonly antetitulo: string;
+  readonly enVivo: ReturnType<typeof useMisTareas>;
+}) {
   return (
     <>
       <EncabezadoPagina
@@ -67,18 +106,54 @@ export function PaginaMisTareas({
   );
 }
 
-function ConLista({
+/** Su lista guardada, mientras no se pueda leer la de ahora (#104). */
+function useMientrasTanto(
+  quien: Quien,
+  lectura: Lectura<MisTareas> | undefined,
+  compartido: boolean,
+  seguia: boolean,
+): ListaGuardada | null {
+  const guardada = useListaGuardada();
+  if (compartido || lectura?.datos || !guardada || !esDe(guardada, quien)) return null;
+  const sirve = lectura ? lectura.error?.tipo !== 'sin-permiso' : seguia;
+  return sirve ? guardada : null;
+}
+
+/** Deja la lista en su celular y, cuando ya marcó alguna y no falta enviar nada, ofrece poner ahí la app. */
+function EnSuCelular({
+  quien,
+  sede,
+  datos,
+  leidaEn,
+  alDia,
+}: {
+  readonly quien: Quien;
+  readonly sede: string;
+  readonly datos: MisTareas;
+  readonly leidaEn: number;
+  readonly alDia: boolean;
+}) {
+  useGuardarLista(quien, sede, datos, leidaEn);
+  const { faltan, rechazadas } = useColaPropia(quien);
+  const tranquila = alDia && faltan === 0 && rechazadas.length === 0;
+  return <TarjetaInstalar visible={tranquila && datos.tareas.some((t) => t.estado === 'limpia')} />;
+}
+
+/** La lista de una persona, recién leída o guardada en su celular. */
+export function ConLista({
   antetitulo,
   quien,
   datos,
   lectura,
   alPendiente,
+  children,
 }: {
   readonly antetitulo: string;
   readonly quien: Quien;
   readonly datos: MisTareas;
-  readonly lectura: ComponentProps<typeof EstadoEnvio>['lectura'];
+  readonly lectura: LecturaDeLista;
   readonly alPendiente: (pendiente: boolean) => void;
+  readonly children?: ReactNode;
 }) {
   const marcado = useMarcar(quien, datos, lectura.refrescar);
   return (
@@ -99,6 +174,7 @@ function ConLista({
         marcado={marcado}
         alPendiente={alPendiente}
       />
+      {children}
     </>
   );
 }

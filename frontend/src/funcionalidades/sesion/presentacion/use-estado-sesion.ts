@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { CasosSesion } from '../aplicacion/casos-sesion';
 import type { Pestanas } from '../aplicacion/puertos/pestanas';
@@ -8,6 +8,7 @@ import type { SesionActiva } from '../dominio/sesion';
 import type { Sesion, ValorSesion } from './contexto-sesion';
 import { useCierreSesion } from './use-cierre-sesion';
 import { useEntradas } from './use-entradas';
+import { useRecuperacion } from './use-recuperacion';
 import { useRenovacion } from './use-renovacion';
 import { useSegundoFactorSesion } from './use-segundo-factor-sesion';
 
@@ -32,27 +33,13 @@ export function useEstadoSesion(
   }, [consultas]);
   const programar = useRenovacion(casos, alTerminar);
 
-  useEffect(() => {
-    let vigente = true;
-    void casos.recuperar().then((r) => {
-      if (!vigente) return;
-      if (!r.ok) {
-        setSesion({ estado: 'anonima', terminada: false });
-        return;
-      }
-      setSesion({ estado: 'activa', perfil: r.valor.perfil });
-      programar(r.valor.venceEn);
-    });
-    return () => {
-      vigente = false;
-    };
-  }, [casos, programar]);
+  useRecuperacion(casos, sesion, setSesion, programar);
 
   /** Da la sesión por iniciada: vacía lo consultado por quien estuvo antes y programa la renovación. */
   const iniciar = useCallback(
     (activa: SesionActiva) => {
       consultas.clear();
-      setSesion({ estado: 'activa', perfil: activa.perfil });
+      setSesion({ estado: 'activa', perfil: activa.perfil, entro: true });
       programar(activa.venceEn);
     },
     [consultas, programar],

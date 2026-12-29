@@ -18,6 +18,8 @@ export interface ColaMarcas {
   /** Se va quien estaba: lo que le pasó a sus envíos no se le cuenta a quien sigue. */
   readonly soltar: () => void;
   readonly pedirEnvio: () => void;
+  /** Se marca sin sesión, así que aún no se intenta enviar: cuando salga, se le cuenta que llegó. */
+  readonly sinSesion: (corte: NonNullable<EstadoCola['corte']>) => void;
 }
 
 interface Partes {
@@ -89,6 +91,9 @@ export function crearColaMarcas(partes: Partes): ColaMarcas {
     },
     pedirEnvio: () => {
       fijar({ pedidos: ver().pedidos + 1 });
+    },
+    sinSesion: (corte) => {
+      fijar({ corte });
     },
   };
 }

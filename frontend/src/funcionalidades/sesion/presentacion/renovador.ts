@@ -1,9 +1,7 @@
 import type { CasosSesion } from '../aplicacion/casos-sesion';
-import { esperaParaRenovar, type ErrorSesion } from '../dominio/sesion';
+import { esperaParaRenovar, terminaLaSesion } from '../dominio/sesion';
 
 const REINTENTO_MS = 30_000;
-/** Solo esto termina la sesión; un fallo pasajero (sin red, 503, 500) se reintenta sin sacar a nadie. */
-const TERMINAN: ReadonlySet<ErrorSesion['tipo']> = new Set(['terminada', 'sin-acceso']);
 const CASI_VENCIDO_MS = 5_000;
 
 export interface Renovador {
@@ -30,7 +28,7 @@ export function crearRenovador(casos: CasosSesion, alTerminar: () => void): Reno
       () => {
         void casos.renovar().then((r) => {
           if (r.ok) programar(r.valor);
-          else if (!TERMINAN.has(r.error.tipo)) programar(vence, REINTENTO_MS);
+          else if (!terminaLaSesion(r.error)) programar(vence, REINTENTO_MS);
           else {
             programar(null);
             alTerminar();
