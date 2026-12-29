@@ -92,7 +92,7 @@ module.exports = [
   {
     name: 'transaccion-compartida-solo-con-adr',
     comment:
-      'Pasar la transacción abierta a otro módulo es la excepción (ADR-0014): cada par se autoriza aquí. Hoy, reservas → habitaciones, reservas → empresas, reservas → huespedes (ADR-0032), folios → reservas y limpieza → habitaciones y reservas (ADR-0025).',
+      'Pasar la transacción abierta a otro módulo es la excepción (ADR-0014): cada par se autoriza aquí. Hoy, reservas → habitaciones, reservas → empresas, reservas → huespedes (ADR-0032), folios → reservas, folios → companias (ADR-0033) y limpieza → habitaciones y reservas (ADR-0025).',
     severity: 'error',
     from: {
       pathNot: [
@@ -106,6 +106,8 @@ module.exports = [
         '^src/modulos/huespedes/infraestructura/permisos-de-firma-pg\\.ts$',
         '^src/modulos/reservas/aplicacion/puertos/cuenta-de-reserva\\.ts$',
         '^src/modulos/reservas/infraestructura/cuenta-de-reserva-pg\\.ts$',
+        '^src/modulos/companias/aplicacion/puertos/credito-de-compania\\.ts$',
+        '^src/modulos/companias/infraestructura/credito-de-compania-pg\\.ts$',
         '^src/modulos/folios/infraestructura/(lector-garantias|repositorio-folios)-pg\\.ts$',
         '^src/modulos/habitaciones/aplicacion/puertos/estados-para-limpieza\\.ts$',
         '^src/modulos/habitaciones/infraestructura/estados-para-limpieza-pg\\.ts$',

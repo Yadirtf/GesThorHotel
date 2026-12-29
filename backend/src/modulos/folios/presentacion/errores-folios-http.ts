@@ -27,6 +27,16 @@ const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?
   'folio.reparto_tope': [CONFLICT],
   'folio.caja_cerrada': [CONFLICT],
   'folio.anular_propio': [FORBIDDEN],
+  'folio.aun_puede_cambiar': [CONFLICT],
+  'folio.sin_empresa': [FORBIDDEN],
+  'folio.empresa_distinta': [CONFLICT],
+  'folio.empresa_no_encontrada': [NOT_FOUND],
+  'folio.empresa_archivada': [CONFLICT],
+  'folio.empresa_sin_credito': [CONFLICT],
+  'folio.cupo_excedido': [CONFLICT],
+  'folio.nada_por_pasar': [CONFLICT],
+  'folio.traslado_no_encontrado': [NOT_FOUND],
+  'folio.deshacer_traslado': [CONFLICT],
   'folio.lleno': [CONFLICT],
 };
 

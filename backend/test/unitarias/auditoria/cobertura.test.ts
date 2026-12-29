@@ -90,6 +90,8 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'POST reservas/{reservaId}/folio/consumos/{movimientoId}/anulacion': 'folios.consumo-anulado',
   'POST reservas/{reservaId}/folio/pagos/{movimientoId}/anulacion': 'folios.pago-anulado',
   'POST reservas/{reservaId}/folio/devoluciones': 'folios.devolucion-registrada',
+  'POST reservas/{reservaId}/folio/traslados': 'folios.saldo-trasladado',
+  'POST reservas/{reservaId}/folio/traslados/{trasladoId}/anulacion': 'folios.traslado-deshecho',
   'POST reservas/{reservaId}/folio/repartos': 'folios.cuenta-repartida',
   'POST caja/turnos': 'folios.caja-abierta',
   // Si no cuadra y no se explica, deja `folios.caja-descuadrada`.

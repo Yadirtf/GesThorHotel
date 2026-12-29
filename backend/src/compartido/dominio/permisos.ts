@@ -22,7 +22,7 @@ export type RolEfectivo = RolSede | 'dueno';
 
 /**
  * `equipo.restablecer_verificacion` (#176), `sedes.gestionar` (#63), `huespedes.configurar` (#72), `auditoria.ver`
- * (#67) y `suscripcion.ver` (#74) no están en ninguna fila de la matriz: solo el dueño los tiene.
+ * (#67) `suscripcion.ver` (#74) y `companias.fiar` (#101) no están en ninguna fila de la matriz: solo el dueño los tiene.
  */
 export const PERMISOS = [
   'equipo.ver',
@@ -52,6 +52,10 @@ export const PERMISOS = [
   'companias.gestionar',
   // Solo el nombre y el NIT, para decir por cuál viene un huésped.
   'companias.ver',
+  // Ponerle o cambiarle el plazo y el tope: solo el dueño (#101).
+  'companias.fiar',
+  // Cuánto deben las empresas y por cuáles reservas, con su crédito (#101).
+  'cartera.ver',
   'auditoria.ver',
   'suscripcion.ver',
   'suscripcion.pagar',
@@ -87,6 +91,8 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'huespedes.configurar': CODIGO_NUCLEO,
   'companias.gestionar': CODIGO_NUCLEO,
   'companias.ver': CODIGO_NUCLEO,
+  'companias.fiar': CODIGO_NUCLEO,
+  'cartera.ver': CODIGO_NUCLEO,
   'auditoria.ver': CODIGO_NUCLEO,
   'suscripcion.ver': CODIGO_NUCLEO,
   'suscripcion.pagar': CODIGO_NUCLEO,
@@ -112,6 +118,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'huespedes.gestionar',
     'companias.gestionar',
     'companias.ver',
+    'cartera.ver',
   ],
   recepcion: [
     'estados.gestionar',
@@ -131,7 +138,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
   // Solo lo que le asignan (#89): ni el tablero completo ni el calendario.
   camarera: ['limpieza.propias'],
   mantenimiento: ['estados.gestionar'],
-  contador: [],
+  contador: ['cartera.ver'],
 };
 
 export function permisosDe(rol: RolEfectivo): readonly Permiso[] {

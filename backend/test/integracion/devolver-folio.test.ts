@@ -1,15 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { RegistrarDevolucion } from '../../src/modulos/folios/aplicacion/registrar-devolucion';
-import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
-import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
+import { foliosPg } from './apoyo-folios';
 import { s } from './apoyo-habitaciones';
 import { cuenta, f, pesos, saldos } from './apoyo-repartos';
 import { hotel, otroEjecutor } from './apoyo-reservas';
 
 /** Devolver dinero sobre la base real (#236): carreras y lo que la base no deja guardar. */
 const instancia = () =>
-  new RegistrarDevolucion(new RepositorioFoliosPg(otroEjecutor(), cuentaDeReservaPg), {
+  new RegistrarDevolucion(foliosPg(otroEjecutor()), {
     ahora: () => new Date(),
   });
 const [una, otra] = [instancia(), instancia()];

@@ -7,8 +7,7 @@ import { ConsultarFolio } from '../../src/modulos/folios/aplicacion/consultar-fo
 import { RegistrarPago } from '../../src/modulos/folios/aplicacion/registrar-pago';
 import type { VistaFolio } from '../../src/modulos/folios/aplicacion/vista-folio';
 import type { ErrorFolio } from '../../src/modulos/folios/dominio/errores-folio';
-import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
-import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
+import { foliosPg } from './apoyo-folios';
 import { conCajaAbierta } from './apoyo-caja-abierta';
 import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
 import { cancelar, crear, dia, hotel, otroEjecutor, pedido, tipoCon } from './apoyo-reservas';
@@ -16,7 +15,7 @@ import { cancelar, crear, dia, hotel, otroEjecutor, pedido, tipoCon } from './ap
 /** La cuenta sobre la base real (#86): saldo, reintentos, carreras y lo que la base no deja tocar. */
 const reloj = { ahora: () => new Date() };
 const instancia = () => {
-  const repositorio = new RepositorioFoliosPg(otroEjecutor(), cuentaDeReservaPg);
+  const repositorio = foliosPg(otroEjecutor());
   return {
     consultar: new ConsultarFolio(repositorio, reloj),
     cargar: new CargarConsumo(repositorio, reloj),

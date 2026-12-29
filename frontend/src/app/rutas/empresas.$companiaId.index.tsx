@@ -22,6 +22,7 @@ function RutaEmpresa() {
         <PaginaCompania
           key={companiaId}
           companiaId={companiaId}
+          puedeFiar={sede.permisos.includes('companias.fiar')}
           enlaceVolver={<EnlaceCompanias />}
           alPendiente={alPendiente}
           convenio={

@@ -24,7 +24,8 @@ export const compania = (cambios: Record<string, unknown> = {}) => ({
   razonSocial: `Agencia ${randomUUID().slice(0, 8)}` as unknown,
   correo: `pagos-${randomUUID().slice(0, 8)}@agencia.test` as unknown,
   telefono: '3001234567' as unknown,
-  credito: { plazoDias: 30, cupo: '5000000' } as unknown,
+  // Fiar solo lo decide el dueño (#101): así también la registra un administrador.
+  credito: null as unknown,
   ...cambios,
 });
 export type CompaniaPedida = ReturnType<typeof compania>;
@@ -106,8 +107,11 @@ export const rellenar = (empresaId: string, n: number, archivada = false) =>
     [empresaId, n, archivada],
   );
 
-export const vaciarCompanias = () =>
-  consultar('DELETE FROM companias WHERE empresa_id = ANY($1)', [ambos()]);
+/** Lo que deben apunta a ellas sin cascada (#101): se va antes. */
+export async function vaciarCompanias(): Promise<void> {
+  await consultar('DELETE FROM traslados_folio WHERE empresa_id = ANY($1)', [ambos()]);
+  await consultar('DELETE FROM companias WHERE empresa_id = ANY($1)', [ambos()]);
+}
 
 export const muestra = (valor: unknown): string =>
   JSON.stringify(valor)?.slice(0, 120) ?? 'undefined';

@@ -66,7 +66,10 @@ export class RepositorioLlegadasPg implements RepositorioLlegadas {
       );
     } catch (causa) {
       // El id es de otra sede del hotel: desde esta no se ve.
-      if (causa instanceof ChoqueDeBase) return fallo(errorReserva('llegada.id_en_uso'));
+      const codigo: unknown = causa instanceof ChoqueDeBase ? causa.codigo : null;
+      if (codigo === 'llegada.id_en_uso' || codigo === 'llegada.saldo_trasladado') {
+        return fallo(errorReserva(codigo));
+      }
       throw causa;
     }
   }
@@ -115,7 +118,7 @@ async function registrarLlegada(
       INSERT INTO llegadas (empresa_id, sede_id, id, reserva_id, huesped_id, primera_noche)
       VALUES (${LLAVE_SEDE}, ${llegadaId}, ${reservaId}, ${huespedId}, ${primeraNoche})
       RETURNING to_char(registrada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "registradaEn"`),
-    { llegadas_pkey: 'usado' },
+    { llegadas_pkey: 'llegada.id_en_uso' },
   );
   const [fila] = rows;
   if (!fila) throw new Error('La llegada no se registró');
@@ -129,9 +132,13 @@ async function senalar(
   version: number,
   llegadaId: string | null,
 ): Promise<void> {
-  const { rowCount } = await tx.execute(sql`
+  // Si ya se le pasó a una empresa lo sabe folios: lo comprueba la base al soltar la llegada (#101, ADR-0033).
+  const actualizar = tx.execute(sql`
     UPDATE estadias SET llegada_id = ${llegadaId}, version = version + 1
      WHERE ${EN_SEDE} AND reserva_id = ${reservaId} AND version = ${version}`);
+  const { rowCount } = await traducirChoques(actualizar, {
+    estadias_con_traslado: 'llegada.saldo_trasladado',
+  });
   if (rowCount !== 1) throw new Error('La estadía no guardó la llegada');
 }
 

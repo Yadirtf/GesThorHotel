@@ -47,7 +47,7 @@ beforeAll(async () => {
   leido = await ponerContacto('hotelA');
   ana = (await recepcionistas(1))[0]!.llamar;
   admin = await como('administrador');
-  agencia = await conCompania(admin, {
+  agencia = await conCompania(await como('dueno'), {
     ...{ razonSocial: 'Turismo Delator', correo: CORREO, telefono: TELEFONO },
     credito: { plazoDias: 47, cupo: '7654321' },
   });

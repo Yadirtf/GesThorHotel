@@ -1636,6 +1636,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reservas/{reservaId}/folio/traslados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TrasladosController_ver_v1"];
+        put?: never;
+        post: operations["TrasladosController_pasar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservas/{reservaId}/folio/traslados/{trasladoId}/anulacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TrasladosController_anular_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cartera": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CarteraController_empresas_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cartera/{companiaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CarteraController_estadoDeCuenta_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/limpieza/reparto": {
         parameters: {
             query?: never;
@@ -2116,7 +2180,7 @@ export interface components {
                 nombre: string;
                 /** @enum {string} */
                 rol: "administrador" | "recepcion" | "ama-de-llaves" | "camarera" | "mantenimiento" | "contador" | "dueno";
-                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "reservas.deshacer_llegada" | "folios.gestionar" | "folios.anular_pagos" | "folios.anular_propios" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
+                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "reservas.deshacer_llegada" | "folios.gestionar" | "folios.anular_pagos" | "folios.anular_propios" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "companias.fiar" | "cartera.ver" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
                 modulos: {
                     codigo: string;
                     /** @enum {string} */
@@ -2866,6 +2930,8 @@ export interface components {
                 consumos: string;
                 /** @description Menos lo devuelto */
                 pagos: string;
+                /** @description Lo que quedó debiendo una empresa. No es dinero recibido */
+                trasladado: string;
             };
             /** @description Lo que falta por pagar. Negativo: a favor del huésped */
             saldo: string;
@@ -2974,6 +3040,103 @@ export interface components {
             /** @description null: no hay más */
             siguiente: string | null;
         };
+        Traslados: {
+            /** @description A la que se le factura esta reserva. null: no viene por ninguna */
+            empresa: {
+                /**
+                 * Format: uuid
+                 * @description null, como su nombre y su NIT: no se puede decir cuál es
+                 */
+                companiaId: string | null;
+                razonSocial: string | null;
+                nit: string | null;
+                archivada: boolean;
+                /** @description Si tiene plazo para pagar después */
+                conCredito: boolean;
+            } | null;
+            /**
+             * Format: date
+             * @description Sin check-in, desde qué día se puede pasar. null: ya se puede
+             */
+            desde: string | null;
+            /** @description Del más antiguo al más nuevo */
+            traslados: {
+                /** Format: uuid */
+                id: string;
+                cuenta: number;
+                /** Format: uuid */
+                companiaId: string | null;
+                razonSocial: string | null;
+                /** @description Negativo si deshace a otro */
+                monto: string;
+                /** Format: date-time */
+                registradoEn: string;
+                /** @description El que deshace y por qué. null: es un original */
+                anulacion: {
+                    /** Format: uuid */
+                    anulaId: string;
+                    /** @enum {string} */
+                    motivo: "empresa-equivocada" | "cambio-la-cuenta" | "empresa-no-acepta";
+                } | null;
+            }[];
+        };
+        Cartera: {
+            /** @description Las que deben en las sedes donde puede cobrar, de la que más debe a la que menos */
+            empresas: {
+                /** Format: uuid */
+                companiaId: string;
+                razonSocial: string;
+                saldo: string;
+            }[];
+            hayMas: boolean;
+        };
+        EstadoDeCuenta: {
+            /** Format: uuid */
+            companiaId: string;
+            razonSocial: string;
+            nit: string;
+            archivada: boolean;
+            /** @description null: paga al salir */
+            credito: {
+                plazoDias: number;
+                /** @description null: sin tope */
+                cupo: string | null;
+            } | null;
+            /** @description Lo que debe en las sedes donde puede cobrar */
+            saldo: string;
+            /** @description Lo que debe en las demás. También cuenta para su tope */
+            enOtrasSedes: string;
+            /** @description De la más nueva a la más antigua. Sin quién se alojó */
+            cuentas: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                sedeId: string;
+                /** Format: uuid */
+                reservaId: string;
+                numero: number;
+                /** Format: date */
+                entrada: string;
+                /** Format: date */
+                salida: string;
+                cuenta: number;
+                monto: string;
+                /** Format: date-time */
+                registradoEn: string;
+                /** @description Quien la pasó. null: ya no se sabe */
+                porQuien: string | null;
+                /** @description null: no se ha deshecho */
+                deshecho: {
+                    /** Format: date-time */
+                    en: string;
+                    porQuien: string | null;
+                    /** @enum {string} */
+                    motivo: "empresa-equivocada" | "cambio-la-cuenta" | "empresa-no-acepta";
+                } | null;
+            }[];
+            /** @description Se manda como `cursor`. null: no hay más */
+            siguiente: string | null;
+        };
         Actividad: {
             movimientos: {
                 /** Format: uuid */
@@ -2981,7 +3144,7 @@ export interface components {
                 /** Format: date-time */
                 ocurridoEn: string;
                 /** @enum {string} */
-                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "habitaciones.limpieza-confirmada" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.llegada-registrada" | "reservas.huesped-de-llegada-registrado" | "reservas.llegada-deshecha" | "reservas.hoja-firmada" | "reservas.firma-vista" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "folios.caja-abierta" | "folios.caja-descuadrada" | "folios.caja-cerrada" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
+                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "habitaciones.limpieza-confirmada" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.llegada-registrada" | "reservas.huesped-de-llegada-registrado" | "reservas.llegada-deshecha" | "reservas.hoja-firmada" | "reservas.firma-vista" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "folios.saldo-trasladado" | "folios.traslado-deshecho" | "folios.caja-abierta" | "folios.caja-descuadrada" | "folios.caja-cerrada" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
                 autor: {
                     /** Format: uuid */
                     miembroId: string;
@@ -3004,7 +3167,7 @@ export interface components {
                     campos: string[];
                     cambios: {
                         /** @enum {string} */
-                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "soloConvenio" | "convenio" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada" | "apartadasHasta" | "estadoDelDia" | "habitaciones" | "quedaronSucias" | "ultimoDia" | "habitacion" | "entrada" | "salida" | "total" | "consumo" | "pago" | "medio" | "motivoAnulacion" | "cuenta" | "cuentas" | "pagaHospedaje" | "consumosRepartidos" | "plazoDias" | "cupo" | "compania" | "baseCaja" | "diferenciaCaja" | "motivoCaja" | "motivoDeshacer";
+                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "soloConvenio" | "convenio" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada" | "apartadasHasta" | "estadoDelDia" | "habitaciones" | "quedaronSucias" | "ultimoDia" | "habitacion" | "entrada" | "salida" | "total" | "consumo" | "pago" | "medio" | "motivoAnulacion" | "empresa" | "trasladado" | "motivoTraslado" | "cuenta" | "cuentas" | "pagaHospedaje" | "consumosRepartidos" | "plazoDias" | "cupo" | "compania" | "baseCaja" | "diferenciaCaja" | "motivoCaja" | "motivoDeshacer";
                         /** @description Tipo de habitación, si el campo es un precio */
                         de: string | null;
                         antes: string | null;
@@ -13422,6 +13585,455 @@ export interface operations {
                 };
             };
             /** @description No está en la sede, o es de otra persona y no supervisa */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    TrasladosController_ver_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                reservaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description La empresa a la que se le factura y lo que ya se le pasó */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Traslados"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay esa reserva en la sede, esa empresa o ese traslado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    TrasladosController_pasar_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                reservaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Lo genera la app: repetirlo no lo pasa dos veces
+                     */
+                    trasladoId: string;
+                    /** @description La que pasa entera. La 1 si la reserva no se dividió */
+                    cuenta: number;
+                    /**
+                     * Format: uuid
+                     * @description La de la reserva; null si no se puede ver cuál es. Si no tiene, la elige quien tiene `folios.anular_pagos`
+                     */
+                    companiaId: string | null;
+                    /** @description Lo que le faltaba a esa cuenta en la pantalla. Si ya no es eso, no pasa nada */
+                    saldoVisto: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Como quedó la cuenta. El mismo pedido repetido no la pasa otra vez */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay esa reserva en la sede, esa empresa o ese traslado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /**
+             * @description Falta el check-in, cambió lo que falta, la paga otra empresa, o esa no tiene crédito o llegó a su tope
+             *
+             *     Tiene varias sedes: debe elegir una
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    TrasladosController_anular_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                reservaId: string;
+                trasladoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    motivo: "empresa-equivocada" | "cambio-la-cuenta" | "empresa-no-acepta";
+                };
+            };
+        };
+        responses: {
+            /** @description Como quedó la cuenta: vuelve a faltar. Repetirlo no lo deshace otra vez */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folio"];
+                };
+            };
+            /** @description Falta el motivo */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No hay esa reserva en la sede, esa empresa o ese traslado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /**
+             * @description Ya estaba deshecho
+             *
+             *     Tiene varias sedes: debe elegir una
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    CarteraController_empresas_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Las que deben, hasta 100 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cartera"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    CarteraController_estadoDeCuenta_v1: {
+        parameters: {
+            query?: {
+                /** @description El `siguiente` previo */
+                cursor?: string;
+            };
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                companiaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Su estado de cuenta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoDeCuenta"];
+                };
+            };
+            /** @description Cursor inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No existe en este hotel */
             404: {
                 headers: {
                     [name: string]: unknown;

@@ -66,6 +66,12 @@ const pago = (c: Carga) => ({
 });
 const pagoAnulado = (c: Carga) => anulacion('pago', 'medio', 'cuenta')(conCuenta(c));
 
+type NombreDe = (id: unknown) => string | null;
+const conEmpresa = (c: Carga, nombreDe: NombreDe): Carga => ({
+  ...conCuenta(c),
+  empresa: nombreDe(c.companiaId),
+});
+
 /** Lo que pasa en la cuenta de una reserva (#86, #87, #236). */
 export const DE_LA_CUENTA = {
   'folios.consumo-cargado': (c: Carga) => ({
@@ -77,6 +83,18 @@ export const DE_LA_CUENTA = {
   'folios.consumo-anulado': (c: Carga) => anulacion('consumo', 'cuenta')(conCuenta(c)),
   'folios.pago-anulado': pagoAnulado,
   'folios.devolucion-anulada': pagoAnulado,
+  /** Lo que pasó a deber una empresa (#101). Lo deshecho va en «antes»: ya no lo debe. */
+  'folios.saldo-trasladado': (c: Carga, nombreDe: NombreDe) => ({
+    ...reserva(c),
+    cambios: diferencias(['empresa', 'trasladado', 'cuenta'], {}, conEmpresa(c, nombreDe)),
+  }),
+  'folios.traslado-deshecho': (c: Carga, nombreDe: NombreDe) => ({
+    ...reserva(c),
+    cambios: [
+      ...diferencias(['empresa', 'trasladado', 'cuenta'], conEmpresa(c, nombreDe), {}),
+      ...diferencias(['motivoTraslado'], {}, c),
+    ],
+  }),
   /** En cuántas quedó, cómo se reparte el hospedaje y cuántos consumos cambiaron (#96). */
   'folios.cuenta-repartida': (c: Carga) => {
     const hospedaje = objeto(c.hospedaje);

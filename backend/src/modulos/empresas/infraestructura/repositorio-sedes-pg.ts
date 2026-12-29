@@ -76,6 +76,8 @@ const CHOQUES: Readonly<Record<string, CodigoErrorSede>> = {
   sedes_con_noches_vendidas: 'sede.con_reservas',
   // Disparador del módulo de folios (migración 0052, ADR-0030).
   sedes_con_cajas_abiertas: 'sede.con_cajas_abiertas',
+  // Y el de las empresas que le deben (migración 0055, ADR-0033).
+  sedes_con_cuentas_por_cobrar: 'sede.con_cuentas_por_cobrar',
   sedes_nombre_unico: 'sede.nombre_repetido',
   sedes_rnt_unico: 'sede.rnt_repetido',
   sedes_pkey: 'sede.id_en_uso',

@@ -141,6 +141,7 @@ describe('resolver el acceso de una petición', () => {
         'huespedes.gestionar',
         'companias.gestionar',
         'companias.ver',
+        'cartera.ver',
       ],
       [
         'estados.gestionar',
@@ -158,6 +159,11 @@ describe('resolver el acceso de una petición', () => {
     expect(mio.miembroId).toBe('m');
     expect(nada).toEqual({ miembroId: null, esDueno: false, sedes: [] });
   });
+});
+
+it('a quién se le fía lo decide el dueño, y lo que deben lo ven quienes cobran (#101)', () => {
+  expect(rolesCon('companias.fiar')).toEqual([]);
+  expect(rolesCon('cartera.ver')).toEqual(['administrador', 'contador']);
 });
 
 it('solo el dueño y el administrador manejan las empresas a las que se factura (#92)', () => {

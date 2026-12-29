@@ -37,7 +37,7 @@ function cambiosDeCredito(antes: Carga, despues: Carga): readonly Cambio[] {
 
 /** Los que nombran una empresa o agencia: su id lo elige quien la registra, no se busca entre los demás. */
 const DE_COMPANIAS =
-  /^(companias\.|tarifas\.convenio-|reservas\.(grupo-creado|habitaciones-apartadas)$)/;
+  /^(companias\.|tarifas\.convenio-|folios\.(saldo-trasladado|traslado-deshecho)$|reservas\.(grupo-creado|habitaciones-apartadas)$)/;
 
 type Describir = (carga: Carga, nombreDe: (id: unknown) => string | null) => Partial<Detalle>;
 

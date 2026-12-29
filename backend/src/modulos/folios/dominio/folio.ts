@@ -8,6 +8,10 @@ export interface Cuenta {
   readonly entrada: Fecha;
   readonly salida: Fecha;
   readonly huespedId: string | null;
+  /** La que se le factura: la suya o la de su grupo. */
+  readonly companiaId: string | null;
+  /** Desde qué día lo que debe ya no puede bajar; null: ya no puede. */
+  readonly firmeDesde: Fecha | null;
   readonly noches: readonly { readonly fecha: Fecha; readonly precio: Dinero }[];
   readonly cancelacion: { readonly penalidad: Dinero } | null;
 }
@@ -19,6 +23,8 @@ export interface Totales {
   readonly consumos: Dinero;
   /** Menos lo devuelto. */
   readonly pagos: Dinero;
+  /** Lo que quedó debiendo una empresa (#101). No es dinero recibido. */
+  readonly trasladado: Dinero;
   /** Lo que falta por pagar. Negativo: saldo a favor del huésped. Se calcula siempre, nunca se guarda. */
   readonly saldo: Dinero;
 }
@@ -31,15 +37,17 @@ export const sumar = (montos: readonly Dinero[]): Dinero =>
 export function totalesDe(
   { noches, cancelacion }: Cuenta,
   movimientos: readonly MovimientoNuevo[],
+  traslados: readonly { readonly monto: Dinero }[],
 ): Totales {
   const de = (tipo: Movimiento['tipo']) =>
     sumar(movimientos.filter((m) => m.tipo === tipo).map((m) => m.monto));
   const alojamiento = cancelacion ? Dinero.cero() : sumar(noches.map((n) => n.precio));
   const penalidad = cancelacion?.penalidad ?? Dinero.cero();
   const [consumos, pagos] = [de('consumo'), de('pago')];
+  const trasladado = sumar(traslados.map((t) => t.monto));
   return {
-    ...{ alojamiento, penalidad, consumos, pagos },
-    saldo: alojamiento.sumar(penalidad).sumar(consumos).restar(pagos),
+    ...{ alojamiento, penalidad, consumos, pagos, trasladado },
+    saldo: alojamiento.sumar(penalidad).sumar(consumos).restar(pagos).restar(trasladado),
   };
 }
 

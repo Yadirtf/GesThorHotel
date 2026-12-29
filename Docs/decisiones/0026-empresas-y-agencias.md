@@ -19,9 +19,9 @@ la factura (#107), así que cambiarlos después sale caro.
    y se registra de nuevo: lo que ya se facturó queda a ese NIT. El dígito de verificación no se guarda, se calcula.
 4. **Se archivan, no se borran,** y se pueden volver a usar.
 5. **Crédito: un plazo de 1 a 90 días y un tope opcional.** Sin plazo, paga al salir. Sin tope es válido, pero la pantalla y Actividad
-   lo dicen. Todavía no limita nada: lo aplicará #101.
-6. **Las manejan el dueño y el administrador** (`companias.gestionar`), siempre con contraseña. El administrador de una sede cambia un
-   crédito que vale para todas; queda en Actividad. Antes de #101 hay que confirmar si el crédito lo cambia solo el dueño.
+   lo dicen. Lo aplica el ADR-0033.
+6. **Las manejan el dueño y el administrador** (`companias.gestionar`), siempre con contraseña. El crédito, que vale para todas las
+   sedes, lo pone solo el dueño (`companias.fiar`, ADR-0033).
 7. **Lista sin cursor:** hasta 50, «hay más» y un buscador. Un hotel tiene decenas; el tope de 1.000 solo frena abusos y una carrera
    puede pasarlo por pocas.
 8. **Los eventos llevan el id, los campos cambiados y el crédito,** nunca el nombre, el NIT ni el contacto. Como el id lo elige quien

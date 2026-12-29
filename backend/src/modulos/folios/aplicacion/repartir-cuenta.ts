@@ -7,6 +7,7 @@ import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import { cambiosDeReparto, conReparto, type PedidoDeReparto, repartoDe } from '../dominio/reparto';
 import { quedaAFavor } from '../dominio/subcuentas';
+import { quitaLoTrasladado } from '../dominio/traslado';
 import type { RepositorioFolios } from './puertos/folios';
 import { hoyEnHotel, type VistaFolio, vistaDe } from './vista-folio';
 
@@ -34,6 +35,9 @@ export class RepartirCuenta {
       const cambian = cambiosDeReparto(leida.repartos, leida.movimientos, pedido);
       if (!cambian.ok) return cambian;
       if (cambian.valor.length === 0) return exito(antes);
+      if (quitaLoTrasladado(leida, cambian.valor)) {
+        return fallo(errorFolio('folio.deshacer_traslado'));
+      }
       const repartos = conReparto(leida.repartos, cambian.valor);
       const despues = vistaDe({ ...leida, repartos }, hoy);
       if (quedaAFavor(antes.subcuentas, despues.subcuentas)) {

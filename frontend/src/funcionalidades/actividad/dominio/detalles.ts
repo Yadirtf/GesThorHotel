@@ -56,6 +56,12 @@ const MOTIVO_ANULACION: Readonly<Record<string, string>> = {
   'medio-equivocado': 'se pagó o se devolvió de otra forma',
 };
 
+const MOTIVO_TRASLADO: Readonly<Record<string, string>> = {
+  'empresa-equivocada': 'era otra empresa',
+  'cambio-la-cuenta': 'cambió la cuenta',
+  'empresa-no-acepta': 'la empresa no la aceptó',
+};
+
 const MOTIVO_DESHACER: Readonly<Record<string, string>> = {
   'reserva-equivocada': 'era otra reserva',
   'huesped-equivocado': 'se puso a otra persona',
@@ -106,6 +112,9 @@ const LECTURA: Readonly<
   motivoCaja: ['por qué', () => motivoDeCaja, null],
   pagaHospedaje: ['Hospedaje', () => partesDelHospedaje, null],
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],
+  empresa: ['Empresa', () => (v) => v, null],
+  trasladado: ['Valor', () => pesos, null],
+  motivoTraslado: ['Por qué', () => (v) => MOTIVO_TRASLADO[v] ?? v, null],
   plazoDias: ['Crédito', () => (v) => `a ${v === '1' ? '1 día' : `${v} días`}`, 'paga al salir'],
   cupo: ['Tope del crédito', () => pesos, 'ninguno'],
   compania: ['Responde', () => (v) => v, null],

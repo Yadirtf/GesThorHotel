@@ -8,7 +8,7 @@ import {
   errorCompanias,
 } from '../dominio/errores-companias';
 
-const { BAD_REQUEST, CONFLICT, NOT_FOUND } = HttpStatus;
+const { BAD_REQUEST, CONFLICT, FORBIDDEN, NOT_FOUND } = HttpStatus;
 
 /** Estado HTTP y campos del cuerpo que se marcan. */
 const RESPUESTAS: Readonly<
@@ -28,6 +28,8 @@ const RESPUESTAS: Readonly<
   'compania.id_en_uso': { estado: CONFLICT },
   'compania.tope_alcanzado': { estado: CONFLICT },
   'compania.version_vieja': { estado: CONFLICT },
+  'compania.con_saldo': { estado: CONFLICT },
+  'compania.credito_solo_dueno': { estado: FORBIDDEN },
   'compania.archivada': { estado: CONFLICT },
 };
 

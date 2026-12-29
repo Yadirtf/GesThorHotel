@@ -131,6 +131,8 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'folios.devolucion-registrada': enCuenta('registró una devolución'),
   'folios.devolucion-anulada': enCuenta('anuló una devolución'),
   'folios.cuenta-repartida': enCuenta('cambió quién paga'),
+  'folios.saldo-trasladado': reserva('pasó a una empresa la cuenta de'),
+  'folios.traslado-deshecho': reserva('le quitó a una empresa la cuenta de'),
   'folios.caja-abierta': fijo('abrió su caja'),
   'folios.caja-descuadrada': contoSuCaja,
   'folios.caja-cerrada': cerroSuCaja,

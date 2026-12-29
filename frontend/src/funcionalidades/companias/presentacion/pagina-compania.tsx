@@ -19,6 +19,8 @@ import { textoContacto, textoCredito } from './textos-companias';
 import { useAccionCompanias, useCompania } from './use-companias';
 
 export interface PropiedadesPaginaCompania {
+  /** Si también decide el plazo y el tope de su crédito. */
+  readonly puedeFiar: boolean;
   readonly companiaId: string;
   readonly enlaceVolver: ReactNode;
   /** Su tarifa de convenio en la sede; null si no le corresponde verla. */
@@ -70,6 +72,7 @@ export function PaginaCompania(propiedades: PropiedadesPaginaCompania) {
 
 function Contenido({
   compania,
+  puedeFiar,
   hecho,
   enlaceVolver,
   convenio,
@@ -110,7 +113,7 @@ function Contenido({
       ) : (
         <>
           <FormularioEditar
-            {...{ compania, alGuardar }}
+            {...{ compania, puedeFiar, alGuardar }}
             alPendiente={avisarPendiente}
             alRecargar={() => {
               alRecargar('Así quedó. Haz tus cambios otra vez si hacen falta');

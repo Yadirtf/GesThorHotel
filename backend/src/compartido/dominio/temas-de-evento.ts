@@ -77,6 +77,8 @@ const TEMAS_DE_EVENTO: Readonly<Record<TipoEvento, readonly TemaAviso[]>> = {
   'folios.devolucion-registrada': NADA,
   'folios.devolucion-anulada': NADA,
   'folios.cuenta-repartida': NADA,
+  'folios.saldo-trasladado': NADA,
+  'folios.traslado-deshecho': NADA,
   'folios.caja-abierta': NADA,
   'folios.caja-descuadrada': NADA,
   'folios.caja-cerrada': NADA,

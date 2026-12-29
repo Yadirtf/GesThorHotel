@@ -31,7 +31,7 @@ const pedida = (cambios: object = {}) => ({
   ...cambios,
 });
 const crear = async (p = pedida(), en: Solicitante = hotel.centro) =>
-  codigo(await registrar.ejecutar(en, p));
+  codigo(await registrar.ejecutar(en, p, true));
 const nombres = async (texto: string, en: Solicitante = hotel.centro) =>
   (await consultar.buscar(en, { texto, archivadas: false })).companias.map((c) => c.razonSocial);
 
@@ -93,7 +93,7 @@ describe('compañías en PostgreSQL (#92)', () => {
     const p = pedida();
     await crear(p);
     const editar = async (telefono: string) =>
-      codigo(await cambiar.editar(hotel.centro, p.companiaId, { version: 1, telefono }));
+      codigo(await cambiar.editar(hotel.centro, p.companiaId, { version: 1, telefono }, true));
     const r = await Promise.all([editar('3001234567'), editar('3007654321')]);
     expect(r.sort()).toEqual(['compania.version_vieja', 'ok']);
   });

@@ -11,6 +11,10 @@ export interface CuentaReservada {
   readonly entrada: Fecha;
   readonly salida: Fecha;
   readonly huespedId: string | null;
+  /** La que se le factura: la suya, o la que responde por su grupo. */
+  readonly companiaId: string | null;
+  /** El primer día en que lo que debe ya no puede bajar; null: ya llegó o se canceló. */
+  readonly firmeDesde: Fecha | null;
   /** Las vendidas, en orden, también si se canceló: entonces lo que se cobra es la penalidad. */
   readonly noches: readonly NocheVendida[];
   /** La penalidad nunca pasa del máximo legal sobre lo vendido, aunque se haya anotado más. */

@@ -97,11 +97,13 @@ interface ContextoSql {
   readonly empresaId?: string;
   readonly activa?: string;
   readonly sedes?: readonly string[];
+  /** Quién escribe, para las tablas que lo anotan. */
+  readonly usuario?: string;
 }
 
 /** Corre `trabajo` en una transacción como el rol indicado, con el contexto que elija el atacante. */
 export async function comoRol<T>(
-  { empresaId = '', activa = '', sedes = activa ? [activa] : [] }: ContextoSql,
+  { empresaId = '', activa = '', sedes = activa ? [activa] : [], usuario = '' }: ContextoSql,
   trabajo: (cliente: PoolClient) => Promise<T>,
   rol = 'gesthor_app',
 ): Promise<T> {
@@ -111,8 +113,8 @@ export async function comoRol<T>(
     await cliente.query('BEGIN');
     await cliente.query(
       `SELECT set_config('app.empresa_id', $1, true), set_config('app.sede_id', $2, true),
-              set_config('app.sedes', $3, true)`,
-      [empresaId, activa, sedes.join(',')],
+              set_config('app.sedes', $3, true), set_config('app.usuario_id', $4, true)`,
+      [empresaId, activa, sedes.join(','), usuario],
     );
     const valor = await trabajo(cliente);
     await cliente.query('COMMIT');

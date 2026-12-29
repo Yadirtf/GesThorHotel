@@ -26,11 +26,13 @@ const escribir = ({ razonSocial, correo, telefono, credito }: Compania): DatosEs
 
 export function FormularioEditar({
   compania,
+  puedeFiar,
   alPendiente,
   alGuardar,
   alRecargar,
 }: {
   readonly compania: Compania;
+  readonly puedeFiar: boolean;
   readonly alPendiente: (pendiente: boolean) => void;
   readonly alGuardar: (guardada: Compania) => void;
   /** Trae lo que guardó otra persona, en lugar de lo escrito aquí. */
@@ -76,7 +78,7 @@ export function FormularioEditar({
         <CampoRazonSocial {...campos} />
       </SeccionFormulario>
       <SeccionContacto {...campos} />
-      <SeccionCredito {...campos} />
+      <SeccionCredito {...campos} acordado={compania.credito} puedeFiar={puedeFiar} />
     </MarcoFormulario>
   );
 }

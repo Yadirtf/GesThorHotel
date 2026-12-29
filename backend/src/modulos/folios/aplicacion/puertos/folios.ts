@@ -5,6 +5,7 @@ import type { ErrorFolio } from '../../dominio/errores-folio';
 import type { Cuenta } from '../../dominio/folio';
 import type { Movimiento, MovimientoNuevo } from '../../dominio/movimiento';
 import type { RepartoDeCargo, Repartos } from '../../dominio/reparto';
+import type { CreditoDisponible, Traslado, TrasladoNuevo } from '../../dominio/traslado';
 
 export interface CuentaConMovimientos {
   readonly cuenta: Cuenta;
@@ -12,6 +13,8 @@ export interface CuentaConMovimientos {
   readonly movimientos: readonly Movimiento[];
   /** Quién paga cada cargo. */
   readonly repartos: Repartos;
+  /** Lo que pasó a deber una empresa (#101), del más antiguo al más nuevo. */
+  readonly traslados: readonly Traslado[];
 }
 
 /** Con el turno de ventas de la sede: hasta terminar, nadie cobra, mueve ni cancela esa reserva. */
@@ -25,6 +28,11 @@ export interface CambiosFolio {
   esDeSuCaja(movimientoId: string): Promise<boolean>;
   anotar(movimiento: MovimientoNuevo): Promise<Movimiento>;
   repartir(reservaId: string, version: number, cargos: readonly RepartoDeCargo[]): Promise<void>;
+  /** El de ese id en la sede, sea de la reserva que sea. */
+  traslado(id: string): Promise<Traslado | null>;
+  /** Con la empresa bloqueada en todo el hotel: hasta terminar, nadie le pasa otra cuenta ni la archiva. */
+  retenerCredito(companiaId: string): Promise<CreditoDisponible | null>;
+  trasladar(traslado: TrasladoNuevo): Promise<Traslado>;
   registrar(evento: EventoDominio): Promise<void>;
 }
 

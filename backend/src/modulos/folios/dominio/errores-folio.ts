@@ -25,6 +25,19 @@ const MENSAJES = {
   'folio.caja_cerrada': 'Abre tu caja para registrar este dinero',
   'folio.anular_propio':
     'Esto lo registraste tú: lo anula el dueño u otro administrador, para cuidar tu caja',
+  'folio.aun_puede_cambiar':
+    'Primero haz el check-in: lo que debe esta reserva todavía puede cambiar',
+  'folio.sin_empresa':
+    'Esta reserva no viene por una empresa: a cuál se le pasa lo decide el dueño o el administrador',
+  'folio.empresa_distinta': 'Esta cuenta la paga otra empresa. Mira cómo quedó',
+  'folio.empresa_no_encontrada': 'No encontramos esa empresa',
+  'folio.empresa_archivada': 'Esa empresa está archivada',
+  'folio.empresa_sin_credito': 'Esa empresa paga al salir: no tiene plazo para pagar después',
+  'folio.cupo_excedido':
+    'Con esta cuenta la empresa pasaría lo máximo que le puede deber al hotel. No se pasó nada',
+  'folio.nada_por_pasar': 'A esa cuenta no le falta nada por pagar',
+  'folio.traslado_no_encontrado': 'Esa cuenta no tiene eso a cargo de una empresa',
+  'folio.deshacer_traslado': 'Eso ya pasó a la cuenta de una empresa. Primero hay que deshacerlo',
   'folio.lleno': 'Esta cuenta ya tiene el máximo de renglones',
 } as const;
 

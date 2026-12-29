@@ -5,8 +5,15 @@ import {
   EJECUTOR_EMPRESA,
   type EjecutorEmpresa,
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
-import { COMPANIAS_CON_CREDITO, type CompaniasConCredito, CompaniasModule } from '../companias';
-import { EmpresasModule } from '../empresas';
+import {
+  COMPANIAS_CON_CREDITO,
+  type CompaniasConCredito,
+  CompaniasModule,
+  CREDITO_DE_COMPANIA,
+  type CreditoDeCompania,
+} from '../companias';
+import { EmpresasModule, SEDE_VENDIBLE, type SedeVendible } from '../empresas';
+import { HuespedesModule } from '../huespedes';
 import {
   CUENTA_DE_RESERVA,
   type CuentaDeReserva,
@@ -25,20 +32,23 @@ import { RegistrarPago } from './aplicacion/registrar-pago';
 import { RepartirCuenta } from './aplicacion/repartir-cuenta';
 import { LectorGarantiasPg } from './infraestructura/lector-garantias-pg';
 import { PROVEEDORES_CAJA } from './infraestructura/proveedores-caja';
+import { PROVEEDORES_CARTERA } from './infraestructura/proveedores-cartera';
 import { RepositorioFoliosPg } from './infraestructura/repositorio-folios-pg';
 import { AnulacionesController } from './presentacion/anulaciones.controller';
 import { CajaController } from './presentacion/caja.controller';
+import { CarteraController } from './presentacion/cartera.controller';
 import { DevolucionesController } from './presentacion/devoluciones.controller';
 import { FoliosController } from './presentacion/folios.controller';
 import { GarantiasController } from './presentacion/garantias.controller';
 import { RepartosController } from './presentacion/repartos.controller';
+import { TrasladosController } from './presentacion/traslados.controller';
 import { TurnosCajaController } from './presentacion/turnos-caja.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
 /** Composición de la cuenta de cada reserva: consumos, pagos y lo que falta por pagar (#86), y la caja de cada turno (#97). */
 @Module({
-  imports: [ReservasModule, CompaniasModule, EmpresasModule],
+  imports: [ReservasModule, CompaniasModule, EmpresasModule, HuespedesModule],
   controllers: [
     FoliosController,
     DevolucionesController,
@@ -47,18 +57,23 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     RepartosController,
     CajaController,
     TurnosCajaController,
+    TrasladosController,
+    CarteraController,
   ],
   providers: [
     ...PROVEEDORES_CAJA,
+    ...PROVEEDORES_CARTERA,
     {
       provide: REPOSITORIO_FOLIOS,
-      inject: [EJECUTOR_EMPRESA, CUENTA_DE_RESERVA],
+      inject: [EJECUTOR_EMPRESA, CUENTA_DE_RESERVA, CREDITO_DE_COMPANIA, SEDE_VENDIBLE],
       useFactory: (
         ejecutor: EjecutorEmpresa | null,
         reservas: CuentaDeReserva,
+        companias: CreditoDeCompania,
+        sede: SedeVendible,
       ): RepositorioFolios =>
         ejecutor
-          ? new RepositorioFoliosPg(ejecutor, reservas)
+          ? new RepositorioFoliosPg(ejecutor, reservas, companias, sede)
           : { leer: sinBase, cambiar: sinBase },
     },
     {

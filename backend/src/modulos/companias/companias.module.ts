@@ -13,10 +13,15 @@ import {
   COMPANIAS_CON_CREDITO,
   type CompaniasConCredito,
 } from './aplicacion/puertos/companias-con-credito';
+import {
+  CREDITO_DE_COMPANIA,
+  type CreditoDeCompania,
+} from './aplicacion/puertos/credito-de-compania';
 import { NOMBRES_COMPANIAS, type NombresCompanias } from './aplicacion/puertos/nombres-companias';
 import { RegistrarCompania } from './aplicacion/registrar-compania';
 import { CompaniasBrevesPg } from './infraestructura/companias-breves-pg';
 import { CompaniasConCreditoPg } from './infraestructura/companias-con-credito-pg';
+import { CreditoDeCompaniaPg } from './infraestructura/credito-de-compania-pg';
 import {
   NombresCompaniasPg,
   RepositorioCompaniasPg,
@@ -57,6 +62,12 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         ejecutor ? new CompaniasConCreditoPg(ejecutor) : { leer: sinBase },
     },
     {
+      provide: CREDITO_DE_COMPANIA,
+      inject: [EJECUTOR_EMPRESA],
+      useFactory: (ejecutor: EjecutorEmpresa | null): CreditoDeCompania =>
+        ejecutor ? new CreditoDeCompaniaPg(ejecutor) : { leer: sinBase, retener: sinBase },
+    },
+    {
       provide: OfrecerCompanias,
       inject: [COMPANIAS_BREVES],
       useFactory: (companias: CompaniasBreves) => new OfrecerCompanias(companias),
@@ -72,6 +83,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (companias: RepositorioCompanias, reloj: Reloj) => new Caso(companias, reloj),
     })),
   ],
-  exports: [NOMBRES_COMPANIAS, COMPANIAS_BREVES, COMPANIAS_CON_CREDITO],
+  exports: [NOMBRES_COMPANIAS, COMPANIAS_BREVES, COMPANIAS_CON_CREDITO, CREDITO_DE_COMPANIA],
 })
 export class CompaniasModule {}

@@ -80,6 +80,8 @@ export const GRUPO_DE_EVENTO = {
   'folios.devolucion-registrada': 'cuentas',
   'folios.devolucion-anulada': 'cuentas',
   'folios.cuenta-repartida': 'cuentas',
+  'folios.saldo-trasladado': 'cuentas',
+  'folios.traslado-deshecho': 'cuentas',
   'folios.caja-abierta': 'cuentas',
   'folios.caja-descuadrada': 'cuentas',
   'folios.caja-cerrada': 'cuentas',

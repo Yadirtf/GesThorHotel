@@ -17,10 +17,13 @@ const armar = (yaHay = 0) => {
     r.ok ? 'ok' : r.error?.codigo;
   return {
     ...m,
-    crear: async (c?: Partial<CompaniaPedida>) =>
-      codigo(await registrar.ejecutar(quien, pedida(c))),
-    editar: async (cambios: Parameters<CambiarCompania['editar']>[2], id = uuid(1)) =>
-      codigo(await cambiar.editar(quien, id, cambios)),
+    crear: async (c?: Partial<CompaniaPedida>, puedeFiar = true) =>
+      codigo(await registrar.ejecutar(quien, pedida(c), puedeFiar)),
+    editar: async (
+      cambios: Parameters<CambiarCompania['editar']>[2],
+      puedeFiar = true,
+      id = uuid(1),
+    ) => codigo(await cambiar.editar(quien, id, cambios, puedeFiar)),
     archivar: async (si: boolean, id = uuid(1)) => codigo(await cambiar.archivar(quien, id, si)),
     consultar: new ConsultarCompanias(m.repositorio),
   };
@@ -136,7 +139,20 @@ describe('cambiar una compañía', () => {
       'reactivada',
     ]);
     expect(await m.archivar(true, uuid(9))).toBe('compania.no_encontrada');
-    expect(await m.editar({ version: 1 }, uuid(9))).toBe('compania.no_encontrada');
+    expect(await m.editar({ version: 1 }, true, uuid(9))).toBe('compania.no_encontrada');
+  });
+
+  it('fiar es del dueño: el administrador cambia lo demás, pero ni el plazo ni el tope (#101)', async () => {
+    const m = armar();
+    const credito = { plazoDias: 30, cupo: '9000000' };
+    expect(await m.crear({}, false)).toBe('compania.credito_solo_dueno');
+    expect(await m.crear({ credito: null }, false)).toBe('ok');
+    expect(await m.editar({ version: 1, credito }, false)).toBe('compania.credito_solo_dueno');
+    expect(await m.editar({ version: 1, credito: null, razonSocial: 'Otra' }, false)).toBe('ok');
+    expect(await m.editar({ version: 2, credito })).toBe('ok');
+    expect(await m.editar({ version: 3, credito: null }, false)).toBe(
+      'compania.credito_solo_dueno',
+    );
   });
 });
 

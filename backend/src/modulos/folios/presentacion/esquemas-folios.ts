@@ -101,6 +101,7 @@ export const esquemaFolio = z
     totales: z.object({
       ...{ alojamiento: monto, consumos: monto },
       pagos: monto.describe('Menos lo devuelto'),
+      trasladado: monto.describe('Lo que quedó debiendo una empresa. No es dinero recibido'),
     }),
     saldo: monto.describe('Lo que falta por pagar. Negativo: a favor del huésped'),
     cuentas: z
@@ -141,6 +142,7 @@ export function aRespuestaFolio(v: VistaFolio): RespuestaFolio {
       alojamiento: v.totales.alojamiento.aTexto(),
       consumos: v.totales.consumos.aTexto(),
       pagos: v.totales.pagos.aTexto(),
+      trasladado: v.totales.trasladado.aTexto(),
     },
     saldo: v.totales.saldo.aTexto(),
     cuentas: v.subcuentas

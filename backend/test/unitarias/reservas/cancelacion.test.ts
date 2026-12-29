@@ -1,7 +1,9 @@
-import { Dinero, type Fecha, leerFecha } from '@gesthor/dominio';
+import { Dinero, type Fecha, leerFecha, sumarDias } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
+import { impideCambiar } from '../../../src/modulos/reservas/dominio/cambio-estadia';
 import {
   type Condiciones,
+  firmeDesde,
   motivosPosibles,
   penalidadDe,
   plazoGratis,
@@ -103,5 +105,37 @@ describe('lo que corresponde cobrar', () => {
     ] as const) {
       expect(cobro(1, '2027-01-10', '10:00', total)).toBe(penalidad);
     }
+  });
+});
+
+describe('desde cuándo lo que debe ya no puede bajar (#101)', () => {
+  const viva = { llegada: null, cancelacion: null };
+  const de = (cuantas: number) => ({ ...noches, salida: sumarDias(noches.entrada, cuantas) });
+
+  it.each([
+    [1, '2027-01-18'],
+    [6, '2027-01-18'],
+    [7, '2027-01-18'],
+    [8, '2027-01-19'],
+    [10, '2027-01-21'],
+  ])('%d noches: %s, y el día antes todavía puede', (cuantas, desde) => {
+    const estadia = de(cuantas);
+    expect(firmeDesde({ ...estadia, ...viva })).toBe(desde);
+    const lugar = { ...estadia, habitacionId: 'h' };
+    const corta = { ...lugar, salida: sumarDias(lugar.entrada, cuantas - 1) };
+    for (let dias = 0; dias < 30; dias += 1) {
+      const hoy = sumarDias(f(desde), dias);
+      expect(motivosPosibles({ ...estadia, llegada: null }, hoy)).toEqual([]);
+      expect(impideCambiar(viva, lugar, corta, { hoy, cancelarCuesta: false })).not.toBeNull();
+    }
+    const antes = sumarDias(f(desde), -1);
+    const sePuede =
+      motivosPosibles({ ...estadia, llegada: null }, antes).length > 0 || antes <= estadia.salida;
+    expect(sePuede).toBe(true);
+  });
+
+  it('con check-in o cancelada, ya', () => {
+    expect(firmeDesde({ ...noches, ...viva, llegada: {} })).toBeNull();
+    expect(firmeDesde({ ...noches, ...viva, cancelacion: {} })).toBeNull();
   });
 });

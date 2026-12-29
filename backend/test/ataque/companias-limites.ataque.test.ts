@@ -12,7 +12,7 @@ import {
 import { codigo, type Llamar } from './apoyo-invitaciones';
 import { gerentes, porTurnos } from './apoyo-planes';
 import { despedir } from './apoyo-reservas';
-import { restaurarHoteles } from './apoyo-sedes';
+import { como, restaurarHoteles } from './apoyo-sedes';
 import { usarIpsDesde } from './cliente';
 
 /** Lo más grande que se admite y lo que ya no se puede cambiar de una empresa (#92). */
@@ -32,7 +32,7 @@ afterAll(async () => {
 
 describe('en el límite', () => {
   it('los bordes válidos se guardan exactos', async () => {
-    const c = await conCompania(alguien(), {
+    const c = await conCompania(await como('dueno'), {
       ...{ razonSocial: '한'.repeat(200), telefono: null },
       ...{ correo: ` ${'A'.repeat(247)}@B.CO `, credito: { plazoDias: 90, cupo: '1000000000.00' } },
     });

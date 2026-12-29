@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Cambio } from './actividad';
+import type { Cambio, Tipo } from './actividad';
 import { detallesDe } from './detalles';
 import { movimientoDe } from './ejemplos';
 import { contar } from './frases';
@@ -44,6 +44,24 @@ describe('la cuenta de una reserva (#86)', () => {
     ]);
     expect(monto).toMatch(/^Valor: \$\s180\.000$/);
     expect(porQue).toBe('Por qué: se pagó o se devolvió de otra forma');
+  });
+
+  it('dice a qué empresa pasó la cuenta, cuánto y por qué se le quitó (#101)', () => {
+    const que = (tipo: Tipo) => frase({ tipo, detalle: { referencia: '1042' } });
+    expect(que('folios.saldo-trasladado')).toBe(
+      'Luis Pérez pasó a una empresa la cuenta de la reserva 1042',
+    );
+    expect(que('folios.traslado-deshecho')).toBe(
+      'Luis Pérez le quitó a una empresa la cuenta de la reserva 1042',
+    );
+    const [empresa, valor, porQue] = detalle([
+      { campo: 'empresa', de: null, antes: 'Andinos', despues: null },
+      { campo: 'trasladado', de: null, antes: '180000.00', despues: null },
+      { campo: 'motivoTraslado', de: null, antes: null, despues: 'empresa-no-acepta' },
+    ]);
+    expect(empresa).toBe('Empresa: Andinos');
+    expect(valor).toMatch(/^Valor: \$\s180\.000$/);
+    expect(porQue).toBe('Por qué: la empresa no la aceptó');
   });
 
   it('dice cómo quedó dividida, y de qué cuenta es un pago (#96)', () => {

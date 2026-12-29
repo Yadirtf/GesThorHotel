@@ -32,11 +32,16 @@ export class RegistrarCompania {
   async ejecutar(
     solicitante: Solicitante,
     { companiaId, nit: escrito, ...pedidos }: CompaniaPedida,
+    /** También decide a quién se le fía y cuánto. */
+    puedeFiar: boolean,
   ): Promise<Resultado<Compania, ErrorCompanias>> {
     const nit = leerNit(escrito);
     if (!nit.ok) return nit;
     const datos = leerDatos(pedidos);
     if (!datos.ok) return datos;
+    if (!puedeFiar && datos.valor.credito) {
+      return fallo(errorCompanias('compania.credito_solo_dueno'));
+    }
     const nueva: CompaniaNueva = { companiaId, nit: nit.valor, ...datos.valor };
     return this.companias.cambiar(contextoDe(solicitante), async (c) => {
       const previa = await yaRegistrada(c, nueva);

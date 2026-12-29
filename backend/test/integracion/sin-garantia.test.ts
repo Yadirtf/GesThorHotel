@@ -7,8 +7,8 @@ import { ConsultarSinGarantia } from '../../src/modulos/folios/aplicacion/consul
 import { RegistrarDevolucion } from '../../src/modulos/folios/aplicacion/registrar-devolucion';
 import { RegistrarPago } from '../../src/modulos/folios/aplicacion/registrar-pago';
 import { LectorGarantiasPg } from '../../src/modulos/folios/infraestructura/lector-garantias-pg';
-import { RepositorioFoliosPg } from '../../src/modulos/folios/infraestructura/repositorio-folios-pg';
 import { cuentaDeReservaPg } from '../../src/modulos/reservas/infraestructura/cuenta-de-reserva-pg';
+import { foliosPg } from './apoyo-folios';
 import { conCajaAbierta } from './apoyo-caja-abierta';
 import { crearCompania } from './apoyo-companias';
 import { codigo, hotelNuevo, s } from './apoyo-habitaciones';
@@ -26,7 +26,7 @@ import {
 
 /** A quién le falta el anticipo, sobre la base real (#94). */
 const reloj = { ahora: () => new Date() };
-const folios = new RepositorioFoliosPg(ejecutor, cuentaDeReservaPg);
+const folios = foliosPg(ejecutor);
 const pagar = new RegistrarPago(folios, reloj);
 const devolver = new RegistrarDevolucion(folios, reloj);
 const anular = new AnularMovimiento(folios, reloj, randomUUID);

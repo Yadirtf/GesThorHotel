@@ -5,8 +5,9 @@ import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 import { FilaCampos, SeccionFormulario } from '@/compartido/ui/seccion-formulario';
 
-import type { Campos } from '../dominio/companias';
+import type { Campos, Credito } from '../dominio/companias';
 import type { DatosEscritos } from '../dominio/validar-compania';
+import { textoCredito } from './textos-companias';
 
 export interface PropiedadesCampos {
   readonly escrito: DatosEscritos;
@@ -76,7 +77,21 @@ export function SeccionContacto({ escrito, errores, alCambiar, alSalir }: Propie
   );
 }
 
-export function SeccionCredito({ escrito, errores, alCambiar, alSalir }: PropiedadesCampos) {
+/** El crédito lo pone el dueño: a los demás se les dice cómo está y a quién pedirle (#101). */
+export function SeccionCredito({
+  acordado,
+  puedeFiar,
+  ...campos
+}: PropiedadesCampos & { readonly acordado: Credito | null; readonly puedeFiar: boolean }) {
+  if (puedeFiar) return <CamposCredito {...campos} />;
+  return (
+    <SeccionFormulario titulo="Crédito" descripcion="El plazo y el tope los pone el dueño.">
+      <p>{textoCredito(acordado)}</p>
+    </SeccionFormulario>
+  );
+}
+
+function CamposCredito({ escrito, errores, alCambiar, alSalir }: PropiedadesCampos) {
   return (
     <SeccionFormulario
       titulo="Crédito"
