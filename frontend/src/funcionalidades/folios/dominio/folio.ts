@@ -2,6 +2,7 @@ import { Dinero, type Fecha, type Resultado } from '@gesthor/dominio';
 
 import type { Medio } from '@/compartido/dominio/medios-pago';
 
+import type { ErrorDeEmpresa } from './traslado';
 import { type Porcentajes, quedanAFavor, saldosSin, type Subcuenta } from './cuentas';
 
 /** Por qué se anula. El último es solo de un pago. */
@@ -86,8 +87,8 @@ export const devueltoDe = ({ movimientos }: Folio): Dinero =>
     .reduce((suma, { monto }) => suma.sumar(monto), Dinero.cero());
 
 /** Se canceló sin cobro y nadie anotó nada. */
-export const sinCuenta = ({ penalidad, movimientos }: Folio): boolean =>
-  penalidad?.esCero() === true && movimientos.length === 0;
+export const sinCuenta = ({ penalidad, movimientos, trasladado }: Folio): boolean =>
+  penalidad?.esCero() === true && movimientos.length === 0 && trasladado.esCero();
 
 export interface PedidoDeConsumo {
   /** Lo genera la app: repetirlo no cobra dos veces. */
@@ -131,6 +132,7 @@ export type ErrorVer =
 /** «sin-conexion» e «inesperado»: no se sabe si quedó. Los demás los decidió la API y no anotó nada. */
 export type ErrorAnotar =
   | ErrorVer
+  | ErrorDeEmpresa
   | 'saldo-cambio'
   | 'pago-mayor'
   | 'a-favor-cambio'

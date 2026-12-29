@@ -10,6 +10,7 @@ import type { ErrorVer } from '../dominio/folio';
 import { CuentaAbierta } from './cuenta-abierta';
 import { TEXTO_VER } from './textos-anotar';
 import { useCuenta } from './use-cuenta';
+import { useTraslados } from './use-traslados';
 
 export interface PropiedadesPaginaCuenta {
   readonly sede: AccesoListo['sede'];
@@ -39,6 +40,8 @@ export function PaginaCuenta({
     (folio ? null : cuenta.lectura?.error) ??
     (reserva.data?.ok === false ? reserva.data.error : null);
   const puede = sede.permisos.includes('folios.gestionar');
+  const vePagador = puede && !alPedirContrasena && folio != null;
+  const deEmpresa = useTraslados(sede.sedeId, reservaId, cuenta, vePagador);
   return (
     <>
       {enlaceVolver}
@@ -46,7 +49,7 @@ export function PaginaCuenta({
         <NoAbre error="sin-permiso" accion={enlaceReservas} />
       ) : folio && vista ? (
         <CuentaAbierta
-          {...{ cuenta, folio, alPedirContrasena, alAbrirPago, enlaceReservas }}
+          {...{ cuenta, deEmpresa, folio, alPedirContrasena, alAbrirPago, enlaceReservas }}
           reserva={vista}
           puedeAnularPagos={sede.permisos.includes('folios.anular_pagos')}
         />

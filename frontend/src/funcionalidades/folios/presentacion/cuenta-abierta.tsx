@@ -7,16 +7,21 @@ import { EstadoLectura } from '@/compartido/ui/estado-lectura';
 import { type Reserva, textoFechas } from '@/funcionalidades/reservas';
 
 import { type Folio, sinCuenta } from '../dominio/folio';
+import { ACargoDeEmpresa } from './a-cargo-de-empresa';
 import { Avisos } from './avisos-cuenta';
 import { Botones, esAnticipo, hayQueHacer, JuntoAlSaldo } from './botones-cuenta';
 import { Contenido } from './contenido-cuenta';
 import { Dialogos } from './dialogos-cuenta';
+import { PasarAEmpresa } from './pasar-a-empresa';
 import { TarjetaSaldo } from './tarjeta-saldo';
 import { useAcciones } from './use-acciones';
 import type { Cuenta } from './use-cuenta';
+import type { LoDeLaEmpresa } from './use-traslados';
 
 interface PropiedadesCuentaAbierta {
   readonly cuenta: Cuenta;
+  /** Lo que de esta cuenta debe una empresa (#101). */
+  readonly deEmpresa: LoDeLaEmpresa;
   readonly folio: Folio;
   readonly reserva: Reserva;
   readonly alPedirContrasena: (() => void) | null;
@@ -26,9 +31,10 @@ interface PropiedadesCuentaAbierta {
 }
 
 export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
-  const { cuenta, folio, reserva, alPedirContrasena } = propiedades;
+  const { cuenta, folio, reserva, alPedirContrasena, deEmpresa, puedeAnularPagos } = propiedades;
   const { reservaId, numero, huesped, tipo } = reserva;
-  const acciones = useAcciones(cuenta, folio, alPedirContrasena ? null : propiedades.alAbrirPago);
+  const alAbrirPago = alPedirContrasena ? null : propiedades.alAbrirPago;
+  const acciones = useAcciones(cuenta, folio, alAbrirPago, deEmpresa);
   const anticipo = esAnticipo(reserva);
   const ancha = useMedio('(min-width: 64rem)');
   // Sin nada que hacer, ni la barra ni su espacio.
@@ -48,6 +54,7 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
           {sinCuenta(folio) ? null : (
             <TarjetaSaldo folio={folio}>
               <JuntoAlSaldo {...propiedades} acciones={acciones} />
+              <PasarAEmpresa {...propiedades} alPasar={acciones.abrirPasar} />
               {ancha && botones ? (
                 <div className="flex flex-col gap-3 *:whitespace-normal">{botones}</div>
               ) : null}
@@ -60,13 +67,11 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
             alAnular={acciones.abrirAnular}
             alDividir={acciones.abrirDividir}
           />
-          <EstadoLectura
-            leidoEn={cuenta.lectura?.leidoEn ?? 0}
-            fallo={falloDe(cuenta)}
-            cargando={cuenta.cargando}
-            enPausa={cuenta.enPausa}
-            refrescar={cuenta.refrescar}
+          <ACargoDeEmpresa
+            {...{ folio, deEmpresa }}
+            alDeshacer={puedeAnularPagos ? acciones.abrirDeshacer : null}
           />
+          <CuandoSeLeyo cuenta={cuenta} />
         </div>
       </div>
       {ancha || !botones ? null : (
@@ -77,11 +82,22 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
       <Dialogos
         {...{ acciones, folio, reservaId, anticipo }}
         deQuien={`${huesped ?? 'Sin datos del huésped'} · Reserva ${numero}`}
-        autoriza={propiedades.puedeAnularPagos}
+        traslados={deEmpresa.leido}
+        autoriza={puedeAnularPagos}
       />
     </>
   );
 }
+
+const CuandoSeLeyo = ({ cuenta }: { readonly cuenta: Cuenta }) => (
+  <EstadoLectura
+    leidoEn={cuenta.lectura?.leidoEn ?? 0}
+    fallo={falloDe(cuenta)}
+    cargando={cuenta.cargando}
+    enPausa={cuenta.enPausa}
+    refrescar={cuenta.refrescar}
+  />
+);
 
 const comoTermino = ({ cancelacion }: Reserva): string =>
   !cancelacion ? '' : cancelacion.motivo === 'no-show' ? ' · No llegó' : ' · Cancelada';

@@ -1,4 +1,5 @@
 import type { ErrorAnotar, ErrorVer, Folio } from '../dominio/folio';
+import { DE_EMPRESA } from './textos-empresa';
 import { textoSaldo } from './textos-folio';
 
 export interface TextoAviso {
@@ -10,6 +11,7 @@ type EnFuncionDelSaldo = 'saldo-cambio' | 'pago-mayor' | 'a-favor-cambio' | 'dev
 
 /** Los que se dicen igual sea cual sea el saldo. */
 const FIJOS: Readonly<Record<Exclude<ErrorAnotar, EnFuncionDelSaldo>, TextoAviso>> = {
+  ...DE_EMPRESA,
   'no-admite-consumos': {
     titulo: 'Hoy no se le agregan consumos',
     detalle:

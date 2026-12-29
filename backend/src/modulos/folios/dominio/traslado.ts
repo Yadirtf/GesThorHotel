@@ -46,29 +46,33 @@ export interface PedidoDeEmpresa {
   readonly companiaId: string | null;
 }
 
-/** El mismo pedido enviado otra vez. El valor no se mira: lo puso el servidor. */
+/**
+ * El mismo pedido enviado otra vez. El valor no se mira: lo puso el servidor. Sin `seDice`, nombrar una empresa nunca
+ * acierta: la respuesta diría cuál es.
+ */
 export const mismoTraslado = (
   { anulacion, ...previo }: Traslado,
   pedido: PedidoDeEmpresa,
+  seDice: boolean,
 ): boolean =>
   anulacion === null &&
   previo.reservaId === pedido.reservaId &&
   previo.cuenta === pedido.cuenta &&
-  (pedido.companiaId === null || previo.companiaId === pedido.companiaId);
+  (pedido.companiaId === null || (seDice && previo.companiaId === pedido.companiaId));
 
 /**
  * Quién queda debiendo esa cuenta: la de la reserva, o la que ya la paga. Si no hay ninguna, elegirla sin que la reserva
- * lo diga es de quien también puede anular pagos.
+ * lo diga es de quien también puede anular pagos. Sin `seDice`, nombrar la que ya paga se rechaza aunque sea esa.
  */
 export function empresaQuePaga(
   propia: string | null,
   traslados: readonly Traslado[],
   { cuenta, companiaId: pedida }: Pick<PedidoDeEmpresa, 'cuenta' | 'companiaId'>,
-  autoriza: boolean,
+  { autoriza, seDice }: { readonly autoriza: boolean; readonly seDice: boolean },
 ): Resultado<string, ErrorFolio> {
   const conocida = propia ?? vivos(traslados).find((t) => t.cuenta === cuenta)?.companiaId;
   if (conocida !== undefined) {
-    return pedida === null || pedida === conocida
+    return pedida === null || (seDice && pedida === conocida)
       ? exito(conocida)
       : fallo(errorFolio('folio.empresa_distinta'));
   }

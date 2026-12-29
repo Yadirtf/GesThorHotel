@@ -2,12 +2,11 @@ import type { ReactNode } from 'react';
 
 import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
-import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 
-import { estaDividida } from '../dominio/cuentas';
 import { conSaldoAFavor, debe, type Folio } from '../dominio/folio';
 import { AvisoIntento } from './aviso-intento';
+import { loQueQuedo } from './lo-que-quedo';
 import { textoSaldo } from './textos-folio';
 import { QUE_ANULA } from './textos-intento';
 import type { Acciones } from './use-acciones';
@@ -23,27 +22,15 @@ interface PropiedadesAvisos {
 /** Lo recién hecho, y lo que quedó sin saberse al cerrar su diálogo. */
 export function Avisos(propiedades: PropiedadesAvisos) {
   const { folio, acciones } = propiedades;
-  const { consumo, pago, devolucion, anular, dividir, porAnular } = acciones;
-  const { abrirConsumo, abrirPago, abrirDevolucion, abrirAnular, abrirDividir } = acciones;
   const quedo = loQueQuedo(acciones, folio, propiedades.anticipo);
-  const pendientes = [
-    { que: 'pago', accion: pago, abrir: abrirPago },
-    { que: 'devolucion', accion: devolucion, abrir: abrirDevolucion },
-    { que: 'consumo', accion: consumo, abrir: abrirConsumo },
-    { que: 'dividir', accion: dividir, abrir: abrirDividir },
-    {
-      que: QUE_ANULA[porAnular?.tipo ?? 'consumo'],
-      accion: anular,
-      abrir: () => {
-        if (porAnular) abrirAnular(porAnular);
-      },
-    },
-  ] as const;
   return (
     <>
       {quedo ? (
         <ZonaEnfocada key={quedo.id}>
-          <Aviso tono={quedo.anulado ? 'advertencia' : 'exito'} titulo={quedo.titulo}>
+          <Aviso
+            tono={quedo.anulado || quedo.deshicieron ? 'advertencia' : 'exito'}
+            titulo={quedo.titulo}
+          >
             <p>
               {quedo.anulado ? 'Ya no suma en la cuenta. ' : ''}
               {textoSaldo(folio)}
@@ -52,68 +39,65 @@ export function Avisos(propiedades: PropiedadesAvisos) {
           </Aviso>
         </ZonaEnfocada>
       ) : null}
-      {pendientes.map(({ que, accion: { intento, abierto, duda }, abrir }) =>
-        !abierto && intento?.error && intento.dudaDesde !== null ? (
-          <AvisoIntento
-            key={que}
-            {...{ que, duda, folio }}
-            error={intento.error}
-            accion={{
-              texto: duda
-                ? 'Revisar y reintentar'
-                : que === 'devolucion'
-                  ? 'Volver a anotarla'
-                  : que === 'pago' || que === 'consumo'
-                    ? 'Volver a anotarlo'
-                    : 'Volver a intentarlo',
-              alTocar: abrir,
-            }}
-          />
-        ) : null,
-      )}
+      <SinSaberse folio={folio} acciones={acciones} />
     </>
   );
 }
 
-/** Lo último primero: lo que se vuelve a anotar va después de anular. */
-function loQueQuedo(
-  { consumo, pago, devolucion, anular, dividir, porAnular }: Acciones,
-  folio: Folio,
-  anticipo: boolean,
-) {
-  const { movimientos } = folio;
-  if (dividir.hecho) {
-    return {
-      id: dividir.hecho.movimientoId,
-      titulo: estaDividida(folio)
-        ? 'Guardamos quién paga cada cosa'
-        : 'Volvió a ser una sola cuenta',
-    };
-  }
-  const anotado = pago.hecho ?? devolucion.hecho ?? consumo.hecho;
-  if (anotado) {
-    const { movimientoId: id, monto } = anotado;
-    const que =
-      'concepto' in anotado
-        ? anotado.concepto
-        : `${'aFavorVisto' in anotado ? 'la devolución' : anticipo ? 'el anticipo' : 'el pago'} de ${textoDinero(monto)}`;
-    // Se perdió la respuesta, y al volver a leer otra persona ya lo había anulado.
-    if (movimientos.some((m) => m.id === id && m.anulado)) {
-      return {
-        id,
-        titulo: `${devolucion.hecho ? 'Quedó anotada' : 'Quedó anotado'} y después anularon ${que}`,
-        anulado: true,
-      };
-    }
-    return { id, titulo: `${consumo.hecho === anotado ? 'Agregamos' : 'Registramos'} ${que}` };
-  }
-  if (!anular.hecho || !porAnular) return null;
-  const { id, tipo, concepto, monto } = porAnular;
-  return {
-    id: `anulado-${id}`,
-    titulo: `Anulamos ${concepto ?? `${tipo === 'pago' ? 'el pago' : 'la devolución'} de ${textoDinero(monto)}`}`,
-    anulacion: true,
-  };
+/** Lo que se cerró sin saber si quedó, o la API rechazó después. */
+function SinSaberse({ folio, acciones }: Pick<PropiedadesAvisos, 'folio' | 'acciones'>) {
+  const { consumo, pago, devolucion, anular, dividir, porAnular } = acciones;
+  const { abrirConsumo, abrirPago, abrirDevolucion, abrirAnular, abrirDividir } = acciones;
+  const { pasar, deshacer, porDeshacer, abrirPasar, abrirDeshacer, leerDeEmpresa } = acciones;
+  const pendientes = [
+    { que: 'pago', accion: pago, abrir: abrirPago },
+    { que: 'devolucion', accion: devolucion, abrir: abrirDevolucion },
+    { que: 'consumo', accion: consumo, abrir: abrirConsumo },
+    { que: 'dividir', accion: dividir, abrir: abrirDividir },
+    { que: 'pasar', accion: pasar, abrir: leerDeEmpresa ?? abrirPasar },
+    {
+      que: 'deshacer',
+      accion: deshacer,
+      abrir:
+        leerDeEmpresa ??
+        (() => {
+          if (porDeshacer) abrirDeshacer(porDeshacer);
+        }),
+    },
+    {
+      que: QUE_ANULA[porAnular?.tipo ?? 'consumo'],
+      accion: anular,
+      abrir: () => {
+        if (porAnular) abrirAnular(porAnular);
+      },
+    },
+  ] as const;
+  // Lo deshizo otra persona: ya se ve en su renglón.
+  const yaDeshecho = porDeshacer?.deshecho != null && !deshacer.duda;
+  return pendientes.map(({ que, accion: { intento, abierto, duda }, abrir }) =>
+    !(que === 'deshacer' && yaDeshecho) &&
+    !abierto &&
+    intento?.error &&
+    intento.dudaDesde !== null ? (
+      <AvisoIntento
+        key={que}
+        {...{ que, duda, folio }}
+        error={intento.error}
+        accion={{
+          texto: duda
+            ? leerDeEmpresa && (que === 'pasar' || que === 'deshacer')
+              ? 'Volver a consultar'
+              : 'Revisar y reintentar'
+            : que === 'devolucion'
+              ? 'Volver a anotarla'
+              : que === 'pago' || que === 'consumo'
+                ? 'Volver a anotarlo'
+                : 'Volver a intentarlo',
+          alTocar: abrir,
+        }}
+      />
+    ) : null,
+  );
 }
 
 /** Casi siempre se anula para anotarlo bien: queda a un toque. */

@@ -55,6 +55,17 @@ describe('pasar lo que falta a la empresa', () => {
     expect(await m.pasar(1)).toBe(esperado);
   });
 
+  it('si el huésped no deja decir cuál es, nombrar la correcta o cualquiera responde igual', async () => {
+    const m = armar();
+    m.loPermiten.clear();
+    const nombrando = (companiaId: string) => m.pasar(1, 1n, { companiaId });
+    expect(await nombrando(ANDINOS)).toBe('folio.empresa_distinta');
+    expect(await nombrando(OTRA)).toBe('folio.empresa_distinta');
+    expect(await m.pasar(1, 540_000n, { companiaId: null })).toBe('0.00');
+    expect(await nombrando(ANDINOS)).toBe('folio.id_en_uso');
+    expect(await m.pasar(1, 540_000n, { companiaId: null })).toBe('0.00');
+  });
+
   it('la empresa es la de la reserva; si no viene por ninguna, la elige quien autoriza', async () => {
     expect(await armar().pasar(1, 540_000n, { companiaId: OTRA }, true)).toBe(
       'folio.empresa_distinta',

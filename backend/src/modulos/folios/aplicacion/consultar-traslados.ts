@@ -14,6 +14,7 @@ import type {
 } from './puertos/empresas';
 import type { RepositorioFolios } from './puertos/folios';
 import type { CompaniasConCredito } from './puertos/garantias';
+import { seDiceLaEmpresa } from './se-dice-la-empresa';
 import { hoyEnHotel } from './vista-folio';
 
 /** Una empresa, o que la hay sin decir cuál. */
@@ -59,13 +60,12 @@ export class ConsultarTraslados {
     const leida = await this.folios.leer(contexto, reservaId);
     if (!leida) return fallo(errorFolio('folio.reserva_no_encontrada'));
     const { companiaId, huespedId, firmeDesde } = leida.cuenta;
-    const [compania, fiadas, nombres, permisos] = await Promise.all([
+    const [compania, fiadas, nombres, seDice] = await Promise.all([
       companiaId === null ? null : this.companias.leer(contexto, companiaId),
       this.conCredito.leer(contexto, companiaId === null ? [] : [companiaId]),
       this.nombres.leer(contexto, [...new Set(leida.traslados.map((t) => t.companiaId))]),
-      this.huespedes.leer(contexto, huespedId === null ? [] : [huespedId]),
+      seDiceLaEmpresa(this.huespedes, contexto, huespedId),
     ]);
-    const seDice = huespedId === null || permisos.get(huespedId)?.cubreCompania === true;
     return exito({
       empresa: compania && {
         ...(seDice ? cualEs(compania) : OCULTA),

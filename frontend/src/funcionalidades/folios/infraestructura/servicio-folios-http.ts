@@ -6,7 +6,9 @@ import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 
 import type { ServicioFolios } from '../aplicacion/puertos/servicio-folios';
 import type { ErrorAnotar, ErrorVer } from '../dominio/folio';
-import { aFolio, aSinAnticipo, DatoIlegible, esquemaFolio, esquemaSinAnticipo } from './leer-folio';
+import { DatoIlegible } from './leer-datos';
+import { aFolio, aSinAnticipo, esquemaFolio, esquemaSinAnticipo } from './leer-folio';
+import { aTraslados, esquemaTraslados } from './leer-traslados';
 
 const POR_ESTADO: Readonly<Record<number, ErrorVer>> = {
   403: 'sin-permiso',
@@ -20,6 +22,15 @@ const POR_CODIGO: Readonly<Record<string, ErrorAnotar>> = {
   'folio.devolucion_mayor_a_favor': 'devolucion-mayor',
   'folio.no_admite_consumos': 'no-admite-consumos',
   'folio.id_en_uso': 'id-en-uso',
+  'folio.aun_puede_cambiar': 'aun-puede-cambiar',
+  'folio.sin_empresa': 'sin-empresa',
+  'folio.empresa_distinta': 'empresa-distinta',
+  'folio.empresa_archivada': 'empresa-archivada',
+  'folio.empresa_sin_credito': 'empresa-sin-credito',
+  'folio.cupo_excedido': 'cupo-excedido',
+  'folio.nada_por_pasar': 'nada-por-pasar',
+  'folio.traslado_pagado': 'traslado-pagado',
+  'folio.deshacer_traslado': 'deshacer-traslado',
   'folio.lleno': 'llena',
   'folio.ya_anulado': 'ya-anulado',
   'folio.reparto_tope': 'reparto-tope',
@@ -63,6 +74,36 @@ const leer = async <Crudo, Leido, E>(
 };
 
 const RUTA = '/api/v1/reservas/{reservaId}/folio';
+
+const deEmpresa = (
+  cliente: ClienteHttp,
+): Pick<ServicioFolios, 'verTraslados' | 'pasarAEmpresa' | 'deshacerTraslado'> => ({
+  verTraslados: (reservaId) =>
+    leer(
+      cliente.obtener(`${RUTA}/traslados`, esquemaTraslados, { parametros: { reservaId } }),
+      aTraslados,
+      alVer,
+    ),
+  pasarAEmpresa: ({ movimientoId, reservaId, cuenta, companiaId, saldoVisto }) =>
+    leer(
+      cliente.enviar(
+        `${RUTA}/traslados`,
+        { trasladoId: movimientoId, cuenta, companiaId, saldoVisto: saldoVisto.aTexto() },
+        esquemaFolio,
+        { parametros: { reservaId } },
+      ),
+      aFolio,
+      alAnotar,
+    ),
+  deshacerTraslado: ({ movimientoId, reservaId, motivo }) =>
+    leer(
+      cliente.enviar(`${RUTA}/traslados/{trasladoId}/anulacion`, { motivo }, esquemaFolio, {
+        parametros: { reservaId, trasladoId: movimientoId },
+      }),
+      aFolio,
+      alAnotar,
+    ),
+});
 
 const repartir =
   (cliente: ClienteHttp): ServicioFolios['repartir'] =>
@@ -125,6 +166,7 @@ export const crearServicioFoliosHttp = (cliente: ClienteHttp): ServicioFolios =>
       alAnotar,
     ),
   repartir: repartir(cliente),
+  ...deEmpresa(cliente),
   anular: ({ reservaId, movimientoId, tipo, motivo }) =>
     leer(
       cliente.enviar(

@@ -1,4 +1,3 @@
-import { Dinero, leerFecha } from '@gesthor/dominio';
 import { z } from 'zod';
 
 import { MEDIOS } from '@/compartido/dominio/medios-pago';
@@ -6,6 +5,7 @@ import { MEDIOS } from '@/compartido/dominio/medios-pago';
 import type { Porcentajes } from '../dominio/cuentas';
 import type { ListaDeSinAnticipo } from '../dominio/garantia';
 import { type Folio, MOTIVOS, type Movimiento } from '../dominio/folio';
+import { DatoIlegible, dinero, fecha, instante } from './leer-datos';
 
 export const esquemaFolio = z.object({
   noches: z.array(z.object({ fecha: z.string(), precio: z.string() })),
@@ -36,24 +36,6 @@ export const esquemaFolio = z.object({
   repartoHospedaje: z.array(z.number()).default([100]),
   versionReparto: z.number().default(0),
 });
-
-/** Un dato que no cumple el contrato: mejor decir que falló que mostrar otra cuenta. */
-export class DatoIlegible extends Error {}
-function dinero(texto: string): Dinero {
-  const leido = Dinero.deTexto(texto);
-  if (!leido.ok) throw new DatoIlegible();
-  return leido.valor;
-}
-function fecha(texto: string) {
-  const leida = leerFecha(texto);
-  if (!leida) throw new DatoIlegible();
-  return leida;
-}
-function instante(texto: string): Date {
-  const leido = new Date(texto);
-  if (Number.isNaN(leido.getTime())) throw new DatoIlegible();
-  return leido;
-}
 
 function porcentajes(partes: readonly number[] | null): Porcentajes {
   const leidos = partes ?? [100];

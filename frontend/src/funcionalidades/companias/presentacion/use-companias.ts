@@ -1,8 +1,8 @@
-import type { Resultado } from '@gesthor/dominio';
+import { exito, type Resultado } from '@gesthor/dominio';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { Busqueda, ErrorCompanias } from '../dominio/companias';
+import type { Busqueda, ErrorCompanias, Opciones } from '../dominio/companias';
 import { useCasosCompanias } from './contexto-companias';
 
 /** Son de todo el hotel: no cambian con la sede en la que se trabaja. */
@@ -43,12 +43,23 @@ export function useBuscarCompanias({ texto, archivadas }: Busqueda) {
   });
 }
 
+/** Las que pagan después. La lista corta no dice cuáles son: solo la ve quien maneja las empresas. */
+async function conPlazo(
+  casos: ReturnType<typeof useCasosCompanias>,
+  texto: string,
+): Promise<Resultado<Opciones, ErrorCompanias>> {
+  const r = await casos.buscar({ texto, archivadas: false });
+  if (!r.ok) return r;
+  const { companias, hayMas } = r.valor;
+  return exito({ companias: companias.filter((c) => c.credito !== null), hayMas });
+}
+
 /** Siempre recién leídas: una archivada hace un momento ya no se puede elegir. */
-export function useOpcionesCompanias(texto: string) {
+export function useOpcionesCompanias(texto: string, soloConPlazo = false) {
   const casos = useCasosCompanias();
   return useQuery({
-    queryKey: [...CLAVE, 'opciones', texto],
-    queryFn: () => casos.opciones(texto),
+    queryKey: [...CLAVE, 'opciones', soloConPlazo, texto],
+    queryFn: () => (soloConPlazo ? conPlazo(casos, texto) : casos.opciones(texto)),
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
   });

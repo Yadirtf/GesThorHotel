@@ -46,6 +46,10 @@ const TEXTOS: Readonly<Record<ErrorLlegada, TextoAviso>> = {
     titulo: 'Ya pasó una hora desde el check-in',
     detalle: 'Pídele al administrador o al dueño que lo deshaga.',
   },
+  'saldo-trasladado': {
+    titulo: 'La cuenta ya está a cargo de una empresa',
+    detalle: 'Para deshacer el check-in, primero deshaz eso en la cuenta de la reserva.',
+  },
   'no-encontrada': {
     titulo: 'No encontramos esta reserva',
     detalle: 'Puede ser de otra sede, o ya terminó.',

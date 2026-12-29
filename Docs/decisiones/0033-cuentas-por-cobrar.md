@@ -27,6 +27,7 @@ hotel tiene que saber cuánto le debe esa empresa, en qué reservas y sin pasar 
 3. **La empresa es la de la reserva o la de su grupo.** Si no viene por ninguna, la elige solo quien puede anular pagos
    (`folios.anular_pagos`): decidir a quién se le cobra no es de recepción. Una vez elegida, lo que siga en esa cuenta va a la misma.
    Si el huésped retiró su permiso (ADR-0026, punto 13), se dice que hay empresa y si tiene plazo, no cuál; se le puede pasar sin verla.
+   Nombrar una en ese caso se rechaza siempre igual, aunque sea la correcta: si no, probándolas todas se sabría cuál es.
 4. **Solo cuando lo que debe ya no puede bajar:** con el check-in hecho, cancelada, o cuando pasó el plazo para marcar «No llegó» o
    corregir la llegada. Antes, cancelar o quitar noches dejaría a la empresa debiendo de más.
 5. **Mientras la empresa la deba,** no se le quita nada de lo que ya se le pasó: ni anular o repartir un consumo anterior al traslado, ni

@@ -38,8 +38,9 @@ export const PROVEEDORES_CARTERA: readonly Provider[] = [
   },
   {
     provide: TrasladarSaldo,
-    inject: [REPOSITORIO_FOLIOS, RELOJ],
-    useFactory: (folios: RepositorioFolios, reloj: Reloj) => new TrasladarSaldo(folios, reloj),
+    inject: [REPOSITORIO_FOLIOS, NOMBRES_HUESPEDES, RELOJ],
+    useFactory: (folios: RepositorioFolios, huespedes: NombresHuespedes, reloj: Reloj) =>
+      new TrasladarSaldo(folios, huespedes, reloj),
   },
   {
     provide: DeshacerTraslado,
