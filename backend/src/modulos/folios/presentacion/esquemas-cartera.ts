@@ -8,6 +8,18 @@ import { MOTIVOS_DE_TRASLADO } from '../dominio/traslado';
 export const monto = z.string().regex(/^-?\d{1,16}\.\d{2}$/);
 export const cuandoFue = z.iso.datetime();
 
+/** Hasta 12 cifras: lo que cabe en un renglón de la base. */
+export const pesosEnteros = (mensaje: string) =>
+  z
+    .string(mensaje)
+    .regex(/^[1-9]\d{0,11}\.00$/, mensaje)
+    .transform((texto, ctx) => {
+      const leido = Dinero.deTextoNoNegativo(texto);
+      if (leido.ok) return leido.valor;
+      ctx.addIssue({ code: 'custom', message: leido.error.mensaje });
+      return z.NEVER;
+    });
+
 export const esquemaTraslado = z.strictObject({
   trasladoId: z
     .uuid('Falta el identificador')
@@ -25,16 +37,9 @@ export const esquemaTraslado = z.strictObject({
     .describe(
       'La de la reserva; null si no se puede ver cuál es. Si no tiene, la elige quien tiene `folios.anular_pagos`',
     ),
-  saldoVisto: z
-    .string('Falta el valor')
-    .regex(/^[1-9]\d{0,12}\.00$/, 'Falta el valor')
-    .transform((texto, ctx) => {
-      const leido = Dinero.deTextoNoNegativo(texto);
-      if (leido.ok) return leido.valor;
-      ctx.addIssue({ code: 'custom', message: leido.error.mensaje });
-      return z.NEVER;
-    })
-    .describe('Lo que le faltaba a esa cuenta en la pantalla. Si ya no es eso, no pasa nada'),
+  saldoVisto: pesosEnteros('Falta el valor').describe(
+    'Lo que le faltaba a esa cuenta en la pantalla. Si ya no es eso, no pasa nada',
+  ),
 });
 export type CuerpoTraslado = z.output<typeof esquemaTraslado>;
 
@@ -92,7 +97,9 @@ export const esquemaCartera = z
   .object({
     empresas: z
       .array(z.object({ companiaId: z.uuid(), razonSocial: z.string(), saldo: monto }))
-      .describe('Las que deben en las sedes donde puede cobrar, de la que más debe a la que menos'),
+      .describe(
+        'Las que deben o han debido en las sedes donde puede cobrar, de la que más debe a la que menos',
+      ),
     hayMas: z.boolean(),
   })
   .meta({ id: 'Cartera' });

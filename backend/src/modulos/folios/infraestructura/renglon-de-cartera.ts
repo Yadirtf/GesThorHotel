@@ -18,6 +18,7 @@ export type FilaRenglon = Record<string, unknown> & {
   readonly cuenta: number | null;
   readonly medio: Medio | null;
   readonly retencion: Retencion | null;
+  readonly enSuCaja: boolean;
 };
 
 export function aRenglon(f: FilaRenglon): RenglonDeCartera {
@@ -35,7 +36,13 @@ export function aRenglon(f: FilaRenglon): RenglonDeCartera {
   }
   const { medio, retencion } = f;
   if (medio !== null)
-    return { ...comun, clase: 'pago', medio, deshecho: deshecho<MotivoPagoCompania>() };
+    return {
+      ...comun,
+      clase: 'pago',
+      medio,
+      enSuCaja: f.enSuCaja,
+      deshecho: deshecho<MotivoPagoCompania>(),
+    };
   if (retencion !== null)
     return { ...comun, clase: 'retencion', retencion, deshecho: deshecho<MotivoRetencion>() };
   throw new Error('Un renglón de la empresa no es ni cuenta, ni pago, ni retención');

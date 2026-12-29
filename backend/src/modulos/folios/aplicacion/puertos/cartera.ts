@@ -26,7 +26,12 @@ export interface CuentaPasada extends Anotado<MotivoDeTraslado> {
 }
 /** Dinero que entregó, o un impuesto que retuvo. */
 export type LoPagado =
-  | (Anotado<MotivoPagoCompania> & { readonly clase: 'pago'; readonly medio: Medio })
+  | (Anotado<MotivoPagoCompania> & {
+      readonly clase: 'pago';
+      readonly medio: Medio;
+      /** Entró a una caja de quien pregunta: quizá deba anularlo otra persona (#97). */
+      readonly enSuCaja: boolean;
+    })
   | (Anotado<MotivoRetencion> & { readonly clase: 'retencion'; readonly retencion: Retencion });
 /** Lo que le suma o le resta a lo que debe una empresa, en la sede en que fue. */
 export type RenglonDeCartera = CuentaPasada | LoPagado;
@@ -38,7 +43,7 @@ export interface SaldoDeCompania {
 
 /** Lo que las empresas le deben al hotel (#101), en las sedes del contexto. */
 export interface LectorDeCartera {
-  /** Las que deben algo, de la que más debe a la que menos. */
+  /** De la que más debe a la que menos; al final, las que ya quedaron en cero. */
   saldos(contexto: ContextoEmpresa, maximo: number): Promise<readonly SaldoDeCompania[]>;
   /** Del más nuevo al más antiguo, y lo que suma en esas sedes y en todas las del hotel. */
   deCompania(

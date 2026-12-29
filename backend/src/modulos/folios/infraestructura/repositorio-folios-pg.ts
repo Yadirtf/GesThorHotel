@@ -22,7 +22,7 @@ import type {
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import type { Cuenta } from '../dominio/folio';
 import type { Medio, MotivoAnulacion, Movimiento, MovimientoNuevo } from '../dominio/movimiento';
-import { deudaDe, deudaVisible } from './deuda-pg';
+import { deudaDe, posicionEnSede } from './deuda-pg';
 import { guardarRepartos, leerRepartos } from './repartos-pg';
 import { esDeSuCaja, tieneCaja } from './su-caja-pg';
 import { CHOQUES_TRASLADO, guardarTraslado, leerTraslados } from './traslados-pg';
@@ -82,7 +82,7 @@ export class RepositorioFoliosPg implements RepositorioFolios {
             conMovimientos(tx, await this.reservas.retener(compartir(tx), contexto, reservaId)),
           movimiento: async (id) => (await leer(tx, sql`AND id = ${id}`))[0] ?? null,
           tieneCaja: () => tieneCaja(tx, contexto.usuarioId),
-          esDeSuCaja: (id) => esDeSuCaja(tx, contexto.usuarioId, id),
+          esDeSuCaja: (id) => esDeSuCaja(tx, contexto.usuarioId, 'movimientos_folio', id),
           anotar: (movimiento) => anotar(tx, movimiento),
           repartir: (reservaId, version, cargos) => guardarRepartos(tx, reservaId, version, cargos),
           traslado: async (id) => (await leerTraslados(tx, sql`AND id = ${id}`))[0] ?? null,
@@ -92,7 +92,7 @@ export class RepositorioFoliosPg implements RepositorioFolios {
               throw new ChoqueDeBase(SEDE_APAGADA);
             return guardarTraslado(tx, traslado);
           },
-          debeEnSede: async (companiaId) => (await deudaVisible(tx, companiaId)).enSede,
+          posicionEnSede: (companiaId) => posicionEnSede(tx, companiaId),
           retenerCredito: async (companiaId) => {
             const compania = await this.companias.retener(compartir(tx), companiaId);
             // Se suma después de bloquearla: antes se perdería lo que otra sede acaba de pasarle.

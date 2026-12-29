@@ -34,7 +34,8 @@ export const cuentaDe = (entrada: Fecha = HOY, resto: Partial<Cuenta> = {}): Cue
 
 /** Una cuenta en memoria; a mediodía en Bogotá. */
 export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`) {
-  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR, conCaja: true, pagado: pesos(0n) };
+  const cero = { pagado: pesos(0n), retenido: pesos(0n) };
+  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR, conCaja: true, ...cero };
   const traslados: Traslado[] = [];
   /** Las empresas del hotel; lo que deben lo suma `retenerCredito`. */
   const empresas = new Map<string, CreditoDisponible>();
@@ -82,10 +83,11 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
               : null,
           );
         },
-        debeEnSede: (id) =>
-          Promise.resolve(
-            trasladadoDe(traslados.filter((t) => t.companiaId === id)).restar(estado.pagado),
-          ),
+        posicionEnSede: (id) => {
+          const pasado = trasladadoDe(traslados.filter((t) => t.companiaId === id));
+          const { pagado, retenido } = estado;
+          return Promise.resolve({ debe: pasado.restar(pagado), pasado, retenido });
+        },
         trasladar: (nuevo) => {
           const hecho = { ...nuevo, registradoEn: alAnotar() };
           traslados.push(hecho);

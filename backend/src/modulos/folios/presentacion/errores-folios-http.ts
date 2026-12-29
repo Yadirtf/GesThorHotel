@@ -38,6 +38,13 @@ const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?
   'folio.traslado_no_encontrado': [NOT_FOUND],
   'folio.deshacer_traslado': [CONFLICT],
   'folio.traslado_pagado': [CONFLICT],
+  'folio.deuda_cambio': [CONFLICT],
+  'folio.pago_mayor_a_la_deuda': [CONFLICT, 'monto'],
+  'folio.retencion_excesiva': [CONFLICT, 'monto'],
+  'folio.pago_no_encontrado': [NOT_FOUND],
+  'folio.pago_de_archivada': [CONFLICT],
+  'folio.sede_inactiva': [CONFLICT],
+  'folio.motivo_invalido': [BAD_REQUEST, 'motivo'],
   'folio.lleno': [CONFLICT],
 };
 

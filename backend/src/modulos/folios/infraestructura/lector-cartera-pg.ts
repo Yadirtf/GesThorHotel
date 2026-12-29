@@ -21,7 +21,7 @@ export class LectorCarteraPg implements LectorDeCartera {
       const { rows } = await tx.execute<{ companiaId: string; saldo: string }>(sql`
         SELECT d.compania_id AS "companiaId", sum(d.valor)::text AS saldo
           FROM deudas_compania d WHERE d.empresa_id = public.app_empresa_id()
-         GROUP BY d.compania_id HAVING sum(d.valor) <> 0
+         GROUP BY d.compania_id
          ORDER BY sum(d.valor) DESC, d.compania_id LIMIT ${maximo}`);
       return rows.map(({ companiaId, saldo }) => ({ companiaId, saldo: dinero(saldo) }));
     });
@@ -33,7 +33,9 @@ export class LectorCarteraPg implements LectorDeCartera {
     pagina: { despuesDe: PosicionCartera | null; cuantos: number },
   ) {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
-      const { rows } = await tx.execute<FilaRenglon>(renglones(companiaId, pagina));
+      const { rows } = await tx.execute<FilaRenglon>(
+        renglones(companiaId, contexto.usuarioId, pagina),
+      );
       const { saldo, enSede } = await deudaVisible(tx, companiaId);
       return {
         renglones: rows.map((f): RenglonDeCartera => aRenglon(f)),
@@ -46,6 +48,7 @@ export class LectorCarteraPg implements LectorDeCartera {
 /** Cada tabla da su página por su índice, y de las dos sale una. */
 function renglones(
   companiaId: string,
+  usuarioId: string,
   { despuesDe, cuantos }: { despuesDe: PosicionCartera | null; cuantos: number },
 ): SQL {
   const desde = despuesDe
@@ -59,13 +62,15 @@ function renglones(
   return sql`
     SELECT r.id, r.sede_id AS "sedeId", r.monto::text, r.reserva_id AS "reservaId", r.cuenta, r.medio, r.retencion,
            to_char(r.registrado_en AT TIME ZONE 'UTC', ${UTC}) AS "registradoEn", r.registrado_por AS "registradoPor",
-           to_char(r.deshecho_en AT TIME ZONE 'UTC', ${UTC}) AS "deshechoEn", r.deshecho_por AS "deshechoPor", r.motivo
-      FROM ((SELECT ${comunes}, o.reserva_id, o.cuenta::int, NULL::text AS medio, NULL::text AS retencion
+           to_char(r.deshecho_en AT TIME ZONE 'UTC', ${UTC}) AS "deshechoEn", r.deshecho_por AS "deshechoPor", r.motivo,
+           EXISTS (SELECT 1 FROM turnos_caja t WHERE t.empresa_id = public.app_empresa_id() AND t.sede_id = r.sede_id
+                      AND t.id = r.turno_id AND t.abierto_por = ${usuarioId}) AS "enSuCaja"
+      FROM ((SELECT ${comunes}, o.reserva_id, o.cuenta::int, NULL::text AS medio, NULL::text AS retencion, NULL::uuid AS turno_id
                FROM traslados_folio o
                LEFT JOIN traslados_folio d ON d.empresa_id = o.empresa_id AND d.anula_id = o.id
               WHERE ${suyos})
             UNION ALL
-            (SELECT ${comunes}, NULL::uuid, NULL::int, o.medio, o.retencion
+            (SELECT ${comunes}, NULL::uuid, NULL::int, o.medio, o.retencion, o.turno_id
                FROM pagos_compania o
                LEFT JOIN pagos_compania d ON d.empresa_id = o.empresa_id AND d.anula_id = o.id
               WHERE ${suyos})) r

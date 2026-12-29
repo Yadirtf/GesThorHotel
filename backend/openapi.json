@@ -14861,7 +14861,7 @@
                   "saldoVisto": {
                     "description": "Lo que le faltaba a esa cuenta en la pantalla. Si ya no es eso, no pasa nada",
                     "type": "string",
-                    "pattern": "^[1-9]\\d{0,12}\\.00$"
+                    "pattern": "^[1-9]\\d{0,11}\\.00$"
                   }
                 },
                 "required": [
@@ -15129,7 +15129,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Las que deben, hasta 100",
+            "description": "Las que deben y las que ya pagaron, hasta 100",
             "content": {
               "application/json": {
                 "schema": {
@@ -15283,6 +15283,368 @@
           },
           "409": {
             "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cartera"
+        ]
+      }
+    },
+    "/api/v1/cartera/{companiaId}/pagos": {
+      "post": {
+        "operationId": "PagosCompaniaController_pagar_v1",
+        "parameters": [
+          {
+            "name": "companiaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "clase": {
+                        "type": "string",
+                        "enum": [
+                          "pago"
+                        ],
+                        "description": "Dinero que entregó: entra a la caja de quien lo anota"
+                      },
+                      "pagoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Lo genera la app: repetirlo no lo anota dos veces"
+                      },
+                      "monto": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,11}\\.00$"
+                      },
+                      "saldoVisto": {
+                        "description": "Lo que debía en esta sede según la pantalla. Si ya no es eso, no se anota nada",
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,11}\\.00$"
+                      },
+                      "medio": {
+                        "type": "string",
+                        "enum": [
+                          "efectivo",
+                          "tarjeta",
+                          "nequi",
+                          "transferencia"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "clase",
+                      "pagoId",
+                      "monto",
+                      "saldoVisto",
+                      "medio"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "clase": {
+                        "type": "string",
+                        "enum": [
+                          "retencion"
+                        ],
+                        "description": "Un impuesto que retuvo: no entra a ninguna caja"
+                      },
+                      "pagoId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Lo genera la app: repetirlo no lo anota dos veces"
+                      },
+                      "monto": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,11}\\.00$"
+                      },
+                      "saldoVisto": {
+                        "description": "Lo que debía en esta sede según la pantalla. Si ya no es eso, no se anota nada",
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{0,11}\\.00$"
+                      },
+                      "retencion": {
+                        "type": "string",
+                        "enum": [
+                          "retefuente",
+                          "reteica",
+                          "reteiva"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "clase",
+                      "pagoId",
+                      "monto",
+                      "saldoVisto",
+                      "retencion"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lo que sigue debiendo. El mismo pedido repetido no lo anota otra vez",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaldoEnSede"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa empresa en el hotel, o ese pago en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cambió lo que debe, es más de lo que debe, se retuvo demasiado, falta abrir la caja, o ese id ya se usó o se anuló\n\nTiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cartera"
+        ]
+      }
+    },
+    "/api/v1/cartera/{companiaId}/pagos/{pagoId}/anulacion": {
+      "post": {
+        "operationId": "PagosCompaniaController_anularlo_v1",
+        "parameters": [
+          {
+            "name": "companiaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "valor-equivocado",
+                      "repetido",
+                      "empresa-equivocada",
+                      "no-recibido",
+                      "medio-equivocado",
+                      "impuesto-equivocado"
+                    ],
+                    "description": "`medio-equivocado` solo si fue un pago; `impuesto-equivocado`, si fue retención"
+                  }
+                },
+                "required": [
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lo que vuelve a deber. No mueve dinero. Lo que recibió uno mismo en su caja pide `folios.anular_propios`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaldoEnSede"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa empresa en el hotel, o ese pago en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya estaba anulado, es una anulación, o la empresa está archivada\n\nTiene varias sedes: debe elegir una",
             "content": {
               "application/json": {
                 "schema": {
@@ -21846,7 +22208,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "Las que deben en las sedes donde puede cobrar, de la que más debe a la que menos"
+            "description": "Las que deben o han debido en las sedes donde puede cobrar, de la que más debe a la que menos"
           },
           "hayMas": {
             "type": "boolean"
@@ -22097,6 +22459,10 @@
                         "nequi",
                         "transferencia"
                       ]
+                    },
+                    "enTuCaja": {
+                      "type": "boolean",
+                      "description": "Lo recibió quien pregunta: anularlo pide `folios.anular_propios`"
                     }
                   },
                   "required": [
@@ -22107,7 +22473,8 @@
                     "registradoEn",
                     "porQuien",
                     "deshecho",
-                    "medio"
+                    "medio",
+                    "enTuCaja"
                   ],
                   "additionalProperties": false
                 },
@@ -22219,6 +22586,20 @@
           "enOtrasSedes",
           "renglones",
           "siguiente"
+        ],
+        "additionalProperties": false
+      },
+      "SaldoEnSede": {
+        "type": "object",
+        "properties": {
+          "saldoEnSede": {
+            "type": "string",
+            "pattern": "^-?\\d{1,16}\\.\\d{2}$",
+            "description": "Lo que sigue debiendo en esta sede"
+          }
+        },
+        "required": [
+          "saldoEnSede"
         ],
         "additionalProperties": false
       },

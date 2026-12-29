@@ -47,6 +47,16 @@ describe('lo que pagan las empresas', () => {
       ...['30000.00', '30000.00', '0.00'],
     ]);
     expect(await enLista(empresa)).toBe('30000.00');
+    const deQuien = async (en: Solicitante) =>
+      (await cartera.estadoDeCuenta(
+        { ...cobra(), cuentaId: en.cuentaId },
+        empresa,
+        null,
+      ))!.renglones
+        .map((r) => r.clase === 'pago' && r.enSuCaja)
+        .join();
+    expect(await deQuien(quien)).toBe('true,false,true,false');
+    expect(await deQuien(cobra())).toBe('false,false,false,false');
     expect(e.renglones.map((r) => [r.clase, r.monto.aTexto(), r.deshecho?.motivo])).toEqual([
       ['pago', '200000.00', undefined],
       ['retencion', '10000.00', undefined],
@@ -98,7 +108,8 @@ describe('lo que pagan las empresas', () => {
     const abono = await anotar(quien, empresa, '1', { medio: 'nequi' });
     expect(await devolver(id, trasladoId)).toBe('folio.traslado_pagado');
     await anotar(quien, empresa, '239999', { medio: 'transferencia' });
-    expect(await enLista(empresa)).toBeUndefined();
+    // En cero sigue a la vista: el contador coteja ahí los pagos y los certificados.
+    expect(await enLista(empresa)).toBe('0.00');
     expect(codigo(await companias.archivar(hotel.centro, empresa, true))).toBe('ok');
     // Archivada, anular un pago la dejaría debiendo sin que nadie lo vea.
     await expect(anotar(quien, empresa, '-1', { medio: 'nequi' }, abono)).rejects.toMatchObject({

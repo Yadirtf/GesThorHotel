@@ -54,6 +54,10 @@ describe('mientras una empresa la debe', () => {
     expect(await m.deshacer()).toBe('folio.traslado_pagado');
     expect(m.traslados).toHaveLength(1);
     m.estado.pagado = pesos(0n);
+    // Con lo que retuvo quedaría por encima del 15 % de lo que se le ha pasado.
+    m.estado.retenido = pesos(1n);
+    expect(await m.deshacer()).toBe('folio.traslado_pagado');
+    m.estado.retenido = pesos(0n);
     expect(await m.deshacer()).toBe('540000.00');
   });
 
