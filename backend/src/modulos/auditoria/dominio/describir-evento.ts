@@ -2,7 +2,14 @@ import { fechaEn } from '@gesthor/dominio';
 import { esRolSede } from '../../../compartido/dominio/permisos';
 import type { TipoEvento } from '../../../compartido/dominio/tipos-evento';
 import { DE_LA_CAJA } from './describir-caja';
-import { DE_LA_CUENTA, DE_LO_APARTADO, grupo, reserva, reservaCancelada } from './describir-cuenta';
+import {
+  DE_LA_CUENTA,
+  DE_LO_APARTADO,
+  DE_LO_QUE_PAGAN,
+  grupo,
+  reserva,
+  reservaCancelada,
+} from './describir-cuenta';
 import { DE_LAS_TARIFAS } from './describir-tarifas';
 import { diferencias } from './diferencias';
 import { type Carga, lista, objeto, texto, textos, valorSimple } from './leer-carga';
@@ -37,7 +44,7 @@ function cambiosDeCredito(antes: Carga, despues: Carga): readonly Cambio[] {
 
 /** Los que nombran una empresa o agencia: su id lo elige quien la registra, no se busca entre los demás. */
 const DE_COMPANIAS =
-  /^(companias\.|tarifas\.convenio-|folios\.(saldo-trasladado|traslado-deshecho)$|reservas\.(grupo-creado|habitaciones-apartadas)$)/;
+  /^(companias\.|tarifas\.convenio-|folios\.(saldo-trasladado|traslado-deshecho|pago-de-empresa-\w+|retencion-\w+)$|reservas\.(grupo-creado|habitaciones-apartadas)$)/;
 
 type Describir = (carga: Carga, nombreDe: (id: unknown) => string | null) => Partial<Detalle>;
 
@@ -115,6 +122,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   }),
   'reservas.no-show-marcado': (c) => reservaCancelada(c),
   ...DE_LA_CUENTA,
+  ...DE_LO_QUE_PAGAN,
   ...DE_LA_CAJA,
   'reservas.llegada-registrada': (c) => ({
     ...reserva(c),

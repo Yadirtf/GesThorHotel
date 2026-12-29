@@ -167,7 +167,7 @@ describe('otro hotel y otra sede', () => {
   it('el mismo id de empresa en los dos hoteles: cada deuda es de su hotel', async () => {
     const gemela = (await conCompania(deB, { companiaId: empresa })).companiaId;
     const suya = (await estadoDe(deB, gemela)).json;
-    expect(suya).toMatchObject({ saldo: '0.00', enOtrasSedes: '0.00', cuentas: [] });
+    expect(suya).toMatchObject({ saldo: '0.00', enOtrasSedes: '0.00', renglones: [] });
     // La de A debe; la de B se puede archivar.
     sinFuga(await deB('POST', `/api/v1/companias/${gemela}/archivar`), 204, 'archivar en B');
     expect((await debe(empresa))[0]).toBeGreaterThan(0);

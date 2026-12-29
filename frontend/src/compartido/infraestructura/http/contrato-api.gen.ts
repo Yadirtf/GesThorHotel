@@ -2180,7 +2180,7 @@ export interface components {
                 nombre: string;
                 /** @enum {string} */
                 rol: "administrador" | "recepcion" | "ama-de-llaves" | "camarera" | "mantenimiento" | "contador" | "dueno";
-                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "reservas.deshacer_llegada" | "folios.gestionar" | "folios.anular_pagos" | "folios.anular_propios" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "companias.fiar" | "cartera.ver" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
+                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "reservas.deshacer_llegada" | "folios.gestionar" | "folios.anular_pagos" | "folios.anular_propios" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "companias.fiar" | "cartera.ver" | "cartera.cobrar" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
                 modulos: {
                     codigo: string;
                     /** @enum {string} */
@@ -3104,26 +3104,25 @@ export interface components {
             } | null;
             /** @description Lo que debe en las sedes donde puede cobrar */
             saldo: string;
-            /** @description Lo que debe en las demás. También cuenta para su tope */
+            /** @description Lo que debe en la sede donde está: lo más que puede pagar aquí */
+            saldoEnSede: string;
+            /** @description Lo que debe en las que no ve. También cuenta para su tope */
             enOtrasSedes: string;
-            /** @description De la más nueva a la más antigua. Sin quién se alojó */
-            cuentas: {
+            /** @description Del más nuevo al más antiguo. Sin quién se alojó */
+            renglones: ({
+                /**
+                 * @description Una cuenta que se le pasó: sube lo que debe
+                 * @enum {string}
+                 */
+                clase: "cuenta";
                 /** Format: uuid */
                 id: string;
                 /** Format: uuid */
                 sedeId: string;
-                /** Format: uuid */
-                reservaId: string;
-                numero: number;
-                /** Format: date */
-                entrada: string;
-                /** Format: date */
-                salida: string;
-                cuenta: number;
                 monto: string;
                 /** Format: date-time */
                 registradoEn: string;
-                /** @description Quien la pasó. null: ya no se sabe */
+                /** @description Quien lo anotó. null: ya no se sabe */
                 porQuien: string | null;
                 /** @description null: no se ha deshecho */
                 deshecho: {
@@ -3133,7 +3132,65 @@ export interface components {
                     /** @enum {string} */
                     motivo: "empresa-equivocada" | "cambio-la-cuenta" | "empresa-no-acepta";
                 } | null;
-            }[];
+                /** Format: uuid */
+                reservaId: string;
+                numero: number;
+                cuenta: number;
+                /** Format: date */
+                entrada: string;
+                /** Format: date */
+                salida: string;
+            } | {
+                /**
+                 * @description Dinero que entregó: baja lo que debe
+                 * @enum {string}
+                 */
+                clase: "pago";
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                sedeId: string;
+                monto: string;
+                /** Format: date-time */
+                registradoEn: string;
+                /** @description Quien lo anotó. null: ya no se sabe */
+                porQuien: string | null;
+                /** @description null: no se ha deshecho */
+                deshecho: {
+                    /** Format: date-time */
+                    en: string;
+                    porQuien: string | null;
+                    /** @enum {string} */
+                    motivo: "valor-equivocado" | "repetido" | "empresa-equivocada" | "no-recibido" | "medio-equivocado";
+                } | null;
+                /** @enum {string} */
+                medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+            } | {
+                /**
+                 * @description Un impuesto que retuvo: baja lo que debe
+                 * @enum {string}
+                 */
+                clase: "retencion";
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                sedeId: string;
+                monto: string;
+                /** Format: date-time */
+                registradoEn: string;
+                /** @description Quien lo anotó. null: ya no se sabe */
+                porQuien: string | null;
+                /** @description null: no se ha deshecho */
+                deshecho: {
+                    /** Format: date-time */
+                    en: string;
+                    porQuien: string | null;
+                    /** @enum {string} */
+                    motivo: "valor-equivocado" | "repetido" | "empresa-equivocada" | "no-recibido" | "impuesto-equivocado";
+                } | null;
+                /** @enum {string} */
+                retencion: "retefuente" | "reteica" | "reteiva";
+            })[];
             /** @description Se manda como `cursor`. null: no hay más */
             siguiente: string | null;
         };
@@ -3144,7 +3201,7 @@ export interface components {
                 /** Format: date-time */
                 ocurridoEn: string;
                 /** @enum {string} */
-                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "habitaciones.limpieza-confirmada" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.llegada-registrada" | "reservas.huesped-de-llegada-registrado" | "reservas.llegada-deshecha" | "reservas.hoja-firmada" | "reservas.firma-vista" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "folios.saldo-trasladado" | "folios.traslado-deshecho" | "folios.caja-abierta" | "folios.caja-descuadrada" | "folios.caja-cerrada" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
+                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "habitaciones.limpieza-confirmada" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.llegada-registrada" | "reservas.huesped-de-llegada-registrado" | "reservas.llegada-deshecha" | "reservas.hoja-firmada" | "reservas.firma-vista" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "folios.saldo-trasladado" | "folios.traslado-deshecho" | "folios.pago-de-empresa-registrado" | "folios.pago-de-empresa-anulado" | "folios.retencion-registrada" | "folios.retencion-anulada" | "folios.caja-abierta" | "folios.caja-descuadrada" | "folios.caja-cerrada" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
                 autor: {
                     /** Format: uuid */
                     miembroId: string;
@@ -3167,7 +3224,7 @@ export interface components {
                     campos: string[];
                     cambios: {
                         /** @enum {string} */
-                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "soloConvenio" | "convenio" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada" | "apartadasHasta" | "estadoDelDia" | "habitaciones" | "quedaronSucias" | "ultimoDia" | "habitacion" | "entrada" | "salida" | "total" | "consumo" | "pago" | "medio" | "motivoAnulacion" | "empresa" | "trasladado" | "motivoTraslado" | "cuenta" | "cuentas" | "pagaHospedaje" | "consumosRepartidos" | "plazoDias" | "cupo" | "compania" | "baseCaja" | "diferenciaCaja" | "motivoCaja" | "motivoDeshacer";
+                        campo: "precio" | "precioUnaPersona" | "precioAdicional" | "personasIncluidas" | "nombre" | "desde" | "hasta" | "estanciaMinima" | "suplemento" | "descuento" | "noReembolsable" | "soloConvenio" | "convenio" | "horaEntrada" | "horaSalida" | "diasCancelacionGratis" | "recibeNinos" | "recibeMascotas" | "penalidad" | "penalidadPerdonada" | "apartadasHasta" | "estadoDelDia" | "habitaciones" | "quedaronSucias" | "ultimoDia" | "habitacion" | "entrada" | "salida" | "total" | "consumo" | "pago" | "medio" | "motivoAnulacion" | "empresa" | "trasladado" | "motivoTraslado" | "retencion" | "cuenta" | "cuentas" | "pagaHospedaje" | "consumosRepartidos" | "plazoDias" | "cupo" | "compania" | "baseCaja" | "diferenciaCaja" | "motivoCaja" | "motivoDeshacer";
                         /** @description Tipo de habitación, si el campo es un precio */
                         de: string | null;
                         antes: string | null;

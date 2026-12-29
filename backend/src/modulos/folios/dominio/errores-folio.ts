@@ -38,6 +38,8 @@ const MENSAJES = {
   'folio.nada_por_pasar': 'A esa cuenta no le falta nada por pagar',
   'folio.traslado_no_encontrado': 'Esa cuenta no tiene eso a cargo de una empresa',
   'folio.deshacer_traslado': 'Eso ya pasó a la cuenta de una empresa. Primero hay que deshacerlo',
+  'folio.traslado_pagado':
+    'La empresa no debe tanto en esta sede. Para deshacerlo, primero anula lo que se le anotó como pagado o retenido',
   'folio.lleno': 'Esta cuenta ya tiene el máximo de renglones',
 } as const;
 

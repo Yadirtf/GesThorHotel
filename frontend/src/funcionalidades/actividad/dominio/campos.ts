@@ -35,6 +35,7 @@ export const CAMPOS = [
   'empresa',
   'trasladado',
   'motivoTraslado',
+  'retencion',
   'cuenta',
   'cuentas',
   'pagaHospedaje',

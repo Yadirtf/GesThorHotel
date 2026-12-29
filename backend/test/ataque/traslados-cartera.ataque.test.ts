@@ -56,7 +56,7 @@ afterAll(async () => {
 
 const resumen = (r: Respuesta) => {
   sinFuga(r, 200, 'estado de cuenta');
-  const sedes = new Set((r.json!.cuentas as { sedeId: string }[]).map((c) => c.sedeId));
+  const sedes = new Set((r.json!.renglones as { sedeId: string }[]).map((c) => c.sedeId));
   return [r.json!.saldo, r.json!.enOtrasSedes, [...sedes].sort()];
 };
 const enLista = async (llamar: Llamar) => {

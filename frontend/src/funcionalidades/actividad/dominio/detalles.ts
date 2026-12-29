@@ -52,14 +52,22 @@ const MOTIVO_ANULACION: Readonly<Record<string, string>> = {
   'valor-equivocado': 'el valor estaba mal',
   repetido: 'estaba repetido',
   'otra-cuenta': 'era de otra reserva',
+  'empresa-equivocada': 'era de otra empresa',
   'no-recibido': 'no se consumió, no se recibió o no se entregó',
   'medio-equivocado': 'se pagó o se devolvió de otra forma',
+  'impuesto-equivocado': 'era otro impuesto',
 };
 
 const MOTIVO_TRASLADO: Readonly<Record<string, string>> = {
   'empresa-equivocada': 'era otra empresa',
   'cambio-la-cuenta': 'cambió la cuenta',
   'empresa-no-acepta': 'la empresa no la aceptó',
+};
+
+const RETENCION: Readonly<Record<string, string>> = {
+  retefuente: 'retefuente',
+  reteica: 'reteICA',
+  reteiva: 'reteIVA',
 };
 
 const MOTIVO_DESHACER: Readonly<Record<string, string>> = {
@@ -114,6 +122,7 @@ const LECTURA: Readonly<
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],
   empresa: ['Empresa', () => (v) => v, null],
   trasladado: ['Valor', () => pesos, null],
+  retencion: ['Impuesto', () => (v) => RETENCION[v] ?? v, null],
   motivoTraslado: ['Por qué', () => (v) => MOTIVO_TRASLADO[v] ?? v, null],
   plazoDias: ['Crédito', () => (v) => `a ${v === '1' ? '1 día' : `${v} días`}`, 'paga al salir'],
   cupo: ['Tope del crédito', () => pesos, 'ninguno'],

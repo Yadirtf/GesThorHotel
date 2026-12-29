@@ -208,4 +208,6 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
   // Una abierta por persona, y cerrarla exige contarla: aislamiento-caja.test.ts.
   { tabla: 'turnos_caja', conSede: true, pruebaPropia: 'aislamiento-caja.test.ts' },
   TABLA_ARQUEOS,
+  // Un pago necesita caja y que la empresa deba: aislamiento-pagos-compania.test.ts.
+  { tabla: 'pagos_compania', conSede: true, pruebaPropia: 'aislamiento-pagos-compania.test.ts' },
 ];

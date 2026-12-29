@@ -12,7 +12,11 @@ import { RepartirCuenta } from '../../../src/modulos/folios/aplicacion/repartir-
 import { conReparto, SIN_DIVIDIR } from '../../../src/modulos/folios/dominio/reparto';
 import type { Cuenta } from '../../../src/modulos/folios/dominio/folio';
 import type { Movimiento } from '../../../src/modulos/folios/dominio/movimiento';
-import type { CreditoDisponible, Traslado } from '../../../src/modulos/folios/dominio/traslado';
+import {
+  type CreditoDisponible,
+  trasladadoDe,
+  type Traslado,
+} from '../../../src/modulos/folios/dominio/traslado';
 import { ANA, uuid } from '../reservas/reservas-en-memoria';
 
 export const RESERVA = uuid(8001);
@@ -30,7 +34,7 @@ export const cuentaDe = (entrada: Fecha = HOY, resto: Partial<Cuenta> = {}): Cue
 
 /** Una cuenta en memoria; a mediodía en Bogotá. */
 export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`) {
-  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR, conCaja: true };
+  const estado = { cuenta, ahora, repartos: SIN_DIVIDIR, conCaja: true, pagado: pesos(0n) };
   const traslados: Traslado[] = [];
   /** Las empresas del hotel; lo que deben lo suma `retenerCredito`. */
   const empresas = new Map<string, CreditoDisponible>();
@@ -78,6 +82,10 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
               : null,
           );
         },
+        debeEnSede: (id) =>
+          Promise.resolve(
+            trasladadoDe(traslados.filter((t) => t.companiaId === id)).restar(estado.pagado),
+          ),
         trasladar: (nuevo) => {
           const hecho = { ...nuevo, registradoEn: alAnotar() };
           traslados.push(hecho);

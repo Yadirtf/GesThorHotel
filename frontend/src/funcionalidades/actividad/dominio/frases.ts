@@ -1,5 +1,6 @@
 import type { Detalle, Movimiento, Tipo } from './actividad';
 import { cerroSuCaja, contoSuCaja } from './frases-caja';
+import { DE_LAS_EMPRESAS } from './frases-empresas';
 import { roles } from './frases-equipo';
 import { precios } from './frases-precios';
 import {
@@ -11,7 +12,6 @@ import {
   habitacion,
   temporada,
   plan,
-  compania,
   reserva,
   paraGrupo,
   enCuenta,
@@ -137,11 +137,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'folios.caja-descuadrada': contoSuCaja,
   'folios.caja-cerrada': cerroSuCaja,
   'reservas.politicas-definidas': fijo('cambió las políticas'),
-  'companias.compania-creada': compania('registró'),
-  'companias.compania-actualizada': ({ referencia }) =>
-    `cambió los datos de ${referencia ? `la empresa ${referencia}` : 'una empresa'}`,
-  'companias.compania-archivada': compania('archivó'),
-  'companias.compania-reactivada': compania('volvió a usar'),
+  ...DE_LAS_EMPRESAS,
   'huespedes.huesped-registrado': fijo('registró un huésped'),
   'huespedes.huesped-actualizado': fijo('corrigió los datos de un huésped'),
   'huespedes.documento-revelado': fijo('consultó el documento de un huésped'),

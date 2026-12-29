@@ -109,6 +109,7 @@ export const rellenar = (empresaId: string, n: number, archivada = false) =>
 
 /** Lo que deben apunta a ellas sin cascada (#101): se va antes. */
 export async function vaciarCompanias(): Promise<void> {
+  await consultar('DELETE FROM pagos_compania WHERE empresa_id = ANY($1)', [ambos()]);
   await consultar('DELETE FROM traslados_folio WHERE empresa_id = ANY($1)', [ambos()]);
   await consultar('DELETE FROM companias WHERE empresa_id = ANY($1)', [ambos()]);
 }

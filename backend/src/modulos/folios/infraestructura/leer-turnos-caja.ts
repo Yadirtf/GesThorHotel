@@ -79,15 +79,19 @@ async function arqueosDe(
   );
 }
 
-/** Lo que hoy suma cada caja por medio, con las devoluciones y las anulaciones ya restadas. */
+/** Lo que hoy suma cada caja por medio, de huéspedes y de empresas (#101), con las devoluciones y las anulaciones ya restadas. */
 export async function conRecibido(
   tx: Transaccion,
   turnos: readonly TurnoCaja[],
 ): Promise<readonly TurnoConRecibido[]> {
   if (turnos.length === 0) return [];
+  const suyos = enTurnos(turnos.map((t) => t.id));
   const { rows } = await tx.execute<FilaRecibido>(sql`
     SELECT turno_id AS "turnoId", medio, sum(monto)::text AS suma
-      FROM movimientos_folio WHERE ${enTurnos(turnos.map((t) => t.id))} GROUP BY turno_id, medio`);
+      FROM (SELECT turno_id, medio, monto FROM movimientos_folio WHERE ${suyos}
+             UNION ALL
+            SELECT turno_id, medio, monto FROM pagos_compania WHERE ${suyos}) recibido
+     GROUP BY turno_id, medio`);
   return turnos.map((turno) => ({
     turno,
     recibido: porMedio((medio) =>

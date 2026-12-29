@@ -1,28 +1,15 @@
-import { sql } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import type {
   LectorDeCartera,
-  PosicionTraslado,
+  PosicionCartera,
   RenglonDeCartera,
   SaldoDeCompania,
 } from '../aplicacion/puertos/cartera';
-import type { MotivoDeTraslado } from '../dominio/traslado';
-import { deudaDe, dinero } from './traslados-pg';
+import { deudaDe, deudaVisible, dinero } from './deuda-pg';
+import { aRenglon, type FilaRenglon } from './renglon-de-cartera';
 
-type Fila = Record<string, unknown> & {
-  readonly id: string;
-  readonly sedeId: string;
-  readonly reservaId: string;
-  readonly cuenta: number;
-  readonly monto: string;
-  readonly registradoEn: string;
-  readonly registradoPor: string;
-  readonly deshechoEn: string | null;
-  readonly deshechoPor: string;
-  readonly motivo: MotivoDeTraslado;
-};
-const EN_EMPRESA = sql`t.empresa_id = public.app_empresa_id()`;
 const UTC = sql`'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
 
 /** Las sedes las limita RLS: las del contexto. */
@@ -32,10 +19,10 @@ export class LectorCarteraPg implements LectorDeCartera {
   saldos(contexto: ContextoEmpresa, maximo: number): Promise<readonly SaldoDeCompania[]> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
       const { rows } = await tx.execute<{ companiaId: string; saldo: string }>(sql`
-        SELECT t.compania_id AS "companiaId", sum(t.monto)::text AS saldo
-          FROM traslados_folio t WHERE ${EN_EMPRESA}
-         GROUP BY t.compania_id HAVING sum(t.monto) <> 0
-         ORDER BY sum(t.monto) DESC, t.compania_id LIMIT ${maximo}`);
+        SELECT d.compania_id AS "companiaId", sum(d.valor)::text AS saldo
+          FROM deudas_compania d WHERE d.empresa_id = public.app_empresa_id()
+         GROUP BY d.compania_id HAVING sum(d.valor) <> 0
+         ORDER BY sum(d.valor) DESC, d.compania_id LIMIT ${maximo}`);
       return rows.map(({ companiaId, saldo }) => ({ companiaId, saldo: dinero(saldo) }));
     });
   }
@@ -43,39 +30,44 @@ export class LectorCarteraPg implements LectorDeCartera {
   deCompania(
     contexto: ContextoEmpresa,
     companiaId: string,
-    { despuesDe, cuantos }: { despuesDe: PosicionTraslado | null; cuantos: number },
+    pagina: { despuesDe: PosicionCartera | null; cuantos: number },
   ) {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) => {
-      const desde = despuesDe
-        ? sql`AND (t.registrado_en, t.id) < (${despuesDe.registradoEn.toISOString()}::timestamptz, ${despuesDe.id}::uuid)`
-        : sql``;
-      const { rows } = await tx.execute<Fila>(sql`
-        SELECT t.id, t.sede_id AS "sedeId", t.reserva_id AS "reservaId", t.cuenta::int, t.monto::text,
-               to_char(t.registrado_en AT TIME ZONE 'UTC', ${UTC}) AS "registradoEn", t.registrado_por AS "registradoPor",
-               to_char(d.registrado_en AT TIME ZONE 'UTC', ${UTC}) AS "deshechoEn",
-               d.registrado_por AS "deshechoPor", d.motivo
-          FROM traslados_folio t
-          LEFT JOIN traslados_folio d ON d.empresa_id = t.empresa_id AND d.anula_id = t.id
-         WHERE ${EN_EMPRESA} AND t.compania_id = ${companiaId} AND t.anula_id IS NULL ${desde}
-         ORDER BY t.registrado_en DESC, t.id DESC LIMIT ${cuantos}`);
-      const { rows: sumas } = await tx.execute<{ saldo: string }>(sql`
-        SELECT coalesce(sum(t.monto), 0)::text AS saldo FROM traslados_folio t
-         WHERE ${EN_EMPRESA} AND t.compania_id = ${companiaId}`);
+      const { rows } = await tx.execute<FilaRenglon>(renglones(companiaId, pagina));
+      const { saldo, enSede } = await deudaVisible(tx, companiaId);
       return {
-        renglones: rows.map(aRenglon),
-        saldo: dinero(sumas[0]?.saldo ?? ''),
-        saldoDelHotel: await deudaDe(tx, companiaId),
+        renglones: rows.map((f): RenglonDeCartera => aRenglon(f)),
+        ...{ saldo, saldoEnSede: enSede, saldoDelHotel: await deudaDe(tx, companiaId) },
       };
     });
   }
 }
 
-const aRenglon = (f: Fila): RenglonDeCartera => ({
-  ...{ id: f.id, sedeId: f.sedeId, reservaId: f.reservaId, cuenta: f.cuenta },
-  ...{ monto: dinero(f.monto), registradoEn: new Date(f.registradoEn) },
-  registradoPor: f.registradoPor,
-  deshecho:
-    f.deshechoEn === null
-      ? null
-      : { en: new Date(f.deshechoEn), por: f.deshechoPor, motivo: f.motivo },
-});
+/** Cada tabla da su página por su índice, y de las dos sale una. */
+function renglones(
+  companiaId: string,
+  { despuesDe, cuantos }: { despuesDe: PosicionCartera | null; cuantos: number },
+): SQL {
+  const desde = despuesDe
+    ? sql`AND (o.registrado_en, o.id) < (${despuesDe.registradoEn.toISOString()}::timestamptz, ${despuesDe.id}::uuid)`
+    : sql``;
+  const suyos = sql`o.empresa_id = public.app_empresa_id() AND o.compania_id = ${companiaId}
+             AND o.anula_id IS NULL ${desde}
+           ORDER BY o.registrado_en DESC, o.id DESC LIMIT ${cuantos}`;
+  const comunes = sql`o.id, o.sede_id, o.monto, o.registrado_en, o.registrado_por,
+                 d.registrado_en AS deshecho_en, d.registrado_por AS deshecho_por, d.motivo`;
+  return sql`
+    SELECT r.id, r.sede_id AS "sedeId", r.monto::text, r.reserva_id AS "reservaId", r.cuenta, r.medio, r.retencion,
+           to_char(r.registrado_en AT TIME ZONE 'UTC', ${UTC}) AS "registradoEn", r.registrado_por AS "registradoPor",
+           to_char(r.deshecho_en AT TIME ZONE 'UTC', ${UTC}) AS "deshechoEn", r.deshecho_por AS "deshechoPor", r.motivo
+      FROM ((SELECT ${comunes}, o.reserva_id, o.cuenta::int, NULL::text AS medio, NULL::text AS retencion
+               FROM traslados_folio o
+               LEFT JOIN traslados_folio d ON d.empresa_id = o.empresa_id AND d.anula_id = o.id
+              WHERE ${suyos})
+            UNION ALL
+            (SELECT ${comunes}, NULL::uuid, NULL::int, o.medio, o.retencion
+               FROM pagos_compania o
+               LEFT JOIN pagos_compania d ON d.empresa_id = o.empresa_id AND d.anula_id = o.id
+              WHERE ${suyos})) r
+     ORDER BY r.registrado_en DESC, r.id DESC LIMIT ${cuantos}`;
+}
