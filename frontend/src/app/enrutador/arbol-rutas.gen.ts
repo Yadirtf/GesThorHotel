@@ -41,6 +41,7 @@ import { Route as LimpiezaRepartirRouteImport } from './../rutas/limpieza.repart
 import { Route as PagarOrdenIdRouteImport } from './../rutas/pagar.$ordenId';
 import { Route as ReservasIndexRouteImport } from './../rutas/reservas.index';
 import { Route as ReservasNuevaRouteImport } from './../rutas/reservas.nueva';
+import { Route as ReservasRecibirRouteImport } from './../rutas/reservas.recibir';
 import { Route as SedesIndexRouteImport } from './../rutas/sedes.index';
 import { Route as SedesSedeIdRouteImport } from './../rutas/sedes.$sedeId';
 import { Route as SedesNuevaRouteImport } from './../rutas/sedes.nueva';
@@ -232,6 +233,11 @@ const ReservasNuevaRoute = ReservasNuevaRouteImport.update({
   path: '/reservas/nueva',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ReservasRecibirRoute = ReservasRecibirRouteImport.update({
+  id: '/reservas/recibir',
+  path: '/reservas/recibir',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const SedesIndexRoute = SedesIndexRouteImport.update({
   id: '/sedes/',
   path: '/sedes/',
@@ -418,6 +424,7 @@ export interface FileRoutesByFullPath {
   '/limpieza/repartir': typeof LimpiezaRepartirRoute;
   '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
+  '/reservas/recibir': typeof ReservasRecibirRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
@@ -482,6 +489,7 @@ export interface FileRoutesByTo {
   '/limpieza/repartir': typeof LimpiezaRepartirRoute;
   '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
+  '/reservas/recibir': typeof ReservasRecibirRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
@@ -547,6 +555,7 @@ export interface FileRoutesById {
   '/limpieza/repartir': typeof LimpiezaRepartirRoute;
   '/pagar/$ordenId': typeof PagarOrdenIdRoute;
   '/reservas/nueva': typeof ReservasNuevaRoute;
+  '/reservas/recibir': typeof ReservasRecibirRoute;
   '/sedes/$sedeId': typeof SedesSedeIdRoute;
   '/sedes/nueva': typeof SedesNuevaRoute;
   '/tarifas/precios': typeof TarifasPreciosRoute;
@@ -613,6 +622,7 @@ export interface FileRouteTypes {
     | '/limpieza/repartir'
     | '/pagar/$ordenId'
     | '/reservas/nueva'
+    | '/reservas/recibir'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
@@ -677,6 +687,7 @@ export interface FileRouteTypes {
     | '/limpieza/repartir'
     | '/pagar/$ordenId'
     | '/reservas/nueva'
+    | '/reservas/recibir'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
@@ -741,6 +752,7 @@ export interface FileRouteTypes {
     | '/limpieza/repartir'
     | '/pagar/$ordenId'
     | '/reservas/nueva'
+    | '/reservas/recibir'
     | '/sedes/$sedeId'
     | '/sedes/nueva'
     | '/tarifas/precios'
@@ -806,6 +818,7 @@ export interface RootRouteChildren {
   LimpiezaRepartirRoute: typeof LimpiezaRepartirRoute;
   PagarOrdenIdRoute: typeof PagarOrdenIdRoute;
   ReservasNuevaRoute: typeof ReservasNuevaRoute;
+  ReservasRecibirRoute: typeof ReservasRecibirRoute;
   SedesSedeIdRoute: typeof SedesSedeIdRoute;
   SedesNuevaRoute: typeof SedesNuevaRoute;
   TarifasPreciosRoute: typeof TarifasPreciosRoute;
@@ -1071,6 +1084,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReservasNuevaRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/reservas/recibir': {
+      id: '/reservas/recibir';
+      path: '/reservas/recibir';
+      fullPath: '/reservas/recibir';
+      preLoaderRoute: typeof ReservasRecibirRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/sedes/': {
       id: '/sedes/';
       path: '/sedes';
@@ -1310,6 +1330,7 @@ const rootRouteChildren: RootRouteChildren = {
   LimpiezaRepartirRoute: LimpiezaRepartirRoute,
   PagarOrdenIdRoute: PagarOrdenIdRoute,
   ReservasNuevaRoute: ReservasNuevaRoute,
+  ReservasRecibirRoute: ReservasRecibirRoute,
   SedesSedeIdRoute: SedesSedeIdRoute,
   SedesNuevaRoute: SedesNuevaRoute,
   TarifasPreciosRoute: TarifasPreciosRoute,

@@ -2,25 +2,24 @@ import { createFileRoute, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import type { AccesoListo } from '@/funcionalidades/acceso';
-import { BotonYaLimpia } from '@/funcionalidades/limpieza';
-import {
-  hoyEnElHotel,
-  type MarcarLimpia,
-  PaginaCheckIn,
-  tocaSalir,
-} from '@/funcionalidades/reservas';
+import { hoyEnElHotel, PaginaCheckIn, tocaSalir } from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { EnlaceCuenta } from '../componentes/enlace-cuenta';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
+import { marcarLimpia } from '../componentes/marcar-limpia';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
 import { useBloquearAtras } from '../navegacion/use-bloquear-atras';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 
-const marcarLimpia: MarcarLimpia = ({ estado, ...habitacion }, alQuedar) =>
-  estado && <BotonYaLimpia habitacion={{ ...habitacion, estado }} alQuedar={alQuedar} />;
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    /** Se acaba de recibir sin reserva (#103): lo que sigue es cobrarle. */
+    recienRecibido?: boolean;
+  }
+}
 
 function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
   const { reservaId } = Route.useParams();
@@ -28,20 +27,23 @@ function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
   const alPendiente = useSalidaConAviso();
   const bloquearAtras = useBloquearAtras();
   // Lo que traía al entrar: de la cuenta se vuelve a donde se estaba antes de venir aquí.
-  const [{ delCalendario, deLlegadas, deGrupo, deReservas }] = useState(
+  const [{ delCalendario, deLlegadas, deGrupo, deReservas, recienRecibido = false }] = useState(
     useRouterState({ select: (s) => s.location.state }),
   );
   const { sede } = acceso;
+  const conPin = sesion.estado === 'activa' && sesion.perfil.conPin;
   return (
     <PaginaCheckIn
       sede={sede}
       reservaId={reservaId}
-      conPin={sesion.estado === 'activa' && sesion.perfil.conPin}
+      conPin={conPin}
+      recienRecibido={recienRecibido}
       enlaceVolver={<EnlaceVolverReservas />}
       enlaceCuenta={(reserva) =>
         sede.permisos.includes('folios.gestionar') ? (
           <EnlaceCuenta
             principal
+            registrar={recienRecibido && !conPin && !reserva.cierre ? 'pago' : null}
             reserva={reserva}
             alCheckOut={tocaSalir(reserva, hoyEnElHotel())}
             {...(delCalendario && { delCalendario })}

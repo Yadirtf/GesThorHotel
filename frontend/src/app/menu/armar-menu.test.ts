@@ -126,10 +126,11 @@ describe('menú según el rol', () => {
     expect(textos(armarMenu(entradasRegistradas, sede(rol)))).toEqual(esperado);
   });
 
-  it('a Inicio van como mucho cuatro tareas', () => {
+  it('a Inicio van como mucho cinco tareas', () => {
     expect(textos(atajosDe(armarMenu(entradasRegistradas, sede('dueno'))))).toEqual([
       'Ver quién llega y quién sale',
       'Crear una reserva',
+      'Recibir sin reserva',
       'Buscar o registrar huésped',
       'Ver cómo van las habitaciones',
     ]);
@@ -139,7 +140,7 @@ describe('menú según el rol', () => {
       { codigo: 'servicios', estado: 'activo' },
       { codigo: 'lavanderia', estado: 'activo' },
     ] as const;
-    expect(atajosDe(armarMenu(TODAS, sede('dueno', activos)))).toHaveLength(4);
+    expect(atajosDe(armarMenu(TODAS, sede('dueno', activos)))).toHaveLength(5);
   });
 });
 
@@ -188,10 +189,8 @@ describe('menú según los módulos', () => {
 describe('entradas declaradas', () => {
   it('todas las rutas y los atajos existen en la app', () => {
     const rutas = Object.keys(crearEnrutador().routesByPath);
-    for (const { ruta, atajo } of entradasRegistradas) {
-      expect(rutas).toContain(ruta);
-      if (atajo) expect(rutas).toContain(atajo.ruta);
-    }
+    for (const { ruta, atajo, otroAtajo } of entradasRegistradas)
+      for (const una of [ruta, atajo?.ruta, otroAtajo?.ruta]) if (una) expect(rutas).toContain(una);
   });
 
   it('no admite dos en la misma ruta ni en el mismo lugar', () => {

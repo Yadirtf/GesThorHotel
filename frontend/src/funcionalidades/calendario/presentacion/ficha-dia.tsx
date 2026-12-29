@@ -40,6 +40,7 @@ export function FichaDia({
   dia,
   hoy,
   alReservar,
+  alRecibir,
   ...acciones
 }: AccionesCalendario & {
   readonly ficha: HabitacionDelDia;
@@ -67,10 +68,21 @@ export function FichaDia({
       {libre && estado !== null && (libre.porVender || estado !== 'fuera-de-servicio') ? (
         <p className="text-texto-suave">{textoLibre(libre, hoy)}</p>
       ) : null}
-      {libre?.porVender ? (
+      {libre?.porVender && dia === hoy ? (
         <Boton
           variante="secundario"
           className="mt-auto"
+          onClick={() => {
+            alRecibir(habitacion);
+          }}
+        >
+          Recibir en la {numero}
+        </Boton>
+      ) : null}
+      {libre?.porVender ? (
+        <Boton
+          variante="secundario"
+          className={dia === hoy ? undefined : 'mt-auto'}
           onClick={() => {
             alReservar(habitacion, dia);
           }}

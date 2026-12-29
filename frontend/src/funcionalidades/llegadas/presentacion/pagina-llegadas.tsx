@@ -21,10 +21,12 @@ export interface PropiedadesPaginaLlegadas extends Omit<PropiedadesListas, 'sede
   readonly sede: AccesoListo['sede'];
   readonly enlaceAgregar: ReactNode;
   readonly enlaceCalendario: ReactNode;
+  /** Para quien llega sin reserva (#103). */
+  readonly enlaceRecibir: ReactNode;
 }
 
 /** Quién llega y quién sale hoy, y si su habitación está lista (#88). */
-export function PaginaLlegadas(propiedades: PropiedadesPaginaLlegadas) {
+export function PaginaLlegadas({ enlaceRecibir, ...propiedades }: PropiedadesPaginaLlegadas) {
   const { sede } = propiedades;
   // Sin fecha: qué día es hoy lo dice la API, y cambia solo aunque la pantalla siga abierta.
   const { lectura, cargando, enPausa, refrescar } = useCalendario(sede.sedeId, undefined, 1);
@@ -34,6 +36,7 @@ export function PaginaLlegadas(propiedades: PropiedadesPaginaLlegadas) {
       <EncabezadoPagina
         antetitulo={sede.nombre}
         titulo="Llegadas y salidas"
+        acciones={calendario && calendario.habitaciones.length > 0 ? enlaceRecibir : null}
         descripcion={
           calendario ? (
             <EstadoLectura
@@ -63,7 +66,7 @@ function DelDia({
   enlaceAgregar,
   enlaceCalendario,
   ...listas
-}: PropiedadesPaginaLlegadas & {
+}: Omit<PropiedadesPaginaLlegadas, 'enlaceRecibir'> & {
   readonly calendario: Calendario;
   readonly refrescar: () => void;
 }) {

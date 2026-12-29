@@ -44,7 +44,7 @@ export function armarMenu(
     );
 }
 
-const MAXIMO_ATAJOS = 4;
+const MAXIMO_ATAJOS = 5;
 
 export interface AtajoVisible extends AtajoMenu {
   readonly icono: EntradaMenu['icono'];
@@ -54,8 +54,10 @@ export interface AtajoVisible extends AtajoMenu {
 /** Las tareas más usadas de lo que se ve en el menú. Con el módulo apagado no hay nada que hacer, solo consultar. */
 export function atajosDe(menu: readonly EntradaVisible[]): readonly AtajoVisible[] {
   return menu
-    .flatMap(({ atajo, icono, soloLectura, pideContrasena }) =>
-      atajo && !soloLectura ? [{ ...atajo, icono, pideContrasena }] : [],
+    .flatMap(({ atajo, otroAtajo, icono, soloLectura, pideContrasena }) =>
+      soloLectura
+        ? []
+        : [atajo, otroAtajo].flatMap((a) => (a ? [{ icono, ...a, pideContrasena }] : [])),
     )
     .slice(0, MAXIMO_ATAJOS);
 }

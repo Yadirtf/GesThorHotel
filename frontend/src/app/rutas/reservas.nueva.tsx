@@ -6,6 +6,7 @@ import { useSesion } from '@/funcionalidades/sesion';
 import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { enlaceInventario, enlacePrecios } from '../componentes/enlaces-inventario';
 import { empresasPara } from '../componentes/enlace-nueva-compania';
+import { EnlaceRecibir } from '../componentes/enlace-recibir';
 import { EnlaceVolverReservas } from '../componentes/enlace-volver-reservas';
 import { enlaceContacto } from '../navegacion/pantalla-huespedes';
 import { PantallaReservas } from '../navegacion/pantalla-reservas';
@@ -34,6 +35,11 @@ function RutaNuevaReserva() {
                     </Link>
                   </>
                 )
+          }
+          enlaceRecibir={
+            <>
+              ¿Ya está en el hotel? <EnlaceRecibir texto="Recíbelo sin reserva" />
+            </>
           }
           enlaceHabitaciones={enlaceInventario(acceso.sede.permisos)}
           enlaceTarifas={enlacePrecios(acceso.sede.permisos)}

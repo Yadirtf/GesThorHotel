@@ -30,7 +30,6 @@ export function SinResultados({
   reintentar,
   alCerrar,
 }: PropiedadesSinResultados) {
-  const buscado = useNumeroBuscado();
   if (situacion === 'faltan-letras') return <Pista>Escribe al menos 3 letras.</Pista>;
   if (situacion === 'falta-numero') return <Pista>Escribe el número completo.</Pista>;
   if (situacion === 'nombre-con-pin') {
@@ -52,9 +51,6 @@ export function SinResultados({
     );
   }
   if (situacion !== 'nada') return null;
-  const huespedes = puede('/huespedes');
-  // Un número a medias, o el de una reserva, no es de un huésped nuevo.
-  const deHuesped = queSeBusca(texto);
   return (
     <div className="space-y-3 px-3">
       <p className="font-semibold">No encontramos nada con eso</p>
@@ -64,17 +60,35 @@ export function SinResultados({
           Las reservas y las habitaciones se buscan solo en {sede}. Si es de otra, cambia de sede.
         </p>
       ) : null}
-      {huespedes && !conPin && deHuesped ? (
-        <Link
-          to="/huespedes/nuevo"
-          className={clasesEnlaceSecundario}
-          onClick={() => {
-            // Lo que se buscó ya queda escrito al registrar.
-            buscado.poner(texto);
-            alCerrar();
-          }}
-        >
+      <Salidas {...{ texto, conPin, puede, alCerrar }} />
+    </div>
+  );
+}
+
+/** Lo que se puede hacer con alguien que no está: lo que se buscó ya queda escrito allá. */
+function Salidas({
+  texto,
+  conPin,
+  puede,
+  alCerrar,
+}: Pick<PropiedadesSinResultados, 'texto' | 'conPin' | 'puede' | 'alCerrar'>) {
+  const buscado = useNumeroBuscado();
+  // Un número a medias, o el de una reserva, no es de un huésped nuevo.
+  if (!queSeBusca(texto)) return null;
+  const alIr = () => {
+    buscado.poner(texto);
+    alCerrar();
+  };
+  return (
+    <div className="flex flex-wrap gap-3 empty:hidden">
+      {puede('/huespedes') && !conPin ? (
+        <Link to="/huespedes/nuevo" className={clasesEnlaceSecundario} onClick={alIr}>
           Registrar huésped
+        </Link>
+      ) : null}
+      {puede('/reservas') ? (
+        <Link to="/reservas/recibir" className={clasesEnlaceSecundario} onClick={alIr}>
+          Recibir sin reserva
         </Link>
       ) : null}
     </div>

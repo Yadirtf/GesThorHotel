@@ -56,10 +56,16 @@ export function EnlaceCompanias({ texto = 'Empresas y agencias' }: { readonly te
 
 const RUTA_DE = {
   reserva: '/reservas/nueva',
+  recibir: '/reservas/recibir',
   grupo: '/reservas/grupos/nuevo',
   apartar: '/reservas/grupos/apartar',
 } as const;
-const NOMBRE_DE = { reserva: 'La reserva', grupo: 'El grupo', apartar: 'Lo que apartas' };
+const NOMBRE_DE = {
+  reserva: 'La reserva',
+  recibir: 'Recibir sin reserva',
+  grupo: 'El grupo',
+  apartar: 'Lo que apartas',
+};
 
 const aLoQueSeLlenaba = (para: ParaQueEmpresa) => ({
   to: RUTA_DE[para],

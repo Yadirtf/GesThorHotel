@@ -108,7 +108,8 @@ it('en la base solo está cifrada, y dos iguales no se parecen', async () => {
   );
   expect(filas).toHaveLength(2);
   for (const { cifrado } of filas)
-    for (const secreto of [...secretos(), /trazo|hoja|huesped/])
+    // Lo cifrado son bytes al azar: dos letras sueltas («qx») salen por casualidad; una palabra entera, no.
+    for (const secreto of [/Firmaqx/, ...secretos().slice(1), /trazo|hoja|huesped/])
       expect(cifrado.toString('latin1')).not.toMatch(secreto);
   expect(filas[0]!.cifrado.subarray(0, 12)).not.toEqual(filas[1]!.cifrado.subarray(0, 12));
 });
