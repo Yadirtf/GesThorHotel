@@ -49,6 +49,8 @@ const RESPUESTAS: Readonly<Record<CodigoErrorFolio, readonly [HttpStatus, campo?
   'folio.estadia_cerrada': [CONFLICT],
   'salida.sin_llegada': [CONFLICT],
   'salida.antes_de_tiempo': [CONFLICT],
+  'salida.nada_por_quitar': [CONFLICT],
+  'salida.cambio_la_cuenta': [CONFLICT],
   'salida.saldo_pendiente': [CONFLICT],
   'salida.saldo_a_favor': [CONFLICT],
   'salida.ya_registrada': [CONFLICT],

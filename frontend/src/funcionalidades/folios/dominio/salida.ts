@@ -35,6 +35,8 @@ export type ErrorDeSalida =
   | 'salida-no-esta'
   | 'salida-plazo'
   | 'salida-habitacion-ocupada'
+  | 'salida-nada-por-quitar'
+  | 'salida-cambio'
   | 'estadia-cerrada';
 
 export const salioEn = ({ cierre }: Folio, { movimientoId }: PedidoDeSalida): boolean =>

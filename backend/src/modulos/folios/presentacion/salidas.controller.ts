@@ -39,14 +39,17 @@ import { idDeRuta, solicitante } from '../../../compartido/presentacion/segurida
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { CerrarEstadia } from '../aplicacion/cerrar-estadia';
 import { ReabrirEstadia } from '../aplicacion/reabrir-estadia';
+import { SalirAntes } from '../aplicacion/salir-antes';
 import { errorFolio } from '../dominio/errores-folio';
 import { valorDe } from './errores-folios-http';
 import { aRespuestaFolio, esquemaFolio, type RespuestaFolio } from './esquemas-folios';
 import {
   type CuerpoDeshacerSalida,
   type CuerpoSalida,
+  type CuerpoSalirAntes,
   esquemaDeshacerSalida,
   esquemaSalida,
+  esquemaSalirAntes,
 } from './esquemas-salidas';
 
 const noEncontrada = (): never =>
@@ -65,6 +68,7 @@ export class SalidasController {
   constructor(
     @Inject(CerrarEstadia) private readonly cerrar: CerrarEstadia,
     @Inject(ReabrirEstadia) private readonly reabrir: ReabrirEstadia,
+    @Inject(SalirAntes) private readonly antes: SalirAntes,
   ) {}
 
   /** Con PIN sí: no recibe dinero, solo comprueba que no falte. */
@@ -100,6 +104,40 @@ export class SalidasController {
       { reservaId: idDeRuta(reservaId, noEncontrada), salidaId },
       sesion.metodo === 'pin',
     );
+    return aRespuestaFolio(valorDe(folio));
+  }
+
+  /** Sin PIN: baja lo que se cobra. */
+  @Put('anticipada')
+  @Header('Cache-Control', 'no-store')
+  @LimitePorCuenta({
+    nombre: 'folios-salir-antes',
+    topes: [
+      [20, MINUTO],
+      [120, HORA],
+    ],
+  })
+  @ApiBody({ schema: cuerpoOpenApi(esquemaSalirAntes) })
+  @ApiOkResponse({
+    description: 'La cuenta sin las noches que no duerme. Repetirlo no quita más',
+    standardSchema: esquemaFolio,
+  })
+  @ApiBadRequestResponse({ description: 'Datos inválidos', standardSchema: esquemaErrorApi })
+  @ApiConflictResponse({
+    description:
+      'Falta el check-in, ya salió, no hay noches por quitar, la cuenta cambió o la debe una empresa',
+    standardSchema: esquemaErrorApi,
+  })
+  async seVaAntes(
+    @SesionActual() sesion: SesionDePeticion,
+    @AccesoActual() acceso: AccesoDePeticion,
+    @Param('reservaId') reservaId: string,
+    @Body(new CuerpoValidado(esquemaSalirAntes)) cuerpo: CuerpoSalirAntes,
+  ): Promise<RespuestaFolio> {
+    const folio = await this.antes.ejecutar(solicitante(sesion, acceso), {
+      ...cuerpo,
+      reservaId: idDeRuta(reservaId, noEncontrada),
+    });
     return aRespuestaFolio(valorDe(folio));
   }
 

@@ -2,11 +2,12 @@ import { useState } from 'react';
 
 import type { PedidoDeReabrir, PedidoDeSalida } from '../dominio/salida';
 import { reabiertaEn, salioEn } from '../dominio/salida';
+import { type PedidoDeSalirAntes, seQuitaronEn } from '../dominio/salir-antes';
 import { useServicioFolios } from './contexto-folios';
 import { useAnotar } from './use-anotar';
 import type { Cuenta } from './use-cuenta';
 
-/** El check-out de la reserva y deshacerlo (#102). */
+/** El check-out de la reserva, irse antes y deshacerlo (#102). */
 export function useSalida(cuenta: Cuenta) {
   const servicio = useServicioFolios();
   const salir = useAnotar<PedidoDeSalida>(cuenta, 'salir', servicio.salir, salioEn);
@@ -16,6 +17,7 @@ export function useSalida(cuenta: Cuenta) {
   if (visto !== null && visto !== ultimo) setUltimo(visto);
   return {
     salir,
+    antes: useAnotar<PedidoDeSalirAntes>(cuenta, 'antes', servicio.salirAntes, seQuitaronEn),
     reabrir: useAnotar<PedidoDeReabrir>(cuenta, 'reabrir', servicio.reabrir, reabiertaEn),
     /** Sin preguntar: se puede deshacer. Lo que quedó sin saberse se repite con su id. */
     hacerSalida: (reservaId: string) => {

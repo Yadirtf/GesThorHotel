@@ -66,7 +66,8 @@ const TEXTOS: Readonly<Record<ErrorCambio, TextoAviso>> = {
   'no-caben': { titulo: 'No caben todos en esa habitación', detalle: 'Elige una más grande.' },
   'ya-empezo': {
     titulo: 'Esta reserva ya empezó',
-    detalle: 'Solo se puede quedar más noches, en la misma habitación.',
+    detalle:
+      'Solo se puede quedar más noches, en la misma habitación. Si se va hoy, toca «Se va hoy» en su cuenta.',
   },
   'ya-salio': {
     titulo: 'Este huésped ya salió',

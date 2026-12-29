@@ -101,6 +101,7 @@ export class RepositorioFoliosPg implements RepositorioFolios {
           },
           reservaDeSalida: (id) => this.cierres.reservaDe(compartir(tx), id),
           cerrar: (reservaId, id) => this.cierres.cerrar(compartir(tx), reservaId, id),
+          acortar: (reservaId, salida) => this.cierres.acortar(compartir(tx), reservaId, salida),
           reabrir: (reservaId) => this.cierres.reabrir(compartir(tx), reservaId),
           registrar: (evento) => registrarEventos(tx, [evento]),
         }),

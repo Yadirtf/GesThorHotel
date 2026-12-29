@@ -8,7 +8,10 @@ const contextoSolicitante = (supervisa = false): typeof recepcion => ({
   acceso: { ...recepcion.acceso, permisos: supervisa ? ['reservas.deshacer_llegada'] : [] },
 });
 const SALIDA = uuid(8201);
-const sale = (dias: number) => cuentaDe(sumarDias(HOY, dias - 3), { llego: true });
+const sale = (dias: number) => {
+  const entrada = sumarDias(HOY, dias - 3);
+  return cuentaDe(entrada, { primeraNoche: entrada });
+};
 
 /** Sale hoy, con el check-in hecho y las tres noches por pagar. */
 function armar(cuenta = sale(0)) {

@@ -54,6 +54,8 @@ const MENSAJES = {
     'Ya se hizo el check-out: los cargos no cambian. Si fue un error, primero deshazlo',
   'salida.sin_llegada': 'Falta el check-in de esta reserva. Regístralo y vuelve al check-out',
   'salida.antes_de_tiempo': 'Su salida es otro día: todavía no se puede hacer el check-out',
+  'salida.nada_por_quitar': 'No le quedan noches por quitar: ya puede hacer el check-out',
+  'salida.cambio_la_cuenta': 'La cuenta cambió. No se quitó ninguna noche: mira cómo queda',
   'salida.saldo_pendiente': 'Falta dinero por pagar. Cóbralo o pásalo a la empresa que lo paga',
   'salida.saldo_a_favor': 'Hay dinero a favor del huésped. Devuélvelo antes del check-out',
   'salida.ya_registrada': 'Alguien ya hizo este check-out. Mira cómo quedó',

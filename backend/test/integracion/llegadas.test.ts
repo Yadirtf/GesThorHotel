@@ -109,7 +109,7 @@ describe('con el huésped adentro', () => {
   it('la base tampoco lo deja, aunque el código se equivoque', async () => {
     const de = sql`WHERE reserva_id = ${id}`;
     const SOLO_SE_ALARGA = /ya llegó, solo se alarga/;
-    expect(await comoApp(sql`UPDATE estadias SET salida = ${dia(1)} ${de}`)).toMatch(
+    expect(await comoApp(sql`UPDATE estadias SET salida = ${dia(0)} ${de}`)).toMatch(
       SOLO_SE_ALARGA,
     );
     expect(await comoApp(sql`UPDATE estadias SET liberada_por = reserva_id ${de}`)).toMatch(

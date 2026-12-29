@@ -67,9 +67,7 @@ export class RepositorioLlegadasPg implements RepositorioLlegadas {
     } catch (causa) {
       // El id es de otra sede del hotel: desde esta no se ve.
       const codigo: unknown = causa instanceof ChoqueDeBase ? causa.codigo : null;
-      if (codigo === 'llegada.id_en_uso' || codigo === 'llegada.saldo_trasladado') {
-        return fallo(errorReserva(codigo));
-      }
+      if (esChoque(codigo)) return fallo(errorReserva(codigo));
       throw causa;
     }
   }
@@ -82,6 +80,14 @@ export class RepositorioLlegadasPg implements RepositorioLlegadas {
     };
   }
 }
+
+const CHOQUES = [
+  'llegada.id_en_uso',
+  'llegada.saldo_trasladado',
+  'llegada.con_noches_quitadas',
+] as const;
+const esChoque = (codigo: unknown): codigo is (typeof CHOQUES)[number] =>
+  (CHOQUES as readonly unknown[]).includes(codigo);
 
 /** Con el check-out hecho ya quedó sucia en ese momento: lo que se marque después vale. */
 async function leerUsadas(
@@ -133,12 +139,13 @@ async function senalar(
   version: number,
   llegadaId: string | null,
 ): Promise<void> {
-  // Si ya se le pasó a una empresa lo sabe folios: lo comprueba la base al soltar la llegada (#101, ADR-0033).
+  // Si ya la debe una empresa (ADR-0033) o se le quitaron noches (ADR-0036), la base no deja soltar la llegada.
   const actualizar = tx.execute(sql`
     UPDATE estadias SET llegada_id = ${llegadaId}, version = version + 1
      WHERE ${EN_SEDE} AND reserva_id = ${reservaId} AND version = ${version}`);
   const { rowCount } = await traducirChoques(actualizar, {
     estadias_con_traslado: 'llegada.saldo_trasladado',
+    estadia_acortada: 'llegada.con_noches_quitadas',
   });
   if (rowCount !== 1) throw new Error('La estadía no guardó la llegada');
 }

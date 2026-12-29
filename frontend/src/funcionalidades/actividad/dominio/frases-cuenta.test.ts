@@ -75,6 +75,17 @@ describe('la cuenta de una reserva (#86)', () => {
     ).toEqual(['Por qué: faltaba un consumo']);
   });
 
+  it('dice que se fue antes, y cuánto bajó el hospedaje (#102)', () => {
+    expect(frase({ tipo: 'folios.salida-anticipada', detalle: { referencia: '1042' } })).toBe(
+      'Luis Pérez anotó que el huésped se va antes en la reserva 1042',
+    );
+    const [, total] = detalle([
+      { campo: 'salida', de: null, antes: '2026-12-24', despues: '2026-12-22' },
+      { campo: 'total', de: null, antes: '540000.00', despues: '180000.00' },
+    ]);
+    expect(total).toMatch(/^Total: antes \$\s540\.000, ahora \$\s180\.000$/);
+  });
+
   it('dice cómo quedó dividida, y de qué cuenta es un pago (#96)', () => {
     expect(frase({ tipo: 'folios.cuenta-repartida', detalle: { referencia: '1042' } })).toBe(
       'Luis Pérez cambió quién paga en la cuenta de la reserva 1042',

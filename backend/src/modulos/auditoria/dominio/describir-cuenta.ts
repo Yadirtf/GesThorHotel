@@ -104,6 +104,11 @@ export const DE_LA_CUENTA = {
     ...reserva(c),
     cambios: diferencias(['motivoDeshacer'], {}, { motivoDeshacer: c.motivo }),
   }),
+  /** Se fue antes: hasta cuándo se queda y cuánto baja el hospedaje. */
+  'folios.salida-anticipada': (c: Carga) => ({
+    ...reserva(c),
+    cambios: diferencias(['salida', 'total'], objeto(c.anterior), objeto(c.nueva)),
+  }),
   /** En cuántas quedó, cómo se reparte el hospedaje y cuántos consumos cambiaron (#96). */
   'folios.cuenta-repartida': (c: Carga) => {
     const hospedaje = objeto(c.hospedaje);

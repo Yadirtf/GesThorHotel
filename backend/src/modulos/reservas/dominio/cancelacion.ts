@@ -47,8 +47,8 @@ export function motivosPosibles(
 }
 
 /**
- * El primer día en que lo que debe ya no puede bajar: ni cancelarla, ni marcar que no llegó, ni quitarle noches. null: ya
- * es así, porque llegó o se canceló (#101).
+ * El primer día en que lo que debe ya no baja al cancelarla, marcar que no llegó ni cambiarle las fechas. null: ya es así,
+ * porque llegó o se canceló (#101). Irse antes sí la baja, pero no mientras la deba una empresa (ADR-0036).
  */
 export function firmeDesde({
   entrada,

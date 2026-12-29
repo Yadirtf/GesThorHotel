@@ -13,7 +13,7 @@ import type { Respuesta } from './cliente';
 export const rutaSalida = (id: string) => `${RESERVAS}/${id}/salida`;
 /** Lo de 0057: ni en una respuesta ni en el registro. */
 export const FUGA_SALIDAS =
-  /salida_id|salidas_(pkey|de_reserva|reserva)|salio_quien_llego|salida_registrada|estadia_con_salida|se deshace sola/;
+  /salida_id|salidas_(pkey|de_reserva|reserva)|salio_quien_llego|salida_registrada|estadia_con_salida|estadia_acortada|salida_reservada|se deshace sola/;
 
 export function sinFuga(r: Respuesta, estado: number, muestra: string): void {
   sinFugaFolios(r, estado, muestra);

@@ -73,6 +73,7 @@ export type ErrorLlegada =
   | 'ya-no-activa'
   | 'plazo-para-deshacer'
   | 'saldo-trasladado'
+  | 'con-noches-quitadas'
   | 'no-encontrada'
   | 'pide-contrasena'
   | 'sin-permiso'

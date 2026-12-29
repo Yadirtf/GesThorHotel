@@ -1,7 +1,7 @@
 import type { ErrorAnotar, Folio } from '../dominio/folio';
 import { type TextoAviso, textoFalloAnotar } from './textos-anotar';
 import { AL_DESHACER, AL_PASAR } from './textos-empresa';
-import { AL_REABRIR, AL_SALIR, DUDA_DE_SALIDA } from './textos-salida';
+import { AL_REABRIR, AL_SALIR, AL_SALIR_ANTES, DUDA_DE_SALIDA } from './textos-salida';
 
 export type Que =
   | 'consumo'
@@ -14,6 +14,7 @@ export type Que =
   | 'pasar'
   | 'deshacer'
   | 'salir'
+  | 'antes'
   | 'reabrir';
 export const QUE_ANULA = {
   consumo: 'anular-consumo',
@@ -22,7 +23,7 @@ export const QUE_ANULA = {
 } as const;
 
 export function textoDuda(que: Que): TextoAviso {
-  if (que === 'salir' || que === 'reabrir') return DUDA_DE_SALIDA[que];
+  if (que === 'salir' || que === 'antes' || que === 'reabrir') return DUDA_DE_SALIDA[que];
   if (que === 'consumo' || que === 'pago') {
     return {
       titulo: `No sabemos si quedó el ${que}`,
@@ -173,6 +174,7 @@ export function textoFallo(que: Que, error: ErrorAnotar, folio: Folio): TextoAvi
   if (que === 'pasar') return AL_PASAR[error] ?? textoFalloAnotar(error, folio);
   if (que === 'deshacer') return AL_DESHACER[error] ?? textoFalloAnotar(error, folio);
   if (que === 'salir') return AL_SALIR[error] ?? textoFalloAnotar(error, folio);
+  if (que === 'antes') return AL_SALIR_ANTES[error] ?? textoFalloAnotar(error, folio);
   if (que === 'reabrir') return AL_REABRIR[error] ?? textoFalloAnotar(error, folio);
   if (error === 'sin-permiso') return SIN_PERMISO[que];
   if (que === 'anular-devolucion' && AL_ANULAR_DEVOLUCION[error]) {

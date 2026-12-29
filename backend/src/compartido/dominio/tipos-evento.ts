@@ -84,6 +84,7 @@ export const GRUPO_DE_EVENTO = {
   'folios.traslado-deshecho': 'cuentas',
   'folios.estadia-cerrada': 'reservas',
   'folios.salida-deshecha': 'reservas',
+  'folios.salida-anticipada': 'reservas',
   'folios.pago-de-empresa-registrado': 'cuentas',
   'folios.pago-de-empresa-anulado': 'cuentas',
   'folios.retencion-registrada': 'cuentas',

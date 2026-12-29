@@ -15820,6 +15820,154 @@
         ]
       }
     },
+    "/api/v1/reservas/{reservaId}/salida/anticipada": {
+      "put": {
+        "operationId": "SalidasController_seVaAntes_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "salida": {
+                    "description": "`siSeVaHoy` de la cuenta que se miraba. Si ya no es esa, no se quita nada",
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "versionVista": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "`version` de la cuenta que se miraba"
+                  },
+                  "totalVisto": {
+                    "type": "string",
+                    "pattern": "^\\d{1,16}\\.\\d{2}$",
+                    "description": "Lo que valdría el hospedaje, como se le dijo al huésped"
+                  }
+                },
+                "required": [
+                  "salida",
+                  "versionVista",
+                  "totalVisto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "La cuenta sin las noches que no duerme. Repetirlo no quita más",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Falta el check-in, ya salió, no hay noches por quitar, la cuenta cambió o la debe una empresa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
     "/api/v1/reservas/{reservaId}/salida/deshacer": {
       "post": {
         "operationId": "SalidasController_noSalio_v1",
@@ -22019,6 +22167,25 @@
           "admiteConsumos": {
             "type": "boolean",
             "description": "Si hoy se le pueden agregar consumos"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Se manda al irse antes: si las fechas cambiaron, no se quita nada"
+          },
+          "saleDesde": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "El primer día en que puede hacer el check-out. Con PIN, solo el de su salida"
+          },
+          "siSeVaHoy": {
+            "nullable": true,
+            "description": "Hasta qué día se le cobraría si se fuera hoy. null: no se quitaría ninguna noche",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           }
         },
         "required": [
@@ -22031,7 +22198,10 @@
           "repartoHospedaje",
           "versionReparto",
           "cierre",
-          "admiteConsumos"
+          "admiteConsumos",
+          "version",
+          "saleDesde",
+          "siSeVaHoy"
         ],
         "additionalProperties": false
       },
@@ -23032,6 +23202,7 @@
                     "folios.traslado-deshecho",
                     "folios.estadia-cerrada",
                     "folios.salida-deshecha",
+                    "folios.salida-anticipada",
                     "folios.pago-de-empresa-registrado",
                     "folios.pago-de-empresa-anulado",
                     "folios.retencion-registrada",

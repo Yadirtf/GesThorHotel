@@ -1,4 +1,5 @@
 import { Dinero, type Fecha, fechaEn, sumarDias } from '@gesthor/dominio';
+import { saleDesde } from '../../../compartido/dominio/salida-del-huesped';
 import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import type { CodigoErrorFolio } from './errores-folio';
 import type { Cierre, Cuenta } from './folio';
@@ -39,15 +40,17 @@ export function aTiempoDeReabrir(
 
 /**
  * Qué impide el check-out, o null (#102, ADR-0035). Cada cuenta en cero: lo que a una le sobra no paga lo que otra debe,
- * porque son personas distintas (ADR-0028). Lo que pasó a una empresa ya no lo debe la cuenta.
+ * porque son personas distintas (ADR-0028). Lo que pasó a una empresa ya no lo debe la cuenta. Quien se va el mismo día en
+ * que llegó también sale, pero no con PIN.
  */
 export function impideSalir(
-  { llego, salida }: Pick<Cuenta, 'llego' | 'salida'>,
+  { primeraNoche, salida }: Pick<Cuenta, 'primeraNoche' | 'salida'>,
   subcuentas: readonly Subcuenta[],
   hoy: Fecha,
+  conPin = false,
 ): Extract<CodigoErrorFolio, `salida.${string}`> | null {
-  if (!llego) return 'salida.sin_llegada';
-  if (hoy < salida) return 'salida.antes_de_tiempo';
+  if (primeraNoche === null) return 'salida.sin_llegada';
+  if (hoy < (conPin ? salida : saleDesde(salida, primeraNoche))) return 'salida.antes_de_tiempo';
   const cero = Dinero.cero();
   if (subcuentas.some(({ saldo }) => saldo.esMayorQue(cero))) return 'salida.saldo_pendiente';
   return subcuentas.some(({ saldo }) => saldo.esNegativo()) ? 'salida.saldo_a_favor' : null;

@@ -60,7 +60,7 @@ export function useAcciones(
       olvidar();
       hacerSalida(reservaId);
     },
-    abrirReabrir: abrir(salida.reabrir),
+    ...{ abrirReabrir: abrir(salida.reabrir), abrirAntes: abrir(salida.antes) },
     /** Lo anulado que se está volviendo a anotar bien. */
     deAntes,
     abrirAnular: ({ id }: Movimiento) => {

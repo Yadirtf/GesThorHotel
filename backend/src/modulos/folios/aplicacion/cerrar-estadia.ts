@@ -30,14 +30,14 @@ export class CerrarEstadia {
   ejecutar(
     solicitante: Solicitante,
     { reservaId, salidaId }: PedidoDeSalida,
-    /** Una que terminó o se canceló responde igual que si no existiera. */
-    soloVigentes = false,
+    /** Una que terminó o se canceló responde igual que si no existiera, y nadie sale antes de su día. */
+    conPin = false,
   ): Promise<Resultado<VistaFolio, ErrorFolio>> {
     return this.folios.cambiar<VistaFolio>(contextoDe(solicitante), async (cambios) => {
       const leida = await cambios.retener(reservaId);
       const instante = this.reloj.ahora();
       const hoy = hoyEnHotel(instante);
-      if (!leida || (soloVigentes && !estaVigente(leida.cuenta, hoy))) {
+      if (!leida || (conPin && !estaVigente(leida.cuenta, hoy))) {
         return fallo(errorFolio('folio.reserva_no_encontrada'));
       }
       const antes = vistaDe(leida, hoy);
@@ -51,13 +51,15 @@ export class CerrarEstadia {
       if (deQuien) {
         return fallo(errorFolio(deQuien === reservaId ? 'salida.deshecha' : 'salida.id_en_uso'));
       }
-      const impide = impideSalir(leida.cuenta, antes.subcuentas, hoy);
+      const impide = impideSalir(leida.cuenta, antes.subcuentas, hoy, conPin);
       if (impide) return fallo(errorFolio(impide));
       const hecha = await cambios.cerrar(reservaId, salidaId);
       for (const evento of eventosDeSalida(leida.cuenta, salidaId, hecha, instante)) {
         await cambios.registrar(evento);
       }
-      return exito(vistaDe({ ...leida, cuenta: { ...leida.cuenta, cierre: hecha.cierre } }, hoy));
+      const version = leida.cuenta.version + 1;
+      const cuenta = { ...leida.cuenta, version, cierre: hecha.cierre };
+      return exito(vistaDe({ ...leida, cuenta }, hoy));
     });
   }
 }

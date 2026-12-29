@@ -30,6 +30,7 @@ const POR_CODIGO: Readonly<Record<string, ErrorLlegada>> = {
   'llegada.id_en_uso': 'deshecha',
   'llegada.no_registrada': 'cambio-entretanto',
   'llegada.saldo_trasladado': 'saldo-trasladado',
+  'llegada.con_noches_quitadas': 'con-noches-quitadas',
   'llegada.plazo_para_deshacer': 'plazo-para-deshacer',
   'reserva.cambio_entretanto': 'cambio-entretanto',
   'reserva.huesped_no_disponible': 'huesped-no-disponible',

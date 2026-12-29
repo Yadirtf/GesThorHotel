@@ -21,7 +21,11 @@ export const ocupacionDelDiaPg: OcupacionDelDia = {
         FROM estadias e
        WHERE ${EN_SEDE} AND salida >= ${dia} AND entrada < ${dia} AND liberada_por IS NULL
          AND coalesce((SELECT l.primera_noche FROM llegadas l
-                        WHERE l.empresa_id = e.empresa_id AND l.id = e.llegada_id), entrada) < ${dia}`);
+                        WHERE l.empresa_id = e.empresa_id AND l.id = e.llegada_id), entrada) < ${dia}
+         -- Quien se fue un día antes ya no durmió ahí: su habitación se limpió entonces (#102).
+         AND NOT EXISTS (SELECT 1 FROM salidas s
+                          WHERE s.empresa_id = e.empresa_id AND s.id = e.salida_id
+                            AND (s.registrada_en AT TIME ZONE 'America/Bogota')::date < ${dia})`);
     return new Map(rows.map(({ habitacionId, ...ocupacion }) => [habitacionId, ocupacion]));
   },
 };

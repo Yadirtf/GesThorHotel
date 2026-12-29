@@ -36,9 +36,18 @@ async function leer(tx: Transaccion, reservaId: string): Promise<CuentaReservada
     companiaId: reserva.grupo ? reserva.grupo.companiaId : reserva.companiaId,
     firmeDesde: firmeDesde(reserva),
     noches: await leerNoches(tx, reservaId),
+    version: await leerVersion(tx, reservaId),
     cancelacion: cancelacionDe(reserva),
-    ...{ llego: reserva.llegada !== null, cierre: reserva.cierre },
+    ...{ primeraNoche: reserva.llegada?.primeraNoche ?? null, cierre: reserva.cierre },
   };
+}
+
+async function leerVersion(tx: Transaccion, reservaId: string): Promise<number> {
+  const { rows } = await tx.execute<{ version: number }>(
+    sql`SELECT version FROM estadias WHERE ${EN_SEDE} AND reserva_id = ${reservaId}`,
+  );
+  if (!rows[0]) throw new Error('La reserva no tiene su estadía');
+  return rows[0].version;
 }
 
 export async function leerNoches(

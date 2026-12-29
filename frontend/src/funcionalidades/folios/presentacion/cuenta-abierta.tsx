@@ -15,6 +15,7 @@ import { Contenido } from './contenido-cuenta';
 import { Dialogos } from './dialogos-cuenta';
 import { EstadoSalida } from './estado-salida';
 import { PasarAEmpresa } from './pasar-a-empresa';
+import { SeVaHoy } from './se-va-hoy';
 import { TarjetaSaldo } from './tarjeta-saldo';
 import { useAcciones } from './use-acciones';
 import type { Cuenta } from './use-cuenta';
@@ -61,6 +62,7 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
             <TarjetaSaldo folio={folio}>
               <EstadoSalida {...propiedades} alDeshacer={acciones.abrirReabrir} />
               <JuntoAlSaldo {...propiedades} acciones={acciones} />
+              <SeVaHoy {...propiedades} acciones={acciones} />
               <PasarAEmpresa {...propiedades} alPasar={acciones.abrirPasar} />
               {ancha && botones ? (
                 <div className="flex flex-col gap-3 *:whitespace-normal">{botones}</div>

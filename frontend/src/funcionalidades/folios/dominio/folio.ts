@@ -60,6 +60,12 @@ export interface Folio {
   readonly cuentas: readonly Subcuenta[];
   readonly repartoHospedaje: Porcentajes;
   readonly versionReparto: number;
+  /** Cambia con las fechas o la habitación: se manda al irse antes. */
+  readonly version: number;
+  /** El primer día en que puede hacer el check-out; con PIN, solo el de su salida. */
+  readonly saleDesde: Fecha;
+  /** Hasta qué día pagaría si se fuera hoy; null: no se le quitaría ninguna noche. */
+  readonly siSeVaHoy: Fecha | null;
   /** null: no se ha hecho el check-out. */
   readonly cierre: Cierre | null;
 }
