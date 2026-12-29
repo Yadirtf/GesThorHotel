@@ -1,4 +1,4 @@
-import { fallo, type Fecha, type Resultado } from '@gesthor/dominio';
+import { fallo, type Resultado } from '@gesthor/dominio';
 import { sql } from 'drizzle-orm';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import {
@@ -17,12 +17,12 @@ import type {
   LecturaDeLlegada,
   LecturaParaPreparar,
   LlegadaNueva,
-  PorComprobar,
   RepositorioLlegadas,
 } from '../aplicacion/puertos/llegadas';
 import { errorReserva, type ErrorReserva } from '../dominio/errores-reserva';
 import type { Llegada } from '../dominio/llegada';
 import { leerQueLlega } from './leer-que-llega-pg';
+import { leerAdentro, leerUsadas } from './quien-esta-adentro-pg';
 import { sinOfrecer } from './repositorio-estadias-pg';
 import { turnoDeReservas } from './turno-de-reservas';
 
@@ -40,9 +40,10 @@ export class RepositorioLlegadasPg implements RepositorioLlegadas {
   leer<T>(contexto: ContextoEmpresa, trabajo: (l: LecturaParaPreparar) => Promise<T>): Promise<T> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, (tx) =>
       trabajo({
-        ...this.lectura(tx),
+        ...lecturaEn(tx, this.habitaciones),
         plano: () => this.habitaciones.plano(compartir(tx)),
         ocupadas: (noches, hoy) => sinOfrecer(tx, this.habitaciones, noches, hoy),
+        adentro: (desde, hoy) => leerAdentro(tx, desde, hoy),
       }),
     );
   }
@@ -53,33 +54,36 @@ export class RepositorioLlegadasPg implements RepositorioLlegadas {
   ): Promise<Resultado<T, E | ErrorReserva>> {
     try {
       return await this.escrituras.ejecutar(contexto, (tx) =>
-        trabajo({
-          ...this.lectura(tx),
-          reservaDe: (llegadaId) => leerReservaDe(tx, llegadaId),
-          retenerHabitacion: (id) => this.habitaciones.retenerActiva(compartir(tx), id),
-          registrarLlegada: (id, version, llegada) => registrarLlegada(tx, id, version, llegada),
-          completarHuesped: (llegadaId, huespedId) => completarHuesped(tx, llegadaId, huespedId),
-          deshacer: (reservaId, version) => senalar(tx, reservaId, version, null),
-          ensuciar: (id) => this.habitaciones.ensuciar(compartir(tx), id),
-          registrar: (evento) => registrarEventos(tx, [evento]),
-        }),
+        trabajo(llegadasEn(tx, this.habitaciones)),
       );
     } catch (causa) {
-      // El id es de otra sede del hotel: desde esta no se ve.
-      const codigo: unknown = causa instanceof ChoqueDeBase ? causa.codigo : null;
-      if (esChoque(codigo)) return fallo(errorReserva(codigo));
+      const error = errorAlLlegar(causa);
+      if (error) return fallo(error);
       throw causa;
     }
   }
-
-  private lectura(tx: Transaccion): LecturaDeLlegada {
-    return {
-      deReserva: (reservaId) => leerQueLlega(tx, reservaId),
-      marcas: (ids) => this.habitaciones.marcas(compartir(tx), ids),
-      usadas: (habitaciones, reservaId, hoy) => leerUsadas(tx, habitaciones, reservaId, hoy),
-    };
-  }
 }
+
+const lecturaEn = (tx: Transaccion, habitaciones: HabitacionesVendibles): LecturaDeLlegada => ({
+  deReserva: (reservaId) => leerQueLlega(tx, reservaId),
+  marcas: (ids) => habitaciones.marcas(compartir(tx), ids),
+  usadas: (cuales, reservaId, hoy) => leerUsadas(tx, cuales, reservaId, hoy),
+});
+
+/** Lo que se puede hacer con el turno de reservas tomado. */
+export const llegadasEn = (
+  tx: Transaccion,
+  habitaciones: HabitacionesVendibles,
+): EscrituraDeLlegada => ({
+  ...lecturaEn(tx, habitaciones),
+  reservaDe: (llegadaId) => leerReservaDe(tx, llegadaId),
+  retenerHabitacion: (id) => habitaciones.retenerActiva(compartir(tx), id),
+  registrarLlegada: (id, version, llegada) => registrarLlegada(tx, id, version, llegada),
+  completarHuesped: (llegadaId, huespedId) => completarHuesped(tx, llegadaId, huespedId),
+  deshacer: (reservaId, version) => senalar(tx, reservaId, version, null),
+  ensuciar: (id) => habitaciones.ensuciar(compartir(tx), id),
+  registrar: (evento) => registrarEventos(tx, [evento]),
+});
 
 const CHOQUES = [
   'llegada.id_en_uso',
@@ -89,22 +93,11 @@ const CHOQUES = [
 const esChoque = (codigo: unknown): codigo is (typeof CHOQUES)[number] =>
   (CHOQUES as readonly unknown[]).includes(codigo);
 
-/** Con el check-out hecho ya quedó sucia en ese momento: lo que se marque después vale. */
-async function leerUsadas(
-  tx: Transaccion,
-  habitaciones: readonly PorComprobar[],
-  reservaId: string,
-  hoy: Fecha,
-): Promise<ReadonlySet<string>> {
-  const { rows } = await tx.execute<{ id: string }>(sql`
-    SELECT h.id FROM unnest(${sql.param(habitaciones.map((h) => h.habitacionId))}::uuid[],
-                            ${sql.param(habitaciones.map((h) => h.desde))}::date[]) AS h (id, desde)
-     WHERE EXISTS (SELECT 1 FROM estadias e
-                    WHERE e.empresa_id = public.app_empresa_id() AND e.sede_id = public.app_sede_id()
-                      AND e.habitacion_id = h.id AND e.salida <= ${hoy}
-                      AND e.salida >= coalesce(h.desde, DATE '2020-01-01')
-                      AND e.liberada_por IS NULL AND e.salida_id IS NULL AND e.reserva_id <> ${reservaId})`);
-  return new Set(rows.map((h) => h.id));
+/** null: no es un choque del check-in. */
+export function errorAlLlegar(causa: unknown): ErrorReserva | null {
+  // El id es de otra sede del hotel: desde esta no se ve.
+  const codigo: unknown = causa instanceof ChoqueDeBase ? causa.codigo : null;
+  return esChoque(codigo) ? errorReserva(codigo) : null;
 }
 
 async function leerReservaDe(tx: Transaccion, llegadaId: string): Promise<string | null> {

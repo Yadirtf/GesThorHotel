@@ -10,16 +10,19 @@ export const personas = z
 /** Un monto viaja como texto decimal exacto. */
 export const monto = z.string().regex(/^\d{1,16}\.\d{2}$/, 'Falta el total');
 
+/** En la dirección llegan como texto. */
+export const personasEscritas = z
+  .string(ELIGE_PERSONAS)
+  .regex(/^\d{1,2}$/, ELIGE_PERSONAS)
+  .transform(Number)
+  .pipe(personas);
+
 /** Las dos fechas o ninguna; en la dirección, las personas llegan como texto. */
 export const esquemaCotizar = z
   .strictObject({
     entrada: fecha.optional(),
     salida: fecha.optional(),
-    personas: z
-      .string(ELIGE_PERSONAS)
-      .regex(/^\d{1,2}$/, ELIGE_PERSONAS)
-      .transform(Number)
-      .pipe(personas),
+    personas: personasEscritas,
     companiaId: z.uuid('Elige la empresa').toLowerCase().optional(),
   })
   .refine((c) => (c.entrada === undefined) === (c.salida === undefined), {

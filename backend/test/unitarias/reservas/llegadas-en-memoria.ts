@@ -1,10 +1,13 @@
 import type { Fecha } from '@gesthor/dominio';
 import { DeshacerLlegada } from '../../../src/modulos/reservas/aplicacion/deshacer-llegada';
+import { HabitacionesParaHoy } from '../../../src/modulos/reservas/aplicacion/habitaciones-para-hoy';
 import { PrepararLlegada } from '../../../src/modulos/reservas/aplicacion/preparar-llegada';
 import type {
   LecturaDeLlegada,
   RepositorioLlegadas,
 } from '../../../src/modulos/reservas/aplicacion/puertos/llegadas';
+import type { RepositorioSinReserva } from '../../../src/modulos/reservas/aplicacion/puertos/sin-reserva';
+import { RecibirSinReserva } from '../../../src/modulos/reservas/aplicacion/recibir-sin-reserva';
 import { RegistrarLlegada } from '../../../src/modulos/reservas/aplicacion/registrar-llegada';
 import type { MarcaDeLimpieza } from '../../../src/modulos/reservas/dominio/llegada';
 import { sedeEnMemoria, TIPOS, uuid } from './reservas-en-memoria';
@@ -20,6 +23,8 @@ export function llegadasEnMemoria(ahora = '2026-12-22T20:00:00Z') {
   );
   /** Cuándo salió alguien de cada habitación. */
   const salidas: { habitacionId: string; salida: string }[] = [];
+  /** Dónde hay alguien sin check-out, y qué día sale. */
+  const adentro = new Map<string, Fecha>();
   const versiones = new Map<string, number>();
   const usadas = new Map<string, string>();
   const inactivas = new Set<string>();
@@ -36,11 +41,13 @@ export function llegadasEnMemoria(ahora = '2026-12-22T20:00:00Z') {
       Promise.resolve(
         new Set(
           habitaciones
-            .filter(({ habitacionId, desde }) =>
-              salidas.some(
-                (s) =>
-                  s.habitacionId === habitacionId && s.salida <= hoy && s.salida >= (desde ?? ''),
-              ),
+            .filter(
+              ({ habitacionId, desde }) =>
+                (adentro.get(habitacionId) ?? hoy) > hoy ||
+                salidas.some(
+                  (s) =>
+                    s.habitacionId === habitacionId && s.salida <= hoy && s.salida >= (desde ?? ''),
+                ),
             )
             .map((h) => h.habitacionId),
         ),
@@ -68,6 +75,8 @@ export function llegadasEnMemoria(ahora = '2026-12-22T20:00:00Z') {
             ),
           }),
         ocupadas: (noches, hoy) => Promise.resolve(sede.ocupadas(noches, hoy)),
+        adentro: (desde) =>
+          Promise.resolve(new Map([...adentro].filter(([, salida]) => salida >= desde))),
       }),
     cambiar: (_, trabajo) =>
       trabajo({
@@ -120,11 +129,25 @@ export function llegadasEnMemoria(ahora = '2026-12-22T20:00:00Z') {
     ...{ total: sede.tarifas.base[0]!.precio, noReembolsable: false },
     ...{ cancelacion: null, llegada: null, cierre: null },
   };
-  const { nombrar, reloj, huespedes } = sede;
+  const { nombrar, reloj, huespedes, reservas, ocupaciones, eventos } = sede;
+  const recepcion: RepositorioSinReserva = {
+    recibir: async (contexto, trabajo) => {
+      const antes = [reservas.length, ocupaciones.length, eventos.length] as const;
+      const hecho = await sede.ventas.cambiar(contexto, (ventas) =>
+        repositorio.cambiar(contexto, (llegadas) => trabajo(ventas, llegadas)),
+      );
+      // Como la base: si falla no queda nada.
+      if (!hecho.ok)
+        [reservas, ocupaciones, eventos].forEach((lista, i) => lista.splice(antes[i] ?? 0));
+      return hecho;
+    },
+  };
   return {
     ...sede,
-    ...{ marcas, salidas, inactivas, vender },
+    ...{ marcas, salidas, adentro, inactivas, vender },
     preparar: new PrepararLlegada(repositorio, nombrar, reloj),
+    paraHoy: new HabitacionesParaHoy(repositorio, reloj),
+    recibir: new RecibirSinReserva(recepcion, sede.precioDeVenta, huespedes, nombrar, reloj),
     registrar: new RegistrarLlegada(repositorio, huespedes, nombrar, reloj),
     deshacer: new DeshacerLlegada(repositorio, nombrar, reloj),
   };

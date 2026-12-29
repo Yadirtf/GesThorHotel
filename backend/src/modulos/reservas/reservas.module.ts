@@ -27,6 +27,7 @@ import { PROVEEDORES_FIRMAS } from './infraestructura/proveedores-firmas';
 import { PROVEEDORES_GRUPOS } from './infraestructura/proveedores-grupos';
 import { PROVEEDORES_LLEGADAS } from './infraestructura/proveedores-llegadas';
 import { PROVEEDORES_RESERVAS } from './infraestructura/proveedores-reservas';
+import { PROVEEDORES_SIN_RESERVA } from './infraestructura/proveedores-sin-reserva';
 import { BloqueosController } from './presentacion/bloqueos.controller';
 import { CalendarioController } from './presentacion/calendario.controller';
 import { CambiosController } from './presentacion/cambios.controller';
@@ -38,6 +39,7 @@ import { HistorialController } from './presentacion/historial.controller';
 import { LlegadasController } from './presentacion/llegadas.controller';
 import { PoliticasController } from './presentacion/politicas.controller';
 import { ReservasController } from './presentacion/reservas.controller';
+import { SinReservaController } from './presentacion/sin-reserva.controller';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
@@ -46,6 +48,8 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   imports: [EmpresasModule, HabitacionesModule, HuespedesModule, TarifasModule, CompaniasModule],
   controllers: [
     DisponibilidadController,
+    // Antes que las de una reserva: «con-llegada» no es un id.
+    SinReservaController,
     ReservasController,
     GruposController,
     BloqueosController,
@@ -61,6 +65,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     ...PROVEEDORES_RESERVAS,
     ...PROVEEDORES_CAMBIOS,
     ...PROVEEDORES_LLEGADAS,
+    ...PROVEEDORES_SIN_RESERVA,
     ...PROVEEDORES_FIRMAS,
     ...PROVEEDORES_GRUPOS,
     ...PROVEEDORES_BLOQUEOS,

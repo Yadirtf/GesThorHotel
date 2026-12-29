@@ -55,7 +55,7 @@ const estadias = new RepositorioEstadiasPg(ejecutor, habitacionesVendiblesPg);
 export const precios = new CotizarEstadias(new RepositorioTarifasPg(ejecutor));
 const huespedes = new NombresHuespedesPg(ejecutor);
 const leerCompania: LeerCompania = (ctx, id) => new CompaniasBrevesPg(ejecutor).leer(ctx, id);
-const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes, leerCompania);
+export const precioDeVenta = new PrecioDeVenta(estadias, precios, huespedes, leerCompania);
 export const nombrar = new NombrarReservas(
   new NombresInventarioPg(ejecutor),
   huespedes,

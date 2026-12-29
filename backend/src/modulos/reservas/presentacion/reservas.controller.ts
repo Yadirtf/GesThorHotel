@@ -34,7 +34,6 @@ import {
   SesionActual,
 } from '../../../compartido/presentacion/seguridad/con-sesion.decorador';
 import {
-  HORA,
   LimitePorCuenta,
   MINUTO,
 } from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
@@ -57,6 +56,7 @@ import {
   type RespuestaReserva,
   type RespuestaReservas,
 } from './esquemas-reservas';
+import { TOPE_DE_VENTAS } from './tope-de-ventas';
 
 /** Las reservas de la sede activa (#80). El precio lo calcula el servidor y la habitación se asigna sola. */
 @ApiTags('reservas')
@@ -72,13 +72,7 @@ export class ReservasController {
   @Post()
   @PermitidoConPin()
   @Header('Cache-Control', 'no-store')
-  @LimitePorCuenta({
-    nombre: 'reservas-crear',
-    topes: [
-      [20, MINUTO],
-      [120, HORA],
-    ],
-  })
+  @LimitePorCuenta(TOPE_DE_VENTAS)
   @ApiBody({ schema: cuerpoOpenApi(esquemaCrearReserva) })
   @ApiCreatedResponse({
     description: 'Como quedó. El mismo pedido repetido devuelve la misma reserva',

@@ -27,6 +27,10 @@ export const MINUTOS_PARA_DESHACER = 60;
 /** Lo que hay para anotar una llegada olvidada: después, decir que alguien durmió ahí ya no se puede comprobar. */
 export const DIAS_PARA_ANOTARLA = 7;
 
+/** Sin reserva se entra hoy, o esta noche si todavía no amanece (#103). */
+export const entraYa = (entrada: Fecha, instante: Date): boolean =>
+  entrada === fechaEn(instante, ZONA_HOTEL) || entrada === nocheDe(instante);
+
 /** `yaEstaba`: después de que terminó solo se anota el olvido, que es lo que falta para poder cerrarla (#102). */
 export function impideLlegar(
   { entrada, salida }: Noches,
