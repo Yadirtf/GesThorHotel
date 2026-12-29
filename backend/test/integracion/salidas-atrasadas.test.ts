@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { contextoDe } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import { compartir } from '../../src/compartido/infraestructura/base-datos/compartir-transaccion';
+import { CalendarioPg } from '../../src/modulos/reservas/infraestructura/calendario-pg';
+import { habitacionesVendiblesPg } from '../../src/modulos/habitaciones/infraestructura/habitaciones-vendibles-pg';
 import { ocupacionDelDiaPg } from '../../src/modulos/reservas/infraestructura/ocupacion-del-dia-pg';
 import { codigo } from './apoyo-habitaciones';
 import { filas } from './apoyo-huespedes';
@@ -49,4 +51,17 @@ describe('anotado un día tarde', () => {
     );
     expect(hoy.get(habitacionId)).toEqual({ situacion: 'sale', yaSalio: false });
   });
+});
+
+it('el calendario dice quién ya salió', async () => {
+  const { id } = await pagada();
+  const calendario = new CalendarioPg(ejecutor, habitacionesVendiblesPg);
+  const suya = async () => {
+    const ventana = { desde: dia(0), hasta: dia(1) };
+    const { estadias } = await calendario.leer(contextoDe(hotel.centro), ventana, dia(0));
+    return estadias.find((e) => e.reservaId === id);
+  };
+  expect(await suya()).toMatchObject({ alojado: true, yaSalio: false });
+  await salir(id);
+  expect(await suya()).toMatchObject({ alojado: true, yaSalio: true });
 });

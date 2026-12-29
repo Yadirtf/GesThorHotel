@@ -2803,6 +2803,8 @@ export interface components {
                     huesped: string | null;
                     /** @description Ya se hizo el check-in: solo se le agregan noches */
                     alojado: boolean;
+                    /** @description Ya se hizo el check-out: no cambia nada */
+                    yaSalio: boolean;
                     /** @description null: es una reserva suelta */
                     grupo: {
                         /** Format: uuid */

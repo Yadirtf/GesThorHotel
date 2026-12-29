@@ -21190,6 +21190,10 @@
                         "type": "boolean",
                         "description": "Ya se hizo el check-in: solo se le agregan noches"
                       },
+                      "yaSalio": {
+                        "type": "boolean",
+                        "description": "Ya se hizo el check-out: no cambia nada"
+                      },
                       "grupo": {
                         "nullable": true,
                         "description": "null: es una reserva suelta",
@@ -21253,6 +21257,7 @@
                       "numero",
                       "huesped",
                       "alojado",
+                      "yaSalio",
                       "grupo",
                       "entrada",
                       "salida",

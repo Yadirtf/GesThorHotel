@@ -40,6 +40,8 @@ const esquemaCalendario = z.object({
           personas: z.number(),
           tipoVendidoId: z.string().nullable(),
           alojado: z.boolean(),
+          // La API anterior no lo manda.
+          yaSalio: z.boolean().default(false),
         }),
       ),
       apartadas: z.array(
