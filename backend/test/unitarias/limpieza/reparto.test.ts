@@ -18,6 +18,7 @@ const habitacion = (
   pisoId: null,
   estado,
   marcadaEn: marcadaEn === null ? null : new Date(marcadaEn),
+  cambioId: null,
 });
 const situacion = (
   habitaciones: HabitacionPorRepartir[],

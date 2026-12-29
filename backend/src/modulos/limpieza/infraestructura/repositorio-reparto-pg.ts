@@ -69,7 +69,7 @@ export class RepositorioRepartoPg implements RepositorioReparto {
 
   private cambiosEn(tx: Transaccion): CambiosTarea {
     return {
-      marcar: (ids, estado) => this.estados.guardar(compartir(tx), ids, estado),
+      marcar: (ids, estado, cambioId) => this.estados.guardar(compartir(tx), ids, estado, cambioId),
       registrar: (eventos) => registrarEventos(tx, eventos),
     };
   }

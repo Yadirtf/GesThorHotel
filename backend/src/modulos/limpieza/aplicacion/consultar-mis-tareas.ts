@@ -8,10 +8,15 @@ import { ZONA_HOTEL } from '../../../compartido/dominio/zona-hotel';
 import type { RepositorioReparto, TableroDeLimpieza } from './puertos/reparto';
 import { type Tarea, tareasDe } from './tareas';
 
+/** Con el cambio que la dejó así, para poder marcarla sin señal (ADR-0038). */
+export interface TareaPropia extends Tarea {
+  readonly cambioId: string | null;
+}
+
 export interface MisTareas {
   readonly fecha: Fecha;
   readonly pisos: TableroDeLimpieza['pisos'];
-  readonly tareas: readonly Tarea[];
+  readonly tareas: readonly TareaPropia[];
 }
 
 /** Solo lo que tiene hoy quien pregunta (#89): ni las demás habitaciones ni sus pisos. */
@@ -29,6 +34,11 @@ export class ConsultarMisTareas {
       (t) => tablero.asignaciones.get(t.habitacionId) === miembroId,
     );
     const mios = new Set(tareas.map((t) => t.pisoId));
-    return { fecha, pisos: tablero.pisos.filter((p) => mios.has(p.pisoId)), tareas };
+    const cambios = new Map(tablero.habitaciones.map((h) => [h.habitacionId, h.cambioId]));
+    return {
+      fecha,
+      pisos: tablero.pisos.filter((p) => mios.has(p.pisoId)),
+      tareas: tareas.map((t) => ({ ...t, cambioId: cambios.get(t.habitacionId) ?? null })),
+    };
   }
 }

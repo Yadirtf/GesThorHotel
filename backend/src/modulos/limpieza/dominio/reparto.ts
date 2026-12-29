@@ -11,6 +11,8 @@ export interface HabitacionPorRepartir {
   readonly estado: 'sucia' | 'limpia' | 'inspeccionada' | 'fuera-de-servicio';
   /** Cuándo cambió su estado por última vez; null si no se sabe. */
   readonly marcadaEn: Date | null;
+  /** El cambio que la dejó así; null si nunca se ha marcado (ADR-0038). */
+  readonly cambioId: string | null;
 }
 
 /** Quién la limpia hoy, o nadie. `visto` es quien aparecía al decidir: si ya es otra persona, se decide de nuevo. */

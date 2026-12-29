@@ -17109,6 +17109,13 @@
                           "yaSalio": {
                             "type": "boolean",
                             "description": "Y ya hizo el check-out: se puede entrar"
+                          },
+                          "cambioId": {
+                            "nullable": true,
+                            "description": "Cambia cada vez que se usa o se marca",
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           }
                         },
                         "required": [
@@ -17117,7 +17124,8 @@
                           "pisoId",
                           "estado",
                           "situacion",
-                          "yaSalio"
+                          "yaSalio",
+                          "cambioId"
                         ],
                         "additionalProperties": false
                       }
@@ -17221,28 +17229,71 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "estado": {
-                    "type": "string",
-                    "enum": [
-                      "sucia",
-                      "limpia"
-                    ]
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "estado": {
+                        "type": "string",
+                        "enum": [
+                          "sucia",
+                          "limpia"
+                        ]
+                      },
+                      "estadoVisto": {
+                        "type": "string",
+                        "enum": [
+                          "sucia",
+                          "limpia"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "estado",
+                      "estadoVisto"
+                    ],
+                    "additionalProperties": false
                   },
-                  "estadoVisto": {
-                    "type": "string",
-                    "enum": [
-                      "sucia",
-                      "limpia"
-                    ]
+                  {
+                    "type": "object",
+                    "properties": {
+                      "estado": {
+                        "type": "string",
+                        "enum": [
+                          "sucia",
+                          "limpia"
+                        ]
+                      },
+                      "operacionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Uno por marca: repetir el envío no la aplica dos veces"
+                      },
+                      "sobre": {
+                        "nullable": true,
+                        "description": "El cambioId que se veía al marcar",
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "fecha": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                        "description": "El día de la lista en que se marcó"
+                      }
+                    },
+                    "required": [
+                      "estado",
+                      "operacionId",
+                      "sobre",
+                      "fecha"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Una marca que pudo esperar sin señal"
                   }
-                },
-                "required": [
-                  "estado",
-                  "estadoVisto"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           }
@@ -17292,7 +17343,7 @@
             }
           },
           "409": {
-            "description": "Otra persona la marcó mientras tanto",
+            "description": "Cambió mientras tanto, o es de otro día",
             "content": {
               "application/json": {
                 "schema": {

@@ -42,3 +42,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0035](0035-check-out.md) | Check-out: una salida que solo se agrega, con cada cuenta en cero, y desde ahí los cargos no cambian | Aceptada |
 | [0036](0036-irse-antes.md) | Irse antes: se acorta la estadía, se pagan las noches que durmió y las demás vuelven a la venta | Aceptada |
 | [0037](0037-cambio-de-habitacion.md) | Cambiar de habitación: la misma estadía pasa a la nueva desde hoy, y se anota dónde durmió antes | Aceptada |
+| [0038](0038-marcar-sin-senal.md) | Marcar sin señal: la marca dice qué cambio vio y no vale si la habitación se usó después | Aceptada |

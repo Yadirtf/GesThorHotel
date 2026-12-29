@@ -7,8 +7,9 @@ const MENSAJES = {
     'Una de las personas ya no puede recibir habitaciones en esta sede',
   'limpieza.habitacion_no_disponible':
     'Una de las habitaciones ya no está activa o quedó fuera de servicio',
+  'limpieza.tarea_de_otro_dia': 'Eso era de otro día. Guíate por tu lista de hoy',
   'limpieza.tarea_no_encontrada': 'Esa habitación ya no está en tu lista de hoy',
-  'limpieza.estado_cambio': 'Otra persona la marcó mientras tanto. Mira cómo quedó',
+  'limpieza.estado_cambio': 'Cambió mientras tanto. Mira cómo quedó',
 } as const;
 
 export type CodigoErrorLimpieza = keyof typeof MENSAJES;

@@ -77,6 +77,7 @@ describe('respuestas, hechos y actividad', () => {
     expect(Object.keys(mias.json!).sort()).toEqual(['fecha', 'pisos', 'tareas']);
     const [tarea] = mias.json!.tareas as object[];
     expect(Object.keys(tarea!).sort()).toEqual([
+      'cambioId',
       'estado',
       'habitacionId',
       'numero',

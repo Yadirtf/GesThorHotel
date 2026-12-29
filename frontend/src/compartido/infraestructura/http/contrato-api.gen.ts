@@ -15493,6 +15493,11 @@ export interface operations {
                             situacion: "sale" | "sigue" | null;
                             /** @description Y ya hizo el check-out: se puede entrar */
                             yaSalio: boolean;
+                            /**
+                             * Format: uuid
+                             * @description Cambia cada vez que se usa o se marca
+                             */
+                            cambioId: string | null;
                         }[];
                     };
                 };
@@ -15563,6 +15568,24 @@ export interface operations {
                     estado: "sucia" | "limpia";
                     /** @enum {string} */
                     estadoVisto: "sucia" | "limpia";
+                } | {
+                    /** @enum {string} */
+                    estado: "sucia" | "limpia";
+                    /**
+                     * Format: uuid
+                     * @description Uno por marca: repetir el envío no la aplica dos veces
+                     */
+                    operacionId: string;
+                    /**
+                     * Format: uuid
+                     * @description El cambioId que se veía al marcar
+                     */
+                    sobre: string | null;
+                    /**
+                     * Format: date
+                     * @description El día de la lista en que se marcó
+                     */
+                    fecha: string;
                 };
             };
         };
@@ -15610,7 +15633,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorApi"];
                 };
             };
-            /** @description Otra persona la marcó mientras tanto */
+            /** @description Cambió mientras tanto, o es de otro día */
             409: {
                 headers: {
                     [name: string]: unknown;
