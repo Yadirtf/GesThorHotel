@@ -68,6 +68,10 @@ const TEXTOS: Readonly<Record<ErrorCambio, TextoAviso>> = {
     titulo: 'Esta reserva ya empezó',
     detalle: 'Solo se puede quedar más noches, en la misma habitación.',
   },
+  'ya-salio': {
+    titulo: 'Este huésped ya salió',
+    detalle: 'No se cambió nada. Si fue un error, deshaz el check-out en su cuenta.',
+  },
   'ya-termino': { titulo: 'Esta reserva ya terminó', detalle: 'No se puede cambiar.' },
   'ya-no-activa': {
     titulo: 'Esta reserva ya no está activa',

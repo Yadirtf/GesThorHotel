@@ -15,7 +15,7 @@ export interface EnlacesFila {
   /** «Sin anticipo», si a quien llega le falta. */
   readonly marca: (reservaId: string) => ReactNode;
   /** null: quien mira no atiende las cuentas. */
-  readonly enlaceCuenta: ((estadia: Estadia) => ReactNode) | null;
+  readonly enlaceCuenta: ((estadia: Estadia, alCheckOut?: boolean) => ReactNode) | null;
   /** null: quien mira no cambia el estado de las habitaciones. */
   readonly enlaceLimpieza: ((habitacion: Habitacion) => ReactNode) | null;
   /** Hacer su check-in, o ver el que ya tiene. */
@@ -87,16 +87,32 @@ export function FichaSalida({
   salida,
   tipos,
   enlaceCuenta,
+  enlaceCheckIn,
 }: Comunes & { readonly salida: Salida }) {
+  const { estadia } = salida;
+  const { alojado, yaSalio } = estadia;
   return (
     <Ficha
       accionDebajo
       titulo={tituloDe(salida)}
+      atenuada={yaSalio}
+      insignias={
+        yaSalio ? (
+          <InsigniaEstado tono="neutro" icono="check">
+            Ya salió
+          </InsigniaEstado>
+        ) : null
+      }
       detalles={[
         ...datosDe(salida, tipos),
         ...(salida.llegaOtro ? ['Hoy llega otro huésped a esta habitación.'] : []),
       ]}
-      accion={enlaceCuenta?.(salida.estadia)}
+      accion={
+        <>
+          {alojado ? null : enlaceCheckIn(estadia, false)}
+          {enlaceCuenta?.(estadia, alojado && !yaSalio)}
+        </>
+      }
     />
   );
 }

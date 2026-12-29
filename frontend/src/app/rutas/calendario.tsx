@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
 import { leerVista, PaginaCalendario, type VistaCalendario } from '@/funcionalidades/calendario';
-import { type HuecoElegido, useReservarHabitacion } from '@/funcionalidades/reservas';
+import { hoyEnElHotel, type HuecoElegido, useReservarHabitacion } from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
@@ -63,7 +63,12 @@ function CalendarioDeSede({ sede }: Pick<AccesoListo, 'sede'>) {
       enlaceCuenta={
         sede.permisos.includes('folios.gestionar')
           ? (estadia, principal) => (
-              <EnlaceCuenta reserva={estadia} principal={principal} delCalendario={vista} />
+              <EnlaceCuenta
+                reserva={estadia}
+                principal={principal}
+                delCalendario={vista}
+                alCheckOut={estadia.alojado && !estadia.yaSalio && estadia.salida <= hoyEnElHotel()}
+              />
             )
           : null
       }

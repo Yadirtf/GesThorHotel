@@ -45,16 +45,26 @@ describe('una habitación un día', () => {
     ['2026-12-21', '2026-12-22', 'sale-hoy'],
     ['2026-12-20', '2026-12-21', 'terminada'],
   ])('del %s al %s: %s', (entrada, salida, situacion) => {
-    expect(situacionDe({ entrada: f(entrada), salida: f(salida), alojado: false }, dias.hoy)).toBe(
-      situacion,
-    );
+    expect(
+      situacionDe(
+        { entrada: f(entrada), salida: f(salida), alojado: false, yaSalio: false },
+        dias.hoy,
+      ),
+    ).toBe(situacion);
+  });
+
+  it('después del check-out ya salió, sea hoy o antes', () => {
+    for (const salida of [f('2026-12-21'), f('2026-12-22')]) {
+      const estadia = { entrada: f('2026-12-20'), salida, alojado: true, yaSalio: true };
+      expect(situacionDe(estadia, dias.hoy)).toBe('ya-salio');
+    }
   });
 
   it('con su check-in hecho está en curso, también el día en que entra', () => {
     for (const entrada of [f('2026-12-21'), f('2026-12-22')]) {
-      expect(situacionDe({ entrada, salida: f('2026-12-24'), alojado: true }, dias.hoy)).toBe(
-        'en-curso',
-      );
+      expect(
+        situacionDe({ entrada, salida: f('2026-12-24'), alojado: true, yaSalio: false }, dias.hoy),
+      ).toBe('en-curso');
     }
   });
 

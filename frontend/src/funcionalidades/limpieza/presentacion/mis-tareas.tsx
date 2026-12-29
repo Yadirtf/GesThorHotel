@@ -9,7 +9,7 @@ import type { MisTareas, Tarea } from '../dominio/reparto';
 import { type GrupoPiso, porPiso } from '../dominio/tablero';
 import { AvisoCambio } from './aviso-cambio';
 import { idFicha, MarcaEstado } from './ficha-limpieza';
-import { SITUACION } from './textos-reparto';
+import { textoSituacion } from './textos-reparto';
 import { type DestinoCambios, useCambiarEstado } from './use-cambiar-estado';
 import { idsDe, type Marcas, volverA } from './use-trabajo-limpieza';
 
@@ -130,7 +130,8 @@ function FilaTarea({
   readonly sinGuardar: boolean;
   readonly alTerminar: (tarea: Tarea) => void;
 }) {
-  const { habitacionId, numero, estado, situacion } = tarea;
+  const { habitacionId, numero, estado } = tarea;
+  const situacion = textoSituacion(tarea);
   const siEsDeliberado = useToqueDeliberado(estado, ESPERA_MS);
   const falta = estado === 'sucia';
   return (
@@ -144,9 +145,7 @@ function FilaTarea({
     >
       <div className="min-w-0 flex-1 basis-32">
         <p className="text-subtitulo font-semibold break-words tabular-nums">{numero}</p>
-        {situacion && falta ? (
-          <p className="text-detalle text-texto-suave">{SITUACION[situacion]}</p>
-        ) : null}
+        {situacion && falta ? <p className="text-detalle text-texto-suave">{situacion}</p> : null}
         {sinGuardar ? (
           <p className="text-detalle font-semibold text-peligro-texto">Sin guardar</p>
         ) : null}

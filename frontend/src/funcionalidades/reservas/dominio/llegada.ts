@@ -1,4 +1,4 @@
-import type { Fecha, Resultado } from '@gesthor/dominio';
+import { type Fecha, fechaEn, type Resultado, sumarDias } from '@gesthor/dominio';
 
 import type { HuespedDeReserva } from './borrador';
 import type { HabitacionPosible } from './cambio';
@@ -63,6 +63,8 @@ export type ErrorLlegada =
   | 'inesperado'
   | 'aun-no'
   | 'ya-paso'
+  | 'ya-termino'
+  | 'ya-salio'
   | 'no-esta-lista'
   | 'ya-registrada'
   | 'deshecha'
@@ -85,16 +87,19 @@ export const quedoEnDuda = (error: ErrorLlegada): boolean =>
 export const noAclara = (error: ErrorLlegada): boolean =>
   error === 'muy-seguido' || error === 'sin-permiso' || error === 'pide-contrasena';
 
-export type PasoDeCheckIn = 'hacer' | 'ver' | 'hoja';
+export type PasoDeCheckIn = 'hacer' | 'olvidada' | 'ver' | 'hoja';
 
-/** Qué se le ofrece a una reserva: hacer su check-in, ver el que tiene, su hoja si ya se fue, o nada todavía. */
-export function pasoDeCheckIn(
-  { entrada, salida, llegada, cancelacion }: Reserva,
-  hoy: Fecha,
-): PasoDeCheckIn | null {
+/** Lo que hay para anotar un check-in que se olvidó: sin él no se puede hacer el check-out (#102). La API usa el mismo. */
+export const DIAS_PARA_ANOTARLA = 7;
+export const seOlvido = ({ salida, llegada }: Reserva, hoy: Fecha): boolean =>
+  !llegada && hoy > salida && hoy <= sumarDias(salida, DIAS_PARA_ANOTARLA);
+
+/** Qué se le ofrece a una reserva: hacer su check-in, anotar el que se olvidó, ver el que tiene, su hoja si ya se fue, o nada. */
+export function pasoDeCheckIn(reserva: Reserva, hoy: Fecha): PasoDeCheckIn | null {
+  const { entrada, salida, llegada, cancelacion, cierre } = reserva;
   if (cancelacion) return null;
-  if (salida < hoy) return llegada ? 'hoja' : null;
-  if (llegada) return 'ver';
+  if (llegada) return cierre || salida < hoy ? 'hoja' : 'ver';
+  if (salida < hoy) return seOlvido(reserva, hoy) ? 'olvidada' : null;
   return entrada <= hoy ? 'hacer' : null;
 }
 
@@ -111,10 +116,12 @@ export const recibimientoInicial = (
   { reserva, huespedId }: Preparacion,
   /** La noche en curso: de madrugada, quien entraba ayer apenas está llegando. */
   noche: Fecha,
+  /** Ya terminó y nadie lo anotó: solo pudo haberse alojado antes. */
+  olvidada: boolean,
 ): Recibimiento => ({
   huesped: huespedId && reserva.huesped ? { huespedId, nombre: reserva.huesped } : null,
   sinDatos: false,
-  cuando: reserva.entrada < noche ? null : 'hoy',
+  cuando: olvidada ? 'ya-estaba' : reserva.entrada < noche ? null : 'hoy',
 });
 
 /** A quien ya duerme ahí no se le mira la limpieza. */
@@ -148,9 +155,24 @@ export function validarRecibimiento(
 }
 
 const HORA_MS = 60 * 60_000;
-/** Recepción corrige su propio error en la primera hora; después, quien tenga el permiso. La API lo vuelve a mirar. */
-export const puedeDeshacer = (
+/**
+ * Recepción corrige su propio error en la primera hora; después, quien tenga el permiso, hasta la salida. La que se anotó
+ * cuando ya había terminado, hasta el día siguiente. La API lo vuelve a mirar.
+ */
+export function quienDeshace(
+  { salida, cierre }: Pick<Reserva, 'salida' | 'cierre'>,
   { registradaEn }: NonNullable<Reserva['llegada']>,
   ahora: number,
   autoriza: boolean,
-): boolean => autoriza || ahora - Date.parse(registradaEn) < HORA_MS;
+): 'quien-mira' | 'quien-supervisa' | 'nadie' {
+  const enElHotel = (instante: number) => fechaEn(new Date(instante), 'America/Bogota');
+  const registrada = Date.parse(registradaEn);
+  const anotada = enElHotel(registrada);
+  const hasta = anotada > salida ? sumarDias(anotada, 1) : salida;
+  if (cierre || enElHotel(ahora) > hasta) return 'nadie';
+  return autoriza || ahora - registrada < HORA_MS ? 'quien-mira' : 'quien-supervisa';
+}
+
+/** Se alojó, ya es su día de salida y nadie ha hecho el check-out. */
+export const tocaSalir = ({ salida, llegada, cierre, cancelacion }: Reserva, hoy: Fecha): boolean =>
+  llegada !== null && !cierre && !cancelacion && salida <= hoy;

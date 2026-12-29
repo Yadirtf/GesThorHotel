@@ -153,9 +153,12 @@ describe('la hoja de llegada, para recepción (#98)', () => {
   });
 
   it('de quien ya se fue solo se mira: ni se deshace ni se firma', async () => {
-    const ayer = { entrada: dia(-3), salida: dia(-1), llegada: llegadaDe() };
+    const llegada = llegadaDe({
+      registradaEn: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+    });
+    const ayer = { entrada: dia(-3), salida: dia(-1), llegada };
     const { de } = abrirHoja(impedida('ya-termino'), {}, ayer);
-    expect(await screen.findByText('Ya se fue')).toBeVisible();
+    expect(await screen.findByText('Sin check-out')).toBeVisible();
     expect(await screen.findByText('No se firmó en pantalla.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Deshacer|Pedir/ })).toBeNull();
     expect(de(FIRMAR)).toHaveLength(0);

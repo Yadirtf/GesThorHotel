@@ -19,6 +19,7 @@ export const estadiaDe = (cambio: object = {}) => ({
   version: 1,
   personas: 2,
   tipoVendidoId: null as string | null,
+  yaSalio: false,
   alojado: false,
   ...cambio,
 });

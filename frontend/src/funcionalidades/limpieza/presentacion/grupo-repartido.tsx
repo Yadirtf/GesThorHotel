@@ -5,7 +5,7 @@ import { FichaBoton, RejillaFichas } from '@/compartido/ui/rejilla-fichas';
 
 import { type HabitacionReparto, yaSeHizo } from '../dominio/reparto';
 import { MarcaEstado } from './ficha-limpieza';
-import { SITUACION, textoHabitaciones } from './textos-reparto';
+import { textoHabitaciones, textoSituacion } from './textos-reparto';
 import type { GrupoDelReparto } from './use-repartir';
 
 export const idRepartida = (habitacionId: string) => `repartir-${habitacionId}`;
@@ -34,9 +34,9 @@ export function GrupoRepartido({
       ) : (
         <RejillaFichas etiqueta={`Habitaciones: ${nombre}`}>
           {habitaciones.map((habitacion) => {
-            const { habitacionId, numero, estado, situacion } = habitacion;
+            const { habitacionId, numero, estado } = habitacion;
             const hecha = yaSeHizo(habitacion);
-            const detalle = situacion && SITUACION[situacion];
+            const detalle = textoSituacion(habitacion);
             return (
               <FichaBoton
                 key={habitacionId}

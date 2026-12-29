@@ -1,6 +1,12 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
-import { leerVistaReservas, PaginaReservas, type VistaReservas } from '@/funcionalidades/reservas';
+import {
+  hoyEnElHotel,
+  leerVistaReservas,
+  PaginaReservas,
+  tocaSalir,
+  type VistaReservas,
+} from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { useBuscada } from '../buscador/use-buscada';
@@ -64,9 +70,9 @@ function RutaReservas() {
               enlaceCuenta={(reserva) =>
                 sede.permisos.includes('folios.gestionar') ? (
                   <EnlaceCuenta
-                    reserva={reserva}
-                    deReservas={ver}
+                    {...{ reserva, deReservas: ver }}
                     registrar={registrar(reserva.reservaId)}
+                    alCheckOut={tocaSalir(reserva, hoyEnElHotel())}
                   />
                 ) : null
               }

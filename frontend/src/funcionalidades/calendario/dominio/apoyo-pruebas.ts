@@ -16,6 +16,7 @@ export const estadia = (numero: number, entrada: string, salida: string): Estadi
   personas: 2,
   tipoVendidoId: null,
   alojado: false,
+  yaSalio: false,
 });
 
 export const apartada = (entrada: string, salida: string): ApartadaCalendario => ({

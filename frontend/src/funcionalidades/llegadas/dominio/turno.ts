@@ -18,6 +18,8 @@ export interface Estadia {
   readonly tipoVendidoId: string | null;
   /** Ya hizo su check-in (#98). */
   readonly alojado: boolean;
+  /** Ya hizo el check-out (#102). */
+  readonly yaSalio: boolean;
 }
 export interface Habitacion {
   readonly habitacionId: string;
@@ -29,8 +31,8 @@ export interface Habitacion {
 }
 
 /**
- * Si la habitación está para entregar. `por-confirmar`: dice limpia, pero hoy sale otro huésped de ahí y la marca puede
- * ser de antes de que saliera; se sabrá con el check-out (#102).
+ * Si la habitación está para entregar. `por-confirmar`: dice limpia, pero hoy sale otro huésped de ahí y nadie ha hecho
+ * su check-out: la marca puede ser de antes de que saliera.
  */
 export type Preparacion =
   'lista' | 'por-confirmar' | 'por-limpiar' | 'fuera-de-servicio' | 'retirada';
@@ -86,7 +88,7 @@ export function turnoDe({
     );
   return {
     llegan: cuando((e) => e.entrada === hoy).map((m) => {
-      const saleOtro = m.habitacion.estadias.some((e) => e.salida === hoy);
+      const saleOtro = m.habitacion.estadias.some((e) => e.salida === hoy && !e.yaSalio);
       return { ...m, saleOtro, preparacion: preparacionDe(m.habitacion.estado, saleOtro) };
     }),
     salen: cuando((e) => e.salida === hoy).map((m) => ({

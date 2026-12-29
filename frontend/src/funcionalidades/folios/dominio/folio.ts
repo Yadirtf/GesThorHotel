@@ -2,6 +2,7 @@ import { Dinero, type Fecha, type Resultado } from '@gesthor/dominio';
 
 import type { Medio } from '@/compartido/dominio/medios-pago';
 
+import type { Cierre, ErrorDeSalida } from './salida';
 import type { ErrorDeEmpresa } from './traslado';
 import { type Porcentajes, quedanAFavor, saldosSin, type Subcuenta } from './cuentas';
 
@@ -59,6 +60,8 @@ export interface Folio {
   readonly cuentas: readonly Subcuenta[];
   readonly repartoHospedaje: Porcentajes;
   readonly versionReparto: number;
+  /** null: no se ha hecho el check-out. */
+  readonly cierre: Cierre | null;
 }
 
 export const cargosDe = ({ alojamiento, penalidad, consumos }: Folio): Dinero =>
@@ -133,6 +136,7 @@ export type ErrorVer =
 export type ErrorAnotar =
   | ErrorVer
   | ErrorDeEmpresa
+  | ErrorDeSalida
   | 'saldo-cambio'
   | 'pago-mayor'
   | 'a-favor-cambio'

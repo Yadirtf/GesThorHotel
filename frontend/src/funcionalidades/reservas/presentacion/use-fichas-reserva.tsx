@@ -25,7 +25,10 @@ export interface EnlacesDeFicha {
 }
 
 const sePuedeMover = (reserva: Reserva, hoy: Fecha, conPin: boolean): boolean =>
-  reserva.cancelacion === null && seCambia(reserva, hoy) && seVeEnCalendario(reserva, hoy, conPin);
+  reserva.cancelacion === null &&
+  reserva.cierre === null &&
+  seCambia(reserva, hoy) &&
+  seVeEnCalendario(reserva, hoy, conPin);
 
 function elCheckIn(
   reserva: Reserva,
@@ -35,7 +38,8 @@ function elCheckIn(
 ): ReactNode {
   const paso = pasoDeCheckIn(reserva, hoy);
   // Con PIN no se ven las que ya terminaron.
-  return paso && !(conPin && paso === 'hoja') ? enlace(reserva, paso) : null;
+  const conContrasena = paso === 'hoja' || paso === 'olvidada';
+  return paso && !(conPin && conContrasena) ? enlace(reserva, paso) : null;
 }
 
 /** Las fichas de reservas de una lista, con cancelarlas ahí mismo y cómo terminó. */

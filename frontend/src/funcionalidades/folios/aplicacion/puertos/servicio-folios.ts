@@ -11,6 +11,7 @@ import type {
   RespuestaVer,
 } from '../../dominio/folio';
 import type { RespuestaSinAnticipo } from '../../dominio/garantia';
+import type { PedidoDeReabrir, PedidoDeSalida } from '../../dominio/salida';
 import type { PedidoDeDeshacer, PedidoDeTraslado, Traslados } from '../../dominio/traslado';
 
 /** Lo que la app necesita de la API para la cuenta de una reserva. Repetir un pedido no lo anota dos veces. */
@@ -29,4 +30,7 @@ export interface ServicioFolios {
   readonly pasarAEmpresa: (pedido: PedidoDeTraslado) => RespuestaAnotar;
   readonly deshacerTraslado: (pedido: PedidoDeDeshacer) => RespuestaAnotar;
   readonly anular: (pedido: PedidoDeAnulacion) => RespuestaAnotar;
+  /** El check-out (#102). */
+  readonly salir: (pedido: PedidoDeSalida) => RespuestaAnotar;
+  readonly reabrir: (pedido: PedidoDeReabrir) => RespuestaAnotar;
 }

@@ -1,3 +1,4 @@
+import type { Fecha } from '@gesthor/dominio';
 import { type ReactNode, useState } from 'react';
 
 import { textoPersonas } from '@/compartido/dominio/textos-cantidad';
@@ -5,15 +6,14 @@ import { Aviso } from '@/compartido/ui/aviso';
 import { Boton } from '@/compartido/ui/boton';
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { ZonaEnfocada } from '@/compartido/ui/zona-enfocada';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
 import { hoyEnElHotel, nocheEnElHotel } from '../../dominio/estadia';
-import { type Preparacion, quedoEnDuda } from '../../dominio/llegada';
+import { type Preparacion, seOlvido } from '../../dominio/llegada';
 import { quienEs } from '../../dominio/quien-es';
 import type { Reserva } from '../../dominio/reserva';
 import { textoEstadia } from '../../dominio/textos-reserva';
-import { FalloLlegada } from './fallo-llegada';
+import { ComoQuedo } from './como-quedo';
 import { type EnlacesDeHuesped, PorLlegar } from './por-llegar';
 import type { MarcarLimpia } from './seccion-habitacion';
 import { textoFalloLlegada } from './textos-llegada';
@@ -96,7 +96,8 @@ function DeLaReserva({
   readonly releer: () => Promise<void>;
   readonly alPrestar: (prestado: boolean) => void;
 }) {
-  const [hoy] = useState(hoyEnElHotel);
+  // Se vuelve a mirar con cada lectura: a medianoche cambia lo que se puede anotar.
+  const hoy = hoyEnElHotel();
   const [noche] = useState(nocheEnElHotel);
   const { reserva } = preparacion;
   const { llegada } = reserva;
@@ -107,22 +108,14 @@ function DeLaReserva({
       <EncabezadoPagina
         antetitulo={`Check-in · ${sede.nombre}`}
         titulo={quienEs(reserva)}
-        descripcion={
-          <>
-            <p>
-              {reserva.huesped === null ? '' : `Reserva ${reserva.numero} · `}
-              {reserva.tipo} · {textoPersonas(reserva.personas)}
-            </p>
-            <p>{textoEstadia(reserva, hoy)}</p>
-          </>
-        }
+        descripcion={<QueReservo {...{ reserva, hoy }} />}
       />
-      <ComoQuedo {...{ checkIn, preparacion }} />
+      <ComoQuedo {...{ checkIn, preparacion, hoy }} />
       {llegada ? (
         <YaAlojado
           key={llegada.llegadaId}
           {...{ preparacion, llegada, leidaEn, checkIn, conPin, releer, alPrestar, ...enlaces }}
-          {...{ sedeId: sede.sedeId, termino: reserva.salida < hoy }}
+          {...{ sedeId: sede.sedeId, hoy }}
           autoriza={sede.permisos.includes('reservas.deshacer_llegada')}
           enlaceCuenta={enlaceCuenta(reserva)}
         />
@@ -131,56 +124,30 @@ function DeLaReserva({
           {textoFalloLlegada(noSePuede).detalle}
         </Aviso>
       ) : (
-        <PorLlegar {...{ preparacion, hoy, noche, checkIn, releer, marcarLimpia, ...enlaces }} />
+        <PorLlegar
+          key={seOlvido(reserva, hoy) ? 'olvidada' : 'llega'}
+          {...{ preparacion, hoy, noche, checkIn, releer, marcarLimpia, ...enlaces }}
+        />
       )}
     </>
   );
 }
 
-function porQueNo({ cancelacion, entrada, salida }: Reserva, hoy: string) {
+const QueReservo = ({ reserva, hoy }: { readonly reserva: Reserva; readonly hoy: Fecha }) => (
+  <>
+    <p>
+      {reserva.huesped === null ? '' : `Reserva ${reserva.numero} · `}
+      {reserva.tipo} · {textoPersonas(reserva.personas)}
+    </p>
+    <p>{textoEstadia(reserva, hoy)}</p>
+  </>
+);
+
+function porQueNo(reserva: Reserva, hoy: Fecha) {
+  const { cancelacion, entrada, salida } = reserva;
   if (cancelacion) return 'ya-no-activa';
   if (entrada > hoy) return 'aun-no';
-  return salida < hoy ? 'ya-paso' : null;
-}
-
-/** Lo último que se mandó. Si quedó en duda y al volver a leer ya estaba, quedó. */
-function ComoQuedo({
-  checkIn: { fallo, hecho, llegadaId },
-  preparacion: { reserva, habitacion },
-}: {
-  readonly checkIn: CheckIn;
-  readonly preparacion: Preparacion;
-}) {
-  const { llegada } = reserva;
-  const quedo = llegada?.llegadaId === llegadaId;
-  const enDuda = fallo !== null && quedoEnDuda(fallo.error);
-  const registrada =
-    hecho === 'registrar' || (enDuda && fallo.que === 'registrar' && quedo && reserva.huesped);
-  if (llegada && registrada) {
-    const quien = reserva.huesped ?? `La reserva ${reserva.numero}`;
-    return (
-      <ZonaEnfocada key={`${llegada.llegadaId}-${quien}`}>
-        <Aviso tono="exito" titulo={`${quien} ya está en la ${habitacion.numero}`} />
-      </ZonaEnfocada>
-    );
-  }
-  if (!llegada && (hecho === 'deshacer' || (enDuda && fallo.que === 'deshacer'))) {
-    return (
-      <ZonaEnfocada key="deshecho">
-        <Aviso tono="exito" titulo="Se deshizo el check-in">
-          La reserva vuelve a quedar por llegar.
-        </Aviso>
-      </ZonaEnfocada>
-    );
-  }
-  // Al deshacer, lo que falle se dice en su pregunta.
-  if (!fallo || fallo.que === 'deshacer') return null;
-  if (fallo.error === 'deshecha' && llegada) return null;
-  return (
-    <ZonaEnfocada key={fallo.error}>
-      <FalloLlegada {...fallo} />
-    </ZonaEnfocada>
-  );
+  return salida < hoy && !seOlvido(reserva, hoy) ? 'ya-paso' : null;
 }
 
 function NoCargo({

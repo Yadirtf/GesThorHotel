@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouterState } from '@tanstack/react-router';
 
-import { PaginaGrupo } from '@/funcionalidades/reservas';
+import { hoyEnElHotel, PaginaGrupo, tocaSalir } from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { ConAnticipos } from '../componentes/con-anticipos';
@@ -53,6 +53,7 @@ function RutaGrupo() {
                   <EnlaceCuenta
                     reserva={reserva}
                     registrar={registrar(reserva.reservaId)}
+                    alCheckOut={tocaSalir(reserva, hoyEnElHotel())}
                     deReservas={deReservas}
                     deGrupo={grupoId}
                   />

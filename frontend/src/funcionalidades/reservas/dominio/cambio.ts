@@ -66,6 +66,7 @@ export const ERRORES_CAMBIO = [
   'no-caben',
   'ya-empezo',
   'ya-termino',
+  'ya-salio',
   'ya-no-activa',
   'quitar-cuesta',
   'plan-archivado',
@@ -89,6 +90,7 @@ const SIN_SALIDA: ReadonlySet<ErrorCambio> = new Set([
   'cambio-entretanto',
   'quiza-cambio-tuyo',
   'ya-termino',
+  'ya-salio',
   'ya-no-activa',
   'sede-inactiva',
   'no-encontrada',
@@ -101,8 +103,11 @@ export const noTieneArreglo = (error: ErrorCambio): boolean => SIN_SALIDA.has(er
 export const yaEmpezo = ({ entrada, alojado = false }: Ocupada, hoy: Fecha): boolean =>
   alojado || entrada < hoy;
 
-/** Las que ya terminaron no se cambian. */
-export const seCambia = ({ salida }: Estadia, hoy: Fecha): boolean => salida >= hoy;
+/** Las que ya terminaron no se cambian, ni las que ya hicieron el check-out (#102). */
+export const seCambia = (
+  { salida, yaSalio = false }: Estadia & { readonly yaSalio?: boolean },
+  hoy: Fecha,
+): boolean => !yaSalio && salida >= hoy;
 
 const DIAS_CON_PIN = 14;
 /** Con PIN el calendario muestra solo los días del turno: a las de más adelante no se llega. */

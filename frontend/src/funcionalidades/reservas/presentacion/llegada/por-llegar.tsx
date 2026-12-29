@@ -2,6 +2,7 @@ import type { Fecha } from '@gesthor/dominio';
 import { useRef, useState } from 'react';
 
 import { textoDiaSemana } from '@/compartido/dominio/textos-tiempo';
+import { Aviso } from '@/compartido/ui/aviso';
 import { BarraAcciones } from '@/compartido/ui/barra-acciones';
 import { Boton } from '@/compartido/ui/boton';
 import { enfocarPrimerError } from '@/compartido/ui/enfocar-error';
@@ -15,6 +16,7 @@ import {
   quedoEnDuda,
   type Recibimiento,
   recibimientoInicial,
+  seOlvido,
   validarRecibimiento,
 } from '../../dominio/llegada';
 import { SeccionHuesped } from '../seccion-huesped';
@@ -30,6 +32,11 @@ const SIN_SUS_DATOS: TextosElegir = {
   sinDatos: 'Sin datos del huésped',
   buscar: 'Buscar al huésped',
   alConfirmar: 'Se aloja igual. Si después los autoriza, puedes agregarlos aquí.',
+};
+
+const SE_FUE_SIN_SUS_DATOS: TextosElegir = {
+  ...SIN_SUS_DATOS,
+  alConfirmar: 'Puedes anotarlo sin sus datos.',
 };
 
 /** La habitación cambia bajo el dedo: un toque que ya iba en camino no entrega la nueva. */
@@ -48,12 +55,13 @@ interface PropiedadesPorLlegar extends EnlacesDeHuesped {
 /** Lo que se va llenando y qué pasa al confirmar. */
 function useRecibir({
   preparacion,
+  hoy,
   noche,
   checkIn: { registrar, olvidar },
-}: Pick<PropiedadesPorLlegar, 'preparacion' | 'noche' | 'checkIn'>) {
+}: Pick<PropiedadesPorLlegar, 'preparacion' | 'hoy' | 'noche' | 'checkIn'>) {
   const pantalla = useRef<HTMLDivElement>(null);
   const [recibimiento, setRecibimiento] = useState<Recibimiento>(() =>
-    recibimientoInicial(preparacion, noche),
+    recibimientoInicial(preparacion, noche, seOlvido(preparacion.reserva, hoy)),
   );
   const [registrando, setRegistrando] = useState(false);
   const [intentado, setIntentado] = useState(false);
@@ -92,9 +100,11 @@ export function PorLlegar(propiedades: PropiedadesPorLlegar) {
   const { pantalla, recibimiento, registrando, setRegistrando, errores, cambiar, confirmar } =
     useRecibir(propiedades);
   const { entrada } = preparacion.reserva;
+  const olvidada = seOlvido(preparacion.reserva, hoy);
   // Lo que falta va primero. Se decide al entrar: la pantalla no se mueve mientras se lee.
   const [urgeLaHabitacion] = useState(!preparacion.habitacion.lista);
-  const habitacion = (
+  // Si ya se fue, cómo está la habitación no importa.
+  const habitacion = olvidada ? null : (
     <SeccionHabitacion
       key="habitacion"
       {...{ preparacion, hoy, marcarLimpia, releer }}
@@ -104,7 +114,11 @@ export function PorLlegar(propiedades: PropiedadesPorLlegar) {
   );
   return (
     <div ref={pantalla} className="space-y-6">
-      {entrada < noche ? (
+      {olvidada ? (
+        <Aviso tono="info" titulo="Esta reserva terminó sin check-in">
+          {'Si el huésped sí se alojó, anótalo para poder hacer el check\u2011out.'}
+        </Aviso>
+      ) : entrada < noche ? (
         <CuandoLlego
           {...{ entrada, hoy }}
           elegido={recibimiento.cuando}
@@ -117,8 +131,8 @@ export function PorLlegar(propiedades: PropiedadesPorLlegar) {
       {urgeLaHabitacion ? habitacion : null}
       <SeccionHuesped
         {...enlaces}
-        titulo="¿Quién se aloja?"
-        textos={SIN_SUS_DATOS}
+        titulo={olvidada ? '¿Quién se alojó?' : '¿Quién se aloja?'}
+        textos={olvidada ? SE_FUE_SIN_SUS_DATOS : SIN_SUS_DATOS}
         elegido={recibimiento}
         error={errores.huesped}
         alElegir={cambiar}
@@ -129,7 +143,7 @@ export function PorLlegar(propiedades: PropiedadesPorLlegar) {
         checkIn={checkIn}
         // Mientras se registra al huésped, lo que sigue es guardarlo.
         principal={!registrando}
-        texto={`${recibimiento.cuando === 'ya-estaba' ? 'Anotar que está' : 'Hacer check-in'} en la ${preparacion.habitacion.numero}`}
+        texto={`${olvidada ? 'Anotar que se alojó' : recibimiento.cuando === 'ya-estaba' ? 'Anotar que está' : 'Hacer check-in'} en la ${preparacion.habitacion.numero}`}
         alConfirmar={confirmar}
       />
     </div>

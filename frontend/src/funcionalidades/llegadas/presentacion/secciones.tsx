@@ -7,7 +7,7 @@ import type { useNoLlego } from '@/funcionalidades/reservas';
 import type { Lista, Turno } from '../dominio/turno';
 import { type Comunes, FichaDeAyer, FichaLlegada, FichaSalida } from './fichas';
 import type { PropiedadesListas } from './listas-del-turno';
-import { resumenDe, SIN_NADIE, TITULOS } from './textos-llegadas';
+import { resumenDe, resumenSalen, SIN_NADIE, TITULOS } from './textos-llegadas';
 
 type PropiedadesSeccion = Comunes & { readonly turno: Turno };
 
@@ -53,7 +53,7 @@ export const Llegan = ({ turno: { llegan }, ...comunes }: PropiedadesSeccion) =>
 );
 
 export const Salen = ({ turno: { salen }, ...comunes }: PropiedadesSeccion) => (
-  <Seccion lista="salen" cantidad={salen.length}>
+  <Seccion lista="salen" cantidad={salen.length} nota={resumenSalen(salen)}>
     {salen.map((salida) => (
       <FichaSalida key={salida.estadia.reservaId} salida={salida} {...comunes} />
     ))}

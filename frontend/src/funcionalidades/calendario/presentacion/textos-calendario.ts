@@ -38,6 +38,11 @@ export const ASPECTO: Readonly<
     icono: 'salir',
     clases: 'border-advertencia-texto bg-advertencia-fondo text-advertencia-texto',
   },
+  'ya-salio': {
+    texto: 'Ya salió',
+    icono: 'check',
+    clases: 'border-borde bg-superficie-alterna text-texto-suave',
+  },
   'por-llegar': {
     texto: 'Por llegar',
     icono: 'reloj',

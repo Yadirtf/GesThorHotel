@@ -3,7 +3,12 @@ import { useState } from 'react';
 
 import type { AccesoListo } from '@/funcionalidades/acceso';
 import { BotonYaLimpia } from '@/funcionalidades/limpieza';
-import { type MarcarLimpia, PaginaCheckIn } from '@/funcionalidades/reservas';
+import {
+  hoyEnElHotel,
+  type MarcarLimpia,
+  PaginaCheckIn,
+  tocaSalir,
+} from '@/funcionalidades/reservas';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
@@ -38,6 +43,7 @@ function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
           <EnlaceCuenta
             principal
             reserva={reserva}
+            alCheckOut={tocaSalir(reserva, hoyEnElHotel())}
             {...(delCalendario && { delCalendario })}
             {...(deLlegadas && { deLlegadas })}
             {...(deGrupo && { deGrupo })}

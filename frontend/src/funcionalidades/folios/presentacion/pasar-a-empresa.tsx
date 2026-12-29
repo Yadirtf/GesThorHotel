@@ -50,7 +50,9 @@ export function PasarAEmpresa({
         <Boton
           variante={conocida ? 'secundario' : 'fantasma'}
           className={
-            conocida ? 'w-full py-2 whitespace-normal' : '-ml-3 text-left whitespace-normal'
+            conocida
+              ? 'w-full py-2 whitespace-normal'
+              : '-ml-(--relleno-control) text-left whitespace-normal'
           }
           onClick={alPasar}
         >

@@ -8,10 +8,12 @@ import { type Reserva, textoFechas } from '@/funcionalidades/reservas';
 
 import { type Folio, sinCuenta } from '../dominio/folio';
 import { ACargoDeEmpresa } from './a-cargo-de-empresa';
+import { AvisoSalida } from './aviso-salida';
 import { Avisos } from './avisos-cuenta';
 import { Botones, esAnticipo, hayQueHacer, JuntoAlSaldo } from './botones-cuenta';
 import { Contenido } from './contenido-cuenta';
 import { Dialogos } from './dialogos-cuenta';
+import { EstadoSalida } from './estado-salida';
 import { PasarAEmpresa } from './pasar-a-empresa';
 import { TarjetaSaldo } from './tarjeta-saldo';
 import { useAcciones } from './use-acciones';
@@ -27,12 +29,15 @@ interface PropiedadesCuentaAbierta {
   readonly alPedirContrasena: (() => void) | null;
   readonly alAbrirPago: (() => void) | null;
   readonly puedeAnularPagos: boolean;
+  /** Deshace un check-out aunque ya haya pasado una hora. */
+  readonly supervisaSalidas: boolean;
+  readonly enlaceCheckIn: ReactNode;
   readonly enlaceReservas: ReactNode;
 }
 
 export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
   const { cuenta, folio, reserva, alPedirContrasena, deEmpresa, puedeAnularPagos } = propiedades;
-  const { reservaId, numero, huesped, tipo } = reserva;
+  const { numero, huesped, tipo } = reserva;
   const alAbrirPago = alPedirContrasena ? null : propiedades.alAbrirPago;
   const acciones = useAcciones(cuenta, folio, alAbrirPago, deEmpresa);
   const anticipo = esAnticipo(reserva);
@@ -49,10 +54,12 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
         descripcion={`${tipo} · ${textoFechas(reserva, reserva.entrada)}${comoTermino(reserva)}`}
       />
       <Avisos {...{ folio, acciones, anticipo }} enlaceReservas={propiedades.enlaceReservas} />
+      <AvisoSalida {...{ folio, reserva, acciones }} enlaceReservas={propiedades.enlaceReservas} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
           {sinCuenta(folio) ? null : (
             <TarjetaSaldo folio={folio}>
+              <EstadoSalida {...propiedades} alDeshacer={acciones.abrirReabrir} />
               <JuntoAlSaldo {...propiedades} acciones={acciones} />
               <PasarAEmpresa {...propiedades} alPasar={acciones.abrirPasar} />
               {ancha && botones ? (
@@ -80,7 +87,7 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
         </BarraAcciones>
       )}
       <Dialogos
-        {...{ acciones, folio, reservaId, anticipo }}
+        {...{ acciones, folio, reserva, anticipo }}
         deQuien={`${huesped ?? 'Sin datos del huésped'} · Reserva ${numero}`}
         traslados={deEmpresa.leido}
         autoriza={puedeAnularPagos}

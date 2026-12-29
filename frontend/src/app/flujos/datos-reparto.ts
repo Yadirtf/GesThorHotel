@@ -32,6 +32,8 @@ interface Cambio {
 export function hotelConReparto(extra: Manejadores = {}, permisos: readonly string[] = REPARTE) {
   const duenas: Record<string, string | null> = {};
   const situacion: Readonly<Record<string, string>> = { '102': 'sale', '201': 'sigue' };
+  /** Las de quien ya hizo el check-out (#102). */
+  const salieron = new Set<string>();
   const { estados, manejadores } = hotelVivo({}, permisos);
   const tarea = (numero: string) => ({
     habitacionId: idDe(numero),
@@ -39,6 +41,7 @@ export function hotelConReparto(extra: Manejadores = {}, permisos: readonly stri
     pisoId: numero.startsWith('1') ? PISO_1 : PISO_2,
     estado: estados[numero],
     situacion: situacion[numero] ?? null,
+    yaSalio: salieron.has(numero),
   });
   const propios: Manejadores = {
     [REPARTO]: () =>
@@ -77,5 +80,5 @@ export function hotelConReparto(extra: Manejadores = {}, permisos: readonly stri
       return exito(undefined);
     },
   };
-  return { estados, duenas, manejadores: { ...manejadores, ...propios, ...extra } };
+  return { estados, duenas, salieron, manejadores: { ...manejadores, ...propios, ...extra } };
 }

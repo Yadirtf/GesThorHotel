@@ -17,7 +17,15 @@ const TEXTOS: Readonly<Record<ErrorLlegada, TextoAviso>> = {
     titulo: 'Todavía no es su día de entrada',
     detalle: 'Si llega antes, cambia primero las fechas de la reserva.',
   },
-  'ya-paso': { titulo: 'Esta reserva ya terminó', detalle: 'No se puede hacer su check-in.' },
+  'ya-paso': {
+    titulo: 'Esta reserva terminó hace más de 7 días',
+    detalle: 'Ya no se puede anotar que se alojó.',
+  },
+  'ya-termino': { titulo: 'Esta reserva ya terminó', detalle: 'Su check-in ya no se deshace.' },
+  'ya-salio': {
+    titulo: 'Este huésped ya salió',
+    detalle: 'No se cambió nada. Si fue un error, deshaz el check-out en su cuenta.',
+  },
   'no-esta-lista': {
     titulo: 'La habitación ya no está lista',
     detalle: 'Alguien la cambió hace un momento. Abajo ves cómo está.',
