@@ -17,7 +17,12 @@ const tarea = habitacion.extend({
 });
 
 export const esquemaTablero = z.object({ pisos, habitaciones: z.array(habitacion) });
-export const esquemaMisTareas = z.object({ fecha: z.string(), pisos, tareas: z.array(tarea) });
+export const esquemaMisTareas = z.object({
+  fecha: z.string(),
+  pisos,
+  // Con qué cambio la vio quien limpia (#104). La API anterior no lo manda.
+  tareas: z.array(tarea.extend({ cambioId: z.string().nullable().default(null) })),
+});
 export const esquemaReparto = z.object({
   fecha: z.string(),
   pisos,

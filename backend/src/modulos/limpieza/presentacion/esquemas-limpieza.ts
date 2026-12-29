@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ESTADOS_DEL_DIA } from '../../habitaciones';
-import { ESTADOS_DE_TAREA } from '../aplicacion/marcar-tarea';
+import { ESTADOS_DE_TAREA } from '../dominio/decidir-marca';
 
 /** Lo máximo que cabe en un guardado: la app manda solo lo que cambió. */
 export const MAXIMO_CAMBIOS = 500;
@@ -26,7 +26,17 @@ export const esquemaGuardarReparto = z.strictObject({
 });
 export type CuerpoGuardarReparto = z.infer<typeof esquemaGuardarReparto>;
 
-export const esquemaMarcarTarea = z.strictObject({ estado, estadoVisto: estado });
+export const esquemaMarcarTarea = z.union([
+  z.strictObject({ estado, estadoVisto: estado }),
+  z
+    .strictObject({
+      estado,
+      operacionId: id.describe('Uno por marca: repetir el envío no la aplica dos veces'),
+      sobre: id.nullable().describe('El cambioId que se veía al marcar'),
+      fecha: z.iso.date().describe('El día de la lista en que se marcó'),
+    })
+    .describe('Una marca que pudo esperar sin señal'),
+]);
 export type CuerpoMarcarTarea = z.infer<typeof esquemaMarcarTarea>;
 
 const pisos = z.array(z.object({ pisoId: z.uuid(), nombre: z.string() }));
@@ -50,5 +60,13 @@ export const esquemaReparto = z.object({
 });
 export type RespuestaReparto = z.infer<typeof esquemaReparto>;
 
-export const esquemaMisTareas = z.object({ fecha: z.iso.date(), pisos, tareas: z.array(tarea) });
+export const esquemaMisTareas = z.object({
+  fecha: z.iso.date(),
+  pisos,
+  tareas: z.array(
+    tarea.extend({
+      cambioId: z.uuid().nullable().describe('Cambia cada vez que se usa o se marca'),
+    }),
+  ),
+});
 export type RespuestaMisTareas = z.infer<typeof esquemaMisTareas>;

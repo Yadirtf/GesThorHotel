@@ -128,8 +128,12 @@ function enHabitaciones(tx: Transaccion) {
         ESTADO,
       ),
     olvidarLimpieza: async (habitacionId) => {
-      await tx.execute(sql`UPDATE estados_habitacion SET estado = ${ESTADO_INICIAL}
-        WHERE ${EN_SEDE} AND habitacion_id = ${habitacionId} AND estado IN ('limpia', 'inspeccionada')`);
+      // También si ya estaba sucia o nadie la había marcado: al escribir estrena el cambio.
+      await tx.execute(sql`
+        INSERT INTO estados_habitacion AS e (empresa_id, sede_id, habitacion_id, estado)
+        VALUES (${LLAVE}, ${habitacionId}, ${ESTADO_INICIAL})
+        ON CONFLICT ON CONSTRAINT estados_habitacion_pkey DO UPDATE
+          SET estado = CASE WHEN e.estado = 'fuera-de-servicio' THEN e.estado ELSE excluded.estado END`);
     },
     eliminarHabitacion: (habitacionId) =>
       unaFila(

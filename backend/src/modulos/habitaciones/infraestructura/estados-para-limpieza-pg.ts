@@ -40,12 +40,14 @@ export const estadosParaLimpiezaPg: EstadosParaLimpieza = {
     return conEstado(tx, rows, ids);
   },
 
-  async guardar(abierta, ids, estado) {
+  async guardar(abierta, ids, estado, cambioId) {
     if (ids.length === 0) return;
     await recibir(abierta).execute(sql`
-      INSERT INTO estados_habitacion (empresa_id, sede_id, habitacion_id, estado)
-      SELECT ${LLAVE_SEDE}, id, ${estado} FROM unnest(${arreglo(ids)}) AS id
-      ON CONFLICT ON CONSTRAINT estados_habitacion_pkey DO UPDATE SET estado = excluded.estado`);
+      INSERT INTO estados_habitacion (empresa_id, sede_id, habitacion_id, estado, cambio_id)
+      SELECT ${LLAVE_SEDE}, id, ${estado}, coalesce(${cambioId ?? null}::uuid, gen_random_uuid())
+        FROM unnest(${arreglo(ids)}) AS id
+      ON CONFLICT ON CONSTRAINT estados_habitacion_pkey
+      DO UPDATE SET estado = excluded.estado, cambio_id = excluded.cambio_id`);
   },
 };
 
@@ -60,14 +62,20 @@ async function conEstado(
     habitacionId: string;
     estado: EstadoDelDia;
     marcadaEn: string | null;
+    cambioId: string;
   }>(sql`
-    SELECT habitacion_id AS "habitacionId", estado,
+    SELECT habitacion_id AS "habitacionId", estado, cambio_id AS "cambioId",
            to_char(marcada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "marcadaEn"
       FROM estados_habitacion
      WHERE ${EN_SEDE} ${ids ? sql`AND habitacion_id = ANY (${arreglo(ids)})` : sql``}`);
   const porId = new Map(rows.map((e) => [e.habitacionId, e]));
   return habitaciones.map((h) => {
-    const { estado = ESTADO_INICIAL, marcadaEn = null } = porId.get(h.habitacionId) ?? {};
-    return { ...h, estado, marcadaEn: marcadaEn === null ? null : new Date(marcadaEn) };
+    const marca = porId.get(h.habitacionId);
+    return {
+      ...h,
+      estado: marca?.estado ?? ESTADO_INICIAL,
+      marcadaEn: marca?.marcadaEn ? new Date(marca.marcadaEn) : null,
+      cambioId: marca?.cambioId ?? null,
+    };
   });
 }

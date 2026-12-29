@@ -87,9 +87,12 @@ export const habitacionesVendiblesPg: HabitacionesVendibles = {
 
   async ensuciar(tx, habitacionId) {
     const [habitacion] = await estadosParaLimpiezaPg.retener(tx, [habitacionId]);
-    if (!habitacion || !ESTA_LIMPIA.includes(habitacion.estado)) return null;
+    if (!habitacion || habitacion.estado === 'fuera-de-servicio') return null;
+    // También si ya estaba sucia: se usó otra vez, y una marca hecha sin señal antes de eso ya no vale (ADR-0038).
     await estadosParaLimpiezaPg.guardar(tx, [habitacionId], 'sucia');
-    return { numero: habitacion.numero, anterior: habitacion.estado };
+    return ESTA_LIMPIA.includes(habitacion.estado)
+      ? { numero: habitacion.numero, anterior: habitacion.estado }
+      : null;
   },
 
   plano: (tx) => leerPlano(recibir(tx)),

@@ -1,7 +1,7 @@
 import type { HabitacionPorRepartir } from '../dominio/reparto';
 import type { Situacion, TableroDeLimpieza } from './puertos/reparto';
 
-export interface Tarea extends Omit<HabitacionPorRepartir, 'marcadaEn'> {
+export interface Tarea extends Omit<HabitacionPorRepartir, 'marcadaEn' | 'cambioId'> {
   /** null si nadie durmió ahí. */
   readonly situacion: Situacion['situacion'] | null;
   readonly yaSalio: boolean;

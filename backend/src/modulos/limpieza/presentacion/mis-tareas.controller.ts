@@ -87,7 +87,7 @@ export class MisTareasController {
   @ApiNoContentResponse({ description: 'Quedó así (o ya lo estaba)' })
   @ApiBadRequestResponse(respuestaError('Estado inválido'))
   @ApiNotFoundResponse(respuestaError('No está hoy en su lista'))
-  @ApiConflictResponse(respuestaError('Otra persona la marcó mientras tanto'))
+  @ApiConflictResponse(respuestaError('Cambió mientras tanto, o es de otro día'))
   async cambiar(
     @SesionActual() sesion: SesionDePeticion,
     @AccesoActual() acceso: AccesoDePeticion,

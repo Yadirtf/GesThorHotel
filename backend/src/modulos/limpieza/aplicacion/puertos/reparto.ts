@@ -25,7 +25,12 @@ export interface TableroDeLimpieza extends DiaDeLimpieza {
 }
 
 export interface CambiosTarea {
-  marcar(ids: readonly string[], estado: HabitacionPorRepartir['estado']): Promise<void>;
+  /** Con `cambioId`, esa marca queda reconocible si se vuelve a enviar. */
+  marcar(
+    ids: readonly string[],
+    estado: HabitacionPorRepartir['estado'],
+    cambioId?: string,
+  ): Promise<void>;
   registrar(eventos: readonly EventoDominio[]): Promise<void>;
 }
 export interface CambiosReparto extends CambiosTarea {

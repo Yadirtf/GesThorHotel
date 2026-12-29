@@ -53,7 +53,7 @@ export interface EscrituraDeLlegada extends LecturaDeLlegada {
   completarHuesped(llegadaId: string, huespedId: string): Promise<void>;
   /** La estadía deja de señalarla; lo que pasó queda anotado. */
   deshacer(reservaId: string, version: number): Promise<void>;
-  /** La usó quien al final no se quedó. null si ya no estaba limpia. */
+  /** La usó quien al final no se quedó. null si no estaba limpia, aunque igual se anota ese uso. */
   ensuciar(
     habitacionId: string,
   ): Promise<{ readonly numero: string; readonly anterior: string } | null>;

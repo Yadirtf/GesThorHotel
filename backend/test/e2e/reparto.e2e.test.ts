@@ -16,8 +16,8 @@ import { armarAutorizacion, MIEMBRO, ROSA } from './apoyo-autorizacion';
 
 /** El reparto sobre HTTP (#89), con el día en memoria. */
 const HOY = fechaEn(new Date(), ZONA_HOTEL);
-const REPARTO = '/api/v1/limpieza/reparto';
-const MIAS = '/api/v1/limpieza/mis-tareas';
+const [REPARTO, MIAS] = ['/api/v1/limpieza/reparto', '/api/v1/limpieza/mis-tareas'];
+const SIN_MARCAR = { marcadaEn: null, cambioId: null };
 const [H1, H2] = [uuid(101), uuid(102)];
 const pisos = [
   { pisoId: uuid(50), nombre: 'Piso 1' },
@@ -91,8 +91,8 @@ beforeEach(() => {
   yaSalio = false;
   asignaciones = new Map();
   habitaciones = [
-    { habitacionId: H1, numero: '101', pisoId: uuid(50), estado: 'limpia', marcadaEn: null },
-    { habitacionId: H2, numero: '201', pisoId: uuid(51), estado: 'sucia', marcadaEn: new Date() },
+    { ...SIN_MARCAR, habitacionId: H1, numero: '101', pisoId: uuid(50), estado: 'limpia' },
+    { ...SIN_MARCAR, habitacionId: H2, numero: '201', pisoId: uuid(51), estado: 'sucia' },
   ];
   conRol('ama-de-llaves');
 });
@@ -179,6 +179,7 @@ describe('reparto de la limpieza por HTTP', () => {
           estado: 'sucia',
           situacion: null,
           yaSalio: false,
+          cambioId: null,
         },
       ],
     });

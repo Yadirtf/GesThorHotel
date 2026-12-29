@@ -67,7 +67,9 @@ export interface HabitacionesVendibles {
     tx: TransaccionAbierta,
     habitacionIds: readonly string[],
   ): Promise<ReadonlyMap<string, MarcaDelDia>>;
-  /** Alguien la usó y no se quedó (#98): queda sucia. null si ya no estaba limpia. */
+  /**
+   * Alguien la usó y no se quedó (#98): queda sucia, y si ya lo estaba se anota que se usó otra vez
+   * (ADR-0038). null si no estaba limpia. */
   ensuciar(
     tx: TransaccionAbierta,
     habitacionId: string,
