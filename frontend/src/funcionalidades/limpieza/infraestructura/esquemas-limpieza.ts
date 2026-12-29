@@ -10,7 +10,11 @@ const habitacion = z.object({
   pisoId: z.string().nullable(),
   estado: z.enum(ESTADOS),
 });
-const tarea = habitacion.extend({ situacion: z.enum(['sale', 'sigue']).nullable() });
+const tarea = habitacion.extend({
+  situacion: z.enum(['sale', 'sigue']).nullable(),
+  // La API anterior no lo manda.
+  yaSalio: z.boolean().default(false),
+});
 
 export const esquemaTablero = z.object({ pisos, habitaciones: z.array(habitacion) });
 export const esquemaMisTareas = z.object({ fecha: z.string(), pisos, tareas: z.array(tarea) });

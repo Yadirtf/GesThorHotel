@@ -118,7 +118,7 @@ export function llegadasEnMemoria(ahora = '2026-12-22T20:00:00Z') {
   const PLANTILLA = {
     ...{ tipoId: uuid(1), personas: 2, planId: null, companiaId: null, grupo: null },
     ...{ total: sede.tarifas.base[0]!.precio, noReembolsable: false },
-    ...{ cancelacion: null, llegada: null },
+    ...{ cancelacion: null, llegada: null, cierre: null },
   };
   const { nombrar, reloj, huespedes } = sede;
   return {

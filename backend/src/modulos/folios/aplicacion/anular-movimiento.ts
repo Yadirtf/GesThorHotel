@@ -54,6 +54,9 @@ export class AnularMovimiento {
       const inverso = anulacionDe(leida.movimientos, pedido, this.nuevoId());
       if (!inverso.ok) return inverso;
       if (!inverso.valor) return exito(vistaDe(leida, hoy));
+      if (leida.cuenta.cierre && inverso.valor.tipo === 'consumo') {
+        return fallo(errorFolio('folio.estadia_cerrada'));
+      }
       if (quitaLoQueDebeLaEmpresa(leida, pedido.movimientoId)) {
         return fallo(errorFolio('folio.deshacer_traslado'));
       }

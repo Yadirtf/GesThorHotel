@@ -4,8 +4,12 @@ import type { EventoDominio } from '../../../../compartido/dominio/evento-domini
 import type { ErrorLimpieza } from '../../dominio/errores-limpieza';
 import type { HabitacionPorRepartir } from '../../dominio/reparto';
 
-/** Quien durmió ahí sale hoy, o sigue. */
-export type Situacion = 'sale' | 'sigue';
+export interface Situacion {
+  /** Quien durmió ahí sale hoy, o sigue. */
+  readonly situacion: 'sale' | 'sigue';
+  /** Y ya se fue. */
+  readonly yaSalio: boolean;
+}
 
 /** Lo del día que ya entró al reparto. */
 export interface DiaDeLimpieza {

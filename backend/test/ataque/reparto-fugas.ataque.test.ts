@@ -82,6 +82,7 @@ describe('respuestas, hechos y actividad', () => {
       'numero',
       'pisoId',
       'situacion',
+      'yaSalio',
     ]);
     const todas = await llaves.llamar('GET', REPARTO);
     for (const [r, m] of [

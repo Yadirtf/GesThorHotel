@@ -106,6 +106,7 @@ export function sedeEnMemoria(tipos = TIPOS, ahora = '2026-12-22T15:00:00Z') {
         grupo,
         cancelacion: null,
         llegada: null,
+        cierre: null,
       });
       condiciones.noReembolsableDesde = noReembolsableDesde;
       numeros.set(datos.reservaId, numero);

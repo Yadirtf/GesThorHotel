@@ -85,6 +85,7 @@ describe('reservas por HTTP', () => {
         grupo: null,
         cancelacion: null,
         llegada: null,
+        cierre: null,
         cancelable: ['huesped', 'hotel'],
       },
     });

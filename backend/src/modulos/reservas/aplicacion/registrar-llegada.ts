@@ -95,6 +95,7 @@ async function yaLlego(
 ): Promise<Hecho> {
   if (llegada.llegadaId !== llegadaId) return no('llegada.ya_registrada');
   if (llegada.huespedId === huespedId) return exito(reserva);
+  if (reserva.cierre) return no('reserva.ya_salio');
   if (llegada.huespedId !== null || huespedId === null) return no('llegada.id_en_uso');
   if (reserva.salida < momento(instante).fecha) return no('llegada.fuera_de_fechas');
   if (!sePuedeUsar(huespedId, reserva, conocido)) return no('reserva.huesped_no_disponible');
@@ -119,7 +120,7 @@ async function registrar(
   const deQuien = await cambios.reservaDe(llegadaId);
   if (deQuien) return no(deQuien === reservaId ? 'llegada.deshecha' : 'llegada.id_en_uso');
   const ahora = momento(instante);
-  const impide = impideLlegar(reserva, ahora.fecha);
+  const impide = impideLlegar(reserva, ahora.fecha, pedido.yaEstaba);
   if (impide) return no(impide);
   if (version !== pedido.versionVista) return no('reserva.cambio_entretanto');
   if (!sePuedeUsar(huespedId, reserva, conocido)) return no('reserva.huesped_no_disponible');

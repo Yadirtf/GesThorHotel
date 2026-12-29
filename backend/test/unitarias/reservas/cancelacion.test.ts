@@ -109,7 +109,7 @@ describe('lo que corresponde cobrar', () => {
 });
 
 describe('desde cuándo lo que debe ya no puede bajar (#101)', () => {
-  const viva = { llegada: null, cancelacion: null };
+  const viva = { llegada: null, cierre: null, cancelacion: null };
   const de = (cuantas: number) => ({ ...noches, salida: sumarDias(noches.entrada, cuantas) });
 
   it.each([

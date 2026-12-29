@@ -95,6 +95,15 @@ export const DE_LA_CUENTA = {
       ...diferencias(['motivoTraslado'], {}, c),
     ],
   }),
+  /** El check-out y deshacerlo (#102). */
+  'folios.estadia-cerrada': (c: Carga) => ({
+    ...reserva(c),
+    cambios: diferencias(['habitacion'], {}, c),
+  }),
+  'folios.salida-deshecha': (c: Carga) => ({
+    ...reserva(c),
+    cambios: diferencias(['motivoDeshacer'], {}, { motivoDeshacer: c.motivo }),
+  }),
   /** En cuántas quedó, cómo se reparte el hospedaje y cuántos consumos cambiaron (#96). */
   'folios.cuenta-repartida': (c: Carga) => {
     const hospedaje = objeto(c.hospedaje);

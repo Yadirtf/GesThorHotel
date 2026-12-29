@@ -83,6 +83,7 @@ export class NombrarReservas {
         compania: conCompania && r.companiaId !== null ? (companias.get(r.companiaId) ?? '') : null,
         cancelacion: r.cancelacion,
         llegada: r.llegada,
+        cierre: r.cierre,
         tipo: inventario.get(r.tipoId) ?? '',
         huesped: nombreVisible(huespedes, { huespedId: quienSeAloja(r), ...estadia }, hoy),
         grupo: r.grupo && vistaDeGrupo(r.grupo, { huespedes, companias }, estadia, hoy),

@@ -34,6 +34,8 @@ export const esquemaReserva = z.object({
   cancelable: z.array(esquemaMotivo),
   grupo: esquemaGrupoDeReserva.nullable(),
   llegada: z.object({ llegadaId: z.string(), registradaEn: z.string() }).nullable(),
+  // La API anterior no lo manda.
+  cierre: z.object({ salidaId: z.string(), registradaEn: z.string() }).nullable().default(null),
 });
 
 /** Un dato que no cumple el contrato: mejor decir que falló que mostrar otro precio u otra fecha. */

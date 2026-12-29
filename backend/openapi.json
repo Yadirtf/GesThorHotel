@@ -15684,6 +15684,287 @@
         ]
       }
     },
+    "/api/v1/reservas/{reservaId}/salida": {
+      "put": {
+        "operationId": "SalidasController_salio_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "salidaId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Lo genera la app: repetirlo no registra dos veces"
+                  }
+                },
+                "required": [
+                  "salidaId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. Repetirlo no cambia nada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Falta el check-in, no es el día, alguna cuenta no está en cero o ya se hizo el check-out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
+    "/api/v1/reservas/{reservaId}/salida/deshacer": {
+      "post": {
+        "operationId": "SalidasController_noSalio_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reservaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "salidaId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "La que se miraba: nunca se deshace otra"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "reserva-equivocada",
+                      "sigue-alojado",
+                      "falta-un-consumo"
+                    ]
+                  }
+                },
+                "required": [
+                  "salidaId",
+                  "motivo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó la cuenta. Después de una hora lo hace un dueño o administrador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folio"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay esa reserva en la sede",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No se había ido, pasó el plazo u otra persona ya está en la habitación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "folios"
+        ]
+      }
+    },
     "/api/v1/limpieza/reparto": {
       "get": {
         "operationId": "RepartoController_ver_v1",
@@ -15794,6 +16075,10 @@
                               "sigue"
                             ]
                           },
+                          "yaSalio": {
+                            "type": "boolean",
+                            "description": "Y ya hizo el check-out: se puede entrar"
+                          },
                           "asignadaA": {
                             "nullable": true,
                             "type": "string",
@@ -15807,6 +16092,7 @@
                           "pisoId",
                           "estado",
                           "situacion",
+                          "yaSalio",
                           "asignadaA"
                         ],
                         "additionalProperties": false
@@ -16114,6 +16400,10 @@
                               "sale",
                               "sigue"
                             ]
+                          },
+                          "yaSalio": {
+                            "type": "boolean",
+                            "description": "Y ya hizo el check-out: se puede entrar"
                           }
                         },
                         "required": [
@@ -16121,7 +16411,8 @@
                           "numero",
                           "pisoId",
                           "estado",
-                          "situacion"
+                          "situacion",
+                          "yaSalio"
                         ],
                         "additionalProperties": false
                       }
@@ -20071,6 +20362,28 @@
             ],
             "additionalProperties": false
           },
+          "cierre": {
+            "nullable": true,
+            "description": "El check-out; null: no se ha ido",
+            "type": "object",
+            "properties": {
+              "salidaId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "registradaEn": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "salidaId",
+              "registradaEn"
+            ],
+            "additionalProperties": false
+          },
           "cancelable": {
             "type": "array",
             "items": {
@@ -20099,6 +20412,7 @@
           "plan",
           "cancelacion",
           "llegada",
+          "cierre",
           "cancelable"
         ],
         "additionalProperties": false
@@ -21675,6 +21989,28 @@
             "maximum": 9007199254740991,
             "description": "Se manda de vuelta al repartir"
           },
+          "cierre": {
+            "nullable": true,
+            "description": "El check-out: desde ahí los cargos no cambian. null: no se ha ido",
+            "type": "object",
+            "properties": {
+              "salidaId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "registradaEn": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "salidaId",
+              "registradaEn"
+            ],
+            "additionalProperties": false
+          },
           "admiteConsumos": {
             "type": "boolean",
             "description": "Si hoy se le pueden agregar consumos"
@@ -21689,6 +22025,7 @@
           "cuentas",
           "repartoHospedaje",
           "versionReparto",
+          "cierre",
           "admiteConsumos"
         ],
         "additionalProperties": false
@@ -22688,6 +23025,8 @@
                     "folios.cuenta-repartida",
                     "folios.saldo-trasladado",
                     "folios.traslado-deshecho",
+                    "folios.estadia-cerrada",
+                    "folios.salida-deshecha",
                     "folios.pago-de-empresa-registrado",
                     "folios.pago-de-empresa-anulado",
                     "folios.retencion-registrada",

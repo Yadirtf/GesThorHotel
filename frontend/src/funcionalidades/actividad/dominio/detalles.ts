@@ -74,6 +74,8 @@ const MOTIVO_DESHACER: Readonly<Record<string, string>> = {
   'reserva-equivocada': 'era otra reserva',
   'huesped-equivocado': 'se puso a otra persona',
   'no-se-quedo': 'al final no se quedó',
+  'sigue-alojado': 'el huésped sigue alojado',
+  'falta-un-consumo': 'faltaba un consumo',
 };
 
 type Mostrar = (valor: string) => string;

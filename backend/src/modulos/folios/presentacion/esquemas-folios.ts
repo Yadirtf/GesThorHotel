@@ -111,6 +111,10 @@ export const esquemaFolio = z
       ),
     repartoHospedaje: porcentajes,
     versionReparto: z.int().describe('Se manda de vuelta al repartir'),
+    cierre: z
+      .object({ salidaId: z.uuid(), registradaEn: z.iso.datetime() })
+      .nullable()
+      .describe('El check-out: desde ahí los cargos no cambian. null: no se ha ido'),
     admiteConsumos: z.boolean().describe('Si hoy se le pueden agregar consumos'),
   })
   .meta({ id: 'Folio' });
@@ -150,6 +154,10 @@ export function aRespuestaFolio(v: VistaFolio): RespuestaFolio {
       .map(({ numero, saldo }) => ({ numero, saldo: saldo.aTexto() })),
     repartoHospedaje: partesDe(null),
     versionReparto: v.repartos.version,
+    cierre: v.cuenta.cierre && {
+      salidaId: v.cuenta.cierre.salidaId,
+      registradaEn: v.cuenta.cierre.registradaEn.toISOString(),
+    },
     admiteConsumos: v.admiteConsumos,
   };
 }

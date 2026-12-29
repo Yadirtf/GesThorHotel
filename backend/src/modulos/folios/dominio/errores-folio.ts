@@ -50,6 +50,20 @@ const MENSAJES = {
   'folio.sede_inactiva': 'Esta sede está desactivada: aquí no puede volver a deber',
   'folio.motivo_invalido': 'Ese motivo no corresponde a lo que se anotó',
   'folio.lleno': 'Esta cuenta ya tiene el máximo de renglones',
+  'folio.estadia_cerrada':
+    'Ya se hizo el check-out: los cargos no cambian. Si fue un error, primero deshazlo',
+  'salida.sin_llegada': 'Falta el check-in de esta reserva. Regístralo y vuelve al check-out',
+  'salida.antes_de_tiempo': 'Su salida es otro día: todavía no se puede hacer el check-out',
+  'salida.saldo_pendiente': 'Falta dinero por pagar. Cóbralo o pásalo a la empresa que lo paga',
+  'salida.saldo_a_favor': 'Hay dinero a favor del huésped. Devuélvelo antes del check-out',
+  'salida.ya_registrada': 'Alguien ya hizo este check-out. Mira cómo quedó',
+  'salida.deshecha': 'Ese check-out se deshizo. Mira cómo quedó y vuelve a empezar',
+  'salida.id_en_uso': 'Este check-out ya se hizo con otros datos. Mira cómo quedó',
+  'salida.no_registrada': 'Ese check-out ya no está. Mira cómo quedó',
+  'salida.plazo_para_deshacer':
+    'Pasó el plazo para deshacerlo: una hora en recepción y hasta el día siguiente el dueño o el administrador',
+  'salida.habitacion_ocupada':
+    'Otra persona ya está en esa habitación: no se puede deshacer el check-out',
 } as const;
 
 export type CodigoErrorFolio = keyof typeof MENSAJES;

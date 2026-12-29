@@ -47,8 +47,10 @@ export class CargarConsumo {
       },
       {
         soloVigentes,
-        impedimento: ({ admiteConsumos }) =>
-          admiteConsumos ? null : errorFolio('folio.no_admite_consumos'),
+        impedimento: ({ admiteConsumos, cuenta }) => {
+          if (cuenta.cierre) return errorFolio('folio.estadia_cerrada');
+          return admiteConsumos ? null : errorFolio('folio.no_admite_consumos');
+        },
         // Sin el concepto: es texto libre y podría traer un nombre (ADR-0016).
         evento: () => ({ tipo: 'folios.consumo-cargado', carga: { consumo: monto } }),
       },

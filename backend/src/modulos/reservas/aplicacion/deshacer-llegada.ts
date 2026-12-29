@@ -5,9 +5,8 @@ import {
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
-import { aTiempoDeDeshacer, type MotivoDeDeshacer } from '../dominio/llegada';
+import { impideDeshacer, type MotivoDeDeshacer } from '../dominio/llegada';
 import type { Reserva } from '../dominio/reserva';
-import { momento } from './momento';
 import type { EscrituraDeLlegada, RepositorioLlegadas } from './puertos/llegadas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
@@ -46,13 +45,10 @@ export class DeshacerLlegada {
           ? exito(reserva)
           : fallo(errorReserva('llegada.no_registrada'));
       }
+      if (reserva.cierre) return fallo(errorReserva('reserva.ya_salio'));
       const instante = this.reloj.ahora();
-      if (reserva.salida < momento(instante).fecha) {
-        return fallo(errorReserva('reserva.ya_termino'));
-      }
-      if (!supervisa && !aTiempoDeDeshacer(llegada, instante)) {
-        return fallo(errorReserva('llegada.plazo_para_deshacer'));
-      }
+      const impide = impideDeshacer(llegada, reserva.salida, instante, supervisa);
+      if (impide) return fallo(errorReserva(impide));
       await c.deshacer(reservaId, version);
       await c.registrar({
         tipo: 'reservas.llegada-deshecha',

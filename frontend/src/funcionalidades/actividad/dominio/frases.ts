@@ -133,6 +133,8 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'folios.cuenta-repartida': enCuenta('cambió quién paga'),
   'folios.saldo-trasladado': reserva('pasó a una empresa la cuenta de'),
   'folios.traslado-deshecho': reserva('le quitó a una empresa la cuenta de'),
+  'folios.estadia-cerrada': reserva('hizo el check-out de'),
+  'folios.salida-deshecha': reserva('deshizo el check-out de'),
   'folios.caja-abierta': fijo('abrió su caja'),
   'folios.caja-descuadrada': contoSuCaja,
   'folios.caja-cerrada': cerroSuCaja,

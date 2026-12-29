@@ -106,6 +106,8 @@ module.exports = [
         '^src/modulos/huespedes/infraestructura/permisos-de-firma-pg\\.ts$',
         '^src/modulos/reservas/aplicacion/puertos/cuenta-de-reserva\\.ts$',
         '^src/modulos/reservas/infraestructura/cuenta-de-reserva-pg\\.ts$',
+        '^src/modulos/reservas/aplicacion/puertos/cierre-de-estadia\\.ts$',
+        '^src/modulos/reservas/infraestructura/cierre-de-estadia-pg\\.ts$',
         '^src/modulos/companias/aplicacion/puertos/credito-de-compania\\.ts$',
         '^src/modulos/companias/infraestructura/credito-de-compania-pg\\.ts$',
         '^src/modulos/folios/infraestructura/(lector-garantias|repositorio-folios|repositorio-pagos-compania)-pg\\.ts$',

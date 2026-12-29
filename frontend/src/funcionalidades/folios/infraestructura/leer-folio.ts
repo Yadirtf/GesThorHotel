@@ -35,6 +35,7 @@ export const esquemaFolio = z.object({
   cuentas: z.array(z.object({ numero: z.number(), saldo: z.string() })).default([]),
   repartoHospedaje: z.array(z.number()).default([100]),
   versionReparto: z.number().default(0),
+  cierre: z.object({ salidaId: z.string(), registradaEn: z.string() }).nullable().default(null),
 });
 
 function porcentajes(partes: readonly number[] | null): Porcentajes {

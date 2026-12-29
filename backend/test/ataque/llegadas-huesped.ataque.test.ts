@@ -10,6 +10,7 @@ import {
   anotado,
   deshacer,
   entraHoy,
+  envejecerLlegada,
   FUGA_LLEGADAS,
   limpiarLlegadas,
   limpiasEnVenta,
@@ -98,6 +99,8 @@ describe('quién se puede alojar', () => {
     const id = await entraHoy(rosa!, t.tipoId, t.ids[2]!);
     const llegadaId = await alojada(rosa!, id);
     await correr(id, -4, -1);
+    // Anotada cuando llegó, no después de irse.
+    await envejecerLlegada(llegadaId, 3 * 24 * 60);
     await sinLlegar(async () => {
       const r = await llegar(rosa!, id, pedido({ llegadaId, huespedId: ana }));
       niega(r, 'llegada.fuera_de_fechas');

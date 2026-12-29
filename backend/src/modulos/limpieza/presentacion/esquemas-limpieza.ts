@@ -39,6 +39,7 @@ const tarea = z.object({
     .enum(['sale', 'sigue'])
     .nullable()
     .describe('Quien durmió ahí sale hoy o sigue; null si nadie'),
+  yaSalio: z.boolean().describe('Y ya hizo el check-out: se puede entrar'),
 });
 
 export const esquemaReparto = z.object({

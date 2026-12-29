@@ -37,6 +37,7 @@ async function leer(tx: Transaccion, reservaId: string): Promise<CuentaReservada
     firmeDesde: firmeDesde(reserva),
     noches: await leerNoches(tx, reservaId),
     cancelacion: cancelacionDe(reserva),
+    ...{ llego: reserva.llegada !== null, cierre: reserva.cierre },
   };
 }
 

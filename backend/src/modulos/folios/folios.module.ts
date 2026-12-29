@@ -15,6 +15,8 @@ import {
 import { EmpresasModule, SEDE_VENDIBLE, type SedeVendible } from '../empresas';
 import { HuespedesModule } from '../huespedes';
 import {
+  CIERRE_DE_ESTADIA,
+  type CierreDeEstadia,
   CUENTA_DE_RESERVA,
   type CuentaDeReserva,
   RESERVAS_NOMBRADAS,
@@ -34,6 +36,7 @@ import { LectorGarantiasPg } from './infraestructura/lector-garantias-pg';
 import { PROVEEDORES_CAJA } from './infraestructura/proveedores-caja';
 import { PROVEEDORES_CARTERA } from './infraestructura/proveedores-cartera';
 import { PROVEEDORES_PAGOS_COMPANIA } from './infraestructura/proveedores-pagos-compania';
+import { PROVEEDORES_SALIDAS } from './infraestructura/proveedores-salidas';
 import { RepositorioFoliosPg } from './infraestructura/repositorio-folios-pg';
 import { AnulacionesController } from './presentacion/anulaciones.controller';
 import { CajaController } from './presentacion/caja.controller';
@@ -43,6 +46,7 @@ import { FoliosController } from './presentacion/folios.controller';
 import { GarantiasController } from './presentacion/garantias.controller';
 import { PagosCompaniaController } from './presentacion/pagos-compania.controller';
 import { RepartosController } from './presentacion/repartos.controller';
+import { SalidasController } from './presentacion/salidas.controller';
 import { TrasladosController } from './presentacion/traslados.controller';
 import { TurnosCajaController } from './presentacion/turnos-caja.controller';
 
@@ -62,22 +66,28 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     TrasladosController,
     CarteraController,
     PagosCompaniaController,
+    SalidasController,
   ],
   providers: [
     ...PROVEEDORES_CAJA,
     ...PROVEEDORES_CARTERA,
     ...PROVEEDORES_PAGOS_COMPANIA,
+    ...PROVEEDORES_SALIDAS,
     {
       provide: REPOSITORIO_FOLIOS,
-      inject: [EJECUTOR_EMPRESA, CUENTA_DE_RESERVA, CREDITO_DE_COMPANIA, SEDE_VENDIBLE],
+      inject: [
+        ...[EJECUTOR_EMPRESA, CUENTA_DE_RESERVA, CREDITO_DE_COMPANIA],
+        ...[SEDE_VENDIBLE, CIERRE_DE_ESTADIA],
+      ],
       useFactory: (
         ejecutor: EjecutorEmpresa | null,
         reservas: CuentaDeReserva,
         companias: CreditoDeCompania,
         sede: SedeVendible,
+        cierres: CierreDeEstadia,
       ): RepositorioFolios =>
         ejecutor
-          ? new RepositorioFoliosPg(ejecutor, reservas, companias, sede)
+          ? new RepositorioFoliosPg(ejecutor, reservas, companias, sede, cierres)
           : { leer: sinBase, cambiar: sinBase },
     },
     {

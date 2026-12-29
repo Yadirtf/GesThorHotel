@@ -1,6 +1,12 @@
 import { Dinero, type Fecha, sumarDias } from '@gesthor/dominio';
 import { type Clase, claseDe, type Movimiento, type MovimientoNuevo } from './movimiento';
 
+/** El check-out. */
+export interface Cierre {
+  readonly salidaId: string;
+  readonly registradaEn: Date;
+}
+
 /** Lo vendido: lo pone el módulo de reservas y aquí no se copia (ADR-0024). */
 export interface Cuenta {
   readonly reservaId: string;
@@ -14,6 +20,10 @@ export interface Cuenta {
   readonly firmeDesde: Fecha | null;
   readonly noches: readonly { readonly fecha: Fecha; readonly precio: Dinero }[];
   readonly cancelacion: { readonly penalidad: Dinero } | null;
+  /** Si se hizo el check-in. */
+  readonly llego: boolean;
+  /** El check-out (#102): desde ahí los cargos no cambian. */
+  readonly cierre: Cierre | null;
 }
 
 export interface Totales {
@@ -52,8 +62,11 @@ export function totalesDe(
 }
 
 /** Desde el día de entrada hasta el siguiente a la salida: lo del minibar se ve al revisar la habitación. */
-export const admiteConsumos = ({ entrada, salida, cancelacion }: Cuenta, hoy: Fecha): boolean =>
-  cancelacion === null && hoy >= entrada && hoy <= sumarDias(salida, 1);
+export const admiteConsumos = (
+  { entrada, salida, cancelacion, cierre }: Cuenta,
+  hoy: Fecha,
+): boolean =>
+  cancelacion === null && cierre === null && hoy >= entrada && hoy <= sumarDias(salida, 1);
 
 /** Sigue en pie y no ha terminado: lo único que se ve con PIN. */
 export const estaVigente = ({ salida, cancelacion }: Cuenta, hoy: Fecha): boolean =>

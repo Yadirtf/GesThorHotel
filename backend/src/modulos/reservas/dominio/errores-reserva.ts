@@ -24,6 +24,8 @@ const MENSAJES = {
     'Esta reserva ya empezó: solo se pueden agregar noches al final, en la misma habitación',
   'reserva.ya_llego':
     'Ya se hizo el check-in: solo se le pueden agregar noches. Si fue un error, primero deshazlo',
+  'reserva.ya_salio':
+    'Ya se hizo el check-out: no se puede cambiar. Si fue un error, primero deshazlo en su cuenta',
   'reserva.ya_termino': 'Esta reserva ya terminó: no se puede cambiar',
   'reserva.quitar_noches_cuesta':
     'Ya pasó el plazo para cancelar gratis: no se le pueden quitar noches',
