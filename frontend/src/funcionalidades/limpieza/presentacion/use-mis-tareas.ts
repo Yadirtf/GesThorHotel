@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
-import type { CambioEstado } from '../dominio/estado-limpieza';
+import type { Marca } from '../dominio/marcas';
 import type { MisTareas } from '../dominio/reparto';
 import { useCasosLimpieza } from './contexto-limpieza';
 import { type Lectura, useLecturaEnVivo, useOpcionesLectura } from './use-lectura-en-vivo';
@@ -14,13 +15,13 @@ export function useMisTareas(sedeId: string, miembroId: string) {
   return useLecturaEnVivo(sedeId, useOpcionesLectura(llave(sedeId, miembroId), misTareas));
 }
 
-export function useDestinoTareas(sedeId: string, miembroId: string) {
-  const casos = useCasosLimpieza();
+/** Deja la lista como quedó en la API, sin esperar a leerla otra vez. */
+export function useAnotarMarca() {
   const consultas = useQueryClient();
-  const queryKey = llave(sedeId, miembroId);
-  return {
-    enviar: casos.marcarTarea,
-    anotar: async ({ habitacionId, nuevo }: CambioEstado) => {
+  return useCallback(
+    async ({ id, sedeId, miembroId, habitacionId, nuevo }: Marca) => {
+      const queryKey = llave(sedeId, miembroId);
+      // Una lectura que ya venía en camino la mostraría como antes.
       await consultas.cancelQueries({ queryKey });
       consultas.setQueryData<Lectura<MisTareas>>(queryKey, (previa) =>
         previa?.datos
@@ -29,17 +30,13 @@ export function useDestinoTareas(sedeId: string, miembroId: string) {
               datos: {
                 ...previa.datos,
                 tareas: previa.datos.tareas.map((t) =>
-                  t.habitacionId === habitacionId ? { ...t, estado: nuevo } : t,
+                  t.habitacionId === habitacionId ? { ...t, estado: nuevo, cambioId: id } : t,
                 ),
               },
             }
           : previa,
       );
-      void consultas.invalidateQueries({ queryKey });
     },
-    comoEsta: (habitacionId: string) =>
-      consultas
-        .getQueryData<Lectura<MisTareas>>(queryKey)
-        ?.datos?.tareas.find((t) => t.habitacionId === habitacionId)?.estado ?? null,
-  };
+    [consultas],
+  );
 }

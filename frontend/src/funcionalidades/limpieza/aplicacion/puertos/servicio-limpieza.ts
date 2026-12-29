@@ -1,4 +1,5 @@
 import type { EstadoLimpieza, Respuesta, Tablero } from '../../dominio/estado-limpieza';
+import type { Marca } from '../../dominio/marcas';
 import type { MisTareas } from '../../dominio/reparto';
 
 export interface ServicioLimpieza {
@@ -11,9 +12,6 @@ export interface ServicioLimpieza {
   ) => Respuesta<undefined>;
   /** Solo las de quien pregunta, hoy. */
   readonly misTareas: () => Respuesta<MisTareas>;
-  readonly marcarTarea: (
-    habitacionId: string,
-    estado: 'sucia' | 'limpia',
-    estadoVisto: 'sucia' | 'limpia',
-  ) => Respuesta<undefined>;
+  /** Repetirla no la aplica dos veces. */
+  readonly marcarTarea: (marca: Marca) => Respuesta<undefined>;
 }

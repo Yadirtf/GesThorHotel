@@ -3,16 +3,20 @@
 import { definirFuncionalidad } from '@/compartido/composicion';
 
 import { crearCasosLimpieza } from './aplicacion/casos-limpieza';
+import { crearAlmacenMarcasIndexedDb } from './infraestructura/almacen-marcas-indexeddb';
 import { crearServicioLimpiezaHttp } from './infraestructura/servicio-limpieza-http';
 import { crearServicioRepartoHttp } from './infraestructura/servicio-reparto-http';
 import { ProveedorLimpieza } from './presentacion/contexto-limpieza';
 
 export const funcionalidad = definirFuncionalidad({
   nombre: 'limpieza',
-  fabrica: ({ clienteHttp }) =>
+  fabrica: ({ clienteHttp, sedeActiva }) =>
     crearCasosLimpieza(
       crearServicioLimpiezaHttp(clienteHttp),
       crearServicioRepartoHttp(clienteHttp),
+      crearAlmacenMarcasIndexedDb(),
+      // La sede cambia al instante y la pantalla se entera después: se mira justo antes de enviar.
+      ({ miembroId, sedeId }) => sedeActiva.activaDe(miembroId) === sedeId,
     ),
   Proveedor: ProveedorLimpieza,
   menu: {

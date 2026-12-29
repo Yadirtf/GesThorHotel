@@ -1,13 +1,17 @@
+import type { ComponentProps } from 'react';
+
 import { CargandoFichas } from '@/compartido/ui/cargando-fichas';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
-import { EstadoLectura } from '@/compartido/ui/estado-lectura';
 import type { AccesoListo } from '@/funcionalidades/acceso';
 
+import type { Quien } from '../dominio/marcas';
 import { estaLista, type MisTareas } from '../dominio/reparto';
 import { FalloAlCargar } from './fallo-al-cargar';
 import { ListaMisTareas } from './mis-tareas';
 import { comoSeLeyo } from './como-se-leyo';
-import { useDestinoTareas, useMisTareas } from './use-mis-tareas';
+import { EstadoEnvio } from './estado-envio';
+import { useMarcar } from './use-marcar';
+import { useMisTareas } from './use-mis-tareas';
 
 function textoFaltan({ tareas }: MisTareas): string {
   const deHoy = tareas.filter((t) => t.estado !== 'fuera-de-servicio');
@@ -27,26 +31,29 @@ export function PaginaMisTareas({
   readonly miembroId: string;
   readonly alPendiente: (pendiente: boolean) => void;
 }) {
-  const enVivo = useMisTareas(sede.sedeId, miembroId);
-  const destino = useDestinoTareas(sede.sedeId, miembroId);
+  const quien = { sedeId: sede.sedeId, miembroId };
+  const enVivo = useMisTareas(quien.sedeId, miembroId);
   const { lectura, cargando, refrescar } = enVivo;
-  const datos = lectura?.datos;
+  const antetitulo = `${sede.nombre} · Hoy`;
+  if (lectura?.datos) {
+    return (
+      <ConLista
+        antetitulo={antetitulo}
+        quien={quien}
+        datos={lectura.datos}
+        lectura={{ ...enVivo, ...comoSeLeyo(lectura) }}
+        alPendiente={alPendiente}
+      />
+    );
+  }
   return (
     <>
       <EncabezadoPagina
-        antetitulo={`${sede.nombre} · Hoy`}
-        titulo={datos ? textoFaltan(datos) : 'Tus habitaciones'}
-        descripcion={
-          datos ? (
-            <EstadoLectura {...enVivo} {...comoSeLeyo(lectura)} />
-          ) : (
-            'Las que te toca limpiar hoy.'
-          )
-        }
+        antetitulo={antetitulo}
+        titulo="Tus habitaciones"
+        descripcion="Las que te toca limpiar hoy."
       />
-      {!lectura ? (
-        <CargandoFichas etiqueta="Cargando tus habitaciones" />
-      ) : !datos ? (
+      {lectura ? (
         <FalloAlCargar
           que="tus habitaciones"
           sinConexion={lectura.error?.tipo === 'sin-conexion'}
@@ -54,13 +61,44 @@ export function PaginaMisTareas({
           alReintentar={() => void refrescar()}
         />
       ) : (
-        <ListaMisTareas
-          datos={datos}
-          destino={destino}
-          refrescar={refrescar}
-          alPendiente={alPendiente}
-        />
+        <CargandoFichas etiqueta="Cargando tus habitaciones" />
       )}
+    </>
+  );
+}
+
+function ConLista({
+  antetitulo,
+  quien,
+  datos,
+  lectura,
+  alPendiente,
+}: {
+  readonly antetitulo: string;
+  readonly quien: Quien;
+  readonly datos: MisTareas;
+  readonly lectura: ComponentProps<typeof EstadoEnvio>['lectura'];
+  readonly alPendiente: (pendiente: boolean) => void;
+}) {
+  const marcado = useMarcar(quien, datos, lectura.refrescar);
+  return (
+    <>
+      <EncabezadoPagina
+        antetitulo={antetitulo}
+        titulo={textoFaltan(marcado.lista)}
+        descripcion={
+          <EstadoEnvio
+            cola={marcado}
+            porLimpiar={marcado.lista.tareas.some((t) => t.estado === 'sucia')}
+            lectura={lectura}
+          />
+        }
+      />
+      <ListaMisTareas
+        datos={lectura.fallo === null ? datos : null}
+        marcado={marcado}
+        alPendiente={alPendiente}
+      />
     </>
   );
 }

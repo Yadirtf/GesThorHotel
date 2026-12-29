@@ -8,9 +8,11 @@ import { useCasosLimpieza } from './contexto-limpieza';
 const FALLOS: Readonly<Record<ErrorLimpieza['tipo'], string>> = {
   'sin-conexion': 'No sabemos si quedó. Revisa tu internet y vuelve a tocar.',
   inesperado: 'No sabemos si quedó. Vuelve a tocar en un momento.',
+  'no-valida': 'No sabemos si quedó. Vuelve a tocar en un momento.',
   'sin-permiso': 'Tu rol no puede marcarla. Pídeselo a quien hace la limpieza.',
   'no-esta': 'Ya no está en el inventario.',
   'no-es-tuya': 'Ya no está en tu lista.',
+  'otro-dia': 'Era de otro día. Mira cómo está hoy.',
   'cambio-otro': 'Otra persona la cambió primero. Mira cómo quedó.',
 };
 

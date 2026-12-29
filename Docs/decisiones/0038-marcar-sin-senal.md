@@ -40,3 +40,8 @@ que se veía dejaría limpia una habitación usada, y recepción la entregaría.
   limpia.
 - La forma anterior del pedido, con `estadoVisto`, sigue igual para quien marca con señal desde la app anterior.
 - Una marca que se aplicó y luego dejó de valer responde «cambió» si se repite. Es lo que la persona necesita saber.
+- Lo guardado en el celular no prueba quién marcó: quien pueda abrir las herramientas del navegador en una tableta compartida puede dejar
+  una marca a nombre de otra persona, y saldrá con la sesión de ella. La API la limita a sus habitaciones, a ese día y al cambio que
+  se veía.
+- Mientras el servicio falle, el reintento de cada 30 segundos cuenta como uso para la API. El cierre por falta de uso lo hace el
+  navegador, que solo mira los toques.

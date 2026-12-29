@@ -28,7 +28,15 @@ export interface CambioEstado {
 
 export type ErrorLimpieza = {
   readonly tipo:
-    'sin-conexion' | 'inesperado' | 'sin-permiso' | 'no-esta' | 'no-es-tuya' | 'cambio-otro';
+    | 'sin-conexion'
+    | 'inesperado'
+    | 'sin-permiso'
+    | 'no-esta'
+    | 'no-es-tuya'
+    | 'cambio-otro'
+    | 'otro-dia'
+    /** La API no la entiende: repetirla igual no sirve. */
+    | 'no-valida';
 };
 export type Respuesta<T> = Promise<Resultado<T, ErrorLimpieza>>;
 

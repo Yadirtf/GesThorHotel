@@ -8,10 +8,17 @@ import { useDestinoTablero } from './use-tablero';
 
 const NINGUNA: ReadonlySet<string> = new Set();
 
-/** El botón de la barra desaparece al tocarlo: el foco vuelve a la habitación o, si no se ve, al filtro. */
-export const volverA = (cambio: CambioEstado | undefined) => {
+/** El botón de la barra desaparece al tocarlo: el foco vuelve a la habitación o, si no se ve, al filtro o al título. */
+export const volverA = (cambio: Pick<CambioEstado, 'habitacionId'> | null | undefined) => {
   const ficha = cambio && document.getElementById(idFicha(cambio.habitacionId));
-  (ficha ?? document.querySelector<HTMLElement>('main input[type="radio"]:checked'))?.focus();
+  const destino = ficha ?? document.querySelector<HTMLElement>('main input[type="radio"]:checked');
+  if (destino) {
+    destino.focus();
+    return;
+  }
+  const titulo = document.querySelector<HTMLElement>('main h1');
+  titulo?.setAttribute('tabindex', '-1');
+  titulo?.focus();
 };
 
 /** Las que no están quietas: se dice en su ficha. */
