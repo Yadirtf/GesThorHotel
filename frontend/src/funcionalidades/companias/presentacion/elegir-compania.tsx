@@ -16,17 +16,22 @@ import { useOpcionesCompanias } from './use-companias';
 /** Con menos, se encuentran de un vistazo y el buscador estorba. */
 const DESDE_CUANTAS_SE_BUSCA = 9;
 const ESPERA_MS = 350;
+const SOLO_CON_PLAZO =
+  'Solo salen las que pagan después. El plazo lo pone el dueño en los datos de la empresa.';
 const PEDIRLA = 'Pídele al dueño o al administrador que la registre.';
 
 /** Las empresas activas del hotel, para decir por cuál viene alguien. */
 export function ElegirCompania({
   titulo: pregunta = '¿Por cuál empresa viene?',
+  soloConPlazo = false,
   actual,
   enfocar,
   enlaceNueva,
   alElegir,
 }: {
   readonly titulo?: string;
+  /** Solo las que pagan después (#101). Las ve quien maneja las empresas. */
+  readonly soloConPlazo?: boolean;
   /** La que ya tiene. */
   readonly actual: string | null;
   readonly enfocar: boolean;
@@ -36,8 +41,8 @@ export function ElegirCompania({
 }) {
   const [texto, setTexto] = useState('');
   const { quieto } = useTextoQuieto(texto.trim(), ESPERA_MS);
-  const todas = useOpcionesCompanias('').data;
-  const { data, isPlaceholderData, refetch } = useOpcionesCompanias(quieto);
+  const todas = useOpcionesCompanias('', soloConPlazo).data;
+  const { data, isPlaceholderData, refetch } = useOpcionesCompanias(quieto, soloConPlazo);
   const hayMuchas =
     todas?.ok === true &&
     (todas.valor.hayMas || todas.valor.companias.length >= DESDE_CUANTAS_SE_BUSCA);
@@ -52,6 +57,10 @@ export function ElegirCompania({
           autoComplete="off"
           enterKeyHint="search"
           maxLength={200}
+          // Busca sola: dentro de un formulario, Enter lo enviaría.
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.preventDefault();
+          }}
           value={texto}
           onChange={(e) => {
             setTexto(e.target.value);
@@ -64,7 +73,7 @@ export function ElegirCompania({
         <Encontradas
           opciones={data.valor}
           buscando={isPlaceholderData}
-          {...{ texto: quieto, actual, enlaceNueva, alElegir }}
+          {...{ texto: quieto, soloConPlazo, actual, enlaceNueva, alElegir }}
         />
       ) : (
         <CargaFallida error={data.error} reintentar={() => void refetch()} />
@@ -77,6 +86,7 @@ function Encontradas({
   opciones: { companias, hayMas },
   texto,
   buscando,
+  soloConPlazo = false,
   actual,
   enlaceNueva,
   alElegir,
@@ -85,7 +95,8 @@ function Encontradas({
   readonly texto: string;
   readonly buscando: boolean;
 } & Omit<Parameters<typeof ElegirCompania>[0], 'enfocar' | 'titulo'>) {
-  if (companias.length === 0 && !buscando) {
+  if (companias.length === 0 && !buscando && !hayMas) {
+    if (soloConPlazo) return <NingunaConPlazo buscada={texto !== ''} />;
     return texto ? (
       <>
         <p role="status">Ninguna empresa coincide. Revisa el nombre o el NIT.</p>
@@ -119,12 +130,26 @@ function Encontradas({
       </ListaFichas>
       {hayMas ? (
         <p className="text-texto-suave">Hay más. Busca por el nombre o el NIT para encontrarlas.</p>
+      ) : soloConPlazo ? (
+        <p className="text-detalle text-texto-suave">{SOLO_CON_PLAZO}</p>
       ) : (
         <NoEsta enlaceNueva={enlaceNueva} />
       )}
     </div>
   );
 }
+
+const NingunaConPlazo = ({ buscada }: { readonly buscada: boolean }) =>
+  buscada ? (
+    <p role="status">Ninguna empresa que pague después coincide. {SOLO_CON_PLAZO}</p>
+  ) : (
+    <EstadoVacio
+      nivel={3}
+      icono="maletin"
+      titulo="Ninguna empresa paga después"
+      descripcion={SOLO_CON_PLAZO}
+    />
+  );
 
 /** Ya se vieron todas: qué hacer si la suya no está registrada. */
 const NoEsta = ({ enlaceNueva }: { readonly enlaceNueva: ReactNode }) => (

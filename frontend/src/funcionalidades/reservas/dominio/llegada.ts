@@ -70,6 +70,7 @@ export type ErrorLlegada =
   | 'huesped-no-disponible'
   | 'ya-no-activa'
   | 'plazo-para-deshacer'
+  | 'saldo-trasladado'
   | 'no-encontrada'
   | 'pide-contrasena'
   | 'sin-permiso'

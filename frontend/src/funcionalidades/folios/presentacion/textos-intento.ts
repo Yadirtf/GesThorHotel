@@ -1,5 +1,6 @@
 import type { ErrorAnotar, Folio } from '../dominio/folio';
 import { type TextoAviso, textoFalloAnotar } from './textos-anotar';
+import { AL_DESHACER, AL_PASAR } from './textos-empresa';
 
 export type Que =
   | 'consumo'
@@ -8,7 +9,9 @@ export type Que =
   | 'anular-consumo'
   | 'anular-pago'
   | 'anular-devolucion'
-  | 'dividir';
+  | 'dividir'
+  | 'pasar'
+  | 'deshacer';
 export const QUE_ANULA = {
   consumo: 'anular-consumo',
   pago: 'anular-pago',
@@ -32,6 +35,18 @@ export function textoDuda(que: Que): TextoAviso {
     return {
       titulo: 'No sabemos si quedó guardado',
       detalle: 'Reintentar no divide la cuenta dos veces.',
+    };
+  }
+  if (que === 'pasar') {
+    return {
+      titulo: 'No sabemos si la cuenta pasó a la empresa',
+      detalle: 'No le cobres al huésped todavía. Reintentar no la pasa dos veces.',
+    };
+  }
+  if (que === 'deshacer') {
+    return {
+      titulo: 'No sabemos si se deshizo',
+      detalle: 'No le cobres al huésped todavía. Reintentar no lo deshace dos veces.',
     };
   }
   if (que === 'anular-devolucion') {
@@ -151,6 +166,8 @@ export function textoFallo(que: Que, error: ErrorAnotar, folio: Folio): TextoAvi
   if (que === 'consumo' || que === 'pago') return textoFalloAnotar(error, folio);
   if (que === 'devolucion') return AL_DEVOLVER[error] ?? textoFalloAnotar(error, folio);
   if (que === 'dividir') return AL_DIVIDIR[error] ?? textoFalloAnotar(error, folio);
+  if (que === 'pasar') return AL_PASAR[error] ?? textoFalloAnotar(error, folio);
+  if (que === 'deshacer') return AL_DESHACER[error] ?? textoFalloAnotar(error, folio);
   if (error === 'sin-permiso') return SIN_PERMISO[que];
   if (que === 'anular-devolucion' && AL_ANULAR_DEVOLUCION[error]) {
     return AL_ANULAR_DEVOLUCION[error];

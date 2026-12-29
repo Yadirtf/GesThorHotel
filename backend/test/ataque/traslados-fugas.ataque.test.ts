@@ -138,15 +138,25 @@ it('si el huésped retira su permiso, ya no se ve cuál empresa paga, y aun así
   )!;
   sinFuga(await deshacerPase(dueno, reserva, suyo.id), 200, 'deshacer');
   sinFuga(await revocar(ana, f.huespedId), 200, 'retirar');
+  const ultimo = randomUUID();
   const rs = [
     await verTraslados(ana, reserva),
     await verTraslados(dueno, reserva),
     // Adivinarla o equivocarse tampoco la nombra.
     await pasar(ana, reserva, traslado(randomUUID())),
-    await pasar(ana, reserva, traslado(empresa, { companiaId: null })),
+    // La correcta, con un valor falso o el bueno, responde igual: si no, probándolas todas se sabría cuál es.
+    await pasar(ana, reserva, traslado(empresa, { saldoVisto: '1.00' })),
+    await pasar(ana, reserva, traslado(empresa)),
+    await pasar(dueno, reserva, traslado(empresa)),
+    await pasar(ana, reserva, traslado(empresa, { companiaId: null, trasladoId: ultimo })),
+    await pasar(ana, reserva, traslado(empresa, { trasladoId: ultimo })),
+    await pasar(ana, reserva, traslado(randomUUID(), { trasladoId: ultimo })),
     await verTraslados(ana, reserva),
   ];
-  expect(rs.map((r) => r.estado)).toEqual([200, 200, 409, 200, 200]);
+  expect(rs.map((r) => r.estado)).toEqual([...[200, 200, 409, 409, 409, 409, 200], 409, 409, 200]);
+  const codigos = rs.map((r) => r.json?.codigo);
+  expect(new Set(codigos.slice(2, 6))).toEqual(new Set(['folio.empresa_distinta']));
+  expect(codigos.slice(7, 9)).toEqual(['folio.id_en_uso', 'folio.id_en_uso']);
   for (const r of rs) for (const d of ['Delator', nit, empresa]) expect(r.texto).not.toContain(d);
   expect(rs[0]!.json!.empresa).toMatchObject({ companiaId: null, conCredito: true });
 });

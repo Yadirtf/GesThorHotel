@@ -8,11 +8,13 @@ import type { ErrorAnotar, Folio } from '../dominio/folio';
 import { AbrirAntes } from './abrir-antes';
 import { AvisoIntento } from './aviso-intento';
 import type { TextoAviso } from './textos-anotar';
+import { DE_EMPRESA } from './textos-empresa';
 import type { Que } from './textos-intento';
 import type { Anotar, Pedido } from './use-anotar';
 
 /** Lo que ya no se arregla cambiando lo escrito. */
 const SIN_ARREGLO: ReadonlySet<string> = new Set([
+  ...Object.keys(DE_EMPRESA),
   'no-admite-consumos',
   'id-en-uso',
   'llena',

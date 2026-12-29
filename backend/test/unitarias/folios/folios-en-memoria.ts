@@ -96,9 +96,16 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
         registrar: (evento) => Promise.resolve(void eventos.push(evento)),
       }),
   };
+  /** Los que dejan decir por cuál empresa vienen. */
+  const loPermiten = new Set([ANA]);
+  const permisos = {
+    leer: (_: unknown, ids: readonly string[]) =>
+      Promise.resolve(new Map(ids.map((id) => [id, { cubreCompania: loPermiten.has(id) }]))),
+  };
   return {
+    ...{ loPermiten },
     ...{ estado, movimientos, eventos, suyos, traslados, empresas, repositorio },
-    trasladar: new TrasladarSaldo(repositorio, reloj),
+    trasladar: new TrasladarSaldo(repositorio, permisos, reloj),
     deshacer: new DeshacerTraslado(repositorio, reloj, () => uuid(9500 + traslados.length)),
     consultar: new ConsultarFolio(repositorio, reloj),
     cargar: new CargarConsumo(repositorio, reloj),

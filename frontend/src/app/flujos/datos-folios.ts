@@ -14,6 +14,7 @@ export const ANULAR_CONSUMO =
 export const ANULAR_PAGO = 'POST /api/v1/reservas/{reservaId}/folio/pagos/{movimientoId}/anulacion';
 export const PAGO = 'POST /api/v1/reservas/{reservaId}/folio/pagos';
 export const DEVOLUCION = 'POST /api/v1/reservas/{reservaId}/folio/devoluciones';
+export const TRASLADOS = 'GET /api/v1/reservas/{reservaId}/folio/traslados';
 
 interface Renglon {
   readonly id: string;
@@ -157,6 +158,7 @@ export function conCuenta(cambio: Manejadores = {}, reserva: object = {}) {
       ...conReservas('folios.gestionar'),
       [POR_ID]: () => exito(reservaDe(reserva)),
       [FOLIO]: () => exito(folioDe([...movimientos])),
+      [TRASLADOS]: () => exito({ empresa: null, desde: null, traslados: [] }),
       [CONSUMO]: anotar('consumo'),
       [PAGO]: anotar('pago'),
       ...cambio,

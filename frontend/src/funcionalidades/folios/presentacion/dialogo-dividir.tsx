@@ -45,6 +45,11 @@ export function DialogoDividir(propiedades: PropiedadesDialogoDividir) {
       yaNo={reparto.cambio ? textoFallo('dividir', 'reparto-cambio', folio) : null}
       alEnviar={reparto.confirmar}
     >
+      {folio.trasladado.esCero() ? null : (
+        <Aviso tono="info" titulo="Una parte ya está a cargo de la empresa">
+          <p>Para cambiar quién la paga, primero hay que deshacerlo.</p>
+        </Aviso>
+      )}
       <GrupoOpciones
         titulo="¿Cómo la dividen?"
         enDos

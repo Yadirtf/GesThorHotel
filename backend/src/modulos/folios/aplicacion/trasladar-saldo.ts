@@ -14,7 +14,9 @@ import {
   vivos,
 } from '../dominio/traslado';
 import { eventoDeTraslado } from './evento-de-traslado';
+import type { PermisosDeHuespedes } from './puertos/empresas';
 import type { RepositorioFolios } from './puertos/folios';
+import { seDiceLaEmpresa } from './se-dice-la-empresa';
 import { hoyEnHotel, type VistaFolio, vistaDe } from './vista-folio';
 
 /** La cuenta pasa entera, y la empresa es la que la pantalla decía: se compara con la de la reserva. */
@@ -31,25 +33,31 @@ export interface PedidoDeTraslado extends PedidoDeEmpresa {
 export class TrasladarSaldo {
   constructor(
     private readonly folios: RepositorioFolios,
+    private readonly huespedes: PermisosDeHuespedes,
     private readonly reloj: Reloj,
   ) {}
 
-  ejecutar(
+  async ejecutar(
     solicitante: Solicitante,
     { trasladoId: id, saldoVisto, ...pedido }: PedidoDeTraslado,
     /** También puede anular pagos: elige la empresa si la reserva no la dice. */
     autoriza: boolean,
   ): Promise<Resultado<VistaFolio, ErrorFolio>> {
-    return this.folios.cambiar<VistaFolio>(contextoDe(solicitante), async (cambios) => {
+    const contexto = contextoDe(solicitante);
+    // Antes de retener la reserva: adentro ocuparía otra conexión.
+    const huesped = (await this.folios.leer(contexto, pedido.reservaId))?.cuenta.huespedId ?? null;
+    const loDice = await seDiceLaEmpresa(this.huespedes, contexto, huesped);
+    return this.folios.cambiar<VistaFolio>(contexto, async (cambios) => {
       const { reservaId, cuenta } = pedido;
       const leida = await cambios.retener(reservaId);
       if (!leida) return fallo(errorFolio('folio.reserva_no_encontrada'));
+      const seDice = loDice && leida.cuenta.huespedId === huesped;
       const instante = this.reloj.ahora();
       const hoy = hoyEnHotel(instante);
       const antes = vistaDe(leida, hoy);
       const previo = await cambios.traslado(id);
       if (previo) {
-        if (!mismoTraslado(previo, pedido)) return fallo(errorFolio('folio.id_en_uso'));
+        if (!mismoTraslado(previo, pedido, seDice)) return fallo(errorFolio('folio.id_en_uso'));
         // Ya deshecho, decir que quedó haría que nadie se lo cobre al huésped.
         return vivos(leida.traslados).some((t) => t.id === id)
           ? exito(antes)
@@ -57,7 +65,8 @@ export class TrasladarSaldo {
       }
       const { firmeDesde } = leida.cuenta;
       if (firmeDesde && hoy < firmeDesde) return fallo(errorFolio('folio.aun_puede_cambiar'));
-      const paga = empresaQuePaga(leida.cuenta.companiaId, leida.traslados, pedido, autoriza);
+      const puede = { autoriza, seDice };
+      const paga = empresaQuePaga(leida.cuenta.companiaId, leida.traslados, pedido, puede);
       if (!paga.ok) return paga;
       const companiaId = paga.valor;
       const saldo = antes.subcuentas.find((s) => s.numero === cuenta)?.saldo ?? Dinero.cero();

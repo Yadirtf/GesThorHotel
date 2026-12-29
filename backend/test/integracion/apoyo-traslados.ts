@@ -10,6 +10,7 @@ import { ConsultarCartera } from '../../src/modulos/folios/aplicacion/consultar-
 import { DeshacerTraslado } from '../../src/modulos/folios/aplicacion/deshacer-traslado';
 import { TrasladarSaldo } from '../../src/modulos/folios/aplicacion/trasladar-saldo';
 import { LectorCarteraPg } from '../../src/modulos/folios/infraestructura/lector-cartera-pg';
+import { NombresHuespedesPg } from '../../src/modulos/huespedes/infraestructura/nombres-huespedes-pg';
 import { NumerosDeReservaPg } from '../../src/modulos/reservas/infraestructura/numeros-de-reserva-pg';
 import { crearCompania } from './apoyo-companias';
 import { foliosPg } from './apoyo-folios';
@@ -25,7 +26,7 @@ export const idNuevo = (): string => randomUUID();
 const proceso = () => {
   const folios = foliosPg(otroEjecutor());
   return {
-    trasladar: new TrasladarSaldo(folios, reloj),
+    trasladar: new TrasladarSaldo(folios, new NombresHuespedesPg(ejecutor), reloj),
     deshacer: new DeshacerTraslado(folios, reloj, randomUUID),
   };
 };
