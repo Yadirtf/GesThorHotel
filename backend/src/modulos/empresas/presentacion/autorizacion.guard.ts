@@ -13,6 +13,7 @@ import { ExcepcionPublica } from '../../../compartido/presentacion/filtros/excep
 import { requiereContrasena } from '../../../compartido/presentacion/seguridad/requiere-contrasena';
 import {
   CABECERA_SEDE,
+  RUTA_A_SOPORTE,
   RUTA_CON_PIN,
   RUTA_PERMISO,
   RUTA_SOLO_SESION,
@@ -58,6 +59,12 @@ export class AutorizacionGuard implements CanActivate {
       });
     // Antes que nada más: una ruta que no declara @PermitidoConPin pide la contraseña, tenga o no permiso (#66).
     if (sesion.metodo === 'pin' && de<boolean>(RUTA_CON_PIN) !== true) throw requiereContrasena();
+    // También antes de @SoloSesion: con un acceso de soporte solo se mira, y solo lo de su lista (ADR-0044).
+    if (sesion.metodo === 'soporte' && de<boolean>(RUTA_A_SOPORTE) !== true) {
+      throw new ExcepcionPublica(HttpStatus.FORBIDDEN, 'Soporte solo puede mirar, y esto no', {
+        codigo: 'soporte.no_permitido',
+      });
+    }
     if (de<boolean>(RUTA_SOLO_SESION) === true) return true;
     const permiso = de<Permiso>(RUTA_PERMISO);
     if (permiso === undefined) throw denegado('acceso.sin_politica');

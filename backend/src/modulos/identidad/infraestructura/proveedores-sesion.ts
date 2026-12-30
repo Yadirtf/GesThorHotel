@@ -28,9 +28,11 @@ export function proveedoresSesion(repositorios: symbol, secretos: GeneradorSecre
     },
     {
       provide: AutenticarAcceso,
-      inject: [FIRMADOR_TOKENS, REPOSITORIO_SESIONES],
-      useFactory: (firmador: FirmadorTokens | null, sesiones: RepositorioSesiones) =>
-        new AutenticarAcceso(firmador, sesiones),
+      inject: [FIRMADOR_TOKENS, repositorios],
+      useFactory: (
+        firmador: FirmadorTokens | null,
+        { sesiones, soportes }: RepositoriosIdentidad,
+      ) => new AutenticarAcceso(firmador, sesiones, soportes),
     },
     {
       provide: GestionarDispositivos,

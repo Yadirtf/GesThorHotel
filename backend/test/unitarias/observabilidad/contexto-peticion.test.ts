@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   anotarEmpresa,
+  anotarSoporte,
   camposDeContexto,
   contextoActual,
   ejecutarConContexto,
@@ -71,5 +72,11 @@ describe('contexto de la petición', () => {
     anotarEmpresa('empresa-a', 'sede-1');
     expect(contextoActual()).toBeUndefined();
     expect(camposDeContexto(undefined)).toEqual({});
+  });
+});
+
+describe('una petición de soporte', () => {
+  it('sin contexto no sigue: podría escribir y ver huéspedes', () => {
+    expect(() => anotarSoporte('acceso')).toThrow('necesita el contexto');
   });
 });

@@ -42,7 +42,7 @@ export interface GrupoCompleto extends VistaGrupo {
   /** La que responde (#246): al agregar se cotiza con su convenio. null: responde una persona, o nadie. */
   readonly empresa: {
     readonly companiaId: string;
-    readonly nit: string;
+    readonly nit: string | null;
     /** No se le puede vender ni apartar más. */
     readonly archivada: boolean;
   } | null;

@@ -25,7 +25,7 @@ export interface Recaudo {
 export interface RetencionDeEmpresa {
   readonly empresa: {
     readonly companiaId: string;
-    readonly nit: string;
+    readonly nit: string | null;
     readonly razonSocial: string;
   };
   readonly retencion: Retencion;

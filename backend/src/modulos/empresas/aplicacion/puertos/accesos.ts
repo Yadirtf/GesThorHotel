@@ -6,9 +6,10 @@ export interface QuienPide {
   readonly empresaId: string;
 }
 
-/** Además, cómo entró: con PIN solo vale la sede del dispositivo compartido (#66). */
+/** Además, cómo entró: con PIN solo vale la sede del dispositivo compartido (#66), y soporte no es miembro (#118). */
 export interface SesionQuePide extends QuienPide {
-  readonly metodo: 'pwd' | 'otp' | 'pin';
+  readonly sesionId: string;
+  readonly metodo: 'pwd' | 'otp' | 'pin' | 'soporte';
   readonly sedeDispositivo: string | null;
 }
 
@@ -21,10 +22,11 @@ export interface AccesosMiembro {
 
 /**
  * Lee los accesos de quien pide en cada petición (ADR-0013): quitar un rol vale en la siguiente. null si no
- * es miembro activo de la empresa.
+ * es miembro activo de la empresa. Soporte entra a todas las sedes activas del hotel sin ser miembro: su `miembroId` es
+ * el id del acceso, que no es de nadie.
  */
 export interface RepositorioAccesos {
-  leer(quien: QuienPide): Promise<AccesosMiembro | null>;
+  leer(quien: SesionQuePide): Promise<AccesosMiembro | null>;
 }
 
 /** Con PIN, solo la sede del dispositivo; si no se sabe cuál es, ninguna. */

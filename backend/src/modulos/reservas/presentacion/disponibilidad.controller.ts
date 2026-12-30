@@ -7,6 +7,7 @@ import {
   AccesoActual,
   PermitidoConPin,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -39,6 +40,7 @@ export class DisponibilidadController {
     @Inject(ConsultarDisponibilidad) private readonly consultar: ConsultarDisponibilidad,
   ) {}
 
+  @PermitidoASoporte()
   @Get()
   @PermitidoConPin()
   // Con una cotización abierta la app la repite cada minuto.

@@ -18,7 +18,9 @@ import {
 import { traducirErrorBuscar, traducirErrorReservas } from './traducir-error-reservas';
 
 export const esquemaGrupo = esquemaGrupoDeReserva.extend({
-  empresa: z.object({ companiaId: z.string(), nit: z.string(), archivada: z.boolean() }).nullable(),
+  empresa: z
+    .object({ companiaId: z.string(), nit: z.string().nullable(), archivada: z.boolean() })
+    .nullable(),
   reservas: z.array(esquemaReserva),
   total: z.string(),
   apartadas: z.array(

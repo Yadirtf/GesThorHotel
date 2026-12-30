@@ -10,6 +10,7 @@ import {
   CUENTA,
   EMPRESA,
   secretosDePrueba,
+  SIN_SOPORTE,
 } from './sesiones-en-memoria';
 
 const solicitud = (cambios: Partial<Parameters<IniciarSesion['ejecutar']>[0]> = {}) => ({
@@ -130,7 +131,7 @@ describe('RenovarSesion, CerrarSesion y AutenticarAcceso', () => {
       inicio: abierta(r),
       renovar: new RenovarSesion(sesiones, firmador, secretosDePrueba),
       cerrar: new CerrarSesion(sesiones),
-      autenticar: new AutenticarAcceso(firmador, sesiones),
+      autenticar: new AutenticarAcceso(firmador, sesiones, SIN_SOPORTE),
     };
   };
 
@@ -181,7 +182,9 @@ describe('RenovarSesion, CerrarSesion y AutenticarAcceso', () => {
     const { inicio, autenticar, sesiones, dependencias } = await entrar();
     expect(await autenticar.ejecutar('a.b.c')).toBeNull();
     expect(
-      await new AutenticarAcceso(null, dependencias.sesiones).ejecutar(inicio.acceso.token),
+      await new AutenticarAcceso(null, dependencias.sesiones, SIN_SOPORTE).ejecutar(
+        inicio.acceso.token,
+      ),
     ).toBeNull();
     sesiones.empresas.set(CUENTA, []);
     expect(await autenticar.ejecutar(inicio.acceso.token)).toBeNull();

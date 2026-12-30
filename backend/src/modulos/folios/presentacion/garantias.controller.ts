@@ -5,6 +5,7 @@ import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/err
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -32,6 +33,7 @@ export class GarantiasController {
     private readonly consultar: ConsultarSinGarantia<VistaReserva>,
   ) {}
 
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'folios-sin-garantia', topes: [[60, MINUTO]] })

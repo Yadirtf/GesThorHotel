@@ -35,7 +35,6 @@ import { FIRMADOR_TOKENS, type FirmadorTokens } from './aplicacion/puertos/firma
 import { HASHEADOR, type Hasheador } from './aplicacion/puertos/hasheador';
 import { REPOSITORIO_PERFIL } from './aplicacion/puertos/perfil';
 import { REPOSITORIO_SESIONES } from './aplicacion/puertos/sesiones';
-import { PurgarAcceso } from './aplicacion/purgar-acceso';
 import { VerificarCredencial } from './aplicacion/verificar-credencial';
 import {
   componerSesiones,
@@ -49,7 +48,7 @@ import {
 } from '../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import { DirectorioCuentasPg } from './infraestructura/directorio-cuentas-pg';
 import { HasheadorArgon2, LIMITES_ARGON2 } from './infraestructura/hasheador-argon2';
-import { LOTE_PURGA, PurgaPeriodica } from './infraestructura/purga-periodica';
+import { proveedoresSoporte } from './infraestructura/proveedores-soporte';
 import { OperadoresPg } from './infraestructura/operadores-pg';
 import { SecretosNode } from './infraestructura/secretos-node';
 import { AutenticacionGuard } from './presentacion/autenticacion.guard';
@@ -61,6 +60,7 @@ import { RestablecerSegundoFactorController } from './presentacion/restablecer-s
 import { MiPinController } from './presentacion/mi-pin.controller';
 import { SegundoFactorController } from './presentacion/segundo-factor.controller';
 import { SesionPinController } from './presentacion/sesion-pin.controller';
+import { SoporteController } from './presentacion/soporte.controller';
 import { SesionController } from './presentacion/sesion.controller';
 
 const secretos = new SecretosNode();
@@ -78,6 +78,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
     DispositivosController,
     SesionPinController,
     MiPinController,
+    SoporteController,
   ],
   providers: [
     // Una instancia por proceso: su semáforo limita los cálculos de Argon2 de toda la API (#153).
@@ -163,14 +164,7 @@ const EJECUTORES = Symbol('EjecutoresIdentidad');
           randomUUID,
         ),
     },
-    {
-      provide: PurgaPeriodica,
-      inject: [EJECUTORES, RELOJ],
-      useFactory: (ejecutores: EjecutoresIdentidad, reloj: Reloj) => {
-        const purga = componerSesiones.purga(ejecutores);
-        return new PurgaPeriodica(purga && new PurgarAcceso(purga, reloj, LOTE_PURGA));
-      },
-    },
+    ...proveedoresSoporte(EJECUTORES, REPOSITORIOS_IDENTIDAD),
     {
       provide: ORIGENES_APP,
       inject: [CONFIGURACION],

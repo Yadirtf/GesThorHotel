@@ -76,10 +76,14 @@ describe('sedes en PostgreSQL', () => {
       { sedeId: PLAYA, rol: 'recepcion' },
     ]);
     const deRosa = { cuentaId: rosa, empresaId: hotel.empresaId };
-    expect((await accesos.leer(deRosa))?.sedes.map((x) => x.sedeId)).toEqual([PLAYA]);
+    expect(
+      (await accesos.leer({ ...deRosa, ...CON_CONTRASENA }))?.sedes.map((x) => x.sedeId),
+    ).toEqual([PLAYA]);
     expect(codigo(await sedes.cambiarEstado(dueno, PLAYA, 'inactiva'))).toBe('ok');
-    expect(await accesos.leer(deRosa)).toBeNull();
-    expect((await accesos.leer(hotel))?.sedes.map((x) => x.sedeId)).toEqual([hotel.sedeId]);
+    expect(await accesos.leer({ ...deRosa, ...CON_CONTRASENA })).toBeNull();
+    expect(
+      (await accesos.leer({ ...hotel, ...CON_CONTRASENA }))?.sedes.map((x) => x.sedeId),
+    ).toEqual([hotel.sedeId]);
     expect(codigo(await sedes.cambiarEstado(dueno, hotel.sedeId, 'inactiva'))).toBe(
       'sede.ultima_activa',
     );
@@ -87,11 +91,13 @@ describe('sedes en PostgreSQL', () => {
     await equipo.cambiarRoles({ ...hotel, acceso: duenoEquipo.valor }, rows[0]!.id, [
       { sedeId: hotel.sedeId, rol: 'mantenimiento' },
     ]);
-    expect((await accesos.leer(deRosa))?.sedes.map((x) => x.sedeId)).toEqual([hotel.sedeId]);
+    expect(
+      (await accesos.leer({ ...deRosa, ...CON_CONTRASENA }))?.sedes.map((x) => x.sedeId),
+    ).toEqual([hotel.sedeId]);
     expect(codigo(await sedes.cambiarEstado(dueno, PLAYA, 'activa'))).toBe('ok');
-    expect((await accesos.leer(deRosa))?.sedes.map((x) => x.sedeId).sort()).toEqual(
-      [hotel.sedeId, PLAYA].sort(),
-    );
+    expect(
+      (await accesos.leer({ ...deRosa, ...CON_CONTRASENA }))?.sedes.map((x) => x.sedeId).sort(),
+    ).toEqual([hotel.sedeId, PLAYA].sort());
   });
 
   it('desactivar las dos únicas activas a la vez: siempre queda una', async () => {

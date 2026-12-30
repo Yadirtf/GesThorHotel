@@ -14,6 +14,7 @@ import {
   AccesoActual,
   PermitidoConPin,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -47,6 +48,7 @@ export class RepartoController {
     @Inject(GuardarReparto) private readonly guardar: GuardarReparto,
   ) {}
 
+  @PermitidoASoporte()
   @Get()
   @PermitidoConPin()
   @SinContarUso()

@@ -24,6 +24,7 @@ import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esque
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -80,6 +81,7 @@ export class TrasladosController {
     @Inject(DeshacerTraslado) private readonly deshacer: DeshacerTraslado,
   ) {}
 
+  @PermitidoASoporte()
   @Get()
   @Requiere('folios.gestionar')
   @Header('Cache-Control', 'no-store')

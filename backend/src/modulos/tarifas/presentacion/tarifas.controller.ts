@@ -12,6 +12,7 @@ import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/err
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -45,6 +46,7 @@ export class TarifasController {
     @Inject(CambiarTarifasBase) private readonly cambiar: CambiarTarifasBase,
   ) {}
 
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({

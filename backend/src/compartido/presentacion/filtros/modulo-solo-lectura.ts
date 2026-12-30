@@ -15,11 +15,11 @@ export const moduloEnSoloLectura = (): ExcepcionPublica =>
 
 /**
  * Una ruta de lectura que intenta escribir con el módulo apagado. Solo cuenta si la guarda dejó la petición en
- * solo lectura: en cualquier otro caso es una falla nuestra y sigue siendo un 500 reportado.
+ * solo lectura, y no porque mire soporte (ADR-0044): en cualquier otro caso es una falla nuestra y sigue siendo un 500 reportado.
  */
 export function esEscrituraEnSoloLectura(error: unknown, peticion: object | undefined): boolean {
   const acceso = (peticion as { acceso?: AccesoDePeticion } | undefined)?.acceso;
-  if (acceso?.soloLectura !== true) return false;
+  if (acceso?.soloLectura !== true || acceso.rol === 'soporte') return false;
   const { code, cause } = (error ?? {}) as { code?: unknown; cause?: { code?: unknown } };
   return code === SOLO_LECTURA_PG || cause?.code === SOLO_LECTURA_PG;
 }

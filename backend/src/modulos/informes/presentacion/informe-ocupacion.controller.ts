@@ -7,6 +7,7 @@ import { valorDeInforme } from '../../../compartido/presentacion/filtros/valor-d
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -37,6 +38,7 @@ import {
 export class InformeOcupacionController {
   constructor(@Inject(ConsultarOcupacion) private readonly consultar: ConsultarOcupacion) {}
 
+  @PermitidoASoporte()
   @Get('ocupacion')
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'informe-ocupacion', topes: [[30, MINUTO]] })

@@ -33,7 +33,10 @@ export function casos(llaves: readonly string[] = [VIEJA]) {
   return {
     contacto: new GestionarContacto(repositorio, (c) => empresa.leer(c), reloj, true),
     registrar: new RegistrarHuesped(repositorio, protector, reloj, true),
-    asociar: new AsociarCompania(repositorio, protector, reloj, (ctx, id) => breves.leer(ctx, id)),
+    asociar: new AsociarCompania(repositorio, protector, reloj, async (ctx, id) => {
+      const compania = await breves.leer(ctx, id);
+      return compania && { ...compania, nit: compania.nit ?? '' };
+    }),
     editar: new EditarHuesped(repositorio, protector, reloj),
     buscar: new BuscarHuespedes(repositorio, protector),
     porNombre: new BuscarPorNombre(repositorio, protector),

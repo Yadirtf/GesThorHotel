@@ -1,9 +1,9 @@
 import type { TransaccionAbierta } from '../../../../compartido/aplicacion/puertos/transaccion-abierta';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { Credito } from '../../dominio/credito';
-import type { CompaniaBreve } from './companias-breves';
+import type { CompaniaOfrecida } from './companias-breves';
 
-export interface CompaniaConCredito extends CompaniaBreve {
+export interface CompaniaConCredito extends CompaniaOfrecida {
   /** null: paga al salir. */
   readonly credito: Credito | null;
 }

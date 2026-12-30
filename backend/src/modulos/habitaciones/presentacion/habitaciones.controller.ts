@@ -27,6 +27,7 @@ import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/err
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -65,6 +66,7 @@ export class HabitacionesController {
     @Inject(GestionarHabitaciones) private readonly habitaciones: GestionarHabitaciones,
   ) {}
 
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({

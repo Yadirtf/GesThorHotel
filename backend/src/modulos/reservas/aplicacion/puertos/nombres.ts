@@ -25,7 +25,8 @@ export type LeerCompania = (
   companiaId: string,
 ) => Promise<{
   readonly archivada: boolean;
-  readonly nit: string;
+  /** null para quien da soporte (ADR-0044). */
+  readonly nit: string | null;
   readonly razonSocial: string;
 } | null>;
 

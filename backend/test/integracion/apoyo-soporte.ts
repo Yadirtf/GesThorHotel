@@ -34,6 +34,16 @@ export function apoyoSoporte(s: Entorno) {
       ]);
       return ctx;
     },
+    /** Vuelve a entrar: la misma persona con otra sesión. */
+    async otraSesion({ sesionId }: Operador): Promise<string> {
+      const fila = await uno<{ id: string }>(
+        `INSERT INTO plataforma.sesiones SELECT (jsonb_populate_record(s, jsonb_build_object('id', gen_random_uuid(),
+                'revocada_en', NULL, 'motivo_revocacion', NULL,
+                'hash_refresh', '\\x' || encode(sha256(random()::text::bytea), 'hex')))).* FROM plataforma.sesiones s WHERE id = $1 RETURNING id`,
+        [sesionId],
+      );
+      return fila?.id ?? '';
+    },
     pasoActual: () => pasoDe(new Date()),
     /** `paso`: el del código; cada uno sirve una sola vez. */
     async abrir(
@@ -60,9 +70,10 @@ export function apoyoSoporte(s: Entorno) {
         return fila;
       });
     },
-    cerrar: (quien: Operador) =>
+    /** Sin `acceso`, el que esté abierto. */
+    cerrar: (quien: Operador, acceso: string | null = null) =>
       sesion.ejecutar(quien, (tx) =>
-        tx.execute(sql`SELECT plataforma.cerrar_soporte(${quien.sesionId}::uuid)`),
+        tx.execute(sql`SELECT plataforma.cerrar_soporte(${quien.sesionId}::uuid, ${acceso}::uuid)`),
       ),
     enCurso: (quien: Operador, hotelId: string, acceso: string | null) =>
       app.ejecutar({ cuentaId: quien.cuentaId, empresaId: hotelId }, async (tx) => {

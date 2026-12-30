@@ -17,8 +17,8 @@ export const ROLES_SEDE = [
 /** Rol de una persona en una sede. El dueño no es un rol de sede: lo es de toda la empresa. */
 export type RolSede = (typeof ROLES_SEDE)[number];
 
-/** Lo que vale en la sede activa: el rol de esa sede o, para el dueño, todo. */
-export type RolEfectivo = RolSede | 'dueno';
+/** Lo que vale en la sede activa: el rol de esa sede, todo para el dueño, o mirar para dar soporte (nadie lo asigna, #118). */
+export type RolEfectivo = RolSede | 'dueno' | 'soporte';
 
 /**
  * `equipo.restablecer_verificacion` (#176), `sedes.gestionar` (#63), `huespedes.configurar` (#72), `auditoria.ver`
@@ -149,7 +149,24 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
   contador: ['cartera.ver', 'informes.ver'],
 };
 
+/**
+ * Los de las rutas que llevan @PermitidoASoporte, y ninguno más (ADR-0044). Tener uno de «gestionar» no deja escribir: lo
+ * impiden la lista de rutas y la base.
+ */
+const PERMISOS_DE_SOPORTE: readonly Permiso[] = [
+  'sedes.gestionar',
+  'habitaciones.gestionar',
+  'estados.gestionar',
+  'limpieza.asignar',
+  'tarifas.gestionar',
+  'reservas.gestionar',
+  'folios.gestionar',
+  'caja.supervisar',
+  'informes.ver',
+];
+
 export function permisosDe(rol: RolEfectivo): readonly Permiso[] {
+  if (rol === 'soporte') return PERMISOS_DE_SOPORTE;
   return rol === 'dueno' ? PERMISOS : MATRIZ[rol];
 }
 

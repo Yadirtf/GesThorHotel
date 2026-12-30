@@ -109,6 +109,8 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   'PUT politicas': 'reservas.politicas-definidas',
   // Si después se devuelve el dinero deja `cobros.orden-anulada`.
   'POST ordenes-plan/{ordenId}/confirmacion': 'cobros.orden-pagada',
+  'POST consola/soporte': 'identidad.soporte-iniciado',
+  'POST consola/soporte/cierre': 'identidad.soporte-terminado',
   'POST consola/cortesias': 'suscripciones.modulo-encendido',
   'POST consola/cortesias/retiros': 'suscripciones.modulo-apagado',
   'POST companias': 'companias.compania-creada',

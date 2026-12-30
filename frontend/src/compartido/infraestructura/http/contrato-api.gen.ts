@@ -308,6 +308,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/consola/soporte": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SoporteController_entrar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consola/soporte/cierre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SoporteController_salir_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/salud/vivo": {
         parameters: {
             query?: never;
@@ -2351,6 +2383,17 @@ export interface components {
             activo: boolean;
             disponible: boolean;
         };
+        VisitaSoporte: {
+            /**
+             * Format: uuid
+             * @description Para salir de este y no de otro
+             */
+            accesoId: string;
+            tokenAcceso: string;
+            /** Format: date-time */
+            venceEn: string;
+            hotel: string;
+        };
         SaludVivo: {
             /** @enum {string} */
             estado: "ok";
@@ -2435,7 +2478,7 @@ export interface components {
                 sedeId: string;
                 nombre: string;
                 /** @enum {string} */
-                rol: "administrador" | "recepcion" | "ama-de-llaves" | "camarera" | "mantenimiento" | "contador" | "dueno";
+                rol: "administrador" | "recepcion" | "ama-de-llaves" | "camarera" | "mantenimiento" | "contador" | "dueno" | "soporte";
                 permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "reservas.deshacer_llegada" | "folios.gestionar" | "folios.anular_pagos" | "folios.anular_propios" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "companias.fiar" | "cartera.ver" | "cartera.cobrar" | "informes.ver" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
                 modulos: {
                     codigo: string;
@@ -2786,7 +2829,8 @@ export interface components {
             empresa: {
                 /** Format: uuid */
                 companiaId: string;
-                nit: string;
+                /** @description null: quien mira es soporte */
+                nit: string | null;
                 /** @description Ya no se le puede vender ni apartar más */
                 archivada: boolean;
             } | null;
@@ -3456,7 +3500,8 @@ export interface components {
                 empresa: {
                     /** Format: uuid */
                     companiaId: string;
-                    nit: string;
+                    /** @description null: quien mira es soporte */
+                    nit: string | null;
                     razonSocial: string;
                 };
                 /** @enum {string} */
@@ -5509,6 +5554,170 @@ export interface operations {
             };
             /** @description Sin sesión o sesión terminada */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    SoporteController_entrar_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    hotelId: string;
+                    motivo: string;
+                    contrasena: string;
+                    codigo?: string;
+                    codigoRecuperacion?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description El token para mirar ese hotel. No se renueva */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitaSoporte"];
+                };
+            };
+            /** @description Falta el motivo u otro dato: dice cuál */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No es operador, o la contraseña o el código no coinciden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Ese hotel no existe */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Falta configurar la verificación en dos pasos */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    SoporteController_salir_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    accesoId: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Cerrado, o ya no estaba abierto */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Acceso inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No administra la plataforma */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

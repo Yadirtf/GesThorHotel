@@ -12,7 +12,10 @@ export type CodigoErrorGestion =
   | 'equipo.miembro_no_encontrado'
   | 'equipo.a_si_mismo'
   | 'equipo.cuenta_compartida'
-  | 'equipo.sin_verificacion';
+  | 'equipo.sin_verificacion'
+  | 'consola.solo_operador'
+  | 'consola.hotel_inexistente'
+  | 'soporte.motivo_invalido';
 
 export interface ErrorGestion extends ErrorDominio<CodigoErrorGestion> {
   /** Solo en cuenta.bloqueada: segundos que faltan para volver a intentar. */
@@ -62,4 +65,10 @@ export const erroresGestion = {
     ),
   objetivoSinVerificacion: (): ErrorGestion =>
     errorDominio('equipo.sin_verificacion', 'Esta persona no tiene la verificación activa'),
+  soloOperador: (): ErrorGestion =>
+    errorDominio('consola.solo_operador', 'Esto es solo para quien administra GesThorHotel'),
+  hotelInexistente: (): ErrorGestion =>
+    errorDominio('consola.hotel_inexistente', 'No encontramos ese hotel'),
+  motivoInvalido: (): ErrorGestion =>
+    errorDominio('soporte.motivo_invalido', 'Escribe el motivo con al menos 10 letras'),
 };

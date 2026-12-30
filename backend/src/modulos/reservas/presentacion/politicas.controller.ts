@@ -16,6 +16,7 @@ import {
   AccesoActual,
   PermitidoConPin,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -39,6 +40,7 @@ import {
 export class PoliticasController {
   constructor(@Inject(GestionarPoliticas) private readonly politicas: GestionarPoliticas) {}
 
+  @PermitidoASoporte()
   @Get()
   @PermitidoConPin()
   @Requiere('reservas.gestionar')

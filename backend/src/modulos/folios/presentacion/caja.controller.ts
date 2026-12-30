@@ -24,6 +24,7 @@ import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esque
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -65,6 +66,7 @@ export class CajaController {
     @Inject(CerrarCaja) private readonly cerrar: CerrarCaja,
   ) {}
 
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'caja-mia', topes: [[60, MINUTO]] })

@@ -1,55 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { EntradaMenu } from '@/compartido/composicion';
-import { ROLES_SEDE, type Permiso, type RolEfectivo } from '@/compartido/dominio/roles';
+import { ROLES_SEDE, type RolEfectivo } from '@/compartido/dominio/roles';
 import type { SedeAcceso } from '@/funcionalidades/acceso';
 
 import { crearEnrutador } from '../enrutador/enrutador';
 import { validarMenu } from '../composicion/validar-menu';
+import { PERMISOS_DE } from './apoyo-permisos';
 import { armarMenu, atajosDe, soloSuLista } from './armar-menu';
 import { entradasRegistradas } from './entradas-registradas';
-
-const RECEPCION: readonly Permiso[] = [
-  'estados.gestionar',
-  'estados.limpiar',
-  'reservas.gestionar',
-  'huespedes.gestionar',
-];
-const ADMINISTRADOR: readonly Permiso[] = [
-  'equipo.ver',
-  'equipo.gestionar',
-  'habitaciones.gestionar',
-  'tarifas.gestionar',
-  'politicas.gestionar',
-  'companias.gestionar',
-  'estados.inspeccionar',
-  'limpieza.asignar',
-  ...(['cartera.ver', 'cartera.cobrar', 'informes.ver'] as const),
-  ...RECEPCION,
-];
-/** Los mismos permisos que da la API a cada rol (backend/src/compartido/dominio/permisos.ts). */
-const PERMISOS_DE: Readonly<Record<RolEfectivo, readonly Permiso[]>> = {
-  dueno: [
-    ...ADMINISTRADOR,
-    'sedes.gestionar',
-    'huespedes.configurar',
-    'auditoria.ver',
-    'suscripcion.ver',
-    'suscripcion.pagar',
-  ],
-  administrador: ADMINISTRADOR,
-  recepcion: RECEPCION,
-  'ama-de-llaves': [
-    'estados.gestionar',
-    'estados.limpiar',
-    'estados.inspeccionar',
-    'limpieza.asignar',
-    'limpieza.propias',
-  ],
-  camarera: ['limpieza.propias'],
-  mantenimiento: ['estados.gestionar'],
-  contador: ['cartera.ver', 'informes.ver'],
-};
 
 const sede = (rol: RolEfectivo, modulos: SedeAcceso['modulos'] = []): SedeAcceso => ({
   sedeId: 's',

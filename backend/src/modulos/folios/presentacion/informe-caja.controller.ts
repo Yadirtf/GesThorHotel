@@ -13,6 +13,7 @@ import { valorDeInforme } from '../../../compartido/presentacion/filtros/valor-d
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -55,6 +56,7 @@ const HASTA = 'AAAA-MM-DD, incluido. 31 días como máximo';
 export class InformeCajaController {
   constructor(@Inject(ConsultarInformeCaja) private readonly consultar: ConsultarInformeCaja) {}
 
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'informe-caja', topes: [[30, MINUTO]] })
@@ -74,6 +76,7 @@ export class InformeCajaController {
     return aRespuestaInformeCaja(valorDeInforme(leido));
   }
 
+  @PermitidoASoporte()
   @Get('turnos')
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'informe-caja-turnos', topes: [[30, MINUTO]] })
@@ -96,6 +99,7 @@ export class InformeCajaController {
     );
   }
 
+  @PermitidoASoporte()
   @Get('turnos/:turnoId')
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'informe-caja-turno', topes: [[30, MINUTO]] })

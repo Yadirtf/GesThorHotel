@@ -35,7 +35,11 @@ export const esquemaInformeCaja = z.object({
   personas: z.array(z.object({ persona, turnos: cuantas, medios })),
   retenciones: z.array(
     z.object({
-      empresa: z.object({ companiaId: z.string(), nit: z.string(), razonSocial: z.string() }),
+      empresa: z.object({
+        companiaId: z.string(),
+        nit: z.string().nullable(),
+        razonSocial: z.string(),
+      }),
       retencion: z.enum(RETENCIONES),
       persona,
       cuantas,

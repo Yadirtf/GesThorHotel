@@ -76,7 +76,7 @@ export const esquemaGrupo = z
     empresa: z
       .object({
         companiaId: z.uuid(),
-        nit: z.string(),
+        nit: z.string().nullable().describe('null: quien mira es soporte'),
         archivada: z.boolean().describe('Ya no se le puede vender ni apartar más'),
       })
       .nullable()

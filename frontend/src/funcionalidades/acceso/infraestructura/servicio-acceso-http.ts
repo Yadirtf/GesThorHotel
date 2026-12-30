@@ -23,6 +23,7 @@ export const esquemaMiAcceso = z.object({
         'mantenimiento',
         'contador',
         'dueno',
+        'soporte',
       ]),
       // La API se publica antes que la app: un permiso que esta versión no conoce se ignora, no la tumba.
       permisos: z.array(z.string()).transform((permisos) => permisos.filter(esPermiso)),

@@ -28,6 +28,7 @@ import {
   AccesoActual,
   PermitidoConPin,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -97,6 +98,7 @@ export class ReservasController {
     );
   }
 
+  @PermitidoASoporte()
   @Get()
   @PermitidoConPin()
   @Header('Cache-Control', 'no-store')
@@ -131,6 +133,7 @@ export class ReservasController {
     };
   }
 
+  @PermitidoASoporte()
   @Get(':reservaId')
   @PermitidoConPin()
   @Header('Cache-Control', 'no-store')

@@ -206,3 +206,6 @@ export function armarSesiones(estado: Credencial['estado'] = 'activa') {
     segundoFactor,
   };
 }
+
+/** Ningún acceso de soporte abierto (#118). */
+export const SIN_SOPORTE = { enCurso: () => Promise.resolve(false) };

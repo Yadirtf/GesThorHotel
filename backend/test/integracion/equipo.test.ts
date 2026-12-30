@@ -56,7 +56,7 @@ beforeAll(async () => {
 
 describe('accesos y equipo en PostgreSQL', () => {
   it('el dueño entra a todas las sedes, también a una recién creada', async () => {
-    const mio = await accesos.leer(hotel);
+    const mio = await accesos.leer({ ...hotel, ...CON_CONTRASENA });
     expect(mio?.esDueno).toBe(true);
     expect(mio?.sedes.map((x) => [x.sedeId, x.rol])).toEqual([
       [hotel.sedeId, 'dueno'],
@@ -67,15 +67,23 @@ describe('accesos y equipo en PostgreSQL', () => {
   it('una empleada entra solo a la sede de su rol, y deja de entrar al quitárselo', async () => {
     const rosa = await sembrarMiembro(hotel.empresaId);
     const rosaMiembro = await miembroDe(rosa);
-    expect(await accesos.leer({ cuentaId: rosa, empresaId: hotel.empresaId })).toBeNull();
+    expect(
+      await accesos.leer({ cuentaId: rosa, empresaId: hotel.empresaId, ...CON_CONTRASENA }),
+    ).toBeNull();
     const cambiar = new CambiarEquipo(equipo);
     const dueno = await solicitanteDueno();
     const r = await cambiar.cambiarRoles(dueno, rosaMiembro, [{ sedeId: playa, rol: 'recepcion' }]);
     expect(r.ok).toBe(true);
-    const suyo = await accesos.leer({ cuentaId: rosa, empresaId: hotel.empresaId });
+    const suyo = await accesos.leer({
+      cuentaId: rosa,
+      empresaId: hotel.empresaId,
+      ...CON_CONTRASENA,
+    });
     expect(suyo?.sedes.map((x) => [x.sedeId, x.rol])).toEqual([[playa, 'recepcion']]);
     await cambiar.cambiarRoles(dueno, rosaMiembro, []);
-    expect(await accesos.leer({ cuentaId: rosa, empresaId: hotel.empresaId })).toBeNull();
+    expect(
+      await accesos.leer({ cuentaId: rosa, empresaId: hotel.empresaId, ...CON_CONTRASENA }),
+    ).toBeNull();
     const eventos = await s.admin.pool.query<{ tipo: string; carga: string }>(
       `SELECT tipo, carga::text FROM plataforma.outbox WHERE empresa_id = $1 AND tipo LIKE 'empresas.roles%'`,
       [hotel.empresaId],
@@ -86,7 +94,13 @@ describe('accesos y equipo en PostgreSQL', () => {
 
   it('otra empresa no resuelve accesos ni ve este equipo', async () => {
     const otro = await s.registrarCuenta();
-    expect(await accesos.leer({ cuentaId: hotel.cuentaId, empresaId: otro.empresaId })).toBeNull();
+    expect(
+      await accesos.leer({
+        cuentaId: hotel.cuentaId,
+        empresaId: otro.empresaId,
+        ...CON_CONTRASENA,
+      }),
+    ).toBeNull();
     const r = await resolver.ejecutar(
       { cuentaId: otro.cuentaId, empresaId: otro.empresaId, ...CON_CONTRASENA },
       hotel.sedeId,

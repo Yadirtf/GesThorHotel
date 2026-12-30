@@ -24,7 +24,8 @@ export interface SesionDePeticion {
   readonly cuentaId: string;
   readonly empresaId: string;
   readonly sesionId: string;
-  readonly metodo: 'pwd' | 'otp' | 'pin';
+  /** `soporte`: un operador mira el hotel `empresaId` sin ser de él, y `sesionId` es su acceso (ADR-0044). */
+  readonly metodo: 'pwd' | 'otp' | 'pin' | 'soporte';
   /** Nombre del dispositivo compartido en el que está abierta (#203); null si no es compartido. */
   readonly dispositivo: string | null;
   /** La sede de ese dispositivo: una sesión de PIN solo vale en ella (#66). */

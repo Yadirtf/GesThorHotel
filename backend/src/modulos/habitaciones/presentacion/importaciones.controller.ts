@@ -25,6 +25,7 @@ import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/err
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import { SinContarUso } from '../../../compartido/presentacion/seguridad/sin-contar-uso.decorador';
 import {
@@ -93,6 +94,7 @@ export class ImportacionesController {
     return aRespuesta(importacion, this.reloj.ahora());
   }
 
+  @PermitidoASoporte()
   @Get('ultima')
   @LimitePorCuenta({ ...LIMITE_VER })
   // La app la repite sola mientras termina: no cuenta como que alguien esté usando el equipo (ADR-0012).
@@ -110,6 +112,7 @@ export class ImportacionesController {
     return { importacion: importacion && aRespuesta(importacion, this.reloj.ahora()) };
   }
 
+  @PermitidoASoporte()
   @Get(':importacionId')
   @LimitePorCuenta({ ...LIMITE_VER })
   // La app la repite sola mientras termina: no cuenta como que alguien esté usando el equipo (ADR-0012).

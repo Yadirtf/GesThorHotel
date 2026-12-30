@@ -8,6 +8,7 @@ import {
   AccesoActual,
   PermitidoConPin,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -38,6 +39,7 @@ import {
 export class CalendarioController {
   constructor(@Inject(ConsultarCalendario) private readonly consultar: ConsultarCalendario) {}
 
+  @PermitidoASoporte()
   @Get()
   @PermitidoConPin()
   // Con el calendario abierto la app lo relee sola.

@@ -9,6 +9,7 @@ import { SEDE_1, SEDE_2 } from './equipo-en-memoria';
 const QUIEN = {
   cuentaId: 'cccccccc-0000-4000-8000-000000000001',
   empresaId: 'eeeeeeee-0000-4000-8000-000000000001',
+  sesionId: 'no-importa',
   metodo: 'pwd',
   sedeDispositivo: null,
 } as const;
