@@ -133,6 +133,7 @@ describe('la excepción no se puede usar en otra ruta', () => {
       'get /api/v1/habitaciones/importaciones/{importacionId}',
       'get /api/v1/limpieza/mis-tareas',
       'get /api/v1/limpieza/reparto',
+      'post /api/v1/sesion/confirmar',
     ]);
   });
 

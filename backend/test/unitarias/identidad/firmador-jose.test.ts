@@ -26,6 +26,14 @@ describe('FirmadorJose', () => {
     expect(await firmador.verificar(token)).toEqual(RECLAMOS);
   });
 
+  it('lleva la rotación al renovar, y rechaza una que no sea un entero positivo (#282)', async () => {
+    const firmador = new FirmadorJose([llaveDeSemilla(semilla())], () => T0);
+    const con = async (rotacion: number) =>
+      firmador.verificar((await firmador.firmar({ ...RECLAMOS, rotacion })).token);
+    expect(await con(3)).toEqual({ ...RECLAMOS, rotacion: 3 });
+    for (const mala of [0, -1, 1.5, 2 ** 31]) expect(await con(mala)).toBeNull();
+  });
+
   it('rechaza el token vencido', async () => {
     let ahora = T0;
     const firmador = new FirmadorJose([llaveDeSemilla(semilla())], () => ahora);

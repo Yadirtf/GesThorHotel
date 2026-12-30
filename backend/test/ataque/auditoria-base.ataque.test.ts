@@ -121,6 +121,12 @@ describe('la sesión y su registro', () => {
       "UPDATE plataforma.refresh_usados SET usado_en = usado_en - interval '1 minute' WHERE hash = sha256($1::bytea)",
       [robada],
     );
+    // La cookie nueva ya se usó: sin eso sería una respuesta perdida, no un robo (#282).
+    await consultar(
+      `UPDATE plataforma.sesiones SET confirmada = true, usada_en = usada_en - interval '1 minute'
+        WHERE hash_anterior = sha256($1::bytea)`,
+      [robada],
+    );
     const reusos = await Promise.all([1, 2, 3, 4].map(() => conSesion('renovar', robada)));
     expect(reusos.map((r) => r.estado)).toEqual([401, 401, 401, 401]);
     expect((await sesiones()).slice(antes)).toEqual(['abierta', 'cerrada', 'abierta', 'reusada']);

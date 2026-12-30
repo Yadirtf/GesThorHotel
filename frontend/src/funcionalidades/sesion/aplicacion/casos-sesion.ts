@@ -57,7 +57,7 @@ export interface CasosSesion {
 }
 
 const ESPERA_OTRA_PESTANA_MS = 400;
-/** Pasada la gracia de 30 s, un refresh viejo ya no es «otra pestaña»: el servidor lo trata como reuso. */
+/** Pasada la gracia de 30 s, el servidor decide sobre un refresh viejo: respuesta perdida o robo. */
 const FIN_DE_GRACIA_MS = 31_000;
 
 export function crearCasosSesion(
@@ -115,7 +115,7 @@ export function crearCasosSesion(
       abandonar();
       return fallo({ tipo: 'terminada' });
     },
-    renovar,
+    renovar: () => renovarYConfirmar(renovar, servicio),
     salir: async () => {
       const r = await servicio.cerrar();
       if (r.ok) pestanas.avisarCierre();
@@ -127,10 +127,17 @@ export function crearCasosSesion(
   };
 }
 
+/** Con la app quieta no saldría otra petición: sin confirmar, la cookie anterior seguiría sirviendo (ADR-0040). */
+async function renovarYConfirmar(renovar: ServicioSesion['renovar'], servicio: ServicioSesion) {
+  const r = await renovar();
+  if (r.ok) servicio.confirmar();
+  return r;
+}
+
 /**
  * Si otra pestaña acaba de renovar, su cookie nueva ya está en el navegador: basta reintentar. Si aun así la
- * cookie sigue vieja, alguien más rotó este refresh (quizá uno robado): pasada la gracia, el servidor lo
- * reconoce como reuso y revoca toda la sesión, también la del ladrón.
+ * cookie sigue vieja, la respuesta anterior se perdió o alguien más usó esta cookie. Pasada la gracia el servidor lo
+ * distingue: emite otra si la nueva nunca se usó (ADR-0040), o cierra la sesión para todos.
  */
 function crearRenovar(
   servicio: ServicioSesion,

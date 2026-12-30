@@ -87,7 +87,7 @@ A.
 
 ### Cómo se corta una sesión robada
 
-- Reusar un refresh ya rotado (fuera de los 30 s) revoca toda su familia y deja un aviso en la cuenta, que
+- Reusar un refresh ya rotado (fuera de los 30 s, y salvo la respuesta perdida de ADR-0040) revoca toda su familia y deja un aviso en la cuenta, que
   la app muestra al entrar; el correo llega con el Worker de notificaciones.
 - Cerrar sesión revoca el refresh. Cambiar la contraseña, el correo o la 2FA, o «cerrar todas mis sesiones»,
   revoca todas las familias de la cuenta. Como la API revisa `sid` en cada petición, el token de acceso
@@ -181,7 +181,8 @@ Precisiones al implementarlo (2026-12-16):
 
 - **Gracia de 30 s:** en vez de guardar el par ya emitido (habría que guardar el refresh en claro), el
   refresh anterior responde 409 `sesion.reintentar`. La otra pestaña ya dejó la cookie nueva en el mismo
-  navegador, así que la app solo reintenta. Fuera de los 30 s es reuso y revoca la sesión.
+  navegador, así que la app solo reintenta. Fuera de los 30 s es reuso y revoca la sesión, salvo
+  que la cookie nueva nunca se haya usado (ADR-0040).
 - **Familia = sesión:** cada fila de `plataforma.sesiones` es una familia; su refresh vigente es el único
   hash guardado ahí y los ya usados van a `plataforma.refresh_usados`. El reuso queda con
   `motivo_revocacion = 'reuso'`; el aviso en la app y el correo llegan con las notificaciones.

@@ -7,6 +7,8 @@ export interface ReclamosAcceso {
   readonly empresaId: string;
   readonly sesionId: string;
   readonly metodo: MetodoAcceso;
+  /** Cuántas veces se había renovado la sesión al emitirlo (#282). Falta en el token con el que se entra. */
+  readonly rotacion?: number;
 }
 
 /** Token de acceso firmado y cuándo vence. Vive solo en la memoria del navegador. */

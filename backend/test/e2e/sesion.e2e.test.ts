@@ -102,6 +102,11 @@ describe('sesión por HTTP (e2e, ADR-0012)', () => {
       .expect(200);
     const nueva = cookieDe(renovada);
     expect(nueva).not.toBe(cookieDe(inicio));
+    await api.post('/api/v1/sesion/confirmar').expect(401);
+    await api
+      .post('/api/v1/sesion/confirmar')
+      .set('Authorization', `Bearer ${cuerpo(renovada).tokenAcceso ?? ''}`)
+      .expect(204);
     const otraPestana = await post('/renovar')
       .set('Cookie', conCookie(cookieDe(inicio)))
       .expect(409);

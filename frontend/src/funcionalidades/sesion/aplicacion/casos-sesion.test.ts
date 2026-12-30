@@ -30,6 +30,7 @@ function servicio(cambios: Partial<ServicioSesion> = {}): ServicioSesion {
       .fn<ServicioSesion['activarSegundoFactor']>()
       .mockResolvedValue(exito({ venceEn: VENCE, codigosRecuperacion: ['AAAA-BBBB-CCCC-DDDD'] })),
     renovar: vi.fn<ServicioSesion['renovar']>().mockResolvedValue(exito(VENCE)),
+    confirmar: vi.fn<ServicioSesion['confirmar']>(),
     perfil: vi.fn<ServicioSesion['perfil']>().mockResolvedValue(exito(PERFIL)),
     cerrar: vi.fn<ServicioSesion['cerrar']>().mockResolvedValue(exito(undefined)),
     olvidar: vi.fn<ServicioSesion['olvidar']>(),
@@ -93,6 +94,17 @@ describe('crearCasosSesion', () => {
       fallo({ tipo: 'credenciales' }),
     );
     expect(s.perfil).not.toHaveBeenCalled();
+  });
+
+  it('al renovar sola confirma que el token llegó, y solo si llegó (ADR-0040)', async () => {
+    const bien = servicio();
+    await crearCasosSesion(bien, pestanas(), sinEspera).renovar();
+    expect(bien.confirmar).toHaveBeenCalledOnce();
+    const mal = servicio({
+      renovar: vi.fn().mockResolvedValue(fallo({ tipo: 'sin-conexion' })),
+    });
+    await crearCasosSesion(mal, pestanas(), sinEspera).renovar();
+    expect(mal.confirmar).not.toHaveBeenCalled();
   });
 
   it('si otra pestaña acaba de renovar, espera y reintenta una sola vez', async () => {

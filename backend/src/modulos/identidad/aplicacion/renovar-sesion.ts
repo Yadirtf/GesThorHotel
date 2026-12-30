@@ -7,7 +7,8 @@ import type { RepositorioSesiones } from './puertos/sesiones';
 
 /**
  * Cambia el refresh por uno nuevo y emite otro token de acceso. Un refresh ya usado revoca la sesión entera
- * (lo hace la base); dentro de la gracia de 30 s solo pide reintentar, porque es otra pestaña.
+ * (lo hace la base), salvo que su reemplazo nunca se haya usado: la respuesta se perdió y se emite otro (#282).
+ * Dentro de la gracia de 30 s solo pide reintentar.
  */
 export class RenovarSesion {
   constructor(

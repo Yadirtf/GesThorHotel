@@ -44,6 +44,7 @@ export const CON_PIN = [
   'post reservas/con-llegada',
   'post reservas/{reservaId}/cancelacion',
   'post reservas/{reservaId}/folio/consumos',
+  'post sesion/confirmar',
   'put habitaciones/{habitacionId}/estado',
   'put limpieza/mis-tareas/{habitacionId}/estado',
   'put limpieza/reparto',

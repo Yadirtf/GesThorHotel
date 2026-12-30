@@ -6,6 +6,7 @@ export const RUTAS_SESION = {
   segundoFactor: '/api/v1/sesion/segundo-factor',
   activarSegundoFactor: '/api/v1/sesion/segundo-factor/activar',
   renovar: '/api/v1/sesion/renovar',
+  confirmar: '/api/v1/sesion/confirmar',
   cerrar: '/api/v1/sesion/cerrar',
   yo: '/api/v1/sesion/yo',
   pin: '/api/v1/sesion/pin',
