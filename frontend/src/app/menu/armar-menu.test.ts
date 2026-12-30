@@ -82,16 +82,21 @@ const SERVICIOS: EntradaMenu = {
 };
 const TODAS = [LAVANDERIA, ...entradasRegistradas, SERVICIOS];
 
+const DEL_DIA = [
+  'Llegadas',
+  'Calendario',
+  'Reservas',
+  'Cierre del día',
+  'Huéspedes',
+  'Limpieza',
+] as const;
+
 describe('menú según el rol', () => {
   it.each([
     [
       'dueno',
       [
-        'Llegadas',
-        'Calendario',
-        'Reservas',
-        'Huéspedes',
-        'Limpieza',
+        ...DEL_DIA,
         'Habitaciones',
         'Tarifas',
         'Políticas',
@@ -102,22 +107,8 @@ describe('menú según el rol', () => {
         'Mi plan',
       ],
     ],
-    [
-      'administrador',
-      [
-        'Llegadas',
-        'Calendario',
-        'Reservas',
-        'Huéspedes',
-        'Limpieza',
-        'Habitaciones',
-        'Tarifas',
-        'Políticas',
-        'Equipo',
-        'Empresas',
-      ],
-    ],
-    ['recepcion', ['Llegadas', 'Calendario', 'Reservas', 'Huéspedes', 'Limpieza', 'Políticas']],
+    ['administrador', [...DEL_DIA, 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo', 'Empresas']],
+    ['recepcion', [...DEL_DIA, 'Políticas']],
     ['ama-de-llaves', ['Limpieza']],
     ['camarera', ['Limpieza']],
     ['mantenimiento', ['Limpieza']],

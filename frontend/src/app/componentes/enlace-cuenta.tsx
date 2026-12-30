@@ -27,6 +27,7 @@ export function EnlaceCuenta({
   delCalendario,
   deLlegadas,
   deGrupo,
+  deCierre,
 }: {
   readonly reserva: {
     readonly reservaId: string;
@@ -41,6 +42,7 @@ export function EnlaceCuenta({
   readonly delCalendario?: VistaCalendario;
   readonly deLlegadas?: VistaLlegadas;
   readonly deGrupo?: string;
+  readonly deCierre?: boolean;
   readonly deReservas?: VistaReservas | undefined;
 }) {
   const texto = registrar
@@ -56,6 +58,7 @@ export function EnlaceCuenta({
         ...(delCalendario && { delCalendario }),
         ...(deLlegadas && { deLlegadas }),
         ...(deGrupo && { deGrupo }),
+        ...(deCierre && { deCierre }),
         ...(deReservas && { deReservas }),
         ...(registrar && { aPagar: true }),
       }}

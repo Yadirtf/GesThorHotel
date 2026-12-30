@@ -16,6 +16,7 @@ export const EnlaceCambiarHabitacion = ({
   readonly delCalendario?: VistaCalendario;
   readonly deLlegadas?: VistaLlegadas;
   readonly deGrupo?: string;
+  readonly deCierre?: boolean;
   readonly deReservas?: VistaReservas | undefined;
 }) => (
   <Link

@@ -17,11 +17,13 @@ const TEXTO: Readonly<Record<PasoDeCheckIn, string>> = {
 export function EnlaceCheckIn({
   reserva: { reservaId, numero, huesped },
   paso,
+  texto = TEXTO[paso],
   principal = false,
   deReservas,
   delCalendario,
   deLlegadas,
   deGrupo,
+  deCierre,
 }: {
   readonly reserva: {
     readonly reservaId: string;
@@ -29,14 +31,16 @@ export function EnlaceCheckIn({
     readonly huesped: string | null;
   };
   readonly paso: PasoDeCheckIn;
+  /** Si donde está se entiende mejor de otra forma. */
+  readonly texto?: string;
   readonly principal?: boolean;
   /** De dónde se sale, para volver a lo mismo. */
   readonly delCalendario?: VistaCalendario;
   readonly deLlegadas?: VistaLlegadas;
   readonly deGrupo?: string;
+  readonly deCierre?: boolean;
   readonly deReservas?: VistaReservas | undefined;
 }) {
-  const texto = TEXTO[paso];
   return (
     <Link
       to="/reservas/$reservaId/check-in"
@@ -45,6 +49,7 @@ export function EnlaceCheckIn({
         ...(delCalendario && { delCalendario }),
         ...(deLlegadas && { deLlegadas }),
         ...(deGrupo && { deGrupo }),
+        ...(deCierre && { deCierre }),
         ...(deReservas && { deReservas }),
       }}
       className={principal ? clasesEnlaceBoton : clasesEnlaceSecundario}

@@ -10,6 +10,7 @@ import { Portada } from '../componentes/portada';
 import { AtajosInicio } from '../menu/atajos-inicio';
 import { AvisosInicio } from '../menu/avisos-inicio';
 import { CajaInicio } from '../menu/caja-inicio';
+import { CierreInicio } from '../menu/cierre-inicio';
 import { PrimerDiaInicio } from '../menu/primer-dia-inicio';
 import { useListaPropia } from '../navegacion/use-lista-propia';
 import { useSinSesionAun } from '../navegacion/use-sin-sesion-aun';
@@ -48,6 +49,7 @@ function Bienvenida() {
       <PrimerDiaInicio />
       <AtajosInicio />
       <CajaInicio />
+      <CierreInicio />
       {/* Después de los atajos: llega más tarde y no los mueve. */}
       <AvisosInicio />
     </>

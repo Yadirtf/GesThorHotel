@@ -47,4 +47,7 @@ const CON_ANO_Y_HORA = enElHotel({ day: 'numeric', month: 'short', year: 'numeri
 const ANO = enElHotel({ year: 'numeric' });
 /** «23 de dic, 11:02 a. m.»: cuándo se anotó algo en el hotel, con el año si no es el de `hoy`. */
 export const textoCuando = (instante: Date, hoy: Date = new Date()): string =>
-  (ANO.format(instante) === ANO.format(hoy) ? DIA_Y_HORA : CON_ANO_Y_HORA).format(instante);
+  (ANO.format(instante) === ANO.format(hoy) ? DIA_Y_HORA : CON_ANO_Y_HORA)
+    .format(instante)
+    // La hora no se parte al final del renglón.
+    .replace(/\s([ap]\.)\s(m\.)$/, '\u00a0$1\u00a0$2');

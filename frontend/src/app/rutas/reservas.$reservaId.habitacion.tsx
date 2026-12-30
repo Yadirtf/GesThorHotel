@@ -35,7 +35,7 @@ function CambiarEnSede({ sede }: Pick<AccesoListo, 'sede'>) {
   const { reservaId } = Route.useParams();
   const alPendiente = useSalidaConAviso(PREGUNTA);
   const [{ pasarA, ...llegoCon }] = useState(useRouterState({ select: (s) => s.location.state }));
-  const { delCalendario, deLlegadas, deGrupo, deReservas } = llegoCon;
+  const { delCalendario, deLlegadas, deGrupo, deCierre, deReservas } = llegoCon;
   return (
     <PaginaCambiarHabitacion
       sede={sede}
@@ -52,6 +52,7 @@ function CambiarEnSede({ sede }: Pick<AccesoListo, 'sede'>) {
             ...(delCalendario && { delCalendario }),
             ...(deLlegadas && { deLlegadas }),
             ...(deGrupo && { deGrupo }),
+            ...(deCierre && { deCierre }),
             ...(deReservas && { deReservas }),
           }}
           className={clasesEnlaceSecundario}

@@ -11,6 +11,8 @@ declare module '@tanstack/react-router' {
   interface HistoryState {
     /** La lista de llegadas de donde se salió, para volver a ella. */
     deLlegadas?: VistaLlegadas;
+    /** Se salió del cierre del día. */
+    deCierre?: boolean;
     /** El grupo de donde se salió. */
     deGrupo?: string;
     /** Cuál de las listas de reservas. */
@@ -22,9 +24,9 @@ declare module '@tanstack/react-router' {
 export const busquedaDeReservas = (ver: VistaReservas): { ver?: VistaReservas } =>
   ver === 'ultimas' ? {} : { ver };
 
-/** A donde se estaba: el grupo, las llegadas o el calendario, en la misma lista o los mismos días; si no, a las reservas. */
+/** A donde se estaba: el grupo, el cierre del día, las llegadas o el calendario, en la misma lista o los mismos días; si no, a las reservas. */
 export function EnlaceVolverReservas() {
-  const { delCalendario, deLlegadas, deGrupo, deReservas } = useRouterState({
+  const { deCierre, delCalendario, deLlegadas, deGrupo, deReservas } = useRouterState({
     select: (s) => s.location.state,
   });
   const className = `${clasesEnlaceTexto} gap-2`;
@@ -39,6 +41,14 @@ export function EnlaceVolverReservas() {
       >
         {atras}
         El grupo
+      </Link>
+    );
+  }
+  if (deCierre) {
+    return (
+      <Link to="/cierre-dia" className={className}>
+        {atras}
+        Cierre del día
       </Link>
     );
   }

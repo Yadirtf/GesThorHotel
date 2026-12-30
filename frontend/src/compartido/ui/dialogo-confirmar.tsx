@@ -9,6 +9,8 @@ export interface Confirmacion {
   /** Texto del botón que confirma: el verbo de la acción, nunca «Aceptar». */
   readonly boton: string;
   readonly variante: VarianteBoton;
+  /** Si «Cancelar» prometería deshacer algo que quizá ya pasó. */
+  readonly cancelar?: string;
 }
 
 export interface PropiedadesDialogoConfirmar {
@@ -39,7 +41,7 @@ export function DialogoConfirmar({
       acciones={
         <>
           <Boton variante="secundario" disabled={cargando} onClick={alCancelar}>
-            Cancelar
+            {confirmacion?.cancelar ?? 'Cancelar'}
           </Boton>
           <Boton
             variante={confirmacion?.variante ?? 'primario'}
