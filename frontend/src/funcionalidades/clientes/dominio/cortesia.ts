@@ -1,5 +1,5 @@
 import { CATALOGO_VIGENTE, type CodigoModulo } from '@gesthor/catalogo';
-import { type Fecha, fechaEn, type Resultado, sumarDias } from '@gesthor/dominio';
+import { type Fecha, fechaEn, sumarDias } from '@gesthor/dominio';
 
 export type Origen = 'suscripcion' | 'prueba' | 'regalo';
 export type OrigenCortesia = Exclude<Origen, 'suscripcion'>;
@@ -10,6 +10,8 @@ export interface ModuloDeSede {
   readonly origen: Origen;
   /** El último día que sirve, completo; null: no vence. */
   readonly ultimoDia: Fecha | null;
+  /** El instante exacto, como lo dio la API: se devuelve al retirarlo. */
+  readonly venceEn: string | null;
 }
 
 /** Un hotel como lo ve quien administra GesThorHotel. */
@@ -22,14 +24,6 @@ export interface Hotel {
     readonly nombre: string;
     readonly modulos: readonly ModuloDeSede[];
   }[];
-}
-
-export interface AvisoModulo {
-  readonly sedeId: string;
-  readonly modulo: CodigoModulo;
-  readonly origen: OrigenCortesia;
-  readonly tipo: 'por-vencer' | 'vencido';
-  readonly ultimoDia: Fecha;
 }
 
 /** Lo que se elige al dar una prueba o un regalo. */
@@ -48,21 +42,9 @@ export interface Cortesia extends Omit<CortesiaEscrita, 'modulo'> {
   readonly modulos: readonly CodigoModulo[];
 }
 
-export type ErrorCortesias =
-  | { readonly tipo: 'rechazada'; readonly mensaje: string }
-  | {
-      readonly tipo:
-        | 'no-encontrado'
-        | 'sin-permiso'
-        | 'sin-sesion'
-        | 'sin-conexion'
-        | 'sin-respuesta'
-        | 'inesperado';
-    };
-export type Respuesta<T> = Promise<Resultado<T, ErrorCortesias>>;
-
 const ZONA = 'America/Bogota';
 export const hoyEnColombia = (): Fecha => fechaEn(new Date(), ZONA);
+export const diaDe = (instante: string): Fecha => fechaEn(new Date(instante), ZONA);
 /** Vence a medianoche: el último día que sirve es el anterior. */
 export const ultimoDiaAntesDe = (venceEn: string): Fecha =>
   fechaEn(new Date(Date.parse(venceEn) - 1), ZONA);

@@ -69,7 +69,7 @@ function Cuenta({
         <>
           {perfil.operador ? (
             <Link
-              to="/consola/planes"
+              to="/consola/clientes"
               onClick={alNavegar}
               // Sin menú no cabe en el celular; con menú va en la hoja.
               className={cn(clasesEnlaceTexto, 'text-texto-suave', !enHoja && 'max-sm:hidden')}

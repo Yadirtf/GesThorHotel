@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import { Aviso } from '@/compartido/ui/aviso';
 
-import { type AvisoModulo, hoyEnColombia } from '../dominio/cortesia';
+import { type AvisoModulo, hoyEnColombia } from '../dominio/aviso-modulo';
 import { useCortesias } from './contexto-cortesias';
-import { textoAviso } from './textos-cortesias';
+import { textoAviso } from './texto-aviso';
 
 const QUE_PASA = {
   'por-vencer': 'Después podrás ver lo que registraste, pero no cambiarlo.',

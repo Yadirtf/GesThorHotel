@@ -23,13 +23,16 @@ function errorDe(vista: VistaNit): string {
     : 'Revisa el NIT: está incompleto o tiene algo que no es un número';
 }
 
-/** El NIT exacto: aquí no hay una lista de hoteles. */
+/** Abre un hotel por su NIT exacto. No filtra la lista: el NIT no se muestra en ella. */
 export function BuscarHotel({
   buscando,
   alBuscar,
+  alCambiar,
 }: {
   readonly buscando: boolean;
   readonly alBuscar: (nit: string) => void;
+  /** Lo que se dijo del NIT anterior ya no vale. */
+  readonly alCambiar: () => void;
 }) {
   const formulario = useRef<HTMLFormElement>(null);
   const [nit, setNit] = useState('');
@@ -40,6 +43,7 @@ export function BuscarHotel({
       <form
         ref={formulario}
         noValidate
+        className="sm:max-w-md"
         onSubmit={(evento) => {
           evento.preventDefault();
           if (buscando) return;
@@ -52,7 +56,7 @@ export function BuscarHotel({
         }}
       >
         <Campo
-          etiqueta="NIT del hotel"
+          etiqueta="Buscar por NIT"
           ayuda={ayudaDe(vista)}
           ayudaViva
           inputMode="numeric"
@@ -63,6 +67,7 @@ export function BuscarHotel({
           onChange={(evento) => {
             setNit(evento.target.value);
             setError(undefined);
+            alCambiar();
           }}
           accesorio={
             <Boton type="submit" variante="secundario" cargando={buscando}>

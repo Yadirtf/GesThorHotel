@@ -9,7 +9,7 @@ import {
   type Hotel,
   revisarCortesia,
 } from '../dominio/cortesia';
-import { useCortesias } from './contexto-cortesias';
+import { useClientes } from './contexto-clientes';
 
 const vacia = ({ sedes }: Hotel): CortesiaEscrita => ({
   sedeId: sedes.length === 1 ? (sedes[0]?.sedeId ?? '') : '',
@@ -38,7 +38,7 @@ export function useDarCortesia({
   readonly alDar: (hotel: Hotel, dada: CortesiaEscrita) => void;
   readonly alPendiente: (pendiente: boolean) => void;
 }) {
-  const { dar } = useCortesias();
+  const { dar } = useClientes();
   const solicitudDe = useSolicitud();
   const [confirmando, setConfirmando] = useState(false);
   const { olvidarRevision, marcar, ...formulario } = useCamposFormulario({
