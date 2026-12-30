@@ -45,7 +45,7 @@ export function MenuCelular({ menu, ruta, buscar, cuenta }: PropiedadesMenuCelul
           <SelectorTema conTexto />
           <SelectorDensidad conTexto />
         </div>
-        <div className="border-t border-borde pt-3">{cuenta(cerrar)}</div>
+        <div className="border-t border-borde pt-3 empty:hidden">{cuenta(cerrar)}</div>
       </HojaInferior>
     </div>
   );

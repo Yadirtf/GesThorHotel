@@ -57,7 +57,7 @@ export function CuentaAbierta(propiedades: PropiedadesCuentaAbierta) {
       <Avisos {...{ folio, acciones, anticipo }} enlaceReservas={propiedades.enlaceReservas} />
       <AvisoSalida {...{ folio, reserva, acciones }} enlaceReservas={propiedades.enlaceReservas} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
+        <div className="min-w-0 lg:sticky lg:top-[calc(var(--alto-barra)+2rem)] lg:col-start-2 lg:row-start-1">
           {sinCuenta(folio) ? null : (
             <TarjetaSaldo folio={folio}>
               <EstadoSalida {...propiedades} alDeshacer={acciones.abrirReabrir} />

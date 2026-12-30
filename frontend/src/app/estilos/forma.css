@@ -78,6 +78,14 @@
   --alto-barra: calc(var(--altura-control) + 1rem + 1px);
 }
 
+/* Dando soporte (#118) hay una franja más arriba, dentro de la misma barra. */
+:root[data-soporte] {
+  /* Deslizar hacia abajo recarga en el celular, y recargar cierra el acceso. */
+  overscroll-behavior-y: contain;
+  --alto-franja: calc(var(--altura-control) + 0.5rem);
+  --alto-barra: calc(var(--altura-control) + 1rem + 1px + var(--alto-franja));
+}
+
 @media (min-width: 40rem) {
   :root {
     --relleno-tarjeta: 2rem;

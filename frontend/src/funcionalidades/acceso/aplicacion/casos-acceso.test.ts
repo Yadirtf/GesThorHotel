@@ -16,7 +16,13 @@ const ACCESO: MiAcceso = {
 };
 
 function preferencia(activa: string | null, guardada: string | null): PreferenciaSede {
-  return { activaDe: () => activa, guardada: () => guardada, fijar: vi.fn() };
+  const esta: PreferenciaSede = {
+    deAhora: () => esta,
+    activaDe: () => activa,
+    guardada: () => guardada,
+    fijar: vi.fn(),
+  };
+  return esta;
 }
 
 describe('casos de acceso', () => {

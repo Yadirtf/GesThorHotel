@@ -7,11 +7,11 @@ import { ProveedorEnVivo } from './presentacion/contexto-en-vivo';
 
 export const funcionalidad = definirFuncionalidad({
   nombre: 'en-vivo',
-  fabrica: ({ abrirSocket, tokenAcceso }) =>
+  fabrica: ({ abrirSocket, tokenAcceso, visita }) =>
     abrirSocket
       ? crearCanalWebSocket({
           abrirSocket,
-          tokenAcceso: () => tokenAcceso.leer(),
+          tokenAcceso: () => visita.leer() ?? tokenAcceso.leer(),
           azar: Math.random,
         })
       : CANAL_APAGADO,

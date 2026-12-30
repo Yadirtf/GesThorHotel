@@ -6,6 +6,8 @@
  * esa sede. Solo la funcionalidad de acceso la escribe.
  */
 export interface AlmacenSedeActiva {
+  /** El almacén vigente en este instante, sin que lo cambie una visita de soporte que empiece o termine después. */
+  readonly deAhora: () => AlmacenSedeActiva;
   /** La sede que viaja en cada petición, sea de quien sea. */
   readonly leer: () => string | null;
   /** La activa, solo si es de ese miembro. */
@@ -21,7 +23,8 @@ export function crearAlmacenSedeActiva(
   almacen: Storage | null = almacenDelNavegador(),
 ): AlmacenSedeActiva {
   let activa: { readonly miembroId: string; readonly sedeId: string | null } | null = null;
-  return {
+  const este: AlmacenSedeActiva = {
+    deAhora: () => este,
     leer: () => activa?.sedeId ?? null,
     activaDe: (miembroId) => (activa?.miembroId === miembroId ? activa.sedeId : null),
     guardada(miembroId) {
@@ -37,6 +40,7 @@ export function crearAlmacenSedeActiva(
       });
     },
   };
+  return este;
 }
 
 /** En modo privado o con el almacenamiento lleno, localStorage lanza: la sede sigue en memoria. */

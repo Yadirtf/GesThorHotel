@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { crearAlmacenVisita } from '@/compartido/infraestructura/http/almacen-visita';
 import { crearAlmacenSedeActiva } from '@/compartido/infraestructura/http/sede-activa';
 import { crearAlmacenTokenAcceso } from '@/compartido/infraestructura/http/token-acceso';
 import { fallo } from '@gesthor/dominio';
@@ -26,6 +27,7 @@ function renderizarEn(ruta: string, estado?: { identificador?: string }) {
     },
     tokenAcceso: crearAlmacenTokenAcceso(),
     sedeActiva: crearAlmacenSedeActiva(null),
+    visita: crearAlmacenVisita(),
     retoHumano: null,
     abrirSocket: null,
   });

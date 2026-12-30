@@ -1,6 +1,7 @@
 import { TEXTO_RETENCION } from '@/compartido/dominio/retenciones';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 import { Ficha, ListaFichas } from '@/compartido/ui/lista-fichas';
+import { textoNit } from '@/compartido/ui/texto-nit';
 
 import type { RetencionDeEmpresa } from '../../dominio/informe';
 import { Seccion } from './seccion';
@@ -27,7 +28,8 @@ export function Retenciones({
             titulo={`${TEXTO_RETENCION[r.retencion]}: ${textoDinero(r.vigente)}`}
             detalles={[
               r.empresa.razonSocial,
-              `NIT ${r.empresa.nit}`,
+              // Dando soporte la API no lo manda (#118).
+              ...(r.empresa.nit === null ? [] : [textoNit(r.empresa.nit)]),
               textoAnotadas(r),
               ...(r.anulado.esCero() ? [] : [`Además se anularon ${textoDinero(r.anulado)}`]),
             ]}

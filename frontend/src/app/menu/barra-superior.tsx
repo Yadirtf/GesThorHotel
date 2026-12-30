@@ -10,6 +10,7 @@ import {
   useSesion,
   type Salida,
 } from '@/funcionalidades/sesion';
+import { FranjaSoporte, useSoporte } from '@/funcionalidades/soporte';
 
 import { BotonBuscar, OpcionBuscar } from '../buscador/boton-buscar';
 import { Buscador } from '../buscador/buscador';
@@ -111,8 +112,11 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
     alSalir: () => void navegar({ to: '/entrar' }),
   });
   const buscador = useBuscador(ruta, menu);
+  // La cuenta y su «Salir» son de quien mira, no del hotel: mientras tanto solo se sale de la visita (#118).
+  const dandoSoporte = useSoporte().visita.estado !== 'ninguna';
   return (
     <header className="sticky top-0 z-20 border-b border-borde/70 bg-fondo/85 backdrop-blur-md">
+      <FranjaSoporte />
       <div
         className={cn(
           'mx-auto flex max-w-6xl items-center justify-between gap-1 px-2 py-2 sm:gap-3 sm:px-6',
@@ -128,20 +132,26 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
           <div className={cn('flex items-center gap-1 sm:gap-2', menu && 'max-lg:hidden')}>
             <SelectorTema />
             <SelectorDensidad />
-            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-borde sm:block" />
-            <Cuenta ruta={ruta} salida={salida} volver={volver} />
+            {dandoSoporte ? null : (
+              <>
+                <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-borde sm:block" />
+                <Cuenta ruta={ruta} salida={salida} volver={volver} />
+              </>
+            )}
           </div>
           {menu ? (
             <MenuCelular
               menu={menu}
               ruta={ruta}
               buscar={(cerrar) => <OpcionBuscar buscador={buscador} alAbrir={cerrar} />}
-              cuenta={(cerrar) => (
-                <div className="space-y-3">
-                  <AvisoSalida salida={salida} />
-                  <Cuenta ruta={ruta} salida={salida} volver={volver} enHoja alNavegar={cerrar} />
-                </div>
-              )}
+              cuenta={(cerrar) =>
+                dandoSoporte ? null : (
+                  <div className="space-y-3">
+                    <AvisoSalida salida={salida} />
+                    <Cuenta ruta={ruta} salida={salida} volver={volver} enHoja alNavegar={cerrar} />
+                  </div>
+                )
+              }
             />
           ) : null}
         </div>

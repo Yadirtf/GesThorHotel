@@ -6,6 +6,11 @@ import { render } from '@testing-library/react';
 import { componerProveedores } from '@/app/composicion/componer-proveedores';
 import { funcionalidadesRegistradas } from '@/app/composicion/funcionalidades-registradas';
 import { crearEnrutador, ProveedorEnrutador } from '@/app/enrutador/enrutador';
+import { crearAlmacenVisita } from '@/compartido/infraestructura/http/almacen-visita';
+import {
+  crearClienteConVisita,
+  crearSedeConVisita,
+} from '@/compartido/infraestructura/http/cliente-con-visita';
 import type { ClienteHttp } from '@/compartido/infraestructura/http/cliente-http';
 import type { ErrorHttp } from '@/compartido/infraestructura/http/error-http';
 import { crearAlmacenSedeActiva } from '@/compartido/infraestructura/http/sede-activa';
@@ -20,6 +25,8 @@ export interface Llamada {
   /** Lo que va en la dirección después de «?». */
   readonly consulta: Readonly<Record<string, string>> | undefined;
   readonly sede: string | null;
+  /** Fue con el acceso de soporte y no con la sesión (#118). */
+  readonly deVisita: boolean;
 }
 
 type Respuesta = Resultado<unknown, ErrorHttp>;
@@ -53,6 +60,28 @@ export const SIN_SESION: Manejadores = {
   'POST /api/v1/sesion/renovar': () => error(401, 'sesion.invalida'),
 };
 
+type Responder = (
+  metodo: string,
+  ruta: string,
+  cuerpo: unknown,
+  opciones: unknown,
+  deVisita: boolean,
+) => Promise<Respuesta>;
+
+const clienteFalso = (responder: Responder) => (deVisita: boolean) =>
+  ({
+    obtener: (r: string, _e: unknown, opciones?: unknown) =>
+      responder('GET', r, undefined, opciones, deVisita),
+    enviar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
+      responder('POST', r, c, opciones, deVisita),
+    reemplazar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
+      responder('PUT', r, c, opciones, deVisita),
+    actualizar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
+      responder('PATCH', r, c, opciones, deVisita),
+    eliminar: (r: string, opciones?: unknown) =>
+      responder('DELETE', r, undefined, opciones, deVisita),
+  }) as unknown as ClienteHttp;
+
 /**
  * Solo para pruebas (src/app/flujos/*.test.tsx); nada de la app lo importa.
  * La app entera (rutas y funcionalidades reales) sobre una API falsa: prueba los flujos como los vive la
@@ -64,34 +93,34 @@ export function renderizarApp(
   estado?: object,
   retoHumano: RetoHumano | null = null,
   abrirSocket: (() => WebSocket) | null = null,
+  /** Lo que ya había en sessionStorage, como al recargar. */
+  enPestana: Readonly<Record<string, string>> = {},
 ) {
   const llamadas: Llamada[] = [];
   globalThis.localStorage.clear();
   globalThis.sessionStorage.clear();
-  const sedeActiva = crearAlmacenSedeActiva();
-  const responder = (metodo: string, ruta: string, cuerpo: unknown, opciones: unknown) => {
+  for (const [clave, valor] of Object.entries(enPestana))
+    globalThis.sessionStorage.setItem(clave, valor);
+  const visita = crearAlmacenVisita();
+  const sedeActiva = crearSedeConVisita(crearAlmacenSedeActiva(), visita);
+  const responder: Responder = (metodo, ruta, cuerpo, opciones, deVisita) => {
     const { parametros, consulta } = (opciones ?? {}) as { parametros?: Textos; consulta?: Textos };
     const clave = `${metodo} ${ruta}`;
-    llamadas.push({ clave, cuerpo, parametros, consulta, sede: sedeActiva.leer() });
+    llamadas.push({ clave, cuerpo, parametros, consulta, sede: sedeActiva.leer(), deVisita });
     const manejador = manejadores[clave];
     return Promise.resolve(manejador ? manejador(cuerpo, parametros, consulta) : error(404));
   };
-  const clienteHttp = {
-    obtener: (r: string, _e: unknown, opciones?: unknown) =>
-      responder('GET', r, undefined, opciones),
-    enviar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
-      responder('POST', r, c, opciones),
-    reemplazar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
-      responder('PUT', r, c, opciones),
-    actualizar: (r: string, c: unknown, _e: unknown, opciones?: unknown) =>
-      responder('PATCH', r, c, opciones),
-    eliminar: (r: string, opciones?: unknown) => responder('DELETE', r, undefined, opciones),
-  } as unknown as ClienteHttp;
+  const cliente = clienteFalso(responder);
   const historial = createMemoryHistory({ initialEntries: ['/'] });
   historial.replace(ruta, estado);
   const enrutador = crearEnrutador(historial);
   const Proveedores = componerProveedores(funcionalidadesRegistradas, {
-    clienteHttp,
+    clienteHttp: crearClienteConVisita({
+      propio: cliente(false),
+      delHotel: cliente(true),
+      visita,
+    }),
+    visita,
     tokenAcceso: crearAlmacenTokenAcceso(),
     sedeActiva,
     retoHumano,

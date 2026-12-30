@@ -89,7 +89,7 @@ describe('informe de caja (#110)', () => {
     );
     const lista = await seccion('Retenciones de empresas');
     expect(within(lista).getByRole('listitem')).toHaveTextContent(
-      /ReteICA: \$\s12\.000Viajes del Sur SASNIT 900123456-8Anotada 2 veces por Laura GómezAdemás se anularon \$\s3\.000/,
+      /ReteICA: \$\s12\.000Viajes del Sur SASNIT 900\.123\.456-8Anotada 2 veces por Laura GómezAdemás se anularon \$\s3\.000/,
     );
     expect(within(lista).getByText(/^Hay más/)).toBeVisible();
   });

@@ -21,16 +21,17 @@ export function crearCasosAcceso(
 ): CasosAcceso {
   return {
     async cargar() {
+      const deAhora = preferencia.deAhora();
       const respuesta = await servicio.consultar();
       if (!respuesta.ok) return respuesta;
       const { miembroId, sedes } = respuesta.valor;
       if (miembroId === null) return exito({ acceso: respuesta.valor, sedeActiva: null });
       // Al volver a consultar (foco, otra pestaña) se mantiene la sede en la que ya trabaja esta pestaña.
       const sedeActiva =
-        sedeInicial(sedes, preferencia.activaDe(miembroId)) ??
-        sedeInicial(sedes, preferencia.guardada(miembroId));
+        sedeInicial(sedes, deAhora.activaDe(miembroId)) ??
+        sedeInicial(sedes, deAhora.guardada(miembroId));
       // Se fija antes de devolver: las consultas que dependen de la sede salen ya con la cabecera correcta.
-      preferencia.fijar(miembroId, sedeActiva);
+      deAhora.fijar(miembroId, sedeActiva);
       return exito({ acceso: respuesta.valor, sedeActiva });
     },
     elegir(acceso, sedeId) {

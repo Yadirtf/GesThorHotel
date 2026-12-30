@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 
 import type { Permiso } from '@/compartido/dominio/roles';
 import { useSesion } from '@/funcionalidades/sesion';
+import { useVisita } from '@/funcionalidades/soporte';
 import { exito, type Resultado } from '@gesthor/dominio';
 
 import type { AccesoCargado } from '../aplicacion/casos-acceso';
@@ -45,8 +46,11 @@ export function useAcceso(): EstadoAcceso {
   const { sesion } = useSesion();
   const casos = useCasosAcceso();
   const consultas = useQueryClient();
-  const empresaId = sesion.estado === 'activa' ? sesion.perfil.empresaId : '';
-  const quien = sesion.estado === 'activa' ? sesion.perfil.correo : '';
+  const visita = useVisita();
+  const perfil = sesion.estado === 'activa' ? sesion.perfil : null;
+  // Dando soporte es el acceso a ese hotel, no el propio (#118).
+  const empresaId = perfil ? (visita?.hotelId ?? perfil.empresaId) : '';
+  const quien = perfil ? (visita?.accesoId ?? perfil.correo) : '';
   const queryKey = claveAcceso(empresaId, quien);
   const consulta = useQuery({
     queryKey,
