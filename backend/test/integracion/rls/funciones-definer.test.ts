@@ -37,6 +37,8 @@ const DEFINER_PERMITIDAS = [
   'plataforma.contar_reautenticacion:gesthor_identidad',
   'plataforma.crear_cuenta:gesthor_identidad',
   'plataforma.crear_desafio:gesthor_identidad',
+  // La lista de clientes de la consola (#112): solo para un operador, con un rol que solo lee.
+  'plataforma.derechos_para_operador:gesthor_consola',
   'plataforma.dispositivos_de_sede:gesthor_identidad',
   'plataforma.emitir_token_invitacion:gesthor_identidad',
   // El hotel de un NIT, solo para un operador (#74).
@@ -51,6 +53,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.guardar_mi_pin:gesthor_identidad',
   // Los planes y precios de la plataforma (#219, ADR-0020): repiten la comprobación de operador.
   'plataforma.guardar_oferta:gesthor_oferta',
+  'plataforma.hoteles_para_operador:gesthor_consola',
   'plataforma.iniciar_cambio_celular:gesthor_identidad',
   'plataforma.inscribir_dispositivo:gesthor_identidad',
   'plataforma.leer_conversion:gesthor_conversion',
@@ -62,6 +65,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.pago_por_referencia:gesthor_cobros',
   'plataforma.personas_con_pin:gesthor_identidad',
   'plataforma.personas_del_dispositivo:gesthor_identidad',
+  'plataforma.planes_para_operador:gesthor_consola',
   'plataforma.probar_reautenticacion:gesthor_identidad',
   'plataforma.publicar_oferta:gesthor_oferta',
   'plataforma.purgar_desafios:gesthor_identidad',
@@ -93,6 +97,7 @@ const DUENOS = [
   'gesthor_oferta',
   'gesthor_cobros',
   'gesthor_conversion',
+  'gesthor_consola',
 ];
 
 describe('funciones SECURITY DEFINER y gesthor_identidad', () => {

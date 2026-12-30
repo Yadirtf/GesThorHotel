@@ -55,7 +55,7 @@ describe('derechos: la API no los enciende, apaga ni prorroga', () => {
     // La consola pone precios (#219) y da pruebas y regalos (#74), y mira la conversión (#83): solo un operador, y el dueño solo ve los avisos.
     const rutas = Object.keys(contrato.paths).filter(
       (ruta) =>
-        !/^\/api\/v1\/(planes\b|consola\/(oferta(\/borrador|\/publicaciones)?|hoteles\/consultas|cortesias|conversion)$|ordenes-plan\b|mi-plan$|avisos-de-modulos$)/.test(
+        !/^\/api\/v1\/(planes\b|consola\/(oferta(\/borrador|\/publicaciones)?|hoteles(\/consultas)?|cortesias|conversion)$|ordenes-plan\b|mi-plan$|avisos-de-modulos$)/.test(
           ruta,
         ),
     );

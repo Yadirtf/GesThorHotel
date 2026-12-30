@@ -2,7 +2,7 @@ import { type Dinero, type Fecha, fechaEn } from '@gesthor/dominio';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import type { Orden, SedeDeOrden } from '../dominio/orden';
-import { ultimoDia } from '../dominio/vigencia';
+import { estadoDelPlan, ultimoDia } from '../dominio/vigencia';
 import type { LectorMiPlan, PagoSinPlan } from './puertos/mi-plan';
 import type { Pasarela } from './puertos/pasarela';
 
@@ -49,7 +49,7 @@ function aPlan(orden: Orden, hoy: Fecha): PlanContratado | null {
   if (!vigencia) return null;
   return {
     nombre: planNombre,
-    estado: vigencia.hasta > hoy ? 'vigente' : 'vencido',
+    estado: estadoDelPlan(vigencia, hoy),
     desde: vigencia.desde,
     ultimoDia: ultimoDia(vigencia),
     total,

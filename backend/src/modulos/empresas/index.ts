@@ -16,6 +16,11 @@ export {
   type HotelParaOperador,
 } from './aplicacion/puertos/hotel-para-operador';
 export {
+  type HotelDeLista,
+  LISTA_HOTELES,
+  type ListaHoteles,
+} from './aplicacion/puertos/lista-hoteles';
+export {
   PERSONAL_DE_SEDE,
   type PersonaDeSede,
   type PersonalDeSede,

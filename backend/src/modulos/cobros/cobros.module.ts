@@ -28,6 +28,7 @@ import { AplicarTransaccion } from './aplicacion/aplicar-transaccion';
 import { AtenderAviso } from './aplicacion/atender-aviso';
 import { ConfirmarPago } from './aplicacion/confirmar-pago';
 import { CrearOrden } from './aplicacion/crear-orden';
+import { PlanesDeHoteles } from './aplicacion/planes-de-hoteles';
 import { REPOSITORIO_ORDENES, type RepositorioOrdenes } from './aplicacion/puertos/ordenes';
 import {
   PAGOS_POR_REFERENCIA,
@@ -38,6 +39,7 @@ import { VENTA, type Venta } from './aplicacion/puertos/venta';
 import { crearPasarela } from './infraestructura/crear-pasarela';
 import { PREFIJO_REFERENCIA } from './dominio/pago';
 import { manejadorActivacion } from './infraestructura/manejador-activacion';
+import { PROVEEDOR_LECTOR_PLANES_DE_HOTELES } from './infraestructura/planes-de-hoteles-pg';
 import { PagosPorReferenciaPg } from './infraestructura/pagos-por-referencia-pg';
 import { RepositorioOrdenesPg } from './infraestructura/repositorio-ordenes-pg';
 import { VentaDeOferta } from './infraestructura/venta-de-oferta';
@@ -58,6 +60,7 @@ const nuevaReferencia = (): string => `${PREFIJO_REFERENCIA}${randomBytes(16).to
   controllers: [OrdenesPlanController, MiPlanController, AvisosWompiController],
   providers: [
     ...PROVEEDORES_PLAN,
+    PROVEEDOR_LECTOR_PLANES_DE_HOTELES,
     {
       provide: PASARELA,
       inject: [CONFIGURACION, REPORTADOR_ERRORES],
@@ -129,6 +132,7 @@ const nuevaReferencia = (): string => `${PREFIJO_REFERENCIA}${randomBytes(16).to
       ) => new AtenderAviso(pagos, pasarela, aplicar, reportador),
     },
   ],
+  exports: [PlanesDeHoteles],
 })
 export class CobrosModule implements OnModuleInit {
   constructor(

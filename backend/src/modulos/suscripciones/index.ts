@@ -4,6 +4,7 @@ export { ConsultarCoberturas, type CoberturaDeSede } from './aplicacion/consulta
 export { ConsultarDerechos, type EstadoPorSede } from './aplicacion/consultar-derechos';
 export { DarCortesia } from './aplicacion/dar-cortesia';
 export { DerechosDePago } from './aplicacion/derechos-de-pago';
+export { ModulosActivosDeHoteles } from './aplicacion/modulos-activos-de-hoteles';
 export type { PeticionCortesia } from './dominio/cortesia';
 export type { CodigoErrorDerecho, ErrorDerecho } from './dominio/errores-derecho';
 export type { EstadoDerecho } from './dominio/vigencia';

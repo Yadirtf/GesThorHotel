@@ -208,7 +208,7 @@ segundo operador), manda esta.
   qué hotel es. No queda abierto un permiso sobre un hotel entre una petición y otra, que es lo que el token acotado
   buscaba limitar. #112 lo revisa si la consola llega a mostrar datos de operación del hotel.
 - **El NIT viaja en el cuerpo**, nunca en la dirección ni en los registros: el de una persona natural es su cédula. No
-  hay lista de hoteles; llega con #112.
+  hay lista de hoteles; llega con #112 (ver «Precisiones de #112»).
 - **No hay `prorrogar`.** Alargar es dar otro regalo: un tramo nuevo dice lo mismo, con su motivo y su autor.
 - **Tampoco hay segundo operador.** Lo que se pasa de un tope se rechaza. Los topes: los días por entrega de la versión
   del catálogo (30) y, sumando pruebas y regalos, dos veces eso por módulo y sede (60). Lo encimado cuenta una vez y lo
@@ -244,3 +244,24 @@ segundo operador), manda esta.
 - Los precios de los módulos opcionales son provisionales hasta #43, y la tasa de IVA lo es hasta que la
   confirme un contador; sin esa confirmación no hay cobro real.
 - Agregar un módulo exige: código nuevo en el catálogo, su épica y, si tiene rutas, permisos asociados a él en `MODULO_DE_PERMISO`.
+
+### Precisiones de #112
+
+- **La lista de clientes** (`GET /api/v1/consola/hoteles`) muestra de cada hotel su razón social, cuándo se registró, sus
+  sedes activas, su plan y sus módulos activos; 25 por página, el más nuevo primero. No lleva el NIT, porque serían las
+  cédulas de todos los clientes en bloque, ni dinero, correos o habitaciones, que ningún criterio pide.
+- **Tres lecturas entre hoteles, una por módulo dueño del dato** (`empresas`, `cobros` y `suscripciones`), en funciones de
+  la base que solo responden a un operador con su sesión. Cada una entra a los hoteles de la página de uno en uno, con su
+  contexto, así que RLS sigue aplicando; al terminar deja el contexto como estaba. Son tres consultas por página.
+- **`gesthor_consola`** es el dueño de esas funciones: un rol sin entrada que solo lee, columna por columna, y no alcanza
+  el NIT. Va aparte de `gesthor_identidad`, que lee credenciales y no debe ver además planes y derechos.
+- **El estado de un módulo se sigue calculando en un solo lugar** (`coberturaDe`). La base solo deja fuera lo que venció
+  hace más de un día, que ya no puede estar activo; una prueba lo compara con la bitácora completa. Por eso la lista dice
+  qué está activo, no qué hubo.
+- **El cursor es el hotel, no su fecha**: la fecha perdería sus microsegundos en el camino y dos registros del mismo
+  instante se saltarían.
+- **Un NIT reservado sin su empresa** (solo tras un borrado manual) sale como «Hotel sin datos»: si se omitiera, la página
+  quedaría corta y taparía a los clientes que siguen.
+- **No queda registro de quién leyó la lista**: hoy hay un solo operador y no lleva documentos ni contactos. Será
+  obligatorio cuando haya otro operador o la consola muestre datos de la operación.
+- **Toda ruta `consola…` exige un operador**: una prueba falla si alguna lo olvida.
