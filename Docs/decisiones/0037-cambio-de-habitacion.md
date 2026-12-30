@@ -41,5 +41,5 @@ aparecería ocupada en noches en que durmió otra persona.
 - «Desde cuándo ocupa su habitación» es `coalesce(habitacion_desde, entrada)`. Quien lea estadías por habitación usa eso.
 - Riesgos aceptados: si cambia entre la medianoche y las cinco, la noche en curso queda en la que deja; y la madrugada del día en
   que se va no se anota el cambio sin agregarle una noche.
-- El informe de ocupación (#109) por habitación suma las dos tablas; el del hotel solo lee las noches.
+- El informe de ocupación (#110) por habitación suma las dos tablas; el del hotel solo lee las noches.
 - La hoja que ya firmó dice la habitación con la que llegó.

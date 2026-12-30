@@ -18,6 +18,11 @@ export {
   type NumerosDeReserva,
 } from './aplicacion/puertos/numeros-de-reserva';
 export {
+  type LectorNochesVendidas,
+  NOCHES_VENDIDAS,
+  type NochesVendidas,
+} from './aplicacion/puertos/noches-vendidas';
+export {
   RESERVAS_NOMBRADAS,
   type ReservasNombradas,
 } from './aplicacion/puertos/reservas-nombradas';

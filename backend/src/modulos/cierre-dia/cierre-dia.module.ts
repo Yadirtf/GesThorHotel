@@ -20,8 +20,10 @@ import {
 } from '../reservas';
 import { CerrarDia } from './aplicacion/cerrar-dia';
 import { ConsultarCierre } from './aplicacion/consultar-cierre';
+import { DIAS_CERRADOS } from './aplicacion/puertos/dias-cerrados';
 import { REPOSITORIO_CIERRES, type RepositorioCierres } from './aplicacion/puertos/cierres';
 import { NOMBRES_DEL_CIERRE, type NombresDelCierre } from './aplicacion/puertos/nombres';
+import { PROVEEDOR_DIAS_CERRADOS } from './infraestructura/dias-cerrados-pg';
 import { RepositorioCierresPg } from './infraestructura/repositorio-cierres-pg';
 import { CierreDiaController } from './presentacion/cierre-dia.controller';
 
@@ -32,6 +34,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   imports: [EmpresasModule, HabitacionesModule, ReservasModule, FoliosModule],
   controllers: [CierreDiaController],
   providers: [
+    PROVEEDOR_DIAS_CERRADOS,
     {
       provide: REPOSITORIO_CIERRES,
       inject: [
@@ -71,5 +74,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (cierres: RepositorioCierres, reloj: Reloj) => new CerrarDia(cierres, reloj),
     },
   ],
+  exports: [DIAS_CERRADOS],
 })
 export class CierreDiaModule {}

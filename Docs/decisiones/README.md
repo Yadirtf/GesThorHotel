@@ -47,3 +47,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0040](0040-sesion-tras-respuesta-perdida.md) | La sesión sobrevive a una respuesta perdida: la cookie anterior sirve si la nueva nunca se usó | Aceptada |
 | [0041](0041-facturas-con-conta.md) | La factura se le pide a CONTA por un puerto, y solo desde que la sede lo activa | Aceptada |
 | [0042](0042-cierre-del-dia.md) | Cerrar el día es revisarlo: lo hace una persona y no detiene al hotel | Aceptada |
+| [0043](0043-informes-al-leer.md) | Los informes se calculan al leer, por sede, y dicen qué días son estimados | Aceptada |

@@ -110,3 +110,17 @@ describe('Dinero', () => {
     expect(normalizar(formatearDinero(desde('90071992547409.93')))).toBe('$ 90.071.992.547.409,93');
   });
 });
+
+describe('promedio en pesos enteros', () => {
+  const pesos = (n: bigint) => Dinero.dePesos(n);
+  it('redondea una sola vez', () => {
+    expect(pesos(100_000n).promedioEnPesos(3n).aTexto()).toBe('33333.00');
+    expect(pesos(200_000n).promedioEnPesos(3n).aTexto()).toBe('66667.00');
+    // 1,00 entre 201 partes por centavo: 0,4975 pesos. Con dos redondeos daría 1.
+    expect(Dinero.deCentavos(9_950n).promedioEnPesos(200n).aTexto()).toBe('0.00');
+    expect(Dinero.deCentavos(100n).promedioEnPesos(2n).aTexto()).toBe('1.00');
+  });
+  it('sin partes es un error de programación', () => {
+    expect(() => pesos(1n).promedioEnPesos(0n)).toThrow(RangeError);
+  });
+});

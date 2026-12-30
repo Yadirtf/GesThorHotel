@@ -58,6 +58,8 @@ export const PERMISOS = [
   'cartera.ver',
   // Anotar lo que pagan o retienen. Recepción no: tendría que ver cuánto deben (#101).
   'cartera.cobrar',
+  // Ocupación, ingresos y lo que se recibió en caja (#110). Recepción no: son las cifras del negocio.
+  'informes.ver',
   'auditoria.ver',
   'suscripcion.ver',
   'suscripcion.pagar',
@@ -96,6 +98,7 @@ export const MODULO_DE_PERMISO: Readonly<Record<Permiso, CodigoModulo>> = {
   'companias.fiar': CODIGO_NUCLEO,
   'cartera.ver': CODIGO_NUCLEO,
   'cartera.cobrar': CODIGO_NUCLEO,
+  'informes.ver': CODIGO_NUCLEO,
   'auditoria.ver': CODIGO_NUCLEO,
   'suscripcion.ver': CODIGO_NUCLEO,
   'suscripcion.pagar': CODIGO_NUCLEO,
@@ -123,6 +126,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
     'companias.ver',
     'cartera.ver',
     'cartera.cobrar',
+    'informes.ver',
   ],
   recepcion: [
     'estados.gestionar',
@@ -142,7 +146,7 @@ const MATRIZ: Readonly<Record<RolSede, readonly Permiso[]>> = {
   // Solo lo que le asignan (#89): ni el tablero completo ni el calendario.
   camarera: ['limpieza.propias'],
   mantenimiento: ['estados.gestionar'],
-  contador: ['cartera.ver'],
+  contador: ['cartera.ver', 'informes.ver'],
 };
 
 export function permisosDe(rol: RolEfectivo): readonly Permiso[] {

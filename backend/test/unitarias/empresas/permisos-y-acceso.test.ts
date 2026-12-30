@@ -143,6 +143,7 @@ describe('resolver el acceso de una petición', () => {
         'companias.ver',
         'cartera.ver',
         'cartera.cobrar',
+        'informes.ver',
       ],
       [
         'estados.gestionar',
@@ -166,6 +167,10 @@ it('a quién se le fía lo decide el dueño, y lo que deben lo ven quienes cobra
   expect(rolesCon('companias.fiar')).toEqual([]);
   expect(rolesCon('cartera.ver')).toEqual(['administrador', 'contador']);
   expect(rolesCon('cartera.cobrar')).toEqual(['administrador']);
+});
+
+it('las cifras del negocio no las ve recepción (#110)', () => {
+  expect(rolesCon('informes.ver')).toEqual(['administrador', 'contador']);
 });
 
 it('solo el dueño y el administrador manejan las empresas a las que se factura (#92)', () => {

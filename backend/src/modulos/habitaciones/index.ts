@@ -5,6 +5,10 @@ export {
   type NombresInventario,
 } from './aplicacion/puertos/nombres-inventario';
 export {
+  HABITACIONES_ACTIVAS,
+  type HabitacionesActivas,
+} from './aplicacion/puertos/habitaciones-activas';
+export {
   ESTADOS_PARA_LIMPIEZA,
   type EstadosParaLimpieza,
   type HabitacionDeHoy,

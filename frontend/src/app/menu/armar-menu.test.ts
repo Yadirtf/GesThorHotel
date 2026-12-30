@@ -24,7 +24,7 @@ const ADMINISTRADOR: readonly Permiso[] = [
   'companias.gestionar',
   'estados.inspeccionar',
   'limpieza.asignar',
-  ...(['cartera.ver', 'cartera.cobrar'] as const),
+  ...(['cartera.ver', 'cartera.cobrar', 'informes.ver'] as const),
   ...RECEPCION,
 ];
 /** Los mismos permisos que da la API a cada rol (backend/src/compartido/dominio/permisos.ts). */
@@ -48,7 +48,7 @@ const PERMISOS_DE: Readonly<Record<RolEfectivo, readonly Permiso[]>> = {
   ],
   camarera: ['limpieza.propias'],
   mantenimiento: ['estados.gestionar'],
-  contador: ['cartera.ver'],
+  contador: ['cartera.ver', 'informes.ver'],
 };
 
 const sede = (rol: RolEfectivo, modulos: SedeAcceso['modulos'] = []): SedeAcceso => ({

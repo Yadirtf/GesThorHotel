@@ -17,6 +17,9 @@ export function conectarComoApp(rol = 'gesthor_app'): ConexionBaseDatos {
   return crearConexion(url.toString(), { maximoConexiones: 2 });
 }
 
+/** La cuenta de quien actúa en los contextos de prueba. */
+export const QUIEN_ACTUA = '99999999-9999-4999-8999-999999999999';
+
 export function contexto(
   empresaId: string,
   sedeActivaId: string,
@@ -27,7 +30,7 @@ export function contexto(
     empresaId,
     sedeActivaId,
     sedesPermitidas,
-    usuarioId: '99999999-9999-4999-8999-999999999999',
+    usuarioId: QUIEN_ACTUA,
     soloLectura,
   });
   if (!resultado.ok) throw new Error(resultado.error.mensaje);
