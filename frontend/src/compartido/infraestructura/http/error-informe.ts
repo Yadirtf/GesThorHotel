@@ -4,6 +4,7 @@ import type { ErrorHttp } from './error-http';
 const POR_ESTADO: Readonly<Record<number, ErrorInforme>> = {
   400: 'fechas',
   403: 'sin-permiso',
+  404: 'no-encontrado',
   429: 'muy-seguido',
   503: 'ocupado',
 };

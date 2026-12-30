@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { leerPeriodo, PaginaOcupacion, type PeriodoPedido } from '@/funcionalidades/informes';
 
 import { clasesEnlaceSecundario } from '../componentes/enlace-boton';
+import { SeccionesInformes } from '../componentes/secciones-informes';
 import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
 
 function RutaOcupacion() {
@@ -23,6 +24,7 @@ function RutaOcupacion() {
           alEntrar={(nuevo) => {
             ir(nuevo, false);
           }}
+          secciones={<SeccionesInformes />}
           enlaces={{
             agregarHabitaciones: sede.permisos.includes('habitaciones.gestionar') ? (
               <Link to="/habitaciones/agregar" className={clasesEnlaceSecundario}>

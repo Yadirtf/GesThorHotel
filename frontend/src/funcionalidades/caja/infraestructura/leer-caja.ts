@@ -45,12 +45,12 @@ export const esquemaCierre = z.object({
 
 /** Un dato que no cumple el contrato: mejor decir que falló que mostrar otro dinero. */
 export class DatoIlegible extends Error {}
-function dinero(texto: string): Dinero {
+export function dinero(texto: string): Dinero {
   const leido = Dinero.deTexto(texto);
   if (!leido.ok) throw new DatoIlegible();
   return leido.valor;
 }
-function instante(texto: string): Date {
+export function instante(texto: string): Date {
   const leido = new Date(texto);
   if (Number.isNaN(leido.getTime())) throw new DatoIlegible();
   return leido;

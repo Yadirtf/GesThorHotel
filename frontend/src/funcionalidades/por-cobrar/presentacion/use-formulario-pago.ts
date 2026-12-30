@@ -1,12 +1,12 @@
 import { useState } from 'react';
 
 import { type Medio, MEDIOS, TEXTO_MEDIO } from '@/compartido/dominio/medios-pago';
+import { type Retencion, RETENCIONES, TEXTO_RETENCION } from '@/compartido/dominio/retenciones';
 import type { Anotar } from '@/compartido/ui/use-anotar';
 import { useSaldoVisto } from '@/compartido/ui/use-saldo-visto';
 
-import { type LoPagado, type Retencion, RETENCIONES } from '../dominio/estado-de-cuenta';
+import type { LoPagado } from '../dominio/estado-de-cuenta';
 import type { Clase, ErrorAnotar, PedidoDePago } from '../dominio/pago-de-empresa';
-import { TEXTO_RETENCION } from './textos-estado';
 import type { DeudaAqui } from './textos-pago';
 import { useMonto } from './use-monto';
 

@@ -1,6 +1,7 @@
 import type { Dinero, Fecha } from '@gesthor/dominio';
 
 import type { Medio } from '@/compartido/dominio/medios-pago';
+import type { Retencion } from '@/compartido/dominio/retenciones';
 
 export interface EmpresaQueDebe {
   readonly companiaId: string;
@@ -15,8 +16,6 @@ export interface LoQueDeben {
 }
 
 /** Los impuestos que una empresa descuenta de lo que paga. */
-export const RETENCIONES = ['retefuente', 'reteica', 'reteiva'] as const;
-export type Retencion = (typeof RETENCIONES)[number];
 
 /** Por qué se deshizo una cuenta que se le pasó. */
 export const MOTIVOS_DE_CUENTA = [

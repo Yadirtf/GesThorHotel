@@ -25,6 +25,8 @@ export interface PropiedadesPaginaOcupacion {
   /** Un mes desde la lista del año: se puede volver con Atrás. */
   readonly alEntrar: (pedido: PeriodoPedido) => void;
   readonly enlaceInicio: ReactNode;
+  /** Para pasar al otro informe. */
+  readonly secciones: ReactNode;
   readonly enlaces: EnlacesOcupacion;
 }
 
@@ -41,6 +43,7 @@ function Contenido({
   pedido,
   alCambiar,
   alEntrar,
+  secciones,
   enlaces,
 }: Omit<PropiedadesPaginaOcupacion, 'enlaceInicio'>) {
   const selector = useRef<HTMLDivElement>(null);
@@ -53,6 +56,7 @@ function Contenido({
         titulo="Ocupación e ingresos"
         descripcion="Cuánto se llenó el hotel y a qué precio. Es lo vendido, con impuestos y sin consumos; no lo cobrado."
       />
+      {secciones}
       <SelectorPeriodo informe="ocupacion" {...{ pedido, noche, alCambiar }} ref={selector} />
       {dias ? (
         <Lectura

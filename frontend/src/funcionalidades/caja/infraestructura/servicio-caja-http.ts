@@ -16,6 +16,7 @@ import {
   esquemaTurno,
   esquemaTurnos,
 } from './leer-caja';
+import { crearServicioInformeCajaHttp } from './servicio-informe-caja-http';
 
 const POR_CODIGO: Readonly<Record<string, ErrorCaja>> = {
   'caja.ya_abierta': 'ya-abierta',
@@ -86,4 +87,5 @@ export const crearServicioCajaHttp = (cliente: ClienteHttp): ServicioCaja => ({
       turnos: turnos.map(aTurno),
       siguiente,
     })),
+  informe: crearServicioInformeCajaHttp(cliente),
 });
