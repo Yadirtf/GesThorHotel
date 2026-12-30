@@ -71,6 +71,20 @@ describe('la cuenta de una reserva', () => {
     expect(await guardados(id)).toEqual({ filas: 2, eventos: 2 });
   });
 
+  it('cada movimiento guarda quién lo anotó, y la API no lo puede escribir (#110)', async () => {
+    const reservaId = await vender();
+    await f.cargar.ejecutar(hotel.centro, consumo(reservaId), false);
+    const { rows } = await s.admin.pool.query(
+      'SELECT registrado_por FROM movimientos_folio WHERE reserva_id = $1',
+      [reservaId],
+    );
+    expect(rows).toEqual([{ registrado_por: hotel.centro.cuentaId }]);
+    const { rows: permisos } = await s.admin.pool.query(
+      "SELECT has_column_privilege('gesthor_app', 'movimientos_folio', 'registrado_por', 'INSERT, UPDATE') AS puede",
+    );
+    expect(permisos).toEqual([{ puede: false }]);
+  });
+
   it('quitar una noche ya pagada deja saldo a favor', async () => {
     const id = await vender(5);
     await f.pagar.ejecutar(hotel.centro, pago(id, 240_000n));

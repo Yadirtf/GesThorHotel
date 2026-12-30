@@ -1,3 +1,5 @@
+import { conectarBasePrueba } from '../base-datos-prueba';
+import { QUIEN_ACTUA } from './conexion-como-app';
 import { randomUUID } from 'node:crypto';
 import type { TablaAislada } from './probar-aislamiento';
 import { sembrarCaja } from './sembrar-caja';
@@ -40,6 +42,42 @@ export const TABLA_TRASLADOS: TablaAislada = {
     ...{ id: randomUUID(), reserva_id: await sembrarReserva(empresaId, sedeId), cuenta: 1 },
     ...{ compania_id: await sembrarCompania(empresaId), monto: '5000', plazo_dias: 30 },
   }),
+  columnaEditable: 'monto',
+  sinCambiar: true,
+  sinBorrar: true,
+};
+
+/** Quien actúa en estas pruebas, como parte del equipo: la base guarda quién anotó cada movimiento (#110). */
+export async function sembrarQuienActua(empresaId: string): Promise<void> {
+  const admin = conectarBasePrueba();
+  const cliente = await admin.pool.connect();
+  try {
+    // Sin disparadores: la misma cuenta está en los dos hoteles de prueba, y no necesita existir para entrar.
+    await cliente.query("SET session_replication_role = 'replica'");
+    await cliente.query(
+      'INSERT INTO miembros (empresa_id, cuenta_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+      [empresaId, QUIEN_ACTUA],
+    );
+  } finally {
+    cliente.release(true);
+    await admin.pool.end();
+  }
+}
+
+/** Consumos y pagos (#86): se anulan con otro igual en contra, nunca se tocan. */
+export const TABLA_MOVIMIENTOS: TablaAislada = {
+  tabla: 'movimientos_folio',
+  conSede: true,
+  columnas: async (empresaId, sedeId) => {
+    await sembrarQuienActua(empresaId);
+    return {
+      id: randomUUID(),
+      reserva_id: await sembrarReserva(empresaId, sedeId),
+      tipo: 'pago',
+      monto: '50000',
+      medio: 'efectivo',
+    };
+  },
   columnaEditable: 'monto',
   sinCambiar: true,
   sinBorrar: true,

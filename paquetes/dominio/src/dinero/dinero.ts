@@ -95,6 +95,16 @@ export class Dinero {
     return new Dinero(pesos * CENTAVOS_POR_UNIDAD, this.moneda);
   }
 
+  /** Lo que toca por cada parte, en pesos enteros y con un solo redondeo: para promedios, nunca para repartir un cobro. */
+  promedioEnPesos(partes: bigint): Dinero {
+    const pesos = dividirRedondeando(
+      this.centavos,
+      partes * CENTAVOS_POR_UNIDAD,
+      REDONDEO_POR_DEFECTO,
+    );
+    return new Dinero(pesos * CENTAVOS_POR_UNIDAD, this.moneda);
+  }
+
   compararCon(otro: Dinero): -1 | 0 | 1 {
     const diferencia = this.centavos - this.mismaMoneda(otro).centavos;
     if (diferencia === 0n) return 0;

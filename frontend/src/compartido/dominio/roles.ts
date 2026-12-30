@@ -44,6 +44,7 @@ export const PERMISOS = [
   'companias.fiar',
   'cartera.ver',
   'cartera.cobrar',
+  'informes.ver',
   'auditoria.ver',
   'suscripcion.ver',
   'suscripcion.pagar',

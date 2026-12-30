@@ -12,6 +12,7 @@ import { TarifasModule } from '../tarifas';
 import { GestionarPoliticas } from './aplicacion/gestionar-politicas';
 import { CIERRE_DE_ESTADIA } from './aplicacion/puertos/cierre-de-estadia';
 import { CUENTA_DE_RESERVA } from './aplicacion/puertos/cuenta-de-reserva';
+import { NOCHES_VENDIDAS } from './aplicacion/puertos/noches-vendidas';
 import { NUMEROS_DE_RESERVA } from './aplicacion/puertos/numeros-de-reserva';
 import { OCUPACION_DEL_DIA } from './aplicacion/puertos/ocupacion-del-dia';
 import { PENDIENTES_DEL_DIA } from './aplicacion/puertos/pendientes-del-dia';
@@ -19,6 +20,7 @@ import { REPOSITORIO_POLITICAS, type RepositorioPoliticas } from './aplicacion/p
 import { RESERVAS_NOMBRADAS } from './aplicacion/puertos/reservas-nombradas';
 import { PROVEEDOR_CIERRE_DE_ESTADIA } from './infraestructura/cierre-de-estadia-pg';
 import { PROVEEDOR_CUENTA_DE_RESERVA } from './infraestructura/cuenta-de-reserva-pg';
+import { PROVEEDOR_NOCHES_VENDIDAS } from './infraestructura/noches-vendidas-pg';
 import { PROVEEDOR_NUMEROS_DE_RESERVA } from './infraestructura/numeros-de-reserva-pg';
 import { PROVEEDOR_OCUPACION_DEL_DIA } from './infraestructura/ocupacion-del-dia-pg';
 import { PROVEEDOR_PENDIENTES_DEL_DIA } from './infraestructura/pendientes-del-dia-pg';
@@ -79,6 +81,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     PROVEEDOR_CIERRE_DE_ESTADIA,
     PROVEEDOR_OCUPACION_DEL_DIA,
     PROVEEDOR_NUMEROS_DE_RESERVA,
+    PROVEEDOR_NOCHES_VENDIDAS,
     PROVEEDOR_PENDIENTES_DEL_DIA,
     {
       provide: REPOSITORIO_POLITICAS,
@@ -95,7 +98,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
   ],
   exports: [
     ...[CUENTA_DE_RESERVA, CIERRE_DE_ESTADIA, NUMEROS_DE_RESERVA],
-    ...[OCUPACION_DEL_DIA, PENDIENTES_DEL_DIA, RESERVAS_NOMBRADAS],
+    ...[OCUPACION_DEL_DIA, PENDIENTES_DEL_DIA, RESERVAS_NOMBRADAS, NOCHES_VENDIDAS],
   ],
 })
 export class ReservasModule {}

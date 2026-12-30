@@ -22,6 +22,7 @@ import { HabitacionesModule } from './modulos/habitaciones';
 import { CompaniasModule } from './modulos/companias';
 import { HuespedesModule } from './modulos/huespedes';
 import { IdentidadModule } from './modulos/identidad';
+import { InformesModule } from './modulos/informes';
 import { LimpiezaModule } from './modulos/limpieza';
 import { OfertaModule } from './modulos/oferta';
 import { ReservasModule } from './modulos/reservas';
@@ -54,6 +55,7 @@ import { TiempoRealModule } from './modulos/tiempo-real';
     ReservasModule,
     FoliosModule,
     CierreDiaModule,
+    InformesModule,
     LimpiezaModule,
     HuespedesModule,
     CompaniasModule,

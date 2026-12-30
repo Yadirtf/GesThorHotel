@@ -11,6 +11,7 @@ import { RepositorioEstadiasPg } from '../../src/modulos/reservas/infraestructur
 import { contextoDe } from '../../src/compartido/aplicacion/acceso/contexto-de-peticion';
 import { a as lugar, cambiar, codigoDe } from './apoyo-cambios';
 import { adentro, comoApp, estancia, limpieza, pasar, tramo } from './apoyo-cambio-habitacion';
+import { noche } from './apoyo-cierre';
 import { codigo, hotelNuevo } from './apoyo-habitaciones';
 import { filas } from './apoyo-huespedes';
 import { alojable, deshacer, limpiar, llegar } from './apoyo-llegadas';
@@ -72,12 +73,14 @@ describe('después de cambiar de habitación', () => {
   });
 
   it('quien reservó desde ayer y llegó hoy no durmió en la que deja', async () => {
-    const { id, otras } = await alojable(-1, 2, hotel.centro, 2);
+    const { id, habitacionId: a, otras } = await alojable(-1, 2, hotel.centro, 2);
     const [b = ''] = otras;
     await limpiar(b);
     expect(codigo(await llegar(id))).toBe('ok');
     expect(await pasar(id, b)).toBe('ok');
-    expect(await estancia(id)).toEqual({ habitacion: b, desde: dia(0), dejadas: null });
+    // Entre la medianoche y las cinco, la noche en curso queda en la que deja (ADR-0037).
+    const dejadas = noche(0) === dia(0) ? null : [`${a} ${dia(-1)} ${dia(0)}`];
+    expect(await estancia(id)).toEqual({ habitacion: b, desde: dia(0), dejadas });
   });
 
   it('se puede ir el mismo día: paga la noche que durmió, y deshacer el check-out lo devuelve', async () => {

@@ -16959,6 +16959,120 @@
         ]
       }
     },
+    "/api/v1/informes/ocupacion": {
+      "get": {
+        "operationId": "InformeOcupacionController_ocupacion_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": true,
+            "in": "query",
+            "description": "AAAA-MM-DD, incluido. Un año como máximo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": true,
+            "in": "query",
+            "description": "AAAA-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ocupación, tarifa promedio e ingreso por habitación, por día y del periodo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InformeOcupacion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fechas inválidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "informes"
+        ]
+      }
+    },
     "/api/v1/limpieza/reparto": {
       "get": {
         "operationId": "RepartoController_ver_v1",
@@ -20290,6 +20404,7 @@
                       "companias.fiar",
                       "cartera.ver",
                       "cartera.cobrar",
+                      "informes.ver",
                       "auditoria.ver",
                       "suscripcion.ver",
                       "suscripcion.pagar"
@@ -24439,6 +24554,228 @@
           "hayMasSalidas",
           "cajas",
           "hayMasCajas"
+        ],
+        "additionalProperties": false
+      },
+      "InformeOcupacion": {
+        "type": "object",
+        "properties": {
+          "desde": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Incluido"
+          },
+          "primerCierre": {
+            "nullable": true,
+            "description": "null: la sede nunca ha cerrado un día",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "sinCerrar": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Días pasados sin cerrar, estimados con las habitaciones de hoy. No son los que faltan por cerrar"
+          },
+          "cumplido": {
+            "type": "object",
+            "properties": {
+              "habitaciones": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Habitaciones disponibles, sumadas día a día"
+              },
+              "vendidas": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Noches vendidas. Sin las canceladas ni las que no llegaron"
+              },
+              "sinLlegada": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "De las vendidas que ya pasaron, las que no tienen check-in"
+              },
+              "ingreso": {
+                "type": "string",
+                "description": "Lo que valen esas noches, con impuestos y sin consumos. No es lo cobrado"
+              },
+              "ocupacion": {
+                "nullable": true,
+                "description": "Por ciento con un decimal; null sin habitaciones",
+                "type": "string"
+              },
+              "adr": {
+                "nullable": true,
+                "description": "Tarifa promedio por noche vendida; null sin ventas",
+                "type": "string"
+              },
+              "revpar": {
+                "nullable": true,
+                "description": "Ingreso por habitación disponible; null sin habitaciones",
+                "type": "string"
+              }
+            },
+            "required": [
+              "habitaciones",
+              "vendidas",
+              "sinLlegada",
+              "ingreso",
+              "ocupacion",
+              "adr",
+              "revpar"
+            ],
+            "additionalProperties": false,
+            "description": "Los días que ya pasaron"
+          },
+          "porVenir": {
+            "type": "object",
+            "properties": {
+              "habitaciones": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Habitaciones disponibles, sumadas día a día"
+              },
+              "vendidas": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Noches vendidas. Sin las canceladas ni las que no llegaron"
+              },
+              "sinLlegada": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "De las vendidas que ya pasaron, las que no tienen check-in"
+              },
+              "ingreso": {
+                "type": "string",
+                "description": "Lo que valen esas noches, con impuestos y sin consumos. No es lo cobrado"
+              },
+              "ocupacion": {
+                "nullable": true,
+                "description": "Por ciento con un decimal; null sin habitaciones",
+                "type": "string"
+              },
+              "adr": {
+                "nullable": true,
+                "description": "Tarifa promedio por noche vendida; null sin ventas",
+                "type": "string"
+              },
+              "revpar": {
+                "nullable": true,
+                "description": "Ingreso por habitación disponible; null sin habitaciones",
+                "type": "string"
+              }
+            },
+            "required": [
+              "habitaciones",
+              "vendidas",
+              "sinLlegada",
+              "ingreso",
+              "ocupacion",
+              "adr",
+              "revpar"
+            ],
+            "additionalProperties": false,
+            "description": "Desde la noche que está corriendo"
+          },
+          "cobrosPorCancelar": {
+            "type": "string",
+            "description": "Por cancelar tarde o no llegar, de las que entraban en el periodo, pasadas y por venir. No está en los ingresos"
+          },
+          "dias": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fecha": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "estado": {
+                  "type": "string",
+                  "enum": [
+                    "cerrado",
+                    "sin-cerrar",
+                    "por-venir",
+                    "sin-datos"
+                  ],
+                  "description": "sin-datos: antes de usar el sistema, no suma"
+                },
+                "habitaciones": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Habitaciones disponibles, sumadas día a día"
+                },
+                "vendidas": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Noches vendidas. Sin las canceladas ni las que no llegaron"
+                },
+                "sinLlegada": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "De las vendidas que ya pasaron, las que no tienen check-in"
+                },
+                "ingreso": {
+                  "type": "string",
+                  "description": "Lo que valen esas noches, con impuestos y sin consumos. No es lo cobrado"
+                },
+                "ocupacion": {
+                  "nullable": true,
+                  "description": "Por ciento con un decimal; null sin habitaciones",
+                  "type": "string"
+                },
+                "adr": {
+                  "nullable": true,
+                  "description": "Tarifa promedio por noche vendida; null sin ventas",
+                  "type": "string"
+                },
+                "revpar": {
+                  "nullable": true,
+                  "description": "Ingreso por habitación disponible; null sin habitaciones",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fecha",
+                "estado",
+                "habitaciones",
+                "vendidas",
+                "sinLlegada",
+                "ingreso",
+                "ocupacion",
+                "adr",
+                "revpar"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "desde",
+          "hasta",
+          "primerCierre",
+          "sinCerrar",
+          "cumplido",
+          "porVenir",
+          "cobrosPorCancelar",
+          "dias"
         ],
         "additionalProperties": false
       },

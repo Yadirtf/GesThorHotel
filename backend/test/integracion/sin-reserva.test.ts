@@ -156,6 +156,12 @@ describe('si hay alguien adentro', () => {
 
   it('avisa hasta el check-out del que ya debía salir, y no impide entregarla', async () => {
     const { id, habitacionId } = await alojable(-1, 0);
+    // Limpia de hoy, también si la prueba corre de madrugada: lo que se mira es a las tres de la tarde.
+    await s.admin.pool.query(
+      `SET session_replication_role = replica;
+       UPDATE estados_habitacion SET marcada_en = '${dia(0)}T06:00:00-05:00' WHERE habitacion_id = '${habitacionId}';
+       SET session_replication_role = DEFAULT`,
+    );
     const estaba = { habitacionId, lista: true };
     expect(await buscarA('15:00', 0, 1, habitacionId)).toMatchObject({
       ...estaba,

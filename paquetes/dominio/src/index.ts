@@ -11,7 +11,7 @@ export {
 export { Dinero, type ErrorDinero, type Moneda } from './dinero/dinero.js';
 export { formatearDinero } from './dinero/formatear-dinero.js';
 export { type ErrorPorcentaje, Porcentaje, porcentajeDePuntos } from './dinero/porcentaje.js';
-export { type ModoRedondeo, REDONDEO_POR_DEFECTO } from './dinero/redondeo.js';
+export { dividirRedondeando, type ModoRedondeo, REDONDEO_POR_DEFECTO } from './dinero/redondeo.js';
 export {
   type ErrorReparto,
   MAX_PARTES,

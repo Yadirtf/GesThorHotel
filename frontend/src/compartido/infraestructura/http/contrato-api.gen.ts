@@ -1844,6 +1844,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/informes/ocupacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InformeOcupacionController_ocupacion_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/limpieza/reparto": {
         parameters: {
             query?: never;
@@ -2324,7 +2340,7 @@ export interface components {
                 nombre: string;
                 /** @enum {string} */
                 rol: "administrador" | "recepcion" | "ama-de-llaves" | "camarera" | "mantenimiento" | "contador" | "dueno";
-                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "reservas.deshacer_llegada" | "folios.gestionar" | "folios.anular_pagos" | "folios.anular_propios" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "companias.fiar" | "cartera.ver" | "cartera.cobrar" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
+                permisos: ("equipo.ver" | "equipo.gestionar" | "equipo.restablecer_verificacion" | "dispositivos.gestionar" | "sedes.gestionar" | "habitaciones.gestionar" | "estados.gestionar" | "estados.limpiar" | "estados.inspeccionar" | "limpieza.asignar" | "limpieza.propias" | "tarifas.gestionar" | "reservas.gestionar" | "reservas.deshacer_llegada" | "folios.gestionar" | "folios.anular_pagos" | "folios.anular_propios" | "caja.supervisar" | "politicas.gestionar" | "huespedes.gestionar" | "huespedes.configurar" | "companias.gestionar" | "companias.ver" | "companias.fiar" | "cartera.ver" | "cartera.cobrar" | "informes.ver" | "auditoria.ver" | "suscripcion.ver" | "suscripcion.pagar")[];
                 modulos: {
                     codigo: string;
                     /** @enum {string} */
@@ -3503,6 +3519,81 @@ export interface components {
                 abiertaEn: string;
             }[];
             hayMasCajas: boolean;
+        };
+        InformeOcupacion: {
+            /** Format: date */
+            desde: string;
+            /**
+             * Format: date
+             * @description Incluido
+             */
+            hasta: string;
+            /**
+             * Format: date
+             * @description null: la sede nunca ha cerrado un día
+             */
+            primerCierre: string | null;
+            /** @description Días pasados sin cerrar, estimados con las habitaciones de hoy. No son los que faltan por cerrar */
+            sinCerrar: number;
+            /** @description Los días que ya pasaron */
+            cumplido: {
+                /** @description Habitaciones disponibles, sumadas día a día */
+                habitaciones: number;
+                /** @description Noches vendidas. Sin las canceladas ni las que no llegaron */
+                vendidas: number;
+                /** @description De las vendidas que ya pasaron, las que no tienen check-in */
+                sinLlegada: number;
+                /** @description Lo que valen esas noches, con impuestos y sin consumos. No es lo cobrado */
+                ingreso: string;
+                /** @description Por ciento con un decimal; null sin habitaciones */
+                ocupacion: string | null;
+                /** @description Tarifa promedio por noche vendida; null sin ventas */
+                adr: string | null;
+                /** @description Ingreso por habitación disponible; null sin habitaciones */
+                revpar: string | null;
+            };
+            /** @description Desde la noche que está corriendo */
+            porVenir: {
+                /** @description Habitaciones disponibles, sumadas día a día */
+                habitaciones: number;
+                /** @description Noches vendidas. Sin las canceladas ni las que no llegaron */
+                vendidas: number;
+                /** @description De las vendidas que ya pasaron, las que no tienen check-in */
+                sinLlegada: number;
+                /** @description Lo que valen esas noches, con impuestos y sin consumos. No es lo cobrado */
+                ingreso: string;
+                /** @description Por ciento con un decimal; null sin habitaciones */
+                ocupacion: string | null;
+                /** @description Tarifa promedio por noche vendida; null sin ventas */
+                adr: string | null;
+                /** @description Ingreso por habitación disponible; null sin habitaciones */
+                revpar: string | null;
+            };
+            /** @description Por cancelar tarde o no llegar, de las que entraban en el periodo, pasadas y por venir. No está en los ingresos */
+            cobrosPorCancelar: string;
+            dias: {
+                /** Format: date */
+                fecha: string;
+                /**
+                 * @description sin-datos: antes de usar el sistema, no suma
+                 * @enum {string}
+                 */
+                estado: "cerrado" | "sin-cerrar" | "por-venir" | "sin-datos";
+                /** @description Habitaciones disponibles, sumadas día a día */
+                habitaciones: number;
+                /** @description Noches vendidas. Sin las canceladas ni las que no llegaron */
+                vendidas: number;
+                /** @description De las vendidas que ya pasaron, las que no tienen check-in */
+                sinLlegada: number;
+                /** @description Lo que valen esas noches, con impuestos y sin consumos. No es lo cobrado */
+                ingreso: string;
+                /** @description Por ciento con un decimal; null sin habitaciones */
+                ocupacion: string | null;
+                /** @description Tarifa promedio por noche vendida; null sin ventas */
+                adr: string | null;
+                /** @description Ingreso por habitación disponible; null sin habitaciones */
+                revpar: string | null;
+            }[];
         };
         Actividad: {
             movimientos: {
@@ -15538,6 +15629,88 @@ export interface operations {
                 };
             };
             /** @description El día no ha terminado, ya se cerró sin alguna de esas marcas, o algo cambió */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    InformeOcupacionController_ocupacion_v1: {
+        parameters: {
+            query: {
+                /** @description AAAA-MM-DD, incluido. Un año como máximo */
+                hasta: string;
+                /** @description AAAA-MM-DD */
+                desde: string;
+            };
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ocupación, tarifa promedio e ingreso por habitación, por día y del periodo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InformeOcupacion"];
+                };
+            };
+            /** @description Fechas inválidas */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
             409: {
                 headers: {
                     [name: string]: unknown;

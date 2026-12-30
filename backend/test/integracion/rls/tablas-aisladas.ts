@@ -7,7 +7,7 @@ import {
   sembrarResponsable,
   sembrarTipo,
 } from './semillas';
-import { TABLA_ARQUEOS, TABLA_REPARTOS, TABLA_TRASLADOS } from './tablas-folios';
+import { TABLA_ARQUEOS, TABLA_MOVIMIENTOS, TABLA_REPARTOS, TABLA_TRASLADOS } from './tablas-folios';
 import type { TablaAislada } from './probar-aislamiento';
 import { TABLAS_CIERRES } from './tablas-cierres';
 import { TABLAS_FIRMAS } from './tablas-firmas';
@@ -126,21 +126,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinCambiar: true,
     sinBorrar: true,
   },
-  // Consumos y pagos (#86): se anulan con otro igual en contra, nunca se tocan.
-  {
-    tabla: 'movimientos_folio',
-    conSede: true,
-    columnas: async (empresaId, sedeId) => ({
-      id: randomUUID(),
-      reserva_id: await sembrarReserva(empresaId, sedeId),
-      tipo: 'pago',
-      monto: '50000',
-      medio: 'efectivo',
-    }),
-    columnaEditable: 'monto',
-    sinCambiar: true,
-    sinBorrar: true,
-  },
+  TABLA_MOVIMIENTOS,
   // Empresas y agencias (#92): se archivan, no se borran.
   {
     tabla: 'companias',

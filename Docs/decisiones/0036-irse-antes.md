@@ -43,4 +43,4 @@ cobran y vuelven a quedar libres para vender. Hasta ahora, con el check-in hecho
   y se prefiere a perder el dinero.
 - Falta avisarle al dueño de quien se quedó después de su salida sin check-out: va con «Salían ayer».
 - La salida de quien se fue el mismo día en que llegó es mañana: no cuenta en lo que hay que limpiar ese día.
-- El informe de ocupación (#109) lee las noches que quedaron.
+- El informe de ocupación (#110) lee las noches que quedaron.
