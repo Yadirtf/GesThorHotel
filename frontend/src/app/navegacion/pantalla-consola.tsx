@@ -43,6 +43,15 @@ export function EnlacePlanes() {
   );
 }
 
+export function EnlaceClientes() {
+  return (
+    <Link to="/consola/clientes" className={`${clasesEnlaceTexto} gap-2`}>
+      <Icono nombre="flecha" className="rotate-180" />
+      Clientes
+    </Link>
+  );
+}
+
 /** Pregunta antes de perder lo escrito y, al terminar, vuelve a la lista con lo hecho. */
 export function useFormularioDeConsola() {
   const navegar = useNavigate();
@@ -66,7 +75,7 @@ export function useHechoConsola(): string | undefined {
   const navegar = useNavigate();
   useEffect(() => {
     if (enHistorial === undefined) return;
-    void navegar({ to: '/consola/planes', replace: true, state: {}, resetScroll: false });
+    void navegar({ to: '.', replace: true, state: {}, resetScroll: false });
   }, [enHistorial, navegar]);
   return typeof hecho === 'string' && hecho.length <= 200 ? hecho : undefined;
 }

@@ -13,7 +13,7 @@ import {
 } from '../dominio/cortesia';
 import { AvisoError } from './aviso-error';
 import { CampoDondeYQue, CamposTiempo } from './campos-cortesia';
-import { loQueNecesita, nombreModulo } from './textos-cortesias';
+import { loQueNecesita, nombreModulo } from './textos-clientes';
 import { useDarCortesia } from './use-dar-cortesia';
 
 export interface PropiedadesFormularioCortesia {
@@ -32,7 +32,7 @@ function confirmacionDe(
   const sede = sedes.find((s) => s.sedeId === sedeId)?.nombre ?? '';
   return {
     titulo: `¿Dar ${nombreModulo(modulo)} de ${origen}?`,
-    descripcion: `${razonSocial}, sede ${sede}. Lo podrá usar hasta el ${hasta}.${incluye} No se puede quitar antes desde aquí.`,
+    descripcion: `${razonSocial}, sede ${sede}. Lo podrá usar hasta el ${hasta}.${incluye} Si hace falta, lo puedes retirar antes desde su ficha.`,
     boton: 'Dar el módulo',
     variante: 'primario',
   };
@@ -47,10 +47,7 @@ export function FormularioCortesia({ hotel, ...resto }: PropiedadesFormularioCor
     f.cambiar((antes) => ({ ...antes, ...cambio }), Object.keys(cambio));
   };
   return (
-    <Tarjeta aria-labelledby="titulo-dar" className="space-y-6">
-      <h2 id="titulo-dar" className="font-titulo text-subtitulo font-semibold">
-        Dar un módulo
-      </h2>
+    <Tarjeta aria-label="Dar un módulo" className="space-y-6">
       <p className="text-texto-suave">Todos los datos son obligatorios.</p>
       {f.error ? <AvisoError error={f.error} clave={f.intento} /> : null}
       <form ref={refFormulario} noValidate className="space-y-6" onSubmit={f.revisar}>
@@ -58,7 +55,7 @@ export function FormularioCortesia({ hotel, ...resto }: PropiedadesFormularioCor
         <CamposTiempo escrito={escrito} hasta={hasta} poner={poner} />
         <Campo
           etiqueta="¿Por qué se lo das?"
-          ayuda="Queda en el registro de GesThorHotel. El hotel no lo ve."
+          ayuda="Queda en el historial de este cliente. El hotel no lo ve."
           maxLength={MAXIMO_MOTIVO}
           autoComplete="off"
           aria-required

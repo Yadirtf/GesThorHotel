@@ -3,7 +3,7 @@ import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 import type { ErroresPorCampo } from '@/compartido/ui/use-campos-formulario';
 
 import { type CortesiaEscrita, type Hotel, modulosParaDar } from '../dominio/cortesia';
-import { loQueNecesita } from './textos-cortesias';
+import { loQueNecesita } from './textos-clientes';
 
 const ORIGENES = [
   { valor: 'prueba', texto: 'Una prueba' },

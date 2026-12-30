@@ -5,16 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { error, renderizarApp } from './app-falsa';
-import {
-  BUSCAR,
-  buscarHotel,
-  conCortesias,
-  DAR,
-  hotel,
-  modulo,
-  HOTEL,
-  RUTA,
-} from './datos-cortesias';
+import { conClientes, DAR, ficha, HOTEL, hotel, modulo, RUTA_FICHA, VER } from './datos-clientes';
 import { SEDE_A, SEDE_B } from './datos-equipo';
 
 /** Hoy todos los opcionales están en camino: aquí Servicios y Lavandería ya se pueden dar. */
@@ -44,7 +35,10 @@ afterEach(() => {
 });
 
 const usuario = userEvent.setup();
-const buscar = (nit?: string) => buscarHotel(usuario, nit);
+const RUTA = `${RUTA_FICHA}/dar`;
+/** Un cliente con esas sedes, y lo que responda al darle. */
+const con = (sedes = 1, dar?: () => ReturnType<typeof error>) =>
+  conClientes({ [VER]: () => exito(ficha([], sedes)), ...(dar ? { [DAR]: dar } : {}) });
 const llenar = async (motivo = 'Quiere probarlo') => {
   await usuario.selectOptions(await screen.findByLabelText(/^Módulo/), 'lavanderia');
   await usuario.type(screen.getByLabelText(/^¿Por qué/), motivo);
@@ -56,21 +50,11 @@ const confirmar = async () =>
   );
 
 describe('Pruebas y regalos desde la consola (#74)', () => {
-  it('se llega desde Planes y el NIT no queda en la dirección', async () => {
-    const { enrutador, de } = renderizarApp('/consola/planes', conCortesias());
-    await usuario.click(await screen.findByRole('link', { name: 'Pruebas y regalos' }));
-    await buscar('800.197.268-4');
-    expect(await screen.findByText(/No hay ningún hotel/)).toBeInTheDocument();
-    expect(de(BUSCAR)[0]?.cuerpo).toEqual({ nit: '800.197.268-4' });
-    expect(enrutador.state.location.href).toBe(RUTA);
-  });
-
   it('da una prueba con lo que el módulo necesita, tras confirmar a qué hotel', async () => {
-    const { de } = renderizarApp(
+    const { de, enrutador } = renderizarApp(
       RUTA,
-      conCortesias(hotel(), { [DAR]: () => exito(hotel([modulo()])) }),
+      conClientes({ [DAR]: () => exito(hotel([modulo()])) }),
     );
-    await buscar();
     await usuario.click(await screen.findByLabelText('7 días'));
     expect(screen.getByText(/sirve hasta el 29 de diciembre, inclusive/)).toBeInTheDocument();
     await llenar();
@@ -92,12 +76,11 @@ describe('Pruebas y regalos desde la consola (#74)', () => {
       dias: 7,
       motivo: 'Quiere probarlo',
     });
-    expect(screen.getByLabelText(/^¿Por qué/)).toHaveValue('');
+    expect(enrutador.state.location.pathname).toBe(RUTA_FICHA);
   });
 
   it('dice qué falta y, con varias sedes, no elige por la persona', async () => {
-    const { de } = renderizarApp(RUTA, conCortesias(hotel([], 2)));
-    await buscar();
+    const { de } = renderizarApp(RUTA, con(2));
     await usuario.click(await screen.findByRole('button', { name: 'Continuar' }));
     expect(screen.getByText('Falta elegir la sede')).toBeInTheDocument();
     expect(screen.getByText('Falta elegir el módulo')).toBeInTheDocument();
@@ -113,9 +96,8 @@ describe('Pruebas y regalos desde la consola (#74)', () => {
   it('reintentar lo mismo repite la solicitud; si cambia algo, es otra', async () => {
     const { de } = renderizarApp(
       RUTA,
-      conCortesias(hotel(), { [DAR]: () => fallo({ tipo: 'tiempo-agotado', tiempoLimiteMs: 1 }) }),
+      con(1, () => fallo({ tipo: 'tiempo-agotado', tiempoLimiteMs: 1 })),
     );
-    await buscar();
     await llenar();
     await confirmar();
     expect(await screen.findByText('La respuesta tardó demasiado')).toBeInTheDocument();
@@ -139,28 +121,21 @@ describe('Pruebas y regalos desde la consola (#74)', () => {
 
   it('si la API dice que no, explica por qué y conserva lo escrito', async () => {
     const no = () => error(409, 'derecho.prueba_ya_usada', 'Este hotel ya usó su prueba');
-    renderizarApp(RUTA, conCortesias(hotel(), { [DAR]: no }));
-    await buscar();
+    renderizarApp(RUTA, con(1, no));
     await llenar();
     await confirmar();
     expect(await screen.findByRole('alert')).toHaveTextContent('Este hotel ya usó su prueba.');
     expect(screen.getByLabelText(/^¿Por qué/)).toHaveValue('Quiere probarlo');
   });
 
-  it('buscar otra vez no borra lo escrito sin preguntar', async () => {
+  it('volver sin terminar pregunta antes de perder lo escrito', async () => {
     const preguntar = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    const { de } = renderizarApp(RUTA, conCortesias(hotel()));
-    await buscar();
+    const { enrutador } = renderizarApp(RUTA, con());
     await usuario.type(await screen.findByLabelText(/^¿Por qué/), 'Feria');
-    await buscar();
+    await usuario.click(screen.getByRole('link', { name: 'Volver al cliente' }));
     expect(preguntar).toHaveBeenCalledOnce();
+    expect(enrutador.state.location.pathname).toBe(RUTA);
     expect(screen.getByLabelText(/^¿Por qué/)).toHaveValue('Feria');
-    preguntar.mockReturnValue(true);
-    await buscar();
-    await waitFor(() => {
-      expect(screen.getByLabelText(/^¿Por qué/)).toHaveValue('');
-    });
-    expect(de(BUSCAR)).toHaveLength(2);
     preguntar.mockRestore();
   });
 
@@ -169,8 +144,7 @@ describe('Pruebas y regalos desde la consola (#74)', () => {
     ['sin sedes activas', ['servicios'], 0, 'Este hotel no tiene sedes activas'],
   ])('%s no ofrece un formulario inútil', async (_caso, codigos, sedes, texto) => {
     abiertos.codigos = codigos;
-    renderizarApp(RUTA, conCortesias(hotel([], sedes)));
-    await buscar();
+    renderizarApp(RUTA, con(sedes));
     expect(await screen.findByText(texto)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
   });
