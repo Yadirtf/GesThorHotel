@@ -6,7 +6,7 @@ import { SeccionPin } from '@/funcionalidades/pin';
 import { ConContrasena, useSesion } from '@/funcionalidades/sesion';
 import { PaginaCuenta } from '@/funcionalidades/verificacion';
 
-import { VolverAInicio } from '../componentes/volver-a-inicio';
+import { VolverAInicio } from '../navegacion/volver-a-inicio';
 import { usePendientes } from '../navegacion/pendientes';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 

@@ -1,3 +1,5 @@
+import type { NombreIcono } from '@/compartido/ui/iconos';
+
 import type { ErrorReparto, Tarea } from '../dominio/reparto';
 
 export const textoHabitaciones = (n: number): string =>
@@ -45,6 +47,13 @@ export function textoSituacion({
   if (yaSalio) return 'Ya salió: se puede entrar';
   return situacion && SITUACION[situacion];
 }
+
+/** Acompaña a `textoSituacion`. No es el reloj: ese ya dice «Por enviar». */
+export const iconoSituacion = ({
+  situacion,
+  yaSalio,
+}: Pick<Tarea, 'situacion' | 'yaSalio'>): NombreIcono =>
+  yaSalio ? 'llave' : situacion === 'sale' ? 'salir' : 'usuario';
 
 export const textoRecienPropuestas = (n: number): string =>
   n === 1

@@ -7,6 +7,7 @@ const ANA = { sedeId: 's1', miembroId: 'ana' };
 const LISTA: ListaGuardada = {
   ...ANA,
   sede: 'Centro',
+  cuenta: 'ana@hotel.co',
   leidaEn: 1,
   datos: {
     fecha: '2026-12-29',

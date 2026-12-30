@@ -4,7 +4,7 @@ import type { GrupoMenu } from '@/compartido/composicion';
 import { Icono, type NombreIcono } from '@/compartido/ui/iconos';
 import { InsigniaEstado } from '@/compartido/ui/insignia-estado';
 
-import type { EntradaVisible } from './armar-menu';
+import { type EntradaVisible, soloSuLista } from './armar-menu';
 
 const TITULO_GRUPO: Readonly<Record<GrupoMenu, string | null>> = {
   principal: null,
@@ -63,9 +63,12 @@ export function ListaMenu({
   return (
     <nav aria-label="Principal">
       <ul className="space-y-1">
-        <li>
-          <EnlaceMenu ruta="/" texto="Inicio" icono="llave" alNavegar={alNavegar} />
-        </li>
+        {/* A quien solo ve su lista, Inicio la llevaría a la misma pantalla. */}
+        {soloSuLista(menu) ? null : (
+          <li>
+            <EnlaceMenu ruta="/" texto="Inicio" icono="llave" alNavegar={alNavegar} />
+          </li>
+        )}
         {menu.map((entrada, i) => {
           const titulo = TITULO_GRUPO[entrada.grupo];
           const abreGrupo = conTitulos && titulo && menu[i - 1]?.grupo !== entrada.grupo;

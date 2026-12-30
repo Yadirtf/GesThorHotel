@@ -5,7 +5,7 @@ import { Pagina } from '@/compartido/ui/pagina';
 import { ConAcceso, type AccesoListo } from '@/funcionalidades/acceso';
 import { ConContrasena, useSesion } from '@/funcionalidades/sesion';
 
-import { VolverAInicio } from '../componentes/volver-a-inicio';
+import { VolverAInicio } from './volver-a-inicio';
 import { entradasRegistradas } from '../menu/entradas-registradas';
 import { usePendientes } from './pendientes';
 import { entradaDe, PuertaModulo } from './puerta-modulo';

@@ -13,6 +13,7 @@ const conBase = crearConBase('gesthor-lista', LISTAS);
 const esquemaLista = z.object({
   sedeId: z.uuid(),
   miembroId: z.uuid(),
+  cuenta: z.string(),
   sede: z.string(),
   leidaEn: z.number(),
   datos: esquemaMisTareas,

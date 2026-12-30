@@ -17,6 +17,7 @@ import { useBuscador } from '../buscador/use-buscador';
 import { clasesEnlaceTexto } from '../componentes/enlace-boton';
 import { Marca } from '../componentes/marca';
 import { usePendientes } from '../navegacion/pendientes';
+import { useSoloSuLista } from '../navegacion/use-solo-su-lista';
 import { leerVolver, volverAlArmador } from '../navegacion/volver';
 import { SelectorDensidad } from '../preferencias/selector-densidad';
 import { SelectorTema } from '../preferencias/selector-tema';
@@ -118,7 +119,7 @@ export function BarraSuperior({ ruta, menu }: PropiedadesBarraSuperior) {
           menu && menu.length > 0 && 'lg:max-w-none',
         )}
       >
-        <Marca />
+        <Marca inicio={useSoloSuLista() ? '/limpieza' : '/'} />
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           {ruta === '/sede' ? null : (
             <SelectorSede alCambiar={() => void navegar({ to: '/sede', search: volver })} />

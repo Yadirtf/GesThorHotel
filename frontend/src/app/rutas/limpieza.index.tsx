@@ -71,6 +71,7 @@ function RutaLimpieza() {
 }
 
 function LimpiezaConSesion({ seguia }: { readonly seguia: boolean }) {
+  const { sesion } = useSesion();
   const compartido = useEquipoCompartido();
   const hecho = useHecho();
   const filtros = Route.useSearch();
@@ -87,6 +88,7 @@ function LimpiezaConSesion({ seguia }: { readonly seguia: boolean }) {
         <PaginaLimpieza
           key={sede.sedeId}
           miembroId={acceso.miembroId ?? ''}
+          cuenta={sesion.estado === 'activa' ? sesion.perfil.correo : ''}
           compartido={compartido}
           seguia={seguia}
           hecho={hecho}

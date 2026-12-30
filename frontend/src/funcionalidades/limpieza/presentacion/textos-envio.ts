@@ -33,6 +33,8 @@ export const tituloFaltaEnviar = (faltan: number): string =>
   faltan === 1 ? 'Falta enviar 1 habitación' : `Falta enviar ${faltan} habitaciones`;
 export const ANTES_DE_IRTE = 'Antes de irte, abre la app donde haya señal.';
 
+/** Al marcar la última y ya enviada: el título queda arriba, fuera de la vista. */
+export const textoTermino = (comoQuedo: string): string => `${comoQuedo}. Terminaste por ahora.`;
 /** Al marcar la última: es lo único que se alcanza a ver sin subir. */
 export const textoTerminoSinEnviar = (faltan: number): string =>
   `Terminaste. ${faltan === 1 ? 'Falta 1' : `Faltan ${faltan}`} por enviar. Antes de irte, busca señal.`;

@@ -12,6 +12,7 @@ import { BandejaLimpieza } from '../navegacion/bandeja-limpieza';
 import { BandejaReservas } from '../navegacion/bandeja-reservas';
 import { CierrePorInactividad } from '../navegacion/cierre-por-inactividad';
 import { ProveedorPendientes } from '../navegacion/pendientes';
+import { useSoloSuLista } from '../navegacion/use-solo-su-lista';
 import { ProveedorPreferencias } from '../preferencias/proveedor-preferencias';
 
 /** Pantallas de antes de empezar a trabajar: el menú ahí solo distrae. */
@@ -35,11 +36,12 @@ function DisposicionRaiz() {
   const ruta = useRouterState({ select: (s) => s.location.pathname });
   const { sesion } = useSesion();
   const menu = useMenu();
+  const soloSuLista = useSoloSuLista() === true;
   useFocoAlNavegar();
   useIrAEntrarSiTermina(ruta);
   const conMenu = sesion.estado === 'activa' && !SIN_MENU.has(ruta);
   return (
-    <ProveedorPreferencias>
+    <ProveedorPreferencias guiadaPorDefecto={soloSuLista}>
       <ProveedorPendientes>
         <div className="flex min-h-dvh flex-col">
           <a href="#contenido" className="enlace-saltar">
