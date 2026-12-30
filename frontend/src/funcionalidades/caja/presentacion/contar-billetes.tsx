@@ -6,7 +6,7 @@ import { CampoDinero } from '@/compartido/ui/campo-dinero';
 import { conMiles } from '@/compartido/ui/dinero-escrito';
 
 import { BILLETES, type BilletesContados, cuantosDe, sumaDe } from '../dominio/billetes';
-import { Plegable } from './plegable';
+import { Plegable } from '@/compartido/ui/plegable';
 
 /** Enter aquí es «ya conté estos», no «cierra la caja». */
 const sinEnviar = (evento: KeyboardEvent) => {

@@ -2,7 +2,7 @@ import { type Medio, medioEnFrase } from '@/compartido/dominio/medios-pago';
 import { Casilla } from '@/compartido/ui/casilla';
 
 import { PUEDEN_IR_EN_CONTRA } from '../dominio/conteo';
-import { Plegable } from './plegable';
+import { Plegable } from '@/compartido/ui/plegable';
 
 /** Raro, pero pasa: solo hubo una devolución por ese medio, y el total queda en contra. */
 export function MediosEnContra({

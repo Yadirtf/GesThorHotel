@@ -37,6 +37,7 @@ import { Route as HabitacionesImportarRouteImport } from './../rutas/habitacione
 import { Route as HuespedesIndexRouteImport } from './../rutas/huespedes.index';
 import { Route as HuespedesAutorizacionRouteImport } from './../rutas/huespedes.autorizacion';
 import { Route as HuespedesNuevoRouteImport } from './../rutas/huespedes.nuevo';
+import { Route as InformesIndexRouteImport } from './../rutas/informes.index';
 import { Route as LimpiezaIndexRouteImport } from './../rutas/limpieza.index';
 import { Route as LimpiezaRepartirRouteImport } from './../rutas/limpieza.repartir';
 import { Route as PagarOrdenIdRouteImport } from './../rutas/pagar.$ordenId';
@@ -213,6 +214,11 @@ const HuespedesAutorizacionRoute = HuespedesAutorizacionRouteImport.update({
 const HuespedesNuevoRoute = HuespedesNuevoRouteImport.update({
   id: '/huespedes/nuevo',
   path: '/huespedes/nuevo',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const InformesIndexRoute = InformesIndexRouteImport.update({
+  id: '/informes/',
+  path: '/informes/',
   getParentRoute: () => rootRouteImport,
 } as any);
 const LimpiezaIndexRoute = LimpiezaIndexRouteImport.update({
@@ -447,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
   '/huespedes/': typeof HuespedesIndexRoute;
+  '/informes/': typeof InformesIndexRoute;
   '/limpieza/': typeof LimpiezaIndexRoute;
   '/reservas/': typeof ReservasIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
@@ -514,6 +521,7 @@ export interface FileRoutesByTo {
   '/equipo': typeof EquipoIndexRoute;
   '/habitaciones': typeof HabitacionesIndexRoute;
   '/huespedes': typeof HuespedesIndexRoute;
+  '/informes': typeof InformesIndexRoute;
   '/limpieza': typeof LimpiezaIndexRoute;
   '/reservas': typeof ReservasIndexRoute;
   '/sedes': typeof SedesIndexRoute;
@@ -582,6 +590,7 @@ export interface FileRoutesById {
   '/equipo/': typeof EquipoIndexRoute;
   '/habitaciones/': typeof HabitacionesIndexRoute;
   '/huespedes/': typeof HuespedesIndexRoute;
+  '/informes/': typeof InformesIndexRoute;
   '/limpieza/': typeof LimpiezaIndexRoute;
   '/reservas/': typeof ReservasIndexRoute;
   '/sedes/': typeof SedesIndexRoute;
@@ -651,6 +660,7 @@ export interface FileRouteTypes {
     | '/equipo/'
     | '/habitaciones/'
     | '/huespedes/'
+    | '/informes/'
     | '/limpieza/'
     | '/reservas/'
     | '/sedes/'
@@ -718,6 +728,7 @@ export interface FileRouteTypes {
     | '/equipo'
     | '/habitaciones'
     | '/huespedes'
+    | '/informes'
     | '/limpieza'
     | '/reservas'
     | '/sedes'
@@ -785,6 +796,7 @@ export interface FileRouteTypes {
     | '/equipo/'
     | '/habitaciones/'
     | '/huespedes/'
+    | '/informes/'
     | '/limpieza/'
     | '/reservas/'
     | '/sedes/'
@@ -853,6 +865,7 @@ export interface RootRouteChildren {
   EquipoIndexRoute: typeof EquipoIndexRoute;
   HabitacionesIndexRoute: typeof HabitacionesIndexRoute;
   HuespedesIndexRoute: typeof HuespedesIndexRoute;
+  InformesIndexRoute: typeof InformesIndexRoute;
   LimpiezaIndexRoute: typeof LimpiezaIndexRoute;
   ReservasIndexRoute: typeof ReservasIndexRoute;
   SedesIndexRoute: typeof SedesIndexRoute;
@@ -1081,6 +1094,13 @@ declare module '@tanstack/react-router' {
       path: '/huespedes/nuevo';
       fullPath: '/huespedes/nuevo';
       preLoaderRoute: typeof HuespedesNuevoRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/informes/': {
+      id: '/informes/';
+      path: '/informes';
+      fullPath: '/informes/';
+      preLoaderRoute: typeof InformesIndexRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/limpieza/': {
@@ -1381,6 +1401,7 @@ const rootRouteChildren: RootRouteChildren = {
   EquipoIndexRoute: EquipoIndexRoute,
   HabitacionesIndexRoute: HabitacionesIndexRoute,
   HuespedesIndexRoute: HuespedesIndexRoute,
+  InformesIndexRoute: InformesIndexRoute,
   LimpiezaIndexRoute: LimpiezaIndexRoute,
   ReservasIndexRoute: ReservasIndexRoute,
   SedesIndexRoute: SedesIndexRoute,
