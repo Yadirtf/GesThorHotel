@@ -20,17 +20,17 @@ export function textoCuando(instante: Date, ahora: number): string {
 }
 
 /** Dónde: «en efectivo», «en Nequi», «en transferencias». */
-const EN: Readonly<Record<Medio, string>> = {
+export const EN_MEDIO: Readonly<Record<Medio, string>> = {
   efectivo: 'en efectivo',
   tarjeta: 'en tarjeta',
   nequi: 'en Nequi',
   transferencia: 'en transferencias',
 };
-const sinSigno = (valor: Dinero): Dinero => (valor.esNegativo() ? valor.negar() : valor);
+export const sinSigno = (valor: Dinero): Dinero => (valor.esNegativo() ? valor.negar() : valor);
 
 /** «Faltaron $ 5.000 en efectivo». */
 export const textoFalto = ({ medio, diferencia }: RenglonArqueo): string =>
-  `${diferencia.esNegativo() ? 'Faltaron' : 'Sobraron'} ${textoDinero(sinSigno(diferencia))} ${EN[medio]}`;
+  `${diferencia.esNegativo() ? 'Faltaron' : 'Sobraron'} ${textoDinero(sinSigno(diferencia))} ${EN_MEDIO[medio]}`;
 /** «Efectivo: faltan $ 5.000». */
 export const textoFalta = ({ medio, valor }: Diferencia): string =>
   `${TEXTO_MEDIO[medio]}: ${valor.esNegativo() ? 'faltan' : 'sobran'} ${textoDinero(sinSigno(valor))}`;

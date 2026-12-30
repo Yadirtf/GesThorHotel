@@ -2,6 +2,7 @@ import { type Dinero, fechaEn } from '@gesthor/dominio';
 
 import { medioEnFrase } from '@/compartido/dominio/medios-pago';
 import { textoCuando, textoDia } from '@/compartido/dominio/textos-tiempo';
+import { TEXTO_RETENCION } from '@/compartido/dominio/retenciones';
 import { textoDinero } from '@/compartido/ui/dinero-escrito';
 
 import {
@@ -12,19 +13,12 @@ import {
   type MotivoDeCuenta,
   type MotivoDePago,
   type Renglon,
-  type Retencion,
 } from '../dominio/estado-de-cuenta';
 
 export interface TextoAviso {
   readonly titulo: string;
   readonly detalle: string;
 }
-
-export const TEXTO_RETENCION: Readonly<Record<Retencion, string>> = {
-  retefuente: 'Retefuente',
-  reteica: 'ReteICA',
-  reteiva: 'ReteIVA',
-};
 
 const COMUNES = {
   'valor-equivocado': 'El valor está mal',

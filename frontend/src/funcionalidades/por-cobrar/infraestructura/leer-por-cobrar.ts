@@ -2,6 +2,7 @@ import { Dinero, leerFecha } from '@gesthor/dominio';
 import { z } from 'zod';
 
 import { MEDIOS } from '@/compartido/dominio/medios-pago';
+import { RETENCIONES } from '@/compartido/dominio/retenciones';
 
 import {
   type EstadoDeCuenta,
@@ -9,7 +10,6 @@ import {
   MOTIVOS,
   MOTIVOS_DE_CUENTA,
   type Renglon,
-  RETENCIONES,
 } from '../dominio/estado-de-cuenta';
 
 const anotado = <M extends string>(motivos: readonly [M, ...M[]]) => ({

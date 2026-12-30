@@ -1,14 +1,9 @@
 import type { Dinero } from '@gesthor/dominio';
 
 import type { Medio } from '@/compartido/dominio/medios-pago';
+import type { Retencion } from '@/compartido/dominio/retenciones';
 
-import type {
-  ErrorVer,
-  EstadoDeCuenta,
-  LoPagado,
-  MotivoDePago,
-  Retencion,
-} from './estado-de-cuenta';
+import type { ErrorVer, EstadoDeCuenta, LoPagado, MotivoDePago } from './estado-de-cuenta';
 
 export interface PedidoDePago {
   /** Lo genera la app: repetirlo no lo anota dos veces. */

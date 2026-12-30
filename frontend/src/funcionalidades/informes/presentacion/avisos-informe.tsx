@@ -18,6 +18,7 @@ const FALLA = {
     'Si lo necesitas, pídele al dueño que revise tu rol.',
   ],
   fechas: ['Revisa las fechas', 'Elige otras y vuelve a intentarlo.'],
+  'no-encontrado': ['No lo encontramos', 'Puede que ya no esté en esta sede.'],
   inesperado: [
     'No pudimos cargar el informe',
     'Algo salió mal de nuestro lado. Vuelve a intentarlo en un momento.',
@@ -25,7 +26,7 @@ const FALLA = {
 } as const satisfies Record<ErrorInforme, readonly [string, string]>;
 /** Esto no se arregla esperando. */
 const GRAVES: readonly ErrorInforme[] = ['sin-conexion', 'inesperado'];
-const SIN_REINTENTO: readonly ErrorInforme[] = ['sin-permiso', 'fechas'];
+const SIN_REINTENTO: readonly ErrorInforme[] = ['sin-permiso', 'fechas', 'no-encontrado'];
 
 /** No hay nada que mostrar. Con otras fechas o al reintentar puede haberlo. */
 export function InformeFallido({
