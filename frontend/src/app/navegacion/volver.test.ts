@@ -36,6 +36,7 @@ describe('destino al volver de elegir sede', () => {
       '/calendario',
       '/politicas',
       '/actividad',
+      '/informes',
       '/mi-plan',
       '/tarifas',
       '/tarifas/precios',

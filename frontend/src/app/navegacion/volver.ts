@@ -20,7 +20,7 @@ const PLAN = `plan=${SEDE_PLAN}(?:,${SEDE_PLAN}){0,199}`;
 const ARMADOR = new RegExp(`^/arma-tu-plan(?:\\?(?:con=${UUID}(?:&${PLAN})?|${PLAN}))?$`);
 const LARGO_ARMADOR = 2_000;
 const DESTINOS = new RegExp(
-  `^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES}|${RESERVAS}|${EMPRESAS}|${CAJA}|${PAGAR}|llegadas|cierre-dia|calendario|limpieza(?:/repartir)?|politicas|actividad|mi-plan)?$`,
+  `^/(?:${EQUIPO}|${SEDES}|${HABITACIONES}|${TARIFAS}|${HUESPEDES}|${RESERVAS}|${EMPRESAS}|${CAJA}|${PAGAR}|llegadas|cierre-dia|calendario|limpieza(?:/repartir)?|politicas|actividad|informes|mi-plan)?$`,
 );
 
 export type Destino =
@@ -41,6 +41,7 @@ export type Destino =
   | '/limpieza/repartir'
   | '/politicas'
   | '/actividad'
+  | '/informes'
   | '/mi-plan'
   | `/arma-tu-plan${string}`;
 

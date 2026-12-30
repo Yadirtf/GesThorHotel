@@ -102,17 +102,21 @@ describe('menú según el rol', () => {
         'Políticas',
         'Equipo',
         'Empresas',
+        'Informes',
         'Sedes',
         'Actividad',
         'Mi plan',
       ],
     ],
-    ['administrador', [...DEL_DIA, 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo', 'Empresas']],
+    [
+      'administrador',
+      [...DEL_DIA, 'Habitaciones', 'Tarifas', 'Políticas', 'Equipo', 'Empresas', 'Informes'],
+    ],
     ['recepcion', [...DEL_DIA, 'Políticas']],
     ['ama-de-llaves', ['Limpieza']],
     ['camarera', ['Limpieza']],
     ['mantenimiento', ['Limpieza']],
-    ['contador', ['Empresas']],
+    ['contador', ['Empresas', 'Informes']],
   ] as const)('%s', (rol, esperado) => {
     expect(textos(armarMenu(entradasRegistradas, sede(rol)))).toEqual(esperado);
   });
@@ -125,8 +129,8 @@ describe('menú según el rol', () => {
       'Buscar o registrar huésped',
       'Ver cómo van las habitaciones',
     ]);
-    const [suyo] = atajosDe(armarMenu(entradasRegistradas, sede('contador')));
-    expect(suyo?.texto).toBe('Ver qué empresas te deben');
+    const suyos = atajosDe(armarMenu(entradasRegistradas, sede('contador')));
+    expect(textos(suyos)).toEqual(['Ver qué empresas te deben', 'Ver cómo va el mes']);
     const activos = [
       { codigo: 'servicios', estado: 'activo' },
       { codigo: 'lavanderia', estado: 'activo' },
