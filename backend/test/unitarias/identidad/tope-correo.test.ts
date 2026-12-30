@@ -140,12 +140,15 @@ describe('PurgarAcceso', () => {
     const purga = {
       frenos: vi.fn(() => Promise.resolve(3)),
       topes: vi.fn(() => Promise.resolve(10)),
+      soportes: vi.fn(() => Promise.resolve(1)),
       sesiones: vi.fn(() => Promise.resolve(0)),
       desafios: vi.fn(() => Promise.resolve(4)),
     };
     expect(await new PurgarAcceso(purga, reloj, 10).ejecutar()).toBe(10);
     expect(purga.frenos).toHaveBeenCalledWith(new Date(ahora.getTime() - OLVIDO_MS), 10);
     expect(purga.topes).toHaveBeenCalledWith(new Date(ahora.getTime() - OLVIDO_TOPE_MS), 10);
+    expect(purga.soportes).toHaveBeenCalledWith(10);
+    expect(purga.soportes).toHaveBeenCalledBefore(purga.sesiones);
     expect(purga.sesiones).toHaveBeenCalledWith(10);
     expect(purga.desafios).toHaveBeenCalledWith(10);
   });

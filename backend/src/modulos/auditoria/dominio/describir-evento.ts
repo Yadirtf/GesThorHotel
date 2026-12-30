@@ -10,6 +10,7 @@ import {
   reserva,
   reservaCancelada,
 } from './describir-cuenta';
+import { DE_SOPORTE } from './describir-soporte';
 import { DE_LAS_TARIFAS } from './describir-tarifas';
 import { diferencias } from './diferencias';
 import { type Carga, lista, objeto, texto, textos, valorSimple } from './leer-carga';
@@ -176,6 +177,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'identidad.dispositivo-revocado': nombrado('dispositivoId'),
   'identidad.pin-bloqueado': nombrado('dispositivoId'),
   'identidad.pin-agotado': nombrado('dispositivoId'),
+  ...DE_SOPORTE,
 };
 
 /** Una prueba o un regalo de GesThorHotel (#74): vence a medianoche, así que el último día que sirve es el anterior. Retirado no lleva día. */

@@ -2,7 +2,9 @@ import type { Detalle, Movimiento, Tipo } from './actividad';
 import { cerroSuCaja, contoSuCaja } from './frases-caja';
 import { DE_LAS_EMPRESAS } from './frases-empresas';
 import { roles } from './frases-equipo';
+import { DE_LA_IDENTIDAD } from './frases-identidad';
 import { precios } from './frases-precios';
+import { DE_SOPORTE } from './frases-soporte';
 import {
   type Contar,
   con,
@@ -157,24 +159,8 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'huespedes.contacto-definido': fijo('cambió el contacto para datos personales'),
   'huespedes.autorizacion-otorgada': fijo('guardó la autorización de datos de un huésped'),
   'huespedes.autorizacion-revocada': fijo('retiró la autorización de datos de un huésped'),
-  'identidad.sesion-abierta': fijo('entró a la app'),
-  'identidad.sesion-cerrada': fijo('salió de la app'),
-  'identidad.sesion-reusada': fijo('tuvo una sesión sospechosa y la cerramos'),
-  'identidad.segundo-factor-activado': fijo('activó su verificación en dos pasos'),
-  'identidad.segundo-factor-bloqueado': fijo('quedó en pausa por varios códigos equivocados'),
-  'identidad.segundo-factor-cambiado': fijo('cambió el celular de su verificación'),
-  'identidad.segundo-factor-restablecido': persona('restableció la verificación', 'de'),
-  'identidad.codigo-recuperacion-usado': fijo('entró con un código de recuperación'),
-  'identidad.codigos-recuperacion-regenerados': fijo('generó nuevos códigos de recuperación'),
-  'identidad.dispositivo-inscrito': ({ referencia }) =>
-    `marcó ${referencia ? `«${referencia}»` : 'un dispositivo'} como dispositivo compartido`,
-  'identidad.dispositivo-revocado': ({ referencia }) =>
-    `quitó ${referencia ? `«${referencia}»` : 'un dispositivo'} de los dispositivos compartidos`,
-  'identidad.pin-definido': fijo('creó o cambió su PIN'),
-  'identidad.pin-quitado': fijo('quitó su PIN'),
-  'identidad.pin-bloqueado': ({ referencia }) =>
-    `falló cinco veces su PIN${referencia ? ` en «${referencia}»` : ''} y deberá usar su contraseña`,
-  'identidad.pin-agotado': fijo('agotó los intentos de PIN de un dispositivo compartido'),
+  ...DE_LA_IDENTIDAD,
+  ...DE_SOPORTE,
   otro: fijo('hizo un cambio'),
 };
 
@@ -193,6 +179,8 @@ function sinAutor({ tipo, detalle }: Movimiento): string | null {
   if (tipo === 'suscripciones.modulo-apagado' && variante) {
     return `GesThorHotel ${apagado(detalle)}`;
   }
+  const soporte = DE_SOPORTE[tipo as keyof typeof DE_SOPORTE] as Contar | undefined;
+  if (soporte) return `Soporte de GesThorHotel ${soporte(detalle)}`;
   const estado = {
     'suscripciones.modulo-encendido': 'encendió',
     'suscripciones.modulo-apagado': 'apagó',

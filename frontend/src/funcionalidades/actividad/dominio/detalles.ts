@@ -126,6 +126,7 @@ const LECTURA: Readonly<
   motivoDeshacer: ['Por qué', () => (v) => MOTIVO_DESHACER[v] ?? v, null],
   motivoCambio: ['Por qué', () => (v) => MOTIVO_CAMBIO[v] ?? v, null],
   otroTipo: ['Es de otro tipo, por el mismo precio', () => siNo, null],
+  motivoSoporte: ['Por qué', () => (v) => v, null],
   motivoCaja: ['por qué', () => motivoDeCaja, null],
   pagaHospedaje: ['Hospedaje', () => partesDelHospedaje, null],
   motivoAnulacion: ['Por qué', () => (v) => MOTIVO_ANULACION[v] ?? v, null],

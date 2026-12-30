@@ -62,6 +62,8 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'sesion_en_curso', 'EXECUTE'],
   ['gesthor_app', 'sesion_en_curso', 'EXECUTE'],
   ['gesthor_app', 'sesion_vigente', 'EXECUTE'],
+  // El soporte de GesThorHotel (#118): la API de negocio solo comprueba que siga en curso, no lo abre.
+  ['gesthor_app', 'soporte_en_curso', 'EXECUTE'],
   // gesthor_auditoria: dueño de la función que copia cada evento (#67). Ni siquiera usa el esquema.
   ['gesthor_auditoria', 'auditar_evento', 'EXECUTE'],
   // gesthor_cobros: dueño de las dos funciones que saben de quién es un pago (#76). No llega a ninguna tabla de negocio.
@@ -108,12 +110,14 @@ const PERMISOS_ESPERADOS = [
   // gesthor_sesion: el único que lee credenciales y abre, rota y cierra sesiones, y lleva los frenos (#59).
   ['gesthor_sesion', 'abrir_sesion', 'EXECUTE'],
   ['gesthor_sesion', 'abrir_sesion_pin', 'EXECUTE'],
+  ['gesthor_sesion', 'abrir_soporte', 'EXECUTE'],
   // Ver y aceptar una invitación por su token, sin sesión (#61 parte B).
   ['gesthor_sesion', 'aceptar_invitacion', 'EXECUTE'],
   // Segundo paso de entrar (#62): desafíos, códigos y su purga, solo por sus funciones.
   ['gesthor_sesion', 'activar_segundo_factor', 'EXECUTE'],
   ['gesthor_sesion', 'atar_sesion', 'EXECUTE'],
   ['gesthor_sesion', 'cerrar_sesion', 'EXECUTE'],
+  ['gesthor_sesion', 'cerrar_soporte', 'EXECUTE'],
   ['gesthor_sesion', 'confirmar_cambio_celular', 'EXECUTE'],
   ['gesthor_sesion', 'consumir_desafio', 'EXECUTE'],
   ['gesthor_sesion', 'contar_intento_desafio', 'EXECUTE'],
@@ -143,6 +147,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_sesion', 'restablecer_segundo_factor', 'EXECUTE'],
   ['gesthor_sesion', 'revocar_dispositivo', 'EXECUTE'],
   ['gesthor_sesion', 'rotar_sesion', 'EXECUTE'],
+  ['gesthor_sesion', 'terminar_soportes_vencidos', 'EXECUTE'],
   // El tope suave por correo (#153) también es solo suyo.
   ['gesthor_sesion', 'topes_correo', 'DELETE'],
   ['gesthor_sesion', 'topes_correo', 'INSERT'],

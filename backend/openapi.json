@@ -26535,6 +26535,8 @@
                     "identidad.pin-quitado",
                     "identidad.pin-bloqueado",
                     "identidad.pin-agotado",
+                    "identidad.soporte-iniciado",
+                    "identidad.soporte-terminado",
                     "otro"
                   ]
                 },
@@ -26587,7 +26589,8 @@
                         "prueba",
                         "regalo",
                         "ya-estaba",
-                        "con-senales"
+                        "con-senales",
+                        "vencio"
                       ]
                     },
                     "huespedId": {
@@ -26687,7 +26690,8 @@
                               "motivoCaja",
                               "motivoDeshacer",
                               "motivoCambio",
-                              "otroTipo"
+                              "otroTipo",
+                              "motivoSoporte"
                             ]
                           },
                           "de": {

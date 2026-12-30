@@ -81,6 +81,7 @@ export const CAMPOS_CAMBIADOS = [
   'motivoDeshacer',
   'motivoCambio',
   'otroTipo',
+  'motivoSoporte',
 ] as const;
 export type CampoCambiado = (typeof CAMPOS_CAMBIADOS)[number];
 
@@ -94,6 +95,7 @@ export const VARIANTES = [
   'regalo',
   'ya-estaba',
   'con-senales',
+  'vencio',
 ] as const;
 export type Variante = (typeof VARIANTES)[number];
 

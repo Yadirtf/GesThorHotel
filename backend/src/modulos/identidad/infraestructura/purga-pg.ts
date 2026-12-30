@@ -30,6 +30,12 @@ export class PurgaPg implements RepositorioPurga {
          LIMIT ${lote} FOR UPDATE SKIP LOCKED))`);
   }
 
+  soportes(lote: number): Promise<number> {
+    return this.funcion(
+      sql`SELECT plataforma.terminar_soportes_vencidos(${lote}::int) AS borradas`,
+    );
+  }
+
   sesiones(lote: number): Promise<number> {
     return this.funcion(sql`SELECT plataforma.purgar_sesiones(${lote}::int) AS borradas`);
   }

@@ -46,6 +46,7 @@ export const CAMPOS = [
   'motivoDeshacer',
   'motivoCambio',
   'otroTipo',
+  'motivoSoporte',
   'plazoDias',
   'cupo',
   'apartadasHasta',
@@ -61,4 +62,5 @@ export const VARIANTES = [
   'regalo',
   'ya-estaba',
   'con-senales',
+  'vencio',
 ] as const;
