@@ -123,6 +123,8 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
       'cuenta/segundo-factor#iniciarCambio',
       'cuenta/segundo-factor#regenerarCodigos',
       'mi-acceso#miAcceso',
+      // No lee ni devuelve nada: la guarda anota que el token nuevo llegó (ADR-0040).
+      'sesion#confirmar',
       'sesion#yo',
     ]);
     expect(
@@ -169,6 +171,7 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
       'GET habitaciones/importaciones#ver',
       'GET limpieza/mis-tareas#ver',
       'GET limpieza/reparto#ver',
+      'POST sesion#confirmar',
     ]);
   });
 
