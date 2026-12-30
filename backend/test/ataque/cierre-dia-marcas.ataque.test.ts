@@ -91,7 +91,7 @@ describe('a quién', () => {
     const llegadas = llegadasDe(await ver(alguien()));
     const vistas = llegadas.filter((l) => l.noLlego).map((l) => l.reservaId);
     // Quizá sí llegó y nadie lo anotó: eso todavía se arregla.
-    expect(llegadas.at(-1)).toMatchObject({ reservaId: ocho, noLlego: null });
+    expect(llegadas.find((l) => l.reservaId === ocho)).toMatchObject({ noLlego: null });
     // De madrugada el calendario va un día adelante de la noche.
     if (vistas.length > 0) expect(vistas).toEqual([siete]);
     const cambios = { desde: noche(-19) };

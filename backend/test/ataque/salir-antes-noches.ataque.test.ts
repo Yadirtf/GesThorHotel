@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { administradoras } from './apoyo-anular';
+import { noche } from './apoyo-cierre';
 import { cancelar, correr, cuerpo, descuadradas, mover, sinCambios } from './apoyo-cambios';
 import { dia } from './apoyo-disponibilidad';
 import { pagar, pago, turnos, ver } from './apoyo-folios';
@@ -116,9 +117,12 @@ describe('cuáles se quitan', () => {
   it('quien llegó tarde paga las que se le guardaron y la de hoy', async () => {
     const { id } = await h.sinLlegada(alguien(), de(-1, 3));
     await alojada(alguien(), id);
-    await intacto(async () => niega(await irse(alguien(), id), 409, CAMBIO));
-    sinFuga(await irse(alguien(), id, 2, dia(1)), 200, 'tarde');
-    expect((await quedo(id)).noches).toEqual([dia(-1), dia(0)]);
+    // De madrugada llegó en su primera noche: no se le guardó ninguna y debe solo esa.
+    const deMadrugada = noche(0) === dia(-1);
+    if (!deMadrugada) await intacto(async () => niega(await irse(alguien(), id), 409, CAMBIO));
+    const [cuantas, salida] = deMadrugada ? [1, dia(0)] : [2, dia(1)];
+    sinFuga(await irse(alguien(), id, cuantas, salida), 200, 'tarde');
+    expect((await quedo(id)).noches).toEqual([dia(-1), dia(0)].slice(0, cuantas));
   });
 
   it('el mismo día: irse, check-out, deshacerlo y volver; esa noche no se vende otra vez', async () => {

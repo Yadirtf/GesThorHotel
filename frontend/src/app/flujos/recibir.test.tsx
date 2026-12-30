@@ -1,7 +1,7 @@
 import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { exito } from '@gesthor/dominio';
 
@@ -25,7 +25,12 @@ const habitacion = (numero: string) =>
 // El contraste necesita un navegador: se revisa con capturas.
 const SIN_CONTRASTE = { rules: { 'color-contrast': { enabled: false } } };
 
-afterEach(cleanup);
+// Fuera de la madrugada, cuando «hoy» ya es la noche que se cobra. Lo de antes de las cinco va en recibir-dudas.
+beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${HOY}T15:00:00-05:00`) }));
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('recibir sin reserva (#103)', () => {
   it('tres toques: la habitación, sin sus datos y el check-in; se vende y se entrega de una vez', async () => {
