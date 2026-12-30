@@ -21,8 +21,8 @@ import { TotpNode } from '../../../src/modulos/identidad/infraestructura/totp-no
 import { segundoFactorEnMemoria } from './segundo-factor-en-memoria';
 
 /**
- * Dobles en memoria de los puertos de sesión, con las mismas reglas que las funciones de la base
- * (0005_funciones_sesion.sql): rotación, gracia de 30 s, reuso que revoca y pertenencias activas.
+ * Dobles en memoria de los puertos de sesión, con lo principal de las funciones de la base
+ * (0061; sin el límite de una hora ni el cierre por un token perdido, que prueba la integración): rotación, gracia de 30 s, recuperación si la respuesta se perdió, reuso que revoca y pertenencias activas.
  */
 export const CORREO = 'ana@laspalmas.co';
 export const CONTRASENA = 'una frase segura';
@@ -64,6 +64,9 @@ interface Fila {
   /** La cookie del dispositivo compartido con la que se abrió (#203): aquí hace también de nombre. */
   dispositivo: string | null;
   revocada: boolean;
+  rotacion: number;
+  /** La cookie que recupera la sesión mientras la que la reemplazó no se use (#282). */
+  anterior: string | null;
 }
 
 /** `exige`: si la cuenta debe dar el código (#62); entonces no abre sesión con contraseña sola. */
@@ -89,26 +92,31 @@ export const sesionesEnMemoria = (
         metodo: d.metodo,
         dispositivo: d.dispositivo,
       };
-      filas.push({ ...fila, revocada: false });
+      filas.push({ ...fila, revocada: false, rotacion: 0, anterior: null });
       return Promise.resolve(exito({ sesionId: fila.sid, empresaId: elegida }));
     },
     rotar: (actual, nuevo) => {
-      const fila = filas.find((f) => f.refresh === actual && !f.revocada);
+      const usado = usados.get(actual);
+      const enGracia = (en?: Date) =>
+        en !== undefined && reloj.ahora().getTime() - en.getTime() <= GRACIA_MS;
+      const fila = filas.find(
+        (f) =>
+          !f.revocada && (f.refresh === actual || (f.anterior === actual && !enGracia(usado?.en))),
+      );
       if (fila) {
-        usados.set(actual, { sid: fila.sid, en: reloj.ahora() });
+        usados.set(fila.refresh, { sid: fila.sid, en: reloj.ahora() });
+        fila.anterior = actual;
         fila.refresh = nuevo;
-        const { sid, cuentaId, empresaId, metodo } = fila;
+        fila.rotacion += 1;
+        const { sid, cuentaId, empresaId, metodo, rotacion } = fila;
         return Promise.resolve({
           tipo: 'rotada',
-          sesion: { sesionId: sid, cuentaId, empresaId, metodo },
+          sesion: { sesionId: sid, cuentaId, empresaId, metodo, rotacion },
         });
       }
-      const usado = usados.get(actual);
       const deEse = filas.find((f) => f.sid === usado?.sid);
       if (!usado || !deEse || deEse.revocada) return Promise.resolve({ tipo: 'invalida' });
-      if (reloj.ahora().getTime() - usado.en.getTime() <= GRACIA_MS) {
-        return Promise.resolve({ tipo: 'gracia' });
-      }
+      if (enGracia(usado.en)) return Promise.resolve({ tipo: 'gracia' });
       deEse.revocada = true;
       return Promise.resolve({ tipo: 'reuso' });
     },
@@ -122,6 +130,7 @@ export const sesionesEnMemoria = (
         (f) =>
           f.sid === r.sesionId && !f.revocada && empresas.get(f.cuentaId)?.includes(r.empresaId),
       );
+      if (fila && r.rotacion === fila.rotacion) fila.anterior = null;
       return Promise.resolve(
         fila ? { dispositivo: fila.dispositivo, sedeDispositivo: null } : null,
       );

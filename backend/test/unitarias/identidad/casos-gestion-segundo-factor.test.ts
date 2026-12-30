@@ -90,6 +90,8 @@ describe('cambiar de celular (#176)', () => {
       metodo: 'otp' as const,
       dispositivo: null,
       revocada: false,
+      rotacion: 0,
+      anterior: null,
     });
     const otra = fila(randomUUID());
     armado.sesiones.filas.push(otra, fila(ctx.sesionId));

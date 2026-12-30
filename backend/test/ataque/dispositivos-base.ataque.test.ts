@@ -102,7 +102,7 @@ describe('roles de la base', () => {
       revocar_dispositivo: ['gesthor_sesion'],
       rotar_sesion: ['gesthor_sesion'],
       // Dos: la de siempre y la que puede no contar el uso (#81).
-      sesion_en_curso: ['gesthor_app', 'gesthor_app'],
+      sesion_en_curso: ['gesthor_app', 'gesthor_app', 'gesthor_app'],
       sesion_vigente: ['gesthor_app'],
     });
   });

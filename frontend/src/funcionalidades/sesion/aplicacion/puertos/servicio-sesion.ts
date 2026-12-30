@@ -40,6 +40,8 @@ export interface ServicioSesion {
   ) => Promise<Resultado<SegundoFactorActivado, ErrorSesion>>;
   /** Cambia el refresh de la cookie por un token nuevo. */
   readonly renovar: () => Promise<Resultado<Date, ErrorSesion>>;
+  /** Le dice a la API que el token renovado llegó, para que la cookie anterior deje de servir (ADR-0040). Sin respuesta que esperar. */
+  readonly confirmar: () => void;
   readonly perfil: () => Promise<Resultado<Perfil, ErrorSesion>>;
   /** Cierra la sesión en el servidor. Si la API no lo confirma, falla y la sesión sigue abierta. */
   readonly cerrar: () => Promise<Resultado<void, ErrorSesion>>;

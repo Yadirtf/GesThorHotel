@@ -428,6 +428,13 @@
       "when": 1799114024000,
       "tag": "0060_marcas_sin_senal",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1799117624000,
+      "tag": "0061_sesion_tras_respuesta_perdida",
+      "breakpoints": true
     }
   ]
 }

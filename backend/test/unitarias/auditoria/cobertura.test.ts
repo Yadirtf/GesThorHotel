@@ -8,6 +8,7 @@ const RAIZ = join(__dirname, '../../..');
 
 /** Las que no dejan un hecho del hotel, con su razón. */
 const SIN_REGISTRO: Readonly<Record<string, string>> = {
+  'POST sesion/confirmar': 'ocurre sola después de renovar',
   'POST sesion/renovar': 'ocurre sola cada pocos minutos',
   'POST cuenta/segundo-factor/cambio': 'solo empieza el cambio; confirmarlo es lo que cambia algo',
   'POST invitaciones/consultar': 'lee; es POST para no dejar el token en la dirección',

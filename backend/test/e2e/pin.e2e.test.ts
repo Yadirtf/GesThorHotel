@@ -39,6 +39,7 @@ const CON_PIN = [
   'post reservas/ID/cancelacion',
   'post reservas/ID/folio/consumos',
   'post reservas/con-llegada',
+  'post sesion/confirmar',
   'put habitaciones/ID/estado',
   'put limpieza/mis-tareas/ID/estado',
   'put limpieza/reparto',

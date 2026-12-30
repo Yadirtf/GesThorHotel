@@ -58,6 +58,17 @@ describe('crearServicioSesionHttp', () => {
     expect(token.leer()).toBeNull();
   });
 
+  it('confirmar lleva el token nuevo y nunca la cookie', async () => {
+    const { fetch, token, servicio } = armar(new Response(null, { status: 204 }));
+    token.guardar('t1');
+    servicio.confirmar();
+    await vi.waitFor(() => {
+      expect(fetch).toHaveBeenCalledOnce();
+    });
+    expect(llamada(fetch, 0).init?.credentials).toBe('same-origin');
+    expect(new Headers(llamada(fetch, 0).init?.headers).get('Authorization')).toBe('Bearer t1');
+  });
+
   it('cerrar acepta el 204 (y el 401 de una sesión que ya no existía) y olvida el token', async () => {
     const vacio = armar(new Response(null, { status: 204 }));
     vacio.token.guardar('t');

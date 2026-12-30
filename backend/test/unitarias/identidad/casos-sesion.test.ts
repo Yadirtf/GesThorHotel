@@ -140,17 +140,25 @@ describe('RenovarSesion, CerrarSesion y AutenticarAcceso', () => {
     if (!r.ok) throw new Error(r.error.codigo);
     expect(r.valor.refresh).not.toBe(inicio.refresh);
     const antes = await autenticar.ejecutar(inicio.acceso.token);
-    expect(await autenticar.ejecutar(r.valor.acceso.token)).toEqual(antes);
+    expect(await autenticar.ejecutar(r.valor.acceso.token)).toEqual({ ...antes, rotacion: 1 });
   });
 
-  it('el refresh viejo dentro de 30 s pide reintentar; después revoca toda la sesión', async () => {
+  it('el refresh viejo dentro de 30 s pide reintentar; después, con el nuevo en uso, revoca toda la sesión', async () => {
     const { inicio, renovar, autenticar, reloj } = await entrar();
     const r = await renovar.ejecutar(inicio.refresh);
+    await autenticar.ejecutar(r.ok ? r.valor.acceso.token : '');
     expect(codigo(await renovar.ejecutar(inicio.refresh))).toBe('sesion.reintentar');
     reloj.avanzar(31_000);
     expect(codigo(await renovar.ejecutar(inicio.refresh))).toBe('sesion.invalida');
     expect(codigo(await renovar.ejecutar(r.ok ? r.valor.refresh : ''))).toBe('sesion.invalida');
     expect(await autenticar.ejecutar(inicio.acceso.token)).toBeNull();
+  });
+
+  it('si la respuesta se perdió, el refresh viejo vuelve a servir pasada la gracia (#282)', async () => {
+    const { inicio, renovar, reloj } = await entrar();
+    await renovar.ejecutar(inicio.refresh);
+    reloj.avanzar(31_000);
+    expect(codigo(await renovar.ejecutar(inicio.refresh))).toBe('ok');
   });
 
   it('sin cookie o sin llave no renueva', async () => {

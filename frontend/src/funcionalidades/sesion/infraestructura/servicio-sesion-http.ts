@@ -58,6 +58,9 @@ export function crearServicioSesionHttp(
       );
       return r.ok ? exito(r.valor.vence) : r;
     },
+    confirmar() {
+      void cliente.enviar(RUTAS_SESION.confirmar, undefined, esquemaSinCuerpo);
+    },
     async perfil() {
       const respuesta = await cliente.obtener(RUTAS_SESION.yo, esquemaPerfil);
       return respuesta.ok ? respuesta : fallo(traducirErrorSesion(respuesta.error));

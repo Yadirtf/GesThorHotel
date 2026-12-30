@@ -51,14 +51,19 @@ describe('sesiones en PostgreSQL', () => {
     expect(await repos.frenos.leer(correo, ip)).toBeNull();
   });
 
-  it('rota, da gracia de 30 s al refresh viejo y su reuso después revoca la sesión', async () => {
+  it('rota, da gracia de 30 s al refresh viejo y su reuso, con el nuevo ya en uso, revoca la sesión', async () => {
     const inicio = await entrar();
     const sid = await sesionDe(inicio.acceso.token);
     const r = await renovar.ejecutar(inicio.refresh);
     if (!r.ok) throw new Error(r.error.codigo);
+    expect(await autenticar.ejecutar(r.valor.acceso.token)).not.toBeNull();
     expect(codigo(await renovar.ejecutar(inicio.refresh))).toBe('sesion.reintentar');
     await comoAdmin(
       `UPDATE plataforma.refresh_usados SET usado_en = usado_en - interval '1 minute' WHERE sesion_id = $1`,
+      sid,
+    );
+    await comoAdmin(
+      `UPDATE plataforma.sesiones SET usada_en = usada_en - interval '1 minute' WHERE id = $1`,
       sid,
     );
     expect(codigo(await renovar.ejecutar(inicio.refresh))).toBe('sesion.invalida');

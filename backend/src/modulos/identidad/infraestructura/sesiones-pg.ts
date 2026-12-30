@@ -26,6 +26,7 @@ type FilaRotacion = {
   cuenta: string | null;
   empresa: string | null;
   metodo: MetodoAcceso | null;
+  rotacion: number | null;
 };
 
 /**
@@ -67,17 +68,17 @@ export class SesionesPg implements RepositorioSesiones {
   async rotar(refreshActual: string, refreshNuevo: string): Promise<ResultadoRotacion> {
     const fila = await this.sesion.ejecutar(SIN_CONTEXTO, async (tx) => {
       const { rows } = await tx.execute<FilaRotacion>(sql`
-        SELECT resultado, sid, cuenta, empresa, metodo
+        SELECT resultado, sid, cuenta, empresa, metodo, rotacion
           FROM plataforma.rotar_sesion(${huella(refreshActual)}, ${huella(refreshNuevo)})`);
       return rows[0];
     });
     if (!fila) return { tipo: 'invalida' };
-    const { resultado, sid, cuenta, empresa, metodo } = fila;
+    const { resultado, sid, cuenta, empresa, metodo, rotacion } = fila;
     if (resultado !== 'rotada') return { tipo: resultado };
-    if (!sid || !cuenta || !empresa || !metodo) return { tipo: 'invalida' };
+    if (!sid || !cuenta || !empresa || !metodo || !rotacion) return { tipo: 'invalida' };
     return {
       tipo: 'rotada',
-      sesion: { sesionId: sid, cuentaId: cuenta, empresaId: empresa, metodo },
+      sesion: { sesionId: sid, cuentaId: cuenta, empresaId: empresa, metodo, rotacion },
     };
   }
 
@@ -95,7 +96,7 @@ export class SesionesPg implements RepositorioSesiones {
           dispositivo: string | null;
           sede_dispositivo: string | null;
         }>(
-          sql`SELECT dispositivo, sede_dispositivo FROM plataforma.sesion_en_curso(${reclamos.sesionId}::uuid, ${cuentaUso}::boolean)`,
+          sql`SELECT dispositivo, sede_dispositivo FROM plataforma.sesion_en_curso(${reclamos.sesionId}::uuid, ${cuentaUso}::boolean, ${reclamos.rotacion ?? null}::integer)`,
         );
         const [fila] = rows;
         if (!fila) return null;

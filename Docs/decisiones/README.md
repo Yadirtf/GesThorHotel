@@ -44,3 +44,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0037](0037-cambio-de-habitacion.md) | Cambiar de habitación: la misma estadía pasa a la nueva desde hoy, y se anota dónde durmió antes | Aceptada |
 | [0038](0038-marcar-sin-senal.md) | Marcar sin señal: la marca dice qué cambio vio y no vale si la habitación se usó después | Aceptada |
 | [0039](0039-abrir-sin-senal.md) | Abrir la app sin señal: un trabajador propio que solo guarda archivos y se puede apagar | Aceptada |
+| [0040](0040-sesion-tras-respuesta-perdida.md) | La sesión sobrevive a una respuesta perdida: la cookie anterior sirve si la nueva nunca se usó | Aceptada |

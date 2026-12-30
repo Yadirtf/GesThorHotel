@@ -101,6 +101,7 @@ describe('rol por ruta', () => {
       'post cuenta/segundo-factor/cambio',
       'post cuenta/segundo-factor/cambio/confirmar',
       'post cuenta/segundo-factor/codigos',
+      'post sesion/confirmar',
       'put cuenta/pin',
       'put limpieza/mis-tareas/{habitacionId}/estado',
     ]);

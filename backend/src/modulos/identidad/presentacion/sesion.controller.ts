@@ -41,6 +41,7 @@ import {
   PermitidoConPin,
   SoloSesion,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
+import { SinContarUso } from '../../../compartido/presentacion/seguridad/sin-contar-uso.decorador';
 import { prefijoIp } from '../../../compartido/presentacion/red/prefijo-ip';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
 import { CerrarSesion } from '../aplicacion/cerrar-sesion';
@@ -149,6 +150,17 @@ export class SesionController {
   ): Promise<void> {
     await this.cerrar.ejecutar(leerCookieSesion(peticion));
     borrarCookieSesion(respuesta);
+  }
+
+  /** La app la llama al renovar sola: el token nuevo llegó, así que la cookie anterior deja de servir (ADR-0040). */
+  @SoloSesion()
+  @PermitidoConPin()
+  @SinContarUso()
+  @Post('confirmar')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'El token recién renovado llegó' })
+  confirmar(): void {
+    // Todo lo hace la guarda al comprobar la sesión del token.
   }
 
   @SoloSesion()

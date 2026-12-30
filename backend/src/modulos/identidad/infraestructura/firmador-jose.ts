@@ -33,6 +33,7 @@ export class FirmadorJose implements FirmadorTokens {
       emp: reclamos.empresaId,
       sid: reclamos.sesionId,
       amr: [reclamos.metodo],
+      ...(reclamos.rotacion !== undefined && { rot: reclamos.rotacion }),
     })
       .setProtectedHeader({ alg: ALGORITMO, kid: vigente.kid, typ: 'JWT' })
       .setIssuer(EMISOR)
@@ -69,15 +70,26 @@ export class FirmadorJose implements FirmadorTokens {
   }
 }
 
+const esRotacion = (valor: unknown): valor is number =>
+  Number.isInteger(valor) && (valor as number) > 0 && (valor as number) < 2 ** 31;
+
 function aReclamos(payload: JWTPayload): ReclamosAcceso | null {
-  const { sub, emp, sid, amr } = payload as JWTPayload & {
+  const { sub, emp, sid, amr, rot } = payload as JWTPayload & {
     emp?: unknown;
     sid?: unknown;
     amr?: unknown;
+    rot?: unknown;
   };
   const metodo = Array.isArray(amr) ? (amr[0] as unknown) : undefined;
   const esUuid = (valor: unknown): valor is string => typeof valor === 'string' && UUID.test(valor);
   if (!esUuid(sub) || !esUuid(emp) || !esUuid(sid)) return null;
   if (!METODOS.includes(metodo as MetodoAcceso)) return null;
-  return { cuentaId: sub, empresaId: emp, sesionId: sid, metodo: metodo as MetodoAcceso };
+  if (rot !== undefined && !esRotacion(rot)) return null;
+  return {
+    cuentaId: sub,
+    empresaId: emp,
+    sesionId: sid,
+    metodo: metodo as MetodoAcceso,
+    ...(rot !== undefined && { rotacion: rot }),
+  };
 }

@@ -21,8 +21,8 @@ export interface SesionAbierta {
 }
 
 /**
- * - rotada: el refresh era el vigente; ya quedó el nuevo.
- * - gracia: otra pestaña lo rotó hace menos de 30 s; la cookie nueva ya está en el navegador.
+ * - rotada: el refresh era el vigente, o el anterior si su reemplazo nunca se usó (#282); ya quedó el nuevo.
+ * - gracia: se rotó hace menos de 30 s, por otra pestaña o por una respuesta que se perdió: se reintenta.
  * - reuso: un refresh ya usado volvió a llegar; la sesión quedó revocada.
  * - invalida: no existe, venció, está revocada o la cuenta ya no entra.
  */
