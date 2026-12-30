@@ -233,6 +233,12 @@ el dominio o se pone un Cloudflare propio con proxy delante, hay que medir de nu
 `medir-proxy.yml` del PR #132 sirve de modelo. Si la cadena cambia sin medir, la API falla cerrada
 (cuotas compartidas), nunca deja que el cliente elija su IP.
 
+## 5f. Abrir sin señal: cómo apagarlo
+
+La app se abre sin señal gracias a `/sw.js` (ADR-0039). Si una versión fallara en los celulares: GitHub > Settings > Secrets and
+variables > Actions > **Variables**: `SIN_SENAL_APAGADO` = `true`, y corre Despliegue. Los celulares borran lo guardado la próxima vez que
+abran la app con señal. Para volver a encenderlo, borra la variable y despliega. Nunca borres `sw.js`.
+
 ## 6. Protecciones recomendadas
 
 - Settings > Environments > `produccion` (se crea en el primer despliegue): Deployment branches = solo `main`.

@@ -20,6 +20,8 @@ import { useTablero } from './use-tablero';
 export interface PropiedadesPaginaLimpieza {
   readonly sede: AccesoListo['sede'];
   readonly miembroId: string;
+  readonly compartido: boolean;
+  readonly seguia: boolean;
   /** Lo que se acaba de hacer en otra pantalla. */
   readonly hecho?: string | undefined;
   readonly filtros: Filtros;

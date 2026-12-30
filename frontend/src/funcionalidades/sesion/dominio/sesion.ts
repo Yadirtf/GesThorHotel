@@ -88,6 +88,10 @@ export type ErrorSesion =
   | { readonly tipo: 'sin-conexion' }
   | { readonly tipo: 'inesperado' };
 
+/** Solo esto termina la sesión; un fallo pasajero (sin red, 503, 500) se reintenta sin sacar a nadie. */
+export const terminaLaSesion = ({ tipo }: ErrorSesion): boolean =>
+  tipo === 'terminada' || tipo === 'sin-acceso';
+
 const MARGEN_MS = 60_000;
 const MINIMO_MS = 5_000;
 

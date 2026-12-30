@@ -1,12 +1,28 @@
-import { createFileRoute, Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  Link,
+  Navigate,
+  useNavigate,
+  useRouterState,
+} from '@tanstack/react-router';
 
 import { useEffect, useState } from 'react';
 
-import { type Filtros, leerFiltros, PaginaLimpieza } from '@/funcionalidades/limpieza';
+import { Pagina } from '@/compartido/ui/pagina';
+import {
+  type Filtros,
+  leerFiltros,
+  PaginaLimpieza,
+  PaginaSinSenal,
+} from '@/funcionalidades/limpieza';
+import { useSesion } from '@/funcionalidades/sesion';
 
 import { useBuscada } from '../buscador/use-buscada';
 import { clasesEnlaceBoton, clasesEnlaceSecundario } from '../componentes/enlace-boton';
 import { PantallaTrabajo } from '../navegacion/pantalla-trabajo';
+import { useAbiertaSinSenal } from '../navegacion/use-abierta-sin-senal';
+import { useConservarFoco } from '../navegacion/use-conservar-foco';
+import { useEquipoCompartido } from '../navegacion/use-equipo-compartido';
 import { useSalidaConAviso } from '../navegacion/use-salida-con-aviso';
 
 declare module '@tanstack/react-router' {
@@ -31,6 +47,31 @@ function useHecho(): string | undefined {
 }
 
 function RutaLimpieza() {
+  const { sesion } = useSesion();
+  const { motivo, lista, seguia } = useAbiertaSinSenal();
+  useConservarFoco(motivo === null);
+  if (motivo) {
+    return (
+      <Pagina ancho="ancha">
+        <PaginaSinSenal lista={lista} motivo={motivo} />
+      </Pagina>
+    );
+  }
+  if (seguia === 'sin-sesion' && sesion.estado === 'anonima') {
+    return (
+      <Navigate
+        to="/entrar"
+        search={{ volver: '/limpieza' }}
+        state={{ terminoSinSenal: true }}
+        replace
+      />
+    );
+  }
+  return <LimpiezaConSesion seguia={seguia !== null} />;
+}
+
+function LimpiezaConSesion({ seguia }: { readonly seguia: boolean }) {
+  const compartido = useEquipoCompartido();
   const hecho = useHecho();
   const filtros = Route.useSearch();
   const navegar = useNavigate();
@@ -46,6 +87,8 @@ function RutaLimpieza() {
         <PaginaLimpieza
           key={sede.sedeId}
           miembroId={acceso.miembroId ?? ''}
+          compartido={compartido}
+          seguia={seguia}
           hecho={hecho}
           enlaceRepartir={(texto) => (
             <Link to="/limpieza/repartir" className={clasesEnlaceSecundario}>

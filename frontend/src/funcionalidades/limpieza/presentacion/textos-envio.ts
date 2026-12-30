@@ -20,6 +20,10 @@ export const textoSinSenal = (faltan: number, porLimpiar: boolean, leidoA: strin
     : `Sin señal. ${faltan} por enviar.`;
 };
 
+/** Hay señal y el servicio no responde. */
+export const textoSinRespuesta = (leidoA: string): string =>
+  `No pudimos conectarnos. Puedes seguir marcando. Ves lo de ${leidoA}`;
+
 export const textoServicioCaido = (faltan: number): string =>
   faltan === 1
     ? 'Aún no se ha podido enviar 1. Seguimos intentando.'

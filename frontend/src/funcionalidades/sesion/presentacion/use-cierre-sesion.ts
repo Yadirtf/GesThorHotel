@@ -51,9 +51,7 @@ export function useCierreSesion(
     if (!r.ok) return false;
     if (correo.current !== null && correo.current !== r.valor.correo) olvidar();
     else {
-      setSesion((previa) =>
-        previa.estado === 'activa' ? { estado: 'activa', perfil: r.valor } : previa,
-      );
+      setSesion((previa) => (previa.estado === 'activa' ? { ...previa, perfil: r.valor } : previa));
     }
     return true;
   }, [casos, olvidar, setSesion]);

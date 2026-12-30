@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { AlmacenMarcas } from '../aplicacion/puertos/almacen-marcas';
+import { crearConBase, terminar } from './indexeddb';
 
 const BASE = 'gesthor-limpieza';
 const MARCAS = 'marcas';
@@ -20,37 +21,7 @@ const esquemaMarca = z.object({
   rechazo: z.enum(['otro-dia', 'cambio-otro', 'no-es-tuya', 'sin-permiso']).nullable(),
 });
 
-const terminar = <T>(pedido: IDBRequest<T>): Promise<T> =>
-  new Promise((listo, falla) => {
-    pedido.onsuccess = () => {
-      listo(pedido.result);
-    };
-    pedido.onerror = () => {
-      falla(pedido.error ?? new Error('IndexedDB'));
-    };
-  });
-
-function abrir(): Promise<IDBDatabase> {
-  const pedido = indexedDB.open(BASE, 1);
-  pedido.onupgradeneeded = () => {
-    pedido.result.createObjectStore(MARCAS, { keyPath: 'id' });
-  };
-  return terminar(pedido);
-}
-
-/** Sin IndexedDB, llena o bloqueada: quien llama sigue como si no hubiera dónde guardar. */
-async function conBase<T>(trabajo: (base: IDBDatabase) => Promise<T>, siFalla: T): Promise<T> {
-  try {
-    const base = await abrir();
-    try {
-      return await trabajo(base);
-    } finally {
-      base.close();
-    }
-  } catch {
-    return siFalla;
-  }
-}
+const conBase = crearConBase(BASE, MARCAS, { keyPath: 'id' });
 
 /** Escribe y espera a que quede en el disco. */
 const alTerminar = (

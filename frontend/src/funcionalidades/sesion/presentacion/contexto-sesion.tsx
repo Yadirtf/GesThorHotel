@@ -36,8 +36,15 @@ export type Sesion =
       readonly terminada: boolean;
       /** Solo si se cerró por falta de uso en un dispositivo compartido: si se perdió algo sin guardar. */
       readonly faltaDeUso?: { readonly perdioCambios: boolean };
+      /** Aún no se sabe si la sesión sigue viva: no hay señal o el servicio no responde. Se sigue intentando (#104). */
+      readonly sinComprobar?: 'sin-senal' | 'servicio';
     }
-  | { readonly estado: 'activa'; readonly perfil: Perfil };
+  | {
+      readonly estado: 'activa';
+      readonly perfil: Perfil;
+      /** Acaba de entrar en esta pestaña; no se recuperó una sesión que ya estaba. */
+      readonly entro?: true;
+    };
 
 /**
  * Sesión ya abierta en la API que la pantalla aún no da por iniciada: primero muestra algo que la persona debe

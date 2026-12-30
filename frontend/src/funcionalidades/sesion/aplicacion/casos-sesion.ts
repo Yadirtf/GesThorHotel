@@ -11,6 +11,7 @@ import type {
 } from '../dominio/sesion';
 import type { Pestanas } from './puertos/pestanas';
 import { crearCierre } from './cierre';
+import { enFila } from './en-fila';
 import type { ServicioSesion } from './puertos/servicio-sesion';
 
 /** Tras la contraseña: la sesión ya abierta, o el paso del código (#62). */
@@ -60,10 +61,11 @@ const ESPERA_OTRA_PESTANA_MS = 400;
 const FIN_DE_GRACIA_MS = 31_000;
 
 export function crearCasosSesion(
-  servicio: ServicioSesion,
+  servicioSinOrden: ServicioSesion,
   pestanas: Pestanas,
   esperar: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
 ): CasosSesion {
+  const servicio = enFila(servicioSinOrden);
   const renovar = crearRenovar(servicio, esperar);
   const { cerrar, abandonar, olvidada } = crearCierre(servicio, pestanas);
 

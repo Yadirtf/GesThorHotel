@@ -26,3 +26,7 @@
 # Los recursos con hash en el nombre se pueden cachear sin límite.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# El trabajador que abre la app sin señal (#104): si se quedara en caché, un arreglo o su apagado tardarían en llegar.
+/sw.js
+  Cache-Control: no-cache
