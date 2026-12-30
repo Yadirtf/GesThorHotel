@@ -5,7 +5,7 @@ import { PaginaArmador } from '@/funcionalidades/armador-plan';
 import { useSesion } from '@/funcionalidades/sesion';
 
 import { clasesEnlaceSecundario, clasesEnlaceTexto } from '../componentes/enlace-boton';
-import { VolverAInicio } from '../componentes/volver-a-inicio';
+import { VolverAInicio } from '../navegacion/volver-a-inicio';
 import { SeguirConPlan, useSedesPorPagar } from '../navegacion/seguir-con-plan';
 import { ENLACE_WHATSAPP, enlaceWhatsappCon } from '../hoteles/contacto';
 import { EnlacePlanes } from '../navegacion/pantalla-consola';

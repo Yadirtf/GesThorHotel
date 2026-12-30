@@ -4,7 +4,13 @@ import { BarraAviso } from '@/compartido/ui/barra-aviso';
 
 import type { CambioEstado } from '../dominio/estado-limpieza';
 import type { MisTareas } from '../dominio/reparto';
-import { textoLlegaron, textoNoQuedo, textoRechazo, textoTerminoSinEnviar } from './textos-envio';
+import {
+  textoLlegaron,
+  textoNoQuedo,
+  textoRechazo,
+  textoTermino,
+  textoTerminoSinEnviar,
+} from './textos-envio';
 import { textoAviso } from './textos-limpieza';
 import { type Marcado, porContar } from './use-marcar';
 
@@ -72,10 +78,11 @@ function comoQuedo(
   const texto = textoAviso(ultimo);
   if (!('cambio' in ultimo)) return { texto, tono: 'advertencia' };
   const { habitacionId } = ultimo.cambio;
+  const falta = lista.tareas.some((t) => t.estado === 'sucia');
   if (corte === null || !pendientes.some((m) => m.habitacionId === habitacionId)) {
-    return { texto, tono: 'exito' };
+    return { texto: falta ? texto : textoTermino(texto), tono: 'exito' };
   }
-  return lista.tareas.some((t) => t.estado === 'sucia')
+  return falta
     ? { texto: `${texto}. Falta enviarla.`, tono: 'info' }
     : { texto: textoTerminoSinEnviar(faltan), tono: 'advertencia' };
 }

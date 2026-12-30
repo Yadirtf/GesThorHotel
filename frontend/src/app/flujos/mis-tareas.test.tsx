@@ -59,6 +59,7 @@ describe('Las habitaciones de quien limpia (#89)', () => {
     await lista();
     await userEvent.click(await boton('101'));
     expect(await screen.findByText('Terminaste por ahora')).toBeInTheDocument();
+    expect(screen.getByText('La 101 quedó limpia. Terminaste por ahora.')).toBeInTheDocument();
     await lista();
     await userEvent.click(screen.getByRole('button', { name: 'Deshacer' }));
     expect(await boton('101')).toBeInTheDocument();

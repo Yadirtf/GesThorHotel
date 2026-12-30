@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { useAtributoDocumento } from './use-atributo-documento';
 
@@ -22,9 +22,22 @@ function temaDelSistema(): Tema {
 }
 
 /** Vive en la raíz: los botones están en la barra o en la hoja del menú, que se desmonta al cerrarla. */
-export function ProveedorPreferencias({ children }: { readonly children: ReactNode }) {
+export function ProveedorPreferencias({
+  guiadaPorDefecto = false,
+  children,
+}: {
+  /** Para quien trabaja de pie y con guantes (#116). Se puede apagar; al cambiar de persona vuelve a decidirse. */
+  readonly guiadaPorDefecto?: boolean;
+  readonly children: ReactNode;
+}) {
   const [tema, setTema] = useAtributoDocumento<Tema>('tema', temaDelSistema);
-  const [densidad, setDensidad] = useAtributoDocumento<Densidad>('densidad', () => 'estandar');
+  const porDefecto = guiadaPorDefecto ? 'guiada' : 'estandar';
+  const [densidad, setDensidad] = useAtributoDocumento<Densidad>('densidad', () => porDefecto);
+  const [decidida, setDecidida] = useState(porDefecto);
+  if (decidida !== porDefecto) {
+    setDecidida(porDefecto);
+    setDensidad(porDefecto);
+  }
   useEffect(() => {
     // La barra del celular con la app instalada, del color del fondo.
     const fondo = getComputedStyle(document.documentElement).getPropertyValue('--fondo').trim();

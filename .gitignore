@@ -30,3 +30,6 @@ dump.rdb
 
 # Variables locales de wrangler dev
 .dev.vars
+
+# Temporales del generador de rutas
+.tanstack/

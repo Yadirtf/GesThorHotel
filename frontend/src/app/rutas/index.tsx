@@ -3,6 +3,7 @@ import { createFileRoute, Navigate } from '@tanstack/react-router';
 import { EncabezadoPagina } from '@/compartido/ui/encabezado-pagina';
 import { Esqueleto } from '@/compartido/ui/esqueleto';
 import { Pagina } from '@/compartido/ui/pagina';
+import { useAcceso } from '@/funcionalidades/acceso';
 import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
 import { useSesion } from '@/funcionalidades/sesion';
 
@@ -14,6 +15,7 @@ import { CierreInicio } from '../menu/cierre-inicio';
 import { PrimerDiaInicio } from '../menu/primer-dia-inicio';
 import { useListaPropia } from '../navegacion/use-lista-propia';
 import { useSinSesionAun } from '../navegacion/use-sin-sesion-aun';
+import { useSoloSuLista } from '../navegacion/use-solo-su-lista';
 
 /** Quien limpia abre la app sin señal y sigue en su lista; a los demás se les dice qué hace falta (#104). */
 function SinSesionAun({
@@ -34,13 +36,16 @@ function SinSesionAun({
 /** Con sesión saluda a quien entró; sin ella, la portada invita a registrar el hotel o a entrar. */
 function Bienvenida() {
   const { sesion } = useSesion();
+  const acceso = useAcceso();
+  const soloSuLista = useSoloSuLista();
   const sinSesion = useSinSesionAun();
   if (sinSesion) return <SinSesionAun motivo={sinSesion} />;
-  if (sesion.estado === 'comprobando') {
-    // Mismo alto que el encabezado: nada salta mientras se recupera la sesión.
+  if (sesion.estado === 'comprobando' || acceso.estado === 'cargando') {
+    // Mismo alto que el encabezado: nada salta mientras se sabe quién es y a dónde va.
     return <Esqueleto className="h-40 max-w-2xl" />;
   }
   if (sesion.estado === 'anonima') return <Portada />;
+  if (soloSuLista) return <Navigate to="/limpieza" replace />;
   return (
     <>
       <EncabezadoPagina antetitulo="Inicio" titulo={`Hola, ${sesion.perfil.nombre}`} />

@@ -44,6 +44,10 @@ export function armarMenu(
     );
 }
 
+/** No tiene nada más que hacer que lo suyo: esa pantalla es su Inicio (#116). */
+export const soloSuLista = (menu: readonly EntradaVisible[]): boolean =>
+  menu.length === 1 && menu[0]?.ruta === '/limpieza' && menu[0].soloLoSuyo;
+
 const MAXIMO_ATAJOS = 5;
 
 export interface AtajoVisible extends AtajoMenu {

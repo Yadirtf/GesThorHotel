@@ -3,6 +3,8 @@ import type { MisTareas } from './reparto';
 
 /** La lista de hoy de quien limpia, para abrirla sin señal (#104). No dice quién durmió ni quién sale. */
 export interface ListaGuardada extends Quien {
+  /** Con qué correo o usuario se entró: dice de quién es antes de saber a qué sedes entra. */
+  readonly cuenta: string;
   readonly sede: string;
   /** Cuándo se leyó, en milisegundos. */
   readonly leidaEn: number;

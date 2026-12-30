@@ -30,12 +30,14 @@ function textoFaltan({ tareas }: MisTareas): string {
 export function PaginaMisTareas({
   sede,
   miembroId,
+  cuenta,
   compartido,
   seguia,
   alPendiente,
 }: {
   readonly sede: AccesoListo['sede'];
   readonly miembroId: string;
+  readonly cuenta: string;
   /** En la tableta del hotel no se guarda la lista de nadie. */
   readonly compartido: boolean;
   /** Venía marcando en la lista guardada: sigue a la vista hasta leer la de ahora. */
@@ -65,6 +67,7 @@ export function PaginaMisTareas({
         {compartido || !lectura?.datos ? null : (
           <EnSuCelular
             quien={quien}
+            cuenta={cuenta}
             sede={sede.nombre}
             datos={lectura.datos}
             leidaEn={lectura.leidoEn}
@@ -122,18 +125,20 @@ function useMientrasTanto(
 /** Deja la lista en su celular y, cuando ya marcó alguna y no falta enviar nada, ofrece poner ahí la app. */
 function EnSuCelular({
   quien,
+  cuenta,
   sede,
   datos,
   leidaEn,
   alDia,
 }: {
   readonly quien: Quien;
+  readonly cuenta: string;
   readonly sede: string;
   readonly datos: MisTareas;
   readonly leidaEn: number;
   readonly alDia: boolean;
 }) {
-  useGuardarLista(quien, sede, datos, leidaEn);
+  useGuardarLista(quien, { cuenta, sede }, datos, leidaEn);
   const { faltan, rechazadas } = useColaPropia(quien);
   const tranquila = alDia && faltan === 0 && rechazadas.length === 0;
   return <TarjetaInstalar visible={tranquila && datos.tareas.some((t) => t.estado === 'limpia')} />;

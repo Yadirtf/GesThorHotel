@@ -5,7 +5,7 @@ import { useToqueDeliberado } from '@/compartido/ui/use-toque-deliberado';
 
 import type { Tarea } from '../dominio/reparto';
 import { idFicha, MarcaEstado } from './ficha-limpieza';
-import { textoSituacion } from './textos-reparto';
+import { iconoSituacion, textoSituacion } from './textos-reparto';
 import { useTardaEnEnviar } from './use-tarda-en-enviar';
 import type { Marcas } from './use-trabajo-limpieza';
 
@@ -28,7 +28,6 @@ export function FilaTarea({
   readonly alTerminar: (tarea: Tarea) => void;
 }) {
   const { habitacionId, numero, estado } = tarea;
-  const situacion = textoSituacion(tarea);
   const siEsDeliberado = useToqueDeliberado(estado, ESPERA_MS);
   const falta = estado === 'sucia';
   const guardando = marcas.guardando.has(habitacionId);
@@ -45,7 +44,7 @@ export function FilaTarea({
     >
       <div className="min-w-0 flex-1 basis-32">
         <p className="text-subtitulo font-semibold break-words tabular-nums">{numero}</p>
-        {situacion && falta ? <p className="text-detalle text-texto-suave">{situacion}</p> : null}
+        {falta ? <Situacion tarea={tarea} /> : null}
         {marcas.sinGuardar.has(habitacionId) ? (
           <p className="flex items-center gap-1.5 text-detalle font-semibold text-peligro-texto">
             <Icono nombre="alerta" />
@@ -60,21 +59,52 @@ export function FilaTarea({
         ) : null}
       </div>
       {falta ? (
-        <Boton
-          className="min-h-14 flex-1 basis-40 sm:flex-none"
-          cargando={guardando}
-          aria-label={guardando ? `Guardando la ${numero}` : `La ${numero} ya está limpia`}
-          onClick={() => {
+        <BotonLimpia
+          numero={numero}
+          guardando={guardando}
+          alTocar={() => {
             siEsDeliberado(() => {
               alTerminar(tarea);
             });
           }}
-        >
-          {guardando ? 'Guardando…' : 'Ya está limpia'}
-        </Boton>
+        />
       ) : (
         <MarcaEstado estado={estado} />
       )}
     </li>
+  );
+}
+
+/** Si quien durmió ahí se queda, sale hoy o ya se fue: dice si se puede entrar. */
+function Situacion({ tarea }: { readonly tarea: Tarea }) {
+  const texto = textoSituacion(tarea);
+  if (!texto) return null;
+  return (
+    <p className="flex items-center gap-1.5 text-detalle text-texto-suave">
+      <Icono nombre={iconoSituacion(tarea)} className="shrink-0" />
+      {texto}
+    </p>
+  );
+}
+
+function BotonLimpia({
+  numero,
+  guardando,
+  alTocar,
+}: {
+  readonly numero: string;
+  readonly guardando: boolean;
+  readonly alTocar: () => void;
+}) {
+  return (
+    <Boton
+      className="min-h-14 flex-1 basis-40 max-sm:px-3 sm:flex-none"
+      cargando={guardando}
+      aria-label={guardando ? `Guardando la ${numero}` : `La ${numero} ya está limpia`}
+      onClick={alTocar}
+    >
+      {guardando ? null : <Icono nombre="check" />}
+      {guardando ? 'Guardando…' : 'Ya está limpia'}
+    </Boton>
   );
 }

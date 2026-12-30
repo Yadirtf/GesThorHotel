@@ -26,14 +26,14 @@ export function useListaGuardada(): ListaGuardada | null | undefined {
 /** Guarda lo que se acaba de leer y deja la app lista para abrirse sin señal. */
 export function useGuardarLista(
   { sedeId, miembroId }: Quien,
-  sede: string,
+  { cuenta, sede }: Pick<ListaGuardada, 'cuenta' | 'sede'>,
   datos: MisTareas,
   leidaEn: number,
 ): void {
   const { lista, celular } = useCasosLimpieza();
   useEffect(() => {
-    void lista.guardar({ sedeId, miembroId, sede, datos, leidaEn });
-  }, [lista, sedeId, miembroId, sede, datos, leidaEn]);
+    void lista.guardar({ sedeId, miembroId, cuenta, sede, datos, leidaEn });
+  }, [lista, sedeId, miembroId, cuenta, sede, datos, leidaEn]);
   useEffect(() => {
     celular.prepararSinSenal();
   }, [celular]);

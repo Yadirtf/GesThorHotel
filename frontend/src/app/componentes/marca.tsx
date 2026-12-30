@@ -23,12 +23,13 @@ export function SimboloMarca({ className }: { readonly className: string }) {
 /**
  * En pantallas angostas queda solo el símbolo (el nombre sigue para el lector de pantalla): la barra
  * superior no debe empujar «Entrar» ni «Salir» fuera de la vista.
- * El nombre va en la tipografía de títulos.
+ * El nombre va en la tipografía de títulos. Quien solo ve su lista se queda en ella: pasar por Inicio la volvería a
+ * abrir y perdería «Deshacer» (#116).
  */
-export function Marca() {
+export function Marca({ inicio }: { readonly inicio: '/' | '/limpieza' }) {
   return (
     <Link
-      to="/"
+      to={inicio}
       className="inline-flex min-h-(--altura-control) items-center gap-2.5 rounded-control pr-2 text-texto"
     >
       <SimboloMarca className="size-8 shrink-0 text-primario" />

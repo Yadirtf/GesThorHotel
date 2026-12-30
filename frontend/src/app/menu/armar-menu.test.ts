@@ -6,7 +6,7 @@ import type { SedeAcceso } from '@/funcionalidades/acceso';
 
 import { crearEnrutador } from '../enrutador/enrutador';
 import { validarMenu } from '../composicion/validar-menu';
-import { armarMenu, atajosDe } from './armar-menu';
+import { armarMenu, atajosDe, soloSuLista } from './armar-menu';
 import { entradasRegistradas } from './entradas-registradas';
 
 const RECEPCION: readonly Permiso[] = [
@@ -178,6 +178,13 @@ describe('menú según los módulos', () => {
     );
     expect(menu).toHaveLength(1);
     expect(atajosDe(menu)).toEqual([]);
+  });
+});
+
+describe('quien solo ve su lista (#116)', () => {
+  it.each(Object.keys(PERMISOS_DE) as RolEfectivo[])('%s', (rol) => {
+    const menu = armarMenu(entradasRegistradas, sede(rol));
+    expect(soloSuLista(menu)).toBe(rol === 'camarera');
   });
 });
 
