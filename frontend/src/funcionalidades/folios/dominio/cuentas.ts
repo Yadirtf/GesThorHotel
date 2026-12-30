@@ -11,6 +11,11 @@ export interface Subcuenta {
   /** Negativo: a su favor. */
   readonly saldo: Dinero;
 }
+/** Una de las cuentas, con lo que se sabe de su factura (#107). */
+export interface CuentaDelFolio extends Subcuenta {
+  /** Hay una por hacer, y se hace fuera de esta app: todavía no las emite. */
+  readonly facturaAfuera: boolean;
+}
 /** Qué porcentaje paga cada cuenta, desde la 1. Suman 100. */
 export type Porcentajes = readonly number[];
 /** null: el hospedaje, o el cobro por cancelar. */
@@ -28,6 +33,10 @@ export interface PedidoDeReparto {
 }
 
 export const estaDividida = ({ cuentas }: Pick<Folio, 'cuentas'>): boolean => cuentas.length > 1;
+
+/** Las cuentas cuya factura hay que hacer afuera. */
+export const conFacturaAfuera = ({ cuentas }: Pick<Folio, 'cuentas'>): readonly number[] =>
+  cuentas.filter((c) => c.facturaAfuera).map((c) => c.numero);
 
 /** La cuenta como la ve quien paga una sola de sus partes. */
 export const soloDe = (folio: Folio, numero: number): Folio => {

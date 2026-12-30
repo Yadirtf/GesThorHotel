@@ -22987,11 +22987,29 @@
                 "saldo": {
                   "type": "string",
                   "pattern": "^-?\\d{1,16}\\.\\d{2}$"
+                },
+                "factura": {
+                  "nullable": true,
+                  "description": "null: no hay nada que facturar todavía",
+                  "type": "object",
+                  "properties": {
+                    "estado": {
+                      "type": "string",
+                      "enum": [
+                        "pendiente_integracion"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "estado"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
                 "numero",
-                "saldo"
+                "saldo",
+                "factura"
               ],
               "additionalProperties": false
             },

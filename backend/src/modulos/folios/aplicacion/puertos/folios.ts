@@ -2,6 +2,7 @@ import type { Fecha, Resultado } from '@gesthor/dominio';
 import type { ContextoEmpresa } from '../../../../compartido/dominio/contexto-empresa';
 import type { EventoDominio } from '../../../../compartido/dominio/evento-dominio';
 import type { ErrorFolio } from '../../dominio/errores-folio';
+import type { Integracion } from '../../dominio/factura';
 import type { Cierre, Cuenta } from '../../dominio/folio';
 import type { PosicionEnSede } from '../../dominio/lo-que-paga-una-empresa';
 import type { Movimiento, MovimientoNuevo } from '../../dominio/movimiento';
@@ -17,6 +18,8 @@ export interface CuentaConMovimientos {
   readonly repartos: Repartos;
   /** Lo que pasó a deber una empresa (#101), del más antiguo al más nuevo. */
   readonly traslados: readonly Traslado[];
+  /** Si las facturas se pueden pedir desde aquí. */
+  readonly integracion: Integracion;
 }
 
 /** Con el turno de ventas de la sede: hasta terminar, nadie cobra, mueve ni cancela esa reserva. */

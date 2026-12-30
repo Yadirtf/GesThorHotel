@@ -8,6 +8,10 @@ export const TEXTO_MOTIVO_REABRIR: Readonly<Record<MotivoDeReabrir, string>> = {
   'falta-un-consumo': 'Faltó un consumo',
 };
 
+/** La app no sabe si ya la hicieron: solo puede recordarlo. */
+export const SI_YA_SE_FACTURO =
+  'Si ya se hizo la factura, esto no la anula. No hagas otra sin revisar esa primero.';
+
 export const DUDA_DE_SALIDA: Readonly<Record<'salir' | 'antes' | 'reabrir', TextoAviso>> = {
   salir: {
     titulo: 'No sabemos si quedó el check-out',

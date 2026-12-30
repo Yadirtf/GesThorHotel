@@ -8,7 +8,7 @@ import { ReabrirEstadia } from '../../src/modulos/folios/aplicacion/reabrir-esta
 import { SalirAntes } from '../../src/modulos/folios/aplicacion/salir-antes';
 import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenticar-acceso';
 import { SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
-import { cuentaDe, foliosEnMemoria, RESERVA } from '../unitarias/folios/folios-en-memoria';
+import { cuentaDe, foliosEnMemoria, pesos, RESERVA } from '../unitarias/folios/folios-en-memoria';
 import { uuid } from '../unitarias/reservas/reservas-en-memoria';
 import { armarAutorizacion, MIEMBRO } from './apoyo-autorizacion';
 
@@ -54,6 +54,25 @@ describe('check-out por HTTP', () => {
     });
     expect((await volver().expect(200)).body).toMatchObject({ cierre: null });
     expect((await salir().expect(409)).body).toMatchObject({ codigo: 'salida.deshecha' });
+  });
+
+  it('con cargos, la cuenta dice que su factura está pendiente hasta que se deshace', async () => {
+    f.estado.cuenta = {
+      ...debiendo,
+      noches: debiendo.noches.map((n) => ({ ...n, precio: pesos(1n) })),
+    };
+    f.movimientos.push({
+      ...{ id: uuid(20), reservaId: RESERVA, tipo: 'pago', monto: pesos(3n), medio: 'efectivo' },
+      ...{ concepto: null, cuenta: 1, anulacion: null, registradoEn: new Date() },
+    });
+    const facturas = async (r: ReturnType<typeof salir>) =>
+      ((await r.expect(200)).body as { cuentas: { factura: unknown }[] }).cuentas;
+    const [salida] = [{ salidaId: uuid(21) }];
+    expect(await facturas(salir(salida))).toEqual([
+      { numero: 1, saldo: '0.00', factura: { estado: 'pendiente_integracion' } },
+    ]);
+    expect(await facturas(volver(salida))).toMatchObject([{ factura: null }]);
+    f.movimientos.length = 0;
   });
 
   it('debiendo, 409; otra reserva, 404', async () => {
