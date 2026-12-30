@@ -28,9 +28,8 @@ function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
   const alPendiente = useSalidaConAviso();
   const bloquearAtras = useBloquearAtras();
   // Lo que traía al entrar: de la cuenta se vuelve a donde se estaba antes de venir aquí.
-  const [{ delCalendario, deLlegadas, deGrupo, deReservas, recienRecibido = false }] = useState(
-    useRouterState({ select: (s) => s.location.state }),
-  );
+  const [{ delCalendario, deLlegadas, deGrupo, deCierre, deReservas, recienRecibido = false }] =
+    useState(useRouterState({ select: (s) => s.location.state }));
   const { sede } = acceso;
   const conPin = sesion.estado === 'activa' && sesion.perfil.conPin;
   return (
@@ -50,6 +49,7 @@ function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
             {...(delCalendario && { delCalendario })}
             {...(deLlegadas && { deLlegadas })}
             {...(deGrupo && { deGrupo })}
+            {...(deCierre && { deCierre })}
             deReservas={deReservas}
           />
         ) : null
@@ -60,6 +60,7 @@ function CheckInDeSede({ acceso }: { readonly acceso: AccesoListo }) {
           {...(delCalendario && { delCalendario })}
           {...(deLlegadas && { deLlegadas })}
           {...(deGrupo && { deGrupo })}
+          {...(deCierre && { deCierre })}
           deReservas={deReservas}
         />
       }

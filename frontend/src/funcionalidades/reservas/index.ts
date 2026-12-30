@@ -41,8 +41,10 @@ export { type PasoDeCheckIn, pasoDeCheckIn, tocaSalir } from './dominio/llegada'
 export type { Reserva } from './dominio/reserva';
 export { claveDeReservas, useReservaPorId } from './presentacion/use-reservas';
 export { type GrupoDeReserva, nombreGrupo, quienEs } from './dominio/quien-es';
-export { hoyEnElHotel } from './dominio/estadia';
+export { hoyEnElHotel, nocheEnElHotel } from './dominio/estadia';
 export { textoFechas } from './dominio/textos-reserva';
 export { type HuecoElegido, useReservarHabitacion } from './presentacion/use-reservar-habitacion';
+/** Lo que sobrevive al cambiar de pantalla sin escribirse en el equipo. */
+export { useEnMemoria } from './presentacion/use-en-memoria';
 export { useNoLlego } from './presentacion/use-no-llego';
 export { useBuscarReserva } from './presentacion/use-buscar-reserva';

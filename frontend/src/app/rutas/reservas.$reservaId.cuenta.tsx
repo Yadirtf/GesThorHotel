@@ -28,13 +28,14 @@ function useAPagar() {
 
 /** Lo que traía al entrar: del check-in se vuelve a donde se estaba antes. */
 function useDeDonde() {
-  const { delCalendario, deLlegadas, deGrupo, deReservas } = useRouterState({
+  const { delCalendario, deLlegadas, deGrupo, deCierre, deReservas } = useRouterState({
     select: (s) => s.location.state,
   });
   return {
     ...(delCalendario && { delCalendario }),
     ...(deLlegadas && { deLlegadas }),
     ...(deGrupo && { deGrupo }),
+    ...(deCierre && { deCierre }),
     deReservas,
   };
 }
