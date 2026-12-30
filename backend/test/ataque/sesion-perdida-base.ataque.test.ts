@@ -13,8 +13,9 @@ import { usarIpsDesde } from './cliente';
 const { hotelA, hotelB } = inject('entorno');
 const SIN_PERMISO = '42501';
 const EN_CURSO = 'SELECT * FROM plataforma.sesion_en_curso($1::uuid, true, $2::integer)';
-const ROTAR =
-  'SELECT * FROM plataforma.rotar_sesion(sha256($1::text::bytea), sha256($2::text::bytea))';
+const rotarCon = (columnas: string) =>
+  `SELECT ${columnas} FROM plataforma.rotar_sesion(sha256($1::text::bytea), sha256($2::text::bytea))`;
+const ROTAR = rotarCon('*');
 const semilla = randomBytes(32).toString('hex');
 let api: OtraApi;
 let duena = '';
@@ -135,7 +136,7 @@ describe('la API anterior sobre la base nueva', () => {
     const s = await entrar();
     const sid = sidDe(s.token);
     const [dos, tres] = [nuevo(), nuevo()];
-    const vieja = ROTAR.replace('*', 'resultado, sid, cuenta, empresa, metodo');
+    const vieja = rotarCon('resultado, sid, cuenta, empresa, metodo');
     expect(await comoRol('gesthor_sesion', vieja, [s.refresh, dos])).toEqual([
       { resultado: 'rotada', sid, cuenta: duena, empresa: hotelA.empresaId, metodo: 'pwd' },
     ]);
