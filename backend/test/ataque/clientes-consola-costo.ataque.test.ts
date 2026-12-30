@@ -42,16 +42,18 @@ beforeAll(async () => {
             generate_series(1, CASE WHEN h = ANY($2::uuid[]) THEN 10 ELSE 2 END) g`,
     [nuevos, pesados],
   );
-  await consultar(
-    `INSERT INTO movimientos_derecho (empresa_id, sede_id, modulo, tipo, origen, desde, vence_en, pago_ref, actor_id)
-     SELECT s.empresa_id, s.id, modulo, tipo, 'suscripcion', now() - (mes + 1) * interval '30 days',
-            CASE WHEN tipo = 'otorgar' THEN now() - mes * interval '30 days' + interval '1 hour' END,
-            'gta-' || mes, $2
-       FROM sedes s, unnest(ARRAY['servicios', 'lavanderia', 'motor-reservas']) modulo,
-            generate_series(0, 8) mes, unnest(ARRAY['otorgar', 'revocar']) tipo
-      WHERE s.empresa_id = ANY($1) AND NOT (tipo = 'revocar' AND mes = 0)`,
-    [nuevos, ana.cuentaId],
-  );
+  // Un mes por sentencia: juntos pasan del límite de 15 s por consulta en una máquina ocupada.
+  for (let mes = 0; mes <= 8; mes += 1)
+    await consultar(
+      `INSERT INTO movimientos_derecho (empresa_id, sede_id, modulo, tipo, origen, desde, vence_en, pago_ref, actor_id)
+       SELECT s.empresa_id, s.id, modulo, tipo, 'suscripcion', now() - ($3::int + 1) * interval '30 days',
+              CASE WHEN tipo = 'otorgar' THEN now() - $3::int * interval '30 days' + interval '1 hour' END,
+              'gta-' || $3::int, $2
+         FROM sedes s, unnest(ARRAY['servicios', 'lavanderia', 'motor-reservas']) modulo,
+              unnest(ARRAY['otorgar', 'revocar']) tipo
+        WHERE s.empresa_id = ANY($1) AND NOT (tipo = 'revocar' AND $3::int = 0)`,
+      [nuevos, ana.cuentaId, mes],
+    );
   await sembrarPlan(nuevos);
   await consultar('ANALYZE', []);
 }, 240_000);

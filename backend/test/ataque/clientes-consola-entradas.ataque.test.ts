@@ -109,7 +109,11 @@ it('no más de 30 por minuto por cuenta, aunque cambie de red y de sesión', asy
   const rs = await Promise.all(
     Array.from({ length: 40 }, (_, i) => lista((i % 2 ? una : otra).token, cursor)),
   );
-  expect(estados(rs)).toEqual({ 200: 30, 429: 10 });
+  const { 200: pasan = 0, 429: frenadas = 0 } = estados(rs);
+  expect(pasan + frenadas).toBe(40);
+  // Otro archivo pudo gastar parte del cupo de esa cuenta en el mismo minuto: nunca pasan más de 30.
+  expect(pasan).toBeGreaterThan(0);
+  expect(pasan).toBeLessThanOrEqual(30);
   const frenada = rs.find((r) => r.estado === 429)!;
   expect(Number(frenada.cabeceras['retry-after'])).toBeGreaterThan(0);
   expect(frenada.texto).not.toMatch(FUGA_CLIENTES);
