@@ -9,7 +9,7 @@ import {
   type Operadora,
   sid,
 } from './apoyo-clientes';
-import { limpiarPlanes, sembrarPlan } from './apoyo-clientes-siembra';
+import { limpiarPlanes, ponerPrimeros, sembrarPlan } from './apoyo-clientes-siembra';
 import { limpiarDerechos, sembrarCortesia } from './apoyo-cortesias';
 import { consultar } from './apoyo-habitaciones';
 import { operador, quitarOperadores } from './apoyo-oferta';
@@ -30,6 +30,7 @@ beforeAll(async () => {
   await sembrarCortesia(hotelA, op.cuentaId, 20);
   await sembrarCortesia(hotelB, op.cuentaId, 20);
   await sembrarPlan([hotelB.empresaId]);
+  await ponerPrimeros([hotelA, hotelB]);
 });
 afterAll(async () => {
   await limpiarDerechos();

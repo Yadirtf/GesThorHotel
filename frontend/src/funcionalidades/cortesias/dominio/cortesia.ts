@@ -14,6 +14,7 @@ export interface ModuloDeSede {
 
 /** Un hotel como lo ve quien administra GesThorHotel. */
 export interface Hotel {
+  readonly hotelId: string;
   readonly nit: string;
   readonly razonSocial: string;
   readonly sedes: readonly {
@@ -43,7 +44,7 @@ export interface CortesiaEscrita {
 export interface Cortesia extends Omit<CortesiaEscrita, 'modulo'> {
   /** Cada envío distinto lleva la suya: reintentar el mismo no da el módulo dos veces. */
   readonly solicitudId: string;
-  readonly nit: string;
+  readonly hotelId: string;
   readonly modulos: readonly CodigoModulo[];
 }
 

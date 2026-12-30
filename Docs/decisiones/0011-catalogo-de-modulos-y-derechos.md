@@ -141,8 +141,8 @@ A y II.
   cada camino nuevo amplía esa lista a la vista de la revisión. `prorrogar`, el segundo operador y la prueba única por
   NIT son de #74; el tope de días por prueba o regalo ya se aplica al otorgar.
 - **Tramos, no un vencimiento.** Cada `otorgar` abre un tramo `[desde, vence_en)` y nunca acorta otro: pagar enero
-  y marzo no regala febrero. `revocar` corta, en su instante, los tramos de **su origen**; apagar un módulo
-  registra un corte por cada origen vivo. «Nunca acorta un derecho pagado» vale para otorgar y prorrogar, no para
+  y marzo no regala febrero. `revocar` corta, en su instante, los tramos de **su origen**; retirar un módulo
+  registra un corte por cada origen gratis vivo. «Nunca acorta un derecho pagado» vale para otorgar y prorrogar, no para
   revocar. Lo que se revoca antes de empezar cuenta como nunca contratado.
 - **Devolver un pago corta solo ese pago (#82).** El `revocar` lleva el `pago_ref` y corta los tramos que abrió ese pago,
   sin importar en qué orden llegaron. Lo que cubre otro pago sigue encendido. Precisa el corte «de su origen» de arriba.
@@ -154,7 +154,7 @@ A y II.
   reintenta las que falten. Un bloqueo por empresa y sede ordena los cambios: el orden de `id` es el de
   confirmación dentro de la sede.
 - **Dependencias.** Al encender, la dependencia debe cubrir sin huecos todo el tiempo pedido de ahora en adelante.
-  Al apagar se miran en todas las versiones del catálogo, así un módulo retirado también se puede apagar. #82
+  Al retirar se miran en todas las versiones del catálogo, así un módulo retirado también se puede apagar. #82
   decide con qué versión se renueva un módulo retirado que el hotel ya pagó.
 - **Quién actúa** (`actor_id`) lo pone la base desde el contexto de la transacción y `gesthor_app` no puede
   escribir esa columna. Evita errores del código; no protege de una inyección SQL (ADR-0005, límite conocido).
@@ -203,7 +203,8 @@ A y II.
 Donde esta sección difiere de «Los derechos» y de «Precisiones de #64» (`prorrogar`, el token de plataforma y el
 segundo operador), manda esta.
 
-- **Sin token de plataforma.** Cada petición de la consola lleva el NIT, y `plataforma.empresa_para_operador` comprueba
+- **Sin token de plataforma.** Cada petición de la consola dice de qué hotel es (por su NIT en #74, por su identificador
+  desde #112), y la función de la base (`empresa_para_operador` o `hotel_para_operador`) comprueba
   en la base que la sesión es de un operador vigente (cuenta nombrada, contraseña y código, ADR-0020) antes de decir de
   qué hotel es. No queda abierto un permiso sobre un hotel entre una petición y otra, que es lo que el token acotado
   buscaba limitar. #112 lo revisa si la consola llega a mostrar datos de operación del hotel.
@@ -227,7 +228,7 @@ segundo operador), manda esta.
 - **En el registro del hotel** queda que GesThorHotel lo dio y hasta cuándo; el motivo, no.
 - **Hoy no se puede dar nada**: todos los opcionales están `proximamente`. El primero que pase a `disponible` se puede
   dar sin más cambios.
-- **Pendiente para #112:** retirar una prueba o un regalo antes de tiempo.
+- **Retirar** una prueba o un regalo antes de tiempo llegó con #112 (ver «Precisiones de #112»).
 
 ### Precisiones de #77
 
@@ -265,3 +266,15 @@ segundo operador), manda esta.
 - **No queda registro de quién leyó la lista**: hoy hay un solo operador y no lleva documentos ni contactos. Será
   obligatorio cuando haya otro operador o la consola muestre datos de la operación.
 - **Toda ruta `consola…` exige un operador**: una prueba falla si alguna lo olvida.
+- **La ficha** (`GET /api/v1/consola/hoteles/{hotelId}`) sí muestra el NIT, porque es un hotel a la vez, y los módulos de
+  cada sede activa con sus últimos 20 cambios y su motivo. No dice quién los hizo: hoy solo hay un operador.
+- **Un hotel se nombra por su identificador**, también al dar: un NIT solo va en el cuerpo de la búsqueda.
+- **Desde la consola solo se retira lo que se regaló.** Lo pagado lo corta la devolución de su pago, que es la que
+  devuelve el dinero; la base rechaza un corte de suscripción sin pago. `CambiarDerechos` ya no tiene «apagar».
+- **Retirar lleva el vencimiento que vio quien retira.** Si cambió hasta cuándo llega, responde 409. Repetirlo no
+  hace nada. No deja encendido un módulo sin otro que necesita, ni corta una prueba que un pago ya hecho continúa.
+- **Se acepta** que un retiro atrasado corte un regalo dado después en la misma sede y con el mismo último día: no se
+  distinguen por el vencimiento. Solo puede pasarle a un operador consigo mismo, queda en la bitácora y se arregla dándolo
+  otra vez.
+- **La base exige al operador también al retirar**, con el mismo disparador que al dar.
+- **El hotel ve en su Actividad** que GesThorHotel lo retiró, no el motivo. Sus datos quedan en solo lectura.

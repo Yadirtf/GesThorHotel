@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import type { HotelConModulos } from '../aplicacion/cortesias-de-hotel';
+import type { Retiro } from '../aplicacion/puertos/cortesias';
+import type { HotelConModulos } from '../aplicacion/modulos-del-hotel';
 
-const nit = z.string().min(1).max(30);
-export const esquemaBuscarHotel = z.strictObject({ nit });
+export const esquemaBuscarHotel = z.strictObject({ nit: z.string().min(1).max(30) });
 export type CuerpoBuscarHotel = z.output<typeof esquemaBuscarHotel>;
 
 export const esquemaDarCortesia = z.strictObject({
   /** La genera la pantalla en cada envío: repetirla no da el módulo dos veces. */
   solicitudId: z.uuid(),
-  nit,
+  hotelId: z.uuid(),
   sedeId: z.uuid(),
   /** Con los que necesita para funcionar. */
   modulos: z.array(z.string().min(1).max(50)).min(1).max(10),
@@ -19,7 +19,25 @@ export const esquemaDarCortesia = z.strictObject({
 });
 export type CuerpoDarCortesia = z.output<typeof esquemaDarCortesia>;
 
+export const esquemaRetirarCortesia = z.strictObject({
+  hotelId: z.uuid(),
+  sedeId: z.uuid(),
+  /** Con el vencimiento que muestra la ficha: si cambió entretanto, no se retira nada. */
+  modulos: z
+    .array(z.strictObject({ modulo: z.string().min(1).max(50), venceEn: z.iso.datetime() }))
+    .min(1)
+    .max(10),
+  motivo: z.string().max(500),
+});
+export type CuerpoRetirarCortesia = z.output<typeof esquemaRetirarCortesia>;
+
+export const aRetiro = ({ modulos, motivo }: CuerpoRetirarCortesia): Retiro => ({
+  modulos: modulos.map(({ modulo, venceEn }) => ({ modulo, venceEn: new Date(venceEn) })),
+  motivo,
+});
+
 export const esquemaHotel = z.object({
+  hotelId: z.uuid(),
   nit: z.string(),
   razonSocial: z.string(),
   sedes: z.array(
@@ -40,12 +58,14 @@ export const esquemaHotel = z.object({
 export type RespuestaHotel = z.output<typeof esquemaHotel>;
 
 export const aHotel = ({
-  nit: numero,
+  hotelId,
+  nit,
   razonSocial,
   sedes,
   coberturas,
 }: HotelConModulos): RespuestaHotel => ({
-  nit: numero,
+  hotelId,
+  nit,
   razonSocial,
   sedes: sedes.map(({ sedeId, nombre }) => ({
     sedeId,

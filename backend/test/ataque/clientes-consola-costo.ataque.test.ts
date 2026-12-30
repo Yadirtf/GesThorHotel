@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, inject, it } from 'vitest';
 import {
   arreglo,
   clientesDe,
+  HOTELES,
   contextoDe,
   enBase,
   lista,
@@ -17,7 +18,7 @@ import {
   sembrarPlan,
 } from './apoyo-clientes-siembra';
 import { consultar } from './apoyo-habitaciones';
-import { operador, quitarOperadores } from './apoyo-oferta';
+import { enviar, operador, quitarOperadores } from './apoyo-oferta';
 import { usarIpsDesde } from './cliente';
 
 /** Cuánto cuesta una página de la lista (#112) con la plataforma llena: 5.000 hoteles y medio millón de movimientos. */
@@ -86,6 +87,24 @@ it('la primera página, con los hoteles más pesados, y una del fondo', async ()
     expect(clientesDe(r)[0]?.modulos).toHaveLength(3);
     expect(ms, nombre).toBeLessThan(LIMITE_MS);
     expect(r.texto.length).toBeLessThan(20_000);
+  }
+});
+
+it('la ficha del hotel más pesado, también si lo último es de una sede que ya no está activa', async () => {
+  const hotel = [...nuevos].sort().reverse()[0]!;
+  for (const activas of [10, 1]) {
+    await consultar(
+      `UPDATE sedes SET estado = CASE WHEN n <= $2 THEN 'activa' ELSE 'inactiva' END
+         FROM (SELECT id AS sede, row_number() OVER (ORDER BY id) AS n FROM sedes WHERE empresa_id = $1) x
+        WHERE id = sede AND empresa_id = $1`,
+      [hotel, activas],
+    );
+    const [r, ms] = await medida(() => enviar(ana.token, 'GET', `${HOTELES}/${hotel}`));
+    process.stdout.write(`ficha con ${activas} sedes activas: ${ms} ms, ${r.texto.length} bytes\n`);
+    expect(r.estado, r.texto.slice(0, 200)).toBe(200);
+    expect(r.json?.sedes).toHaveLength(activas);
+    expect(r.json?.historial).toHaveLength(20);
+    expect(ms).toBeLessThan(LIMITE_MS);
   }
 });
 

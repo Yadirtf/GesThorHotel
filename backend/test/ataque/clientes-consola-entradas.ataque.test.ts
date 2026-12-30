@@ -94,7 +94,8 @@ it('ningún otro método ni una dirección torcida escriben o abren un hotel', a
     ['PUT', HOTELES],
     ['PATCH', HOTELES],
     ['DELETE', HOTELES],
-    ['GET', `${HOTELES}/${hotelB.empresaId}`],
+    ['POST', `${HOTELES}/${hotelB.empresaId}`],
+    ['DELETE', `${HOTELES}/${hotelB.empresaId}`],
     ['GET', `${HOTELES}/..%2f..%2fempresas`],
   ] as const)
     expect((await enviar(token(), metodo, ruta)).estado, `${metodo} ${ruta}`).toBe(404);

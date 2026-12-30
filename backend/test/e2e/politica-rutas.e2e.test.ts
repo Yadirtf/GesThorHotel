@@ -135,8 +135,10 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
     ).toEqual([
       'consola#consultar',
       'consola#otorgar',
+      'consola#retirar',
       'consola/conversion#ver',
       'consola/hoteles#lista',
+      'consola/hoteles#ver',
       'consola/oferta#guardar',
       'consola/oferta#publicar',
       'consola/oferta#ver',

@@ -9,8 +9,10 @@ const MENSAJES = {
   'derecho.nucleo_implicito': 'El núcleo va siempre incluido: no se enciende ni se apaga',
   'derecho.modulo_no_disponible': 'Un módulo todavía no se puede contratar',
   'derecho.dependencia_faltante': 'Un módulo necesita otro que no está encendido todo ese tiempo',
-  'derecho.dependiente_activo': 'Otro módulo encendido lo necesita: apágalos juntos',
+  'derecho.dependiente_activo': 'Otro módulo que sigue encendido lo necesita',
   'derecho.sin_derecho': 'La sede nunca ha tenido ese módulo',
+  'derecho.pagado': 'Ese módulo está pagado: se apaga al devolver su pago',
+  'derecho.cambio_entretanto': 'Ese módulo cambió mientras lo revisabas. Mira cómo quedó',
   'derecho.vigencia_invalida': 'Las fechas del derecho no son válidas',
   'derecho.dias_excedidos': 'Son más días de los que se pueden dar de una vez',
   'derecho.prueba_ya_usada':

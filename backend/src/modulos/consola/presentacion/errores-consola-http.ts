@@ -9,6 +9,7 @@ const ESTADOS: Readonly<Record<string, HttpStatus>> = {
   'consola.solo_operador': HttpStatus.FORBIDDEN,
   'consola.nit_invalido': HttpStatus.BAD_REQUEST,
   'consola.hotel_no_encontrado': HttpStatus.NOT_FOUND,
+  'consola.hotel_inexistente': HttpStatus.NOT_FOUND,
   'consola.sede_no_encontrada': HttpStatus.NOT_FOUND,
   'derecho.solo_operador': HttpStatus.FORBIDDEN,
   'derecho.sin_catalogo': HttpStatus.SERVICE_UNAVAILABLE,

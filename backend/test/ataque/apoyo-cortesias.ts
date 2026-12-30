@@ -7,6 +7,7 @@ import { BuscadorHotelesPg } from '../../src/modulos/empresas/infraestructura/bu
 import { CambiarDerechos } from '../../src/modulos/suscripciones/aplicacion/cambiar-derechos';
 import { ConsultarCoberturas } from '../../src/modulos/suscripciones/aplicacion/consultar-coberturas';
 import { DarCortesia } from '../../src/modulos/suscripciones/aplicacion/dar-cortesia';
+import { RetirarCortesia } from '../../src/modulos/suscripciones/aplicacion/retirar-cortesia';
 import { RepositorioDerechosPg } from '../../src/modulos/suscripciones/infraestructura/repositorio-derechos-pg';
 import { conectarComoApp } from '../integracion/rls/conexion-como-app';
 import { FUENTE } from '../unitarias/suscripciones/derechos-en-memoria';
@@ -33,9 +34,9 @@ export async function nitDe({ empresaId }: HotelSembrado): Promise<string> {
 }
 
 /** Una cortesía en regla para la primera sede del hotel B; hoy da 409 porque ningún módulo está a la venta. */
-export const cortesia = (nit: string, cambios: Record<string, unknown> = {}) => ({
+export const cortesia = (hotelId: string, cambios: Record<string, unknown> = {}) => ({
   solicitudId: randomUUID() as string,
-  nit,
+  hotelId,
   sedeId: inject('entorno').hotelB.sedeId,
   modulos: ['servicios'] as unknown,
   origen: 'regalo',
@@ -98,21 +99,23 @@ export function consolaAbierta() {
   const repositorio = new RepositorioDerechosPg({
     ejecutar: (ctx, trabajo) => ejecutarEnEmpresa(conexion, ctx, trabajo),
   });
+  const cambiar = new CambiarDerechos(repositorio, FUENTE);
   const consola = new CortesiasDeHotel(
     new BuscadorHotelesPg(crearEjecutorIdentidad(conexion)),
     new ConsultarCoberturas(repositorio, { ahora: () => new Date() }, ['servicios', 'lavanderia']),
-    new DarCortesia(new CambiarDerechos(repositorio, FUENTE)),
+    new DarCortesia(cambiar),
+    new RetirarCortesia(cambiar),
   );
   return {
     /** «dado», el código del rechazo, o «falla: …» con el código de PostgreSQL si por HTTP sería un 500. */
     async dar(
       op: Sesion & { cuentaId: string },
       empresaId: string,
-      { nit, sedeId, ...resto }: ReturnType<typeof cortesia>,
+      { hotelId, sedeId, ...resto }: ReturnType<typeof cortesia>,
     ): Promise<string> {
       const sesion = { cuentaId: op.cuentaId, empresaId, sesionId: sidDe(op.token) };
       try {
-        const r = await consola.otorgar(sesion, { nit, sedeId }, resto as never);
+        const r = await consola.otorgar(sesion, { hotelId, sedeId }, resto as never);
         return r.ok ? 'dado' : r.error.codigo;
       } catch (error) {
         return `falla: ${(error as { cause?: { code?: string } }).cause?.code ?? String(error)}`;

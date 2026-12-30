@@ -12,7 +12,7 @@ import {
   DAR,
   hotel,
   modulo,
-  NIT,
+  HOTEL,
   RUTA,
 } from './datos-cortesias';
 import { SEDE_A, SEDE_B } from './datos-equipo';
@@ -85,7 +85,7 @@ describe('Pruebas y regalos desde la consola (#74)', () => {
     ).toBeInTheDocument();
     expect(de(DAR)[0]?.cuerpo).toEqual({
       solicitudId: expect.any(String) as string,
-      nit: NIT,
+      hotelId: HOTEL,
       sedeId: SEDE_A,
       modulos: ['lavanderia', 'servicios'],
       origen: 'prueba',

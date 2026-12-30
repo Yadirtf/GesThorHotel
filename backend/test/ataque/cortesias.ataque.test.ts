@@ -52,8 +52,8 @@ async function rechazado(
     ['POST', CONSULTAS, { nit: SIN_REGISTRAR }],
     ['POST', CONSULTAS, { nit: 'x' }],
     ['POST', CONSULTAS, { nada: 1 }],
-    ['POST', CORTESIAS, cortesia(nitB)],
-    ['POST', CORTESIAS, cortesia(nitA, { sedeId: hotelA.sedeId, origen: 'prueba' })],
+    ['POST', CORTESIAS, cortesia(hotelB.empresaId)],
+    ['POST', CORTESIAS, cortesia(hotelA.empresaId, { sedeId: hotelA.sedeId, origen: 'prueba' })],
     ['POST', CORTESIAS, cortesia(SIN_REGISTRAR)],
     ['POST', CORTESIAS, { nada: 1 }],
   ] as const) {
@@ -145,7 +145,7 @@ describe('quien dejó de ser operadora', () => {
     const { token } = await operador(OP);
     const antes = await fotoDerechos();
     const enVuelo = Array.from({ length: 24 }, (_, i) =>
-      i % 3 ? buscar(token, { nit: nitB }) : dar(token, cortesia(nitB)),
+      i % 3 ? buscar(token, { nit: nitB }) : dar(token, cortesia(hotelB.empresaId)),
     );
     await quitarOperadores();
     for (const r of await Promise.all(enVuelo)) {

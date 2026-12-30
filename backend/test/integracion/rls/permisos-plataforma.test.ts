@@ -38,6 +38,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'equipo_de_empresa', 'EXECUTE'],
   // La oferta de planes (#219): la lee y la cambia solo por funciones que exigen un operador.
   ['gesthor_app', 'guardar_oferta', 'EXECUTE'],
+  ['gesthor_app', 'hotel_para_operador', 'EXECUTE'],
   ['gesthor_app', 'hoteles_para_operador', 'EXECUTE'],
   ['gesthor_app', 'leer_conversion', 'EXECUTE'],
   ['gesthor_app', 'mi_cuenta', 'EXECUTE'],
@@ -71,6 +72,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_cobros', 'referencias_pago', 'SELECT'],
   // gesthor_consola: dueño de las lecturas entre hoteles de la consola (#112). Solo lee, por columna, y nunca el NIT.
   ['gesthor_consola', 'derechos_para_operador', 'EXECUTE'],
+  ['gesthor_consola', 'hotel_para_operador', 'EXECUTE'],
   ['gesthor_consola', 'hoteles_para_operador', 'EXECUTE'],
   ['gesthor_consola', 'nits_registrados.empresa_id', 'SELECT'],
   ['gesthor_consola', 'nits_registrados.registrado_en', 'SELECT'],

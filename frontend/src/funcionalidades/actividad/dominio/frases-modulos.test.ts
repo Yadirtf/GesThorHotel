@@ -32,6 +32,22 @@ describe('módulos en la actividad (#64, #74)', () => {
         detalle: { referencia: 'Restaurante', variante: 'regalo' },
       },
     ],
+    [
+      'GesThorHotel retiró la prueba del módulo Restaurante',
+      {
+        tipo: 'suscripciones.modulo-apagado',
+        autor: null,
+        detalle: { referencia: 'Restaurante', variante: 'prueba' },
+      },
+    ],
+    [
+      'Se apagó el módulo Restaurante',
+      {
+        tipo: 'suscripciones.modulo-apagado',
+        autor: null,
+        detalle: { referencia: 'Restaurante' },
+      },
+    ],
   ])('%s', (esperada, movimiento) => {
     const { quien, que } = contar(movimientoDe(movimiento));
     expect([quien, que].filter(Boolean).join(' ')).toBe(esperada);

@@ -178,7 +178,7 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'identidad.pin-agotado': nombrado('dispositivoId'),
 };
 
-/** Una prueba o un regalo de GesThorHotel (#74): vence a medianoche, así que el último día que sirve es el anterior. */
+/** Una prueba o un regalo de GesThorHotel (#74): vence a medianoche, así que el último día que sirve es el anterior. Retirado no lleva día. */
 function cortesia({ origen, venceEn }: Carga): Partial<Detalle> {
   if (origen !== 'prueba' && origen !== 'regalo') return {};
   const fin = Date.parse(texto(venceEn) ?? '');
@@ -192,8 +192,7 @@ export function describirEvento(tipo: TipoEvento, carga: unknown, nombres: Nombr
   const leida = objeto(carga);
   if (tipo === 'suscripciones.modulo-encendido' || tipo === 'suscripciones.modulo-apagado') {
     const referencia = nombres.modulo(texto(leida.modulo) ?? '');
-    const dado = tipo === 'suscripciones.modulo-encendido' ? cortesia(leida) : {};
-    return { ...SIN_DETALLE, referencia, ...dado };
+    return { ...SIN_DETALLE, referencia, ...cortesia(leida) };
   }
   const deQuien = DE_COMPANIAS.test(tipo) ? nombres.companias : nombres.porId;
   const nombreDe = (id: unknown) => deQuien.get(texto(id) ?? '') ?? null;

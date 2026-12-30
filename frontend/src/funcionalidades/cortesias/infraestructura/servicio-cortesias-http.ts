@@ -10,6 +10,7 @@ import { type ErrorCortesias, type Hotel, ultimoDiaAntesDe } from '../dominio/co
 
 /** Las formas del contrato. El cliente HTTP exige que coincidan exactamente. */
 const esquemaHotel = z.object({
+  hotelId: z.string(),
   nit: z.string(),
   razonSocial: z.string(),
   sedes: z.array(

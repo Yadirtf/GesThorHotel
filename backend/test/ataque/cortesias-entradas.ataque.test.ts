@@ -42,14 +42,14 @@ beforeAll(async () => {
 afterAll(quitarOperadores);
 
 describe('buscar por NIT', () => {
-  it('solo da el hotel pedido, sin su id, y las sedes de ningún otro', async () => {
+  it('solo da el hotel pedido, y las sedes de ningún otro', async () => {
     const r = await buscar(token(), { nit: nitB });
     sinFuga(r, 200, 'hotel B');
     expect(r.json).toMatchObject({ nit: nitB, razonSocial: 'Hotel Ataque B SAS' });
     expect((r.json?.sedes as { sedeId: string }[]).map((s) => s.sedeId).sort()).toEqual(
       [hotelB.sedeId, hotelB.sedeSinRol].sort(),
     );
-    expect(r.texto).not.toContain(hotelB.empresaId);
+    expect(r.texto).not.toContain(hotelA.empresaId);
   });
 
   it('comodines, inyección, unicode, a medias, listas y tipos cambiados: 400', async () => {
@@ -117,7 +117,7 @@ describe('buscar por NIT', () => {
 describe('dar un módulo', () => {
   it('hoy ninguno está a la venta: 409 y no se escribe nada', async () => {
     for (const cambios of [{}, { origen: 'prueba', modulos: ['lavanderia', 'servicios'] }]) {
-      const r = await dar(token(), cortesia(nitB, cambios));
+      const r = await dar(token(), cortesia(hotelB.empresaId, cambios));
       sinFuga(r, 409, JSON.stringify(cambios));
       expect(r.json?.codigo).toBe('derecho.modulo_no_disponible');
     }
@@ -126,25 +126,28 @@ describe('dar un módulo', () => {
 
   it('la sede de otro hotel, inventada o desactivada: 404', async () => {
     await consultar(`UPDATE sedes SET estado = 'inactiva' WHERE id = $1`, [hotelB.sedeSinRol]);
-    for (const [nit, sedeId] of [
-      [nitB, hotelA.sedeId],
-      [nitA, hotelB.sedeId],
-      [nitB, randomUUID()],
-      [nitB, hotelB.sedeSinRol],
+    for (const [hotelId, sedeId] of [
+      [hotelB.empresaId, hotelA.sedeId],
+      [hotelA.empresaId, hotelB.sedeId],
+      [hotelB.empresaId, randomUUID()],
+      [hotelB.empresaId, hotelB.sedeSinRol],
     ] as const) {
-      const r = await dar(token(), cortesia(nit, { sedeId }));
+      const r = await dar(token(), cortesia(hotelId, { sedeId }));
       sinFuga(r, 404, sedeId);
       expect(r.json?.codigo).toBe('consola.sede_no_encontrada');
     }
     await restaurarHoteles();
-    const r = await dar(token(), cortesia('899999068'));
-    expect(r.json).toMatchObject({ estado: 404, codigo: 'consola.hotel_no_encontrado' });
+    const r = await dar(token(), cortesia(randomUUID()));
+    expect(r.json).toMatchObject({ estado: 404, codigo: 'consola.hotel_inexistente' });
     expect(await fotoDerechos()).toEqual(antes);
   });
 
   it('campos colados, origen pagado, días absurdos, módulos raros y textos vacíos: 400', async () => {
     for (const cambios of [
       { empresaId: hotelA.empresaId },
+      { nit: nitB },
+      { hotelId: `{${hotelB.empresaId}}` },
+      { hotelId: [hotelB.empresaId] },
       { pagoRef: 'gratis' },
       { venceEn: null },
       { origen: 'suscripcion' },
@@ -168,7 +171,7 @@ describe('dar un módulo', () => {
       { sedeId: '*' },
       { sedeId: [hotelB.sedeId] },
     ]) {
-      const r = await dar(token(), cortesia(nitB, cambios));
+      const r = await dar(token(), cortesia(hotelB.empresaId, cambios));
       sinFuga(r, 400, JSON.stringify(cambios).slice(0, 80));
       expect(r.texto.length).toBeLessThan(2_000);
     }
@@ -178,17 +181,18 @@ describe('dar un módulo', () => {
 
 describe('el registro de la API', () => {
   it('aunque la base falle a mitad de camino, no queda el NIT ni el motivo', async () => {
-    const funcion = 'FUNCTION plataforma.empresa_para_operador(uuid, text)';
+    const funciones =
+      'FUNCTION plataforma.empresa_para_operador(uuid, text), plataforma.hotel_para_operador(uuid, uuid)';
     const motivo = 'Motivo que no se registra';
-    await consultar(`REVOKE EXECUTE ON ${funcion} FROM gesthor_app`, []);
+    await consultar(`REVOKE EXECUTE ON ${funciones} FROM gesthor_app`, []);
     try {
       for (const r of [
         await buscar(token(), { nit: nitB }),
-        await dar(token(), cortesia(nitB, { motivo })),
+        await dar(token(), cortesia(hotelB.empresaId, { motivo })),
       ])
         sinFuga(r, 500, 'sin permiso en la base');
     } finally {
-      await consultar(`GRANT EXECUTE ON ${funcion} TO gesthor_app`, []);
+      await consultar(`GRANT EXECUTE ON ${funciones} TO gesthor_app`, []);
     }
     const registro = registroDesde(marca);
     for (const secreto of [nitA, nitB, motivo, 'Hotel Ataque B'])

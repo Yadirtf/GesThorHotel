@@ -463,6 +463,20 @@
       "when": 1799132024000,
       "tag": "0065_consola_clientes",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1799135624000,
+      "tag": "0066_ficha_consola",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1799139224000,
+      "tag": "0067_retirar_cortesias",
+      "breakpoints": true
     }
   ]
 }

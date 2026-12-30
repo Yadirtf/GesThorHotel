@@ -25,11 +25,14 @@ import { CortesiasDeHotel } from '../aplicacion/cortesias-de-hotel';
 import { valorDe } from './errores-consola-http';
 import {
   aHotel,
+  aRetiro,
   type CuerpoBuscarHotel,
   type CuerpoDarCortesia,
+  type CuerpoRetirarCortesia,
   esquemaBuscarHotel,
   esquemaDarCortesia,
   esquemaHotel,
+  esquemaRetirarCortesia,
   type RespuestaHotel,
 } from './esquemas-cortesias';
 
@@ -76,8 +79,30 @@ export class CortesiasController {
   @ApiConflictResponse(error('Ese módulo no se le puede dar a esa sede: dice por qué'))
   async otorgar(
     @SesionActual() sesion: SesionDePeticion,
-    @Body(new CuerpoValidado(esquemaDarCortesia)) { nit, sedeId, ...cortesia }: CuerpoDarCortesia,
+    @Body(new CuerpoValidado(esquemaDarCortesia))
+    { hotelId, sedeId, ...cortesia }: CuerpoDarCortesia,
   ): Promise<RespuestaHotel> {
-    return aHotel(valorDe(await this.cortesias.otorgar(sesion, { nit, sedeId }, cortesia)));
+    return aHotel(valorDe(await this.cortesias.otorgar(sesion, { hotelId, sedeId }, cortesia)));
+  }
+
+  @Post('cortesias/retiros')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  @LimitePorCuenta({ nombre: 'consola-retiro', topes: [[20, HORA]] })
+  @ApiBody({ schema: cuerpoOpenApi(esquemaRetirarCortesia) })
+  @ApiOkResponse({
+    description: 'Retirado (o ya lo estaba). El hotel como quedó',
+    standardSchema: esquemaHotel,
+  })
+  @ApiBadRequestResponse(error('Un dato no sirve: dice cuál'))
+  @ApiNotFoundResponse(error('El hotel o la sede no existen'))
+  @ApiConflictResponse(
+    error('Está pagado, otro módulo lo necesita o cambió entretanto: dice cuál de las tres'),
+  )
+  async retirar(
+    @SesionActual() sesion: SesionDePeticion,
+    @Body(new CuerpoValidado(esquemaRetirarCortesia)) cuerpo: CuerpoRetirarCortesia,
+  ): Promise<RespuestaHotel> {
+    return aHotel(valorDe(await this.cortesias.retirar(sesion, cuerpo, aRetiro(cuerpo))));
   }
 }

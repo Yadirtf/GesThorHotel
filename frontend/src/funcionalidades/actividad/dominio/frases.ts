@@ -17,7 +17,9 @@ import {
   enCuenta,
   persona,
   modulo,
+  delModulo,
   COMO_SE_DIO,
+  COMO_SE_RETIRO,
   fijo,
 } from './verbos';
 
@@ -29,6 +31,11 @@ export interface Frase {
 
 /** Una prueba o un regalo lo da GesThorHotel; lo demás se encendió al pagarlo (#74). */
 const encendido: Contar = (d) => modulo((d.variante && COMO_SE_DIO[d.variante]) ?? 'encendió')(d);
+
+const apagado: Contar = (d) => {
+  const retiro = d.variante && COMO_SE_RETIRO[d.variante];
+  return (retiro ? delModulo(retiro) : modulo('apagó'))(d);
+};
 
 function estadoDelDia(detalle: Detalle): string {
   const nuevo = detalle.cambios.find(({ campo }) => campo === 'estadoDelDia')?.despues;
@@ -59,7 +66,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'empresas.invitacion-anulada': persona('anuló la invitación', 'de'),
   'empresas.invitacion-aceptada': fijo('se unió al equipo'),
   'suscripciones.modulo-encendido': encendido,
-  'suscripciones.modulo-apagado': modulo('apagó'),
+  'suscripciones.modulo-apagado': apagado,
   'cobros.orden-pagada': ({ referencia }) => `pagó el plan${referencia ? ` ${referencia}` : ''}`,
   'cobros.orden-anulada': ({ referencia }) =>
     `tuvo una devolución del pago del plan${referencia ? ` ${referencia}` : ''}`,
@@ -182,6 +189,9 @@ function sinAutor({ tipo, detalle }: Movimiento): string | null {
   }
   if (tipo === 'suscripciones.modulo-encendido' && variante) {
     return `GesThorHotel ${encendido(detalle)}`;
+  }
+  if (tipo === 'suscripciones.modulo-apagado' && variante) {
+    return `GesThorHotel ${apagado(detalle)}`;
   }
   const estado = {
     'suscripciones.modulo-encendido': 'encendió',
