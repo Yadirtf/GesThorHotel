@@ -15,6 +15,13 @@ export interface LectorDeEmpresa<E extends EmpresaQuePaga> {
   leer(contexto: ContextoEmpresa, companiaId: string): Promise<E | null>;
 }
 
+export interface EmpresasQuePagan {
+  varias(
+    contexto: ContextoEmpresa,
+    companiaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, EmpresaQuePaga>>;
+}
+
 export interface NombresDeEmpresas {
   leer(contexto: ContextoEmpresa, ids: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }

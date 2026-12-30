@@ -13,6 +13,11 @@ export interface CompaniaBreve {
 export interface CompaniasBreves {
   /** También las archivadas: siguen siendo la de quien ya la tenía. */
   leer(contexto: ContextoEmpresa, companiaId: string): Promise<CompaniaBreve | null>;
+  /** De una vez, por su id; también las archivadas. */
+  varias(
+    contexto: ContextoEmpresa,
+    companiaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, CompaniaBreve>>;
   /** Las que se pueden elegir, en orden alfabético. */
   activas(
     contexto: ContextoEmpresa,

@@ -1,6 +1,6 @@
 import { Dinero, type Fecha } from '@gesthor/dominio';
 import { type Conteo, conIndicadores, type Indicadores, sumar } from './indicadores';
-import { diasDe, type Periodo } from './periodo';
+import { diasDe, type Periodo } from '../../../compartido/dominio/periodo-de-informe';
 
 /**
  * - `cerrado`: se cuentan las habitaciones que había al cerrarlo; varios días cerrados juntos llevan las mismas.

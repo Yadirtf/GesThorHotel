@@ -1,9 +1,9 @@
-import { Controller, Get, Header, HttpStatus, Inject, Query } from '@nestjs/common';
+import { Controller, Get, Header, Inject, Query } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { AccesoDePeticion } from '../../../compartido/dominio/acceso';
 import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/errores-comunes.decorador';
 import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esquema-error-api';
-import { ExcepcionPublica } from '../../../compartido/presentacion/filtros/excepcion-publica';
+import { valorDeInforme } from '../../../compartido/presentacion/filtros/valor-de-informe';
 import {
   AccesoActual,
   Requiere,
@@ -18,12 +18,14 @@ import {
 } from '../../../compartido/presentacion/seguridad/limite-por-cuenta';
 import { solicitante } from '../../../compartido/presentacion/seguridad/solicitud';
 import { CuerpoValidado } from '../../../compartido/presentacion/validacion/cuerpo-validado';
+import {
+  type ConsultaPeriodo,
+  esquemaPeriodo,
+} from '../../../compartido/presentacion/validacion/esquema-periodo';
 import { ConsultarOcupacion } from '../aplicacion/consultar-ocupacion';
 import {
   aRespuestaOcupacion,
-  type ConsultaPeriodo,
   esquemaOcupacion,
-  esquemaPeriodo,
   type RespuestaOcupacion,
 } from './esquemas-ocupacion';
 
@@ -55,8 +57,6 @@ export class InformeOcupacionController {
     @Query(new CuerpoValidado(esquemaPeriodo)) fechas: ConsultaPeriodo,
   ): Promise<RespuestaOcupacion> {
     const leido = await this.consultar.ejecutar(solicitante(sesion, acceso), fechas);
-    if (leido.ok) return aRespuestaOcupacion(leido.valor);
-    const { codigo, mensaje } = leido.error;
-    throw new ExcepcionPublica(HttpStatus.BAD_REQUEST, mensaje, { codigo });
+    return aRespuestaOcupacion(valorDeInforme(leido));
   }
 }

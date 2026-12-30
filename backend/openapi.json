@@ -15314,6 +15314,347 @@
         ]
       }
     },
+    "/api/v1/informes/caja": {
+      "get": {
+        "operationId": "InformeCajaController_resumen_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": true,
+            "in": "query",
+            "description": "AAAA-MM-DD, incluido. 31 días como máximo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": true,
+            "in": "query",
+            "description": "AAAA-MM-DD. Una caja es del día en que se abrió, que termina a las 5:00 a. m.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Por persona y medio de pago, y lo que retuvieron las empresas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InformeCaja"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fechas inválidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "informes"
+        ]
+      }
+    },
+    "/api/v1/informes/caja/turnos": {
+      "get": {
+        "operationId": "InformeCajaController_turnos_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "El `siguiente` previo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "required": true,
+            "in": "query",
+            "description": "AAAA-MM-DD, incluido. 31 días como máximo",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "required": true,
+            "in": "query",
+            "description": "AAAA-MM-DD. Una caja es del día en que se abrió, que termina a las 5:00 a. m.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cada caja cerrada, con lo que conviene mirar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CajasDelInforme"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filtros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "informes"
+        ]
+      }
+    },
+    "/api/v1/informes/caja/turnos/{turnoId}": {
+      "get": {
+        "operationId": "InformeCajaController_uno_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "turnoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Esa caja, con sus devoluciones y anulaciones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetalleDeCaja"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No está en la sede, o sigue abierta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "informes"
+        ]
+      }
+    },
     "/api/v1/reservas/{reservaId}/folio/traslados": {
       "get": {
         "operationId": "TrasladosController_ver_v1",
@@ -23803,6 +24144,593 @@
         "required": [
           "turnos",
           "siguiente"
+        ],
+        "additionalProperties": false
+      },
+      "InformeCaja": {
+        "type": "object",
+        "properties": {
+          "abiertas": {
+            "type": "object",
+            "properties": {
+              "cuantas": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "desde": {
+                "nullable": true,
+                "description": "La más antigua; null: ninguna",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "cuantas",
+              "desde"
+            ],
+            "additionalProperties": false,
+            "description": "Las que siguen abiertas, también de antes de esos días: no suman aquí"
+          },
+          "medios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "medio": {
+                  "type": "string",
+                  "enum": [
+                    "efectivo",
+                    "tarjeta",
+                    "nequi",
+                    "transferencia"
+                  ]
+                },
+                "cobradoHuespedes": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                },
+                "cobradoEmpresas": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                },
+                "devuelto": {
+                  "type": "string",
+                  "description": "Lo que se le regresó a huéspedes, en positivo"
+                },
+                "anulado": {
+                  "type": "string",
+                  "description": "Lo que movieron las anulaciones: negativo si se anuló un pago, positivo si se anuló una devolución"
+                },
+                "neto": {
+                  "type": "string",
+                  "description": "Cobrado, menos devuelto y con lo anulado. Sin la base"
+                },
+                "faltante": {
+                  "type": "string",
+                  "description": "Lo que faltó al contar. No se compensa con lo que sobró"
+                },
+                "sobrante": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                }
+              },
+              "required": [
+                "medio",
+                "cobradoHuespedes",
+                "cobradoEmpresas",
+                "devuelto",
+                "anulado",
+                "neto",
+                "faltante",
+                "sobrante"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Los cuatro medios. No se suman entre sí"
+          },
+          "personas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "persona": {
+                  "nullable": true,
+                  "description": "null: ya no se puede nombrar, o no se sabe quién fue",
+                  "type": "object",
+                  "properties": {
+                    "miembroId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "miembroId",
+                    "nombre"
+                  ],
+                  "additionalProperties": false
+                },
+                "turnos": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "medios": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "medio": {
+                        "type": "string",
+                        "enum": [
+                          "efectivo",
+                          "tarjeta",
+                          "nequi",
+                          "transferencia"
+                        ]
+                      },
+                      "cobradoHuespedes": {
+                        "type": "string",
+                        "description": "Texto decimal exacto"
+                      },
+                      "cobradoEmpresas": {
+                        "type": "string",
+                        "description": "Texto decimal exacto"
+                      },
+                      "devuelto": {
+                        "type": "string",
+                        "description": "Lo que se le regresó a huéspedes, en positivo"
+                      },
+                      "anulado": {
+                        "type": "string",
+                        "description": "Lo que movieron las anulaciones: negativo si se anuló un pago, positivo si se anuló una devolución"
+                      },
+                      "neto": {
+                        "type": "string",
+                        "description": "Cobrado, menos devuelto y con lo anulado. Sin la base"
+                      },
+                      "faltante": {
+                        "type": "string",
+                        "description": "Lo que faltó al contar. No se compensa con lo que sobró"
+                      },
+                      "sobrante": {
+                        "type": "string",
+                        "description": "Texto decimal exacto"
+                      }
+                    },
+                    "required": [
+                      "medio",
+                      "cobradoHuespedes",
+                      "cobradoEmpresas",
+                      "devuelto",
+                      "anulado",
+                      "neto",
+                      "faltante",
+                      "sobrante"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Los cuatro medios. No se suman entre sí"
+                }
+              },
+              "required": [
+                "persona",
+                "turnos",
+                "medios"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "retenciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "empresa": {
+                  "type": "object",
+                  "properties": {
+                    "companiaId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nit": {
+                      "type": "string"
+                    },
+                    "razonSocial": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "companiaId",
+                    "nit",
+                    "razonSocial"
+                  ],
+                  "additionalProperties": false
+                },
+                "retencion": {
+                  "type": "string",
+                  "enum": [
+                    "retefuente",
+                    "reteica",
+                    "reteiva"
+                  ]
+                },
+                "persona": {
+                  "nullable": true,
+                  "description": "null: ya no se puede nombrar, o no se sabe quién fue",
+                  "type": "object",
+                  "properties": {
+                    "miembroId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "miembroId",
+                    "nombre"
+                  ],
+                  "additionalProperties": false
+                },
+                "cuantas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "description": "También las anuladas"
+                },
+                "vigente": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                },
+                "anulado": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                }
+              },
+              "required": [
+                "empresa",
+                "retencion",
+                "persona",
+                "cuantas",
+                "vigente",
+                "anulado"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Lo que las empresas descontaron, por el día en que se anotó, para cotejarlo con sus certificados"
+          },
+          "hayMasRetenciones": {
+            "type": "boolean"
+          },
+          "anuladoDeAntes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "persona": {
+                  "nullable": true,
+                  "description": "null: ya no se puede nombrar, o no se sabe quién fue",
+                  "type": "object",
+                  "properties": {
+                    "miembroId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "miembroId",
+                    "nombre"
+                  ],
+                  "additionalProperties": false
+                },
+                "cuantas": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "persona",
+                "cuantas"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Anulaciones hechas en estos días de algo de antes. Cambian aquel informe, no este"
+          }
+        },
+        "required": [
+          "abiertas",
+          "medios",
+          "personas",
+          "retenciones",
+          "hayMasRetenciones",
+          "anuladoDeAntes"
+        ],
+        "additionalProperties": false
+      },
+      "CajasDelInforme": {
+        "type": "object",
+        "properties": {
+          "turnos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "turno": {
+                  "$ref": "#/components/schemas/TurnoCaja"
+                },
+                "devolucionesDeQuienCobro": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Devoluciones de reservas en las que esa persona tenía un pago en pie"
+                },
+                "anulaciones": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "turno",
+                "devolucionesDeQuienCobro",
+                "anulaciones"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Solo las cerradas, de la más nueva a la más antigua, de 30 en 30"
+          },
+          "siguiente": {
+            "nullable": true,
+            "description": "null: no hay más",
+            "type": "string"
+          }
+        },
+        "required": [
+          "turnos",
+          "siguiente"
+        ],
+        "additionalProperties": false
+      },
+      "DetalleDeCaja": {
+        "type": "object",
+        "properties": {
+          "turno": {
+            "$ref": "#/components/schemas/TurnoCaja"
+          },
+          "medios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "medio": {
+                  "type": "string",
+                  "enum": [
+                    "efectivo",
+                    "tarjeta",
+                    "nequi",
+                    "transferencia"
+                  ]
+                },
+                "cobradoHuespedes": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                },
+                "cobradoEmpresas": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                },
+                "devuelto": {
+                  "type": "string",
+                  "description": "Lo que se le regresó a huéspedes, en positivo"
+                },
+                "anulado": {
+                  "type": "string",
+                  "description": "Lo que movieron las anulaciones: negativo si se anuló un pago, positivo si se anuló una devolución"
+                },
+                "neto": {
+                  "type": "string",
+                  "description": "Cobrado, menos devuelto y con lo anulado. Sin la base"
+                },
+                "faltante": {
+                  "type": "string",
+                  "description": "Lo que faltó al contar. No se compensa con lo que sobró"
+                },
+                "sobrante": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                }
+              },
+              "required": [
+                "medio",
+                "cobradoHuespedes",
+                "cobradoEmpresas",
+                "devuelto",
+                "anulado",
+                "neto",
+                "faltante",
+                "sobrante"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Los cuatro medios. No se suman entre sí"
+          },
+          "devoluciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "medio": {
+                  "type": "string",
+                  "enum": [
+                    "efectivo",
+                    "tarjeta",
+                    "nequi",
+                    "transferencia"
+                  ]
+                },
+                "monto": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                },
+                "registradaEn": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "reserva": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "El número de la reserva"
+                },
+                "deQuienCobro": {
+                  "type": "boolean",
+                  "description": "Esa misma persona tenía un pago en pie de esa reserva. No cuenta lo que cobró sin caja abierta"
+                },
+                "anulada": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "medio",
+                "monto",
+                "registradaEn",
+                "reserva",
+                "deQuienCobro",
+                "anulada"
+              ],
+              "additionalProperties": false
+            },
+            "description": "De la más nueva a la más antigua, 100 como máximo"
+          },
+          "anulaciones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "medio": {
+                  "type": "string",
+                  "enum": [
+                    "efectivo",
+                    "tarjeta",
+                    "nequi",
+                    "transferencia"
+                  ]
+                },
+                "monto": {
+                  "type": "string",
+                  "description": "Texto decimal exacto"
+                },
+                "registradaEn": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "clase": {
+                  "type": "string",
+                  "enum": [
+                    "pago",
+                    "devolucion",
+                    "pago-empresa"
+                  ],
+                  "description": "Lo que se anuló"
+                },
+                "reserva": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "empresa": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": "string",
+                  "enum": [
+                    "valor-equivocado",
+                    "repetido",
+                    "otra-cuenta",
+                    "no-recibido",
+                    "medio-equivocado",
+                    "empresa-equivocada"
+                  ]
+                },
+                "persona": {
+                  "nullable": true,
+                  "description": "null: ya no se puede nombrar, o no se sabe quién fue",
+                  "type": "object",
+                  "properties": {
+                    "miembroId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "nombre": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "miembroId",
+                    "nombre"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "medio",
+                "monto",
+                "registradaEn",
+                "clase",
+                "reserva",
+                "empresa",
+                "motivo",
+                "persona"
+              ],
+              "additionalProperties": false
+            },
+            "description": "También las hechas después de cerrar. De la más nueva a la más antigua, 100 como máximo"
+          },
+          "hayMasDevoluciones": {
+            "type": "boolean"
+          },
+          "hayMasAnulaciones": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "turno",
+          "medios",
+          "devoluciones",
+          "anulaciones",
+          "hayMasDevoluciones",
+          "hayMasAnulaciones"
         ],
         "additionalProperties": false
       },

@@ -3,10 +3,6 @@ import type { VistaOcupacion } from '../aplicacion/consultar-ocupacion';
 import type { Indicadores } from '../dominio/indicadores';
 import { ESTADOS_DIA } from '../dominio/ocupacion';
 
-const fecha = z.string('Elige la fecha').max(10, 'Elige una fecha válida');
-export const esquemaPeriodo = z.strictObject({ desde: fecha, hasta: fecha });
-export type ConsultaPeriodo = z.output<typeof esquemaPeriodo>;
-
 const monto = z.string().describe('Texto decimal exacto');
 const indicadores = {
   habitaciones: z.int().min(0).describe('Habitaciones disponibles, sumadas día a día'),

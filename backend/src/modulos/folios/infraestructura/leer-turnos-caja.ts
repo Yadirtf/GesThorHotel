@@ -2,6 +2,7 @@ import { Dinero } from '@gesthor/dominio';
 import { sql, type SQL } from 'drizzle-orm';
 import { EN_SEDE } from '../../../compartido/infraestructura/base-datos/sede-activa';
 import type { Transaccion } from '../../../compartido/infraestructura/base-datos/transaccion';
+import type { PosicionTurno } from '../aplicacion/puertos/caja';
 import { type MotivoDiferencia, porMedio, type RenglonArqueo } from '../dominio/arqueo';
 import type { Medio } from '../dominio/movimiento';
 import type { TurnoCaja, TurnoConRecibido } from '../dominio/turno-caja';
@@ -55,7 +56,13 @@ export async function leerTurnos(tx: Transaccion, resto: SQL): Promise<readonly 
   }));
 }
 
-const enTurnos = (ids: readonly string[]): SQL =>
+/** Sigue la lista de la más nueva a la más antigua. */
+export const despuesDeTurno = (previo: PosicionTurno | null): SQL =>
+  previo
+    ? sql`AND (abierto_en, id) < (${previo.abiertoEn.toISOString()}::timestamptz, ${previo.id}::uuid)`
+    : sql``;
+
+export const enTurnos = (ids: readonly string[]): SQL =>
   sql`${EN_SEDE} AND turno_id = ANY (${`{${ids.join(',')}}`}::uuid[])`;
 
 async function arqueosDe(

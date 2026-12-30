@@ -9,3 +9,7 @@ export function nocheDe(instante: Date): Fecha {
   const dia = fechaEn(instante, ZONA_HOTEL);
   return horaEn(instante, ZONA_HOTEL) < TERMINA_LA_NOCHE ? sumarDias(dia, -1) : dia;
 }
+
+/** El instante desde el que cuenta esa noche. Colombia no cambia de hora en todo el año. */
+export const empiezaElDia = (noche: Fecha): Date =>
+  new Date(`${noche}T${TERMINA_LA_NOCHE}:00.000-05:00`);

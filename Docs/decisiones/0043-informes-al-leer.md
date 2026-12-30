@@ -38,11 +38,21 @@ Opción C.
    exige la verificación en dos pasos, igual que con lo que deben las empresas: quien quiera la conecta.
 9. **Cada dato lo lee su dueño** por un puerto con su propia transacción de solo lectura. El módulo `informes` no tiene tablas ni
    SQL. No es un par de ADR-0014: una venta entre una lectura y otra solo adelanta la cifra siguiente.
-10. **Topes**: 366 días por consulta y 30 consultas por minuto y persona. En cada proceso se calculan dos a la vez y los
-    demás esperan turno: sin eso, un hotel pidiendo muchos demoraba las ventas de los otros.
+10. **Topes**: 366 días por consulta de ocupación, 31 en la de caja, y 30 consultas por minuto y persona. En cada proceso se calculan dos a la vez y los
+    demás esperan turno, uno por hotel: sin eso, un hotel pidiendo muchos demoraba las ventas de los otros.
+11. **La caja se lee de lo mismo que el arqueo** (ADR-0030) y vive en `folios`, dueño de esas tablas. Solo suman las cajas
+    cerradas; de las abiertas, también las de antes, se dice cuántas hay y desde cuándo, y nunca cuánto tienen, porque se cuentan a ciegas. Una caja es del día en que
+    se abrió, que termina a las 5:00 a. m.
+12. **Por persona y por medio**: lo cobrado a huéspedes y a empresas, lo devuelto, lo que movieron las anulaciones, y lo que
+    faltó y sobró al contar, sin compensar uno con otro ni sumar medios entre sí. Lo que quedó de cada medio es lo que esperaba el
+    arqueo, sin la base, más lo anulado después de cerrar.
+13. **Señales, no acusaciones**: cuántas devoluciones hizo quien tenía un pago en pie de esa reserva (ADR-0030) y cuántas
+    anulaciones tuvo cada caja, con quién las hizo. Anular algo de antes cambia aquel informe y no este, así que se dice cuántas se hicieron y quién. Las retenciones de las empresas van por empresa, impuesto y autor, para
+    cotejarlas con los certificados (ADR-0034).
 
 ## Consecuencias
 
 - El mismo periodo puede dar otra cifra mañana. Es correcto, y la pantalla lo debe decir.
 - Con cientos de habitaciones y varios años, si un informe pasa de 300 ms se revisa la opción A.
 - Desde la migración 0064 cada movimiento de la cuenta guarda quién lo anotó. En los de antes queda vacío: no se sabe.
+- Los pagos de antes de que hubiera cajas (#97) no están en el informe de caja: no son de ningún turno.

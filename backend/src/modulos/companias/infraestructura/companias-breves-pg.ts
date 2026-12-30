@@ -15,6 +15,16 @@ export class CompaniasBrevesPg implements CompaniasBreves {
     return compania ?? null;
   }
 
+  async varias(
+    contexto: ContextoEmpresa,
+    companiaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, CompaniaBreve>> {
+    if (companiaIds.length === 0) return new Map();
+    const ids = sql.param([...companiaIds]);
+    const leidas = await this.consultar(contexto, sql`id = ANY(${ids}::uuid[])`);
+    return new Map(leidas.map((c) => [c.companiaId, c]));
+  }
+
   activas(
     contexto: ContextoEmpresa,
     busqueda: Busqueda,

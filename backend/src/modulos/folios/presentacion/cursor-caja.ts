@@ -22,3 +22,13 @@ export function leerCursor(cursor: string): PosicionTurno | null {
     return null;
   }
 }
+
+export const esquemaCursor = z
+  .string()
+  .max(200)
+  .transform((texto, ctx) => {
+    const posicion = leerCursor(texto);
+    if (posicion) return posicion;
+    ctx.addIssue({ code: 'custom', message: 'Vuelve a cargar la lista' });
+    return z.NEVER;
+  });
