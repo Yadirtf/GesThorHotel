@@ -161,8 +161,8 @@ describe('cuerpos raros', () => {
       for (const [texto, tipo] of [
         ['{', undefined],
         [bueno.slice(0, -1), undefined],
-        [bueno.replace('{', '{"__proto__":{"a":1},'), undefined],
-        [bueno.replace('{', '{"constructor":{"prototype":{}},'), undefined],
+        [`{"__proto__":{"a":1},${bueno.slice(1)}`, undefined],
+        [`{"constructor":{"prototype":{}},${bueno.slice(1)}`, undefined],
         [JSON.stringify(pedido([], { x: 'a'.repeat(2_000_000) })), undefined],
         [`${'['.repeat(20_000)}${']'.repeat(20_000)}`, undefined],
         [bueno, 'text/plain'],
