@@ -27,6 +27,7 @@ import { AnularMovimiento } from './aplicacion/anular-movimiento';
 import { CargarConsumo } from './aplicacion/cargar-consumo';
 import { ConsultarFolio } from './aplicacion/consultar-folio';
 import { ConsultarSinGarantia } from './aplicacion/consultar-sin-garantia';
+import { CUENTAS_PARA_EL_CIERRE } from './aplicacion/puertos/cuentas-para-el-cierre';
 import { LECTOR_GARANTIAS, type LectorDeGarantias } from './aplicacion/puertos/garantias';
 import { REPOSITORIO_FOLIOS, type RepositorioFolios } from './aplicacion/puertos/folios';
 import {
@@ -36,6 +37,7 @@ import {
 import { RegistrarDevolucion } from './aplicacion/registrar-devolucion';
 import { RegistrarPago } from './aplicacion/registrar-pago';
 import { RepartirCuenta } from './aplicacion/repartir-cuenta';
+import { PROVEEDOR_CUENTAS_PARA_EL_CIERRE } from './infraestructura/cuentas-para-el-cierre-pg';
 import { FACTURACION_PENDIENTE } from './infraestructura/facturacion-pendiente';
 import { LectorGarantiasPg } from './infraestructura/lector-garantias-pg';
 import { PROVEEDORES_CAJA } from './infraestructura/proveedores-caja';
@@ -78,6 +80,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     ...PROVEEDORES_CARTERA,
     ...PROVEEDORES_PAGOS_COMPANIA,
     ...PROVEEDORES_SALIDAS,
+    PROVEEDOR_CUENTAS_PARA_EL_CIERRE,
     { provide: PROVEEDOR_FACTURACION, useValue: FACTURACION_PENDIENTE },
     {
       provide: REPOSITORIO_FOLIOS,
@@ -130,5 +133,6 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       }),
     ),
   ],
+  exports: [CUENTAS_PARA_EL_CIERRE],
 })
 export class FoliosModule {}

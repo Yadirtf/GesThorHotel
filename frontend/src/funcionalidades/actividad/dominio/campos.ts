@@ -60,4 +60,5 @@ export const VARIANTES = [
   'prueba',
   'regalo',
   'ya-estaba',
+  'con-senales',
 ] as const;

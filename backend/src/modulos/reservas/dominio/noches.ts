@@ -38,8 +38,8 @@ export function nochesEscritas(pedidas: NochesEscritas): Resultado<Noches, Error
 }
 
 /**
- * Si a esas noches todavía se les puede vender. `hoy` es el día del calendario en el hotel; la fecha hotelera llega
- * con el cierre del día (#109).
+ * Si a esas noches todavía se les puede vender. `hoy` es el día del calendario en el hotel, no la fecha
+ * hotelera: vender no espera a que alguien cierre el día (ADR-0042).
  */
 export function vendiblesDesde(noches: Noches, hoy: Fecha): Resultado<Noches, ErrorDisponibilidad> {
   const { entrada } = noches;

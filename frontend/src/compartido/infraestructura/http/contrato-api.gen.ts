@@ -1828,6 +1828,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cierre-dia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CierreDiaController_ver_v1"];
+        put?: never;
+        post: operations["CierreDiaController_cerrar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/limpieza/reparto": {
         parameters: {
             query?: never;
@@ -3426,6 +3442,68 @@ export interface components {
             /** @description Lo que sigue debiendo en esta sede */
             saldoEnSede: string;
         };
+        CierreDelDia: {
+            /**
+             * Format: date
+             * @description null: esta sede nunca ha cerrado un día
+             */
+            ultimoCerrado: string | null;
+            /** @description Días que ya terminaron; `desde` es la fecha hotelera. null: está al día */
+            porCerrar: {
+                /** Format: date */
+                desde: string;
+                /** Format: date */
+                hasta: string;
+            } | null;
+            /** @description Debían llegar y nadie anotó si llegaron; primero las que antes se vencen */
+            llegadas: {
+                /** Format: uuid */
+                reservaId: string;
+                numero: number;
+                /** @description null: no autorizó sus datos, o retiró el permiso y ya terminó su estadía */
+                huesped: string | null;
+                habitacion: string;
+                /** Format: date */
+                entrada: string;
+                /** Format: date */
+                salida: string;
+                /** @description null: ya no se puede marcar que no llegó; que sí llegó, todavía */
+                noLlego: {
+                    /** @description Lo que se cobra si se marca */
+                    penalidad: string;
+                    /**
+                     * Format: date
+                     * @description El último día para marcarlo
+                     */
+                    hastaCuando: string;
+                } | null;
+                /** @description Tiene consumos, pagos desde que debía entrar o un check-in deshecho */
+                conSenales: boolean;
+            }[];
+            hayMasLlegadas: boolean;
+            /** @description Debían irse y siguen sin check-out */
+            salidas: {
+                /** Format: uuid */
+                reservaId: string;
+                numero: number;
+                /** @description null: no autorizó sus datos, o retiró el permiso y ya terminó su estadía */
+                huesped: string | null;
+                habitacion: string;
+                /** Format: date */
+                entrada: string;
+                /** Format: date */
+                salida: string;
+            }[];
+            hayMasSalidas: boolean;
+            /** @description Seguían abiertas al terminar el último día por cerrar */
+            cajas: {
+                /** @description null: ya no está en el equipo */
+                persona: string | null;
+                /** Format: date-time */
+                abiertaEn: string;
+            }[];
+            hayMasCajas: boolean;
+        };
         Actividad: {
             movimientos: {
                 /** Format: uuid */
@@ -3433,7 +3511,7 @@ export interface components {
                 /** Format: date-time */
                 ocurridoEn: string;
                 /** @enum {string} */
-                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "habitaciones.limpieza-confirmada" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.llegada-registrada" | "reservas.huesped-de-llegada-registrado" | "reservas.llegada-deshecha" | "reservas.habitacion-cambiada" | "reservas.hoja-firmada" | "reservas.firma-vista" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "folios.saldo-trasladado" | "folios.traslado-deshecho" | "folios.estadia-cerrada" | "folios.salida-deshecha" | "folios.salida-anticipada" | "folios.pago-de-empresa-registrado" | "folios.pago-de-empresa-anulado" | "folios.retencion-registrada" | "folios.retencion-anulada" | "folios.caja-abierta" | "folios.caja-descuadrada" | "folios.caja-cerrada" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
+                tipo: "empresas.empresa-registrada" | "empresas.sede-creada" | "empresas.sede-actualizada" | "empresas.sede-desactivada" | "empresas.sede-reactivada" | "empresas.roles-cambiados" | "empresas.miembro-desactivado" | "empresas.miembro-reactivado" | "empresas.dueno-cambiado" | "empresas.invitacion-creada" | "empresas.invitacion-reenviada" | "empresas.invitacion-anulada" | "empresas.invitacion-aceptada" | "suscripciones.modulo-encendido" | "suscripciones.modulo-apagado" | "cobros.orden-pagada" | "cobros.orden-anulada" | "habitaciones.piso-creado" | "habitaciones.piso-actualizado" | "habitaciones.piso-eliminado" | "habitaciones.tipo-creado" | "habitaciones.tipo-actualizado" | "habitaciones.tipo-eliminado" | "habitaciones.creadas" | "habitaciones.importacion-solicitada" | "habitaciones.importadas" | "habitaciones.actualizada" | "habitaciones.reactivada" | "habitaciones.desactivada" | "habitaciones.eliminada" | "habitaciones.estado-cambiado" | "habitaciones.limpieza-confirmada" | "limpieza.habitaciones-asignadas" | "tarifas.base-cambiada" | "tarifas.temporada-creada" | "tarifas.temporada-actualizada" | "tarifas.temporada-eliminada" | "tarifas.plan-creado" | "tarifas.plan-actualizado" | "tarifas.plan-archivado" | "tarifas.convenio-cambiado" | "reservas.reserva-creada" | "reservas.grupo-creado" | "reservas.habitaciones-apartadas" | "reservas.apartadas-prorrogadas" | "reservas.apartadas-liberadas" | "reservas.estadia-cambiada" | "reservas.reserva-cancelada" | "reservas.no-show-marcado" | "reservas.llegada-registrada" | "reservas.huesped-de-llegada-registrado" | "reservas.llegada-deshecha" | "reservas.habitacion-cambiada" | "reservas.hoja-firmada" | "reservas.firma-vista" | "reservas.politicas-definidas" | "folios.consumo-cargado" | "folios.pago-registrado" | "folios.consumo-anulado" | "folios.pago-anulado" | "folios.devolucion-registrada" | "folios.devolucion-anulada" | "folios.cuenta-repartida" | "folios.saldo-trasladado" | "folios.traslado-deshecho" | "folios.estadia-cerrada" | "folios.salida-deshecha" | "folios.salida-anticipada" | "folios.pago-de-empresa-registrado" | "folios.pago-de-empresa-anulado" | "folios.retencion-registrada" | "folios.retencion-anulada" | "folios.caja-abierta" | "folios.caja-descuadrada" | "folios.caja-cerrada" | "cierre.dia-cerrado" | "huespedes.huesped-registrado" | "huespedes.huesped-actualizado" | "huespedes.documento-revelado" | "huespedes.contacto-definido" | "huespedes.autorizacion-otorgada" | "huespedes.autorizacion-revocada" | "companias.compania-creada" | "companias.compania-actualizada" | "companias.compania-archivada" | "companias.compania-reactivada" | "identidad.sesion-abierta" | "identidad.sesion-cerrada" | "identidad.sesion-reusada" | "identidad.segundo-factor-activado" | "identidad.segundo-factor-bloqueado" | "identidad.segundo-factor-cambiado" | "identidad.segundo-factor-restablecido" | "identidad.codigo-recuperacion-usado" | "identidad.codigos-recuperacion-regenerados" | "identidad.dispositivo-inscrito" | "identidad.dispositivo-revocado" | "identidad.pin-definido" | "identidad.pin-quitado" | "identidad.pin-bloqueado" | "identidad.pin-agotado" | "otro";
                 autor: {
                     /** Format: uuid */
                     miembroId: string;
@@ -3445,7 +3523,7 @@ export interface components {
                 detalle: {
                     referencia: string | null;
                     /** @enum {string|null} */
-                    variante: "dado" | "quitado" | "vencida" | "por-el-hotel" | "prueba" | "regalo" | "ya-estaba" | null;
+                    variante: "dado" | "quitado" | "vencida" | "por-el-hotel" | "prueba" | "regalo" | "ya-estaba" | "con-senales" | null;
                     /** Format: uuid */
                     huespedId: string | null;
                     roles: {
@@ -15291,6 +15369,175 @@ export interface operations {
                 };
             };
             /** @description No se había ido, pasó el plazo u otra persona ya está en la habitación */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    CierreDiaController_ver_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Los días por cerrar y lo que quedó sin resolver. Nada de eso impide cerrar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CierreDelDia"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    CierreDiaController_cerrar_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: date
+                     * @description El primer día sin cerrar que se veía
+                     */
+                    desde: string;
+                    /**
+                     * Format: date
+                     * @description El último que se cierra: van todos los de en medio
+                     */
+                    hasta: string;
+                    /** @description Las confirmadas una por una. Marcarlas no se deshace */
+                    noLlegaron: {
+                        /** Format: uuid */
+                        reservaId: string;
+                        /** @description Lo que se cobraba al decidir. Si cambió, no se cierra */
+                        penalidadVista: string;
+                        /** @description Se le avisó que quizá sí llegó. Si no, y ahora hay señales, no se cierra */
+                        senalesVistas: boolean;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Como quedó. El mismo pedido repetido no cambia nada. No se deshace */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CierreDelDia"];
+                };
+            };
+            /** @description Datos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description El día no ha terminado, ya se cerró sin alguna de esas marcas, o algo cambió */
             409: {
                 headers: {
                     [name: string]: unknown;

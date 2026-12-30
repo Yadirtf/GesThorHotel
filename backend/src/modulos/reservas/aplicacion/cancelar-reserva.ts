@@ -1,4 +1,4 @@
-import { type Dinero, exito, fallo, type Resultado } from '@gesthor/dominio';
+import { exito, fallo, type Resultado } from '@gesthor/dominio';
 import {
   contextoDe,
   type Solicitante,
@@ -15,8 +15,9 @@ import {
 } from '../dominio/cancelacion';
 import { type ErrorReserva, errorReserva } from '../dominio/errores-reserva';
 import type { Reserva } from '../dominio/reserva';
+import { decidir, eventoDeCancelacion } from './decidir-cancelacion';
 import { momento } from './momento';
-import type { RepositorioReservas, ReservaConCondiciones } from './puertos/reservas';
+import type { RepositorioReservas } from './puertos/reservas';
 import type { NombrarReservas, VistaReserva } from './vista-reserva';
 
 export interface PedidoDeCancelacion {
@@ -78,7 +79,7 @@ export class CancelarReserva {
       const ahora = momento(instante);
       if (!leida || (soloVigentes && yaTermino(leida.reserva, ahora)))
         return fallo(errorReserva('reserva.no_encontrada'));
-      const { reserva, condiciones, politica } = leida;
+      const { reserva } = leida;
       if (reserva.cancelacion) {
         // El mismo pedido otra vez recibe lo que quedó, aunque entretanto haya vencido el plazo.
         return reserva.cancelacion.motivo === motivo
@@ -87,19 +88,8 @@ export class CancelarReserva {
       }
       const decidida = decidir(leida, motivo, penalidadVista, ahora);
       if (!decidida.ok) return decidida;
-      const { penalidad } = decidida.valor;
       await cambios.cancelar(reservaId, decidida.valor);
-      await cambios.registrar({
-        tipo: motivo === 'no-show' ? 'reservas.no-show-marcado' : 'reservas.reserva-cancelada',
-        ocurridoEn: instante,
-        carga: {
-          ...{ reservaId, numero: reserva.numero, motivo, penalidad, politica },
-          ...{ entrada: reserva.entrada, salida: reserva.salida, total: reserva.total },
-          plazoGratis: plazoGratis(reserva, condiciones),
-          penalidadPerdonada: perdonada(leida, motivo, ahora),
-          huespedId: reserva.huespedId,
-        },
-      });
+      await cambios.registrar(eventoDeCancelacion(leida, decidida.valor, instante));
       return exito({ ...reserva, cancelacion: decidida.valor });
     });
     if (!cancelada.ok) return cancelada;
@@ -110,29 +100,3 @@ export class CancelarReserva {
 }
 
 const yaTermino = ({ salida }: Reserva, { fecha }: Momento): boolean => salida < fecha;
-
-/** Lo que habría costado si no fuera por el hotel: el dueño ve qué se dejó de cobrar. */
-function perdonada(
-  { reserva, condiciones }: ReservaConCondiciones,
-  motivo: Motivo,
-  ahora: Momento,
-): Dinero | null {
-  const costaba = penalidadDe('huesped', reserva, condiciones, ahora);
-  return motivo === 'hotel' && !costaba.esCero() ? costaba : null;
-}
-
-function decidir(
-  { reserva, condiciones }: ReservaConCondiciones,
-  motivo: Motivo,
-  penalidadVista: string,
-  ahora: Momento,
-): Resultado<Cancelacion, ErrorReserva> {
-  if (reserva.llegada) return fallo(errorReserva('reserva.ya_llego'));
-  if (!motivosPosibles(reserva, ahora.fecha).includes(motivo)) {
-    return fallo(errorReserva('reserva.no_se_puede_cancelar'));
-  }
-  const penalidad = penalidadDe(motivo, reserva, condiciones, ahora);
-  return penalidad.aTexto() === penalidadVista
-    ? exito({ motivo, penalidad })
-    : fallo(errorReserva('reserva.penalidad_cambio'));
-}

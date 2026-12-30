@@ -41,3 +41,20 @@ describe('la caja de cada turno (#97)', () => {
     ]);
   });
 });
+
+describe('el cierre del día (#109)', () => {
+  it('dice quién lo cerró y desde qué noche hasta cuál', () => {
+    const cambio = (campo: 'desde' | 'hasta', despues: string) => ({
+      ...{ campo, de: null, antes: null, despues },
+    });
+    const cierre = movimientoDe({
+      tipo: 'cierre.dia-cerrado',
+      detalle: { cambios: [cambio('desde', '2026-12-20'), cambio('hasta', '2026-12-21')] },
+    });
+    expect(contar(cierre).que).toBe('cerró el día');
+    expect(detallesDe(cierre, HOY)).toEqual([
+      expect.stringMatching(/^Primera noche: .*20/),
+      expect.stringMatching(/^Última noche: .*21/),
+    ]);
+  });
+});

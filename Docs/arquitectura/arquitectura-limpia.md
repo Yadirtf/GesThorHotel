@@ -93,7 +93,7 @@ workers/<worker>/src/{dominio,aplicacion,infraestructura,presentacion}/ + compos
 | Multi-empresa | `ContextoEmpresa` en cada caso de uso; la infraestructura fija `app.empresa_id` y `app.sede_id` con `set_config` por transacción para RLS |
 | Sobreventa | Tabla `estadias`: restricción de exclusión con `daterange` y `btree_gist` por habitación, y un turno por sede para elegir la habitación |
 | Módulo opcional | Cada permiso declara su módulo (`MODULO_DE_PERMISO`) y la guarda exige que esté encendido en la sede; colas, crons y rutas `@SoloBorde` consultan `ConsultarDerechos` antes de escribir ([ADR-0011](../decisiones/0011-catalogo-de-modulos-y-derechos.md)) |
-| Fecha hotelera | Cambia en el cierre del día, no a medianoche; cada sede guarda su zona horaria (hoy solo America/Bogota, fijada por CHECK en la migración 0014) |
+| Fecha hotelera | El primer día sin cerrar: solo avanza cuando alguien cierra el día, y vender, recibir o limpiar no la esperan ([ADR-0042](../decisiones/0042-cierre-del-dia.md)); cada sede guarda su zona horaria (hoy solo America/Bogota, fijada por CHECK en la migración 0014) |
 | Folio | Inmutable: un cargo se anula con un cargo inverso auditado |
 | Integraciones externas | En cola, idempotentes por llave, con reintentos y registro de intentos |
 | Errores esperables | `Resultado<T, E>`; las excepciones son para fallas técnicas |

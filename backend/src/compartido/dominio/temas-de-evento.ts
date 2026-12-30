@@ -28,6 +28,7 @@ const TEMAS_DE_EVENTO: Readonly<Record<TipoEvento, readonly TemaAviso[]>> = {
   'empresas.invitacion-aceptada': NADA,
   'suscripciones.modulo-encendido': NADA,
   'suscripciones.modulo-apagado': NADA,
+  'cierre.dia-cerrado': NADA,
   'cobros.orden-pagada': NADA,
   'cobros.orden-anulada': NADA,
   'habitaciones.piso-creado': NADA,

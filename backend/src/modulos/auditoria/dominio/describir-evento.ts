@@ -120,7 +120,10 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
     ...reservaCancelada(c),
     variante: c.motivo === 'hotel' ? 'por-el-hotel' : null,
   }),
-  'reservas.no-show-marcado': (c) => reservaCancelada(c),
+  'reservas.no-show-marcado': (c) => ({
+    ...reservaCancelada(c),
+    variante: c.conSenales === true ? 'con-senales' : null,
+  }),
   ...DE_LA_CUENTA,
   ...DE_LO_QUE_PAGAN,
   ...DE_LA_CAJA,
@@ -148,6 +151,8 @@ const DESCRIPTORES: Partial<Readonly<Record<TipoEvento, Describir>>> = {
   'reservas.politicas-definidas': (c) => ({
     cambios: diferencias(DATOS_POLITICA, objeto(c.anterior), objeto(c.nueva)),
   }),
+  // Los días que se cerraron; quienes no llegaron quedan cada uno en su reserva.
+  'cierre.dia-cerrado': (c) => ({ cambios: diferencias(['desde', 'hasta'], {}, c) }),
   'cobros.orden-pagada': (c) => ({ referencia: texto(c.plan) }),
   'cobros.orden-anulada': (c) => ({ referencia: texto(c.plan) }),
   'huespedes.huesped-registrado': huesped,

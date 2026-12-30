@@ -1,5 +1,6 @@
 // API pública del módulo de reservas (#73, #70). Otros módulos solo pueden importar desde aquí.
 export { ReservasModule } from './reservas.module';
+export { PENDIENTES_DEL_DIA, type PendientesDelDia } from './aplicacion/puertos/pendientes-del-dia';
 export {
   type Ocupacion,
   OCUPACION_DEL_DIA,

@@ -93,6 +93,7 @@ export const GRUPO_DE_EVENTO = {
   'folios.caja-abierta': 'cuentas',
   'folios.caja-descuadrada': 'cuentas',
   'folios.caja-cerrada': 'cuentas',
+  'cierre.dia-cerrado': 'hotel',
   'huespedes.huesped-registrado': 'huespedes',
   'huespedes.huesped-actualizado': 'huespedes',
   'huespedes.documento-revelado': 'huespedes',

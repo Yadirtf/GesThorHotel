@@ -97,6 +97,7 @@ export const TIPOS = [
   'folios.caja-descuadrada',
   'folios.caja-cerrada',
   'reservas.politicas-definidas',
+  'cierre.dia-cerrado',
   'huespedes.huesped-registrado',
   'huespedes.huesped-actualizado',
   'huespedes.documento-revelado',

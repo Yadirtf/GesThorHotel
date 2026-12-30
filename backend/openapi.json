@@ -16719,6 +16719,246 @@
         ]
       }
     },
+    "/api/v1/cierre-dia": {
+      "get": {
+        "operationId": "CierreDiaController_ver_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Los días por cerrar y lo que quedó sin resolver. Nada de eso impide cerrar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CierreDelDia"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tiene varias sedes: debe elegir una",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cierre-dia"
+        ]
+      },
+      "post": {
+        "operationId": "CierreDiaController_cerrar_v1",
+        "parameters": [
+          {
+            "name": "x-gesthor-sede",
+            "in": "header",
+            "description": "Sede en la que se actúa",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "desde": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "El primer día sin cerrar que se veía"
+                  },
+                  "hasta": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "El último que se cierra: van todos los de en medio"
+                  },
+                  "noLlegaron": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "reservaId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "penalidadVista": {
+                          "type": "string",
+                          "pattern": "^\\d{1,16}\\.\\d{2}$",
+                          "description": "Lo que se cobraba al decidir. Si cambió, no se cierra"
+                        },
+                        "senalesVistas": {
+                          "type": "boolean",
+                          "description": "Se le avisó que quizá sí llegó. Si no, y ahora hay señales, no se cierra"
+                        }
+                      },
+                      "required": [
+                        "reservaId",
+                        "penalidadVista",
+                        "senalesVistas"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Las confirmadas una por una. Marcarlas no se deshace"
+                  }
+                },
+                "required": [
+                  "desde",
+                  "hasta",
+                  "noLlegaron"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Como quedó. El mismo pedido repetido no cambia nada. No se deshace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CierreDelDia"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o sesión terminada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Su rol en esa sede no lo permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El día no ha terminado, ya se cerró sin alguna de esas marcas, o algo cambió",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "cierre-dia"
+        ]
+      }
+    },
     "/api/v1/limpieza/reparto": {
       "get": {
         "operationId": "RepartoController_ver_v1",
@@ -24003,6 +24243,205 @@
         ],
         "additionalProperties": false
       },
+      "CierreDelDia": {
+        "type": "object",
+        "properties": {
+          "ultimoCerrado": {
+            "nullable": true,
+            "description": "null: esta sede nunca ha cerrado un día",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "porCerrar": {
+            "nullable": true,
+            "description": "Días que ya terminaron; `desde` es la fecha hotelera. null: está al día",
+            "type": "object",
+            "properties": {
+              "desde": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "hasta": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "desde",
+              "hasta"
+            ],
+            "additionalProperties": false
+          },
+          "llegadas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reservaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "numero": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "huesped": {
+                  "nullable": true,
+                  "description": "null: no autorizó sus datos, o retiró el permiso y ya terminó su estadía",
+                  "type": "string"
+                },
+                "habitacion": {
+                  "type": "string"
+                },
+                "entrada": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "salida": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "noLlego": {
+                  "nullable": true,
+                  "description": "null: ya no se puede marcar que no llegó; que sí llegó, todavía",
+                  "type": "object",
+                  "properties": {
+                    "penalidad": {
+                      "type": "string",
+                      "pattern": "^\\d{1,16}\\.\\d{2}$",
+                      "description": "Lo que se cobra si se marca"
+                    },
+                    "hastaCuando": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                      "description": "El último día para marcarlo"
+                    }
+                  },
+                  "required": [
+                    "penalidad",
+                    "hastaCuando"
+                  ],
+                  "additionalProperties": false
+                },
+                "conSenales": {
+                  "type": "boolean",
+                  "description": "Tiene consumos, pagos desde que debía entrar o un check-in deshecho"
+                }
+              },
+              "required": [
+                "reservaId",
+                "numero",
+                "huesped",
+                "habitacion",
+                "entrada",
+                "salida",
+                "noLlego",
+                "conSenales"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Debían llegar y nadie anotó si llegaron; primero las que antes se vencen"
+          },
+          "hayMasLlegadas": {
+            "type": "boolean"
+          },
+          "salidas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reservaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "numero": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "huesped": {
+                  "nullable": true,
+                  "description": "null: no autorizó sus datos, o retiró el permiso y ya terminó su estadía",
+                  "type": "string"
+                },
+                "habitacion": {
+                  "type": "string"
+                },
+                "entrada": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "salida": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              },
+              "required": [
+                "reservaId",
+                "numero",
+                "huesped",
+                "habitacion",
+                "entrada",
+                "salida"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Debían irse y siguen sin check-out"
+          },
+          "hayMasSalidas": {
+            "type": "boolean"
+          },
+          "cajas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "persona": {
+                  "nullable": true,
+                  "description": "null: ya no está en el equipo",
+                  "type": "string"
+                },
+                "abiertaEn": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "persona",
+                "abiertaEn"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Seguían abiertas al terminar el último día por cerrar"
+          },
+          "hayMasCajas": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ultimoCerrado",
+          "porCerrar",
+          "llegadas",
+          "hayMasLlegadas",
+          "salidas",
+          "hayMasSalidas",
+          "cajas",
+          "hayMasCajas"
+        ],
+        "additionalProperties": false
+      },
       "Actividad": {
         "type": "object",
         "properties": {
@@ -24099,6 +24538,7 @@
                     "folios.caja-abierta",
                     "folios.caja-descuadrada",
                     "folios.caja-cerrada",
+                    "cierre.dia-cerrado",
                     "huespedes.huesped-registrado",
                     "huespedes.huesped-actualizado",
                     "huespedes.documento-revelado",
@@ -24175,7 +24615,8 @@
                         "por-el-hotel",
                         "prueba",
                         "regalo",
-                        "ya-estaba"
+                        "ya-estaba",
+                        "con-senales"
                       ]
                     },
                     "huespedId": {

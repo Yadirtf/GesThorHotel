@@ -46,3 +46,4 @@ Un ADR aceptado no se edita: se reemplaza por otro que lo cite.
 | [0039](0039-abrir-sin-senal.md) | Abrir la app sin señal: un trabajador propio que solo guarda archivos y se puede apagar | Aceptada |
 | [0040](0040-sesion-tras-respuesta-perdida.md) | La sesión sobrevive a una respuesta perdida: la cookie anterior sirve si la nueva nunca se usó | Aceptada |
 | [0041](0041-facturas-con-conta.md) | La factura se le pide a CONTA por un puerto, y solo desde que la sede lo activa | Aceptada |
+| [0042](0042-cierre-del-dia.md) | Cerrar el día es revisarlo: lo hace una persona y no detiene al hotel | Aceptada |

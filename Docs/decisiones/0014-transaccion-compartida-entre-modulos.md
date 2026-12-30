@@ -44,8 +44,7 @@ de `habitaciones` y las noches ocupadas son de `reservas`: son datos de dos mód
 - Una habitación con noches vendidas sí puede cambiar de tipo: sigue ocupada, ahora contada en el tipo nuevo. El tipo
   que se prometió al huésped lo guarda la reserva (#80).
 - Hasta 366 noches, con entrada desde ayer (quien llega pasada la medianoche) y hasta 730 días adelante. «Hoy» es el día
-  del calendario en Colombia; la fecha hotelera llega con el cierre del día (#109), que debe revisar esta regla y el
-  disparador.
+  del calendario en Colombia, también con el cierre del día (ADR-0042).
 - #95 (cancelar) libera las noches sin borrar la fila: `estadias.liberada_por` apunta a la cancelación, se escribe una sola
   vez, y ni la exclusión ni los disparadores cuentan lo liberado (migración 0026).
 - #85 (mover y cambiar fechas) da `UPDATE` sobre la habitación, las fechas y la versión de `estadias`, nunca sobre una

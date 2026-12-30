@@ -92,7 +92,7 @@ module.exports = [
   {
     name: 'transaccion-compartida-solo-con-adr',
     comment:
-      'Pasar la transacción abierta a otro módulo es la excepción (ADR-0014): cada par se autoriza aquí. Hoy, reservas → habitaciones, reservas → empresas, reservas → huespedes (ADR-0032), folios → reservas, folios → companias (ADR-0033 y ADR-0034) y limpieza → habitaciones y reservas (ADR-0025).',
+      'Pasar la transacción abierta a otro módulo es la excepción (ADR-0014): cada par se autoriza aquí. Hoy, reservas → habitaciones, reservas → empresas, reservas → huespedes (ADR-0032), folios → reservas, folios → companias (ADR-0033 y ADR-0034), limpieza → habitaciones y reservas (ADR-0025) y cierre-dia → reservas, folios y habitaciones (ADR-0042).',
     severity: 'error',
     from: {
       pathNot: [
@@ -116,6 +116,11 @@ module.exports = [
         '^src/modulos/reservas/aplicacion/puertos/ocupacion-del-dia\\.ts$',
         '^src/modulos/reservas/infraestructura/ocupacion-del-dia-pg\\.ts$',
         '^src/modulos/limpieza/infraestructura/repositorio-reparto-pg\\.ts$',
+        '^src/modulos/reservas/aplicacion/puertos/pendientes-del-dia\\.ts$',
+        '^src/modulos/reservas/infraestructura/pendientes-del-dia-pg\\.ts$',
+        '^src/modulos/folios/aplicacion/puertos/cuentas-para-el-cierre\\.ts$',
+        '^src/modulos/folios/infraestructura/cuentas-para-el-cierre-pg\\.ts$',
+        '^src/modulos/cierre-dia/infraestructura/repositorio-cierres-pg\\.ts$',
       ],
     },
     to: {
