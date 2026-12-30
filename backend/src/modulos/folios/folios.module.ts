@@ -29,9 +29,14 @@ import { ConsultarFolio } from './aplicacion/consultar-folio';
 import { ConsultarSinGarantia } from './aplicacion/consultar-sin-garantia';
 import { LECTOR_GARANTIAS, type LectorDeGarantias } from './aplicacion/puertos/garantias';
 import { REPOSITORIO_FOLIOS, type RepositorioFolios } from './aplicacion/puertos/folios';
+import {
+  PROVEEDOR_FACTURACION,
+  type ProveedorFacturacion,
+} from './aplicacion/puertos/proveedor-facturacion';
 import { RegistrarDevolucion } from './aplicacion/registrar-devolucion';
 import { RegistrarPago } from './aplicacion/registrar-pago';
 import { RepartirCuenta } from './aplicacion/repartir-cuenta';
+import { FACTURACION_PENDIENTE } from './infraestructura/facturacion-pendiente';
 import { LectorGarantiasPg } from './infraestructura/lector-garantias-pg';
 import { PROVEEDORES_CAJA } from './infraestructura/proveedores-caja';
 import { PROVEEDORES_CARTERA } from './infraestructura/proveedores-cartera';
@@ -73,11 +78,12 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     ...PROVEEDORES_CARTERA,
     ...PROVEEDORES_PAGOS_COMPANIA,
     ...PROVEEDORES_SALIDAS,
+    { provide: PROVEEDOR_FACTURACION, useValue: FACTURACION_PENDIENTE },
     {
       provide: REPOSITORIO_FOLIOS,
       inject: [
         ...[EJECUTOR_EMPRESA, CUENTA_DE_RESERVA, CREDITO_DE_COMPANIA],
-        ...[SEDE_VENDIBLE, CIERRE_DE_ESTADIA],
+        ...[SEDE_VENDIBLE, CIERRE_DE_ESTADIA, PROVEEDOR_FACTURACION],
       ],
       useFactory: (
         ejecutor: EjecutorEmpresa | null,
@@ -85,9 +91,10 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         companias: CreditoDeCompania,
         sede: SedeVendible,
         cierres: CierreDeEstadia,
+        facturacion: ProveedorFacturacion,
       ): RepositorioFolios =>
         ejecutor
-          ? new RepositorioFoliosPg(ejecutor, reservas, companias, sede, cierres)
+          ? new RepositorioFoliosPg(ejecutor, reservas, companias, sede, cierres, facturacion)
           : { leer: sinBase, cambiar: sinBase },
     },
     {

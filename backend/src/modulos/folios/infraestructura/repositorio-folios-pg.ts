@@ -19,6 +19,7 @@ import type {
   CuentaConMovimientos,
   RepositorioFolios,
 } from '../aplicacion/puertos/folios';
+import type { ProveedorFacturacion } from '../aplicacion/puertos/proveedor-facturacion';
 import { type ErrorFolio, errorFolio } from '../dominio/errores-folio';
 import type { Cuenta } from '../dominio/folio';
 import type { Medio, MotivoAnulacion, Movimiento, MovimientoNuevo } from '../dominio/movimiento';
@@ -62,13 +63,14 @@ export class RepositorioFoliosPg implements RepositorioFolios {
     private readonly companias: CreditoDeCompania,
     private readonly sede: SedeVendible,
     private readonly cierres: CierreDeEstadia,
+    private readonly facturacion: ProveedorFacturacion,
   ) {
     this.escrituras = turnoDeFolios(ejecutor);
   }
 
   leer(contexto: ContextoEmpresa, reservaId: string): Promise<CuentaConMovimientos | null> {
     return this.ejecutor.ejecutar({ ...contexto, soloLectura: true }, async (tx) =>
-      conMovimientos(tx, await this.reservas.leer(compartir(tx), reservaId)),
+      this.conMovimientos(tx, await this.reservas.leer(compartir(tx), reservaId)),
     );
   }
 
@@ -80,7 +82,10 @@ export class RepositorioFoliosPg implements RepositorioFolios {
       return await this.escrituras.ejecutar(contexto, (tx) =>
         trabajo({
           retener: async (reservaId) =>
-            conMovimientos(tx, await this.reservas.retener(compartir(tx), contexto, reservaId)),
+            this.conMovimientos(
+              tx,
+              await this.reservas.retener(compartir(tx), contexto, reservaId),
+            ),
           movimiento: async (id) => (await leer(tx, sql`AND id = ${id}`))[0] ?? null,
           tieneCaja: () => tieneCaja(tx, contexto.usuarioId),
           esDeSuCaja: (id) => esDeSuCaja(tx, contexto.usuarioId, 'movimientos_folio', id),
@@ -112,6 +117,20 @@ export class RepositorioFoliosPg implements RepositorioFolios {
       throw causa;
     }
   }
+
+  private async conMovimientos(
+    tx: Transaccion,
+    cuenta: Cuenta | null,
+  ): Promise<CuentaConMovimientos | null> {
+    if (!cuenta) return null;
+    return {
+      cuenta,
+      movimientos: await leer(tx, sql`AND reserva_id = ${cuenta.reservaId}`),
+      repartos: await leerRepartos(tx, cuenta.reservaId),
+      traslados: await leerTraslados(tx, sql`AND reserva_id = ${cuenta.reservaId}`),
+      integracion: this.facturacion.integracion,
+    };
+  }
 }
 
 const CHOQUES = {
@@ -125,19 +144,6 @@ const SEDE_APAGADA = 'folio.reserva_no_encontrada';
 type Choque = (typeof CHOQUES)[keyof typeof CHOQUES] | typeof SEDE_APAGADA;
 const esChoque = (codigo: unknown): codigo is Choque =>
   ([...Object.values(CHOQUES), SEDE_APAGADA] as unknown[]).includes(codigo);
-
-async function conMovimientos(
-  tx: Transaccion,
-  cuenta: Cuenta | null,
-): Promise<CuentaConMovimientos | null> {
-  if (!cuenta) return null;
-  return {
-    cuenta,
-    movimientos: await leer(tx, sql`AND reserva_id = ${cuenta.reservaId}`),
-    repartos: await leerRepartos(tx, cuenta.reservaId),
-    traslados: await leerTraslados(tx, sql`AND reserva_id = ${cuenta.reservaId}`),
-  };
-}
 
 const COLUMNAS = sql`id, reserva_id AS "reservaId", tipo, monto::text, concepto, medio, cuenta::int, motivo,
   anula_id AS "anulaId",

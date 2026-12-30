@@ -55,6 +55,14 @@ const leer = (texto: string): Dinero => {
 const suma = (montos: readonly string[]): Dinero =>
   montos.reduce((total, m) => total.sumar(leer(m)), Dinero.cero());
 
+interface CuentaDeApi {
+  readonly numero: number;
+  readonly saldo: string;
+  /** La factura que hay que hacer (#107). */
+  readonly factura?: { readonly estado: string } | null;
+}
+export const AFUERA = { estado: 'pendiente_integracion' };
+
 /** La cuenta como la arma la API: una noche de $ 180.000, o lo que cueste cancelar. */
 export function folioDe(
   movimientos: readonly Renglon[] = [],
@@ -85,6 +93,10 @@ export function folioDe(
     .restar(de('pago'))
     .restar(trasladado)
     .aTexto();
+  // Cancelada, solo si ya pagó el cobro.
+  const cobrada =
+    penalidad !== null && penalidad !== '0.00' && !leer(saldo).esMayorQue(Dinero.cero());
+  const factura = cambio.cierre || cobrada ? AFUERA : null;
   return {
     noches,
     penalidad,
@@ -97,7 +109,7 @@ export function folioDe(
     },
     saldo,
     ...{
-      cuentas: [{ numero: 1, saldo }],
+      cuentas: [{ numero: 1, saldo, factura }] as readonly CuentaDeApi[],
       repartoHospedaje: [100] as readonly number[],
       versionReparto: 0,
     },

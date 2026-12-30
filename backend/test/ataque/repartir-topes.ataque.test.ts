@@ -80,8 +80,8 @@ describe('con PIN', () => {
     const r = await cargar(conPin, id);
     sinFuga(r, 200, 'consumo');
     expect(r.json?.cuentas).toEqual([
-      { numero: 1, saldo: '10000.00' },
-      { numero: 2, saldo: '240000.00' },
+      { numero: 1, saldo: '10000.00', factura: null },
+      { numero: 2, saldo: '240000.00', factura: null },
     ]);
   });
 });

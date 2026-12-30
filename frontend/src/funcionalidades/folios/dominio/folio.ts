@@ -4,7 +4,13 @@ import type { Medio } from '@/compartido/dominio/medios-pago';
 
 import type { Cierre, ErrorDeSalida } from './salida';
 import type { ErrorDeEmpresa } from './traslado';
-import { type Porcentajes, quedanAFavor, saldosSin, type Subcuenta } from './cuentas';
+import {
+  type CuentaDelFolio,
+  type Porcentajes,
+  quedanAFavor,
+  saldosSin,
+  type Subcuenta,
+} from './cuentas';
 
 /** Por qué se anula. El último es solo de un pago. */
 export const MOTIVOS = [
@@ -57,7 +63,7 @@ export interface Folio {
   readonly saldo: Dinero;
   readonly admiteConsumos: boolean;
   /** Una sola si no se ha dividido. Sus saldos suman el saldo. */
-  readonly cuentas: readonly Subcuenta[];
+  readonly cuentas: readonly CuentaDelFolio[];
   readonly repartoHospedaje: Porcentajes;
   readonly versionReparto: number;
   /** Cambia con las fechas o la habitación: se manda al irse antes. */

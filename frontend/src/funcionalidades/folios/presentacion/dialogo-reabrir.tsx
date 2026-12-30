@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { GrupoOpciones } from '@/compartido/ui/grupo-opciones';
 import { hoyEnElHotel } from '@/funcionalidades/reservas';
 
+import { conFacturaAfuera } from '../dominio/cuentas';
 import type { Folio } from '../dominio/folio';
 import { MOTIVOS_DE_REABRIR, type MotivoDeReabrir, type PedidoDeReabrir } from '../dominio/salida';
 import { DialogoAnotar } from './dialogo-anotar';
-import { TEXTO_MOTIVO_REABRIR } from './textos-salida';
+import { SI_YA_SE_FACTURO, TEXTO_MOTIVO_REABRIR } from './textos-salida';
 import type { Anotar } from './use-anotar';
 
 const OPCIONES = MOTIVOS_DE_REABRIR.map((valor) => ({
@@ -49,6 +50,7 @@ export function DialogoReabrir({
         return motivo !== null;
       }}
     >
+      {conFacturaAfuera(de.folio).length > 0 ? <p>{SI_YA_SE_FACTURO}</p> : null}
       <GrupoOpciones
         titulo="¿Por qué?"
         enLista

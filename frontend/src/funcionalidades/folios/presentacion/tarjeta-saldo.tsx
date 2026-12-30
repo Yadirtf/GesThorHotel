@@ -6,6 +6,7 @@ import { Tarjeta } from '@/compartido/ui/tarjeta';
 
 import { cargosPorRepartir, estaDividida } from '../dominio/cuentas';
 import { cargosDe, conSaldoAFavor, devueltoDe, type Folio, lasQueDeben } from '../dominio/folio';
+import { EstadoFactura } from './estado-factura';
 import { nombreCuenta, textoQuePaga, textoSuSaldo } from './textos-cuentas';
 
 /** Si algo lo debe la empresa, nadie ha pagado todo: solo no hay nada que cobrarle al huésped. */
@@ -67,6 +68,7 @@ export function TarjetaSaldo({
           ))}
         </ul>
       ) : null}
+      <EstadoFactura folio={folio} />
       {children}
     </Tarjeta>
   );

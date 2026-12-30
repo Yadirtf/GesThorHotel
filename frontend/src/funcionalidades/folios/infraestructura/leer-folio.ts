@@ -36,7 +36,19 @@ export const esquemaFolio = z.object({
   saleDesde: z.string().default('9999-12-31'),
   siSeVaHoy: z.string().nullable().default(null),
   // Mientras se publica, la API anterior puede responder sin ellos: es una sola cuenta.
-  cuentas: z.array(z.object({ numero: z.number(), saldo: z.string() })).default([]),
+  cuentas: z
+    .array(
+      z.object({
+        numero: z.number(),
+        saldo: z.string(),
+        // Un estado que esta versión no conoce no debe impedir ver la cuenta: no se dice nada de la factura.
+        factura: z
+          .object({ estado: z.literal('pendiente_integracion') })
+          .nullable()
+          .catch(null),
+      }),
+    )
+    .default([]),
   repartoHospedaje: z.array(z.number()).default([100]),
   versionReparto: z.number().default(0),
   cierre: z.object({ salidaId: z.string(), registradaEn: z.string() }).nullable().default(null),
@@ -89,10 +101,13 @@ export const aFolio = (f: z.infer<typeof esquemaFolio>): Folio => ({
   trasladado: dinero(f.totales.trasladado),
   saldo: dinero(f.saldo),
   admiteConsumos: f.admiteConsumos,
-  cuentas: (f.cuentas.length > 0 ? f.cuentas : [{ numero: 1, saldo: f.saldo }]).map((c) => ({
-    numero: c.numero,
-    saldo: dinero(c.saldo),
-  })),
+  cuentas: (f.cuentas.length > 0 ? f.cuentas : [{ numero: 1, saldo: f.saldo, factura: null }]).map(
+    (c) => ({
+      numero: c.numero,
+      saldo: dinero(c.saldo),
+      facturaAfuera: c.factura !== null,
+    }),
+  ),
   repartoHospedaje: porcentajes(f.repartoHospedaje),
   versionReparto: f.versionReparto,
   version: f.version,

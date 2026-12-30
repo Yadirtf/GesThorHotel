@@ -28,8 +28,8 @@ export interface LoQueSeQuita {
 
 type Cobrado = Pick<
   Folio,
-  'noches' | 'alojamiento' | 'saldo' | 'siSeVaHoy' | 'cuentas' | 'repartoHospedaje'
->;
+  'noches' | 'alojamiento' | 'saldo' | 'siSeVaHoy' | 'repartoHospedaje'
+> & { readonly cuentas: readonly Subcuenta[] };
 
 /** Cómo quedaría si se fuera hoy; null: no se le quitaría ninguna noche. */
 export function siSeFueraHoy({

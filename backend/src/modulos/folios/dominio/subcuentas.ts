@@ -8,6 +8,8 @@ import { type TrasladoNuevo, trasladadoDe } from './traslado';
 export interface Subcuenta {
   /** De 1 a 5. */
   readonly numero: number;
+  /** Lo que le toca pagar del hospedaje, o de la penalidad, y de los consumos. */
+  readonly cargos: Dinero;
   readonly pagos: Dinero;
   /** Lo que de ella debe una empresa (#101). */
   readonly trasladado: Dinero;
@@ -30,12 +32,13 @@ export function subcuentasDe(
     .filter((m) => m.tipo === 'consumo')
     .map((m) => repartirPorcentajes(m.monto, repartoDe(repartos, m.anulacion?.anulaId ?? m.id)));
   return NUMEROS.map((numero, i) => {
-    const cargos = [hospedaje, ...consumos].map((partes) => partes[i] ?? Dinero.cero());
+    const cargos = sumar([hospedaje, ...consumos].map((partes) => partes[i] ?? Dinero.cero()));
     const pagos = sumar(
       movimientos.filter((m) => m.tipo === 'pago' && m.cuenta === numero).map((m) => m.monto),
     );
     const trasladado = trasladadoDe(traslados, numero);
-    return { numero, pagos, trasladado, saldo: sumar(cargos).restar(pagos).restar(trasladado) };
+    const saldo = cargos.restar(pagos).restar(trasladado);
+    return { numero, cargos, pagos, trasladado, saldo };
   });
 }
 

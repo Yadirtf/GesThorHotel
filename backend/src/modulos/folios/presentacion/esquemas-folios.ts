@@ -105,7 +105,16 @@ export const esquemaFolio = z
     }),
     saldo: monto.describe('Lo que falta por pagar. Negativo: a favor del huésped'),
     cuentas: z
-      .array(z.object({ numero: z.int(), saldo: monto }))
+      .array(
+        z.object({
+          numero: z.int(),
+          saldo: monto,
+          factura: z
+            .object({ estado: z.enum(['pendiente_integracion']) })
+            .nullable()
+            .describe('null: no hay nada que facturar todavía'),
+        }),
+      )
       .describe(
         'Lo que le falta a cada cuenta. Una sola si no se ha dividido. Sus saldos suman el saldo',
       ),
@@ -159,7 +168,7 @@ export function aRespuestaFolio(v: VistaFolio): RespuestaFolio {
     saldo: v.totales.saldo.aTexto(),
     cuentas: v.subcuentas
       .slice(0, v.cuentasEnUso)
-      .map(({ numero, saldo }) => ({ numero, saldo: saldo.aTexto() })),
+      .map(({ numero, saldo, factura }) => ({ numero, saldo: saldo.aTexto(), factura })),
     repartoHospedaje: partesDe(null),
     versionReparto: v.repartos.version,
     cierre: v.cuenta.cierre && {

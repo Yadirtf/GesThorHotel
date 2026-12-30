@@ -42,6 +42,14 @@ export const textoSaldos = (
 ): string =>
   `${LISTA.format(cuentas.map((c) => `${nombreCuenta(c.numero)}: ${textoSuSaldo(c, cargos, conTraslado)}`))}.`;
 
+/** «Factura», «Facturas, una por cuenta» o «Facturas de la Cuenta 1 y la Cuenta 3». */
+export function textoDeQueFacturas(numeros: readonly number[], cuentas: number): string {
+  if (cuentas === 1) return 'Factura';
+  if (numeros.length === cuentas) return 'Facturas, una por cuenta';
+  const cuales = LISTA.format(numeros.map((n) => `la ${nombreCuenta(n)}`));
+  return `${numeros.length === 1 ? 'Factura' : 'Facturas'} de ${cuales}`;
+}
+
 /** Para saber cuál es cuál sin nombrar a nadie: «Hospedaje y parte de los consumos». */
 export function textoQuePaga(folio: Folio, numero: number): string | null {
   const suyos = queLeTocan(cargosPorRepartir(folio), numero);

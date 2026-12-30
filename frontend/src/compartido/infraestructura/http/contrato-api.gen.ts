@@ -3141,6 +3141,11 @@ export interface components {
             cuentas: {
                 numero: number;
                 saldo: string;
+                /** @description null: no hay nada que facturar todavía */
+                factura: {
+                    /** @enum {string} */
+                    estado: "pendiente_integracion";
+                } | null;
             }[];
             /** @description Qué porcentaje paga cada cuenta, desde la 1 */
             repartoHospedaje: number[];

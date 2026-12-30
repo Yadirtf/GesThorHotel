@@ -61,6 +61,7 @@ export function foliosEnMemoria(cuenta = cuentaDe(), ahora = `${HOY}T17:00:00Z`)
             movimientos: [...movimientos],
             repartos: estado.repartos,
             traslados: [...traslados],
+            integracion: 'pendiente' as const,
           }
         : null,
     );
