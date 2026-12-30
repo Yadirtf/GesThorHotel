@@ -15,6 +15,8 @@ const DEFINER_PERMITIDAS = [
   'plataforma.abrir_sesion:gesthor_identidad',
   'plataforma.abrir_sesion_otp:gesthor_identidad',
   'plataforma.abrir_sesion_pin:gesthor_identidad',
+  // Entrar como el hotel, solo para mirar (#118, ADR-0044): exigen un operador y su código.
+  'plataforma.abrir_soporte:gesthor_identidad',
   'plataforma.aceptar_invitacion:gesthor_identidad',
   'plataforma.activar_segundo_factor:gesthor_identidad',
   'plataforma.administra_sede:gesthor_identidad',
@@ -27,6 +29,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.auditar_sesion:gesthor_identidad',
   'plataforma.borrar_pin_con_codigo:gesthor_identidad',
   'plataforma.cerrar_sesion:gesthor_identidad',
+  'plataforma.cerrar_soporte:gesthor_identidad',
   'plataforma.confirmar_cambio_celular:gesthor_identidad',
   'plataforma.consumir_desafio:gesthor_identidad',
   'plataforma.contar_intento_desafio:gesthor_identidad',
@@ -46,6 +49,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.equipo_de_empresa:gesthor_identidad',
   'plataforma.evento_dispositivo:gesthor_identidad',
   'plataforma.evento_segundo_factor:gesthor_identidad',
+  'plataforma.evento_soporte:gesthor_identidad',
   'plataforma.exige_segundo_factor:gesthor_identidad',
   // El disparador de pruebas y regalos de módulos (#74).
   'plataforma.exigir_operador_en_cortesia:gesthor_identidad',
@@ -88,6 +92,9 @@ const DEFINER_PERMITIDAS = [
   'plataforma.sesion_en_curso:gesthor_identidad',
   'plataforma.sesion_vigente:gesthor_identidad',
   'plataforma.sincronizar_pertenencia:gesthor_identidad',
+  'plataforma.soporte_en_curso:gesthor_identidad',
+  'plataforma.terminar_soporte:gesthor_identidad',
+  'plataforma.terminar_soportes_vencidos:gesthor_identidad',
   'plataforma.usar_codigo_recuperacion:gesthor_identidad',
   'plataforma.ver_invitacion:gesthor_identidad',
 ];

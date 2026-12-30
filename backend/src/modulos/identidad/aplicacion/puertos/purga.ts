@@ -4,6 +4,8 @@ export interface RepositorioPurga {
   frenos(olvidadosAntes: Date, lote: number): Promise<number>;
   /** Topes por correo cuyo último intento es anterior a `olvidadosAntes`. */
   topes(olvidadosAntes: Date, lote: number): Promise<number>;
+  /** Accesos de soporte que terminaron sin que nadie los cerrara (#118): anota su fin en el hotel. */
+  soportes(lote: number): Promise<number>;
   /** Sesiones vencidas o revocadas hace más de 30 días, con sus refresh usados. */
   sesiones(lote: number): Promise<number>;
   /** Desafíos del segundo factor ya vencidos (#62): no sirven para nada. */

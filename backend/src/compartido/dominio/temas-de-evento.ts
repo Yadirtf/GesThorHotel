@@ -117,6 +117,8 @@ const TEMAS_DE_EVENTO: Readonly<Record<TipoEvento, readonly TemaAviso[]>> = {
   'identidad.pin-quitado': NADA,
   'identidad.pin-bloqueado': NADA,
   'identidad.pin-agotado': NADA,
+  'identidad.soporte-iniciado': NADA,
+  'identidad.soporte-terminado': NADA,
 };
 
 export const temasDeEvento = (tipo: TipoEvento): readonly TemaAviso[] => TEMAS_DE_EVENTO[tipo];

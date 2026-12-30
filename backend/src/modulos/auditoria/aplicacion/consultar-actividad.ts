@@ -9,6 +9,7 @@ import {
   tiposDeGrupo,
 } from '../../../compartido/dominio/tipos-evento';
 import { describirEvento, idsDe } from '../dominio/describir-evento';
+import { esDeSoporte } from '../dominio/describir-soporte';
 import { type Hecho, type Movimiento, type Nombres, SIN_DETALLE } from '../dominio/movimiento';
 import { type ErrorPeriodo, leerPeriodo } from '../dominio/periodo';
 import type {
@@ -106,7 +107,7 @@ export class ConsultarActividad {
       id: h.id,
       ocurridoEn: h.ocurridoEn,
       dispositivo: h.dispositivo,
-      autor: autores.get(h.usuarioId) ?? null,
+      autor: esDeSoporte(h.tipo) ? null : (autores.get(h.usuarioId) ?? null),
       sede: (h.sedeId && sedes.get(h.sedeId)) ?? null,
       ...(esTipoEvento(h.tipo)
         ? { tipo: h.tipo, detalle: describirEvento(h.tipo, h.carga, nombres) }

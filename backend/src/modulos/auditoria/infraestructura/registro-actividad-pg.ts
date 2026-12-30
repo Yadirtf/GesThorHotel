@@ -3,6 +3,7 @@ import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empre
 import type { Dispositivo } from '../../../compartido/dominio/dispositivo';
 import type { EjecutorEmpresa } from '../../../compartido/infraestructura/base-datos/ejecutor-empresa';
 import type { ConsultaHechos, RegistroActividad } from '../aplicacion/puertos/registro-actividad';
+import { TIPOS_DE_SOPORTE } from '../dominio/describir-soporte';
 import type { Hecho } from '../dominio/movimiento';
 
 type Fila = {
@@ -23,7 +24,10 @@ export class RegistroActividadPg implements RegistroActividad {
     contexto: ContextoEmpresa,
     { periodo, usuarioId, tipos, despuesDe, cuantos }: ConsultaHechos,
   ): Promise<readonly Hecho[]> {
-    const deUsuario = usuarioId ? sql`AND usuario_id = ${usuarioId}` : sql``;
+    // Al filtrar por alguien, lo que hizo como soporte no sale: diría qué persona de GesThorHotel entró (#118).
+    const deUsuario = usuarioId
+      ? sql`AND usuario_id = ${usuarioId} AND tipo NOT IN ${TIPOS_DE_SOPORTE}`
+      : sql``;
     const deTipos = tipos ? sql`AND tipo IN ${tipos}` : sql``;
     const siguiente = despuesDe
       ? sql`AND (ocurrido_en, id) < (${despuesDe.ocurridoEn.toISOString()}::timestamptz, ${despuesDe.id}::uuid)`
