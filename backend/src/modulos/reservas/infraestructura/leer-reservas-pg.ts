@@ -97,21 +97,34 @@ export async function leerParaCancelar(
   tx: Transaccion,
   reservaId: string,
 ): Promise<ReservaConCondiciones | null> {
-  const reserva = await leerReserva(tx, reservaId);
-  if (!reserva) return null;
-  const { rows } = await tx.execute<Condiciones & { numero: number } & Record<string, unknown>>(sql`
-    SELECT p.numero, to_char(p.hora_entrada, 'HH24:MI') AS "horaEntrada",
+  return (await leerVariasParaCancelar(tx, [reservaId]))[0] ?? null;
+}
+
+/** Las que existan con esos ids, sin un orden. */
+export async function leerVariasParaCancelar(
+  tx: Transaccion,
+  ids: readonly string[],
+): Promise<readonly ReservaConCondiciones[]> {
+  const leidas = await leerVarias(tx, ids);
+  if (leidas.length === 0) return [];
+  const { rows } = await tx.execute<
+    Condiciones & { id: string; numero: number } & Record<string, unknown>
+  >(sql`
+    SELECT r.id, p.numero, to_char(p.hora_entrada, 'HH24:MI') AS "horaEntrada",
            p.dias_cancelacion_gratis AS "diasCancelacionGratis",
            r.no_reembolsable_desde::text AS "noReembolsableDesde"
       FROM reservas r
       JOIN politicas_sede p
         ON p.empresa_id = r.empresa_id AND p.sede_id = r.sede_id AND p.numero = r.politica
      WHERE r.empresa_id = public.app_empresa_id() AND r.sede_id = public.app_sede_id()
-       AND r.id = ${reservaId}`);
-  const [fila] = rows;
-  if (!fila) throw new Error('La reserva no tiene su política');
-  const { numero: politica, ...condiciones } = fila;
-  return { reserva, politica, condiciones };
+       AND r.id = ANY(${sql.param(ids)}::uuid[])`);
+  const porId = new Map(rows.map(({ id, ...politica }) => [id, politica]));
+  return leidas.map((reserva) => {
+    const suya = porId.get(reserva.reservaId);
+    if (!suya) throw new Error('La reserva no tiene su política');
+    const { numero: politica, ...condiciones } = suya;
+    return { reserva, politica, condiciones };
+  });
 }
 
 /** Sin la condición del cursor en la primera página: comparar con null no usaría bien el índice. */

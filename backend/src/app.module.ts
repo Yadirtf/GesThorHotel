@@ -12,6 +12,7 @@ import { VerificacionHumanaModule } from './compartido/infraestructura/verificac
 import { FiltroErrores } from './compartido/presentacion/filtros/filtro-errores';
 import { LimitadorModule } from './compartido/presentacion/seguridad/limitador.module';
 import { AuditoriaModule } from './modulos/auditoria';
+import { CierreDiaModule } from './modulos/cierre-dia';
 import { CobrosModule } from './modulos/cobros';
 import { ConsolaModule } from './modulos/consola';
 import { ConversionModule } from './modulos/conversion';
@@ -52,6 +53,7 @@ import { TiempoRealModule } from './modulos/tiempo-real';
     TarifasModule,
     ReservasModule,
     FoliosModule,
+    CierreDiaModule,
     LimpiezaModule,
     HuespedesModule,
     CompaniasModule,

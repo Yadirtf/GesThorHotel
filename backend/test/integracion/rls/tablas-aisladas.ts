@@ -9,6 +9,7 @@ import {
 } from './semillas';
 import { TABLA_ARQUEOS, TABLA_REPARTOS, TABLA_TRASLADOS } from './tablas-folios';
 import type { TablaAislada } from './probar-aislamiento';
+import { TABLAS_CIERRES } from './tablas-cierres';
 import { TABLAS_FIRMAS } from './tablas-firmas';
 import { TABLAS_GRUPOS } from './tablas-grupos';
 import { TABLAS_COBROS } from './tablas-cobros';
@@ -212,9 +213,7 @@ export const TABLAS_AISLADAS: readonly TablaAislada[] = [
     sinCambiar: true,
     sinBorrar: true,
   },
-  ...TABLAS_COBROS,
-  ...TABLAS_GRUPOS,
-  ...TABLAS_FIRMAS,
+  ...[...TABLAS_COBROS, ...TABLAS_GRUPOS, ...TABLAS_FIRMAS, ...TABLAS_CIERRES],
   TABLA_REPARTOS,
   TABLA_TRASLADOS,
   // Una abierta por persona, y cerrarla exige contarla: aislamiento-caja.test.ts.

@@ -435,6 +435,13 @@
       "when": 1799117624000,
       "tag": "0061_sesion_tras_respuesta_perdida",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1799121224000,
+      "tag": "0062_cierres_dia",
+      "breakpoints": true
     }
   ]
 }

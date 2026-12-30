@@ -115,8 +115,9 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'reservas.reserva-cancelada': reserva('canceló', {
     'por-el-hotel': ' por un error o problema del hotel, sin cobro',
   }),
-  'reservas.no-show-marcado': ({ referencia }) =>
-    `marcó que no llegó el huésped de ${referencia ? `la reserva ${referencia}` : 'una reserva'}`,
+  'reservas.no-show-marcado': reserva('marcó que no llegó el huésped de', {
+    'con-senales': ', aunque había señales de que sí llegó',
+  }),
   'reservas.llegada-registrada': reserva('hizo el check-in de', {
     'ya-estaba': ', que ya estaba alojada',
   }),
@@ -141,6 +142,7 @@ const QUE: Readonly<Record<Tipo, Contar>> = {
   'folios.caja-descuadrada': contoSuCaja,
   'folios.caja-cerrada': cerroSuCaja,
   'reservas.politicas-definidas': fijo('cambió las políticas'),
+  'cierre.dia-cerrado': fijo('cerró el día'),
   ...DE_LAS_EMPRESAS,
   'huespedes.huesped-registrado': fijo('registró un huésped'),
   'huespedes.huesped-actualizado': fijo('corrigió los datos de un huésped'),

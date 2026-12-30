@@ -45,8 +45,8 @@ condiciones: nada de eso puede cambiar después porque alguien edite el inventar
 11. **La app manda lo que se dijo** (`penalidadVista`), como al reservar: si cambió, no se cancela y se vuelve a decir.
 12. **Solo queda anotado.** `cancelaciones` guarda motivo y penalidad y solo se inserta. El cobro es un cargo de la cuenta
     (#86). No se deshace: la habitación pudo venderse otra vez. El mismo pedido repetido devuelve lo que quedó.
-13. **El no-show automático** llega con el cierre del día (#109): usará estas mismas reglas y este mismo guardado, y le
-    agregará la fecha hotelera y un camino sin `penalidadVista`, porque nadie está al teléfono.
+13. **El no-show no es automático.** Al cerrar el día (#109) una persona lo confirma reserva por reserva, con estas mismas
+    reglas, este mismo guardado y su `penalidadVista` (ADR-0042).
 14. **Con PIN** se busca una reserva por su número, si sigue en pie y no ha terminado, y se cancela si lo pide el
     huésped. Una que ya terminó responde como si no existiera. Cancelar por el hotel y marcar «No llegó» piden la
     contraseña: bajan lo que se debe, y desde #86 eso es la cuenta (ADR-0024).

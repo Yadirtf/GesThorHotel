@@ -41,8 +41,8 @@ suyas. El estado de cada habitación ya existe (#81), y dónde durmió alguien l
 
 - La sugerencia reparte por cantidad, no por esfuerzo: una suite cuenta igual que una sencilla.
 - «Durmió alguien» sale de lo vendido. Cuando exista el check-in (#98) debe salir de quién llegó de verdad.
-- Repartir entre la medianoche y las 5:00 a. m. ensucia una habitación limpia que espera a quien aún no llega. La fecha hotelera
-  (#109) lo corrige.
+- Repartir entre la medianoche y las 5:00 a. m. ensucia una habitación limpia que espera a quien aún no llega. El cierre del
+  día no lo corrige (ADR-0042): va en una historia aparte.
 - El check-out (#102) dejará sucia la habitación; el punto 4 sigue cubriendo a quien sigue hospedado.
 - Quedan unas 365 filas por habitación al año. Se consulta siempre por el día, que va en la llave.
 - El dueño no recibe habitaciones: no tiene rol en una sede.

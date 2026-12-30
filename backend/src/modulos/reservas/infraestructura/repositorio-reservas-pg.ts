@@ -115,7 +115,7 @@ export function ventasEn(
     leer: (reservaId) => leerReserva(tx, reservaId),
     habitacionDe: (reservaId) => leerHabitacionDe(tx, reservaId),
     paraCancelar: (reservaId) => leerParaCancelar(tx, reservaId),
-    cancelar: (reservaId, cancelacion) => cancelar(tx, reservaId, cancelacion),
+    cancelar: (reservaId, cancelacion) => cancelar(tx, [{ ...cancelacion, reservaId }]),
     retenerSede: () => sede.retenerActiva(compartir(tx)),
     retenerActivas: async (tipoId) =>
       (await habitaciones.retenerActivas(compartir(tx), [tipoId])).get(tipoId) ?? [],
