@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { cursor } from './apoyo-auditoria';
 import { noche } from './apoyo-cierre';
-import { consultar, estados, registroDesde } from './apoyo-habitaciones';
+import { estados, registroDesde } from './apoyo-habitaciones';
 import {
   cajaCerrada,
   fechas,
@@ -133,7 +133,6 @@ describe('el cursor', () => {
     const enPlaya = await como('dueno', 'hotelA', hotelA.sedeSinRol);
     const ajena = await cajaCerrada(enPlaya);
     await sembrarMes(hotelA.sedeId, 20, 4);
-    await consultar('ANALYZE movimientos_folio, turnos_caja, arqueos_caja', []);
     const rango = fechas(noche(-2), noche(-1));
     const vistas: string[] = [];
     let siguiente: string | null = null;

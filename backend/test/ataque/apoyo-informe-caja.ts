@@ -157,8 +157,8 @@ export async function cajaCerrada(llamar: Llamar, contado = conteo()): Promise<s
 }
 
 /** `dias` días de `alDia` cajas con 60 pagos cada una, una de cada diez reservas devuelta por quien cobró. */
-export const sembrarMes = (sedeId: string, alDia: number, dias = 31) =>
-  consultar(
+export async function sembrarMes(sedeId: string, alDia: number, dias = 31): Promise<void> {
+  await consultar(
     `WITH sin_disparadores AS MATERIALIZED (SELECT set_config('session_replication_role', 'replica', true) AS rol),
      t AS MATERIALIZED (
        SELECT h.*, gen_random_uuid() AS turno, m.cuenta_id AS quien, d * $3::int + k AS n,
@@ -194,3 +194,9 @@ export const sembrarMes = (sedeId: string, alDia: number, dias = 31) =>
             (abierto + interval '1 hour') AT TIME ZONE 'America/Bogota' FROM r WHERE i % 10 = 0`,
     [sedeId, noche(0), alDia, dias],
   );
+  // Con estadísticas de antes de sembrar, los informes y hasta la limpieza recorrerían las tablas enteras por cada fila.
+  await consultar(
+    'ANALYZE reservas, estadias, movimientos_folio, turnos_caja, arqueos_caja, politicas_sede',
+    [],
+  );
+}

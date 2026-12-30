@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, inject, it } from 'vitest';
 import { noche } from './apoyo-cierre';
 import { dia, sinFuga } from './apoyo-disponibilidad';
-import { consultar, estados } from './apoyo-habitaciones';
+import { estados } from './apoyo-habitaciones';
 import {
   de,
   detalle,
@@ -40,7 +40,6 @@ beforeAll(async () => {
   await limpiarTraslados();
   await enVenta(await como('dueno'), 1);
   await sembrarMes(hotelA.sedeId, AL_DIA);
-  await consultar('ANALYZE movimientos_folio, turnos_caja, arqueos_caja, reservas, estadias', []);
   enB = await enVenta(await como('dueno', 'hotelB'), VENTAS * 2);
   vendedores = await recepcionistas(5, 'hotelB');
 }, 120_000);
