@@ -6,10 +6,14 @@ import type { CreditoDisponible } from '../../dominio/traslado';
 export interface EmpresaQuePaga {
   readonly companiaId: string;
   readonly razonSocial: string;
-  readonly nit: string;
+  /** null para quien da soporte (ADR-0044). */
+  readonly nit: string | null;
   readonly archivada: boolean;
 }
-export type EmpresaFiada = EmpresaQuePaga & Pick<CreditoDisponible, 'credito'>;
+export type EmpresaFiada = EmpresaQuePaga & { readonly nit: string } & Pick<
+    CreditoDisponible,
+    'credito'
+  >;
 
 export interface LectorDeEmpresa<E extends EmpresaQuePaga> {
   leer(contexto: ContextoEmpresa, companiaId: string): Promise<E | null>;

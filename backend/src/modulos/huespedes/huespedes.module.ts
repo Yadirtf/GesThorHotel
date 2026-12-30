@@ -17,6 +17,7 @@ import { CambiarAutorizacion } from './aplicacion/cambiar-autorizacion';
 import { EditarHuesped } from './aplicacion/editar-huesped';
 import { FichaHuesped } from './aplicacion/ficha-huesped';
 import { GestionarContacto } from './aplicacion/gestionar-contacto';
+import type { LeerCompania } from './aplicacion/puertos/compania-del-huesped';
 import { REPOSITORIO_HUESPEDES, type RepositorioHuespedes } from './aplicacion/puertos/huespedes';
 import {
   PROTECTOR_DOCUMENTOS,
@@ -34,6 +35,14 @@ import { BusquedasNombreController } from './presentacion/busquedas-nombre.contr
 import { CompaniaHuespedController } from './presentacion/compania-huesped.controller';
 import { DatosPersonalesController } from './presentacion/datos-personales.controller';
 import { HuespedesController } from './presentacion/huespedes.controller';
+
+/** Aquí nunca llega quien da soporte, el único para quien una empresa va sin NIT (ADR-0044). */
+const leerCompania =
+  (companias: CompaniasBreves): LeerCompania =>
+  async (contexto, companiaId) => {
+    const compania = await companias.leer(contexto, companiaId);
+    return compania?.nit ? { ...compania, nit: compania.nit } : null;
+  };
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
 
@@ -112,13 +121,12 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
         protector: ProtectorDocumentos | null,
         reloj: Reloj,
         companias: CompaniasBreves,
-      ) => new AsociarCompania(huespedes, protector, reloj, (c, id) => companias.leer(c, id)),
+      ) => new AsociarCompania(huespedes, protector, reloj, leerCompania(companias)),
     },
     {
       provide: FichaHuesped,
       inject: [COMPANIAS_BREVES],
-      useFactory: (companias: CompaniasBreves) =>
-        new FichaHuesped((c, id) => companias.leer(c, id)),
+      useFactory: (companias: CompaniasBreves) => new FichaHuesped(leerCompania(companias)),
     },
   ],
   exports: [NOMBRES_HUESPEDES, PERMISOS_DE_FIRMA],

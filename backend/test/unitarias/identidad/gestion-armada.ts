@@ -60,6 +60,7 @@ export async function duena(miembros = new Map<string, MiembroEnMemoria>(), conC
     codigo: { tipo: 'app' as const, codigo: app() },
   });
   return {
+    d,
     armado,
     doble,
     ctx,

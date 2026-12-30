@@ -15,6 +15,7 @@ const S2 = '22222222-2222-4222-8222-222222222222';
 const QUIEN = {
   cuentaId: 'c',
   empresaId: 'e',
+  sesionId: 'no-importa',
   metodo: 'pwd',
   sedeDispositivo: null,
 } as const;
@@ -94,6 +95,25 @@ describe('resolver el acceso de una petición', () => {
       'equipo.ver',
     );
     expect(una.ok).toBe(true);
+  });
+
+  it('soporte entra en solo lectura, sin permisos de personas ni de huéspedes (ADR-0044)', async () => {
+    const soporte = { ...QUIEN, metodo: 'soporte' } as const;
+    const mirado = {
+      ...recepcionista,
+      sedes: recepcionista.sedes.map((s) => ({ ...s, rol: 'soporte' as const })),
+    };
+    const r = await resolver(mirado).ejecutar(soporte, S1, 'reservas.gestionar');
+    expect(r.ok && r.valor).toMatchObject({ rol: 'soporte', soloLectura: true, esDueno: false });
+    for (const permiso of [
+      'equipo.ver',
+      'huespedes.gestionar',
+      'auditoria.ver',
+      'cartera.ver',
+    ] as const) {
+      const negado = await resolver(mirado).ejecutar(soporte, S1, permiso);
+      expect(negado.ok ? 'ok' : negado.error.codigo, permiso).toBe('acceso.denegado');
+    }
   });
 
   it('sede ajena, inexistente o sin miembro: el mismo 403', async () => {

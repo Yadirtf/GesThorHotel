@@ -7,7 +7,7 @@ import type { DependenciasGestion } from '../aplicacion/reautenticar';
 import type { RepositoriosIdentidad } from './componer-sesiones';
 import { SEGUNDO_FACTOR } from './proveedores-segundo-factor';
 
-const GESTION = Symbol('DependenciasGestion');
+export const GESTION = Symbol('DependenciasGestion');
 
 /** Gestionar la verificación (#176): reutiliza el TOTP, el cifrador y el reloj del segundo factor. */
 export function proveedoresGestionSegundoFactor(repositorios: symbol): Provider[] {

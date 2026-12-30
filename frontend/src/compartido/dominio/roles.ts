@@ -14,8 +14,8 @@ export const ROLES_SEDE = [
 
 export type RolSede = (typeof ROLES_SEDE)[number];
 
-/** El rol con que alguien entra a una sede: el dueño entra a todas como dueño. */
-export type RolEfectivo = RolSede | 'dueno';
+/** El rol con que alguien entra a una sede: el dueño entra a todas como dueño, y soporte solo mira (#118). */
+export type RolEfectivo = RolSede | 'dueno' | 'soporte';
 
 export const PERMISOS = [
   'equipo.ver',
@@ -58,6 +58,7 @@ export function esPermiso(valor: string): valor is Permiso {
 
 export const ETIQUETA_ROL: Readonly<Record<RolEfectivo, string>> = {
   dueno: 'Dueño',
+  soporte: 'Soporte',
   administrador: 'Administrador',
   recepcion: 'Recepción',
   'ama-de-llaves': 'Ama de llaves',

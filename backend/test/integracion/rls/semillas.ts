@@ -6,7 +6,11 @@ import { IDS } from './conexion-como-app';
 export const HASH_DE_PRUEBA = '$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA';
 
 /** Cómo entró quien pide, cuando la prueba no trata de eso: con su contraseña y en su propio equipo. */
-export const CON_CONTRASENA = { metodo: 'pwd', sedeDispositivo: null } as const;
+export const CON_CONTRASENA = {
+  sesionId: 'no-importa',
+  metodo: 'pwd',
+  sedeDispositivo: null,
+} as const;
 
 /** NIT de prueba por empresa fija (ver IDS). Reservados con el disparador, como en el registro real. */
 export const NITS = { empresaA: '900000001', empresaB: '900000002' } as const;

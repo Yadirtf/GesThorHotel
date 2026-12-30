@@ -23,6 +23,9 @@ const ESTADOS: Readonly<Record<CodigoErrorGestion, number>> = {
   'equipo.a_si_mismo': HttpStatus.CONFLICT,
   'equipo.cuenta_compartida': HttpStatus.CONFLICT,
   'equipo.sin_verificacion': HttpStatus.CONFLICT,
+  'consola.solo_operador': HttpStatus.FORBIDDEN,
+  'consola.hotel_inexistente': HttpStatus.NOT_FOUND,
+  'soporte.motivo_invalido': HttpStatus.BAD_REQUEST,
 };
 
 /** Error de gestionar la verificación → respuesta HTTP con su código estable. */

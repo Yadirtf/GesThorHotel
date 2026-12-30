@@ -36,6 +36,16 @@ describe('abrir y cerrar', () => {
     expect(await ques(operador.empresaId)).toEqual([]);
   });
 
+  it('una salida que llega tarde no cierra el que se abrió después', async () => {
+    const paso = p.pasoActual();
+    const primero = await p.abrir(operador, hotelId, { paso });
+    const segundo = await p.abrir(operador, hotelId, { paso: paso + 1 });
+    await p.cerrar(operador, primero.acceso);
+    expect(await p.enCurso(operador, hotelId, segundo.acceso)).toBe(true);
+    await p.cerrar(operador, segundo.acceso);
+    expect(await p.enCurso(operador, hotelId, segundo.acceso)).toBe(false);
+  });
+
   it('abrir otro cierra el anterior; el mismo código no sirve dos veces', async () => {
     const paso = p.pasoActual();
     const primero = await p.abrir(operador, hotelId, { paso });
@@ -72,7 +82,13 @@ describe('abrir y cerrar', () => {
 
   it('quien no es operador, o no dice por qué, no entra', async () => {
     await expect(p.abrir(await p.hotel(), hotelId)).rejects.toThrow();
-    const enBlanco = ['   corto   ', '\n\t'.repeat(20), '. . . . . . . . . .', 'x'.repeat(201)];
+    const enBlanco = [
+      '   corto   ',
+      '\n\t'.repeat(20),
+      '. . . . . . . . . .',
+      '\u3164'.repeat(12),
+      'x'.repeat(201),
+    ];
     for (const motivo of [...enBlanco, 'La caja\nno cuadra', 'La caja \u202e no cuadra']) {
       await expect(p.abrir(operador, hotelId, { motivo })).rejects.toThrow();
     }
@@ -117,6 +133,21 @@ describe('se termina solo', () => {
     expect(await ques()).toEqual(['iniciado', 'terminado:sin-sesion']);
   });
 
+  it('si cerró su sesión y vuelve a entrar, el fin es cuando la cerró, no cuando abrió otro', async () => {
+    const paso = p.pasoActual();
+    const { acceso } = await p.abrir(operador, hotelId, { paso });
+    await p.atrasar(acceso, 20);
+    await s.admin.pool.query(
+      `UPDATE plataforma.sesiones SET revocada_en = now() - interval '10 minutes', motivo_revocacion = 'cierre' WHERE id = $1`,
+      [operador.sesionId],
+    );
+    const vuelve = { ...operador, sesionId: await p.otraSesion(operador) };
+    await p.abrir(vuelve, (await p.hotel()).empresaId, { paso: paso + 1 });
+    const fin = (await p.registro(hotelId)).find(({ que }) => que.startsWith('terminado'));
+    expect(fin?.que).toBe('terminado:sin-sesion');
+    expect(Math.abs(Date.now() - 10 * 60_000 - (fin?.en.getTime() ?? 0))).toBeLessThan(60_000);
+  });
+
   it('la tarea no toca los que siguen en curso', async () => {
     const { acceso } = await p.abrir(operador, hotelId);
     await purga.soportes(1000);
@@ -131,7 +162,7 @@ describe('lo que la API de negocio no puede', () => {
     );
   it.each([
     'SELECT * FROM plataforma.accesos_soporte',
-    'SELECT plataforma.cerrar_soporte(gen_random_uuid())',
+    'SELECT plataforma.cerrar_soporte(gen_random_uuid(), NULL)',
     'SELECT plataforma.terminar_soportes_vencidos(10)',
     `INSERT INTO plataforma.outbox (tipo, version, carga) VALUES ('identidad.soporte-iniciado', 1, '{}')`,
   ])('%s', async (texto) => {

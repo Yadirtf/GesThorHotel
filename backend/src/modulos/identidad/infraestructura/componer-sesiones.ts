@@ -11,6 +11,7 @@ import type { RepositorioPines } from '../aplicacion/puertos/pines';
 import type { RepositorioPurga } from '../aplicacion/puertos/purga';
 import type { RepositorioSegundoFactor } from '../aplicacion/puertos/segundo-factor';
 import type { RepositorioSesiones } from '../aplicacion/puertos/sesiones';
+import type { RepositorioSoportes } from '../aplicacion/puertos/soportes';
 import type { RepositorioTopes } from '../aplicacion/puertos/topes';
 import { CredencialesPg } from './credenciales-pg';
 import { DispositivosPg } from './dispositivos-pg';
@@ -24,6 +25,7 @@ import { PinesPg } from './pines-pg';
 import { PurgaPg } from './purga-pg';
 import { SegundoFactorPg } from './segundo-factor-pg';
 import { SesionesPg } from './sesiones-pg';
+import { SoportesPg } from './soportes-pg';
 import { TopesPg } from './topes-pg';
 
 export interface RepositoriosIdentidad {
@@ -37,6 +39,7 @@ export interface RepositoriosIdentidad {
   readonly gestion: RepositorioGestionSegundoFactor;
   readonly dispositivos: RepositorioDispositivos;
   readonly pines: RepositorioPines;
+  readonly soportes: RepositorioSoportes;
 }
 
 const sinBase = (): never => {
@@ -78,6 +81,7 @@ const REPOSITORIOS_SIN_BASE: RepositoriosIdentidad = {
     mio: sinBase,
     guardar: sinBase,
   },
+  soportes: { abrir: sinBase, cerrar: sinBase, enCurso: sinBase },
 };
 
 /** Las dos conexiones de identidad: gesthor_sesion emite sesiones; gesthor_app solo las consulta. */
@@ -115,6 +119,7 @@ export const componerSesiones = {
       gestion: new GestionSegundoFactorPg(sesion),
       dispositivos: new DispositivosPg(sesion),
       pines: new PinesPg(sesion),
+      soportes: new SoportesPg(sesion, app),
     };
   },
 

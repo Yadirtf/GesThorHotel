@@ -14,7 +14,7 @@ interface SesionViva {
   readonly cuentaId: string;
   readonly empresaId: string;
   readonly sesionId: string;
-  readonly metodo: 'pwd' | 'otp' | 'pin';
+  readonly metodo: 'pwd' | 'otp' | 'pin' | 'soporte';
   readonly sedeDispositivo: string | null;
 }
 
@@ -25,6 +25,9 @@ export interface Autenticador {
 export interface AccesoASede {
   ejecutar(quien: SesionViva, sedeId: string): Promise<readonly Permiso[]>;
 }
+
+/** Un WebSocket no pasa por el middleware: sin su contexto, un acceso de soporte no quedaría en solo lectura (ADR-0044). */
+export type ComoPeticion = <T>(trabajo: () => Promise<T>) => Promise<T>;
 
 export type Autorizacion =
   | { readonly tipo: 'suscrita'; readonly suscripcion: Suscripcion }
@@ -38,9 +41,14 @@ export class AutorizarConexion {
   constructor(
     private readonly autenticador: Autenticador,
     private readonly acceso: AccesoASede,
+    private readonly comoPeticion: ComoPeticion,
   ) {}
 
-  async ejecutar(token: string, sedePedida: string): Promise<Autorizacion> {
+  ejecutar(token: string, sedePedida: string): Promise<Autorizacion> {
+    return this.comoPeticion(() => this.revisar(token, sedePedida));
+  }
+
+  private async revisar(token: string, sedePedida: string): Promise<Autorizacion> {
     const sesion = await this.autenticador.ejecutar(token, false);
     if (!sesion) return { tipo: 'sin-sesion' };
     const sedeId = sedePedida.toLowerCase();

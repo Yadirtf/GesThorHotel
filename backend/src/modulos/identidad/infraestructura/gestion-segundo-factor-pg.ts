@@ -18,7 +18,7 @@ const fecha = (valor: Date | string | null): Date | null =>
 const bytea = (datos: Uint8Array): Buffer => Buffer.from(datos);
 
 /** Los argumentos de la prueba de reautenticación, en el orden de las funciones de 0013. */
-const argumentosPrueba = (ctx: ContextoCuenta, p: PruebaReautenticacion): SQL =>
+export const argumentosPrueba = (ctx: ContextoCuenta, p: PruebaReautenticacion): SQL =>
   sql`${p.hashContrasena}, ${bytea(p.secreto.cifrado)}, ${p.paso}::bigint,
       ${p.codigo === null ? null : huellaCodigo(ctx.cuentaId, p.codigo)}::bytea`;
 

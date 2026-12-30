@@ -44,13 +44,17 @@ export function hotelDe(token: string | null): Hotel {
 }
 
 /** Conecta su app y entra con contraseña y código, desde una IP al azar que no gasta el cupo de los demás ataques. */
-async function entrar(p: ReturnType<typeof persona>, cuentaId: string): Promise<string> {
+async function entrar(
+  p: ReturnType<typeof persona>,
+  cuentaId: string,
+): Promise<{ token: string; secreto: Buffer }> {
   const desde = randomInt(1, 250) * 256 + randomInt(1, 255);
   const paso = desafioDe(
     await entrarCon(p.correo, p.contrasena, desde),
     'inscribir-segundo-factor',
   );
-  const codigo = codigoApp(desdeBase32(paso.secreto ?? ''));
+  const secreto = desdeBase32(paso.secreto ?? '');
+  const codigo = codigoApp(secreto);
   const activada = await activar({ desafio: paso.desafio, codigo }, desde);
   if (activada.estado !== 200) throw new Error(`No se pudo activar: ${activada.texto}`);
   await olvidarPaso(cuentaId);
@@ -58,10 +62,15 @@ async function entrar(p: ReturnType<typeof persona>, cuentaId: string): Promise<
   const r = await verificar({ desafio, codigo }, desde);
   const token = r.json?.tokenAcceso;
   if (typeof token !== 'string') throw new Error(`No se pudo entrar: ${r.estado} ${r.texto}`);
-  return token;
+  return { token, secreto };
 }
 
-export async function duenaDeHotelNuevo(): Promise<{ token: string; cuentaId: string }> {
+export async function duenaDeHotelNuevo(): Promise<{
+  token: string;
+  cuentaId: string;
+  contrasena: string;
+  secreto: Buffer;
+}> {
   const app = conectarComoApp();
   try {
     const nit = Nit.deTexto(String(randomInt(100_000_000, 999_999_999)));
@@ -82,7 +91,7 @@ export async function duenaDeHotelNuevo(): Promise<{ token: string; cuentaId: st
     if (!r.ok) throw new Error(`No se pudo registrar: ${r.error.mensaje}`);
     const { empresaId, sedeId, cuentaId } = r.valor;
     hoteles.set(empresaId, { empresaId, sedeId });
-    return { token: await entrar(p, cuentaId), cuentaId };
+    return { ...(await entrar(p, cuentaId)), cuentaId, contrasena: p.contrasena };
   } finally {
     await app.pool.end();
   }
@@ -97,7 +106,7 @@ export async function sociaDe(token: string): Promise<string> {
     hash,
     esDueno: true,
   });
-  return entrar(p, cuentaId);
+  return (await entrar(p, cuentaId)).token;
 }
 
 /** Otra sede del hotel, directo en la base. */

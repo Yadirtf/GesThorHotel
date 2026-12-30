@@ -160,7 +160,7 @@ function Resumen({
         {grupo.responsable ? `Grupo ${grupo.numero} · ` : ''}
         {textoVendidasYApartadas(cuantas, guardadas)}, {textoFechas(estadia, hoy)}
       </p>
-      {grupo.empresa ? <p>{textoNit(grupo.empresa.nit)}</p> : null}
+      {grupo.empresa?.nit ? <p>{textoNit(grupo.empresa.nit)}</p> : null}
       {cuantas > 0 ? (
         <p>
           Hospedaje{guardadas > 0 ? ' de las reservadas' : ''}:{' '}

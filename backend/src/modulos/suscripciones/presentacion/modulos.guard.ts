@@ -85,7 +85,8 @@ export class ModulosGuard implements CanActivate {
     if (soloLectura && !lee) throw moduloEnSoloLectura();
     peticion.acceso = {
       ...acceso,
-      soloLectura,
+      // Nunca la quita: soporte ya venía en solo lectura (ADR-0044).
+      soloLectura: acceso.soloLectura || soloLectura,
       // Las demás sedes entran según su propio estado: al leer, las que lo tienen o lo tuvieron; al escribir,
       // solo las activas, para que una sede apagada no se cambie a través de otra encendida.
       sedes: acceso.sedes.filter((s) => {

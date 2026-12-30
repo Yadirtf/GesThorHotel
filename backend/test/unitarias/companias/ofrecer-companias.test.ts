@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import {
+  anotarSoporte,
+  ejecutarConContexto,
+} from '../../../src/compartido/infraestructura/observabilidad/contexto-peticion';
 import { OfrecerCompanias } from '../../../src/modulos/companias/aplicacion/ofrecer-companias';
-import type { CompaniaBreve } from '../../../src/modulos/companias/aplicacion/puertos/companias-breves';
+import type { CompaniaOfrecida } from '../../../src/modulos/companias/aplicacion/puertos/companias-breves';
 import { CompaniasBrevesPg } from '../../../src/modulos/companias/infraestructura/companias-breves-pg';
 import { quien, uuid } from './companias-en-memoria';
 
-const una = (n: number): CompaniaBreve => ({
+const una = (n: number): CompaniaOfrecida => ({
   companiaId: uuid(n),
   nit: '900373913-4',
   razonSocial: `Empresa ${n}`,
@@ -30,7 +34,15 @@ describe('elegir una compañía', () => {
       ejecutar: (_, trabajo) =>
         trabajo({ execute: () => Promise.resolve({ rows: [fila] }) } as never),
     });
-    expect(await breves.leer({ empresaId: uuid(1) } as never, uuid(1))).toEqual(una(1));
+    const enElHotel = { empresaId: uuid(1) } as never;
+    expect(await breves.leer(enElHotel, uuid(1))).toEqual(una(1));
+    // Quien da soporte ve cuál es, no su NIT: el de una persona es su cédula.
+    await ejecutarConContexto({ idPeticion: 'x' }, async () => {
+      anotarSoporte(uuid(9));
+      const sinNit = { ...una(1), nit: null };
+      expect(await breves.leer(enElHotel, uuid(1))).toEqual(sinNit);
+      expect([...(await breves.varias(enElHotel, [uuid(1)])).values()]).toEqual([sinNit]);
+    });
     const busqueda = { nit: null, palabras: ['emp'] };
     expect(await breves.activas({ empresaId: uuid(1) } as never, busqueda, 5)).toEqual([una(1)]);
   });

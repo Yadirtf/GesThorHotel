@@ -83,7 +83,7 @@ function pedir(
     method = 'GET',
     clase = Rutas,
     ...resto
-  }: { method?: string; clase?: Type; acceso?: undefined } = {},
+  }: { method?: string; clase?: Type; acceso?: AccesoDePeticion | undefined } = {},
 ) {
   const ahora = () => dia('2026-03-01');
   const { repositorio } = derechosEnMemoria(ahora, movimientos);
@@ -104,6 +104,12 @@ function pedir(
 }
 
 describe('ModulosGuard', () => {
+  it('con el módulo activo no le quita la solo lectura a quien ya la traía (soporte, ADR-0044)', async () => {
+    const mirando = { acceso: { ...acceso, soloLectura: true } };
+    expect(await pedir('delPermiso', [con('servicios')], mirando)).toMatchObject({
+      soloLectura: true,
+    });
+  });
   it('exige el módulo del permiso aunque la ruta no lleve @RequiereModulo', async () => {
     expect(await pedir('delPermiso')).toBe('modulo.no_contratado');
     expect(await pedir('delPermiso', [con('servicios')])).toMatchObject({ soloLectura: false });

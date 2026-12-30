@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CompaniaBreve } from '../aplicacion/puertos/companias-breves';
+import type { CompaniaOfrecida } from '../aplicacion/puertos/companias-breves';
 import { esquemaBuscarCompanias } from './esquemas-companias';
 
 /** Cuerpo de POST /api/v1/companias/opciones. Vacío trae las primeras. */
@@ -26,7 +26,7 @@ export const aOpciones = ({
   companias,
   hayMas,
 }: {
-  readonly companias: readonly CompaniaBreve[];
+  readonly companias: readonly CompaniaOfrecida[];
   readonly hayMas: boolean;
 }): RespuestaOpciones => ({
   companias: companias.map(({ companiaId, nit, razonSocial }) => ({

@@ -3,7 +3,7 @@ import {
   type Solicitante,
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import { leerBusqueda } from '../dominio/busqueda';
-import type { CompaniaBreve, CompaniasBreves } from './puertos/companias-breves';
+import type { CompaniaOfrecida, CompaniasBreves } from './puertos/companias-breves';
 
 const MAXIMO = 10;
 
@@ -14,7 +14,7 @@ export class OfrecerCompanias {
   async ejecutar(
     solicitante: Solicitante,
     texto: string,
-  ): Promise<{ readonly companias: readonly CompaniaBreve[]; readonly hayMas: boolean }> {
+  ): Promise<{ readonly companias: readonly CompaniaOfrecida[]; readonly hayMas: boolean }> {
     const halladas = await this.companias.activas(
       contextoDe(solicitante),
       leerBusqueda(texto),

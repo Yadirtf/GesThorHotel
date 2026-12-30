@@ -2,7 +2,11 @@ import { sql } from 'drizzle-orm';
 import type { SedeAccesible } from '../../../compartido/dominio/acceso';
 import { esRolSede } from '../../../compartido/dominio/permisos';
 import type { EjecutorIdentidad } from '../../../compartido/infraestructura/base-datos/ejecutor-identidad';
-import type { AccesosMiembro, QuienPide, RepositorioAccesos } from '../aplicacion/puertos/accesos';
+import type {
+  AccesosMiembro,
+  RepositorioAccesos,
+  SesionQuePide,
+} from '../aplicacion/puertos/accesos';
 
 type Fila = {
   miembro_id: string;
@@ -20,7 +24,8 @@ type Fila = {
 export class AccesosPg implements RepositorioAccesos {
   constructor(private readonly ejecutor: EjecutorIdentidad) {}
 
-  async leer(quien: QuienPide): Promise<AccesosMiembro | null> {
+  async leer(quien: SesionQuePide): Promise<AccesosMiembro | null> {
+    if (quien.metodo === 'soporte') return this.deSoporte(quien);
     const filas = await this.ejecutor.ejecutar(quien, async (tx) => {
       const { rows } = await tx.execute<Fila>(sql`
         SELECT m.id AS miembro_id, m.es_dueno, s.id AS sede_id, s.nombre, r.rol
@@ -43,5 +48,16 @@ export class AccesosPg implements RepositorioAccesos {
       }
     }
     return { miembroId: primera.miembro_id, esDueno: primera.es_dueno, sedes };
+  }
+
+  /** La guarda de autenticación ya comprobó el acceso; aquí solo se leen las sedes del hotel que mira. */
+  private async deSoporte(quien: SesionQuePide): Promise<AccesosMiembro> {
+    const sedes = await this.ejecutor.ejecutar(quien, async (tx) => {
+      const { rows } = await tx.execute<{ id: string; nombre: string }>(
+        sql`SELECT id, nombre FROM sedes WHERE estado = 'activa' ORDER BY creada_en, id`,
+      );
+      return rows.map(({ id, nombre }) => ({ sedeId: id, nombre, rol: 'soporte' as const }));
+    });
+    return { miembroId: quien.sesionId, esDueno: false, sedes };
   }
 }

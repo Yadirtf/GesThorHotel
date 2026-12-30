@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { dispositivoActual } from '../observabilidad/contexto-peticion';
+import { dispositivoActual, soporteActual } from '../observabilidad/contexto-peticion';
 import type { ConexionBaseDatos } from './conexion-base-datos';
 import type { Transaccion } from './transaccion';
 
@@ -43,13 +43,18 @@ export function crearEjecutorIdentidad(conexion: ConexionBaseDatos): EjecutorIde
       if (!ids.every((id) => UUID.test(id))) {
         return Promise.reject(new Error('Contexto de identidad con identificadores inválidos'));
       }
-      return conexion.db.transaction(async (tx) => {
-        await tx.execute(sql`
+      const soporte = soporteActual();
+      return conexion.db.transaction(
+        async (tx) => {
+          await tx.execute(sql`
           SELECT set_config('app.usuario_id', ${contexto.cuentaId ?? ''}, true),
                  set_config('app.empresa_id', ${contexto.empresaId ?? ''}, true),
-                 set_config('app.dispositivo', ${dispositivoActual()}, true)`);
-        return trabajo(tx);
-      });
+                 set_config('app.dispositivo', ${dispositivoActual()}, true),
+                 set_config('app.soporte', ${soporte}, true)`);
+          return trabajo(tx);
+        },
+        soporte === '' ? undefined : { accessMode: 'read only' },
+      );
     },
   };
 }

@@ -3,6 +3,8 @@ import {
   CONFIGURACION,
   type Configuracion,
 } from '../../compartido/infraestructura/configuracion/configuracion';
+import { ejecutarConContexto } from '../../compartido/infraestructura/observabilidad/contexto-peticion';
+import { nuevoIdPeticion } from '../../compartido/infraestructura/observabilidad/id-peticion';
 import { crearConfianzaProxy } from '../../compartido/infraestructura/red/confianza-proxy';
 import { ipDelCliente } from '../../compartido/infraestructura/red/ip-del-cliente';
 import { ConsultarAccesoASede, EmpresasModule } from '../empresas';
@@ -22,7 +24,9 @@ import {
       provide: AutorizarConexion,
       inject: [AutenticarAcceso, ConsultarAccesoASede],
       useFactory: (autenticar: AutenticarAcceso, acceso: ConsultarAccesoASede) =>
-        new AutorizarConexion(autenticar, acceso),
+        new AutorizarConexion(autenticar, acceso, (trabajo) =>
+          ejecutarConContexto({ idPeticion: nuevoIdPeticion() }, trabajo),
+        ),
     },
     {
       provide: AJUSTES_PUERTA,

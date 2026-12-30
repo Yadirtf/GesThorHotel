@@ -14,6 +14,7 @@ import {
   EMPRESA,
   perfilEnMemoria,
   secretosDePrueba,
+  SIN_SOPORTE,
 } from '../unitarias/identidad/sesiones-en-memoria';
 import { configuracionPrueba, crearAppPrueba, servidor } from './app-de-prueba';
 
@@ -38,7 +39,10 @@ describe('sesión por HTTP (e2e, ADR-0012)', () => {
           useValue: new RenovarSesion(d.sesiones, d.firmador, secretosDePrueba),
         },
         { provide: CerrarSesion, useValue: new CerrarSesion(d.sesiones) },
-        { provide: AutenticarAcceso, useValue: new AutenticarAcceso(d.firmador, d.sesiones) },
+        {
+          provide: AutenticarAcceso,
+          useValue: new AutenticarAcceso(d.firmador, d.sesiones, SIN_SOPORTE),
+        },
         { provide: REPOSITORIO_PERFIL, useValue: perfilEnMemoria },
       ],
     );

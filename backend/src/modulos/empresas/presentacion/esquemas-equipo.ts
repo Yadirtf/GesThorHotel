@@ -19,7 +19,7 @@ export const esquemaCambiarDueno = z.strictObject({
 });
 export type CuerpoCambiarDueno = z.output<typeof esquemaCambiarDueno>;
 
-const rolEfectivo = z.enum([...ROLES_SEDE, 'dueno']);
+const rolEfectivo = z.enum([...ROLES_SEDE, 'dueno', 'soporte']);
 
 export const esquemaMiembro = z
   .object({

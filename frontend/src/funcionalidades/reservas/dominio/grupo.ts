@@ -13,7 +13,8 @@ export interface GrupoCompleto extends GrupoDeReserva {
   /** La que responde (#246). null: es una persona, o nadie. */
   readonly empresa: {
     readonly companiaId: string;
-    readonly nit: string;
+    /** null al dar soporte. */
+    readonly nit: string | null;
     /** Ya no se le puede vender ni apartar más. */
     readonly archivada: boolean;
   } | null;

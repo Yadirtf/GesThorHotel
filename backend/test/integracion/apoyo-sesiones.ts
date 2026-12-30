@@ -88,7 +88,7 @@ export function armarSesionesPg() {
     activar: new ActivarSegundoFactor(segundoFactor),
     renovar: new RenovarSesion(repos.sesiones, firmador, secretos),
     cerrar: new CerrarSesion(repos.sesiones),
-    autenticar: new AutenticarAcceso(firmador, repos.sesiones),
+    autenticar: new AutenticarAcceso(firmador, repos.sesiones, repos.soportes),
     cerrarConexiones: () =>
       Promise.all([app.pool.end(), conexionSesion.pool.end(), admin.pool.end()]),
     /** Registra un hotel con su dueña y devuelve con qué entrar. */

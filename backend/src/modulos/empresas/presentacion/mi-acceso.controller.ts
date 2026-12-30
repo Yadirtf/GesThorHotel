@@ -4,6 +4,7 @@ import { ApiErroresComunes } from '../../../compartido/presentacion/contrato/err
 import {
   PermitidoConPin,
   SoloSesion,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -21,6 +22,7 @@ export class MiAccesoController {
 
   @SoloSesion()
   @PermitidoConPin()
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({

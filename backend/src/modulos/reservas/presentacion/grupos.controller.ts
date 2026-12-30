@@ -16,6 +16,7 @@ import {
   AccesoActual,
   PermitidoConPin,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -113,6 +114,7 @@ export class GruposController {
     return this.leer(sesion, acceso, grupoId);
   }
 
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'grupos-listar', topes: [[60, MINUTO]] })
@@ -124,6 +126,7 @@ export class GruposController {
     return aRespuestaGrupos(await this.consultar.vigentes(solicitante(sesion, acceso)));
   }
 
+  @PermitidoASoporte()
   @Get(':grupoId')
   @PermitidoConPin()
   @Header('Cache-Control', 'no-store')

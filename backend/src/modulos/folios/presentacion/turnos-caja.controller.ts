@@ -12,6 +12,7 @@ import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esque
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -44,6 +45,7 @@ import {
 export class TurnosCajaController {
   constructor(@Inject(ConsultarCaja) private readonly consultar: ConsultarCaja) {}
 
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'caja-turnos', topes: [[60, MINUTO]] })
@@ -64,6 +66,7 @@ export class TurnosCajaController {
     return aRespuestaTurnos(pagina);
   }
 
+  @PermitidoASoporte()
   @Get(':turnoId')
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'caja-turno', topes: [[60, MINUTO]] })

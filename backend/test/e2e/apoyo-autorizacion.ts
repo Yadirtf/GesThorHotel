@@ -8,7 +8,12 @@ import { REPOSITORIO_EQUIPO } from '../../src/modulos/empresas/aplicacion/puerto
 import { AutenticarAcceso } from '../../src/modulos/identidad/aplicacion/autenticar-acceso';
 import { IniciarSesion } from '../../src/modulos/identidad/aplicacion/iniciar-sesion';
 import { equipoEnMemoria, ficha, SEDE_1 } from '../unitarias/empresas/equipo-en-memoria';
-import { armarSesiones, CONTRASENA, CORREO } from '../unitarias/identidad/sesiones-en-memoria';
+import {
+  armarSesiones,
+  CONTRASENA,
+  CORREO,
+  SIN_SOPORTE,
+} from '../unitarias/identidad/sesiones-en-memoria';
 import { configuracionPrueba, crearAppPrueba, servidor } from './app-de-prueba';
 
 export const MIEMBRO = 'aaaaaaaa-0000-4000-8000-0000000000aa';
@@ -35,7 +40,7 @@ export async function armarAutorizacion(
     { provide: IniciarSesion, useValue: new IniciarSesion(dependencias) },
     {
       provide: AutenticarAcceso,
-      useValue: new AutenticarAcceso(dependencias.firmador, dependencias.sesiones),
+      useValue: new AutenticarAcceso(dependencias.firmador, dependencias.sesiones, SIN_SOPORTE),
     },
     { provide: REPOSITORIO_ACCESOS, useValue: { leer: () => Promise.resolve(accesos) } },
     { provide: REPOSITORIO_EQUIPO, useValue: equipo.repositorio },

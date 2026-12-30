@@ -14,6 +14,7 @@ import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esque
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -48,6 +49,7 @@ export class CierreDiaController {
     @Inject(CerrarDia) private readonly cerrarDia: CerrarDia,
   ) {}
 
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @LimitePorCuenta({ nombre: 'cierre-ver', topes: [[60, MINUTO]] })

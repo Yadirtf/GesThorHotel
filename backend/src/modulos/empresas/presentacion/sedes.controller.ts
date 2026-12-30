@@ -27,6 +27,7 @@ import { esquemaErrorApi } from '../../../compartido/presentacion/contrato/esque
 import {
   AccesoActual,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -59,6 +60,7 @@ export class SedesController {
   constructor(@Inject(GestionarSedes) private readonly gestionar: GestionarSedes) {}
 
   @Requiere('sedes.gestionar')
+  @PermitidoASoporte()
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ description: 'Todas las sedes, activas primero', standardSchema: esquemaSedes })

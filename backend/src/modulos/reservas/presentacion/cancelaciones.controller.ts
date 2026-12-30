@@ -25,6 +25,7 @@ import {
   AccesoActual,
   PermitidoConPin,
   Requiere,
+  PermitidoASoporte,
 } from '../../../compartido/presentacion/seguridad/autorizacion.decorador';
 import {
   type SesionDePeticion,
@@ -71,6 +72,7 @@ export class CancelacionesController {
     @Inject(ConsultarReservas) private readonly consultar: ConsultarReservas,
   ) {}
 
+  @PermitidoASoporte()
   @Get('numero/:numero')
   @PermitidoConPin()
   @Header('Cache-Control', 'no-store')
