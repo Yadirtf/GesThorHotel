@@ -12,6 +12,7 @@ import {
 import {
   limpiarClientes,
   limpiarPlanes,
+  ponerPrimeros,
   sembrarClientes,
   sembrarPlan,
 } from './apoyo-clientes-siembra';
@@ -37,6 +38,7 @@ beforeAll(async () => {
   ops = [await operador(hotelA), await operador(hotelB)];
   await sembrarCortesia(hotelB, ops[0]!.cuentaId, 20);
   await sembrarPlan([hotelB.empresaId]);
+  await ponerPrimeros([hotelA, hotelB]);
 });
 afterAll(async () => {
   await limpiarDerechos();

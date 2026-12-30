@@ -17,6 +17,14 @@ export async function sembrarClientes(cuantos: number): Promise<string[]> {
   return filas.map((f) => f.empresa_id);
 }
 
+/** Los pone de primeros en la lista: otros archivos registran hoteles y los sacarían de la primera página. */
+export async function ponerPrimeros(hoteles: readonly { empresaId: string }[]): Promise<void> {
+  await consultar(
+    'UPDATE plataforma.nits_registrados SET registrado_en = now() WHERE empresa_id = ANY($1::uuid[])',
+    [hoteles.map((h) => h.empresaId)],
+  );
+}
+
 /** Varias sentencias como superusuario, sin disparadores ni claves foráneas. */
 async function enReplica(sql: string): Promise<void> {
   const admin = conectarBasePrueba();

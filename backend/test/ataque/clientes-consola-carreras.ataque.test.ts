@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { clientesDe, FUGA_CLIENTES, lista, type Operadora } from './apoyo-clientes';
-import { limpiarClientes, sembrarClientes } from './apoyo-clientes-siembra';
+import { limpiarClientes, ponerPrimeros, sembrarClientes } from './apoyo-clientes-siembra';
 import { limpiarDerechos, sembrarCortesia } from './apoyo-cortesias';
 import { consultar } from './apoyo-habitaciones';
 import { operador, quitarOperadores } from './apoyo-oferta';
@@ -53,6 +53,7 @@ describe('a la vez', () => {
   });
 
   it('mientras se apagan y prenden sedes, siempre responde y el hotel no sale con las de otro', async () => {
+    await ponerPrimeros([hotelA, hotelB]);
     await sembrarCortesia(hotelB, ana.cuentaId, 20);
     let sigue = true;
     const cambios = (async () => {
