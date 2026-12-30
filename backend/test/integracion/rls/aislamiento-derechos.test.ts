@@ -101,6 +101,7 @@ describe('aislamiento de derechos', () => {
       `'servicios', 'otorgar', 'regalo', now(), now() + interval '1 day', NULL, NULL`, // sin motivo
       `'servicios', 'otorgar', 'regalo', now(), now() - interval '1 day', 'x', NULL`, // vence antes
       `'servicios', 'revocar', 'regalo', now(), now() + interval '1 day', 'x', NULL`, // corte que vence
+      `'servicios', 'revocar', 'suscripcion', now(), NULL, 'x', NULL`, // cortar a mano lo pagado
       `'Servicios!', 'revocar', 'regalo', now(), NULL, 'x', NULL`, // código mal escrito
     ]) {
       await expect(insertar(valores), valores).rejects.toMatchObject({ code: '23514' });

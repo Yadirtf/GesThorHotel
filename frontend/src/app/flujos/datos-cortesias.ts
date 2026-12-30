@@ -10,6 +10,7 @@ import { SEDE_A, SEDE_B } from './datos-equipo';
 export const BUSCAR = 'POST /api/v1/consola/hoteles/consultas';
 export const DAR = 'POST /api/v1/consola/cortesias';
 export const NIT = '800197268';
+export const HOTEL = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 export const modulo = (cambios: object = {}) => ({
   modulo: 'servicios',
@@ -19,6 +20,7 @@ export const modulo = (cambios: object = {}) => ({
   ...cambios,
 });
 export const hotel = (modulos: object[] = [], sedes = 1) => ({
+  hotelId: HOTEL,
   nit: NIT,
   razonSocial: 'Hotel Sol SAS',
   sedes: [

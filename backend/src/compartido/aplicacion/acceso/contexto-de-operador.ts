@@ -2,8 +2,8 @@ import { type ContextoEmpresa, crearContextoEmpresa } from '../../dominio/contex
 import type { SesionDeOperador } from '../puertos/verificador-operador';
 
 /**
- * Contexto de quien administra la plataforma sobre un solo hotel (#74, ADR-0011). El hotel sale de la base, por su NIT
- * y para esa sesión; nunca del cuerpo de la petición. Actúa con su propia cuenta, que es la que queda en la bitácora.
+ * Contexto de quien administra la plataforma sobre un solo hotel (#74, ADR-0011). El hotel sale de la base, que
+ * antes comprueba la sesión; nunca directo de la petición. Actúa con su propia cuenta, que es la que queda en la bitácora.
  */
 export function contextoDeOperador(
   { cuentaId }: SesionDeOperador,

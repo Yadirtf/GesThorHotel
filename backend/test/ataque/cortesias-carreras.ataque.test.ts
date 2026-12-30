@@ -24,14 +24,12 @@ const { hotelA, hotelB } = inject('entorno');
 const abiertas = Array.from({ length: 6 }, consolaAbierta);
 let ana: Sesion & { cuentaId: string };
 let beto: Sesion & { cuentaId: string };
-let nit: string;
 
 usarIpsDesde(188);
 beforeAll(async () => {
   await quitarOperadores();
   ana = await operador(hotelA.administrador);
   beto = await operador(hotelB.administrador);
-  nit = await nitDe(hotelB);
 });
 beforeEach(limpiarDerechos);
 afterAll(async () => {
@@ -50,14 +48,16 @@ const enOrden = (rs: readonly string[]) => [...rs].sort();
 
 describe('a la vez', () => {
   it('la misma solicitud, desde dos operadoras: se da una vez', async () => {
-    const pedido = cortesia(nit);
+    const pedido = cortesia(hotelB.empresaId);
     const rs = await Promise.all(abiertas.map((_, i) => abierta(pedido, i)));
     expect(rs).toEqual(Array(6).fill('dado'));
     expect(await filas()).toHaveLength(1);
   });
 
   it('muchos regalos distintos no pasan el tope: lo encimado se da una vez', async () => {
-    const rs = await Promise.all(abiertas.map((_, i) => abierta(cortesia(nit, { dias: 30 }), i)));
+    const rs = await Promise.all(
+      abiertas.map((_, i) => abierta(cortesia(hotelB.empresaId, { dias: 30 }), i)),
+    );
     expect(enOrden(rs)).toEqual(['dado', ...Array<string>(5).fill('derecho.ya_cubierto')]);
     expect(await filas()).toHaveLength(1);
   });
@@ -66,7 +66,10 @@ describe('a la vez', () => {
     const rs = await Promise.all(
       abiertas.map((_, i) =>
         abierta(
-          cortesia(nit, { origen: 'prueba', sedeId: i % 2 ? hotelB.sedeId : hotelB.sedeSinRol }),
+          cortesia(hotelB.empresaId, {
+            origen: 'prueba',
+            sedeId: i % 2 ? hotelB.sedeId : hotelB.sedeSinRol,
+          }),
           i,
         ),
       ),
@@ -92,7 +95,7 @@ describe('a la vez', () => {
           [hotelB.empresaId, hotelB.sedeId, ana.cuentaId],
         );
         const pedir = (sedeId: string, modulos: string[], i: number) =>
-          abierta(cortesia(nit, { sedeId, modulos, origen: 'prueba' }), i);
+          abierta(cortesia(hotelB.empresaId, { sedeId, modulos, origen: 'prueba' }), i);
         const alReves = pedir(hotelB.sedeId, ['lavanderia', 'servicios'], 0);
         await esperar(80);
         const derecho = pedir(hotelB.sedeSinRol, ['servicios', 'lavanderia'], 1);
@@ -111,7 +114,7 @@ describe('a la vez', () => {
 
 describe('repetir y escribir raro', () => {
   it('la misma solicitud con otros datos es un conflicto', async () => {
-    const pedido = cortesia(nit);
+    const pedido = cortesia(hotelB.empresaId);
     expect(await abierta(pedido)).toBe('dado');
     const foto = await fotoDerechos();
     for (const cambios of [
@@ -130,7 +133,7 @@ describe('repetir y escribir raro', () => {
     ['con un módulo más', { modulos: ['servicios', 'lavanderia'], sede: '' }],
     ['con otro módulo en otra sede', { modulos: ['motor-reservas'], sede: 'otra' }],
   ])('repetida %s tampoco pasa por la misma', async (_n, { modulos, sede }) => {
-    const pedido = cortesia(nit);
+    const pedido = cortesia(hotelB.empresaId);
     expect(await abierta(pedido)).toBe('dado');
     const sedeId = sede ? hotelB.sedeSinRol : pedido.sedeId;
     const r = await abierta({ ...pedido, modulos, sedeId });
@@ -144,12 +147,12 @@ describe('repetir y escribir raro', () => {
     ['espacios de ancho raro', '\u3000\ufeffhola\u00a0'],
     ['inyección', "x'); DELETE FROM sedes; --"],
   ])('un motivo con %s se guarda o se rechaza, pero no rompe', async (_n, motivo) => {
-    expect(await abierta(cortesia(nit, { motivo }))).toMatch(/^dado$|^derecho\./);
+    expect(await abierta(cortesia(hotelB.empresaId, { motivo }))).toMatch(/^dado$|^derecho\./);
   });
 
   it('el hecho que llega al registro del hotel no lleva el motivo ni la solicitud', async () => {
     const motivo = `Secreto ${randomUUID()}`;
-    expect(await abierta(cortesia(nit, { motivo }))).toBe('dado');
+    expect(await abierta(cortesia(hotelB.empresaId, { motivo }))).toBe('dado');
     const [hecho] = await consultar<{ carga: object }>(
       `SELECT carga FROM plataforma.outbox WHERE empresa_id = $1 AND tipo = 'suscripciones.modulo-encendido'
         ORDER BY ocurrido_en DESC LIMIT 1`,
@@ -162,13 +165,16 @@ describe('repetir y escribir raro', () => {
 
 describe('límites por cuenta, desde muchas redes', () => {
   it('no más de 30 búsquedas por minuto ni 20 entregas por hora, y uno no gasta el otro', async () => {
+    const nit = await nitDe(hotelB);
     const buscadas = estados(
       await Promise.all(Array.from({ length: 40 }, () => buscar(beto.token, { nit }))),
     );
     expect(buscadas).toEqual({ 200: 30, 429: 10 });
     const antes = await fotoDerechos();
     const dadas = estados(
-      await Promise.all(Array.from({ length: 30 }, () => dar(beto.token, cortesia(nit)))),
+      await Promise.all(
+        Array.from({ length: 30 }, () => dar(beto.token, cortesia(hotelB.empresaId))),
+      ),
     );
     expect(dadas).toEqual({ 409: 20, 429: 10 });
     expect(await fotoDerechos()).toEqual(antes);

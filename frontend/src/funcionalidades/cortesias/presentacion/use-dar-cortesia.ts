@@ -52,7 +52,7 @@ export function useDarCortesia({
       const { modulo, ...resto } = escrito;
       return dar({
         ...resto,
-        nit: hotel.nit,
+        hotelId: hotel.hotelId,
         modulos: conLoQueNecesita(modulo),
         solicitudId: solicitudDe(escrito),
       });

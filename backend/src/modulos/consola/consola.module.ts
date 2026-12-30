@@ -11,11 +11,15 @@ import { IdentidadModule } from '../identidad';
 import {
   ConsultarCoberturas,
   DarCortesia,
+  HISTORIAL_DERECHOS,
+  type HistorialDerechos,
   ModulosActivosDeHoteles,
+  RetirarCortesia,
   SuscripcionesModule,
 } from '../suscripciones';
 import { CortesiasDeHotel } from './aplicacion/cortesias-de-hotel';
 import { ListarClientes } from './aplicacion/listar-clientes';
+import { VerFicha } from './aplicacion/ver-ficha';
 import { ClientesController } from './presentacion/clientes.controller';
 import { CortesiasController } from './presentacion/cortesias.controller';
 
@@ -26,9 +30,23 @@ import { CortesiasController } from './presentacion/cortesias.controller';
   providers: [
     {
       provide: CortesiasDeHotel,
-      inject: [BUSCADOR_HOTELES, ConsultarCoberturas, DarCortesia],
-      useFactory: (hoteles: BuscadorHoteles, coberturas: ConsultarCoberturas, dar: DarCortesia) =>
-        new CortesiasDeHotel(hoteles, coberturas, dar),
+      inject: [BUSCADOR_HOTELES, ConsultarCoberturas, DarCortesia, RetirarCortesia],
+      useFactory: (
+        hoteles: BuscadorHoteles,
+        coberturas: ConsultarCoberturas,
+        dar: DarCortesia,
+        quitar: RetirarCortesia,
+      ) => new CortesiasDeHotel(hoteles, coberturas, dar, quitar),
+    },
+    {
+      provide: VerFicha,
+      inject: [BUSCADOR_HOTELES, ConsultarCoberturas, PlanesDeHoteles, HISTORIAL_DERECHOS],
+      useFactory: (
+        hoteles: BuscadorHoteles,
+        coberturas: ConsultarCoberturas,
+        planes: PlanesDeHoteles,
+        historial: HistorialDerechos,
+      ) => new VerFicha(hoteles, coberturas, planes, historial),
     },
     {
       provide: ListarClientes,

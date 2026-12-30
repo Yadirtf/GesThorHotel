@@ -25,8 +25,6 @@ function armar(fuente: FuenteCatalogo = FUENTE) {
     ...memoria,
     irA: (fecha: string) => (ahora = dia(fecha)),
     encender: (p: PeticionEncender) => codigo(casos.encender(enA, p)),
-    apagar: (modulos: string[], motivo = 'El hotel lo pidió') =>
-      codigo(casos.apagar(enA, { modulos, motivo })),
   };
 }
 
@@ -40,11 +38,11 @@ describe('encender módulos', () => {
     expect(a.movimientos.at(-1)).toMatchObject({ motivo: 'Feria hotelera', pagoRef: null });
   });
 
-  it('el mismo pago repetido no otorga otra vez, ni siquiera después de apagar', async () => {
+  it('el mismo pago repetido no otorga otra vez, ni siquiera después de devolverse', async () => {
     const a = armar();
     await a.encender(pago(['servicios']));
     expect(await a.encender(pago(['servicios']))).toBe(0);
-    await a.apagar(['servicios']);
+    await new CambiarDerechos(a.repositorio, FUENTE).retirarPago(enA, 'wompi-1');
     expect(await a.encender(pago(['servicios']))).toBe(0);
     expect(await a.encender(pago(['servicios'], 'wompi-1', null))).toBe(
       'derecho.pago_en_conflicto',
@@ -114,50 +112,5 @@ describe('encender módulos', () => {
     };
     await armar({ vigenteEn, versiones: [] }).encender(pago(['servicios']));
     expect(fechas).toEqual(['2026-01-09']);
-  });
-});
-
-describe('apagar módulos', () => {
-  it('corta cada origen vivo; repetir no cambia nada', async () => {
-    const a = armar();
-    await a.encender(regalo(['servicios']));
-    await a.encender(pago(['servicios']));
-    expect(await a.apagar(['servicios'])).toBe(2);
-    expect(await a.apagar(['servicios'])).toBe(0);
-    expect(a.eventos.filter((e) => e.tipo === 'suscripciones.modulo-apagado')).toHaveLength(2);
-  });
-
-  it('no deja un módulo encendido sin lo que necesita, salvo que se apaguen juntos', async () => {
-    const a = armar();
-    await a.encender(pago(['servicios', 'lavanderia']));
-    expect(await a.apagar(['servicios'])).toBe('derecho.dependiente_activo');
-    expect(await a.apagar(['servicios', 'lavanderia'])).toBe(2);
-  });
-
-  it('un dependiente ya vencido no estorba', async () => {
-    const a = armar();
-    await a.encender(pago(['servicios'], 'p1', null));
-    await a.encender(pago(['lavanderia'], 'p2'));
-    a.irA('2026-02-05');
-    expect(await a.apagar(['servicios'])).toBe(1);
-  });
-
-  it('apaga un módulo que ya no está en ningún catálogo', async () => {
-    const a = armar();
-    await a.encender(pago(['servicios']));
-    const sinCatalogo = new CambiarDerechos(a.repositorio, {
-      vigenteEn: () => undefined,
-      versiones: [],
-    });
-    const r = await sinCatalogo.apagar(enA, { modulos: ['servicios'], motivo: 'Retirado' });
-    expect(r.ok && r.valor).toHaveLength(1);
-  });
-
-  it('rechaza sin módulos, el núcleo, sin motivo y lo que nunca se tuvo', async () => {
-    const a = armar();
-    expect(await a.apagar([])).toBe('derecho.sin_modulos');
-    expect(await a.apagar(['nucleo'])).toBe('derecho.nucleo_implicito');
-    expect(await a.apagar(['servicios'], '')).toBe('derecho.motivo_invalido');
-    expect(await a.apagar(['servicios'])).toBe('derecho.sin_derecho');
   });
 });

@@ -2148,6 +2148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/consola/cortesias/retiros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CortesiasController_retirar_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consola/hoteles": {
         parameters: {
             query?: never;
@@ -2156,6 +2172,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["ClientesController_lista_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consola/hoteles/{hotelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ClientesController_ver_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -17449,6 +17481,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** Format: uuid */
+                        hotelId: string;
                         nit: string;
                         razonSocial: string;
                         sedes: {
@@ -17536,7 +17570,8 @@ export interface operations {
                 "application/json": {
                     /** Format: uuid */
                     solicitudId: string;
-                    nit: string;
+                    /** Format: uuid */
+                    hotelId: string;
                     /** Format: uuid */
                     sedeId: string;
                     modulos: string[];
@@ -17555,6 +17590,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** Format: uuid */
+                        hotelId: string;
                         nit: string;
                         razonSocial: string;
                         sedes: {
@@ -17611,6 +17648,123 @@ export interface operations {
                 };
             };
             /** @description Ese módulo no se le puede dar a esa sede: dice por qué */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    CortesiasController_retirar_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    hotelId: string;
+                    /** Format: uuid */
+                    sedeId: string;
+                    modulos: {
+                        modulo: string;
+                        /** Format: date-time */
+                        venceEn: string;
+                    }[];
+                    motivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Retirado (o ya lo estaba). El hotel como quedó */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        hotelId: string;
+                        nit: string;
+                        razonSocial: string;
+                        sedes: {
+                            /** Format: uuid */
+                            sedeId: string;
+                            nombre: string;
+                            modulos: {
+                                modulo: string;
+                                /** @enum {string} */
+                                estado: "activo" | "solo-lectura";
+                                /** @enum {string} */
+                                origen: "suscripcion" | "prueba" | "regalo";
+                                /** Format: date-time */
+                                venceEn: string | null;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Un dato no sirve: dice cuál */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No administra la plataforma */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description El hotel o la sede no existen */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Está pagado, otro módulo lo necesita o cambió entretanto: dice cuál de las tres */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -17705,6 +17859,115 @@ export interface operations {
             };
             /** @description No administra la plataforma */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    ClientesController_ver_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hotelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description El hotel con su NIT, su plan y lo que tiene o tuvo cada sede activa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        hotelId: string;
+                        nit: string;
+                        razonSocial: string;
+                        sedes: {
+                            /** Format: uuid */
+                            sedeId: string;
+                            nombre: string;
+                            modulos: {
+                                modulo: string;
+                                /** @enum {string} */
+                                estado: "activo" | "solo-lectura";
+                                /** @enum {string} */
+                                origen: "suscripcion" | "prueba" | "regalo";
+                                /** Format: date-time */
+                                venceEn: string | null;
+                            }[];
+                        }[];
+                        /** Format: date-time */
+                        registradoEn: string;
+                        plan: {
+                            nombre: string;
+                            /** @enum {string} */
+                            estado: "vigente" | "vencido";
+                            /** Format: date */
+                            ultimoDia: string;
+                        } | null;
+                        historial: {
+                            /** Format: uuid */
+                            sedeId: string;
+                            modulo: string;
+                            /** @enum {string} */
+                            tipo: "otorgar" | "revocar";
+                            /** @enum {string} */
+                            origen: "suscripcion" | "prueba" | "regalo";
+                            /** Format: date-time */
+                            venceEn: string | null;
+                            motivo: string | null;
+                            /** Format: date-time */
+                            registradoEn: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No administra la plataforma */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Ese hotel no existe */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

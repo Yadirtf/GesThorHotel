@@ -53,6 +53,7 @@ const DEFINER_PERMITIDAS = [
   'plataforma.guardar_mi_pin:gesthor_identidad',
   // Los planes y precios de la plataforma (#219, ADR-0020): repiten la comprobación de operador.
   'plataforma.guardar_oferta:gesthor_oferta',
+  'plataforma.hotel_para_operador:gesthor_consola',
   'plataforma.hoteles_para_operador:gesthor_consola',
   'plataforma.iniciar_cambio_celular:gesthor_identidad',
   'plataforma.inscribir_dispositivo:gesthor_identidad',

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { clientesDe, HOTELES, lista, sinFugaClientes } from './apoyo-clientes';
+import { ponerPrimeros } from './apoyo-clientes-siembra';
 import { deDispositivo, entrarCon, marcado, renovar, sidDe } from './apoyo-dispositivos';
 import { consultar } from './apoyo-habitaciones';
 import { enviar, nombrar, operador, quitarOperadores, sedeA } from './apoyo-oferta';
@@ -16,6 +17,7 @@ usarIpsDesde(57_000);
 beforeAll(async () => {
   await limpiarPines();
   await restaurarHoteles();
+  await ponerPrimeros([hotelA, hotelB]);
   await quitarOperadores();
 });
 afterAll(async () => {

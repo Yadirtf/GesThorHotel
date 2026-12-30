@@ -7,6 +7,7 @@ import { BuscadorHotelesPg } from '../../src/modulos/empresas/infraestructura/bu
 import { CambiarDerechos } from '../../src/modulos/suscripciones/aplicacion/cambiar-derechos';
 import { ConsultarCoberturas } from '../../src/modulos/suscripciones/aplicacion/consultar-coberturas';
 import { DarCortesia } from '../../src/modulos/suscripciones/aplicacion/dar-cortesia';
+import { RetirarCortesia } from '../../src/modulos/suscripciones/aplicacion/retirar-cortesia';
 import { RepositorioDerechosPg } from '../../src/modulos/suscripciones/infraestructura/repositorio-derechos-pg';
 import { FUENTE } from '../unitarias/suscripciones/derechos-en-memoria';
 import { apoyoSegundoFactor } from './apoyo-segundo-factor';
@@ -21,11 +22,13 @@ const repositorio = new RepositorioDerechosPg({
   ejecutar: (ctx, trabajo) => ejecutarEnEmpresa(app, ctx, trabajo),
 });
 const reloj = { atraso: 0, ahora: () => new Date(Date.now() - reloj.atraso) };
-const darCortesia = new DarCortesia(new CambiarDerechos(repositorio, FUENTE));
+const cambiar = new CambiarDerechos(repositorio, FUENTE);
+const darCortesia = new DarCortesia(cambiar);
 const cortesias = new CortesiasDeHotel(
   new BuscadorHotelesPg(s.ejecutores.app),
   new ConsultarCoberturas(repositorio, reloj, ['servicios', 'lavanderia']),
   darCortesia,
+  new RetirarCortesia(cambiar),
 );
 type Sesion = { cuentaId: string; empresaId: string; sesionId: string };
 
@@ -76,7 +79,11 @@ const cortesia = (cambios: object = {}) => ({
   ...cambios,
 });
 const dar = async (sede = 0, pedido = cortesia(), quien = operadora) => {
-  const r = await cortesias.otorgar(quien, { nit, sedeId: sedes[sede] ?? '' }, pedido);
+  const r = await cortesias.otorgar(
+    quien,
+    { hotelId: hotelera.empresaId, sedeId: sedes[sede] ?? '' },
+    pedido,
+  );
   return r.ok
     ? r.valor.coberturas.map((c) => [sedes.indexOf(c.sedeId), c.modulo, c.origen])
     : r.error.codigo;
@@ -155,7 +162,11 @@ describe('dar pruebas y regalos', () => {
       'SELECT id FROM sedes WHERE empresa_id = $1',
       [operadora.empresaId],
     );
-    const r = await cortesias.otorgar(operadora, { nit, sedeId: rows[0]?.id ?? '' }, cortesia());
+    const r = await cortesias.otorgar(
+      operadora,
+      { hotelId: hotelera.empresaId, sedeId: rows[0]?.id ?? '' },
+      cortesia(),
+    );
     expect(r).toMatchObject({ error: { codigo: 'consola.sede_no_encontrada' } });
   });
 

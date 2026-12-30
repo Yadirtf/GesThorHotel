@@ -110,6 +110,7 @@ const REGISTRO: Readonly<Record<string, TipoEvento>> = {
   // Si después se devuelve el dinero deja `cobros.orden-anulada`.
   'POST ordenes-plan/{ordenId}/confirmacion': 'cobros.orden-pagada',
   'POST consola/cortesias': 'suscripciones.modulo-encendido',
+  'POST consola/cortesias/retiros': 'suscripciones.modulo-apagado',
   'POST companias': 'companias.compania-creada',
   'PATCH companias/{companiaId}': 'companias.compania-actualizada',
   'POST companias/{companiaId}/archivar': 'companias.compania-archivada',

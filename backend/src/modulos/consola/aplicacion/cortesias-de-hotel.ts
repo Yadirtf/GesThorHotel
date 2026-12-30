@@ -1,90 +1,90 @@
 import { type ErrorDominio, exito, fallo, Nit, type Resultado } from '@gesthor/dominio';
 import { contextoDeOperador } from '../../../compartido/aplicacion/acceso/contexto-de-operador';
 import type { SesionDeOperador } from '../../../compartido/aplicacion/puertos/verificador-operador';
+import type { ContextoEmpresa } from '../../../compartido/dominio/contexto-empresa';
 import { type ErrorConsola, errorConsola } from '../dominio/errores-consola';
+import { conModulos, hotelDe, type HotelConModulos } from './modulos-del-hotel';
 import type {
   BuscadorDeHoteles,
   Cortesia,
   DadorDeCortesias,
   HotelEncontrado,
   LectorDeModulos,
-  ModuloDeSede,
+  RetiradorDeCortesias,
+  Retiro,
 } from './puertos/cortesias';
 
-export interface HotelConModulos extends Omit<HotelEncontrado, 'empresaId'> {
-  readonly nit: string;
-  readonly coberturas: readonly ModuloDeSede[];
+export interface SedeDeHotel {
+  readonly hotelId: string;
+  readonly sedeId: string;
 }
 
 /**
- * Las pruebas y los regalos de un hotel, para quien administra la plataforma (#74). Cada petición lleva el NIT y la base
- * comprueba la sesión al resolverlo: no queda abierto un permiso sobre el hotel entre una y otra.
+ * Las pruebas y los regalos de un hotel, para quien administra la plataforma (#74). Cada petición dice de qué hotel y la
+ * base comprueba la sesión al resolverlo: no queda abierto un permiso sobre el hotel entre una y otra.
  */
 export class CortesiasDeHotel {
   constructor(
     private readonly hoteles: BuscadorDeHoteles,
     private readonly coberturas: LectorDeModulos,
     private readonly dar: DadorDeCortesias,
+    private readonly quitar: RetiradorDeCortesias,
   ) {}
 
   async consultar(
     sesion: SesionDeOperador,
-    nit: string,
+    escrito: string,
   ): Promise<Resultado<HotelConModulos, ErrorConsola>> {
-    const encontrado = await this.buscar(sesion, nit);
-    if (!encontrado.ok) return encontrado;
-    return exito(await this.conModulos(sesion, encontrado.valor.nit, encontrado.valor.hotel));
+    const nit = Nit.deTexto(escrito);
+    if (!nit.ok) return fallo(errorConsola('consola.nit_invalido'));
+    const hotel = hotelDe(
+      await this.hoteles.porNit(sesion, nit.valor),
+      'consola.hotel_no_encontrado',
+    );
+    if (!hotel.ok) return hotel;
+    return exito(await conModulos(this.coberturas, sesion, hotel.valor));
   }
 
   /** Da el módulo en una sede y devuelve el hotel como quedó. */
   async otorgar(
     sesion: SesionDeOperador,
-    { nit, sedeId }: { readonly nit: string; readonly sedeId: string },
+    donde: SedeDeHotel,
     cortesia: Cortesia,
   ): Promise<Resultado<HotelConModulos, ErrorDominio>> {
-    const encontrado = await this.buscar(sesion, nit);
-    if (!encontrado.ok) return encontrado;
-    const { hotel } = encontrado.valor;
-    if (!hotel.sedes.some((s) => s.sedeId === sedeId)) {
-      return fallo(errorConsola('consola.sede_no_encontrada'));
-    }
-    const contexto = contextoDeOperador(
-      sesion,
-      hotel.empresaId,
-      { activa: sedeId, permitidas: [sedeId] },
-      false,
-    );
+    const sede = await this.sede(sesion, donde);
+    if (!sede.ok) return sede;
+    const { hotel, contexto } = sede.valor;
     const dado = await this.dar.ejecutar(contexto, cortesia);
     if (!dado.ok) return dado;
-    return exito(await this.conModulos(sesion, encontrado.valor.nit, hotel, dado.valor[0]?.desde));
+    return exito(await conModulos(this.coberturas, sesion, hotel, dado.valor[0]?.desde));
   }
 
-  private async buscar(
+  /** Retira pruebas y regalos de una sede (#112) y devuelve el hotel como quedó. */
+  async retirar(
     sesion: SesionDeOperador,
-    escrito: string,
-  ): Promise<Resultado<{ nit: Nit; hotel: HotelEncontrado }, ErrorConsola>> {
-    const nit = Nit.deTexto(escrito);
-    if (!nit.ok) return fallo(errorConsola('consola.nit_invalido'));
-    const hotel = await this.hoteles.porNit(sesion, nit.valor);
-    if (hotel === 'sin-permiso') return fallo(errorConsola('consola.solo_operador'));
-    if (hotel === null) return fallo(errorConsola('consola.hotel_no_encontrado'));
-    return exito({ nit: nit.valor, hotel });
+    donde: SedeDeHotel,
+    retiro: Retiro,
+  ): Promise<Resultado<HotelConModulos, ErrorDominio>> {
+    const sede = await this.sede(sesion, donde);
+    if (!sede.ok) return sede;
+    const { hotel, contexto } = sede.valor;
+    const retirado = await this.quitar.ejecutar(contexto, retiro);
+    if (!retirado.ok) return retirado;
+    return exito(await conModulos(this.coberturas, sesion, hotel, retirado.valor[0]?.desde));
   }
 
-  private async conModulos(
+  private async sede(
     sesion: SesionDeOperador,
-    nit: Nit,
-    { empresaId, razonSocial, sedes }: HotelEncontrado,
-    noAntesDe?: Date,
-  ): Promise<HotelConModulos> {
-    const permitidas = sedes.map((s) => s.sedeId);
-    const [activa] = permitidas;
-    const coberturas = activa
-      ? await this.coberturas.ejecutar(
-          contextoDeOperador(sesion, empresaId, { activa, permitidas }, true),
-          noAntesDe,
-        )
-      : [];
-    return { nit: nit.base, razonSocial, sedes, coberturas };
+    { hotelId, sedeId }: SedeDeHotel,
+  ): Promise<Resultado<{ hotel: HotelEncontrado; contexto: ContextoEmpresa }, ErrorConsola>> {
+    const encontrado = await this.hoteles.porId(sesion, hotelId);
+    const hotel = hotelDe(encontrado, 'consola.hotel_inexistente');
+    if (!hotel.ok) return hotel;
+    if (!hotel.valor.sedes.some((s) => s.sedeId === sedeId)) {
+      return fallo(errorConsola('consola.sede_no_encontrada'));
+    }
+    const sedes = { activa: sedeId, permitidas: [sedeId] };
+    const contexto = contextoDeOperador(sesion, hotel.valor.hotelId, sedes, false);
+    return exito({ hotel: hotel.valor, contexto });
   }
 }

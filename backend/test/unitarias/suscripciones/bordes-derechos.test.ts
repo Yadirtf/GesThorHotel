@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { CambiarDerechos } from '../../../src/modulos/suscripciones/aplicacion/cambiar-derechos';
-import { validarApagar } from '../../../src/modulos/suscripciones/dominio/apagar';
 import {
   type PeticionEncender,
   validarEncender,
@@ -24,7 +23,6 @@ import {
 } from './derechos-en-memoria';
 
 const ahora = dia('2026-01-10');
-const SIN_DEPENDENCIAS = { ...CATALOGO_ABIERTO, dependenciasDe: () => [] };
 const pago = (modulo: string, desde: string, vence: string | null, pagoRef = 'wompi-1') =>
   ({
     modulos: [modulo],
@@ -43,17 +41,6 @@ const encender = (
   const r = validarEncender(peticion, { movimientos, ahora }, catalogo);
   return r.ok ? r.valor.length : r.error.codigo;
 };
-const apagar = (
-  modulos: string[],
-  movimientos: readonly Movimiento[],
-  versiones = [CATALOGO_ABIERTO],
-  motivo = 'Retiro',
-) => validarApagar({ modulos, motivo }, { movimientos, ahora }, versiones);
-const cortes = (...args: Parameters<typeof apagar>) => {
-  const r = apagar(...args);
-  return r.ok ? r.valor.length : r.error.codigo;
-};
-
 describe('bordes de la vigencia', () => {
   const estado = (m: readonly Movimiento[], fecha: string) =>
     estadoEn(unir(tramosDe(m, 'servicios')), dia(fecha));
@@ -131,54 +118,5 @@ describe('bordes de encender', () => {
     const casos = new CambiarDerechos(repositorio, { ...FUENTE, vigenteEn });
     await casos.encender(contexto(IDS.empresaA, IDS.sedeA1), pago('servicios', '2026-01-01', null));
     expect(fechas).toEqual([esperada]);
-  });
-});
-
-describe('bordes de apagar', () => {
-  it('un módulo repetido se corta una vez y el motivo se guarda sin espacios sobrantes', () => {
-    const r = apagar(
-      ['servicios', 'servicios'],
-      [otorgar('servicios', '2026-01-01', null)],
-      [CATALOGO_ABIERTO],
-      '  Retiro ',
-    );
-    expect(r.ok && r.valor.map((m) => m.motivo)).toEqual(['Retiro']);
-    const enBlanco = cortes(['servicios'], [otorgar('servicios', '2026-01-01', null)], [], '  ');
-    expect(enBlanco).toBe('derecho.motivo_invalido');
-  });
-
-  it('si uno de los módulos nunca se tuvo, no apaga ninguno', () => {
-    const m = [otorgar('servicios', '2026-01-01', null)];
-    expect(cortes(['servicios', 'mantenimiento'], m)).toBe('derecho.sin_derecho');
-  });
-
-  it('también corta lo pagado a futuro', () => {
-    expect(cortes(['servicios'], [otorgar('servicios', '2026-03-01', null)])).toBe(1);
-  });
-
-  it('un dependiente pagado a futuro impide apagar lo que va a necesitar', () => {
-    const m = [
-      otorgar('servicios', '2026-01-01', null),
-      otorgar('lavanderia', '2026-03-01', '2026-04-01'),
-    ];
-    expect(cortes(['servicios'], m)).toBe('derecho.dependiente_activo');
-  });
-
-  it('mira las dependencias de todas las versiones, sin importar cuál la declara', () => {
-    const m = [otorgar('servicios', '2026-01-01', null), otorgar('lavanderia', '2026-01-01', null)];
-    for (const versiones of [
-      [CATALOGO_ABIERTO, SIN_DEPENDENCIAS],
-      [SIN_DEPENDENCIAS, CATALOGO_ABIERTO],
-    ]) {
-      expect(cortes(['servicios'], m, versiones)).toBe('derecho.dependiente_activo');
-    }
-  });
-
-  it('repetir sobre lo ya apagado no falla aunque un dependiente siga vivo', () => {
-    const m = [
-      otorgar('servicios', '2025-12-01', '2026-01-01'),
-      otorgar('lavanderia', '2026-01-01', null),
-    ];
-    expect(cortes(['servicios'], m)).toBe(0);
   });
 });

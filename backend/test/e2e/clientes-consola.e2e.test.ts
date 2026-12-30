@@ -3,8 +3,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { RELOJ } from '../../src/compartido/aplicacion/puertos/reloj';
 import { VERIFICADOR_OPERADOR } from '../../src/compartido/aplicacion/puertos/verificador-operador';
 import { LECTOR_PLANES_DE_HOTELES } from '../../src/modulos/cobros/aplicacion/puertos/planes-de-hoteles';
-import { LISTA_HOTELES } from '../../src/modulos/empresas';
+import { BUSCADOR_HOTELES, LISTA_HOTELES } from '../../src/modulos/empresas';
+import { HISTORIAL_DERECHOS } from '../../src/modulos/suscripciones';
+import { LECTOR_DERECHOS } from '../../src/modulos/suscripciones/aplicacion/puertos/lector-derechos';
 import { LECTOR_DERECHOS_DE_HOTELES } from '../../src/modulos/suscripciones/aplicacion/puertos/lector-derechos-de-hoteles';
+import { SEDE_1, SEDE_2 } from '../unitarias/empresas/equipo-en-memoria';
 import { otorgar } from '../unitarias/suscripciones/derechos-en-memoria';
 import { armarAutorizacion } from './apoyo-autorizacion';
 
@@ -38,6 +41,52 @@ beforeAll(async () => {
               : 'sin-permiso',
           );
         },
+      },
+    },
+    {
+      provide: BUSCADOR_HOTELES,
+      useValue: {
+        porId: (_s: unknown, hotelId: string) =>
+          Promise.resolve(
+            !vigente
+              ? 'sin-permiso'
+              : hotelId === HOTEL
+                ? {
+                    hotelId,
+                    nit: '899999068',
+                    razonSocial: 'Hotel Sol SAS',
+                    registradoEn: new Date('2026-12-20T15:00:00Z'),
+                    sedes: [
+                      { sedeId: SEDE_1, nombre: 'Centro' },
+                      { sedeId: SEDE_2, nombre: 'Playa' },
+                    ],
+                  }
+                : null,
+          ),
+      },
+    },
+    {
+      provide: HISTORIAL_DERECHOS,
+      useValue: {
+        ultimos: () =>
+          Promise.resolve([
+            {
+              sedeId: SEDE_2,
+              modulo: 'servicios',
+              tipo: 'revocar',
+              origen: 'regalo',
+              venceEn: null,
+              motivo: 'Terminó la feria',
+              registradoEn: new Date('2026-12-28T15:00:00Z'),
+            },
+          ]),
+      },
+    },
+    {
+      provide: LECTOR_DERECHOS,
+      useValue: {
+        leer: () =>
+          Promise.resolve([{ ...otorgar('servicios', '2026-12-20', null), sedeId: SEDE_2 }]),
       },
     },
     {
@@ -107,5 +156,57 @@ describe('la lista de clientes', () => {
     operador = false;
     await lista().expect(403);
     expect(pedidos).toHaveLength(1);
+  });
+});
+
+describe('la ficha de un cliente', () => {
+  const ficha = (id: string) => a.con(a.api.get(`/api/v1/consola/hoteles/${id}`));
+
+  it('trae el NIT, el plan y lo que tiene cada sede, sin guardarse en caché', async () => {
+    const r = await ficha(HOTEL.toUpperCase()).expect(200);
+    expect(r.body).toEqual({
+      hotelId: HOTEL,
+      nit: '899999068',
+      razonSocial: 'Hotel Sol SAS',
+      registradoEn: '2026-12-20T15:00:00.000Z',
+      plan: { nombre: 'Esencial', estado: 'vencido', ultimoDia: '2026-12-29' },
+      sedes: [
+        { sedeId: SEDE_1, nombre: 'Centro', modulos: [] },
+        {
+          sedeId: SEDE_2,
+          nombre: 'Playa',
+          modulos: [expect.objectContaining({ modulo: 'servicios', estado: 'activo' })],
+        },
+      ],
+      historial: [
+        {
+          sedeId: SEDE_2,
+          modulo: 'servicios',
+          tipo: 'revocar',
+          origen: 'regalo',
+          venceEn: null,
+          motivo: 'Terminó la feria',
+          registradoEn: '2026-12-28T15:00:00.000Z',
+        },
+      ],
+    });
+    expect(r.headers['cache-control']).toBe('no-store');
+  });
+
+  it('un hotel que no existe y un id que no lo es responden igual', async () => {
+    for (const id of [SEDE_1, 'x', '899999068']) {
+      expect((await ficha(id).expect(404)).body).toMatchObject({
+        codigo: 'consola.hotel_inexistente',
+      });
+    }
+  });
+
+  it('quien no es operador, o deja de serlo a mitad, no la ve', async () => {
+    operador = false;
+    await ficha(HOTEL).expect(403);
+    [operador, vigente] = [true, false];
+    expect((await ficha(HOTEL).expect(403)).body).toMatchObject({
+      codigo: 'consola.solo_operador',
+    });
   });
 });

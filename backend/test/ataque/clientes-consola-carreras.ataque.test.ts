@@ -5,10 +5,12 @@ import { limpiarDerechos, sembrarCortesia } from './apoyo-cortesias';
 import { consultar } from './apoyo-habitaciones';
 import { operador, quitarOperadores } from './apoyo-oferta';
 import { restaurarHoteles } from './apoyo-sedes';
+import { limpiar, operadora } from './apoyo-retirar';
 import { usarIpsDesde } from './cliente';
 
 /** La lista de clientes (#112) mientras cambia lo que muestra o quien la mira. */
 const { hotelA, hotelB } = inject('entorno');
+/** De un hotel propio: recorrer la lista gasta casi todo el cupo de una cuenta. */
 let ana: Operadora;
 
 usarIpsDesde(58_500);
@@ -16,13 +18,13 @@ beforeAll(async () => {
   await restaurarHoteles();
   await limpiarDerechos();
   await quitarOperadores();
-  ana = await operador(hotelA.administrador);
+  ana = await operadora();
 });
 afterAll(async () => {
   await restaurarHoteles();
   await limpiarDerechos();
   await limpiarClientes();
-  await quitarOperadores();
+  await limpiar();
 });
 
 describe('a la vez', () => {

@@ -56,8 +56,10 @@ const filas = async () =>
 
 describe('derechos por módulo y sede', () => {
   it('encender, consultar varias sedes y apagar: queda en solo lectura y con auditoría', async () => {
-    const encendido = await cambiar.encender(en1, pago(['servicios', 'lavanderia']));
-    expect(encendido.ok && encendido.valor).toHaveLength(2);
+    const encendido = await cambiar.encender(en1, pago(['servicios']));
+    expect(encendido.ok && encendido.valor).toHaveLength(1);
+    const suPago = randomUUID();
+    await cambiar.encender(en1, pago(['lavanderia'], suPago));
     const modulos = ['servicios', 'lavanderia', 'mantenimiento', 'nucleo'];
     const estado = await consultar.ejecutar(en1, modulos);
     expect(modulos.map((m) => estado(sede1, m))).toEqual([
@@ -68,7 +70,7 @@ describe('derechos por módulo y sede', () => {
     ]);
     expect(estado(sede2, 'servicios')).toBe('sin-contratar');
 
-    const apagado = await cambiar.apagar(en1, { modulos: ['lavanderia'], motivo: 'No lo usa' });
+    const apagado = await cambiar.retirarPago(en1, suPago);
     expect(apagado.ok).toBe(true);
     expect((await consultar.ejecutar(en1, ['lavanderia']))(sede1, 'lavanderia')).toBe(
       'solo-lectura',
@@ -83,7 +85,7 @@ describe('derechos por módulo y sede', () => {
       usuario_id: en1.usuarioId,
       carga: { modulo: 'lavanderia', origen: 'suscripcion', venceEn: null },
     });
-    expect(JSON.stringify(rows)).not.toContain('No lo usa');
+    expect(JSON.stringify(rows)).not.toContain('Se devolvió');
   });
 
   it('un pago que cubre varias sedes otorga en cada una, y repetirlo no duplica', async () => {
@@ -99,38 +101,6 @@ describe('derechos por módulo y sede', () => {
     const r = await Promise.all([1, 2, 3, 4].map(() => cambiar.encender(en1, peticion)));
     expect(r.map((x) => (x.ok ? x.valor.length : x.error.codigo)).sort()).toEqual([0, 0, 0, 1]);
     expect(await filas()).toHaveLength(1);
-  });
-
-  it('apagar una dependencia mientras se enciende quien la necesita: gana uno, nunca quedan rotos', async () => {
-    for (let vuelta = 0; vuelta < 10; vuelta += 1) {
-      const sede = randomUUID();
-      await admin.pool.query(
-        `INSERT INTO sedes (empresa_id, id, nombre, ciudad) VALUES ($1, $2, gen_random_uuid(), 'Cali')`,
-        [empresaId, sede],
-      );
-      const ctx = contexto(empresaId, sede);
-      await cambiar.encender(ctx, pago(['servicios']));
-      const [alta, baja] = await Promise.all([
-        cambiar.encender(ctx, pago(['lavanderia'])),
-        cambiar.apagar(ctx, { modulos: ['servicios'], motivo: 'Carrera' }),
-      ]);
-      expect([alta.ok, baja.ok].filter(Boolean)).toHaveLength(1);
-      const estado = await consultar.ejecutar(ctx, ['servicios', 'lavanderia']);
-      if (estado(sede, 'lavanderia') === 'activo') expect(estado(sede, 'servicios')).toBe('activo');
-    }
-  });
-
-  it('la bitácora guarda el motivo y quién apagó', async () => {
-    await cambiar.encender(en1, pago(['servicios']));
-    await cambiar.apagar(en1, { modulos: ['servicios'], motivo: ' No lo usa ' });
-    const { rows } = await admin.pool.query(
-      `SELECT motivo, actor_id, vence_en, pago_ref FROM movimientos_derecho
-        WHERE sede_id = $1 AND tipo = 'revocar'`,
-      [sede1],
-    );
-    expect(rows).toEqual([
-      { motivo: 'No lo usa', actor_id: en1.usuarioId, vence_en: null, pago_ref: null },
-    ]);
   });
 
   it('si falla el evento, tampoco queda el movimiento', async () => {

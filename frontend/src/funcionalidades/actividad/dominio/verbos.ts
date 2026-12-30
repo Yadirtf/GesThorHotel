@@ -26,6 +26,12 @@ export const enCuenta = (verbo: string) =>
 export const persona = (verbo: string, preposicion = 'a') =>
   con(verbo, preposicion, `${preposicion} alguien del equipo`);
 export const modulo = (verbo: string) => con(verbo, 'el módulo', 'un módulo');
+export const delModulo = (verbo: string) => con(verbo, 'del módulo', 'de un módulo');
+/** Lo que GesThorHotel retira antes de que termine (#112). */
+export const COMO_SE_RETIRO: Notas = {
+  prueba: 'retiró la prueba',
+  regalo: 'retiró el regalo',
+};
 export const COMO_SE_DIO: Notas = {
   prueba: 'dio de prueba',
   regalo: 'regaló',
