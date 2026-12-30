@@ -11,6 +11,11 @@ export interface ServicioAcceso {
  * `guardada`, la que eligió la última vez en este equipo, para no preguntarle cada mañana.
  */
 export interface PreferenciaSede {
+  /**
+   * La de este instante, y siempre esa. Al entrar o salir de una visita de soporte (#118) cambia la vigente: una respuesta
+   * que llega tarde se anota en la de cuando se pidió.
+   */
+  readonly deAhora: () => PreferenciaSede;
   readonly activaDe: (miembroId: string) => string | null;
   readonly guardada: (miembroId: string) => string | null;
   readonly fijar: (miembroId: string, sedeId: string | null) => void;

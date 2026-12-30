@@ -6,6 +6,7 @@ import { Pagina } from '@/compartido/ui/pagina';
 import { useAcceso } from '@/funcionalidades/acceso';
 import { PanelEstadoServicio } from '@/funcionalidades/estado-servicio';
 import { useSesion } from '@/funcionalidades/sesion';
+import { useVisita } from '@/funcionalidades/soporte';
 
 import { Portada } from '../componentes/portada';
 import { AtajosInicio } from '../menu/atajos-inicio';
@@ -16,6 +17,7 @@ import { PrimerDiaInicio } from '../menu/primer-dia-inicio';
 import { useListaPropia } from '../navegacion/use-lista-propia';
 import { useSinSesionAun } from '../navegacion/use-sin-sesion-aun';
 import { useSoloSuLista } from '../navegacion/use-solo-su-lista';
+import { InicioSoporte } from '../soporte/inicio-soporte';
 
 /** Quien limpia abre la app sin señal y sigue en su lista; a los demás se les dice qué hace falta (#104). */
 function SinSesionAun({
@@ -62,6 +64,14 @@ function Bienvenida() {
 }
 
 function PaginaInicio() {
+  const visita = useVisita();
+  if (visita) {
+    return (
+      <Pagina>
+        <InicioSoporte hotel={visita.hotel} />
+      </Pagina>
+    );
+  }
   return (
     <Pagina>
       <Bienvenida />

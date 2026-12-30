@@ -16,7 +16,11 @@ const validarContrasena = (texto: string) => (texto === '' ? 'Escribe tu contras
  * Contraseña y código para confirmar que es la persona (#176). Los errores de forma aparecen al enviar, en el
  * primer campo con error; sin celular se cambia a un código de recuperación sin perder la contraseña.
  */
-export function useFormularioIdentidad(alEnviar: (identidad: Identidad) => void) {
+export function useFormularioIdentidad(
+  alEnviar: (identidad: Identidad) => void,
+  /** Lo que va antes en el mismo formulario: false si le falta algo, y ya quedó enfocado. */
+  validarAntes: () => boolean = () => true,
+) {
   const formulario = useRef<HTMLFormElement>(null);
   const [contrasena, setContrasena] = useState('');
   const [codigo, setCodigo] = useState('');
@@ -36,6 +40,7 @@ export function useFormularioIdentidad(alEnviar: (identidad: Identidad) => void)
   const enviar = (evento: SyntheticEvent<HTMLFormElement>) => {
     evento.preventDefault();
     setIntento(true);
+    if (!validarAntes()) return;
     if (validarContrasena(contrasena)) {
       enfocar('contrasena');
       return;

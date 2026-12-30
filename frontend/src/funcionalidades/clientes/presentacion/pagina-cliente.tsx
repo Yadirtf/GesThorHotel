@@ -22,6 +22,9 @@ export interface PropiedadesPaginaCliente {
   readonly hotelId: string;
   /** Lo que se acaba de hacer en otra pantalla. */
   readonly hecho?: string | undefined;
+  /** Lo que haya que decir primero, con el nombre del hotel. */
+  readonly noticia?: (hotel: FichaCliente) => ReactNode;
+  readonly accionEntrar?: (hotel: FichaCliente) => ReactNode;
   readonly enlaceVolver: ReactNode;
   readonly enlaceDar: ReactNode;
 }
@@ -63,9 +66,11 @@ function Contenido({
   fallo,
   hecho,
   enlaceDar,
+  noticia,
+  accionEntrar,
 }: { readonly ficha: FichaCliente; readonly fallo: ReactNode } & Pick<
   PropiedadesPaginaCliente,
-  'hecho' | 'enlaceDar'
+  'hecho' | 'enlaceDar' | 'noticia' | 'accionEntrar'
 >) {
   const hoy = hoyEnColombia();
   const releer = useReleerFicha(ficha.hotelId);
@@ -73,16 +78,13 @@ function Contenido({
   const [aviso, setAviso] = useState({ texto: hecho, vez: 0 });
   return (
     <>
+      {noticia?.(ficha)}
       <EncabezadoPagina
         antetitulo="Cliente"
         titulo={ficha.razonSocial}
-        descripcion={
-          <>
-            {textoPlan(ficha.plan, hoy)}
-            <br />
-            NIT {nitLegible(ficha.nit)}. Cliente desde el {textoDia(ficha.desde, hoy)}
-          </>
-        }
+        descripcion={<PlanYNit ficha={ficha} hoy={hoy} />}
+        // Sin sedes activas no hay nada que mirar.
+        acciones={ficha.sedes.length > 0 ? accionEntrar?.(ficha) : null}
       />
       {aviso.texto ? (
         <ZonaEnfocada key={aviso.vez}>
@@ -115,6 +117,20 @@ function Contenido({
     </>
   );
 }
+
+const PlanYNit = ({
+  ficha,
+  hoy,
+}: {
+  readonly ficha: FichaCliente;
+  readonly hoy: ReturnType<typeof hoyEnColombia>;
+}) => (
+  <>
+    {textoPlan(ficha.plan, hoy)}
+    <br />
+    NIT {nitLegible(ficha.nit)}. Cliente desde el {textoDia(ficha.desde, hoy)}
+  </>
+);
 
 function ParaDar({
   haySedes,
