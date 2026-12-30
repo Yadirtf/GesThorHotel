@@ -2,11 +2,11 @@ import type { Nit } from '@gesthor/dominio';
 import type { Provider } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type { SesionDeOperador } from '../../../compartido/aplicacion/puertos/verificador-operador';
+import { comoOperador } from '../../../compartido/infraestructura/base-datos/como-operador';
 import {
   EJECUTOR_IDENTIDAD,
   type EjecutorIdentidad,
 } from '../../../compartido/infraestructura/base-datos/ejecutor-identidad';
-import { esRechazoDe } from '../../../compartido/infraestructura/base-datos/rechazo';
 import {
   BUSCADOR_HOTELES,
   type BuscadorHoteles,
@@ -36,21 +36,15 @@ export class BuscadorHotelesPg implements BuscadorHoteles {
     });
   }
 
-  private async empresaDe(
-    { cuentaId, empresaId, sesionId }: SesionDeOperador,
-    nit: Nit,
-  ): Promise<string | null> {
-    try {
-      const { rows } = await this.ejecutor.ejecutar({ cuentaId, empresaId }, (tx) =>
-        tx.execute<{ id: string | null }>(
-          sql`SELECT plataforma.empresa_para_operador(${sesionId}::uuid, ${nit.base}) AS id`,
-        ),
-      );
-      return rows[0]?.id ?? null;
-    } catch (causa) {
-      if (esRechazoDe('empresa_para_operador', causa)) return 'sin-permiso';
-      throw causa;
-    }
+  private async empresaDe(sesion: SesionDeOperador, nit: Nit): Promise<string | null> {
+    const filas = await comoOperador<{ id: string | null }>(
+      this.ejecutor,
+      sesion,
+      'empresa_para_operador',
+      sql`
+          SELECT plataforma.empresa_para_operador(${sesion.sesionId}::uuid, ${nit.base}) AS id`,
+    );
+    return filas === 'sin-permiso' ? filas : (filas[0]?.id ?? null);
   }
 }
 

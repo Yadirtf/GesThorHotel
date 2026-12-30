@@ -38,11 +38,23 @@ type Politica =
   | 'borde'
   | 'sin declarar';
 
+/** La dirección completa de una ruta, la escriba en la clase, en el método o en los dos. */
+function caminos(clase: object, metodo: object): string[] {
+  const partes = (de: object) =>
+    [Reflect.getMetadata(PATH_METADATA, de) as string | string[] | undefined].flat();
+  return partes(clase).flatMap((base) =>
+    partes(metodo).map((resto) =>
+      `${base ?? ''}/${resto ?? ''}`.split('/').filter(Boolean).join('/'),
+    ),
+  );
+}
+
 /** Cada ruta de la app con la política que declara su método o su clase, y si depende de un módulo opcional. */
 function politicas(
   app: INestApplication,
   deModulo = new Set<string>(),
   sinContarUso = new Set<string>(),
+  sinOperador = new Set<string>(),
 ): Map<string, Politica> {
   const rutas = new Map<string, Politica>();
   for (const modulo of app.get(ModulesContainer).values()) {
@@ -73,6 +85,11 @@ function politicas(
                     : 'sin declarar';
         const ruta = `${String(Reflect.getMetadata(PATH_METADATA, metatype))}#${nombre}`;
         rutas.set(ruta, politica);
+        if (politica !== 'operador') {
+          for (const camino of caminos(metatype, metodo)) {
+            if (/^consola(\/|$)/.test(camino)) sinOperador.add(camino);
+          }
+        }
         if (de(RUTA_MODULO) ?? de(RUTA_EN_SOLO_LECTURA)) deModulo.add(ruta);
         const verbo = RequestMethod[Reflect.getMetadata(METHOD_METADATA, metodo) as RequestMethod];
         if (de(RUTA_SIN_CONTAR_USO)) sinContarUso.add(`${verbo} ${ruta}`);
@@ -81,6 +98,21 @@ function politicas(
   }
   return rutas;
 }
+
+it('la dirección de una ruta se reconoce en la clase, en el método o en una lista', () => {
+  class Suelta {
+    @Get('/consola/x')
+    ver(): void {}
+  }
+  class ConLista {
+    @Get()
+    ver(): void {}
+  }
+  Controller({ version: '1' })(Suelta);
+  Controller({ path: ['otra', '/consola/y'] })(ConLista);
+  expect(caminos(Suelta, Suelta.prototype.ver)).toEqual(['consola/x']);
+  expect(caminos(ConLista, ConLista.prototype.ver)).toEqual(['otra', 'consola/y']);
+});
 
 describe('política de autenticación y autorización de las rutas (ADR-0012, ADR-0013)', () => {
   let app: INestApplication;
@@ -104,10 +136,15 @@ describe('política de autenticación y autorización de las rutas (ADR-0012, AD
       'consola#consultar',
       'consola#otorgar',
       'consola/conversion#ver',
+      'consola/hoteles#lista',
       'consola/oferta#guardar',
       'consola/oferta#publicar',
       'consola/oferta#ver',
     ]);
+    // Una ruta nueva de la consola que olvide exigirlo no pasa de aquí (#112).
+    const sinOperador = new Set<string>();
+    politicas(app, undefined, undefined, sinOperador);
+    expect([...sinOperador]).toEqual([]);
     expect(
       [...rutas]
         .filter(([, p]) => p === 'solo-sesion')

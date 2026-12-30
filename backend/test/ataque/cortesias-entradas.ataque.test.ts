@@ -102,15 +102,15 @@ describe('buscar por NIT', () => {
     expect([400, 413]).toContain((await buscar(token(), { nit: '9'.repeat(3_000_000) })).estado);
   });
 
-  it('no hay ruta con el NIT en la dirección ni otro método que liste hoteles', async () => {
+  const HOTELES = '/api/v1/consola/hoteles';
+  it('no hay ruta con el NIT en la dirección ni otro método que cambie hoteles', async () => {
     for (const metodo of ['GET', 'HEAD', 'PUT', 'PATCH', 'DELETE'])
-      for (const ruta of [
-        `${CONSULTAS}?nit=${nitB}`,
-        `${CONSULTAS}/${nitB}`,
-        CORTESIAS,
-        '/api/v1/consola/hoteles',
-      ])
+      for (const ruta of [`${CONSULTAS}?nit=${nitB}`, `${CONSULTAS}/${nitB}`, CORTESIAS, HOTELES]) {
+        // La lista (#112) sí se lee, sin NIT: la cubre clientes-consola.
+        if (ruta === HOTELES && ['GET', 'HEAD'].includes(metodo)) continue;
         expect((await enviar(token(), metodo, ruta)).estado, `${metodo} ${ruta}`).toBe(404);
+      }
+    expect((await enviar(token(), 'GET', `${HOTELES}?nit=${nitB}`)).estado).toBe(400);
   });
 });
 

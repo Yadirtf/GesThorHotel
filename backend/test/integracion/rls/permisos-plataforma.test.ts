@@ -18,6 +18,7 @@ const ROLES = [
   'gesthor_sesion',
   'gesthor_auditoria',
   'gesthor_cobros',
+  'gesthor_consola',
   'gesthor_conversion',
   'gesthor_oferta',
 ];
@@ -27,6 +28,8 @@ const PERMISOS_ESPERADOS = [
   // ADR-0012), crea cuentas en el registro (#58) y escribe eventos (#54).
   ['gesthor_app', 'contar_paso', 'EXECUTE'],
   ['gesthor_app', 'crear_cuenta', 'EXECUTE'],
+  // La lista de clientes (#112), solo para un operador.
+  ['gesthor_app', 'derechos_para_operador', 'EXECUTE'],
   // Invitaciones (#61 parte B): reservar el usuario, emitir y retirar el token, siempre de su empresa.
   ['gesthor_app', 'emitir_token_invitacion', 'EXECUTE'],
   // El hotel de un NIT, solo para un operador (#74).
@@ -35,6 +38,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'equipo_de_empresa', 'EXECUTE'],
   // La oferta de planes (#219): la lee y la cambia solo por funciones que exigen un operador.
   ['gesthor_app', 'guardar_oferta', 'EXECUTE'],
+  ['gesthor_app', 'hoteles_para_operador', 'EXECUTE'],
   ['gesthor_app', 'leer_conversion', 'EXECUTE'],
   ['gesthor_app', 'mi_cuenta', 'EXECUTE'],
   ['gesthor_app', 'oferta_planes', 'SELECT'],
@@ -46,6 +50,7 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_app', 'outbox.tipo', 'INSERT'],
   ['gesthor_app', 'outbox.version', 'INSERT'],
   ['gesthor_app', 'pago_por_referencia', 'EXECUTE'],
+  ['gesthor_app', 'planes_para_operador', 'EXECUTE'],
   ['gesthor_app', 'plataforma', 'USAGE'],
   ['gesthor_app', 'publicar_oferta', 'EXECUTE'],
   // Retiro de invitaciones vencidas (#170): la función solo acepta fechas de hace 30 días o más.
@@ -64,6 +69,17 @@ const PERMISOS_ESPERADOS = [
   ['gesthor_cobros', 'plataforma', 'USAGE'],
   ['gesthor_cobros', 'referencias_pago', 'INSERT'],
   ['gesthor_cobros', 'referencias_pago', 'SELECT'],
+  // gesthor_consola: dueño de las lecturas entre hoteles de la consola (#112). Solo lee, por columna, y nunca el NIT.
+  ['gesthor_consola', 'derechos_para_operador', 'EXECUTE'],
+  ['gesthor_consola', 'hoteles_para_operador', 'EXECUTE'],
+  ['gesthor_consola', 'nits_registrados.empresa_id', 'SELECT'],
+  ['gesthor_consola', 'nits_registrados.registrado_en', 'SELECT'],
+  ['gesthor_consola', 'oferta_planes.nombre', 'SELECT'],
+  ['gesthor_consola', 'oferta_planes.numero', 'SELECT'],
+  ['gesthor_consola', 'oferta_planes.plan_id', 'SELECT'],
+  ['gesthor_consola', 'operador_vigente', 'EXECUTE'],
+  ['gesthor_consola', 'planes_para_operador', 'EXECUTE'],
+  ['gesthor_consola', 'plataforma', 'USAGE'],
   // gesthor_conversion: suma y lee los conteos del armador (#83). No puede borrarlos ni cambiar de qué día son.
   ['gesthor_conversion', 'contar_paso', 'EXECUTE'],
   ['gesthor_conversion', 'conversion_diaria', 'INSERT'],

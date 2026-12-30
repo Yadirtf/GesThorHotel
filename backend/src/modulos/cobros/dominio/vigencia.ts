@@ -20,7 +20,11 @@ export function vigenciaDesde(desde: Fecha): Vigencia {
   throw new RangeError('Ese día no tiene un mes siguiente');
 }
 
-export const ultimoDia = ({ hasta }: Vigencia): Fecha => sumarDias(hasta, -1);
+/** Si ese día el pago todavía cubre. */
+export const estadoDelPlan = ({ hasta }: Pick<Vigencia, 'hasta'>, hoy: Fecha) =>
+  hasta > hoy ? 'vigente' : 'vencido';
+
+export const ultimoDia = ({ hasta }: Pick<Vigencia, 'hasta'>): Fecha => sumarDias(hasta, -1);
 
 /** Medianoche de Colombia, que no cambia de hora en el año. */
 export const inicioDelDia = (fecha: Fecha): Date => new Date(`${fecha}T00:00:00-05:00`);

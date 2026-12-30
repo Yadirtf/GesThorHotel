@@ -11,8 +11,14 @@ import { ConsultarCoberturas } from './aplicacion/consultar-coberturas';
 import { ConsultarDerechos } from './aplicacion/consultar-derechos';
 import { DarCortesia } from './aplicacion/dar-cortesia';
 import { DerechosDePago } from './aplicacion/derechos-de-pago';
+import { ModulosActivosDeHoteles } from './aplicacion/modulos-activos-de-hoteles';
 import { ESCRITOR_DERECHOS, type EscritorDerechos } from './aplicacion/puertos/escritor-derechos';
 import { LECTOR_DERECHOS, type LectorDerechos } from './aplicacion/puertos/lector-derechos';
+import {
+  LECTOR_DERECHOS_DE_HOTELES,
+  type LectorDerechosDeHoteles,
+} from './aplicacion/puertos/lector-derechos-de-hoteles';
+import { PROVEEDOR_DERECHOS_DE_HOTELES } from './infraestructura/derechos-de-hoteles-pg';
 import { RepositorioDerechosPg } from './infraestructura/repositorio-derechos-pg';
 import { AvisosModulosController } from './presentacion/avisos-modulos.controller';
 import { ModulosGuard } from './presentacion/modulos.guard';
@@ -75,8 +81,21 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       useFactory: (derechos: LectorDerechos, reloj: Reloj) =>
         new ConsultarCoberturas(derechos, reloj, OPCIONALES),
     },
+    PROVEEDOR_DERECHOS_DE_HOTELES,
+    {
+      provide: ModulosActivosDeHoteles,
+      inject: [LECTOR_DERECHOS_DE_HOTELES, RELOJ],
+      useFactory: (derechos: LectorDerechosDeHoteles, reloj: Reloj) =>
+        new ModulosActivosDeHoteles(derechos, reloj, OPCIONALES),
+    },
     { provide: APP_GUARD, useClass: ModulosGuard },
   ],
-  exports: [ConsultarDerechos, ConsultarCoberturas, DarCortesia, DerechosDePago],
+  exports: [
+    ConsultarDerechos,
+    ConsultarCoberturas,
+    ModulosActivosDeHoteles,
+    DarCortesia,
+    DerechosDePago,
+  ],
 })
 export class SuscripcionesModule {}

@@ -8,9 +8,14 @@ import {
 import { DerechosDePago } from '../../suscripciones';
 import { ActivarPlan } from '../aplicacion/activar-plan';
 import { ConsultarMiPlan } from '../aplicacion/consultar-mi-plan';
+import { PlanesDeHoteles } from '../aplicacion/planes-de-hoteles';
 import { LECTOR_MI_PLAN, type LectorMiPlan } from '../aplicacion/puertos/mi-plan';
 import { REPOSITORIO_ORDENES, type RepositorioOrdenes } from '../aplicacion/puertos/ordenes';
 import { PASARELA, type Pasarela } from '../aplicacion/puertos/pasarela';
+import {
+  LECTOR_PLANES_DE_HOTELES,
+  type LectorPlanesDeHoteles,
+} from '../aplicacion/puertos/planes-de-hoteles';
 import { MiPlanPg } from './mi-plan-pg';
 
 const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de datos configurada'));
@@ -36,5 +41,10 @@ export const PROVEEDORES_PLAN: Provider[] = [
     inject: [LECTOR_MI_PLAN, PASARELA, RELOJ],
     useFactory: (lector: LectorMiPlan, pasarela: Pasarela | null, reloj: Reloj) =>
       new ConsultarMiPlan(lector, pasarela, reloj),
+  },
+  {
+    provide: PlanesDeHoteles,
+    inject: [LECTOR_PLANES_DE_HOTELES, RELOJ],
+    useFactory: (lector: LectorPlanesDeHoteles, reloj: Reloj) => new PlanesDeHoteles(lector, reloj),
   },
 ];

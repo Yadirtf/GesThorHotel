@@ -14,28 +14,7 @@ import {
   errorDerecho,
 } from '../dominio/errores-derecho';
 import type { MovimientoNuevo } from '../dominio/movimiento';
-
-type Fila = {
-  sede_id: string;
-  modulo: string;
-  tipo: MovimientoNuevo['tipo'];
-  origen: MovimientoNuevo['origen'];
-  desde: string | Date;
-  vence_en: string | Date | null;
-  pago_ref: string | null;
-  solicitud_id: string | null;
-};
-
-const aMovimiento = (f: Fila): MovimientoDeSede => ({
-  sedeId: f.sede_id,
-  modulo: f.modulo,
-  tipo: f.tipo,
-  origen: f.origen,
-  desde: new Date(f.desde),
-  venceEn: f.vence_en === null ? null : new Date(f.vence_en),
-  pagoRef: f.pago_ref,
-  solicitudId: f.solicitud_id,
-});
+import { aMovimiento, type FilaMovimiento } from './fila-movimiento';
 
 /** Bitácora de derechos en PostgreSQL, con gesthor_app y RLS por empresa y sede (ADR-0005, ADR-0011). */
 export class RepositorioDerechosPg implements LectorDerechos, EscritorDerechos {
@@ -101,7 +80,7 @@ function rechazoDe(causa: unknown): CodigoErrorDerecho | null {
 }
 
 async function leerDonde(tx: Transaccion, donde: SQL): Promise<readonly MovimientoDeSede[]> {
-  const { rows } = await tx.execute<Fila>(sql`
+  const { rows } = await tx.execute<FilaMovimiento>(sql`
     SELECT sede_id, modulo, tipo, origen, desde, vence_en, pago_ref, solicitud_id
       FROM movimientos_derecho
      WHERE empresa_id = public.app_empresa_id() AND ${donde}

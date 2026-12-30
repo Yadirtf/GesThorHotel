@@ -2148,6 +2148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/consola/hoteles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ClientesController_lista_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/conversion/pasos": {
         parameters: {
             query?: never;
@@ -17596,6 +17612,99 @@ export interface operations {
             };
             /** @description Ese módulo no se le puede dar a esa sede: dice por qué */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    ClientesController_lista_v1: {
+        parameters: {
+            query?: {
+                /** @description El `siguiente` de la página anterior */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Una página de hoteles, el más nuevo primero, con su plan y sus módulos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        clientes: {
+                            /** Format: uuid */
+                            hotelId: string;
+                            razonSocial: string;
+                            /** Format: date-time */
+                            registradoEn: string;
+                            sedes: {
+                                cuantas: number;
+                                nombres: string[];
+                            };
+                            plan: {
+                                nombre: string;
+                                /** @enum {string} */
+                                estado: "vigente" | "vencido";
+                                /** Format: date */
+                                ultimoDia: string;
+                            } | null;
+                            modulos: {
+                                modulo: string;
+                                sedes: number;
+                            }[];
+                        }[];
+                        /** Format: uuid */
+                        siguiente: string | null;
+                    };
+                };
+            };
+            /** @description Un parámetro no es válido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No administra la plataforma */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
