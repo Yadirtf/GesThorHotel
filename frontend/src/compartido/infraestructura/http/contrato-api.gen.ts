@@ -1684,6 +1684,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/informes/caja": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InformeCajaController_resumen_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/informes/caja/turnos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InformeCajaController_turnos_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/informes/caja/turnos/{turnoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InformeCajaController_uno_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reservas/{reservaId}/folio/traslados": {
         parameters: {
             query?: never;
@@ -3297,6 +3345,175 @@ export interface components {
             turnos: components["schemas"]["TurnoCaja"][];
             /** @description null: no hay más */
             siguiente: string | null;
+        };
+        InformeCaja: {
+            /** @description Las que siguen abiertas, también de antes de esos días: no suman aquí */
+            abiertas: {
+                cuantas: number;
+                /**
+                 * Format: date-time
+                 * @description La más antigua; null: ninguna
+                 */
+                desde: string | null;
+            };
+            /** @description Los cuatro medios. No se suman entre sí */
+            medios: {
+                /** @enum {string} */
+                medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+                /** @description Texto decimal exacto */
+                cobradoHuespedes: string;
+                /** @description Texto decimal exacto */
+                cobradoEmpresas: string;
+                /** @description Lo que se le regresó a huéspedes, en positivo */
+                devuelto: string;
+                /** @description Lo que movieron las anulaciones: negativo si se anuló un pago, positivo si se anuló una devolución */
+                anulado: string;
+                /** @description Cobrado, menos devuelto y con lo anulado. Sin la base */
+                neto: string;
+                /** @description Lo que faltó al contar. No se compensa con lo que sobró */
+                faltante: string;
+                /** @description Texto decimal exacto */
+                sobrante: string;
+            }[];
+            personas: {
+                /** @description null: ya no se puede nombrar, o no se sabe quién fue */
+                persona: {
+                    /** Format: uuid */
+                    miembroId: string;
+                    nombre: string;
+                } | null;
+                turnos: number;
+                /** @description Los cuatro medios. No se suman entre sí */
+                medios: {
+                    /** @enum {string} */
+                    medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+                    /** @description Texto decimal exacto */
+                    cobradoHuespedes: string;
+                    /** @description Texto decimal exacto */
+                    cobradoEmpresas: string;
+                    /** @description Lo que se le regresó a huéspedes, en positivo */
+                    devuelto: string;
+                    /** @description Lo que movieron las anulaciones: negativo si se anuló un pago, positivo si se anuló una devolución */
+                    anulado: string;
+                    /** @description Cobrado, menos devuelto y con lo anulado. Sin la base */
+                    neto: string;
+                    /** @description Lo que faltó al contar. No se compensa con lo que sobró */
+                    faltante: string;
+                    /** @description Texto decimal exacto */
+                    sobrante: string;
+                }[];
+            }[];
+            /** @description Lo que las empresas descontaron, por el día en que se anotó, para cotejarlo con sus certificados */
+            retenciones: {
+                empresa: {
+                    /** Format: uuid */
+                    companiaId: string;
+                    nit: string;
+                    razonSocial: string;
+                };
+                /** @enum {string} */
+                retencion: "retefuente" | "reteica" | "reteiva";
+                /** @description null: ya no se puede nombrar, o no se sabe quién fue */
+                persona: {
+                    /** Format: uuid */
+                    miembroId: string;
+                    nombre: string;
+                } | null;
+                /** @description También las anuladas */
+                cuantas: number;
+                /** @description Texto decimal exacto */
+                vigente: string;
+                /** @description Texto decimal exacto */
+                anulado: string;
+            }[];
+            hayMasRetenciones: boolean;
+            /** @description Anulaciones hechas en estos días de algo de antes. Cambian aquel informe, no este */
+            anuladoDeAntes: {
+                /** @description null: ya no se puede nombrar, o no se sabe quién fue */
+                persona: {
+                    /** Format: uuid */
+                    miembroId: string;
+                    nombre: string;
+                } | null;
+                cuantas: number;
+            }[];
+        };
+        CajasDelInforme: {
+            /** @description Solo las cerradas, de la más nueva a la más antigua, de 30 en 30 */
+            turnos: {
+                turno: components["schemas"]["TurnoCaja"];
+                /** @description Devoluciones de reservas en las que esa persona tenía un pago en pie */
+                devolucionesDeQuienCobro: number;
+                anulaciones: number;
+            }[];
+            /** @description null: no hay más */
+            siguiente: string | null;
+        };
+        DetalleDeCaja: {
+            turno: components["schemas"]["TurnoCaja"];
+            /** @description Los cuatro medios. No se suman entre sí */
+            medios: {
+                /** @enum {string} */
+                medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+                /** @description Texto decimal exacto */
+                cobradoHuespedes: string;
+                /** @description Texto decimal exacto */
+                cobradoEmpresas: string;
+                /** @description Lo que se le regresó a huéspedes, en positivo */
+                devuelto: string;
+                /** @description Lo que movieron las anulaciones: negativo si se anuló un pago, positivo si se anuló una devolución */
+                anulado: string;
+                /** @description Cobrado, menos devuelto y con lo anulado. Sin la base */
+                neto: string;
+                /** @description Lo que faltó al contar. No se compensa con lo que sobró */
+                faltante: string;
+                /** @description Texto decimal exacto */
+                sobrante: string;
+            }[];
+            /** @description De la más nueva a la más antigua, 100 como máximo */
+            devoluciones: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+                /** @description Texto decimal exacto */
+                monto: string;
+                /** Format: date-time */
+                registradaEn: string;
+                /** @description El número de la reserva */
+                reserva: number;
+                /** @description Esa misma persona tenía un pago en pie de esa reserva. No cuenta lo que cobró sin caja abierta */
+                deQuienCobro: boolean;
+                anulada: boolean;
+            }[];
+            /** @description También las hechas después de cerrar. De la más nueva a la más antigua, 100 como máximo */
+            anulaciones: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                medio: "efectivo" | "tarjeta" | "nequi" | "transferencia";
+                /** @description Texto decimal exacto */
+                monto: string;
+                /** Format: date-time */
+                registradaEn: string;
+                /**
+                 * @description Lo que se anuló
+                 * @enum {string}
+                 */
+                clase: "pago" | "devolucion" | "pago-empresa";
+                reserva: number | null;
+                empresa: string | null;
+                /** @enum {string} */
+                motivo: "valor-equivocado" | "repetido" | "otra-cuenta" | "no-recibido" | "medio-equivocado" | "empresa-equivocada";
+                /** @description null: ya no se puede nombrar, o no se sabe quién fue */
+                persona: {
+                    /** Format: uuid */
+                    miembroId: string;
+                    nombre: string;
+                } | null;
+            }[];
+            hayMasDevoluciones: boolean;
+            hayMasAnulaciones: boolean;
         };
         Traslados: {
             /** @description A la que se le factura esta reserva. null: no viene por ninguna */
@@ -14474,6 +14691,251 @@ export interface operations {
                 };
             };
             /** @description No está en la sede, o es de otra persona y no supervisa */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    InformeCajaController_resumen_v1: {
+        parameters: {
+            query: {
+                /** @description AAAA-MM-DD, incluido. 31 días como máximo */
+                hasta: string;
+                /** @description AAAA-MM-DD. Una caja es del día en que se abrió, que termina a las 5:00 a. m. */
+                desde: string;
+            };
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Por persona y medio de pago, y lo que retuvieron las empresas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InformeCaja"];
+                };
+            };
+            /** @description Fechas inválidas */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    InformeCajaController_turnos_v1: {
+        parameters: {
+            query: {
+                /** @description El `siguiente` previo */
+                cursor?: string;
+                /** @description AAAA-MM-DD, incluido. 31 días como máximo */
+                hasta: string;
+                /** @description AAAA-MM-DD. Una caja es del día en que se abrió, que termina a las 5:00 a. m. */
+                desde: string;
+            };
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cada caja cerrada, con lo que conviene mirar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CajasDelInforme"];
+                };
+            };
+            /** @description Filtros inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Tiene varias sedes: debe elegir una */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Demasiadas peticiones */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Error interno */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+        };
+    };
+    InformeCajaController_uno_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Sede en la que se actúa */
+                "x-gesthor-sede"?: string;
+            };
+            path: {
+                turnoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Esa caja, con sus devoluciones y anulaciones */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetalleDeCaja"];
+                };
+            };
+            /** @description Sin sesión o sesión terminada */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description Su rol en esa sede no lo permite */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorApi"];
+                };
+            };
+            /** @description No está en la sede, o sigue abierta */
             404: {
                 headers: {
                     [name: string]: unknown;

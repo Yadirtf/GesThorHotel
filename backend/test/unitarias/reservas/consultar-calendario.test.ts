@@ -2,7 +2,7 @@ import type { Fecha } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
 import type { Calendario } from '../../../src/modulos/reservas/aplicacion/consultar-calendario';
 import { calendarioEnMemoria, estadia, habitacion } from './calendario-en-memoria';
-import { ANA, quien, RETIRADO, uuid } from './reservas-en-memoria';
+import { ANA, ANDINOS, quien, RETIRADO, uuid } from './reservas-en-memoria';
 
 const AHORA = '2026-12-22T15:00:00Z';
 const ver = async (
@@ -119,6 +119,34 @@ describe('calendario de la sede', () => {
       { numero: '101', estadias: [], dejadas: [{ reservaId: uuid(6001), ...desde }] },
       { numero: '102', estadias: [{ habitacionDesde: '2026-12-22' }], dejadas: [] },
     ]);
+  });
+
+  it('lo apartado para un grupo se ve en su habitación, a nombre de la empresa que responde', async () => {
+    const grupo = {
+      ...{
+        grupoId: uuid(8000),
+        numero: 1,
+
+        responsableId: ANA,
+        companiaId: ANDINOS,
+      },
+    };
+    const noches = { entrada: '2026-12-23' as Fecha, salida: '2026-12-26' as Fecha };
+    const sede = calendarioEnMemoria([habitacion(101), habitacion(102)], [], AHORA, [
+      {
+        ...{ habitacionId: uuid(102), bloqueoId: uuid(8100), grupo, ...noches },
+        hasta: '2026-12-22' as Fecha,
+      },
+    ]);
+    const { habitaciones } = (await ver(sede)) as Calendario;
+    expect(habitaciones).toMatchObject([
+      { numero: '101', apartadas: [] },
+      { numero: '102', apartadas: [{ bloqueoId: uuid(8100), ...noches, hasta: '2026-12-22' }] },
+    ]);
+    // Si viene por una empresa, responde la empresa: a la persona no se la nombra.
+    const grupoVisto = { numero: 1, responsable: 'Transportes Andinos', deCompania: true };
+    expect(habitaciones[1]?.apartadas[0]?.grupo).toMatchObject(grupoVisto);
+    expect(sede.nombrados).toEqual([[ANA]]);
   });
 
   it('quien retiró el permiso deja de tener nombre el día después de salir', async () => {

@@ -16,6 +16,7 @@ describe('elegir una compañía', () => {
     const con = (cuantas: number) =>
       new OfrecerCompanias({
         leer: () => Promise.resolve(null),
+        varias: () => Promise.resolve(new Map()),
         activas: (_, __, maximo) =>
           Promise.resolve(Array.from({ length: Math.min(cuantas, maximo) }, (_v, i) => una(i))),
       }).ejecutar(quien, '');

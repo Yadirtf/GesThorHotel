@@ -51,6 +51,7 @@ import { CarteraController } from './presentacion/cartera.controller';
 import { DevolucionesController } from './presentacion/devoluciones.controller';
 import { FoliosController } from './presentacion/folios.controller';
 import { GarantiasController } from './presentacion/garantias.controller';
+import { InformeCajaController } from './presentacion/informe-caja.controller';
 import { PagosCompaniaController } from './presentacion/pagos-compania.controller';
 import { RepartosController } from './presentacion/repartos.controller';
 import { SalidasController } from './presentacion/salidas.controller';
@@ -70,6 +71,7 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
     RepartosController,
     CajaController,
     TurnosCajaController,
+    InformeCajaController,
     TrasladosController,
     CarteraController,
     PagosCompaniaController,

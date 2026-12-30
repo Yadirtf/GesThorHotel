@@ -14,7 +14,7 @@ import type { CambiosCaja, FiltroTurnos, RepositorioCaja } from '../aplicacion/p
 import type { RenglonArqueo } from '../dominio/arqueo';
 import { type ErrorCaja, errorCaja } from '../dominio/errores-caja';
 import type { TurnoCaja, TurnoConRecibido } from '../dominio/turno-caja';
-import { conRecibido, leerTurnos } from './leer-turnos-caja';
+import { conRecibido, despuesDeTurno, leerTurnos } from './leer-turnos-caja';
 import { turnoDeFolios } from './turno-de-folios';
 
 const CHOQUES = {
@@ -50,11 +50,7 @@ export class RepositorioCajaPg implements RepositorioCaja {
     const condiciones = [
       estado === 'abiertas' ? sql`AND cerrado_en IS NULL` : sql`AND cerrado_en IS NOT NULL`,
       ...(de ? [sql`AND abierto_por = ${de}`] : []),
-      ...(despuesDe
-        ? [
-            sql`AND (abierto_en, id) < (${despuesDe.abiertoEn.toISOString()}::timestamptz, ${despuesDe.id}::uuid)`,
-          ]
-        : []),
+      despuesDeTurno(despuesDe),
       sql`ORDER BY abierto_en DESC, id DESC LIMIT ${cuantos}`,
     ];
     return this.leer(contexto, async (tx) =>

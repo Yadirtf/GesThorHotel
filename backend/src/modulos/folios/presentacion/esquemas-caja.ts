@@ -5,7 +5,7 @@ import type { ResultadoCierre } from '../aplicacion/cerrar-caja';
 import type { MiCaja, TurnoVisto } from '../aplicacion/vista-caja';
 import { type Diferencia, MOTIVOS_DIFERENCIA } from '../dominio/arqueo';
 import { MEDIOS } from '../dominio/movimiento';
-import { escribirCursor, leerCursor } from './cursor-caja';
+import { escribirCursor, esquemaCursor } from './cursor-caja';
 
 const leido = (forma: RegExp, mensaje: string) =>
   z
@@ -57,16 +57,7 @@ export type CuerpoCierre = z.output<typeof esquemaCierre>;
 
 export const esquemaConsultaTurnos = z.strictObject({
   estado: z.enum(['abiertas', 'cerradas'], 'Elige abiertas o cerradas'),
-  cursor: z
-    .string()
-    .max(200)
-    .transform((texto, ctx) => {
-      const posicion = leerCursor(texto);
-      if (posicion) return posicion;
-      ctx.addIssue({ code: 'custom', message: 'Vuelve a cargar la lista' });
-      return z.NEVER;
-    })
-    .optional(),
+  cursor: esquemaCursor.optional(),
 });
 export type ConsultaTurnos = z.output<typeof esquemaConsultaTurnos>;
 

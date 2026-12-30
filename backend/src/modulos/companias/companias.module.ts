@@ -53,7 +53,9 @@ const sinBase = (): Promise<never> => Promise.reject(new Error('Sin base de dato
       provide: COMPANIAS_BREVES,
       inject: [EJECUTOR_EMPRESA],
       useFactory: (ejecutor: EjecutorEmpresa | null): CompaniasBreves =>
-        ejecutor ? new CompaniasBrevesPg(ejecutor) : { leer: sinBase, activas: sinBase },
+        ejecutor
+          ? new CompaniasBrevesPg(ejecutor)
+          : { leer: sinBase, varias: sinBase, activas: sinBase },
     },
     {
       provide: COMPANIAS_CON_CREDITO,

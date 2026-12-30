@@ -1,8 +1,8 @@
 import { Dinero, type Fecha } from '@gesthor/dominio';
 import { describe, expect, it } from 'vitest';
+import { diasDe, leerPeriodo, tramoDe } from '../../../src/compartido/dominio/periodo-de-informe';
 import { conIndicadores, sumar } from '../../../src/modulos/informes/dominio/indicadores';
 import { informeDeOcupacion, type Lecturas } from '../../../src/modulos/informes/dominio/ocupacion';
-import { diasDe, leerPeriodo } from '../../../src/modulos/informes/dominio/periodo';
 
 const f = (texto: string) => texto as Fecha;
 const venta = (vendidas: number, pesos: bigint, sinLlegada = 0) => ({
@@ -22,8 +22,8 @@ const informe = (cambios: Partial<Lecturas>, desde = '2027-01-01', hasta = '2027
   informeDeOcupacion({ desde: f(desde), hasta: f(hasta) }, NOCHE, lecturas(cambios));
 
 describe('el periodo', () => {
-  const codigo = (desde: string, hasta: string) => {
-    const leido = leerPeriodo(desde, hasta);
+  const codigo = (desde: string, hasta: string, maximo: 'anio' | 'mes' = 'anio') => {
+    const leido = leerPeriodo({ desde, hasta }, maximo);
     return leido.ok ? 'ok' : leido.error.codigo;
   };
   it('un año con los dos días incluidos, también bisiesto', () => {
@@ -32,6 +32,14 @@ describe('el periodo', () => {
     expect(codigo('2027-01-01', '2028-01-02')).toBe('informes.periodo_largo');
     expect(diasDe({ desde: f('2028-02-28'), hasta: f('2028-03-01') })).toHaveLength(3);
     expect(diasDe({ desde: NOCHE, hasta: NOCHE })).toEqual([NOCHE]);
+  });
+  it('la caja se mira de a 31 días, y su día empieza a las 5:00 en Colombia', () => {
+    expect(codigo('2027-01-01', '2027-01-31', 'mes')).toBe('ok');
+    expect(codigo('2027-01-01', '2027-02-01', 'mes')).toBe('informes.periodo_largo');
+    expect(tramoDe({ desde: f('2027-01-31'), hasta: f('2027-01-31') })).toEqual({
+      inicio: new Date('2027-01-31T10:00:00.000Z'),
+      fin: new Date('2027-02-01T10:00:00.000Z'),
+    });
   });
   it('fechas al revés, imposibles o fuera de lo que guarda la base', () => {
     for (const [desde, hasta] of [

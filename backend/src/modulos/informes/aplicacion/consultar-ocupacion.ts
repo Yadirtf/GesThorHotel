@@ -5,9 +5,13 @@ import {
 } from '../../../compartido/aplicacion/acceso/contexto-de-peticion';
 import type { Reloj } from '../../../compartido/aplicacion/puertos/reloj';
 import { nocheDe } from '../../../compartido/dominio/noche-de-hotel';
-import type { ErrorInforme } from '../dominio/errores-informe';
+import {
+  type ErrorInforme,
+  type FechasPedidas,
+  leerPeriodo,
+  type Periodo,
+} from '../../../compartido/dominio/periodo-de-informe';
 import { informeDeOcupacion, type InformeOcupacion } from '../dominio/ocupacion';
-import { leerPeriodo, type Periodo } from '../dominio/periodo';
 import type { LecturasOcupacion } from './puertos/lecturas-ocupacion';
 
 export interface VistaOcupacion extends InformeOcupacion, Periodo {
@@ -25,9 +29,9 @@ export class ConsultarOcupacion {
 
   async ejecutar(
     solicitante: Solicitante,
-    fechas: { readonly desde: string; readonly hasta: string },
+    fechas: FechasPedidas,
   ): Promise<Resultado<VistaOcupacion, ErrorInforme>> {
-    const periodo = leerPeriodo(fechas.desde, fechas.hasta);
+    const periodo = leerPeriodo(fechas, 'anio');
     if (!periodo.ok) return periodo;
     const noche = nocheDe(this.reloj.ahora());
     const leido = await this.lecturas.leer(contextoDe(solicitante), periodo.valor);
